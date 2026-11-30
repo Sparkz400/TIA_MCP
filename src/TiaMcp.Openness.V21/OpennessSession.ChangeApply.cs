@@ -396,6 +396,8 @@ namespace TiaMcp.Openness.V21
             var target = FindBlockByName(plc, change.BlockNames[0], true, change);
             CheckDeleteDependencies(change, plc, target.Item, target.Item.Name);
             target.Item.Delete();
+            // A batch's block index no longer matches the project; the readback and the next item walk again.
+            DropBlockIndex(plc);
             if (FindBlockByName(plc, change.BlockNames[0], false, change) != null) throw new BridgeException("MutationVerificationFailed", "Deleted block still exists.");
         }
 
@@ -404,6 +406,8 @@ namespace TiaMcp.Openness.V21
             var plc = SelectPlc(change.Selector);
             VerifyBlockTargets(change, plc, false);
             FindBlockByName(plc, change.BlockNames[0], true, change).Item.Name = payload.Value<string>("newName");
+            // A batch's block index no longer matches the project; the readback and the next item walk again.
+            DropBlockIndex(plc);
             if (FindBlockByName(plc, change.BlockNames[0], false, change) != null || FindBlockByName(plc, payload.Value<string>("newName"), false, change) == null)
                 throw new BridgeException("MutationVerificationFailed", "Block rename did not produce the expected names.");
         }

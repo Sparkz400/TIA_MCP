@@ -389,6 +389,9 @@ namespace TiaMcp.Openness.V21
             VerifyBlockTargets(change, plc, false);
             var block = FindBlockByName(plc, change.BlockNames[0], true, change);
             ApplyAttributes(block.Item, BlockEditAttributes(change, plc, block, out var allow), allow);
+            // ApplyAttributes read the Number back equal to the request; a batch's block index takes it for the next items' checks.
+            // block_attributes_set writes no name, namespace, group or number, so the index stays exact without an update.
+            if (change.Kind == "block_number_set") NoteBlockNumberWritten(plc, block.Path, change.Payload.Value<long>("number"));
         }
 
         private static JObject BlockEditAttributes(EngineeringChange change, PlcSelection plc, BlockEntry block, out HashSet<string> allow)
@@ -404,7 +407,14 @@ namespace TiaMcp.Openness.V21
             if (number < 1 || number > 65535) throw new BridgeException("InvalidRequest", "number must be an integer from 1 to 65535.");
             string kind = BlockNumberKind(block.Item);
             var budget = new ScanBudget(50000);
-            if (AllBlocks(plc, budget).Any(item => item.Path != block.Path && item.Item.Number == number && BlockNumberKind(item.Item) == kind))
+            // Inside a batch change: the batch's block index, whose numbers are read once and updated after each verified
+            // renumber (OpennessSession.BatchLookups.cs).
+            if (CachedBlocks(plc) is BatchBlockIndex<BlockEntry> index)
+            {
+                if (index.NumberHolder(kind, number, block.Path) != null)
+                    throw new BridgeException("BlockNumberCollision", "Another " + kind + " block already uses number " + number + ".");
+            }
+            else if (AllBlocks(plc, budget).Any(item => item.Path != block.Path && item.Item.Number == number && BlockNumberKind(item.Item) == kind))
                 throw new BridgeException("BlockNumberCollision", "Another " + kind + " block already uses number " + number + ".");
             if (budget.Truncated) throw new BridgeException("TraversalLimit", "Block-number collision check is incomplete.");
             change.BlockNumberKey = "blockNumber\n" + kind + "\n" + number;

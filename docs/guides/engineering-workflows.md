@@ -420,6 +420,24 @@ fails. The fingerprint covers the
 requested attributes of every attribute item, and the change's target blocks and
 own objects are the union of its items'.
 
+The items share their lookups instead of repeating them. While the items are
+prepared, and again while they are preflighted at apply, the PLC is selected once,
+its software scopes are listed once and its blocks are walked once, with each
+block's name and namespace read once and its number read on first need. Every item
+still runs all of its own checks (target, namespace, group, collisions) against
+that shared walk; the per-item backup export stays. Nothing is written while items
+are prepared or preflighted, so the walk stays exact. During the writes it is kept
+only for `block_number_set` (each verified new number is taken into it),
+`block_attributes_set` (which writes nothing it holds) and `block_rename` and
+`block_delete` (which drop it right after their write, so their readback and the
+next item walk again); every other kind writes with native lookups as before. The
+fingerprints, checkpoint, compiles and recovery do not use it. `phaseTimings` records
+`batch-items-prepare`, `batch-items-preflight` and `batch-items-write` with the item
+count, `blockIndexBuilds` and `plcSelections`. Before this, a batch of 95
+`block_number_set` items on a PLC of about 650 blocks spent about 14 s per item
+while preparing. `block_delete` still exports every other object once per item for
+its dependency scan, and the tag kinds still walk every tag table per item.
+
 Deleting blocks, data types or groups and the import kinds do not batch: their
 dependency scans and nesting make items depend on each other, and the import kinds
 already take several objects.

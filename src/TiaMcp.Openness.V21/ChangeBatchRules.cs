@@ -67,6 +67,16 @@ namespace TiaMcp.Openness.V21
             }
         }
 
+        /// <summary>The kinds whose apply code keeps a batch's shared block index exact across its writes
+        /// (OpennessSession.BatchLookups.cs), so the index stays on while their items are written: block_number_set takes the
+        /// verified new number into it, block_attributes_set writes nothing it holds (no name, namespace, group or number), and
+        /// block_rename and block_delete drop it right after their write, before their readback. For every other kind the index
+        /// is switched off before the first write and each write reads natively; preparation and the apply preflight write
+        /// nothing and use it for every kind.</summary>
+        internal static readonly string[] BlockIndexDuringWrites = { "block_number_set", "block_attributes_set", "block_rename", "block_delete" };
+
+        internal static bool KeepsBlockIndexDuringWrites(string kind) => BlockIndexDuringWrites.Contains(kind, StringComparer.Ordinal);
+
         internal static bool HasItems(JObject payload) => payload?["items"] != null && payload["items"].Type != JTokenType.Null;
 
         /// <summary>True for a batch of one of <see cref="Kinds"/>. A payload with items on any other kind but tag_set refuses.</summary>
