@@ -166,9 +166,22 @@ its RT application share the station name (CHANGELOG, Fixed).
   flagged, and the retry path (the path failure cannot be provoked on demand; record it when it recurs).
 - [ ] **Screen batches over the 4 MiB bridge request:** eight large Classic screens exceeded it ("The bridge request
   exceeds 4 MiB."). Size batches by bytes, or pass the screens by reference to the worker.
-- [ ] **`device_inventory` without `devicePath` failed with `InventoryFailure`** ("Inventory input or artifact could not
+- [x] **`device_inventory` without `devicePath` failed with `InventoryFailure`** ("Inventory input or artifact could not
   be processed") on the same project; `hardware_inspect` with the device path (not its item) answered `HardwareNotFound`.
-  Reproduce on an owned fixture and find the cause.
+  Most likely cause, found by reading the code on 30 November (not yet confirmed natively): the IE CP and the RT
+  application have one path, and the Host's address aggregation (`ToDictionary` over row paths) threw an
+  `ArgumentException` that the tool reports only as `InventoryFailure`. Fixed the same day, offline tests only (CHANGELOG, Fixed and Added): `[n]` suffixes with
+  `canonicalPath` for same-named siblings, and device paths in `hardware_inspect`. The native check is the box below.
+- [ ] **Native check of the 30 November read fixes** on the field project after a package update, then on an owned
+  fixture (a PC station with an IE CP and a WinCC RT Advanced application named after the station, a Classic tag bound
+  to a PLC UDT instance, a user constant in a table of another name): `device_inventory` without `devicePath` (rows
+  with `[n]` and `coverage.sameNamedSiblings`), `hardware_inspect` with the device path, `software_inspect`
+  `include=constants namePrefix=<constant prefix>` (and how much slower a block `namePrefix` without `include` gets, now
+  that it reads the tag and constant names of every other table), and `hmi_inspect section=tags` (does `classicTag` carry connection,
+  PLC tag, data type, acquisition cycle and the member tree, under the export names `Connection`, `ControllerTag`,
+  `DataType`, `AcquisitionCycle`, `AcquisitionTriggerMode` and `AddressAccessMode`? How long do the tag-table exports
+  take on a large HMI, given that every page call exports again? Do a few thousand tags stay under the 8 MiB retained
+  bound?). Record the owned-fixture reproduction in Openness gap G-011.
 - [ ] **Unsaved edits of the user saved by the checkpoint:** the user edited library blocks and constants in the TIA
   editor while changes were applied, and only asking them showed that `checkpointSave` would save those edits too.
   Change results now carry `projectSave.unsavedEditsNotByThisTool`, judged on `IsModified`/`LastModified` against the

@@ -311,6 +311,39 @@ records; they were not re-run on those days.
 - **Suggested API:** A force job on the online PLC (activate and deactivate a
   `PlcForceTable` online) and `Force`/`Unforce` in the PLCSIM Runtime API.
 
+### G-011: Read the connection, PLC tag and data type of a Classic HMI tag
+
+- **Status:** open
+- **Area:** HMI Classic
+- **Found:** 2026-11-30, TIA Portal V21, `Siemens.Engineering.WinCC`
+- **Missing:** Typed read access to a Classic HMI tag's configuration. The public
+  `Siemens.Engineering.Hmi.Tag.Tag` has the properties `Name` and `Parent` only; its
+  connection, PLC tag, data type, acquisition cycle and mode, access mode and its
+  structure/array members are not exposed, and no member composition exists. Unified
+  `HmiTag` has `Connection`, `PlcTag`, `DataType`, `AcquisitionCycle` and `Members`.
+- **Editor equivalent:** HMI tags editor of a Classic device: columns Connection, PLC tag,
+  Data type, Acquisition cycle, Access mode; the structure members below a UDT tag.
+- **Evidence:** Public metadata of the installed `PublicAPI/V21/net48/Siemens.Engineering.WinCC.xml`
+  (2026-11-30): the only `P:` members of `Siemens.Engineering.Hmi.Tag.Tag` are `Name` and
+  `Parent` (the Unified `HmiTag` in `Siemens.Engineering.WinCCUnified.xml` has, among
+  others, `AccessMode`, `AcquisitionCycle`, `AcquisitionMode`, `Connection`, `DataType`,
+  `Members` and `PlcTag`). A native `hmi_inspect section=tags` on a Classic RT Advanced HMI
+  the same day returned `properties: {Name}` for every tag; that reader combines the public
+  properties with the readable `GetAttributeInfos` attributes (whether an attribute read
+  failed was not recorded). Reproduction on an owned fixture (a Classic HMI with one tag
+  bound to a PLC UDT instance) is still to be recorded.
+- **Impact here:** Reading which PLC variable an HMI tag shows needs a native export of
+  the whole tag table per call (the export also records its creation time, so it cannot
+  serve as a stable fingerprint) and an XML parse.
+- **Benefit if added:** HMI-to-PLC binding reviews, tag cleanup after PLC refactoring and
+  documentation of Classic HMIs without exporting and parsing XML.
+- **Workaround:** `TagTable.Export` and parsing `Hmi.Tag.Tag` (`AttributeList`, `LinkList`,
+  `Hmi.Tag.TagStructureMember` / `Hmi.Tag.TagArrayMember`), as `hmi_inspect` does since
+  2026-11-30. Public API, but slower and bound to the export format.
+- **Suggested API:** Read-only `Connection`, `PlcTag`, `DataType`, `AcquisitionCycle`,
+  `AcquisitionMode`, `AccessMode` and a `Members` composition on the Classic `Tag`, as the
+  Unified `HmiTag` offers.
+
 ## Submissions
 
 | Date | Sent to | Entries | Reference / reply |

@@ -47,6 +47,30 @@ Fails(() => store.Page(other.Metadata.SnapshotId, 2, 1), "InvalidCursor");
 first.Rows[0].Configured["mlfb"] = InventoryField.Read("tampered", "test");
 Check(store.Page(snapshot.Metadata.SnapshotId, count: 1).Rows[0].Configured["mlfb"].State == "notExposed", "Page cannot mutate snapshot");
 Fails(() => store.Capture([Row(1), Row(1)], "project.ap21", coverage, DateTimeOffset.UtcNow), "InventoryDuplicateIdentity");
+// A PC station's IE CP and WinCC RT Advanced application share the station name, so their canonical paths coincide. A repeated
+// path used to escape AggregateNetworkAddresses as an ArgumentException, reported only as InventoryFailure; it now names the path.
+InventoryRow Sibling(string path, string? canonical = null) => new(path, "PC", "PC", "module", path, "/devices/PC", "project.ap21",
+    InventoryRow.ConfiguredKeys.ToDictionary(k => k, k => InventoryField.Missing("notExposed", "Not supported by this fixture.", k))) { CanonicalPath = canonical };
+try { DeviceInventoryTools.AggregateNetworkAddresses([Sibling("/devices/PC/items/PC"), Sibling("/devices/PC/items/PC")]).ToList(); throw new Exception("A repeated native path was accepted"); }
+catch (BridgeException e) when (e.Code == "InventoryDuplicateIdentity" && e.Message.Contains("/devices/PC/items/PC")) { checks++; }
+var siblingRows = new List<InventoryRow> { Sibling("/devices/PC/items/PC[1]", "/devices/PC/items/PC"), Sibling("/devices/PC/items/PC[2]", "/devices/PC/items/PC"),
+    Sibling("/devices/PC/items/PC[2]/items/IE", "/devices/PC/items/PC/items/IE") with { ParentPath = "/devices/PC/items/PC[2]" } };
+siblingRows[2].Configured["ip"] = InventoryField.Read("192.0.2.20", "native interface");
+var siblingCoverage = coverage with { SameNamedSiblings = [new("/devices/PC/items/PC", ["/devices/PC/items/PC[1]", "/devices/PC/items/PC[2]"])] };
+var siblingStore = new InventoryStore();
+var siblingSnapshot = siblingStore.Capture(DeviceInventoryTools.AggregateNetworkAddresses(siblingRows), "project.ap21", siblingCoverage, DateTimeOffset.UtcNow);
+var siblingPage = siblingStore.Page(siblingSnapshot.Metadata.SnapshotId);
+Check(siblingPage.Rows.Length == 3 && siblingPage.Rows[0].CanonicalPath == "/devices/PC/items/PC" && siblingPage.Rows[1].Configured["ip"].Value == "192.0.2.20"
+    && siblingPage.Rows[0].Configured["ip"].State == "notExposed", "Same-named siblings keep distinct rows, their canonical path, and only their own descendants' addresses");
+var siblingJson = JsonSerializer.SerializeToElement(siblingPage, InventoryStore.Json);
+Check(siblingJson.GetProperty("rows")[0].GetProperty("canonicalPath").GetString() == "/devices/PC/items/PC"
+    && !JsonSerializer.SerializeToElement(Row(1), InventoryStore.Json).TryGetProperty("canonicalPath", out _), "canonicalPath is written only for suffixed rows");
+Check(siblingJson.GetProperty("snapshot").GetProperty("coverage").GetProperty("sameNamedSiblings")[0].GetProperty("paths").GetArrayLength() == 2
+    && !JsonSerializer.SerializeToElement(coverage, InventoryStore.Json).TryGetProperty("sameNamedSiblings", out _), "Coverage names the same-named sibling groups, and only when there are any");
+siblingPage.Snapshot.Coverage.SameNamedSiblings![0].Paths[0] = "changed";
+Check(siblingStore.Get(siblingSnapshot.Metadata.SnapshotId).Metadata.Coverage.SameNamedSiblings![0].Paths[0] == "/devices/PC/items/PC[1]", "A page cannot rewrite the retained sibling groups");
+var nativeCoverage = JsonSerializer.Deserialize<InventoryCoverage>("{\"scopeComplete\":true,\"truncated\":false,\"visitedItems\":3,\"maxVisited\":50000,\"warnings\":[],\"scope\":\"s\",\"sameNamedSiblings\":[{\"canonicalPath\":\"/a\",\"paths\":[\"/a[1]\",\"/a[2]\"]}]}", InventoryStore.Json)!;
+Check(nativeCoverage.SameNamedSiblings!.Single().Paths.SequenceEqual(["/a[1]", "/a[2]"]), "The worker's sameNamedSiblings coverage deserializes");
 var row1 = Row(1); row1.Configured["mlfb"] = InventoryField.Read("6ES7 151-1AA00", "project"); row1.Configured["firmware"] = InventoryField.Read("V4.1", "project");
 row1 = row1 with { Actual = new() { ["mlfb"] = InventoryField.Read("6ES7151-1AA00", "online"), ["firmware"] = InventoryField.Read("V4.1.0", "online"),
     ["serialNumber"] = InventoryField.Read("001234567890123456", "online"), ["hardwareRevision"] = InventoryField.Read("1", "online") } };
