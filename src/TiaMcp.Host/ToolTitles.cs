@@ -101,6 +101,7 @@ internal static class ToolTitles
         ["library_package_status"] = "Show library package status",
         ["library_query"] = "Query a library",
         ["library_update_check"] = "Check library updates",
+        ["library_locate"] = "Locate missing blocks and types in libraries",
         ["multiuser_observation_review_page"] = "Page a multiuser observation review",
         ["multiuser_observation_review"] = "Review multiuser observations",
         ["object_resolve"] = "Resolve a project object",

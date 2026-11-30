@@ -3942,6 +3942,13 @@
         "X07",
         "X08"
       ]
+    },
+    {
+      "featureId": "library_locate",
+      "obligations": [
+        "X02",
+        "L02"
+      ]
     }
   ],
   "manualResiduals": [

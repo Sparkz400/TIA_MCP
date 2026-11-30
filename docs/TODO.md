@@ -249,6 +249,32 @@ natively.
   - Also check a batch whose item 1 calls an FB that item 0 creates, applied in that order.
 - [ ] **Cross-scope source batches** (not built): items in different software units refuse with `ScopeMismatch`. Each unit has its own external-source group and namespace, and the batch shares one scope selector. Lift this only with per-item scope selection and a native run.
 
+## Missing library blocks after a compile (30 November)
+
+A PLC compile on a field project reported blocks calling a block that was neither in the project nor in
+its project library; it belongs to a vendor global library. `library_locate` (added 30 November,
+catalog row `library_locate`, X02/L02) connects such names to the libraries that hold them, read-only.
+Offline tests only.
+
+- [ ] **Native check of `library_locate`** on an owned fixture: a PLC whose FB calls a block and declares
+  a multi-instance of an FB that exist only in an owned global library (one type with two committed
+  versions and an in-work default, one master copy), the same type name in a second library, and one
+  HMI faceplate of the same name. Record:
+  - the exact English and German UI compiler texts for a missing callee (FC, FB call) and a missing
+    multi-instance or PLC data type, and whether `UnresolvedSymbolRules` reads them (`Block` / `Data type`);
+  - whether each `unresolvedSymbols[].location` names the calling block (the result's `referencedBy`);
+  - that `_portal.GlobalLibraries` lists a library opened in the TIA UI, and that a closed catalog library
+    appears under `notSearchedLibraries` without being opened;
+  - status, recommended version and ambiguity as the offline rules predict, and that the `nextStep`
+    payload prepares (`change_prepare library_instantiate`) with the returned `revision`;
+  - the walk time on a large vendor library (thousands of types), against the 50000-entry budget.
+- [ ] **Compiler message identity ([G-013](reference/openness-gaps.md#g-013-identify-compiler-messages-and-the-symbol-they-report-without-parsing-ui-text)):**
+  check natively whether `CompilerResultMessage.GetAttributeInfos()` exposes a message number or operand
+  beyond the public properties; if it does, read names from it instead of the English text.
+- [ ] **Namespaces in `library_locate`:** names are compared without namespaces. Compare
+  `LibraryType.Namespace` (public in V21) with qualified compiler names once a native compile shows how
+  a missing namespaced callee is reported.
+
 ## Audit follow-ups (25 November)
 
 A check of the repository, the installed server and CI on 25 November. Fixed the same day, offline tests only: the
@@ -405,7 +431,7 @@ scripts/CI clean-up). Nothing here was qualified natively: the changes are cover
 
 ### Open matrix rows by owner
 
-Catalog `0.5.5` (the matrix's `frozenFrom.catalogVersion`, read on 26 November): 63 open cells in 21 `unqualified` rows, each row under its first owner (the matrix summary counts a shared row once per owner, so it also lists X08 with 9 and L06 with 3); the matrix has 2,105 bound, 72 blocked and 3 descoped cells (the descoped cells were deferred until 25 November). Blocked rows are not listed, the descoped row is under [deferred rows](#deferred-rows). The blocker named is the one the catalog records (availability and limitations). The 29 October runs are in the [verification record](verification/native-reruns-20261029.md). Counted from `docs/plans/release-matrix.v1.json` by script on 26 November, after the [native runs of 26 November](verification/native-runs-20261126.md) bound 25 cells (the rows added from 14 to 20 November had none before); the 10 November reconciliation (catalog `0.4.180`, 28 open cells in 6 rows) is superseded by the rows added since, none of them with catalog evidence.
+Catalog `0.5.5` (the matrix's `frozenFrom.catalogVersion`, read on 26 November): 66 open cells in 22 `unqualified` rows, each row under its first owner (the matrix summary counts a shared row once per owner, so it also lists X08 with 9, L02 with 3 and L06 with 3); the matrix has 2,105 bound, 72 blocked and 3 descoped cells (the descoped cells were deferred until 25 November). Blocked rows are not listed, the descoped row is under [deferred rows](#deferred-rows). The blocker named is the one the catalog records (availability and limitations). The 29 October runs are in the [verification record](verification/native-reruns-20261029.md). Counted from `docs/plans/release-matrix.v1.json` by script on 26 November, after the [native runs of 26 November](verification/native-runs-20261126.md) bound 25 cells (the rows added from 14 to 20 November had none before); the 10 November reconciliation (catalog `0.4.180`, 28 open cells in 6 rows) is superseded by the rows added since, none of them with catalog evidence.
 
 | Owner | Open cells | Rows | Blocker |
 | --- | --- | --- | --- |
@@ -416,12 +442,14 @@ Catalog `0.5.5` (the matrix's `frozenFrom.catalogVersion`, read on 26 November):
 | D09 Online diagnostics | 8 | `plc_physical_targets`, `plc_physical_online_compare`, `plc_physical_station_upload`, `plc_physical_download` | Not qualified on a physical PLC (B05) |
 | D16 Physical runtime | 3 | `runtime.physical_plc` | Owned physical PLC |
 | L05 Qualification and libraries | 3 | `deployment.vm_qualification` | VMware guest |
+| X02 Libraries | 3 | `library_locate` | Not natively run yet |
 | X01 Platform | 2 | `project_open.umac_login` | No catalog evidence; the 20 November check is not curated, and the global (UMC) user needs a UMC endpoint |
 
 - **Compile-only kinds:** closed on 7 November. `fed08202` had demoted `change.plc_compile`, `change.device_compile`, `change.project_compile` and `change.hmi_compile` pending a native regression of its compile-only completion and identity/save-state fingerprint changes; all four passed it on current main (`local.compile-only.requalify.20261107`: engineering gaps 78/78, both desk HMI fixtures 31/31, X11 374/374).
 
 - **D06 Test Suite (9 cells, 1 row):** `testsuite_system_plan_prepare`. TS-Q01 passed natively on 1 November with the operator's scope and license observations (`local.testsuite.style-q01.20261101`, [record](verification/testsuite-style-q01-20261101.md)) and verifies `testsuite_style_job_status`, `_results` and `_stop_request`. Production style execution is a V21 boundary (decision of 1 November): V21 Update 3 cannot re-check a style rule's scope at execution time, so `_execute_next`, `_recover`, `_reconcile`, `testsuite_style_plan_prepare` and `_mark_interrupted` are `unavailable_target` (35 cells, blocked; [record](verification/testsuite-style-q01-20261101.md#v21-boundary)). `testsuite_style_job_prepare`, which also queues application reviews, is verified: on 1 November two TS-Q02 cases queued the fixture case with it from a `testsuite_application_plan_prepare` review and dispatched that job through `qualification_testsuite_execute` (passed; failed, recovered and reconciled; `local.testsuite.job-prepare.20261101`, [record](verification/testsuite-job-prepare-20261101.md)). Application execution passed natively in the TS-Q02 qualification mode (`local.testsuite.application.20261030`). System execution has no qualified result profile; the historical TS-Q03 design of 1 November could not run on its workstation ([record](verification/testsuite-system-blocker-20261101.md)): a system test is an OPC UA client, which reaches a PLCSIM instance only in PLCSIM's TCP/IP mode (this PC is on Softbus); V21's `SystemTestCaseExecutor.Run` and `SetScope` take no credential, so the scratch CPU's UMAC-protected server needs guest access, which V21 Openness cannot set (an operator-made seed); and Test Suite's trust of the server certificate is unobserved. It needs a desk session. Update on 2 November: the operator authorized temporary TCP/IP mode and UI fixture creation; an owned system-test seed is saved. Anonymous server access and certificate trust still need operator setup. Update on 3 November: TS-Q03 has an exploratory qualification-only runner and Host/worker admission ([implementation and setup](verification/testsuite-system-q03-20261103.md)); native fixture import, scope, results and lifecycle remain unqualified. [Current boundary](verification/local-completion-20261102.md#test-suite-operator-seed).
 - **D16 physical runtime (3 cells, 1 row):** `runtime.physical_plc` needs an owned physical PLC. The PLCSIM runtime rows passed against the real servers on 29 October ([record](verification/runtime-real-server-20261029.md)).
+- **X02 libraries (3 cells, 1 row):** `library_locate` (added 30 November) is tracked by **Native check of `library_locate`** under [missing library blocks](#missing-library-blocks-after-a-compile-30-november).
 - **L05 deployment (3 cells, 1 row):** `deployment.vm_qualification` needs the VMware guest. The typed TODO's guest boxes (deploy and run both languages remotely) are tracked here (decision of 30 October).
 - **X07 HMI (13 cells, 3 rows):** the Classic screen rows are described below the list; `hmi_content_fingerprint` was bound on 26 November (box below).
 - **X01 Platform (2 cells, 1 row):** `project_open.umac_login` is tracked by **Rest of the 20 November native runs** under the [20 November field findings](#field-findings-from-a-physical-download-20-november). `project_save`, `project_close`, `project_archive` and `project_open_copy` were bound on 26 November (`local.platform.lifecycle.20261126`, [record](verification/native-runs-20261126.md)).
