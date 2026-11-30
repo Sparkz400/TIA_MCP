@@ -151,6 +151,9 @@ namespace TiaMcp.Openness.V21
                 var hmi = (Siemens.Engineering.Hmi.HmiTarget)target.Software;
                 foreach (var screen in ClassicScreens(hmi.ScreenFolder.Screens, hmi.ScreenFolder.Folders, "/screens", 0))
                     CaptureHmiArtifact(directory, target.Path + screen.Item1, artifacts, capture, f => screen.Item2.Export(f, ExportOptions.WithDefaults));
+                // Policy v2: templates and pop-ups can be edited too, so they are captured and compared like regular screens.
+                CaptureClassicEngineeringFolder(hmi.ScreenTemplateFolder, "ScreenTemplates", target.Path + "/screenTemplates", directory, artifacts, capture, 0);
+                CaptureClassicEngineeringFolder(hmi.ScreenPopupFolder, "ScreenPopups", target.Path + "/screenPopups", directory, artifacts, capture, 0);
             }, () => artifacts.Count);
             var manifest = capture.Manifest(change.Kind, artifacts, new JArray(HmiPreservationRules.ClassicScreenExportNote), new JArray(HmiTargetView(target)));
             string path = capture.SaveManifest(manifest);
@@ -808,6 +811,8 @@ namespace TiaMcp.Openness.V21
         // Screens and VB scripts can be library type instances; their XML alone cannot preserve the link.
         private static void RequireClassicImportUnlinked(IEngineeringObject native)
         {
+            // ScreenTemplate and ScreenPopup implement no IEngineeringServiceProvider in the V21 public metadata (checked 30 November
+            // 2026), so the public API exposes no library type instance for them and the link check does not apply.
             if (native is Siemens.Engineering.Hmi.Screen.Screen || native is Siemens.Engineering.Hmi.RuntimeScripting.VBScript) HmiLibraryLink.RequireNoLink(native);
         }
 

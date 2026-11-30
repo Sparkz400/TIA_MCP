@@ -64,11 +64,13 @@ namespace TiaMcp.Openness.V21
                 throw new BridgeException("CompileScopeChanged", "The compile targets differ from the reviewed preview.");
             change.Stages.Add("compiler_dispatching");
             WriteChangeJournal(change);
-            if (change.Kind == "project_compile") return DeviceCompilation.Compile(project, null, change.ObjectNames);
+            // A compile-only change is applied only with complete diagnostics, so pre-existing findings are listed in full.
+            int budget = DeviceCompilation.ComparisonMessageBudget;
+            if (change.Kind == "project_compile") return DeviceCompilation.Compile(project, null, change.ObjectNames, budget);
             CompilerResult result;
             if (change.Kind == "device_compile") result = DeviceCompilation.Entries(project).Single(entry => entry.Path == change.ObjectNames[0]).Item.GetService<ICompilable>().Compile();
             else result = LibraryHmiCompiler(ResolveHmiTarget(project, ChangeObject(change.Payload, "target"))).Compile();
-            return new JObject { ["errorCount"] = result.ErrorCount, ["warningCount"] = result.WarningCount, ["targets"] = new JArray(DeviceCompilation.Describe(result, change.ObjectNames[0])),
+            return new JObject { ["errorCount"] = result.ErrorCount, ["warningCount"] = result.WarningCount, ["targets"] = new JArray(DeviceCompilation.Describe(result, change.ObjectNames[0], budget)),
                 ["scope"] = effect["coverage"].DeepClone(), ["runtimeVerified"] = false };
         }
     }

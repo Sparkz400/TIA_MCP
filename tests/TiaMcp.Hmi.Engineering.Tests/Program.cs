@@ -9,6 +9,27 @@ if (args.Length == 3 && args[0] == "--compare-classic-compile")
     return same ? 0 : 1;
 }
 
+// Replays the compile verdicts of a retained hmi_classic_screen_edit journal under the current rules: the edit's own compile
+// (NoNewProblems with the edited screens) and, when present, its rollback compile (rows, a cut baseline or revealed warnings).
+if (args.Length == 2 && args[0] == "--replay-screen-compile-journal")
+{
+    var journal = JObject.Parse(File.ReadAllText(args[1]));
+    var evidence = (JObject)journal["hmiEvidence"];
+    var baselineCompile = (JObject)evidence["baselineCompile"];
+    var edited = ClassicScreenCompileRules.EditedScreenNames((JObject)journal["preview"]["payload"]);
+    JArray revealedByEdit = null, capped = null;
+    bool edit = journal["compile"] is JObject compiled && ClassicScreenCompileRules.NoNewProblems(baselineCompile, compiled, edited, out revealedByEdit, out capped);
+    Console.WriteLine((edit ? "ACCEPT" : "REFUSE") + " edit compile" + (edit ? $" ({revealedByEdit.Count} revealed warnings, {capped.Count} capped targets)" : ""));
+    if (evidence["rollbackCompile"] is JObject rollback)
+    {
+        bool rows = ClassicScreenCompileRules.ProblemsUnchanged(baselineCompile, rollback);
+        bool cut = ClassicScreenCompileRules.CappedRollbackComparable(baselineCompile, rollback);
+        var revealed = ClassicScreenCompileRules.RollbackRevealedWarnings(baselineCompile, rollback, edited);
+        Console.WriteLine("rollback compile: rows " + (rows ? "equal" : "differ") + ", cut baseline " + cut + ", revealed warnings " + (revealed == null ? "refused" : revealed.Count.ToString()));
+    }
+    return 0;
+}
+
 if (args.Length == 2 && args[0] == "--check-screen-recovery-journal")
 {
     var manifest = ClassicScreenRecoveryRules.TerminalManifest(JObject.Parse(File.ReadAllText(args[1])));

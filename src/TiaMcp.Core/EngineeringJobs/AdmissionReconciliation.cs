@@ -66,7 +66,7 @@ public sealed record AdmissionReconciliation(EngineeringMutationAdmission Record
         && Value<string>(v, "verificationMode") == "classic-screen-terminal-in-open-project-v1"
         && Value<string>(v, "changeKind") == "hmi_classic_screen_edit"
         && Value<string>(v, "terminalState") is ("applied" or "rolled_back")
-        && Value<string>(v, "scopePolicy") == "classic-regular-screens-selected-hmi-v1"
+        && Value<string>(v, "scopePolicy") == "classic-screens-templates-popups-selected-hmi-v2"
         && ReconciliationChecks
             .All(p => v[p]?.GetValueKind() == JsonValueKind.True)
         && v["projectIsModified"]?.GetValueKind() == JsonValueKind.False

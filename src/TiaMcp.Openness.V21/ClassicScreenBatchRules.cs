@@ -32,15 +32,16 @@ namespace TiaMcp.Model
                     if (string.IsNullOrEmpty(target.Value<string>(key)) || target.Value<string>(key) != first.Value<string>(key))
                         throw new ArgumentException("All screens must belong to the same HMI, project copy and attachment generation.");
                 string path = target.Value<string>("objectPath");
-                if (target.Value<string>("family") != "classic" || string.IsNullOrEmpty(path)
-                    || !path.StartsWith(first.Value<string>("hmiPath") + "/screens/", StringComparison.Ordinal) || !paths.Add(path))
-                    throw new ArgumentException("Only distinct existing regular Classic screen paths are allowed.");
+                int kind = Array.FindIndex(HmiPreservationRules.ClassicScreenEditSegments, s => path != null && path.StartsWith(first.Value<string>("hmiPath") + s, StringComparison.Ordinal));
+                if (target.Value<string>("family") != "classic" || string.IsNullOrEmpty(path) || kind < 0 || !paths.Add(path))
+                    throw new ArgumentException("Only distinct existing Classic regular screen, screen template or pop-up screen paths are allowed.");
                 string xml = member.Value<string>("xml");
                 total += xml.Length;
                 if (xml.Length == 0 || xml.Length > MaxXmlLength || total > 8 * 1024 * 1024)
                     throw new ArgumentException("Screen XML is bounded to 2 MiB characters per screen and 8 MiB per batch.");
-                if (HmiPreservationRules.ClassicImportRoot(HmiPreservationRules.ReadXml(xml)).Name.LocalName != "Hmi.Screen.Screen")
-                    throw new ArgumentException("Only native regular-screen exports are accepted.");
+                // The document must be the native export of its path's kind: a template export for a /screenTemplates/ path, and so on.
+                if (HmiPreservationRules.ClassicImportRoot(HmiPreservationRules.ReadXml(xml)).Name.LocalName != HmiPreservationRules.ClassicScreenEditRoots[kind])
+                    throw new ArgumentException("Each screen needs the native export of its own kind (" + HmiPreservationRules.ClassicScreenEditRoots[kind] + ").");
             }
             return result.ToArray();
         }

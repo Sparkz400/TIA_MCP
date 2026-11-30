@@ -12,6 +12,6 @@ namespace TiaMcp.Openness.V21
     {
         private static List<DeviceCompilation.Entry> EngineeringDeviceEntries(Project project) => DeviceCompilation.Entries(project);
         private static IEnumerable<Device> EngineeringDevices(Project project) => EngineeringDeviceEntries(project).Select(entry => entry.Item);
-        private static JObject CompileDeviceProject(Project project, Action<string, string> journal = null) => DeviceCompilation.Compile(project, journal);
+        private static JObject CompileDeviceProject(Project project, Action<string, string> journal = null, int budget = DeviceCompilation.DefaultMessageBudget) => DeviceCompilation.Compile(project, journal, null, budget);
     }
 }

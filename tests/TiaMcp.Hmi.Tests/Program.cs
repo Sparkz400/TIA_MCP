@@ -116,4 +116,10 @@ count++;
 foreach (var (kind, section) in new[] { ("hmiTag", "screens"), ("hmiModelNode", "tags"), ("hmiScreen", "model"), ("hmiBogus", "alarms") })
     try { HmiInspectionRules.RequireTargetKind(kind, section, false); Check(false, kind + " must be refused for section " + section + "."); }
     catch (ArgumentException error) { Check(error.Message.Contains(kind), "The refusal names the wrong kind."); }
+// A PC station's IE CP and WinCC RT application share the station name and so the owner path; the hmiPath's software name decides.
+Check(HmiInspectionRules.ExactOwnerRefusal(2, 1) == null, "Same-named siblings resolve to the one item exposing the exact HMI software.");
+Check(HmiInspectionRules.ExactOwnerRefusal(1, 1) == null, "A unique owner exposing the exact HMI software resolves.");
+Check(HmiInspectionRules.ExactOwnerRefusal(2, 2) == "AmbiguousTarget", "Two owners exposing the same HMI software name stay ambiguous.");
+Check(HmiInspectionRules.ExactOwnerRefusal(0, 0) == "HmiTargetNotFound", "No item on the owner path is not found.");
+Check(HmiInspectionRules.ExactOwnerRefusal(2, 0) == "HmiTargetNotFound", "Items on the path without the exact HMI software are not an HMI owner.");
 Console.WriteLine($"{count} HMI inspection contract checks passed. Native qualification remains separate.");
