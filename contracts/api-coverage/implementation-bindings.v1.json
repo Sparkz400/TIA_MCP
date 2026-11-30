@@ -297,8 +297,8 @@
     },
     {
       "path": "contracts/feature-catalog.v1.json",
-      "sha256": "d3fc87cc632df0f01935b994aca01e04abe5f62511b430c8e57f5dcf9dc10747",
-      "bytes": 1976802
+      "sha256": "5960b9fb13e33f8d9a6dd5b150f9f94f08fc49786d407109e8137152e5f44ceb",
+      "bytes": 1977270
     },
     {
       "path": "contracts/fixture-manifest.schema.json",
@@ -3237,8 +3237,8 @@
     },
     {
       "path": "src/TiaMcp.Openness.V21/OpennessSession.PlcTagReferences.cs",
-      "sha256": "60500af30d2190884d5665ba7d42cb0ab0c1330707cc94dc42a17a3739b0fe00",
-      "bytes": 24701
+      "sha256": "65acf0fabfe403e316abcc57ccaa4c595ceeb975f5302258c352a7d094fe71ce",
+      "bytes": 26273
     },
     {
       "path": "src/TiaMcp.Openness.V21/OpennessSession.ProjectModel.TypedPreview.cs",
@@ -3572,8 +3572,8 @@
     },
     {
       "path": "src/TiaMcp.Openness.V21/PlcSourceScanner.cs",
-      "sha256": "d537748e066bbddf1d4cf2fe37303acdd85c59dcf66b98aff14d1a1676dab17c",
-      "bytes": 15847
+      "sha256": "045992116d2b87cc1e3785676a995c92fecdb0823bd1d076803a57fb251af801",
+      "bytes": 16433
     },
     {
       "path": "src/TiaMcp.Openness.V21/PlcSymbolModel.cs",
@@ -3582,8 +3582,8 @@
     },
     {
       "path": "src/TiaMcp.Openness.V21/PlcTagReferenceRules.cs",
-      "sha256": "c2f9fdfbafd8373039093526cf1e9074418109e3679d4fe69fc3ce7762eb6f0b",
-      "bytes": 34962
+      "sha256": "a777f786885be24b17148d72cd3db59e0cf5d00b898adebc4ed43c26a1366c20",
+      "bytes": 35023
     },
     {
       "path": "src/TiaMcp.Openness.V21/PlcsimDiscoveryProbe.cs",
