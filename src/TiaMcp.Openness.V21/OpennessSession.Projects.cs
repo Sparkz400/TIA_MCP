@@ -31,23 +31,111 @@ namespace TiaMcp.Openness.V21
             // Reserve space for a native project name. An archive may still have a longer
             // name; native retrieval fails without modifying an existing open project.
             if (directory.Length > 80) throw new BridgeException("RecoveryPathTooLong", "Use a shorter artifact directory for TIA's project path limit.");
+            // A UMAC login arrives only as the Host's sealed envelope for this admitted lease, bound to this exact archive.
+            var login = RoutedCredentials.ParseUmacRequest(args["umac"]);
+            if (login != null && login.Reference == null) AdmittedUmacSlots("project_retrieve", args);
+            SecureString password = login == null ? null : OpenAdmittedUmac("project_retrieve", file.FullName, login);
+            var prompt = new UmacPrompt(login?.UserName, login?.UserType, password);
             Directory.CreateDirectory(directory);
             var result = Envelope();
             result["archive"] = artifact;
             result["destination"] = directory;
             try
             {
-                var project = _portal.Projects.Retrieve(file, new DirectoryInfo(directory));
+                var project = _portal.Projects.Retrieve(file, new DirectoryInfo(directory), prompt.Answer);
                 _retrievedProjectPaths.Add(project.Path.FullName);
                 result["project"] = ProjectInfo(project);
                 result["retrieved"] = true;
+                if (prompt.Requests > 0) RecordUmacLogin(project.Path.FullName, prompt);
+                if (login != null) result["umac"] = UmacRetrievedReport(prompt, project.Path.FullName);
                 return result;
             }
             catch (Exception exception)
             {
                 result["retrieved"] = false;
                 result["failure"] = exception.Message;
+                if (prompt.Requests > 0)
+                {
+                    // TIA extracts the archive before it asks for the login; the folder it leaves is reported as a fact.
+                    if (ExtractedProject(directory) is string extracted) result["extractedProjectPath"] = extracted;
+                    throw prompt.Refusal(exception, "project_retrieve", file.FullName, result,
+                        "TIA did not open the retrieved project: it is UMAC-protected. ");
+                }
                 throw new BridgeException("ArchiveRetrieveFailed", exception.Message, result);
+            }
+            finally { password?.Dispose(); }
+        }
+
+        // The one .ap21 TIA extracted into a retrieve destination (directly or one folder down), or null.
+        private static string ExtractedProject(string directory)
+        {
+            try
+            {
+                var found = Directory.Exists(directory) ? Directory.GetFiles(directory, "*.ap21", SearchOption.TopDirectoryOnly)
+                    .Concat(Directory.GetDirectories(directory).SelectMany(sub => Directory.GetFiles(sub, "*.ap21", SearchOption.TopDirectoryOnly))).Take(2).ToArray() : new string[0];
+                return found.Length == 1 ? Path.GetFullPath(found[0]) : null;
+            }
+            catch (Exception error) when (error is IOException || error is UnauthorizedAccessException) { return null; }
+        }
+
+        // Projects this session opened or retrieved with a UMAC login, by path: a later project_copy of one needs the login again.
+        private readonly Dictionary<string, (string UserName, string UserType)> _umacLogins = new Dictionary<string, (string, string)>(StringComparer.OrdinalIgnoreCase);
+
+        private void RecordUmacLogin(string projectPath, UmacPrompt prompt)
+        {
+            if (prompt.UserName != null) _umacLogins[projectPath] = (prompt.UserName, prompt.UserType);
+        }
+
+        // A retrieved or copied UMAC project lives at a new path; project_open of it later needs a credential bound to that path.
+        private static JObject UmacRetrievedReport(UmacPrompt prompt, string projectPath) => new JObject
+        {
+            ["userName"] = prompt.UserName, ["userType"] = prompt.UserType, ["loginRequested"] = prompt.Requests > 0, ["loginRequests"] = prompt.Requests,
+            ["reopen"] = new JObject
+            {
+                ["tool"] = "project_open", ["path"] = projectPath, ["expectedBinding"] = RoutedCredentials.UmacBinding(projectPath, prompt.UserName, prompt.UserType),
+                ["note"] = "To open this copy again later with project_open, store the password under this binding with the local credential CLI (TiaMcp.Host.exe --credential-store create --binding <file>) and pass that reference. Never send the password in chat.",
+            },
+        };
+
+        // Answers TIA's UMAC login request for one open or retrieve. With a login it answers once: a refused password is never
+        // resent, so a wrong one cannot loop or lock the account. Without one it answers nothing: the first request only records
+        // that the project is protected and stops the call, so no empty or guessed login reaches TIA. TIA calls it only for a
+        // protected project (ProjectComposition.Open/Retrieve, umacDelegate).
+        private sealed class UmacPrompt
+        {
+            internal readonly string UserName, UserType;
+            private readonly SecureString _password;
+            internal int Requests;
+
+            internal UmacPrompt(string userName, string userType, SecureString password) { UserName = userName; UserType = userType; _password = password; }
+
+            internal void Answer(UmacCredentials credentials)
+            {
+                Requests++;
+                if (_password == null) throw new BridgeException("UmacCredentialRequired", "TIA asked for a UMAC project login and none was given; nothing was sent to TIA.");
+                if (Requests > 1)
+                    throw new BridgeException("UmacLoginRejected", "TIA asked for the project login again, so the stored password for " + UserName + " was not accepted. It was not retried.");
+                credentials.Type = UserType == "global" ? UmacUserType.Global : UmacUserType.Project;
+                credentials.Name = UserName;
+                credentials.SetPassword(_password);
+            }
+
+            // The refusal of a call during which TIA asked for the login, whatever exception TIA wrapped the answer in: without a
+            // login the exact public binding to store, with one UmacLoginFailed or UmacLoginRejected.
+            internal BridgeException Refusal(Exception error, string tool, string boundPath, JObject details, string prefix)
+            {
+                details["nativeMessage"] = error.Message;
+                if (_password == null)
+                {
+                    details.Merge(RoutedCredentials.UmacRoute(tool, boundPath, null, null));
+                    return new BridgeException("UmacCredentialRequired", prefix + "No UMAC credential was given. Ask the user for the UMAC user name and type (never the password) and call " + tool +
+                        " again with umacUserName and umacUserType: the refusal then names the exact binding to store with the local credential CLI.", details);
+                }
+                details["umac"] = new JObject { ["userName"] = UserName, ["userType"] = UserType, ["loginRequested"] = true, ["loginRequests"] = Requests };
+                details["remediation"] = "Check the user name, user type and stored password against the project's UMAC users. TIA V21 words a wrong password as a deactivated account; the password was sent once and not retried, and a later call with the right password still succeeds.";
+                string message = prefix + "TIA did not accept the stored login for " + UserName + ": " + error.Message;
+                if (Requests > 1) return new BridgeException("UmacLoginRejected", message, details);
+                return new BridgeException("UmacLoginFailed", message, details);
             }
         }
 
@@ -69,37 +157,25 @@ namespace TiaMcp.Openness.V21
             // A UMAC login arrives only as the Host's sealed envelope (CredentialRoute); it opens for this exact path and user.
             var login = RoutedCredentials.ParseUmac(args["umac"]);
             Project project;
-            int umacCallbacks = 0;
             SecureString password = login == null ? null : RoutedCredentials.OpenUmac(login, file.FullName);
-            UmacDelegate answer = null;
-            if (password != null)
-                answer = credentials =>
-                {
-                    // One answer per open: a refused password is never resent, so a wrong one cannot loop or lock the account.
-                    if (++umacCallbacks > 1)
-                        throw new BridgeException("UmacLoginRejected", "TIA asked for the project login again, so the stored password for " + login.UserName + " was not accepted. It was not retried.");
-                    credentials.Type = login.UserType == "global" ? UmacUserType.Global : UmacUserType.Project;
-                    credentials.Name = login.UserName;
-                    credentials.SetPassword(password);
-                };
-            try { project = readOnly ? _portal.Projects.Open(file, answer, ProjectOpenMode.Secondary) : answer == null ? _portal.Projects.Open(file) : _portal.Projects.Open(file, answer); }
-            catch (BridgeException) { throw; }
+            // Always a delegate: without a login it only detects a protected project (TIA calls it for no other), so the
+            // refusal names the exact binding to store instead of TIA's localized message.
+            var prompt = new UmacPrompt(login?.UserName, login?.UserType, password);
+            try { project = readOnly ? _portal.Projects.Open(file, prompt.Answer, ProjectOpenMode.Secondary) : _portal.Projects.Open(file, prompt.Answer); }
             catch (Exception error)
             {
                 // TIA decides whether the open is possible; when it fails, name any other Portal that has the project open,
                 // since the native exception does not. Without such a Portal the native failure is reported unchanged.
                 IReadOnlyList<ProjectLockRules.PortalView> holders;
                 try { holders = ProjectLockRules.Holders(file.FullName, VisiblePortals(), _processId); }
-                catch (Exception) { throw error; }
+                catch (Exception) { if (prompt.Requests > 0) throw prompt.Refusal(error, "project_open", file.FullName, new JObject(), ""); throw error; }
                 if (holders.Count == 0)
                 {
                     // TIA never asked for the login: the failure is not about it and is reported unchanged.
-                    if (login == null || umacCallbacks == 0) throw;
-                    var umacDetails = new JObject { ["nativeMessage"] = error.Message, ["umac"] = UmacReport(login, umacCallbacks),
-                        ["remediation"] = "Check the user name, user type and stored password against the project's UMAC users. TIA V21 words a wrong password as a deactivated account; the password was sent once and not retried, and a later open with the right password still succeeds." };
-                    string umacMessage = "TIA did not open the project with the stored login for " + login.UserName + ": " + error.Message;
-                    if (umacCallbacks > 1) throw new BridgeException("UmacLoginRejected", umacMessage, umacDetails);
-                    throw new BridgeException("UmacLoginFailed", umacMessage, umacDetails);
+                    if (prompt.Requests == 0) throw;
+                    var refusal = prompt.Refusal(error, "project_open", file.FullName, new JObject(), "");
+                    if (login != null) refusal = new BridgeException(refusal.Code, "TIA did not open the project with the stored login for " + login.UserName + ": " + error.Message, refusal.Details);
+                    throw refusal;
                 }
                 var details = ProjectLockRules.Refusal(file.FullName, holders);
                 details["nativeMessage"] = error.Message;
@@ -107,6 +183,8 @@ namespace TiaMcp.Openness.V21
                     + ") has it open: " + error.Message, details);
             }
             finally { password?.Dispose(); }
+            if (prompt.Requests > 0) RecordUmacLogin(project.Path.FullName, prompt);
+            else _umacLogins.Remove(project.Path.FullName);
             // Mutation refusal keys on the native IsPrimary state, so a read-only request must read back as secondary.
             if (readOnly && project.IsPrimary)
             {
@@ -118,7 +196,7 @@ namespace TiaMcp.Openness.V21
             result["opened"] = true;
             result["readOnly"] = !project.IsPrimary;
             result["saved"] = false;
-            if (login != null) result["umac"] = UmacReport(login, umacCallbacks);
+            if (login != null) result["umac"] = UmacReport(login, prompt.Requests);
             return result;
         }
 
@@ -191,6 +269,8 @@ namespace TiaMcp.Openness.V21
                 new JObject { ["openProjects"] = new JArray(_portal.Projects.Select(p => p.Path?.FullName ?? p.Name)) });
             var source = SelectProject(args);
             if (source.IsModified) throw new BridgeException("UnsavedProject", "The open project has unsaved edits; the copy holds only the saved state. Save or discard them first.");
+            // The copy would need the UMAC login again, which this tool does not take; refuse before the source is closed.
+            if (_umacLogins.ContainsKey(source.Path.FullName)) throw UmacOpenCopyUnsupported(source.Path.FullName, false);
             string root = ArtifactDirectory(args);
             string archive = Path.Combine(root, EngineeringPaths.NewRecoveryArchiveName(root));
             string directory = EngineeringPaths.NewRecoveryDirectory(root, source.Name);
@@ -201,30 +281,37 @@ namespace TiaMcp.Openness.V21
             bool readOnlySource = !source.IsPrimary;
             result["sourceReadOnly"] = readOnlySource;
             Project copy;
-            if (!readOnlySource)
+            string sourcePath = source.Path.FullName;
+            // No login is sent; a request for one only names the protected copy instead of TIA's localized failure.
+            var prompt = new UmacPrompt(null, null, null);
+            try
             {
-                result["copyRoute"] = "archiveAndRetrieve";
-                source.Archive(new DirectoryInfo(Path.GetDirectoryName(archive)), Path.GetFileName(archive), ProjectArchivationMode.Compressed);
-                if (!File.Exists(archive)) throw new BridgeException("ArchiveFailed", "TIA did not produce the copy archive; the original stays open.", result);
-                result["archive"] = FileArtifact(new FileInfo(archive), "application/octet-stream");
-                source.Close();
-                result["sourceClosed"] = true;
-                Directory.CreateDirectory(directory);
-                copy = _portal.Projects.Retrieve(new FileInfo(archive), new DirectoryInfo(directory), null, ProjectOpenMode.Primary);
+                if (!readOnlySource)
+                {
+                    result["copyRoute"] = "archiveAndRetrieve";
+                    source.Archive(new DirectoryInfo(Path.GetDirectoryName(archive)), Path.GetFileName(archive), ProjectArchivationMode.Compressed);
+                    if (!File.Exists(archive)) throw new BridgeException("ArchiveFailed", "TIA did not produce the copy archive; the original stays open.", result);
+                    result["archive"] = FileArtifact(new FileInfo(archive), "application/octet-stream");
+                    source.Close();
+                    result["sourceClosed"] = true;
+                    Directory.CreateDirectory(directory);
+                    copy = _portal.Projects.Retrieve(new FileInfo(archive), new DirectoryInfo(directory), prompt.Answer, ProjectOpenMode.Primary);
+                }
+                else
+                {
+                    // V21 refuses Project.Archive on a secondary project ("not permitted in a read-only context", observed natively
+                    // on 14 November 2026). A secondary project has nothing to save, so close it and copy its saved folder instead;
+                    // the copy is opened as the primary project. The original folder is only read.
+                    result["copyRoute"] = "closeAndCopyFolder";
+                    var file = new FileInfo(sourcePath);
+                    source.Close();
+                    result["sourceClosed"] = true;
+                    var copied = CopyProjectFolder(file.Directory, new DirectoryInfo(Path.Combine(directory, file.Directory.Name)));
+                    result["copiedFiles"] = copied;
+                    copy = _portal.Projects.Open(new FileInfo(Path.Combine(directory, file.Directory.Name, file.Name)), prompt.Answer);
+                }
             }
-            else
-            {
-                // V21 refuses Project.Archive on a secondary project ("not permitted in a read-only context", observed natively
-                // on 14 November 2026). A secondary project has nothing to save, so close it and copy its saved folder instead;
-                // the copy is opened as the primary project. The original folder is only read.
-                result["copyRoute"] = "closeAndCopyFolder";
-                var file = new FileInfo(source.Path.FullName);
-                source.Close();
-                result["sourceClosed"] = true;
-                var copied = CopyProjectFolder(file.Directory, new DirectoryInfo(Path.Combine(directory, file.Directory.Name)));
-                result["copiedFiles"] = copied;
-                copy = _portal.Projects.Open(new FileInfo(Path.Combine(directory, file.Directory.Name, file.Name)));
-            }
+            catch (Exception) when (prompt.Requests > 0) { throw UmacOpenCopyUnsupported(sourcePath, true); }
             if (copy.Name != sourceName || !copy.Path.FullName.StartsWith(directory + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
                 throw new BridgeException("CopyVerificationFailed", "The copy is not the source project inside its new directory.", result);
             result["project"] = ProjectInfo(copy);
@@ -233,6 +320,12 @@ namespace TiaMcp.Openness.V21
             result["note"] = "The open project is now the copy; the original is closed and unchanged. Changes apply to the copy only.";
             return result;
         }
+
+        private static BridgeException UmacOpenCopyUnsupported(string sourcePath, bool sourceClosed) => new BridgeException("UmacOpenCopyUnsupported",
+            (sourceClosed ? "TIA asked for a UMAC login to open the copy, and project_open_copy takes none; the source was closed unchanged and nothing is open now. "
+                : "This project was opened with a UMAC login, and project_open_copy takes none; nothing was archived or closed. ") +
+            "Use project_copy with umacUserName, umacUserType and the umacCredential project_open used, then project_open of the copy.",
+            new JObject { ["sourcePath"] = sourcePath, ["sourceClosed"] = sourceClosed, ["alternative"] = "project_copy" });
 
         // Copies a closed project's folder file by file; links and junctions are refused so nothing outside the folder is read.
         private static int CopyProjectFolder(DirectoryInfo source, DirectoryInfo destination)
@@ -303,6 +396,13 @@ namespace TiaMcp.Openness.V21
             string directory = SharedMutationPlannedDestination("projectCopy", () => EngineeringPaths.NewRecoveryDirectory(root, source.Name));
             if (File.Exists(archive) || Directory.Exists(archive) || File.Exists(directory) || Directory.Exists(directory))
                 throw new BridgeException("ArtifactExists", "The planned copy destination already exists.");
+            // The copy opens with the source's UMAC login, which arrives only as the Host's sealed envelope for this admitted lease,
+            // bound to the source project's path (the credential project_open used). A protected source without one is refused first.
+            string sourcePath = source.Path.FullName;
+            var login = RoutedCredentials.ParseUmacRequest(args["umac"]);
+            if (login == null ? _umacLogins.ContainsKey(sourcePath) : login.Reference == null) AdmittedUmacSlots("project_copy", args);
+            SecureString password = login == null ? null : OpenAdmittedUmac("project_copy", sourcePath, login);
+            var prompt = new UmacPrompt(login?.UserName, login?.UserType, password);
             var result = Envelope();
             result["source"] = ProjectInfo(source);
             result["destination"] = directory;
@@ -316,19 +416,26 @@ namespace TiaMcp.Openness.V21
                 result["archive"] = artifact;
                 Directory.CreateDirectory(directory);
                 // Secondary mode keeps the open source as the only primary project.
-                copy = _portal.Projects.Retrieve(new FileInfo(archive), new DirectoryInfo(directory), null, ProjectOpenMode.Secondary);
+                copy = _portal.Projects.Retrieve(new FileInfo(archive), new DirectoryInfo(directory), prompt.Answer, ProjectOpenMode.Secondary);
                 result["project"] = ProjectInfo(copy);
                 if (copy.Name != source.Name || !copy.Path.FullName.StartsWith(directory + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
                     throw new BridgeException("CopyVerificationFailed", "The retrieved copy is not the source project inside its new directory.");
+                if (login != null) result["umac"] = UmacRetrievedReport(prompt, copy.Path.FullName);
             }
             catch (Exception exception)
             {
                 result["copied"] = false;
                 result["failure"] = exception.Message;
+                if (copy == null && prompt.Requests > 0)
+                {
+                    if (ExtractedProject(directory) is string extracted) result["extractedProjectPath"] = extracted;
+                    throw prompt.Refusal(exception, "project_copy", sourcePath, result, "TIA did not open the copy: the project is UMAC-protected. The source stays open and unchanged. ");
+                }
                 throw new BridgeException((exception as BridgeException)?.Code ?? "ProjectCopyFailed", exception.Message, result);
             }
             finally
             {
+                password?.Dispose();
                 // Two open projects with one name would make every later selector ambiguous.
                 if (copy != null)
                     try { copy.Close(); result["copyClosed"] = true; }

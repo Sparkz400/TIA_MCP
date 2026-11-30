@@ -8,7 +8,7 @@ using System.Text;
 
 namespace TiaMcp.Security
 {
-    /// <summary>Seals one credential-store secret for one admitted worker change apply, or for one project_open with a UMAC login.
+    /// <summary>Seals one credential-store secret for one admitted worker change apply or UMAC retrieve/copy, or for one project_open with a UMAC login.
     /// Compiled into both the Host and the V21 worker.</summary>
     internal static class CredentialRouteEnvelope
     {
@@ -23,6 +23,11 @@ namespace TiaMcp.Security
         // project_open with a UMAC login: its own domain, and a fresh Host nonce per call in place of a lease token.
         internal static byte[] ProjectOpenEntropy(string nonce, string projectPath, string userName, string userType, string credentialId, string bindingSha256) =>
             Fields("TiaMcp.ProjectOpenUmac.v1", "project_open", nonce, projectPath, userName, userType, credentialId, bindingSha256);
+
+        // project_retrieve and project_copy with a UMAC login: admitted like a change apply, so the envelope opens for one
+        // lease, one operation and the exact source it is bound to (the .zap21 archive, or the copied project's .ap21).
+        internal static byte[] AdmittedUmacEntropy(string leaseToken, string operation, string sourcePath, string userName, string userType, string credentialId, string bindingSha256) =>
+            Fields("TiaMcp.AdmittedUmac.v1", operation, leaseToken, sourcePath, userName, userType, credentialId, bindingSha256);
 
         private static byte[] Fields(params string[] fields)
         {

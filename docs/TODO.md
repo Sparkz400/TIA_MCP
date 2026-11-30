@@ -136,6 +136,17 @@ with evidence from an owned fixture.
   it cannot be curated as it is (checked 25 November): it has no completion flag or tool-call list, so
   `scripts/curate_evidence.py` would record it as failed, the Debug binaries that ran are gone, it holds user-profile
   paths, and it does not cover the global user. Binding needs a rerun. The matrix was not changed.
+- [ ] **UMAC-protected retrieve and copy, native run:** `project_retrieve` of an archive of a UMAC-protected
+  project failed with `ArchiveRetrieveFailed` after TIA extracted it ("the project is protected"), and a user then
+  typed the password into the chat. Done offline on 30 November: `project_retrieve` and `project_copy` take the UMAC
+  login (bound to the archive path or the copied project's path), every UMAC refusal carries `credentialGuidance` with
+  the binding and the local CLI command, and a call without a login is detected by TIA's callback
+  ([route](reference/protected-credentials.md#retrieve-and-copy-umac-route)). Not yet run natively on an owned
+  protected scratch: `project_retrieve` without a login (does TIA call the callback after extracting, how does it
+  report a callback that answers nothing, is `extractedProjectPath` set), with the right and a wrong stored login,
+  `project_copy` of a project opened with a login (secondary retrieve), `project_open_copy` refusing it, and
+  `project_open` without a login now passing a callback (`UmacCredentialRequired` instead of TIA's message; an
+  unprotected project must still open unchanged).
 
 ## Field findings from a Classic RT Advanced HMI repair (30 November)
 

@@ -69,19 +69,26 @@ public sealed partial class TiaTools
         => Call("project_save", new { projectName }, cancellationToken);
 
     [McpServerTool(Name = "project_open", Destructive = false, OpenWorld = false)]
-    [Description("Open an exact existing .ap21 project in an empty worker-owned instance: tia_start first, project_close any open project. Does not upgrade, save or download; edit only copies or test projects. readOnly=true refuses exports and mutations. ProjectLocked: open readOnly, use project_open_copy or close it there. UMAC projects need umacUserName, umacUserType (project or global) and a stored umacCredential; no raw passwords, login never retried. Not qualified when protected.")]
+    [Description("Open an exact existing .ap21 project in an empty worker-owned instance: tia_start first, project_close any open project. Does not upgrade, save or download; edit only copies or test projects. readOnly=true refuses exports and mutations. ProjectLocked: open readOnly, use project_open_copy or close it there. UMAC projects need umacUserName, umacUserType and a stored umacCredential; umacUserName alone returns the binding to store locally. Never ask for the password; login never retried. Not qualified when protected.")]
     public Task<CallToolResult> ProjectOpen(string path, CancellationToken cancellationToken, bool readOnly = false,
-        [Description("UMAC user name for a protected project; requires umacCredential.")] string? umacUserName = null,
+        [Description("UMAC user name for a protected project. Without umacCredential the call only returns the exact binding to store.")] string? umacUserName = null,
         [Description("project (default) or global.")] string umacUserType = "project",
         [Description("protected-credential-reference.v1 object holding that user's password.")] JsonElement? umacCredential = null,
         [Description("Credential vault: default or a 32-character lowercase hex name.")] string? vaultName = null)
     {
-        bool login = umacCredential is { ValueKind: not JsonValueKind.Null and not JsonValueKind.Undefined };
-        if (login != (umacUserName is not null)) throw new McpException("umacUserName and umacCredential go together.");
-        if (!login) return Call("project_open", new { path, readOnly }, cancellationToken);
+        var umac = Umac(umacUserName, umacUserType, umacCredential, vaultName);
+        return Call("project_open", umac is null ? new { path, readOnly } : (object)new { path, readOnly, umac }, cancellationToken);
+    }
+
+    // The public UMAC login of project_open, project_retrieve and project_copy; null without one. A user without a credential
+    // asks for the exact binding: the call is refused with it (UmacCredentialRequired) before anything is opened or retrieved.
+    private object? Umac(string? userName, string userType, JsonElement? credential, string? vaultName)
+    {
+        bool reference = credential is { ValueKind: not JsonValueKind.Null and not JsonValueKind.Undefined };
+        if (userName is null) return reference ? throw new McpException("umacCredential needs umacUserName.") : null;
         if (options.TiaVersion == 19) throw new McpException("UMAC project login is V21-only; the V19 adapter opens unprotected projects only.");
-        if (umacUserType is not ("project" or "global")) throw new McpException("umacUserType must be project or global.");
-        return Call("project_open", new { path, readOnly, umac = new { userName = umacUserName, userType = umacUserType, vaultName, reference = umacCredential } }, cancellationToken);
+        if (userType is not ("project" or "global")) throw new McpException("umacUserType must be project or global.");
+        return new { userName, userType, vaultName, reference = reference ? credential : null };
     }
 
     [McpServerTool(Name = "project_archive", Destructive = false, OpenWorld = false)]
@@ -90,9 +97,17 @@ public sealed partial class TiaTools
         => Call("project_archive", new { projectName, mode, artifactDirectory = Path.Combine(options.ArtifactsDirectory, "archives") }, cancellationToken);
 
     [McpServerTool(Name = "project_copy", Destructive = false, OpenWorld = false)]
-    [Description("Copy the saved state of an open project into a new unique directory under the host's copies artifacts, in a worker-owned instance started with tia_start: archive, retrieve as a secondary project, verify name and location, close the copy. The source stays open and is never saved or changed; unsaved source edits are refused. Returns the copy's path and identity plus the archive hash; open it with project_open in a fresh instance.")]
-    public Task<CallToolResult> ProjectCopy(CancellationToken cancellationToken, string? projectName = null)
-        => Call("project_copy", new { projectName, artifactDirectory = Path.Combine(options.ArtifactsDirectory, "copies") }, cancellationToken);
+    [Description("Copy the saved state of an open project into a new unique directory under the host's copies artifacts, in a worker-owned instance started with tia_start: archive, retrieve as a secondary project, verify name and location, close the copy. The source stays open and is never saved or changed; unsaved source edits are refused. Returns the copy's path and identity plus the archive hash; open it with project_open in a fresh instance. A UMAC-protected source needs the umacUserName, umacUserType and umacCredential project_open used.")]
+    public Task<CallToolResult> ProjectCopy(CancellationToken cancellationToken, string? projectName = null,
+        [Description("UMAC user name for a protected source. Without umacCredential the call only returns the exact binding to store.")] string? umacUserName = null,
+        [Description("project (default) or global.")] string umacUserType = "project",
+        [Description("protected-credential-reference.v1 object bound to the source project's path, user and type.")] JsonElement? umacCredential = null,
+        [Description("Credential vault: default or a 32-character lowercase hex name.")] string? vaultName = null)
+    {
+        var umac = Umac(umacUserName, umacUserType, umacCredential, vaultName);
+        string artifactDirectory = Path.Combine(options.ArtifactsDirectory, "copies");
+        return Call("project_copy", umac is null ? new { projectName, artifactDirectory } : (object)new { projectName, artifactDirectory, umac }, cancellationToken);
+    }
 
     [McpServerTool(Name = "plc_compare", ReadOnly = true, Destructive = false, OpenWorld = false)]
     [Description("Offline compare of one PLC's software with exactly one target: another PLC in the same project (targetPlcPath) or a library (libraryId from library_list/library_open). Returns the bounded native compare tree (left/right names, state, detail, children) with explicit truncation. No online compare; states are not runtime equivalence.")]
@@ -106,9 +121,17 @@ public sealed partial class TiaTools
         => Call("project_upgrade", new { path, expectedSha256, artifactDirectory = Path.Combine(options.ArtifactsDirectory, "upgrades") }, cancellationToken);
 
     [McpServerTool(Name = "project_retrieve", Destructive = false, OpenWorld = false)]
-    [Description("Retrieve an exact .zap21 archive with a required SHA-256 into a new unique directory in an empty worker-owned TIA instance. Supports explicit checkpoint recovery after a restart. Never overwrites an existing project.")]
-    public Task<CallToolResult> ProjectRetrieve(string archivePath, string expectedSha256, CancellationToken cancellationToken)
-        => Call("project_retrieve", new { archivePath, expectedSha256, artifactDirectory = Path.Combine(options.ArtifactsDirectory, "recovery") }, cancellationToken);
+    [Description("Retrieve an exact .zap21 archive with a required SHA-256 into a new unique directory in an empty worker-owned TIA instance. Supports explicit checkpoint recovery after a restart. Never overwrites an existing project. A UMAC-protected archive needs umacUserName, umacUserType and a stored umacCredential bound to the archive path; umacUserName alone returns the binding to store locally. Never ask for the password.")]
+    public Task<CallToolResult> ProjectRetrieve(string archivePath, string expectedSha256, CancellationToken cancellationToken,
+        [Description("UMAC user name for a protected archive. Without umacCredential the call only returns the exact binding to store.")] string? umacUserName = null,
+        [Description("project (default) or global.")] string umacUserType = "project",
+        [Description("protected-credential-reference.v1 object bound to the archive path, user and type.")] JsonElement? umacCredential = null,
+        [Description("Credential vault: default or a 32-character lowercase hex name.")] string? vaultName = null)
+    {
+        var umac = Umac(umacUserName, umacUserType, umacCredential, vaultName);
+        string artifactDirectory = Path.Combine(options.ArtifactsDirectory, "recovery");
+        return Call("project_retrieve", umac is null ? new { archivePath, expectedSha256, artifactDirectory } : (object)new { archivePath, expectedSha256, artifactDirectory, umac }, cancellationToken);
+    }
 
     [McpServerTool(Name = "software_inspect", ReadOnly = true, Destructive = false, OpenWorld = false)]
     [Description("Inspect PLC tag tables, tags/constants, PLC data types, software units and their blocks, bounded, reporting missing or unsupported scope. Filters: groupPath (group names from the top, or a path from groups[]) and namePrefix (case-insensitive; a tag table whose own name does not match lists only its matching tags and constants); then only matches count against maxItems. include (comma-separated: blocks, tags, constants, types, technology) reads only those sections; compact=true returns tags as name, dataType, logicalAddress.")]
