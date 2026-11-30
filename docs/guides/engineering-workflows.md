@@ -27,6 +27,30 @@ Preparation returns `changeId`, `previewHash`, `preview`, `journalPath`, and `st
 
 `checkpointSave: true` **saves the entire current in-memory project**, including previously unsaved user edits, before creating `before.zap21`. Siemens requires a saved project for archiving. The worker will not apply a mutation unless that archive exists and its SHA-256 has been recorded. `save: true` after mutation requires `compile: true` and passed compile verification.
 
+### Unsaved edits that are not this tool's
+
+Someone may be editing the same project in the TIA editor while a change is prepared. Their unsaved edits would be saved by the checkpoint too. Every change result therefore carries `projectSave.unsavedEditsNotByThisTool`, a warning, not a refusal:
+
+- `true`: the project has unsaved edits that this worker session did not make. `change_prepare` says that `checkpointSave` will save them, `change_apply` that it saved them. Ask the user before applying.
+- `false`: the project has no unsaved edits.
+- `null`: this worker session left unsaved edits itself, for example a change applied with `save: false` or a failed change. Edits made on top of them cannot be told apart.
+
+`projectSave.unsavedEdits` gives the assessment at prepare (`atPrepare`) and right before the checkpoint save (`atCheckpoint`). Each has a `basis`, the save state it compared with (`lastLeftByThisSession`) and a `note`. The field sits beside the hash-bound preview, not in it; `preview.isModified` is unchanged.
+
+The signal is TIA's `Project.IsModified` and `Project.LastModified`, read the same way for every change kind. The worker records them, per TIA process and project path, whenever it leaves a project:
+
+- after each `change_apply`, including a failed one past the checkpoint save, and library changes;
+- after `project_save`;
+- after a read that left a saved project modified (`cax_export`, `device_inventory_capture`, `project_text_export`, `library_update_check` and the generated-source formats of `block_read`).
+
+Change fingerprints are not compared, because they differ by kind: `hmi_classic_screen_edit` fingerprints its screen scope (`ClassicScreenCapturedFingerprint`) and the other kinds the project content (`EngineeringFingerprint`). A save outside the worker changes `LastModified`, so the edits after it count as someone else's.
+
+Limits:
+
+- The record lives in the worker process. After a worker restart, earlier unsaved edits count as not this tool's.
+- That TIA sets `IsModified` for every edit in its editor is not natively verified yet ([TODO](../TODO.md)).
+- `library_*` previews keep their own `unsavedTargetEdits` ([library management](library-management.md)).
+
 ### Large inputs and summary results
 
 A long SCL source or a full LAD block XML does not have to be pasted into the call. `source_upsert` takes `sourceRef` instead of `source`, and `block_import_xml` takes `xmlRef` instead of `xml`. The reference is either:

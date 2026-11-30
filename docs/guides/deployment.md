@@ -100,6 +100,66 @@ Qualification-only options register gated test tools and interruption points for
 
 As the first argument, `--credential-store` and `--ua-identity-store` run the [protected credential](../reference/protected-credentials.md) and OPC UA identity commands instead of the server. `--session-relay-server` and `--session-relay-client` are internal to `Start-TiaMcp.ps1 -InteractiveSession`.
 
+## Developer checkout route
+
+A release update takes three steps: a new bundle (`Package.ps1`), an elevated `Setup-TiaMcp.ps1` that registers the new worker hash, and a new client configuration. To try a fix on the development machine, let the MCP client start the checkout's own Debug build instead. This route is unpackaged and for development only, never for production.
+
+Once per machine, grant the registration from an elevated PowerShell ([development builds](openness-application-registration.md#development-builds)):
+
+```powershell
+.\scripts\Register-DevOpennessWorker.ps1 -Grant
+```
+
+After that, every Debug build of `TiaMcp.Openness.V21` writes its own AllowList entry, and TIA does not ask again. Build the checkout and write the client entry:
+
+```powershell
+.\scripts\Build.ps1
+.\scripts\New-McpConfiguration.ps1 -CheckoutPath 'C:\Dev\repos\TIA_MCP' -Toolsets 'core,hmi,library' -TimeoutSeconds 600
+```
+
+The generator writes one stdio server that runs the Host directly, without the bundle launcher:
+
+```json
+{
+  "mcpServers": {
+    "tia-v21": {
+      "command": "C:\\Dev\\repos\\TIA_MCP\\src\\TiaMcp.Host\\bin\\Debug\\net10.0-windows\\TiaMcp.Host.exe",
+      "args": [
+        "--worker", "C:\\Dev\\repos\\TIA_MCP\\src\\TiaMcp.Openness.V21\\bin\\Debug\\net48\\TiaMcp.Openness.V21.exe",
+        "--sim-worker", "C:\\Dev\\repos\\TIA_MCP\\src\\TiaMcp.Simulator.V8\\bin\\Debug\\net48\\TiaMcp.Simulator.V8.exe",
+        "--artifacts", "C:\\Dev\\repos\\TIA_MCP\\artifacts",
+        "--timeout-seconds", "600",
+        "--toolsets", "core,hmi,library"
+      ]
+    }
+  }
+}
+```
+
+Copy that entry into the client's MCP configuration. Other details:
+
+- The worker paths are explicit, so a worktree uses its own build and never the main checkout's.
+- `--artifacts` defaults to the checkout's `artifacts` folder, the Host's own default. Pass `-ArtifactsDirectory "$env:LOCALAPPDATA\TiaMcp\artifacts"`, the release launcher's default, to keep reading the release Host's change journals and to keep project paths short.
+- `-TiaApiDirectory`, `-SimulatorApiDirectory`, `-GitExecutable` and `-UaClientIdentity` become the matching Host options ([Host options](#host-options)).
+- The server keeps the name `tia-v21`, so tool names and client permission rules stay the same. `-ServerName 'tia-v21-dev'` keeps a release server beside it.
+- Set the client's tool timeout above `--timeout-seconds`. Long operations get `--long-timeout-seconds` (default 900) instead.
+- The generator warns about executables that are not built yet.
+
+To rebuild:
+
+1. Stop the server in the client. A running Host and worker lock their executables, so the build cannot replace them.
+2. Run `.\scripts\Build.ps1`, or build the changed projects in Debug, for example `dotnet build src\TiaMcp.Openness.V21 -c Debug`.
+3. Reconnect the server, then call `host_build_identity`.
+
+In the result, `files[].path` points into the checkout's `bin\Debug` folders and `bundle` is null. `runningMatchesDisk` false means the Host still runs the build it started with; restart it.
+
+Limits of this route:
+
+- No manifest, no `Verify-TiaMcpBundle.ps1` and no recorded source commit. The commit is whatever the checkout holds.
+- It runs locally only: no SSH (`-SshHost`), no `-InteractiveSession` and no `-StrictBundle`. Start the Host with `--diagnose` or `--check-openness-registration` directly when needed.
+- The `-Grant` lets any process of that user allow its own executable under the worker's name. Do not grant it on shared or production engineering machines.
+- A Release worker build is not registered, so only the Debug build fits this route.
+
 ## Portable package without Siemens
 
 Build on Windows with PowerShell 7 and the .NET SDK from `global.json`:
