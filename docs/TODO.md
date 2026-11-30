@@ -219,6 +219,31 @@ its RT application share the station name (CHANGELOG, Fixed).
   Run it once from a client with a granted AllowList: attach, a read and `host_build_identity` before and after a worker
   rebuild.
 
+## Source patches and multi-source changes (30 November)
+
+Two pains from a field repair: changing ten lines of an SCL FC meant exporting its generated source by hand, patching
+it in a script and sending the whole text (a stale export could be patched), and related repairs in different block
+groups became separate changes, each with its own checkpoint and compile. `source_upsert` now takes a line `patch`
+against the block's generated source and `items` of several sources under one checkpoint, compile and rollback
+([guide](guides/engineering-workflows.md#patch-a-blocks-source), CHANGELOG). Offline tests only; the worker compiles
+natively.
+
+- [ ] **Native check of the patch route** on an owned scratch, in this order:
+  1. `block_read format=generatedSource` of an SCL FC and of an STL FC returns `source.sha256` equal to the artifact hash.
+  2. Two reads in a row, and a `source_upsert` patch prepared right after a read, give the same hash. This proves that generation is byte-stable, which the base check relies on.
+  3. A patch with a wrong hash refuses with `SourcePatchBaseMismatch`, and one with a wrong line with `SourcePatchLineMismatch`, both with the project unchanged.
+  4. A ten-line patch applies with compile and save. The `source-refresh-comparison` shows the number and interface unchanged and the body changed.
+  5. A patch of an inconsistent SCL FC (an unresolved tag) applies, and its preview reports `backupMatchesBase: true`.
+  6. The encoding TIA writes is UTF-8 with or without BOM; a code-page file would refuse with `UnsupportedSourceEncoding`.
+  7. A block of a software unit with a namespace regenerates as the same block (`SourceScopeMismatch` otherwise).
+- [ ] **Native check of multi-source changes:** in an owned scratch with FCs in two block groups, run one `source_upsert` whose two `items` sit in different groups (one source, one patch), with compile and save.
+  - Each item's external source is created (named `TiaMcp_<changeId>_000`, `_001`) and generated into its own group.
+  - The `source-refresh-comparison` rows carry each item's index.
+  - The post-save check passes.
+  - `change_restore` restores both blocks.
+  - Also check a batch whose item 1 calls an FB that item 0 creates, applied in that order.
+- [ ] **Cross-scope source batches** (not built): items in different software units refuse with `ScopeMismatch`. Each unit has its own external-source group and namespace, and the batch shares one scope selector. Lift this only with per-item scope selection and a native run.
+
 ## Audit follow-ups (25 November)
 
 A check of the repository, the installed server and CI on 25 November. Fixed the same day, offline tests only: the

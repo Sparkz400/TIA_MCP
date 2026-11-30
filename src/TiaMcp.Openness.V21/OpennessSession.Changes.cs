@@ -330,7 +330,14 @@ namespace TiaMcp.Openness.V21
                     if (change.Kind == "hmi_classic_screen_edit") VerifyHmiEngineeringPreservation(change, project, "after-save");
                     if (change.Kind == TagTableImportRules.Kind && save) VerifyScopedTagImport(change);
                     // A generated block can be present right after generation and gone after compile/save (R_TRIG/F_TRIG instance DBs, native probe w9p).
-                    if (change.Kind == "source_upsert") { VerifyExpectedBlocksExist(change, SelectPlc(change.Selector)); change.Stages.Add("source_blocks_verified_after_save"); }
+                    // A batch verifies each item in its own group.
+                    if (change.Kind == "source_upsert")
+                    {
+                        foreach (var target in change.BatchMembers ?? new List<EngineeringChange> { change })
+                            try { VerifyExpectedBlocksExist(target, SelectPlc(change.Selector)); }
+                            catch (BridgeException error) when (target.BatchIndex is int index) { throw new BridgeException(error.Code, "items[" + index + "]: " + error.Message, error.Details); }
+                        change.Stages.Add("source_blocks_verified_after_save");
+                    }
                     if (change.Kind == "certificate_create") { VerifyCreatedCertificateAfterSave(change, project); change.Stages.Add("certificate_verified_after_save"); }
                     if (change.Kind == "instance_db_create") { VerifyInstanceDb(change, SelectPlc(change.Selector)); change.Stages.Add("instance_db_verified_after_save"); }
                     // A batch is read back item by item again after compile and save.
@@ -469,8 +476,17 @@ namespace TiaMcp.Openness.V21
         private static JObject PreviewPayload(EngineeringChange change)
         {
             var payload = (JObject)change.Payload.DeepClone();
+            // A source batch's items carry their own sources, each persisted as that item's prepared input: by length and hash too.
+            if (change.Kind == "source_upsert" && change.BatchMembers != null && payload["items"] is JArray items)
+                foreach (var item in items.OfType<JObject>()) HashPersistedText(item);
             // A Classic screen reconciliation re-reads its exact request from the journal preview.
             if (change.InputPath == null || change.Kind == "hmi_classic_screen_edit") return payload;
+            HashPersistedText(payload);
+            return payload;
+        }
+
+        private static void HashPersistedText(JObject payload)
+        {
             foreach (var name in PersistedTextFields)
                 if (payload[name]?.Type == JTokenType.String)
                 {
@@ -478,7 +494,6 @@ namespace TiaMcp.Openness.V21
                     using (var sha = SHA256.Create())
                         payload[name] = new JObject { ["bytes"] = bytes.Length, ["sha256"] = BitConverter.ToString(sha.ComputeHash(bytes)).Replace("-", "").ToLowerInvariant() };
                 }
-            return payload;
         }
 
         // A prepared change nobody applied would otherwise live until detach. Past the TTL or the count the worker drops it; its journal stays
@@ -679,6 +694,11 @@ namespace TiaMcp.Openness.V21
             internal List<EngineeringChange> BatchMembers;
             // A batch item prepared again at apply, only for its checks: it writes no backup export.
             internal bool PreflightOnly;
+            // A batch member's index in payload.items; null for a change that is not a batch member.
+            internal int? BatchIndex;
+            // source_upsert with payload.patch: the ordinary source_upsert payload the patch resolved to (source, language,
+            // expectedBlockNames). The preview keeps the patch; the apply-time batch preflight reuses this.
+            internal JObject EffectivePayload;
             // block_number_set: the block kind and number the change takes, which no other item of a batch may take.
             internal string BlockNumberKey;
         }
