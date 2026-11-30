@@ -160,6 +160,8 @@ namespace TiaMcp.Openness.V21
             var matches = new List<Tuple<string, string, string>>();
             // Inside a batch change the block names come from the batch's one walk (OpennessSession.BatchLookups.cs).
             var index = objectKind == "block" ? CachedBlocks(plc) : null;
+            // Types likewise from the batch's one walk of the PLC's types.
+            var types = objectKind == "type" ? CachedTypes(plc) : null;
             foreach (var scope in SoftwareScopes(plc, budget))
             {
                 if (!string.IsNullOrWhiteSpace(explicitScope) && scope.Path != explicitScope) continue;
@@ -173,7 +175,12 @@ namespace TiaMcp.Openness.V21
                         if (names.Contains(block.Item.Name, StringComparer.OrdinalIgnoreCase) && (string.IsNullOrWhiteSpace(exactPath) || block.Path == exactPath) &&
                             (change.Namespace == null || (block.Item.Namespace ?? "") == change.Namespace))
                             matches.Add(Tuple.Create(scope.Path, block.Path, block.Item.Name));
-                if (objectKind == "type")
+                if (types != null)
+                    foreach (var type in types.InScope(scope.Path))
+                        if (names.Contains(type.Name, StringComparer.OrdinalIgnoreCase) && (string.IsNullOrWhiteSpace(exactPath) || type.Path == exactPath) &&
+                            (change.Namespace == null || type.Namespace == change.Namespace))
+                            matches.Add(Tuple.Create(scope.Path, type.Path, type.Name));
+                if (objectKind == "type" && types == null)
                     foreach (var type in ScopeTypes(scope, budget))
                         if (names.Contains(type.Item.Name, StringComparer.OrdinalIgnoreCase) && (string.IsNullOrWhiteSpace(exactPath) || type.Path == exactPath) &&
                             (change.Namespace == null || (type.Item.Namespace ?? "") == change.Namespace))
@@ -223,10 +230,13 @@ namespace TiaMcp.Openness.V21
         {
             var budget = new ScanBudget(50000);
             var index = kind == "block" ? CachedBlocks(plc) : null;
+            var types = kind == "block" ? null : CachedTypes(plc);
             foreach (var scope in SoftwareScopes(plc, budget))
             {
                 var candidates = index != null
                     ? index.InScope(scope.Path).Where(block => names.Contains(block.Name, StringComparer.OrdinalIgnoreCase)).Select(block => block.Namespace)
+                    : types != null
+                    ? types.InScope(scope.Path).Where(type => names.Contains(type.Name, StringComparer.OrdinalIgnoreCase)).Select(type => type.Namespace)
                     : kind == "block"
                     ? ScopeBlocks(scope, budget).Where(block => names.Contains(block.Item.Name, StringComparer.OrdinalIgnoreCase)).Select(block => block.Item.Namespace ?? "")
                     : ScopeTypes(scope, budget).Where(type => names.Contains(type.Item.Name, StringComparer.OrdinalIgnoreCase)).Select(type => type.Item.Namespace ?? "");

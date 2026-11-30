@@ -77,6 +77,22 @@ namespace TiaMcp.Openness.V21
 
         internal static bool KeepsBlockIndexDuringWrites(string kind) => BlockIndexDuringWrites.Contains(kind, StringComparer.Ordinal);
 
+        /// <summary>The kinds whose apply code keeps a batch's shared tag and constant names of the scope (BatchSymbolIndex)
+        /// exact across its writes, so the name collision check before each write reads it: tag_create and constant_create add
+        /// the created name after its readback, constant_set replaces a renamed constant's name after its readback. For every
+        /// other kind it is switched off before the first write.</summary>
+        internal static readonly string[] SymbolIndexDuringWrites = { "tag_create", "constant_create", "constant_set" };
+
+        internal static bool KeepsSymbolIndexDuringWrites(string kind) => SymbolIndexDuringWrites.Contains(kind, StringComparer.Ordinal);
+
+        /// <summary>The kinds whose apply code keeps a batch's shared dependency scan (BatchDependencyScan) exact across its
+        /// writes, so the dependency check before each delete reads it: block_delete removes the deleted block's row after its
+        /// readback (and exports again any block that turned inconsistent), tag_delete and constant_delete export the changed
+        /// table again before its next use. For every other kind it is switched off before the first write.</summary>
+        internal static readonly string[] DependencyScanDuringWrites = { "block_delete", "tag_delete", "constant_delete" };
+
+        internal static bool KeepsDependencyScanDuringWrites(string kind) => DependencyScanDuringWrites.Contains(kind, StringComparer.Ordinal);
+
         /// <summary>The per-item progress of a batch phase that progress.json carries as batchProgress, written before each item
         /// and once after the last (OpennessSession.ChangeBatch.cs). Diagnostic only, and cheap to write: no native read.</summary>
         /// <param name="stage">prepare, preflight or write.</param>

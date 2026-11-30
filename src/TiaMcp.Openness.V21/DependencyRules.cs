@@ -9,12 +9,20 @@ namespace TiaMcp.Openness.V21
     // Absence is evidence only for the exported offline objects, never runtime alias resolution.
     internal static class DependencyRules
     {
-        internal static bool Mentions(XDocument document, string name)
+        internal static bool Mentions(XDocument document, string name) => MentionsAny(Values(document), name);
+
+        /// <summary>Every attribute value and text node of an export, each distinct string once: all that <see cref="Mentions"/>
+        /// searches. A batch change keeps these per exported block and type instead of the document (BatchDependencyScan).</summary>
+        internal static string[] Values(XDocument document) => document.Descendants()
+            .SelectMany(element => element.Attributes().Select(attribute => attribute.Value).Concat(element.Nodes().OfType<XText>().Select(text => text.Value)))
+            .Distinct(StringComparer.Ordinal).ToArray();
+
+        /// <summary>True when one of <paramref name="values"/> contains <paramref name="name"/> as a whole token, ignoring case.</summary>
+        internal static bool MentionsAny(System.Collections.Generic.IEnumerable<string> values, string name)
         {
             if (string.IsNullOrWhiteSpace(name)) throw new ArgumentException("An explicit symbol name is required.", nameof(name));
-            string pattern = @"(?<![\p{L}\p{N}_])" + Regex.Escape(name) + @"(?![\p{L}\p{N}_])";
-            return document.Descendants().Any(element => element.Attributes().Any(attribute => Regex.IsMatch(attribute.Value, pattern, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)) ||
-                element.Nodes().OfType<XText>().Any(text => Regex.IsMatch(text.Value, pattern, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)));
+            var pattern = new Regex(@"(?<![\p{L}\p{N}_])" + Regex.Escape(name) + @"(?![\p{L}\p{N}_])", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+            return values.Any(value => pattern.IsMatch(value));
         }
 
         internal static XDocument WithoutSelectedDeclaration(XDocument document, string inspectedOwnerPath, string selectedOwnerPath, string kind, string name)

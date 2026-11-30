@@ -14,6 +14,8 @@ namespace TiaMcp.Openness.V21
     /// first need and then kept. It is valid only while nothing is written: the owner drops it before any write that could
     /// change a block's name, namespace, group or existence, and updates a number only after that number's verified readback.
     /// Siemens-free so its rules are tested offline (tests/TiaMcp.HardwareEngineering.Tests/BatchBlockIndexChecks.cs).
+    /// The same index holds a PLC's types for type_rename (CachedTypes), with no number kind and no number reader: types are
+    /// named per scope and namespace like blocks, and nothing asks a type for a number.
     /// </summary>
     /// <typeparam name="T">The native block entry a row stands for.</typeparam>
     internal sealed class BatchBlockIndex<T>
