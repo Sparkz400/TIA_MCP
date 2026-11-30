@@ -78,11 +78,68 @@ Tool argument objects below are sent as MCP `tools/call.arguments`.
 
 For a master copy, use `selection: [{"masterCopyPath": "<returned exact path>"}]` and explicitly specify `destinationComposition: "blocks"` or `"types"`. Master copies are native copied content; they do not acquire a version link merely because they came from a library.
 
+## Locate a missing block or type
+
+A compile can report that blocks call a block, or declare a data type, that exists
+neither in the PLC nor in its project library, because it belongs to a vendor or
+corporate global library. `library_locate` connects such a name to where it can be
+found. It is read-only: it compiles, opens, copies and instantiates nothing.
+
+```json
+{
+  "request": {
+    "projectName": "<exact project>",
+    "plcPath": "<returned PLC path>",
+    "names": ["Vendor_BrakeControl"]
+  }
+}
+```
+
+Instead of `names`, pass the `unresolvedSymbols` array of a compile result
+(`change_apply` of `plc_compile` returns it under `compile`), the `changeId` of that
+change, or `plcPath` alone for the newest compile of that PLC in this worker session.
+Only kinds `Block` and `Data type` are located; tags and constants are listed under
+`skipped`. Without any compile result the call fails with `ChangeNotFound` and the
+`plc_compile` route; compiling checkpoints and saves the project, so the locator never
+does it itself.
+
+Searched: the PLC itself when `plcPath` is known (every software scope), the selected
+project's library, and every global library already open in TIA or through
+`library_open`. Closed libraries of the installed catalog are listed under
+`notSearchedLibraries`; a closed library whose name starts the missing name is named
+in `closedLibraryHints`, as a hint only. Open it read-only (in TIA, or with
+`library_package_stage` and `library_open`) and call `library_locate` again.
+
+Each result has a `status`:
+
+| Status | Meaning | `nextStep` |
+| --- | --- | --- |
+| `presentInProject` | An object of that name is in the PLC, so it is not missing | Read the calling block; the error has another cause (namespace, software unit, kind, interface) |
+| `projectLibrary` | One type of that name in the project library | `library_instantiate` payload for the recommended version |
+| `globalLibrary` | One type of that name in one open global library | `library_instantiate` payload from that library (TIA copies the version into the project library), or `library_copy_elements` first |
+| `masterCopy` | Only a master copy holds it (by its name or a content name) | `library_instantiate` with `masterCopyPath`; a plain copy without a version link |
+| `ambiguous` | Several libraries, or several types, hold the name | None: choose by `libraryId` and `typeGuid`, compare with `library_compare` |
+| `notFound` / `unknown` | Not found; `unknown` when a library or the PLC walk was incomplete | Open the providing library and search again |
+| `notLibraryObject` | Reported as a tag or constant | Define it in the PLC or correct the reference |
+
+The recommended version is the committed default version, else the highest committed
+version; a type marked do-not-use gets none, as `library_instantiate` refuses it. A
+compiler kind `Block` matches code-block types; `Data type` matches PLC data types and
+code-block types (an FB declared as a multi-instance). HMI, drive and document types of
+the same name are listed under `otherMatches` and never recommended. Names compare
+exactly first, then case-insensitively; namespaces are not compared. `referencedBy` is
+the compiler message location of each report; the program is not searched for callers.
+Compile-derived names rely on TIA's English UI text (`Block "name" not defined`); see
+[G-013](../reference/openness-gaps.md#g-013-identify-compiler-messages-and-the-symbol-they-report-without-parsing-ui-text).
+The `nextStep` payload is prepared and reviewed with `change_prepare`; nothing is applied
+by the locator.
+
 ## Implemented operation groups
 
 | Operation | Change kinds / tools | Important restriction |
 | --- | --- | --- |
 | Global/project library discovery | `library_open/list/query/compare/close/capabilities` | Session IDs expire on detach. External open global libraries are read-only to this bridge. Sources are copied before native open/upgrade. |
+| Missing name lookup | `library_locate` | Read-only. Searches the PLC, the project library and global libraries already open; closed catalog libraries are listed, not opened. Names from the request, a compile result or a compile this worker already ran; never compiles. |
 | Update check | `library_update_check` | Native `UpdateCheck` of `libraryId` against an open project (`projectName`); `mode` `outOfDateOnly` (default) or `outOfDateAndUpToDate`. Returns the Siemens log messages depth-first, bounded by `maxItems` (1–1000) with explicit truncation. No update is performed. |
 | Create, persist, archive, upgrade | `library_create`, `library_save`, `library_archive`, `library_upgrade` | New managed paths; no overwrite of the original source. Upgrades are V14–V20 to installed V21, subject to Siemens validation. V13 and older native libraries are refused before any native call (`LibraryVersionUnsupported`). No downgrade. When V21 saves `<name>_V21` and its conversion log records success but returning the library fails, that saved library is opened and the native error is recorded. Elements whose product is not installed stay listed as `unavailable`. Read-only sources get a writable working copy; a source locked by another process is refused. |
 | Native type/version consumption | `library_instantiate` | Exact native GUIDs, committed usable dependency closure, typed PLC destination and native link readback. An already installed dependency is reused only with one native link to the identical type and version GUID and identical native version metadata; any other same-name object is a collision and is rejected. Unpreviewed new objects fail the change. TIA does not apply a software unit's namespace preset to library instances; an explicit `namespace` (dot-separated identifiers, software-unit `scopePath` only) is shown in the preview as `instanceNamespace` and set on the selected roots, with the namespace and the exact link read back. Created dependencies keep their type namespace. A master copy of a block or PLC data type takes the namespace too (`instanceNamespace.masterCopies`); tag tables have none. In a `NAMESPACE` SCL source V21 resolves unqualified names against the root namespace, so reference namespaced objects by their qualified names. |

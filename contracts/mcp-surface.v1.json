@@ -250,6 +250,7 @@
     "hmi_classic_screen_compose",
     "hmi_classic_tag_references",
     "hmi_content_fingerprint",
+    "library_locate",
     "project_archive",
     "project_close",
     "project_open_copy",
