@@ -45,11 +45,12 @@ namespace TiaMcp.Openness.V21
                 var project = target.Plc.Project;
                 // Generation can add an external source that the cleanup deletes, so it is guarded like a write.
                 EnsureProjectOffline(project);
+                string generated = Path.Combine(directory.FullName, name + extension);
                 using (_portal.ExclusiveAccess("TIA MCP: generate one external source file"))
                 {
                     bool modifiedBefore = project.IsModified;
                     var before = new HashSet<string>(sources.ExternalSources.Select(source => source.Name), StringComparer.Ordinal);
-                    sources.GenerateSource(new IGenerateSource[] { block != null ? block : type }, new FileInfo(Path.Combine(directory.FullName, name + extension)), GenerateOptions.None);
+                    sources.GenerateSource(new IGenerateSource[] { block != null ? block : type }, new FileInfo(generated), GenerateOptions.None);
                     // The API documents a file result only; anything it leaves in the project is removed and the group re-verified.
                     var added = sources.ExternalSources.Where(source => !before.Contains(source.Name)).ToList();
                     var removed = new JArray(added.Select(source => source.Name));
@@ -61,32 +62,66 @@ namespace TiaMcp.Openness.V21
                         ["projectModifiedBefore"] = modifiedBefore, ["projectModifiedAfter"] = project.IsModified };
                     RecordIfThisReadModified(project, modifiedBefore, kind + "_read");
                 }
+                if (File.Exists(generated)) result["source"] = GeneratedSourceView(generated, block != null && extension != ".db");
             }
             result["completeness"] = new JObject { ["complete"] = true, ["scope"] = format == "simaticSd" ? "Native SIMATIC SD document export of one " + kind : "Native generated external source of one " + kind + " without dependencies",
                 ["note"] = "Every file written into the fresh artifact directory is hashed. No normalized model is returned." };
             return result;
         }
 
+        // The generated file as a source_upsert patch reads it: SHA-256 of the exact file bytes (patch.baseSha256), the line count,
+        // and the decoded text inline up to 512 KiB (the Host shortens it to 64 KiB unless includeXml=true). Line numbers are
+        // 1-based; a final line break ends the last line.
+        private static JObject GeneratedSourceView(string path, bool patchable)
+        {
+            byte[] bytes = File.ReadAllBytes(path);
+            var view = new JObject { ["path"] = path, ["bytes"] = bytes.Length, ["sha256"] = SourcePatchRules.Sha256(bytes) };
+            try
+            {
+                string text = SourcePatchRules.Decode(bytes);
+                view["lineCount"] = SourcePatchRules.Split(text).Count;
+                if (bytes.Length <= 512 * 1024) view["text"] = text;
+                else view["textOmitted"] = "larger than 512 KiB; read path";
+            }
+            catch (BridgeException error) { view["textUnavailable"] = error.Message; }
+            view["patch"] = patchable
+                ? "Edit this block with change_prepare kind source_upsert, payload {blockPath, patch: {baseSha256: sha256, edits: [{line, expected, text}]}}."
+                : "DBs and PLC data types are not patched by line; send their whole source.";
+            return view;
+        }
+
         // The backup of an inconsistent SCL/STL source_upsert target: its generated external source, written into the change
         // directory with the same cleanup as block_read format=generatedSource. Called only inside change preparation, which holds the exclusive access.
         private string GenerateInconsistentBlockBackup(PlcSelection plc, BlockEntry block, string changeDirectory)
         {
+            string file = GenerateBlockSourceInChange(plc, block, changeDirectory, "generated-source-", "an inconsistent block has no backup route");
+            if (!File.Exists(file) || new FileInfo(file).Length == 0) throw new BridgeException("BackupUnavailable", "TIA generated no source for the inconsistent target " + block.Item.Name + ". Nothing was changed.");
+            return file;
+        }
+
+        // One SCL/STL block's generated external source, written into a fresh directory below the change directory with the same
+        // cleanup as block_read format=generatedSource: GenerateSource with GenerateOptions.None, then every external source the
+        // generation left is deleted and the group re-verified. The same native call as that read route, so a source_upsert
+        // patch compares the SHA-256 of bytes produced the same way. Called only inside change preparation, which holds the
+        // exclusive access (V21 refuses a nested one: "Multiple instances of ExclusiveAccess is not supported").
+        private string GenerateBlockSourceInChange(PlcSelection plc, BlockEntry block, string changeDirectory, string prefix, string unavailable)
+        {
             var scope = SoftwareScopes(plc, new ScanBudget(50000)).Where(s => block.Path.StartsWith(s.Path + "/", StringComparison.Ordinal))
                 .OrderByDescending(s => s.Path.Length).FirstOrDefault();
             var sources = (scope?.Unit?.ExternalSourceGroup ?? plc.Software.ExternalSourceGroup) as PlcExternalSourceSystemGroup
-                ?? throw new BridgeException("UnsupportedCapability", "The target's scope exposes no external-source system group, so an inconsistent block has no backup route.");
+                ?? throw new BridgeException("UnsupportedCapability", "The target's scope exposes no external-source system group, so " + unavailable + ".");
             string extension = block.Item.ProgrammingLanguage.ToString() == "STL" ? ".awl" : ".scl";
-            var directory = new DirectoryInfo(Directory.CreateDirectory(Path.Combine(changeDirectory, "generated-source-" + Guid.NewGuid().ToString("N"))).FullName);
+            var directory = new DirectoryInfo(Directory.CreateDirectory(Path.Combine(changeDirectory, prefix + Guid.NewGuid().ToString("N"))).FullName);
             string file = Path.Combine(directory.FullName, SafeFileName(block.Item.Name) + extension);
-            // Preparation already holds TIA's exclusive access, and V21 refuses a nested one ("Multiple instances of ExclusiveAccess is not supported").
-            {
-                var before = new HashSet<string>(sources.ExternalSources.Select(source => source.Name), StringComparer.Ordinal);
-                sources.GenerateSource(new IGenerateSource[] { block.Item }, new FileInfo(file), GenerateOptions.None);
-                foreach (var source in sources.ExternalSources.Where(source => !before.Contains(source.Name)).ToList()) source.Delete();
-                if (sources.ExternalSources.Any(source => !before.Contains(source.Name)))
-                    throw new BridgeException("ProjectSideEffect", "Source generation left an external source in the project that could not be removed. Nothing was changed.");
-            }
-            if (!File.Exists(file) || new FileInfo(file).Length == 0) throw new BridgeException("BackupUnavailable", "TIA generated no source for the inconsistent target " + block.Item.Name + ". Nothing was changed.");
+            bool modifiedBefore = plc.Project.IsModified;
+            var before = new HashSet<string>(sources.ExternalSources.Select(source => source.Name), StringComparer.Ordinal);
+            sources.GenerateSource(new IGenerateSource[] { block.Item }, new FileInfo(file), GenerateOptions.None);
+            var added = sources.ExternalSources.Where(source => !before.Contains(source.Name)).ToList();
+            if (added.Count != 0) ObserveIndexOperation("generated_source_cleanup");
+            foreach (var source in added) source.Delete();
+            if (sources.ExternalSources.Any(source => !before.Contains(source.Name)))
+                throw new BridgeException("ProjectSideEffect", "Source generation left an external source in the project that could not be removed. Nothing was changed.");
+            RecordIfThisReadModified(plc.Project, modifiedBefore, "change_prepare");
             return file;
         }
 
