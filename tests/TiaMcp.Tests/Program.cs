@@ -419,6 +419,7 @@ internal static partial class Program
             ("Change status journals are summarized", ChangeInputAndCompactionTests.ChangeStatusJournalsAreSummarized),
             ("A tag_set batch summary lists every item", ChangeInputAndCompactionTests.TagBatchSummariesListEveryItem),
             ("detail=standard reduces HMI artifact maps; summaries carry stage timings", ChangeInputAndCompactionTests.DetailLevelsReduceHmiArtifactMaps),
+            ("Classic screen batches above the bridge request are refused with an ordered split that fits", ChangeInputAndCompactionTests.ScreenBatchesAreSizedAgainstTheBridgeRequest),
             ("A project's lock owners are the other Portals that have it open", ProjectLockRulesTests.HoldersAreOtherPortalsWithTheSameProject),
             ("Other Openness clients exclude this worker; only clients in a call are busy", OpennessClientRulesTests.OtherClientsAndBusyClients),
             ("A busy-Portal refusal names the client, marks exited ones and never disconnects", OpennessClientRulesTests.BusyRefusalNamesTheClientAndNeverEvicts),
@@ -540,6 +541,13 @@ internal static partial class Program
         Check.Equal("inspect", root.GetProperty("operation").GetString());
         Check.Equal("Überlauf", root.GetProperty("arguments").GetProperty("name").GetString());
         Check.Equal(3, root.GetProperty("arguments").GetProperty("nested").GetProperty("count").GetInt32());
+        // XML and non-ASCII text travel unescaped (only JSON's own escapes), so native XML keeps about its size in the 4 MiB request.
+        const string xml = "<Document a=\"1\">Über & 'x'\n</Document>";
+        string frame = BridgeProtocol.EncodeRequest("3", "change_prepare", new { payload = new { xml } });
+        Check.Equal(true, frame.Contains("<Document a=\\\"1\\\">Über & 'x'\\n</Document>", StringComparison.Ordinal));
+        Check.Equal(false, frame.Contains('\n'));
+        using (var xmlDocument = JsonDocument.Parse(frame)) Check.Equal(xml, xmlDocument.RootElement.GetProperty("arguments").GetProperty("payload").GetProperty("xml").GetString());
+        Check.Equal((long)Encoding.UTF8.GetByteCount("\"" + "<a>Ü</a>" + "\""), BridgeProtocol.RequestBytes("<a>Ü</a>"));
         using var defaultArgs = JsonDocument.Parse(BridgeProtocol.EncodeRequest("2", "list", null));
         Check.Equal(JsonValueKind.Object, defaultArgs.RootElement.GetProperty("arguments").ValueKind);
         Check.Equal(0, defaultArgs.RootElement.GetProperty("arguments").EnumerateObject().Count());

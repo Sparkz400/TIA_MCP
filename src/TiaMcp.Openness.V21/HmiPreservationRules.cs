@@ -141,8 +141,11 @@ namespace TiaMcp.Model
         private static bool IsPlainScalar(XElement element)
             => !element.HasAttributes && element.Nodes().Count() == 1 && element.FirstNode?.GetType() == typeof(XText);
 
-        internal static string ClassicContentHash(string xml)
-            => Hash(NormalizeClassicExport(ReadXml(xml)).ToString(SaveOptions.DisableFormatting));
+        internal static string ClassicContentHash(string xml) => ClassicContentHash(ReadXml(xml));
+
+        // For a document already read with ReadXml; NormalizeClassicExport works on a copy, so the document is left unchanged.
+        internal static string ClassicContentHash(XDocument document)
+            => Hash(NormalizeClassicExport(document).ToString(SaveOptions.DisableFormatting));
 
         internal static void RequireClassicDocumentPreservation(XDocument expected, XDocument actual)
             => RequireExactDocument(NormalizeClassicExport(expected), NormalizeClassicExport(actual));

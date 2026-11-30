@@ -96,6 +96,35 @@ fingerprint reuses the just-verified saved capture under the same exclusive leas
 it does not repeat another full export with no intervening write. Longer waiting
 does not authorize a retry or weaken verification.
 
+### Where a screen change spends its time
+
+Each full capture exports every regular screen, template and pop-up of the HMI. On a
+field HMI with 139 of them (28.5 MB of XML) one capture took 22–35 s, about as long as
+the checkpoint archive; hashing and parsing take about 1 s of it, the native exports the
+rest. Until 30 November 2026 every applied change made five: at preparation, at the
+admission before the checkpoint, after the baseline compile (pre-import), after the
+final compile and after the save; a rollback adds three more. Stage timings are in the
+journal's `phaseTimings` (`capture-<stage>`).
+
+The admission capture is now skipped when it cannot find anything the pre-import
+capture would not find too. When the project has no unsaved edits (`IsModified` false)
+and still has the path and save time it had at preparation, which also had no unsaved
+edits, the admission fingerprint (mutation admission, dispatch and the stale-revision
+check) takes the prepared content hash, and `hmiEvidence.admissionContentProof` is
+`deferred-to-pre-import`. The pre-import capture after the checkpoint and the baseline
+compile must then equal the prepared capture exactly; otherwise the change stops with
+`StaleRevision` before any screen is imported and ends `not_applied`. An edit made since
+preparation and a change by the baseline compile cannot be told apart at that point, so
+both refuse; in 44 field applies on 30 November the baseline compile never changed the
+capture. With unsaved edits, another save time or another path the admission exports
+the scope as before (`captured-at-admission`), and a later difference is recorded in
+`baselineCompileChangedCapture` as before. Every capture after a compile, import or save
+remains, and so does the rule that every screen, template and pop-up other than the
+edited ones must be unchanged. What changes is the order: on the deferred path the
+checkpoint save runs before the content proof, so an edit TIA did not report through
+`IsModified` would be saved into the checkpoint before the change refuses. Nothing is
+imported either way.
+
 The [recovery verification record](../verification/classic-screen-recovery-20261103.md)
 separates managed failure checks from the native still-open-project lock-release
 test and records remaining evidence limits.
@@ -138,6 +167,14 @@ evidence; profile-wide, visual and runtime qualification remain unverified.
    references, symbolic links and junctions refuse before native preparation.
    The first member also accepts `xmlRef`, as described under
    [large Classic exports](#large-classic-exports-by-reference).
+   The Host inlines every member's XML into one bridge request, which is limited to
+   4 MiB. Requests carry XML as it is apart from JSON's own escapes (since 30 November
+   2026; before, each `<`, `>`, `"` and non-ASCII character took six bytes, about 1.4
+   times the XML), so roughly 3.7 MiB of screen XML fits one batch. A larger batch is
+   refused before anything is sent with `ScreenBatchTooLarge`; its details list each
+   member's request bytes and `suggestedBatches`, an ordered split into batches that fit
+   (member 1 is `target`, then `additionalScreens` in order). Each batch is then its own
+   change with its own checkpoint, compile pair and recovery.
 4. Review and apply the single prepared change. One project checkpoint and one
    baseline/final compile pair cover the batch. Each attempted member has a
    durable dispatch and readback receipt. Failure restores the attempted prefix
@@ -208,8 +245,10 @@ reproduced. Preview is bounded to 512 items and declares truncation explicitly.
 
 The parser cache holds only hash-revalidated immutable files, returns independent
 document copies, and is bounded. Native observations never survive their lease
-or a compile/import/save boundary. All existing full regular-screen captures
-remain: removing a boundary requires separate native evidence. Per-export,
+or a compile/import/save boundary. Every full capture after such a boundary
+remains: removing one requires separate native evidence. The admission export
+before the checkpoint is deferred to the pre-import capture only as described
+under [where a screen change spends its time](#where-a-screen-change-spends-its-time). Per-export,
 tag-preflight, checkpoint-save/archive and final-save timings identify the next
 measured optimization opportunity.
 

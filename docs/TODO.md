@@ -159,8 +159,20 @@ its RT application share the station name (CHANGELOG, Fixed).
   Checked natively on the UMAC-protected copy: a forced template import failure rolled back verified by content, and 24
   templates and pop-ups (865 references) were edited, taking the HMI from a cut listing to 59 errors. Owned-fixture
   qualification of templates and pop-ups is still missing.
-- [ ] **Screen batches over the 4 MiB bridge request:** eight large Classic screens exceeded it ("The bridge request
-  exceeds 4 MiB."). Size batches by bytes, or pass the screens by reference to the worker.
+- [x] **Screen batches over the 4 MiB bridge request:** eight large Classic screens exceeded it ("The bridge request
+  exceeds 4 MiB."). Done on 30 November (offline tests only): requests no longer escape `<`, `>`, `"` and non-ASCII
+  characters as `\uXXXX` (1.40 to 1.05 times the XML on the field screens), and a batch that still does not fit is
+  refused with `ScreenBatchTooLarge` and an ordered split (CHANGELOG, Fixed). Passing members to the worker by file
+  reference would lift the limit; not needed while one screen is at most 2 MiB.
+- [ ] **Screen apply time, native check:** one field screen change took 150–250 s, about 60 % of it in five full
+  captures of 22–35 s each. Since 30 November the admission capture is deferred to the pre-import capture when the
+  project has no unsaved edits at its prepared save time (CHANGELOG, Changed). Prove it on an owned Classic RT Advanced
+  fixture: an applied change shows `admissionContentProof: "deferred-to-pre-import"`, no `capture-fingerprint` phase
+  between `prepare-fingerprint` and `checkpoint-save`, and an apply time one capture shorter; with unsaved edits at
+  apply it shows `captured-at-admission`; a screen edited and saved in the TIA editor between prepare and apply refuses
+  with `StaleRevision` at the stale check (new save time), and one edited without saving refuses there too (full capture).
+  Also measure whether `after` and `after-save` ever differ: in 40 field applies they never did, which would be the
+  evidence for dropping one of them.
 - [ ] **`device_inventory` without `devicePath` failed with `InventoryFailure`** ("Inventory input or artifact could not
   be processed") on the same project; `hardware_inspect` with the device path (not its item) answered `HardwareNotFound`.
   Reproduce on an owned fixture and find the cause.
