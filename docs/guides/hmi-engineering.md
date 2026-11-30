@@ -403,6 +403,12 @@ report-only fields; none of them changes a verdict:
   real compile of identical content 1,243. The journal's baseline, final and rollback
   compiles of `hmi_classic_screen_edit` and the admitted HMI kinds carry the same flags;
   the baseline of `hmi_text_list_import` does not, but its `compile.baseline` does.
+- `compile.warningsComplete: false` with `compile.warningsNote` on every compile result,
+  for every change kind: TIA compiles changes only and the public API has no rebuild-all
+  (Openness gap G-012), so the warnings cover only what this compile recompiled, and a
+  cached answer recompiled nothing. Zero warnings is not "no warnings"; "Software (rebuild
+  all)" in the TIA Portal editor lists them all. See
+  [compile verification](engineering-workflows.md#compile-verification).
 - `compile.baseline` for HMI change kinds with a compile before the write: its error and
   warning counts, `listingCut`/`messageTotal`, `cachedAnswer` and
   `retriedAfterPathFailure` (the retry before the import). The rows stay in
