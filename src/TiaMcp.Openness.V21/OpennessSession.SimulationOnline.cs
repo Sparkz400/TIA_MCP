@@ -145,6 +145,7 @@ namespace TiaMcp.Openness.V21
                 if (configuration != null) failure = OwnedSimulationDetach(configuration, challenges, cleanup, failure);
                 failure = OwnedSimulationRelease(observer, instance, report, failure);
                 report["projectModifiedAfter"] = plc.Project.IsModified;
+                RecordIfThisReadModified(plc.Project, report.Value<bool?>("projectModifiedBefore") ?? true, "simulation_online");
             }
             return failure;
         }

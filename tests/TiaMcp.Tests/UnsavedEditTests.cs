@@ -80,6 +80,11 @@ internal static class UnsavedEditTests
         Check.Equal(true, summary["projectSave"]!["unsavedEditsNotByThisTool"]!.GetValue<bool>());
         Check.Equal("noChangeOfThisSession", summary["projectSave"]!["unsavedEdits"]!["atPrepare"]!["basis"]!.GetValue<string>());
         Check.Equal(false, summary["projectSave"]!["unsavedEdits"]!["atPrepare"]!["note"] is JsonObject); // Not replaced by an omission marker.
+        // An undetermined verdict stays an explicit null, not a missing field.
+        view["projectSave"]!["unsavedEditsNotByThisTool"] = null;
+        var undetermined = ChangeResultCompaction.Compact(view)!["projectSave"]!.AsObject();
+        Check.Equal(true, undetermined.ContainsKey("unsavedEditsNotByThisTool"));
+        Check.Equal(null, undetermined["unsavedEditsNotByThisTool"]);
         return Task.CompletedTask;
     }
 }
