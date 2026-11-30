@@ -70,6 +70,25 @@ namespace TiaMcp.Tests
             return Task.CompletedTask;
         }
 
+        // Requests carry <, ", & and non-ASCII text unescaped: the Host writes the frame as UTF-8 and the worker reads the
+        // pipe with a strict UTF-8 reader, so the exact text arrives, and an escaped line break never splits the frame.
+        internal static Task UnescapedRequestTextCrossesThePipe()
+        {
+            const string xml = "<Document a=\"1\">Über & 'x' – 中\r\n\u2028</Document>";
+            string frame = TiaMcp.Core.BridgeProtocol.EncodeRequest("0123456789abcdef0123456789abcdef", "change_prepare", new { payload = new { xml } });
+            using var pipe = new MemoryStream(System.Text.Encoding.UTF8.GetBytes(frame + "\n" + frame + "\n"));
+            using var reader = new StreamReader(pipe, new System.Text.UTF8Encoding(false, true), false, 4096, true);
+            for (int i = 0; i < 2; i++)
+            {
+                string line = WorkerLoop.ReadBoundedLine(reader);
+                using var json = new Newtonsoft.Json.JsonTextReader(new StringReader(line)) { MaxDepth = 64, DateParseHandling = Newtonsoft.Json.DateParseHandling.None };
+                var request = JObject.Load(json, new JsonLoadSettings { DuplicatePropertyNameHandling = DuplicatePropertyNameHandling.Error });
+                Check.Equal(xml, request["arguments"]!["payload"]!.Value<string>("xml"));
+            }
+            Check.Equal(null, WorkerLoop.ReadBoundedLine(reader));
+            return Task.CompletedTask;
+        }
+
         internal static async Task BoundedLineRefusesPartialFrames()
         {
             Check.Equal("{}", WorkerLoop.ReadBoundedLine(new StringReader("{}\n{")));

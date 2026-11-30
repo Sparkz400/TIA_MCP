@@ -288,6 +288,9 @@ internal static class ChangeInputAndCompactionTests
         Check.Equal(true, refused.Message.Contains("screens 1-", StringComparison.Ordinal) && refused.Message.Contains("Nothing was prepared", StringComparison.Ordinal));
         // A batch within the budget passes unchanged.
         ClassicScreenBatchBudget.Require(Payload(3, 600_000));
+        // One screen above the request on its own is named as such, with no split to follow.
+        var lone = Check.ThrowsAsync<BridgeOperationException>(() => { ClassicScreenBatchBudget.Require(Payload(1, 4_200_000)); return Task.CompletedTask; }).GetAwaiter().GetResult();
+        Check.Equal(true, lone.Message.Contains("does not fit the request on its own", StringComparison.Ordinal) && !lone.Message.Contains("changes, in this order", StringComparison.Ordinal));
         return Task.CompletedTask;
     }
 

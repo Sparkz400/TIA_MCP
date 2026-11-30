@@ -384,6 +384,7 @@ internal static partial class Program
             ("Intent decision log skips a half-written line", TagTableImportTests.DecisionLogSkipsTornLines),
             ("Worker errors map only the exact Siemens security and license types", WorkerLoopTests.ErrorCodesMatchExactSiemensTypes),
             ("Worker request lines refuse a partial frame at EOF", WorkerLoopTests.BoundedLineRefusesPartialFrames),
+            ("Unescaped XML and non-ASCII request text crosses the UTF-8 pipe exactly, one frame per line", WorkerLoopTests.UnescapedRequestTextCrossesThePipe),
             ("Exact block paths yield their group chain for a direct lookup", BlockPathChainTests.GroupChainIsReadFromExactBlockPaths),
             ("Worker answers an oversize write with a summary and refuses an oversize read", WorkerLoopTests.OversizeWriteIsSummarizedAndOversizeReadIsRefused),
             ("Worker skips the full collect only for a short run of status calls", WorkerLoopTests.LightOperationsCollectOnlyEveryTenth),

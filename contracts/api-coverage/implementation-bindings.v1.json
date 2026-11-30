@@ -1167,8 +1167,8 @@
     },
     {
       "path": "src/TiaMcp.Core/Engineering/ClassicScreenBatchBudget.cs",
-      "sha256": "658da18ceb70630dc9cacdbb44829150e493361d7dc97238dab4f30ea254f13a",
-      "bytes": 4339
+      "sha256": "50e6fb519966787a373ff3195e60e21c4c81ce42fe467ca56c6db7f34d12e8fe",
+      "bytes": 4510
     },
     {
       "path": "src/TiaMcp.Core/Engineering/CompositeEngineeringCapture.cs",
@@ -10223,8 +10223,8 @@
         {
           "path": "src/TiaMcp.Core/Engineering/ClassicScreenBatchBudget.cs",
           "name": "Split",
-          "line": 47,
-          "endLine": 68,
+          "line": 49,
+          "endLine": 70,
           "sha256": "c10f1c6020fb9aa41feecced81d80283bf05d96c2f73f4b729b8df179279abcb"
         }
       ],
@@ -15879,8 +15879,8 @@
         {
           "path": "src/TiaMcp.Core/Engineering/ClassicScreenBatchBudget.cs",
           "name": "Split",
-          "line": 47,
-          "endLine": 68,
+          "line": 49,
+          "endLine": 70,
           "sha256": "c10f1c6020fb9aa41feecced81d80283bf05d96c2f73f4b729b8df179279abcb"
         },
         {
@@ -49654,8 +49654,8 @@
           "path": "src/TiaMcp.Core/Engineering/ClassicScreenBatchBudget.cs",
           "name": "Require",
           "line": 17,
-          "endLine": 43,
-          "sha256": "491da89a24dab97949272da70a86ae428225b54fa6fb30357af7caadf9187b56"
+          "endLine": 45,
+          "sha256": "5cc80b078ba2afbd7a9f9727a0377a39185f1514c2c322da3f0daf200ff07d07"
         },
         {
           "path": "src/TiaMcp.Core/Engineering/CompositeEngineeringReview.cs",
@@ -57599,8 +57599,8 @@
           "path": "src/TiaMcp.Core/Engineering/ClassicScreenBatchBudget.cs",
           "name": "Require",
           "line": 17,
-          "endLine": 43,
-          "sha256": "491da89a24dab97949272da70a86ae428225b54fa6fb30357af7caadf9187b56"
+          "endLine": 45,
+          "sha256": "5cc80b078ba2afbd7a9f9727a0377a39185f1514c2c322da3f0daf200ff07d07"
         },
         {
           "path": "src/TiaMcp.Core/Engineering/CompositeEngineeringReview.cs",

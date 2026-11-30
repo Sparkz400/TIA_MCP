@@ -35,10 +35,12 @@ public static class ClassicScreenBatchBudget
             ["suggestedBatches"] = new JsonArray(groups.Select(g => (JsonNode)new JsonArray(g.Select(i => (JsonNode)JsonValue.Create(i + 1)).ToArray())).ToArray()),
             ["memberNumbering"] = "1 is payload.target; 2 and later follow additionalScreens in order.",
         };
+        string advice = groups.Count == 1
+            ? "The screen does not fit the request on its own and cannot be prepared this way."
+            : (single ? "At least one screen does not fit the request on its own and cannot be prepared this way; the others can. " : "") +
+              $"Prepare it as {groups.Count} changes, in this order: {plan}. Each change has its own checkpoint, compile pair and recovery.";
         throw new BridgeOperationException("ScreenBatchTooLarge",
-            $"The screen batch takes {Mib(total)} of the {Mib(BridgeProtocol.MaxRequestBytes)} bridge request ({Mib(PayloadBudget)} for the payload). Nothing was prepared. " +
-            (single ? "At least one screen exceeds the request on its own and cannot be prepared this way. " : "") +
-            $"Prepare it as {groups.Count} changes, in this order: {plan}. Each change has its own checkpoint, compile pair and recovery.",
+            $"The screen batch takes {Mib(total)} of the {Mib(BridgeProtocol.MaxRequestBytes)} bridge request ({Mib(PayloadBudget)} for the payload). Nothing was prepared. " + advice,
             JsonSerializer.SerializeToElement(details, BridgeProtocol.Json));
     }
 
