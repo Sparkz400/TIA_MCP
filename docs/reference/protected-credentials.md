@@ -198,8 +198,9 @@ provider is enabled by the portable tests.
 `CredentialVault.Use` is an internal synchronous trusted-consumer seam. It validates
 an independently expected binding, refuses pinned/retired/unavailable state and clears
 borrowed bytes even when a consumer fails. Consumer failures are sanitized. It is
-not a public MCP method. The only native consumer is the
-[change apply credential route](#change-apply-credential-route) below; the runtime
+not a public MCP method. The native consumers are the
+[change apply credential route](#change-apply-credential-route) and the UMAC routes of `project_open`,
+`project_retrieve` and `project_copy` below; the runtime
 Web API and OPC UA logins use the seam inside the Host.
 Existing generated scratch CPU credentials keep their separate native format and
 restrictions. Do not pass these references as scratch simulation metadata.
@@ -213,8 +214,8 @@ the exact full project path, the UMAC user name and the user type (`project` or 
 {
   "resource": {
     "provider": "siemensTiaPortalV21",
-    "authority": "C:\Projects\Line\Line.ap21",
-    "ownerId": "C:\Projects\Line\Line.ap21",
+    "authority": "C:\\Projects\\Line\\Line.ap21",
+    "ownerId": "C:\\Projects\\Line\\Line.ap21",
     "resourceKind": "projectUmac",
     "resourceId": "Engineer"
   },
@@ -226,7 +227,14 @@ the exact full project path, the UMAC user name and the user type (`project` or 
 `subjectId` is `projectUser` for a project user and `globalUser` for a global (UMC) user. The path is
 the full path as Windows resolves it on the TIA host, so a project moved or copied elsewhere needs a new
 credential. Call `project_open` with `path`, `umacUserName`, `umacUserType` and `umacCredential`
-(the reference); `vaultName` is optional.
+(the reference); `vaultName` is optional. In JSON every backslash of the path is doubled.
+
+To learn the exact binding, call `project_open` with `umacUserName` and `umacUserType` but without
+`umacCredential`: the Host refuses with `UmacCredentialRequired` before anything is read or opened, and the
+refusal carries `expectedBinding`, its hash and the [credential guidance](#credential-guidance). Without
+any UMAC argument the worker still passes TIA a callback; it answers nothing, and when TIA asks for a login
+the open fails with `UmacCredentialRequired` and a binding template whose user name is a placeholder, instead
+of TIA's localized "the project is protected" message.
 
 The Host derives the binding from those arguments and checks the reference against it before anything
 is read; a mismatch refuses with `CredentialContextMismatch` and `details.expectedBinding`. It then
@@ -255,13 +263,82 @@ and read-only opens, a wrong password and an unprotected project ([record](../ve
 Global (UMC) users are not checked, and the feature stays unverified until curated evidence exists. The V19
 adapter refuses it.
 
+## Retrieve and copy UMAC route
+
+`project_retrieve` and `project_copy` open the project they produce, so a UMAC-protected one needs the login
+too. The V21 public API takes it (`ProjectComposition.Retrieve(FileInfo, DirectoryInfo, UmacDelegate)` and the
+overload with `ProjectOpenMode`), and both tools take the same `umacUserName`, `umacUserType`, `umacCredential`
+and `vaultName` as `project_open`. The binding has the shape above, but names the exact source that exists
+before the call, not the project the call creates:
+
+| Tool | `authority` and `ownerId` of the binding |
+| --- | --- |
+| `project_retrieve` | the full path of the `.zap21` archive (`archivePath`) |
+| `project_copy` | the full path of the open project being copied: the same credential `project_open` used for it |
+
+This departs from "the exact project path" on purpose. The retrieved project's path is only known after the
+retrieve: its folder is a new unique directory, and the project name comes from inside the archive. A reference
+check against a path that does not exist yet could only run inside TIA's callback, after the archive is extracted
+and an admission record is written. Bound to the source, the Host checks the reference before admission and
+refuses a mismatch with nothing extracted. The cost: the retrieved project lives at a new path, so opening it
+later with `project_open` needs a second credential bound to that path. A successful result names it under
+`umac.reopen` (path and `expectedBinding`).
+
+Both tools are admitted mutations, so the password travels like a change apply's: the worker names one
+public slot (`umacPassword`, the reference and the binding it resolved from the exact source) in its
+`mutation_begin` reply; the Host checks that the slot is the caller's reference, user and type, that a
+retrieve's binding names the `archivePath` argument itself, and that the reference matches the binding, then
+seals the password with DPAPI CurrentUser under the `TiaMcp.AdmittedUmac.v1` domain, the lease token, the
+operation, the source path, user, type, credential ID and binding hash. Only that lease's `mutation_dispatch`
+carries the envelope; the `mutation_begin` arguments, whose hash the admission records, hold only the public
+reference. A worker that names no slot for a given reference is refused (`CredentialRouteInvalid`), so the
+login is never dispatched unsealed. The worker answers TIA's callback once, as for `project_open`.
+
+Refusals before admission write no admission record: a reference for another binding
+(`CredentialContextMismatch`), an unreadable or retired one, and a user without a reference, which returns the
+exact binding (`UmacCredentialRequired`). `project_copy` of a project this session opened with a UMAC login,
+sent without one, is refused the same way, naming the binding of the credential `project_open` used.
+
+When TIA asks for a login during the dispatch and none was given, the call fails with `UmacCredentialRequired`
+and a binding template; TIA extracts the archive before it asks, so `extractedProjectPath` reports the folder it
+left. A stored login TIA does not accept fails with `UmacLoginFailed` or `UmacLoginRejected`. These three
+outcomes are recorded as returned, not `outcomeUnknown`: the retrieve only read its archive and wrote its new
+owned destination, the copy only archived its saved source, so the retry with the credential is not held as
+`ResourceBusy`. `project_open_copy` takes no login: it refuses a project opened with one before closing it
+(`UmacOpenCopyUnsupported`); use `project_copy` with the login, then `project_open` of the copy.
+`engineering_admission_reconcile` of a held UMAC retrieve retrieves the archive without a login and therefore
+holds it.
+
+**Status.** Offline only: the Host route, the envelope, the worker half and the admission outcome are covered by
+managed tests with real DPAPI. Not run natively: whether TIA calls the callback before or after extracting,
+how it reports a callback that answers nothing, retrieve as primary and copy as secondary with a login, and
+global users.
+
+## Credential guidance
+
+A user once typed a UMAC password into the chat because the refusal said only that the project was protected.
+Every refusal that names a binding to store now carries `credentialGuidance`: `UmacCredentialRequired`,
+`CredentialContextMismatch`, `CredentialUnavailable` and `CredentialRetired` of the UMAC routes and of the change
+apply route. It holds:
+
+- `neverInChat`: the password is never typed or pasted into the chat, a tool argument or a file; only the user
+  enters it, at the hidden prompt of the local command;
+- `steps`: save `expectedBinding` as `binding.json`, run the command in a local console, call the tool again with
+  the printed `reference` object as `umacCredential` (or, for a binding template, first ask the user for the UMAC
+  user name and type only and call the tool with `umacUserName` and `umacUserType` to get the exact binding);
+- `command`: `TiaMcp.Host.exe --credential-store create --binding binding.json`, with this Host's own executable
+  path and `--vault-name` for a non-default vault;
+- `binds`: which exact path the credential is bound to, and the link to this page.
+
+`expectedBindingSha256` is the hash the printed reference must carry.
+
 ## Change apply credential route
 
 Block protection changes (`block_protect`, `block_unprotect` and
 `block_write_protection_set`) and the CPU protection level (`hardware_cpu_parameters`
 with `protectionLevel`, see [engineering workflows](../guides/engineering-workflows.md))
-take a vault secret through this route. The only other path that hands a vault secret to a worker is
-the [project open UMAC route](#project-open-umac-route).
+take a vault secret through this route. The only other paths that hand a vault secret to a worker are
+the [project open UMAC route](#project-open-umac-route) and the [retrieve and copy UMAC route](#retrieve-and-copy-umac-route).
 
 **Create one credential per block and protection.** The worker derives the expected
 binding from the exact target; copy `plcPath` and the block `path` from `project_inventory`:
