@@ -4,7 +4,7 @@
   "frozenFrom": {
     "catalog": "contracts/feature-catalog.v1.json",
     "catalogVersion": "0.5.5",
-    "catalogSha256": "9d83a5c92211197df65d70f1df93805a79035c7ce87272b3c883dd20a8acb3ee",
+    "catalogSha256": "4ffb98fbcefd2abc6ac85898335a6453cd13c85614d2eb0e99e20ee05ed5ba9a",
     "ledger": "docs/plans/release-obligations-20261015.json",
     "ledgerSha256": "5ad6d7bbf56bafce83a0016aaa5e48d0fda369dce536f7e1d1c7ec696ba1146d"
   },
@@ -12,19 +12,19 @@
     21
   ],
   "summary": {
-    "features": 498,
+    "features": 499,
     "support": {
       "descoped": 1,
       "limited": 347,
       "shipped": 116,
       "unavailable_target": 12,
-      "unqualified": 22
+      "unqualified": 23
     },
     "cells": {
       "blocked": 72,
       "bound": 2105,
       "descoped": 3,
-      "open": 66
+      "open": 69
     },
     "openCellsByOwner": {
       "D06": {
@@ -45,6 +45,10 @@
       },
       "L02": {
         "role": "Libraries and components",
+        "open": 3
+      },
+      "L04": {
+        "role": "Explorer and integration",
         "open": 3
       },
       "L05": {
@@ -70,6 +74,10 @@
       "X08": {
         "role": "HMI",
         "open": 9
+      },
+      "X11": {
+        "role": "PLC and typed",
+        "open": 3
       },
       "X13": {
         "role": "SDK feasibility",
@@ -28244,6 +28252,37 @@
       "owners": [
         "X02",
         "L02"
+      ],
+      "evidenceIds": [],
+      "cells": [
+        {
+          "gate": "AC-identity",
+          "status": "open",
+          "evidenceIds": []
+        },
+        {
+          "gate": "AC-completeness",
+          "status": "open",
+          "evidenceIds": []
+        },
+        {
+          "gate": "AC-evidence",
+          "status": "open",
+          "evidenceIds": []
+        }
+      ]
+    },
+    {
+      "featureId": "plc_tag_references",
+      "domain": "inspection",
+      "mcpTools": [
+        "plc_tag_references"
+      ],
+      "changeKind": null,
+      "support": "unqualified",
+      "owners": [
+        "L04",
+        "X11"
       ],
       "evidenceIds": [],
       "cells": [

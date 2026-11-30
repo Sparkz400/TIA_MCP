@@ -116,6 +116,7 @@ internal static class ToolTitles
         ["plc_alarm_inspect"] = "Inspect PLC alarms",
         ["plc_compare"] = "Compare PLC software",
         ["plc_document_inventory"] = "List PLC documents",
+        ["plc_tag_references"] = "Find and rename broken PLC references",
         ["plc_loadable_generate"] = "Generate a PLC loadable file",
         ["plc_online_compare"] = "Compare PLC online and offline",
         ["plc_station_upload"] = "Upload a PLCSIM station",

@@ -3949,6 +3949,13 @@
         "X02",
         "L02"
       ]
+    },
+    {
+      "featureId": "plc_tag_references",
+      "obligations": [
+        "L04",
+        "X11"
+      ]
     }
   ],
   "manualResiduals": [
