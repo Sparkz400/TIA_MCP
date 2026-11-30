@@ -588,6 +588,7 @@ namespace TiaMcp.Openness.V21
             view["scratchSecurity"] = change.ScratchSecurity?.DeepClone();
             view["automaticRetryAllowed"] = false;
             view["phaseTimings"] = change.PhaseTimings.DeepClone();
+            if (change.BatchProgress != null) view["batchProgress"] = change.BatchProgress.DeepClone();
             view["fingerprintContent"] = FingerprintContentView(change);
             view["progressPath"] = Path.Combine(change.Directory, "progress.json");
             view["progress"] = ChangeMilestoneRules.From(change.State, change.Stages, change.Compilation);
@@ -704,6 +705,8 @@ namespace TiaMcp.Openness.V21
             internal JObject EffectivePayload;
             // block_number_set: the block kind and number the change takes, which no other item of a batch may take.
             internal string BlockNumberKey;
+            // A batch change: the item progress of the phase running now or finished last (ChangeBatchRules.ItemProgress).
+            internal JObject BatchProgress;
         }
     }
 }
