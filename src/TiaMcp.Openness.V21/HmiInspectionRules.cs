@@ -209,6 +209,100 @@ namespace TiaMcp.Openness.V21
                 ["automaticRewiringAllowed"] = false };
         }
 
+        internal const int ClassicTagMemberLimit = 256, ClassicTagMemberDepth = 16, ClassicTagScalarLimit = 64, ClassicTagTextLimit = 1024, ClassicTagParseLimit = 50000;
+
+        internal static JObject ClassicTagLimits() => new JObject { ["tagsPerTable"] = ClassicTagParseLimit, ["members"] = ClassicTagMemberLimit,
+            ["memberDepth"] = ClassicTagMemberDepth, ["scalars"] = ClassicTagScalarLimit, ["textCharacters"] = ClassicTagTextLimit };
+
+        /// <summary>The public Classic Siemens.Engineering.Hmi.Tag.Tag exposes only Name (V21 Siemens.Engineering.WinCC metadata:
+        /// properties Name and Parent), so hmi_inspect returned nothing else for Classic tags. Its connection, PLC tag, data type,
+        /// acquisition and structure members are in the native tag-table export. Returns one bounded summary per exported
+        /// Hmi.Tag.Tag name: every scalar of its AttributeList and every LinkList link (by its Name child) as exported, the
+        /// commonly used ones repeated under fixed keys (null when the export has none), and the TagStructureMember /
+        /// TagArrayMember tree. Empty attribute values are left out of the dump to keep rows small. Nothing is inferred from
+        /// names. At most maximumTags tags are parsed; truncated reports a cut.</summary>
+        internal static Dictionary<string, JObject> ClassicTagDetails(XDocument table, int maximumTags, out bool truncated)
+        {
+            var result = new Dictionary<string, JObject>(StringComparer.Ordinal); truncated = false;
+            foreach (var tag in table.Descendants().Where(e => e.Name.LocalName == "Hmi.Tag.Tag"))
+            {
+                if (result.Count >= maximumTags) { truncated = true; break; }
+                var attributes = ClassicScalars(tag, out bool attributesTruncated);
+                var links = ClassicLinks(tag);
+                string name = attributes.Value<string>("Name");
+                if (string.IsNullOrEmpty(name) || result.ContainsKey(name)) continue;
+                int visited = 0; bool membersTruncated = false;
+                var members = ClassicTagMembers(tag, name, 0, ref visited, ref membersTruncated);
+                var detail = new JObject {
+                    ["connection"] = links["Connection"]?.DeepClone(), ["plcTag"] = links["ControllerTag"]?.DeepClone(),
+                    ["dataType"] = links["DataType"]?.DeepClone(), ["hmiDataType"] = links["HmiDataType"]?.DeepClone(),
+                    ["acquisitionCycle"] = links["AcquisitionCycle"]?.DeepClone(), ["acquisitionMode"] = attributes["AcquisitionTriggerMode"]?.DeepClone(),
+                    ["accessMode"] = attributes["AddressAccessMode"]?.DeepClone(), ["logicalAddress"] = attributes["LogicalAddress"]?.DeepClone() };
+                foreach (var empty in attributes.Properties().Where(p => p.Value.Type == JTokenType.String && p.Value.Value<string>().Length == 0).ToList()) empty.Remove();
+                detail["attributes"] = attributes; detail["links"] = links; detail["members"] = members;
+                detail["memberCount"] = tag.Descendants().Count(e => e.Name.LocalName == "Hmi.Tag.TagStructureMember" || e.Name.LocalName == "Hmi.Tag.TagArrayMember");
+                if (membersTruncated) detail["membersTruncated"] = true;
+                if (attributesTruncated) detail["attributesTruncated"] = true;
+                result[name] = detail;
+            }
+            return result;
+        }
+
+        private static JArray ClassicTagMembers(XElement owner, string ownerPath, int depth, ref int visited, ref bool truncated)
+        {
+            var members = new JArray();
+            foreach (var child in owner.Elements().Where(e => e.Name.LocalName == "ObjectList").Elements())
+            {
+                bool array = child.Name.LocalName == "Hmi.Tag.TagArrayMember";
+                if (!array && child.Name.LocalName != "Hmi.Tag.TagStructureMember") continue;
+                if (depth >= ClassicTagMemberDepth || visited >= ClassicTagMemberLimit) { truncated = true; break; }
+                visited++;
+                var attributes = ClassicScalars(child, out _);
+                string name = attributes.Value<string>("Name");
+                if (string.IsNullOrEmpty(name)) continue;
+                // As ClassicScreenPreflight.NativeTags spells them: "[0]" array members append directly, structure members after a dot.
+                string path = ownerPath + (name.StartsWith("[", StringComparison.Ordinal) ? "" : ".") + name;
+                var links = ClassicLinks(child);
+                var member = new JObject { ["name"] = name, ["path"] = path, ["kind"] = array ? "arrayElement" : "structureMember" };
+                if (links["DataType"] != null) member["dataType"] = links["DataType"].DeepClone();
+                if (links["ControllerTag"] != null) member["plcTag"] = links["ControllerTag"].DeepClone();
+                var children = ClassicTagMembers(child, path, depth + 1, ref visited, ref truncated);
+                if (children.Count > 0) member["members"] = children;
+                members.Add(member);
+            }
+            return members;
+        }
+
+        private static JObject ClassicScalars(XElement owner, out bool truncated)
+        {
+            var result = new JObject(); truncated = false;
+            var list = owner.Elements().FirstOrDefault(e => e.Name.LocalName == "AttributeList");
+            if (list == null) return result;
+            foreach (var attribute in list.Elements().Where(e => !e.HasElements))
+            {
+                if (result.Count >= ClassicTagScalarLimit) { truncated = true; break; }
+                if (result[attribute.Name.LocalName] != null) continue;
+                string value = attribute.Value;
+                if (value.Length > ClassicTagTextLimit) { value = value.Substring(0, ClassicTagTextLimit); truncated = true; }
+                result[attribute.Name.LocalName] = value;
+            }
+            return result;
+        }
+
+        private static JObject ClassicLinks(XElement owner)
+        {
+            var result = new JObject();
+            var list = owner.Elements().FirstOrDefault(e => e.Name.LocalName == "LinkList");
+            if (list == null) return result;
+            foreach (var link in list.Elements().Take(ClassicTagScalarLimit))
+            {
+                string value = link.Elements().FirstOrDefault(e => e.Name.LocalName == "Name")?.Value;
+                if (value == null || result[link.Name.LocalName] != null) continue;
+                result[link.Name.LocalName] = value.Length > ClassicTagTextLimit ? value.Substring(0, ClassicTagTextLimit) : value;
+            }
+            return result;
+        }
+
         // Every Classic screen role exports as its own owner element; only its contents are items.
         private static readonly HashSet<string> ClassicScreenRoots = new HashSet<string>(StringComparer.Ordinal) {
             "Hmi.Screen.Screen", "Hmi.Screen.ScreenTemplate", "Hmi.Screen.ScreenPopup", "Hmi.Screen.ScreenSlidein",

@@ -1,6 +1,6 @@
 # Configured network inspection
 
-`hardware_inspect` retains its bounded hardware/address/channel inspection and adds native offline network associations:
+`hardware_inspect` retains its bounded hardware/address/channel inspection and adds native offline network associations. Its `hardwarePath` is a device-item path (same-named sibling items share one and are both returned) or a device path for all items of that device (`selection.kind` says which):
 
 - `network.nodes`: native node name/type, exposed attributes and connected subnet reference. Global subnet paths require native equality with the observed project collection. Internal or unobserved subnets remain unresolved.
 - `network.ioControllers`: native I/O system name/number/subnet, resolved controller owner hardware path and assigned connector owners.

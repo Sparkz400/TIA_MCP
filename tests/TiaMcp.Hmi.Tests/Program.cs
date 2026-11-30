@@ -122,4 +122,43 @@ Check(HmiInspectionRules.ExactOwnerRefusal(1, 1) == null, "A unique owner exposi
 Check(HmiInspectionRules.ExactOwnerRefusal(2, 2) == "AmbiguousTarget", "Two owners exposing the same HMI software name stay ambiguous.");
 Check(HmiInspectionRules.ExactOwnerRefusal(0, 0) == "HmiTargetNotFound", "No item on the owner path is not found.");
 Check(HmiInspectionRules.ExactOwnerRefusal(2, 0) == "HmiTargetNotFound", "Items on the path without the exact HMI software are not an HMI owner.");
+// Classic Hmi.Tag.Tag exposes only Name publicly; binding, type and members come from the tag-table export. The fixture uses
+// the link names ClassicScreenAreaReport reads (ControllerTag, DataType); the other names are as exported, not a fixed list.
+var classicTable = XDocument.Parse("<Document><Engineering version=\"V21\" /><Hmi.Tag.TagTable ID=\"0\"><AttributeList><Name>Global</Name></AttributeList><ObjectList>"
+    + "<Hmi.Tag.Tag ID=\"1\" CompositionName=\"Tags\"><AttributeList><AcquisitionTriggerMode>Visible</AcquisitionTriggerMode><AddressAccessMode>Symbolic</AddressAccessMode>"
+    + "<LogicalAddress /><Name>Line_HMI</Name></AttributeList><LinkList><AcquisitionCycle TargetID=\"@OpenLink\"><Name>1 s</Name></AcquisitionCycle>"
+    + "<Connection TargetID=\"@OpenLink\"><Name>HMI_Connection_1</Name></Connection><ControllerTag TargetID=\"@OpenLink\"><Name>Line_HMI_DB.HMI</Name></ControllerTag>"
+    + "<DataType TargetID=\"@OpenLink\"><Name>Line_HMI_Type</Name></DataType></LinkList><ObjectList>"
+    + "<MultilingualText ID=\"2\" CompositionName=\"Comment\" />"
+    + "<Hmi.Tag.TagStructureMember ID=\"3\"><AttributeList><Name>Belts</Name></AttributeList><ObjectList>"
+    + "<Hmi.Tag.TagArrayMember ID=\"4\"><AttributeList><Name>[0]</Name></AttributeList><ObjectList>"
+    + "<Hmi.Tag.TagStructureMember ID=\"5\"><AttributeList><Name>Ready</Name></AttributeList><LinkList><DataType><Name>Bool</Name></DataType></LinkList></Hmi.Tag.TagStructureMember>"
+    + "</ObjectList></Hmi.Tag.TagArrayMember></ObjectList></Hmi.Tag.TagStructureMember></ObjectList></Hmi.Tag.Tag>"
+    + "<Hmi.Tag.Tag ID=\"6\" CompositionName=\"Tags\"><AttributeList><Name>Internal</Name></AttributeList><LinkList><DataType><Name>DInt</Name></DataType></LinkList></Hmi.Tag.Tag>"
+    + "</ObjectList></Hmi.Tag.TagTable></Document>");
+var classicTags = HmiInspectionRules.ClassicTagDetails(classicTable, HmiInspectionRules.ClassicTagParseLimit, out bool classicCut);
+var plcBound = classicTags["Line_HMI"];
+Check(classicTags.Count == 2 && plcBound.Value<string>("connection") == "HMI_Connection_1" && plcBound.Value<string>("plcTag") == "Line_HMI_DB.HMI"
+    && plcBound.Value<string>("dataType") == "Line_HMI_Type" && plcBound.Value<string>("acquisitionCycle") == "1 s"
+    && plcBound.Value<string>("acquisitionMode") == "Visible" && plcBound.Value<string>("accessMode") == "Symbolic", "A Classic PLC tag's connection, PLC tag, type and acquisition come from its export links and attributes.");
+Check(plcBound["links"].Value<string>("AcquisitionCycle") == "1 s" && plcBound["attributes"].Value<string>("AddressAccessMode") == "Symbolic" && plcBound["hmiDataType"].Type == JTokenType.Null
+    && plcBound.Value<string>("logicalAddress") == "" && plcBound["attributes"]["LogicalAddress"] == null,
+    "Every exported attribute and link is kept as exported, empty values only under their fixed key; an absent link is null, not guessed.");
+var belts = plcBound["members"].Single(); var element = belts["members"].Single(); var ready = element["members"].Single();
+Check(belts.Value<string>("path") == "Line_HMI.Belts" && belts.Value<string>("kind") == "structureMember" && element.Value<string>("path") == "Line_HMI.Belts[0]"
+    && element.Value<string>("kind") == "arrayElement" && ready.Value<string>("path") == "Line_HMI.Belts[0].Ready" && ready.Value<string>("dataType") == "Bool"
+    && plcBound.Value<int>("memberCount") == 3 && plcBound["membersTruncated"] == null && !classicCut, "The member tree follows TagStructureMember and TagArrayMember as NativeTags spells them, without a guessed array range.");
+var internalTag = classicTags["Internal"];
+Check(internalTag["connection"].Type == JTokenType.Null && internalTag["plcTag"].Type == JTokenType.Null && internalTag.Value<string>("dataType") == "DInt"
+    && ((JArray)internalTag["members"]).Count == 0, "An internal tag has a data type and no connection or PLC tag.");
+var wide = new XElement("ObjectList", Enumerable.Range(0, HmiInspectionRules.ClassicTagMemberLimit + 5).Select(i =>
+    new XElement("Hmi.Tag.TagArrayMember", new XElement("AttributeList", new XElement("Name", "[" + i + "]")))));
+var wideTable = new XDocument(new XElement("Document", new XElement("Hmi.Tag.Tag", new XElement("AttributeList", new XElement("Name", "Wide"),
+    new XElement("Comment", new string('x', HmiInspectionRules.ClassicTagTextLimit + 1))), wide)));
+var wideTag = HmiInspectionRules.ClassicTagDetails(wideTable, HmiInspectionRules.ClassicTagParseLimit, out _)["Wide"];
+Check(((JArray)wideTag["members"]).Count == HmiInspectionRules.ClassicTagMemberLimit && wideTag.Value<bool>("membersTruncated")
+    && wideTag.Value<int>("memberCount") == HmiInspectionRules.ClassicTagMemberLimit + 5 && wideTag.Value<bool>("attributesTruncated")
+    && wideTag["attributes"].Value<string>("Comment").Length == HmiInspectionRules.ClassicTagTextLimit, "Members and texts are bounded and the cut is reported with the real member count.");
+var firstOnly = HmiInspectionRules.ClassicTagDetails(classicTable, 1, out bool firstCut);
+Check(firstOnly.Count == 1 && firstOnly.ContainsKey("Line_HMI") && firstCut, "The parse has its own tag bound and reports the cut.");
 Console.WriteLine($"{count} HMI inspection contract checks passed. Native qualification remains separate.");

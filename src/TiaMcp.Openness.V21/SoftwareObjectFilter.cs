@@ -7,7 +7,8 @@ namespace TiaMcp.Openness.V21
     /// <summary>Name and group filters for project_inventory and software_inspect, applied to object paths before result bounding.
     /// groupPath is either a group path as returned by software_inspect (it contains "/plc/") or a '/'-separated chain of group
     /// names from the top level, e.g. "Station 3000/Downholder", matched below blocks, tags, types and technology of any scope.
-    /// namePrefix matches object names case-insensitively.</summary>
+    /// namePrefix matches object names case-insensitively: block, type and technology-object names, and for tag tables the table
+    /// name or else the names of its tags and constants (TagTableSelection).</summary>
     internal sealed class SoftwareObjectFilter
     {
         private static readonly string[] Areas = { "blocks", "tags", "types", "technology" };
@@ -33,13 +34,23 @@ namespace TiaMcp.Openness.V21
             }
         }
 
-        internal bool Matches(string path, string name)
+        internal bool Matches(string path, string name) => MatchesName(name) && MatchesPath(path);
+
+        internal bool MatchesName(string name) => _namePrefix == null || name != null && name.StartsWith(_namePrefix, StringComparison.OrdinalIgnoreCase);
+
+        internal bool MatchesPath(string path)
         {
-            if (_namePrefix != null && (name == null || !name.StartsWith(_namePrefix, StringComparison.OrdinalIgnoreCase))) return false;
             if (_pathPrefix != null) return path != null && path.StartsWith(_pathPrefix + "/", StringComparison.Ordinal);
             if (_chain != null) return path != null && Areas.Any(area => path.IndexOf("/" + area + _chain + "/", StringComparison.Ordinal) >= 0);
             return true;
         }
+
+        /// <summary>How software_inspect lists a tag table: "excluded" outside groupPath; "whole" when namePrefix is absent or
+        /// matches the table name (all its tags and constants); otherwise "members", listing only the tags and constants whose
+        /// own names match, and the table only if it has one. A name filter on a constant used to be compared with the table
+        /// name alone, so include=constants with a constant prefix returned nothing (observed 30 November 2026).</summary>
+        internal string TagTableSelection(string tablePath, string tableName)
+            => !MatchesPath(tablePath) ? "excluded" : MatchesName(tableName) ? "whole" : "members";
 
         /// <summary>Whether a group path lies inside the selected group (namePrefix does not apply to groups).</summary>
         internal bool ContainsGroup(string groupPath)

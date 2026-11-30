@@ -16,7 +16,7 @@ public sealed class InventoryStore
     public sealed class Snapshot
     {
         private readonly InventoryMetadata metadata;
-        public InventoryMetadata Metadata => metadata with { Coverage = metadata.Coverage with { Warnings = metadata.Coverage.Warnings.ToArray() } };
+        public InventoryMetadata Metadata => metadata with { Coverage = Copy(metadata.Coverage) };
         internal string[] Lines { get; }
         internal long Bytes { get; }
         internal Snapshot(InventoryMetadata metadata, string[] lines) { this.metadata = metadata; Lines = lines; Bytes = lines.Sum(l => (long)l.Length * 2); }
@@ -38,7 +38,7 @@ public sealed class InventoryStore
             lines.Add(line);
         }
         var metadata = new InventoryMetadata(Guid.NewGuid().ToString("N"), capturedAtUtc.ToUniversalTime(), projectPath, lines.Count,
-            coverage with { Warnings = coverage.Warnings.ToArray() }, parentSnapshotId);
+            Copy(coverage), parentSnapshotId);
         var snapshot = new Snapshot(metadata, lines.ToArray());
         lock (gate)
         {
@@ -48,6 +48,13 @@ public sealed class InventoryStore
         }
         return snapshot;
     }
+
+    // Callers and pages get their own arrays, so they cannot rewrite retained coverage.
+    private static InventoryCoverage Copy(InventoryCoverage coverage) => coverage with
+    {
+        Warnings = coverage.Warnings.ToArray(),
+        SameNamedSiblings = coverage.SameNamedSiblings?.Select(g => g with { Paths = g.Paths.ToArray() }).ToArray()
+    };
 
     public Snapshot Get(string id)
     {

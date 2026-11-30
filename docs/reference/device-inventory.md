@@ -17,7 +17,13 @@ Attach to the intended open project, then call `device_inventory` with
 `snapshotId` and `nextOffset` as `offset`, with an optional `count` (1–200). Omit project selectors on
 continuation. For larger projects, an exact `devicePath` from a `kind: device`
 row narrows a new capture to that device. Canonical paths distinguish duplicate
-names in separate groups.
+names in separate groups. Sibling device items with one name share a canonical path
+(a PC station's IE CP and its WinCC RT Advanced application both carry the station
+name); their rows, and the rows below them, get `[n]` path suffixes in native order
+and carry the shared `canonicalPath`, which is the path `hardware_inspect` takes, and
+`coverage.sameNamedSiblings` lists each such group. Before 30 November 2026 such a
+project most likely failed the whole capture with `InventoryFailure`; a path the worker
+still repeats is refused as `InventoryDuplicateIdentity` naming it.
 
 The collector traverses project devices, ungrouped devices, nested groups and
 device items. Bounds: 50,000 visited objects, depth 64, 48 MiB native spool,
@@ -48,7 +54,7 @@ populate actual fields.
 | Configured hardware revision | Exposed `HardwareRevision` only; commonly unavailable |
 | Slot / position | `PositionNumber`, not an inferred rack/subslot mapping |
 | Configured IP | Native node addresses, or aggregated descendant interfaces with source paths; no peer-module inference |
-| Object / project path | Canonical path and exact `.ap21` path, not permanent vendor GUIDs |
+| Object / project path | Canonical path (with a `[n]` suffix for same-named siblings, `canonicalPath` without) and exact `.ap21` path, not permanent vendor GUIDs |
 | Actual identity | I&M0 MLFB, serial number, hardware revision and software revision |
 
 Field names follow Siemens' [Openness device-item attributes](https://docs.tia.siemens.cloud/r/en-us/v20/tia-portal-openness-api-for-automation-of-engineering-workflows/tia-portal-openness-api/functions-on-device-items/mandatory-attributes-of-device-items).
