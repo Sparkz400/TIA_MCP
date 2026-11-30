@@ -3002,13 +3002,13 @@
     },
     {
       "path": "src/TiaMcp.Openness.V21/OpennessSession.DeviceInventory.cs",
-      "sha256": "534b908c610786dd4795fbc6fcef60198d6492d45732e02906d3546206cc1c5b",
-      "bytes": 10775
+      "sha256": "149f21b0e44175942cd177690924caebfffb2a7e872822ec59766f1cb63063e1",
+      "bytes": 10767
     },
     {
       "path": "src/TiaMcp.Openness.V21/OpennessSession.Documents.cs",
-      "sha256": "8c1c02197ca54711f03f9fc6d61d1fdff6c11173774cc94bd7fc5c3c12d34fb3",
-      "bytes": 14383
+      "sha256": "cfd436f55a19f014eb4c34926c23f64a0e15a6edf2c08a0008d5d150273da168",
+      "bytes": 14374
     },
     {
       "path": "src/TiaMcp.Openness.V21/OpennessSession.DriveMotor.cs",
@@ -3287,8 +3287,8 @@
     },
     {
       "path": "src/TiaMcp.Openness.V21/OpennessSession.Simulation.cs",
-      "sha256": "863f5304ff0176fd3c3be4e237e7e7eb01f7d3ca5c7a2f789a920d846618e3c7",
-      "bytes": 24753
+      "sha256": "ad45f7616172deb1ae0d26c478a51873e12a090730e8a2fa1a8c31a8d52970bd",
+      "bytes": 24923
     },
     {
       "path": "src/TiaMcp.Openness.V21/OpennessSession.SimulationCheckpoint.cs",
@@ -3307,8 +3307,8 @@
     },
     {
       "path": "src/TiaMcp.Openness.V21/OpennessSession.SimulationOnline.cs",
-      "sha256": "5e8567e54547e4d1ea58841da8bcb154344cfd9c921ee848f210ddbc8079eeec",
-      "bytes": 39305
+      "sha256": "7db0daa551bcbbd40a882515f6e2020249fd9bed255be77f8e9edc89b854b074",
+      "bytes": 39435
     },
     {
       "path": "src/TiaMcp.Openness.V21/OpennessSession.SimulationOnlineDownload.cs",
@@ -3757,8 +3757,8 @@
     },
     {
       "path": "src/TiaMcp.Openness.V21/UnsavedEditRules.cs",
-      "sha256": "2ee10c4f499ab6fea377bf57c603b79226fa1e5b26318ef66dbf94604324c03b",
-      "bytes": 5437
+      "sha256": "6aa1dda1fd951760f4477bcd6c201831c2964ba33e1b07bc2cb9c3985995bd1e",
+      "bytes": 5445
     },
     {
       "path": "src/TiaMcp.Openness.V21/VciResolutionRules.cs",

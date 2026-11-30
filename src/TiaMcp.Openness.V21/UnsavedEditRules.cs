@@ -65,7 +65,7 @@ namespace TiaMcp.Openness.V21
             switch (basis)
             {
                 case "noUnsavedEdits": return "The project had no unsaved edits, so no edit of someone else is saved with it.";
-                case "noChangeOfThisSession": return "The project has unsaved edits, and no change or save of this worker session in this TIA process touched it: they were made elsewhere (TIA editor, another Openness client or an earlier session)." + saves;
+                case "noChangeOfThisSession": return "The project has unsaved edits that no change, save or recorded read of this worker session left in this TIA process: most likely the TIA editor, another Openness client or an earlier session made them." + saves;
                 case "savedSinceThisSessionLeftIt": return "The project has unsaved edits made after it was saved outside this worker session (its last-saved time changed): they are not this tool's." + saves;
                 case "thisSessionLeftItSaved": return "This worker session last left the project saved; the unsaved edits came later, from the TIA editor or another client." + saves;
                 default: return "This worker session itself left unsaved edits (a change applied with save=false, a failed change or a read that modifies the project); edits made on top of them cannot be told apart through the save state." + saves;
