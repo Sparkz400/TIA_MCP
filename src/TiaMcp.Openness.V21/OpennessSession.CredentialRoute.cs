@@ -30,7 +30,7 @@ namespace TiaMcp.Openness.V21
             {
                 if (operation == "project_copy" && _umacLogins.TryGetValue(source, out var opened))
                     throw new BridgeException("UmacCredentialRequired", "This project was opened with a UMAC login for " + opened.UserName +
-                        "; project_copy retrieves the copy with the same login. Pass umacUserName, umacUserType and the umacCredential project_open used. Nothing was archived or copied.",
+                        "; project_copy retrieves the copy with the same login. Pass umacUserName, umacUserType and a umacCredential bound to expectedBinding (this project's path: the credential project_open used, if it opened this path). Nothing was archived or copied.",
                         RoutedCredentials.UmacRoute(operation, source, opened.UserName, opened.UserType));
                 return null;
             }

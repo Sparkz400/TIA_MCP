@@ -48,6 +48,7 @@ namespace TiaMcp.Openness.V21
                 result["retrieved"] = true;
                 if (prompt.Requests > 0) RecordUmacLogin(project.Path.FullName, prompt);
                 if (login != null) result["umac"] = UmacRetrievedReport(prompt, project.Path.FullName);
+                else if (prompt.Requests > 0) result["umac"] = new JObject { ["loginRequested"] = true, ["answered"] = false };
                 return result;
             }
             catch (Exception exception)
@@ -56,7 +57,7 @@ namespace TiaMcp.Openness.V21
                 result["failure"] = exception.Message;
                 if (prompt.Requests > 0)
                 {
-                    // TIA extracts the archive before it asks for the login; the folder it leaves is reported as a fact.
+                    // Without a callback TIA was seen extracting the archive before refusing the open; any folder it left is reported.
                     if (ExtractedProject(directory) is string extracted) result["extractedProjectPath"] = extracted;
                     throw prompt.Refusal(exception, "project_retrieve", file.FullName, result,
                         "TIA did not open the retrieved project: it is UMAC-protected. ");
@@ -98,9 +99,10 @@ namespace TiaMcp.Openness.V21
         };
 
         // Answers TIA's UMAC login request for one open or retrieve. With a login it answers once: a refused password is never
-        // resent, so a wrong one cannot loop or lock the account. Without one it answers nothing: the first request only records
-        // that the project is protected and stops the call, so no empty or guessed login reaches TIA. TIA calls it only for a
-        // protected project (ProjectComposition.Open/Retrieve, umacDelegate).
+        // resent, so a wrong one cannot loop or lock the account. Without one it leaves the first request unanswered and only
+        // records that the project is protected; the typed refusal is raised once the native call returns, because a worker
+        // exception thrown from a TIA callback left the Portal disposed (PlcMasterSecretPassword, natively, 26 November 2026).
+        // No empty or guessed login reaches TIA. TIA calls it only for a protected project (ProjectComposition.Open/Retrieve, umacDelegate).
         private sealed class UmacPrompt
         {
             internal readonly string UserName, UserType;
@@ -112,7 +114,12 @@ namespace TiaMcp.Openness.V21
             internal void Answer(UmacCredentials credentials)
             {
                 Requests++;
-                if (_password == null) throw new BridgeException("UmacCredentialRequired", "TIA asked for a UMAC project login and none was given; nothing was sent to TIA.");
+                if (_password == null)
+                {
+                    // Bound only: a second request for an unanswered login would otherwise repeat without end.
+                    if (Requests > 1) throw new BridgeException("UmacCredentialRequired", "TIA asked again for the UMAC project login that was left unanswered; nothing was sent to TIA.");
+                    return;
+                }
                 if (Requests > 1)
                     throw new BridgeException("UmacLoginRejected", "TIA asked for the project login again, so the stored password for " + UserName + " was not accepted. It was not retried.");
                 credentials.Type = UserType == "global" ? UmacUserType.Global : UmacUserType.Project;
@@ -197,6 +204,7 @@ namespace TiaMcp.Openness.V21
             result["readOnly"] = !project.IsPrimary;
             result["saved"] = false;
             if (login != null) result["umac"] = UmacReport(login, prompt.Requests);
+            else if (prompt.Requests > 0) result["umac"] = new JObject { ["loginRequested"] = true, ["answered"] = false };
             return result;
         }
 
