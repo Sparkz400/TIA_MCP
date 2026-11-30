@@ -317,7 +317,9 @@ namespace TiaMcp.Openness.V21
                 VerifyExpectedBlocksExist(change, plc);
                 return;
             }
-            var source = MutationSources(change, plc).ExternalSources.CreateFromFile("TiaMcp_" + change.Id, change.InputPath);
+            // Batch members share the change id; each item's external source gets its own name.
+            string sourceName = "TiaMcp_" + change.Id + (change.BatchIndex is int index ? "_" + index.ToString("000") : "");
+            var source = MutationSources(change, plc).ExternalSources.CreateFromFile(sourceName, change.InputPath);
             change.Stages.Add("external_source_imported");
             var group = MutationBlockGroup(change, plc);
             if (group is PlcBlockUserGroup userGroup) source.GenerateBlocksFromSource(userGroup, GenerateBlockOption.None);

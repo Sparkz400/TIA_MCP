@@ -23,7 +23,7 @@ namespace TiaMcp.Openness.V21
                 {
                     Id = change.Id, Kind = change.Kind, Payload = payloads[index], Directory = Path.Combine(change.Directory, "items", index.ToString("000")),
                     ProjectPath = change.ProjectPath, ProjectName = change.ProjectName, Selector = (JObject)change.Selector.DeepClone(),
-                    State = "preparing", PreparedProcessId = change.PreparedProcessId
+                    State = "preparing", PreparedProcessId = change.PreparedProcessId, BatchIndex = index
                 };
                 Directory.CreateDirectory(member.Directory);
                 JObject row;
@@ -47,6 +47,10 @@ namespace TiaMcp.Openness.V21
             // The union: target blocks for the fingerprint, and the change's own objects for the compile comparison.
             change.BlockNames = members.SelectMany(m => m.BlockNames).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
             change.ObjectNames = members.SelectMany(m => m.ObjectNames).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+            // source_upsert items: an inconsistent target backed up as generated source is fingerprinted by metadata in the
+            // parent's fingerprint too, so the stale-revision check and the outcome cover every item's targets.
+            var generated = members.Where(m => m.GeneratedSourceTargets != null).SelectMany(m => m.GeneratedSourceTargets).ToArray();
+            if (generated.Length > 0) change.GeneratedSourceTargets = new HashSet<string>(generated, StringComparer.OrdinalIgnoreCase);
             change.BatchMembers = members;
             preview["items"] = rows;
             ((JArray)preview["effects"]).Add(new JObject { ["action"] = change.Kind, ["itemCount"] = members.Count, ["items"] = "preview.items lists every item with its own effects." });
@@ -66,9 +70,12 @@ namespace TiaMcp.Openness.V21
                 var member = change.BatchMembers[index];
                 var probe = new EngineeringChange
                 {
-                    Id = member.Id, Kind = member.Kind, Payload = (JObject)change.Payload["items"][index].DeepClone(),
-                    // A structured edit re-exports and re-edits its block; it must not overwrite the item's prepared input.
-                    Directory = ChangeBatchRules.IsStructured(member.Kind) ? Directory.CreateDirectory(Path.Combine(member.Directory, "preflight-" + Guid.NewGuid().ToString("N").Substring(0, 8))).FullName : member.Directory,
+                    // A source patch item is preflighted with the source it was prepared to: its base hash was bound at
+                    // preparation and the stale-revision fingerprint was just checked, so it is not generated again here.
+                    Id = member.Id, Kind = member.Kind, Payload = (JObject)(member.EffectivePayload ?? change.Payload["items"][index]).DeepClone(),
+                    // A structured edit re-exports and re-edits its block, and a source item writes its requested source; neither
+                    // may overwrite the item's prepared input.
+                    Directory = ChangeBatchRules.PreflightsApart(member.Kind) ? Directory.CreateDirectory(Path.Combine(member.Directory, "preflight-" + Guid.NewGuid().ToString("N").Substring(0, 8))).FullName : member.Directory,
                     ProjectPath = member.ProjectPath, ProjectName = member.ProjectName, Selector = (JObject)change.Selector.DeepClone(),
                     State = "preparing", PreparedProcessId = member.PreparedProcessId, PreflightOnly = true
                 };
@@ -108,6 +115,8 @@ namespace TiaMcp.Openness.V21
         // The cross-item rules: no object edited twice, no name or block number produced twice, no renamed group inside another.
         private static void RequireIndependentItems(List<EngineeringChange> members)
         {
+            if (members.Count > 0 && members[0].Kind == "source_upsert")
+                ChangeBatchRules.RequireDistinctBlocks(members.Select(m => ((m.EffectivePayload ?? m.Payload).Value<string>("language"), m.Namespace, m.BlockNames)).ToList());
             bool numbers = members.Count > 0 && members[0].Kind == "block_number_set";
             ChangeBatchRules.RequireDistinct(members.Select(m => (DescribeBatchTarget(m), BatchProduced(m))), numbers ? "BlockNumberCollision" : "ObjectExists", numbers ? "block number" : "name");
             ChangeBatchRules.RequireUnnested(members.Select(m => ChangeBatchRules.GroupTarget(m.Kind, m.Payload)).ToArray());

@@ -35,6 +35,74 @@ internal static class ChangeInputAndCompactionTests
         finally { Directory.Delete(root, true); }
     }
 
+    // A source_upsert batch: each item's sourceRef is inlined into that item with its own inputReference.
+    internal static Task SourceRefInlinesEveryBatchItem()
+    {
+        var root = Directory.CreateTempSubdirectory("tiamcp-ref-").FullName;
+        try
+        {
+            Directory.CreateDirectory(Path.Combine(root, "exports"));
+            File.WriteAllText(Path.Combine(root, "exports", "gate.scl"), Scl);
+            var payload = Payload(new
+            {
+                scopePath = "/p/plc/CPU",
+                items = new object[]
+                {
+                    new { language = "SCL", sourceRef = "exports/gate.scl", expectedBlockNames = new[] { "Gate" } },
+                    new { language = "SCL", source = "FUNCTION \"Other\" : Void\nBEGIN\nEND_FUNCTION\n", expectedBlockNames = new[] { "Other" } },
+                },
+            });
+            var resolved = JsonNode.Parse(ChangeInputReference.Resolve("source_upsert", payload, root, NoUploads).GetRawText())!;
+            Check.Equal(Scl, resolved["items"]![0]!["source"]!.GetValue<string>());
+            Check.Equal(null, resolved["items"]![0]!["sourceRef"]);
+            Check.Equal("exports/gate.scl", resolved["items"]![0]!["inputReference"]!["reference"]!.GetValue<string>());
+            Check.Equal(null, resolved["items"]![1]!["inputReference"]);
+            Check.Equal(null, resolved["inputReference"]);
+            Check.Equal("/p/plc/CPU", resolved["scopePath"]!.GetValue<string>());
+            // A refused item names its index; items of other kinds are not resolved.
+            var bad = Payload(new { items = new object[] { new { source = Scl }, new { sourceRef = "../outside.scl" } } });
+            var error = Assert(() => ChangeInputReference.Resolve("source_upsert", bad, root, NoUploads));
+            Check.Equal("ArtifactPathDenied", error.Code);
+            Check.Equal(true, error.Message.StartsWith("items[1]: ", StringComparison.Ordinal));
+            var other = Payload(new { items = new object[] { new { blockName = "A", newName = "B", sourceRef = "exports/gate.scl" } } });
+            Check.Equal(other.GetRawText(), ChangeInputReference.Resolve("block_rename", other, root, NoUploads).GetRawText());
+            return Task.CompletedTask;
+        }
+        finally { Directory.Delete(root, true); }
+    }
+
+    private static BridgeException Assert(Action action)
+    {
+        try { action(); }
+        catch (BridgeException error) { return error; }
+        throw new InvalidOperationException("Expected a BridgeException.");
+    }
+
+    // A source_upsert patch keeps its reviewed unified diff in the summary up to MaxDiff, in a single change and in batch items.
+    internal static Task SourcePatchDiffStaysInSummaries()
+    {
+        string diff = "--- a/Scale.scl\n+++ b/Scale.scl\n@@ -9 +9 @@\n" + string.Concat(Enumerable.Range(0, 60).Select(i => "-old line " + i + "\n+new line " + i + "\n"));
+        var patch = new JsonObject { ["blockPath"] = "/p/plc/CPU/blocks/Scale", ["baseSha256"] = new string('a', 64), ["diff"] = diff, ["editCount"] = 60 };
+        var view = new JsonObject
+        {
+            ["changeId"] = "c5", ["state"] = "prepared", ["previewHash"] = "h5",
+            ["preview"] = new JsonObject
+            {
+                ["kind"] = "source_upsert", ["sourcePatch"] = patch.DeepClone(),
+                ["items"] = new JsonArray(new JsonObject { ["index"] = 0, ["sourcePatch"] = patch.DeepClone() }),
+            },
+        };
+        Check.Equal(true, diff.Length > ChangeResultCompaction.MaxString && diff.Length <= ChangeResultCompaction.MaxDiff);
+        var summary = ChangeResultCompaction.Compact(view)!["preview"]!;
+        Check.Equal(diff, summary["sourcePatch"]!["diff"]!.GetValue<string>());
+        Check.Equal(60, summary["sourcePatch"]!["editCount"]!.GetValue<int>());
+        Check.Equal(diff, summary["items"]![0]!["sourcePatch"]!["diff"]!.GetValue<string>());
+        var huge = (JsonObject)view.DeepClone();
+        huge["preview"]!["sourcePatch"]!["diff"] = new string('x', ChangeResultCompaction.MaxDiff + 1);
+        Check.Equal(true, ChangeResultCompaction.Compact(huge)!["preview"]!["sourcePatch"]!["diff"]!["omitted"]!.GetValue<bool>());
+        return Task.CompletedTask;
+    }
+
     internal static Task XmlRefInlinesCommittedUpload()
     {
         var root = Directory.CreateTempSubdirectory("tiamcp-ref-").FullName;

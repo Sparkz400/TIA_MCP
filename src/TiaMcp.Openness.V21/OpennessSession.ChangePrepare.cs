@@ -332,6 +332,14 @@ namespace TiaMcp.Openness.V21
         private void PrepareSourceUpsert(EngineeringChange change, JObject payload, JObject preview, JArray effects)
         {
             var plc = SelectPlc(change.Selector);
+            // payload.patch: the worker generates the block's source, checks and applies the line edits, and prepares the
+            // result below exactly like a supplied source (OpennessSession.SourcePatch.cs).
+            BlockEntry patched = null;
+            if (payload["patch"] != null && payload["patch"].Type != JTokenType.Null)
+            {
+                payload = PrepareSourcePatch(change, plc, payload, preview, out patched);
+                change.EffectivePayload = payload;
+            }
             string language = ChangeText(payload, "language", 16).ToUpperInvariant();
             if (language != "SCL" && language != "STL" && language != "AWL" && language != "SIMATIC_SD") throw new BridgeException("UnsupportedLanguage", "Source writes accept SCL, STL/AWL or explicit new-block SIMATIC_SD documents.");
             string source = ChangeText(payload, "source", 2 * 1024 * 1024);
@@ -357,10 +365,14 @@ namespace TiaMcp.Openness.V21
                 if (old != null && !(old.Item is DataBlock) && old.Item.ProgrammingLanguage.ToString() != nativeLanguage)
                     throw new BridgeException("LanguageConversionNotSupported", "Source update must preserve the existing language of " + name + ". Use a dedicated conversion workflow if conversion is intended.");
             }
+            // The patched source must regenerate exactly the block it was generated from: same group, namespace and name.
+            if (patched != null && findOld(expected[0], false)?.Path != patched.Path)
+                throw new BridgeException("SourceScopeMismatch", "The patched source of " + patched.Path + " resolves to another target block in this scope, group or namespace; the patch would not update the block it was generated from. Nothing was changed.");
             change.InputPath = Path.Combine(change.Directory, language == "SIMATIC_SD" ? "requested.s7dcl" : language == "SCL" ? "requested.scl" : "requested.awl");
             File.WriteAllText(change.InputPath, source, new UTF8Encoding(true));
             change.InputHash = ChangeFileHash(change.InputPath);
             preview["language"] = language;
+            if (patched != null) CompleteSourcePatchPreview(change, patched, preview);
         }
 
         private void PrepareBlockXmlImport(EngineeringChange change, JObject payload, JObject preview, JArray effects)

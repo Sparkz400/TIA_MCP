@@ -537,6 +537,93 @@
    ],
    "additionalProperties": true
   },
+  "common.sourcePatch": {
+   "type": "object",
+   "description": "Line edits on the block's generated source. The worker generates the source again at preparation; another SHA-256 refuses with SourcePatchBaseMismatch, another current text of an edited line with SourcePatchLineMismatch.",
+   "properties": {
+    "baseSha256": {
+     "type": "string",
+     "pattern": "^[0-9A-Fa-f]{64}$",
+     "description": "SHA-256 of the generated source file bytes: block_read format=generatedSource, source.sha256."
+    },
+    "edits": {
+     "type": "array",
+     "minItems": 1,
+     "maxItems": 1000,
+     "items": {
+      "$ref": "#/$defs/common.sourcePatchEdit"
+     }
+    }
+   },
+   "required": [
+    "baseSha256",
+    "edits"
+   ],
+   "additionalProperties": false
+  },
+  "common.sourcePatchEdit": {
+   "type": "object",
+   "description": "One line edit against the generated source's original 1-based numbering. expected is the line's exact current text without its line break. text replaces the line (null deletes it); insertBefore/insertAfter add lines around it. One edit per line.",
+   "properties": {
+    "line": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "expected": {
+     "type": "string",
+     "maxLength": 16384,
+     "pattern": "^[^\\r\\n]*$"
+    },
+    "text": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "maxLength": 16384,
+     "pattern": "^[^\\r\\n]*$"
+    },
+    "insertBefore": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "type": "string",
+      "maxLength": 16384,
+      "pattern": "^[^\\r\\n]*$"
+     }
+    },
+    "insertAfter": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "type": "string",
+      "maxLength": 16384,
+      "pattern": "^[^\\r\\n]*$"
+     }
+    }
+   },
+   "required": [
+    "line",
+    "expected"
+   ],
+   "anyOf": [
+    {
+     "required": [
+      "text"
+     ]
+    },
+    {
+     "required": [
+      "insertBefore"
+     ]
+    },
+    {
+     "required": [
+      "insertAfter"
+     ]
+    }
+   ],
+   "additionalProperties": false
+  },
   "block_attributes_set": {
    "oneOf": [
     {
@@ -6251,117 +6338,410 @@
    ]
   },
   "source_upsert": {
-   "type": "object",
-   "properties": {
-    "language": {
-     "enum": [
-      "SCL",
-      "STL",
-      "AWL",
-      "SIMATIC_SD",
-      "scl",
-      "stl",
-      "awl",
-      "simatic_sd"
-     ],
-     "description": "Compared case-insensitively."
-    },
-    "source": {
-     "type": "string",
-     "maxLength": 2097152
-    },
-    "sourceRef": {
-     "type": "string",
-     "minLength": 1,
-     "maxLength": 512,
-     "description": "A committed upload or artifact reference instead of inline source; the Host inlines its exact text."
-    },
-    "expectedBlockNames": {
-     "type": "array",
-     "minItems": 1,
-     "maxItems": 100,
-     "uniqueItems": true,
-     "items": {
-      "type": "string",
-      "minLength": 1
-     }
-    },
-    "scopePath": {
-     "type": "string",
-     "minLength": 1,
-     "maxLength": 4096
-    },
-    "groupPath": {
-     "type": "string",
-     "minLength": 1,
-     "maxLength": 2048
-    },
-    "namespace": {
-     "type": "string",
-     "maxLength": 256
-    },
-    "blockPath": {
-     "type": "string",
-     "minLength": 1,
-     "maxLength": 4096
-    }
-   },
-   "required": [
-    "language",
-    "expectedBlockNames"
-   ],
-   "additionalProperties": true,
+   "description": "One source, a patch of one block's generated source, or a batch: items (1..100 sources or patches of one software scope; each item is generated into its own block group; no block in two items; no SIMATIC_SD item) plus optional scopePath.",
    "oneOf": [
     {
-     "required": [
-      "source"
+     "type": "object",
+     "properties": {
+      "language": {
+       "enum": [
+        "SCL",
+        "STL",
+        "AWL",
+        "SIMATIC_SD",
+        "scl",
+        "stl",
+        "awl",
+        "simatic_sd"
+       ],
+       "description": "Compared case-insensitively."
+      },
+      "source": {
+       "type": "string",
+       "maxLength": 2097152
+      },
+      "sourceRef": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 512,
+       "description": "A committed upload or artifact reference instead of inline source; the Host inlines its exact text."
+      },
+      "expectedBlockNames": {
+       "type": "array",
+       "minItems": 1,
+       "maxItems": 100,
+       "uniqueItems": true,
+       "items": {
+        "type": "string",
+        "minLength": 1
+       }
+      },
+      "scopePath": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 4096
+      },
+      "groupPath": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 2048
+      },
+      "namespace": {
+       "type": "string",
+       "maxLength": 256
+      },
+      "blockPath": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 4096
+      },
+      "blockName": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 128
+      },
+      "patch": {
+       "$ref": "#/$defs/common.sourcePatch"
+      }
+     },
+     "additionalProperties": true,
+     "not": {
+      "anyOf": [
+       {
+        "required": [
+         "xmlRef"
+        ]
+       },
+       {
+        "required": [
+         "sourceRef",
+         "inputReference"
+        ]
+       },
+       {
+        "required": [
+         "items"
+        ]
+       }
+      ]
+     },
+     "allOf": [
+      {
+       "if": {
+        "properties": {
+         "language": {
+          "enum": [
+           "SIMATIC_SD",
+           "simatic_sd"
+          ]
+         }
+        }
+       },
+       "then": {
+        "properties": {
+         "expectedBlockNames": {
+          "maxItems": 1
+         }
+        }
+       }
+      }
+     ],
+     "oneOf": [
+      {
+       "required": [
+        "language",
+        "expectedBlockNames",
+        "source"
+       ],
+       "not": {
+        "required": [
+         "patch"
+        ]
+       }
+      },
+      {
+       "required": [
+        "language",
+        "expectedBlockNames",
+        "sourceRef"
+       ],
+       "not": {
+        "required": [
+         "patch"
+        ]
+       }
+      },
+      {
+       "description": "Patch mode: the block is named by blockPath or blockName; language and expectedBlockNames are derived and may only repeat the block's own.",
+       "required": [
+        "patch"
+       ],
+       "anyOf": [
+        {
+         "required": [
+          "blockPath"
+         ]
+        },
+        {
+         "required": [
+          "blockName"
+         ]
+        }
+       ],
+       "not": {
+        "anyOf": [
+         {
+          "required": [
+           "source"
+          ]
+         },
+         {
+          "required": [
+           "sourceRef"
+          ]
+         },
+         {
+          "required": [
+           "inputReference"
+          ]
+         }
+        ]
+       },
+       "properties": {
+        "language": {
+         "enum": [
+          "SCL",
+          "STL",
+          "AWL",
+          "scl",
+          "stl",
+          "awl"
+         ]
+        },
+        "expectedBlockNames": {
+         "maxItems": 1
+        }
+       }
+      }
      ]
     },
     {
-     "required": [
-      "sourceRef"
-     ]
-    }
-   ],
-   "not": {
-    "anyOf": [
-     {
-      "required": [
-       "xmlRef"
-      ]
-     },
-     {
-      "required": [
-       "sourceRef",
-       "inputReference"
-      ]
-     },
-     {
-      "required": [
-       "items"
-      ]
-     }
-    ]
-   },
-   "allOf": [
-    {
-     "if": {
-      "properties": {
-       "language": {
-        "enum": [
-         "SIMATIC_SD",
-         "simatic_sd"
+     "type": "object",
+     "properties": {
+      "items": {
+       "type": "array",
+       "minItems": 1,
+       "maxItems": 100,
+       "items": {
+        "type": "object",
+        "properties": {
+         "language": {
+          "enum": [
+           "SCL",
+           "STL",
+           "AWL",
+           "SIMATIC_SD",
+           "scl",
+           "stl",
+           "awl",
+           "simatic_sd"
+          ],
+          "description": "Compared case-insensitively."
+         },
+         "source": {
+          "type": "string",
+          "maxLength": 2097152
+         },
+         "sourceRef": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512,
+          "description": "A committed upload or artifact reference instead of inline source; the Host inlines its exact text."
+         },
+         "expectedBlockNames": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 100,
+          "uniqueItems": true,
+          "items": {
+           "type": "string",
+           "minLength": 1
+          }
+         },
+         "scopePath": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+         },
+         "groupPath": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048
+         },
+         "namespace": {
+          "type": "string",
+          "maxLength": 256
+         },
+         "blockPath": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+         },
+         "blockName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+         },
+         "patch": {
+          "$ref": "#/$defs/common.sourcePatch"
+         },
+         "items": false
+        },
+        "additionalProperties": true,
+        "not": {
+         "anyOf": [
+          {
+           "required": [
+            "xmlRef"
+           ]
+          },
+          {
+           "required": [
+            "sourceRef",
+            "inputReference"
+           ]
+          }
+         ]
+        },
+        "allOf": [
+         {
+          "if": {
+           "properties": {
+            "language": {
+             "enum": [
+              "SIMATIC_SD",
+              "simatic_sd"
+             ]
+            }
+           }
+          },
+          "then": {
+           "properties": {
+            "expectedBlockNames": {
+             "maxItems": 1
+            }
+           }
+          }
+         },
+         {
+          "if": {
+           "required": [
+            "language"
+           ],
+           "properties": {
+            "language": {
+             "enum": [
+              "SIMATIC_SD",
+              "simatic_sd"
+             ]
+            }
+           }
+          },
+          "then": false
+         }
+        ],
+        "oneOf": [
+         {
+          "required": [
+           "language",
+           "expectedBlockNames",
+           "source"
+          ],
+          "not": {
+           "required": [
+            "patch"
+           ]
+          }
+         },
+         {
+          "required": [
+           "language",
+           "expectedBlockNames",
+           "sourceRef"
+          ],
+          "not": {
+           "required": [
+            "patch"
+           ]
+          }
+         },
+         {
+          "description": "Patch mode: the block is named by blockPath or blockName; language and expectedBlockNames are derived and may only repeat the block's own.",
+          "required": [
+           "patch"
+          ],
+          "anyOf": [
+           {
+            "required": [
+             "blockPath"
+            ]
+           },
+           {
+            "required": [
+             "blockName"
+            ]
+           }
+          ],
+          "not": {
+           "anyOf": [
+            {
+             "required": [
+              "source"
+             ]
+            },
+            {
+             "required": [
+              "sourceRef"
+             ]
+            },
+            {
+             "required": [
+              "inputReference"
+             ]
+            }
+           ]
+          },
+          "properties": {
+           "language": {
+            "enum": [
+             "SCL",
+             "STL",
+             "AWL",
+             "scl",
+             "stl",
+             "awl"
+            ]
+           },
+           "expectedBlockNames": {
+            "maxItems": 1
+           }
+          }
+         }
         ]
        }
+      },
+      "scopePath": {
+       "type": [
+        "string",
+        "null"
+       ],
+       "maxLength": 4096
       }
      },
-     "then": {
-      "properties": {
-       "expectedBlockNames": {
-        "maxItems": 1
-       }
-      }
-     }
+     "required": [
+      "items"
+     ],
+     "additionalProperties": false
     }
    ],
    "examples": [
@@ -6370,6 +6750,56 @@
      "source": "FUNCTION \"FC_Reset\" : Bool\nVERSION : 0.1\nBEGIN\n #FC_Reset := \"Start\";\nEND_FUNCTION\n",
      "expectedBlockNames": [
       "FC_Reset"
+     ]
+    },
+    {
+     "blockPath": "/projects/Fixture/plc/CPU/blocks/FC_Scale",
+     "patch": {
+      "baseSha256": "3f1d6c0b5e2a4f9d8c7b6a5e4d3c2b1a0f9e8d7c6b5a49382716f5e4d3c2b1a0",
+      "edits": [
+       {
+        "line": 9,
+        "expected": "\t#Out := #In * 2;",
+        "text": "\t#Out := #In * 3;"
+       },
+       {
+        "line": 10,
+        "expected": "\t#Ok := TRUE;",
+        "text": null
+       },
+       {
+        "line": 5,
+        "expected": "      In : Int;",
+        "insertAfter": [
+         "      Offset : Int;"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "scopePath": "/projects/Fixture/plc/CPU",
+     "items": [
+      {
+       "language": "SCL",
+       "source": "FUNCTION \"FC_Reset\" : Bool\nVERSION : 0.1\nBEGIN\n #FC_Reset := \"Start\";\nEND_FUNCTION\n",
+       "expectedBlockNames": [
+        "FC_Reset"
+       ]
+      },
+      {
+       "blockPath": "/projects/Fixture/plc/CPU/blocks/groups/Scaling/FC_Scale",
+       "patch": {
+        "baseSha256": "3f1d6c0b5e2a4f9d8c7b6a5e4d3c2b1a0f9e8d7c6b5a49382716f5e4d3c2b1a0",
+        "edits": [
+         {
+          "line": 9,
+          "expected": "\t#Out := #In * 2;",
+          "text": "\t#Out := #In * 3;"
+         }
+        ]
+       }
+      }
      ]
     }
    ]
