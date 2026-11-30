@@ -242,6 +242,28 @@ internal static class ChangeInputAndCompactionTests
         return Task.CompletedTask;
     }
 
+    internal static Task CompileSummariesSayWarningsAreIncomplete()
+    {
+        // The worker marks every change compile (G-012: TIA compiles changes only); the summary, the standard view and change_status keep the mark.
+        var worker = new Newtonsoft.Json.Linq.JObject
+        {
+            ["errorCount"] = 0, ["warningCount"] = 0, ["compilerSucceeded"] = true,
+            ["targets"] = new Newtonsoft.Json.Linq.JArray(new Newtonsoft.Json.Linq.JObject { ["target"] = "/plc/PLC_1", ["state"] = "Success", ["errorCount"] = 0, ["warningCount"] = 0, ["messagesTruncated"] = false, ["messages"] = new Newtonsoft.Json.Linq.JArray() }),
+        };
+        TiaMcp.Openness.V21.CompilationEvidenceRules.MarkWarningCoverage(worker);
+        var view = new JsonObject { ["changeId"] = "c5", ["state"] = "applied", ["journalPath"] = "j", ["preview"] = new JsonObject { ["kind"] = "plc_compile" }, ["compile"] = JsonNode.Parse(worker.ToString()) };
+        foreach (var level in ChangeResultCompaction.DetailLevels)
+        {
+            var compile = ChangeResultCompaction.AtLevel(view.DeepClone(), level)!["compile"]!;
+            Check.Equal(false, compile["warningsComplete"]!.GetValue<bool>());
+            Check.Equal(TiaMcp.Openness.V21.CompilationEvidenceRules.WarningsNote, compile["warningsNote"]!.GetValue<string>());
+            Check.Equal(0, compile["warningCount"]!.GetValue<int>());
+        }
+        var status = new JsonObject { ["changeId"] = "c5", ["journal"] = new JsonObject { ["state"] = "applied", ["compile"] = JsonNode.Parse(worker.ToString()) } };
+        Check.Equal(false, ChangeResultCompaction.Compact(status)!["compile"]!["warningsComplete"]!.GetValue<bool>());
+        return Task.CompletedTask;
+    }
+
     internal static Task HmiCompileSummariesCarryTotalsCacheFlagsAndFindingDelta()
     {
         // Worst case the worker can return: 50 owners with 10 long rows per side (ClassicScreenCompileRules.MaxDeltaOwners/MaxDeltaExamples).

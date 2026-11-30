@@ -270,6 +270,8 @@ namespace TiaMcp.Openness.V21
                             if (change.CompileBaseline != null) change.Compilation["baselineComparison"] = CompileBaselineRules.Compare(change.CompileBaseline, change.Compilation, change.BlockNames.Concat(change.ObjectNames));
                             // Report-only: a cut listing's real total, a cached answer, and for HMI kinds the baseline and the findings by owner.
                             ClassicScreenCompileRules.Annotate(change.Compilation);
+                            // Every change compile is incremental (G-012): its warnings are never the complete list.
+                            CompilationEvidenceRules.MarkWarningCoverage(change.Compilation);
                             if (change.HmiEvidence?["baselineCompile"] is JObject hmiBaseline)
                             {
                                 change.Compilation["baseline"] = ClassicScreenCompileRules.BaselineSummary(hmiBaseline, change.HmiEvidence["baselineCompileFirstAttempt"] != null);
