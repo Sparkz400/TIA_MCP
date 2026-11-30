@@ -2837,8 +2837,8 @@
     },
     {
       "path": "src/TiaMcp.Openness.V21/LibraryLocateRules.cs",
-      "sha256": "1ce2bb280bc619b1944e9ceaed1c1b8478bcddb349b493961a80404e30bb09c2",
-      "bytes": 24364
+      "sha256": "754c02a10c3cdc0015908e5803cbf3ef0c14c32486dd71b32073dd51b781340c",
+      "bytes": 24131
     },
     {
       "path": "src/TiaMcp.Openness.V21/LibraryReferenceReachability.cs",
@@ -3152,8 +3152,8 @@
     },
     {
       "path": "src/TiaMcp.Openness.V21/OpennessSession.LibraryLocate.cs",
-      "sha256": "7145e0635645a6460459251290e5197e11a23fb0e5da4d9a33bcacb7406cc205",
-      "bytes": 13344
+      "sha256": "af105b059ee77ca98781cb379142b1ebc88146830b230d55a920332668b3661d",
+      "bytes": 13419
     },
     {
       "path": "src/TiaMcp.Openness.V21/OpennessSession.LibraryMaintenance.cs",

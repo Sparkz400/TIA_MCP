@@ -93,7 +93,8 @@ namespace TiaMcp.Openness.V21
             var wanted = (kinds ?? Enumerable.Empty<string>()).ToList();
             if (family == "other") return false;
             if (wanted.Count == 0) return true;
-            return wanted.Any(kind => kind == "Block" ? family == "block" : kind == "Data type");
+            // A name also reported as a called block must be a code block, even where a data type report alone would allow a PLC data type.
+            return wanted.Contains("Block") ? family == "block" : wanted.Contains("Data type");
         }
 
         /// <summary>
@@ -142,8 +143,8 @@ namespace TiaMcp.Openness.V21
             var incomplete = libraries.Where(x => x.Value<bool?>("complete") != true).Select(x => x.Value<string>("name")).ToList();
 
             string status; JObject chosen = null; var decisive = new List<JObject>();
-            if (kinds.Count > 0 && kinds.All(k => !LibraryKinds.Contains(k))) status = "notLibraryObject";
-            else if (projectMatches != null && projectMatches.Count > 0) status = "presentInProject";
+            // Requests holds Block and Data type reports only; Requests lists tags and constants under skipped.
+            if (projectMatches != null && projectMatches.Count > 0) status = "presentInProject";
             else if (types.Any(x => IsProject(x)))
             {
                 decisive = types.Where(IsProject).ToList();
@@ -247,10 +248,6 @@ namespace TiaMcp.Openness.V21
             var step = new JObject { ["readOnly"] = true };
             switch (status)
             {
-                case "notLibraryObject":
-                    step["action"] = "defineInPlc";
-                    step["summary"] = "\"" + name + "\" is reported as a " + string.Join("/", kinds).ToLowerInvariant() + "; libraries do not define tags or constants. Create it (change_prepare tag_create or constant_create) or correct the reference.";
-                    break;
                 case "presentInProject":
                     step["action"] = "inspectReference";
                     step["summary"] = "An object named \"" + name + "\" exists in the PLC (project.matches), so it is not missing. The compile error has another cause, such as a namespace or software-unit boundary, a different object kind or an interface mismatch. Read the calling block (block_read) and the object found.";

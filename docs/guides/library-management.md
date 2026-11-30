@@ -120,12 +120,11 @@ Each result has a `status`:
 | `masterCopy` | Only a master copy holds it (by its name or a content name) | `library_instantiate` with `masterCopyPath`; a plain copy without a version link |
 | `ambiguous` | Several libraries, or several types, hold the name | None: choose by `libraryId` and `typeGuid`, compare with `library_compare` |
 | `notFound` / `unknown` | Not found; `unknown` when a library or the PLC walk was incomplete | Open the providing library and search again |
-| `notLibraryObject` | Reported as a tag or constant | Define it in the PLC or correct the reference |
 
 The recommended version is the committed default version, else the highest committed
 version; a type marked do-not-use gets none, as `library_instantiate` refuses it. A
 compiler kind `Block` matches code-block types; `Data type` matches PLC data types and
-code-block types (an FB declared as a multi-instance). HMI, drive and document types of
+code-block types (an FB declared as a multi-instance); a name reported as both needs a code block. HMI, drive and document types of
 the same name are listed under `otherMatches` and never recommended. Names compare
 exactly first, then case-insensitively; namespaces are not compared. `referencedBy` is
 the compiler message location of each report; the program is not searched for callers.

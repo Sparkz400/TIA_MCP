@@ -168,8 +168,9 @@ namespace TiaMcp.Openness.V21
                 row["rows"] = rows; row["complete"] = complete;
                 row["revision"] = budget.Truncated ? JValue.CreateNull() : (JToken)ChangeHash(rows.ToString(Formatting.None));
             }
-            catch (Exception error) when (!(error is BridgeException))
+            catch (Exception error)
             {
+                // One unreadable library marks itself incomplete; it does not fail the search of the others.
                 row["rows"] = new JArray(); row["complete"] = false; row["revision"] = JValue.CreateNull();
                 row["reason"] = "The library could not be read: " + error.Message;
             }
