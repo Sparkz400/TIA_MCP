@@ -344,6 +344,40 @@ records; they were not re-run on those days.
   `AcquisitionMode`, `AccessMode` and a `Members` composition on the Classic `Tag`, as the
   Unified `HmiTag` offers.
 
+### G-012: Compile PLC software completely ("rebuild all")
+
+- **Status:** open
+- **Area:** PLC compile
+- **Found:** 2026-11-30, TIA Portal V21, `Siemens.Engineering.Base`
+- **Missing:** A complete compile of PLC software. `ICompilable.Compile()` is the only
+  public compile entry point and takes no options; on `PlcSoftware` it compiles changed
+  objects only, like the editor's "Software (only changes)". The editor's "Software
+  (rebuild all)" has no public counterpart.
+- **Editor equivalent:** Shortcut menu of the PLC > Compile > Software (rebuild all).
+- **Evidence:** Public metadata of the installed `PublicAPI/V21/net48/Siemens.Engineering.Base.xml`
+  (2026-11-30): `Siemens.Engineering.Compiler.ICompilable` has the single member
+  `ICompilable.Compile`, documented as "Compiles the item", with no parameters; no member
+  of any public assembly's documentation contains "Rebuild". Natively the same day, an
+  `ICompilable.Compile()` of a field PLC returned 14 errors and 0 warnings, while the
+  editor's rebuild of the same software listed warnings (reported by the user; the warning
+  count was not recorded). Reproduction on an owned fixture (a block with a known warning,
+  compiled, then compiled again unchanged) is still to be recorded.
+- **Also affects:** HMI and device compiles through the same `ICompilable.Compile()`. A
+  Classic HMI compile with nothing changed returns the cached answer "No HMI
+  runtime-relevant changes…" and lists no warnings at all; the editor's rebuild of the HMI
+  software has no public counterpart either.
+- **Impact here:** `plc_compile` and every change compile report warnings only for objects
+  TIA happens to recompile. A clean-looking result can hide warnings, so a warning review
+  through the tool is incomplete (`CompileBaselineRules` already treats warnings of other
+  objects as "revealed", not introduced, for this reason).
+- **Benefit if added:** Complete warning reports for reviews and release checks, and
+  baseline comparisons that do not depend on which objects were recompiled.
+- **Workaround:** None in the public API that is known to force recompilation of unchanged
+  blocks. Compiling each block through its own `ICompilable` service is untested as a way
+  to get its warnings. The user runs "Software (rebuild all)" in the editor.
+- **Suggested API:** `ICompilable.Compile(CompileOptions)` with a rebuild-all option, or a
+  `PlcSoftware.RebuildAll()` returning a `CompilerResult`.
+
 ## Submissions
 
 | Date | Sent to | Entries | Reference / reply |
