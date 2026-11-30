@@ -261,9 +261,9 @@ name. `hmi_classic_tag_references` names them, offline, from one capture:
 
 1. Call `hmi_classic_screen_capture` with `includeTemplates: true` and without
    `includeTags: false` or `tagReferences`: the report needs every tag table.
-   `includeTemplates` also exports screen templates, pop-ups and slide-ins into
-   `templates`. They stay outside `contentHash`, which keeps authorizing
-   `hmi_classic_screen_edit`.
+   The capture already holds regular screens, templates and pop-ups;
+   `includeTemplates` also exports the slide-ins into `templates`. They stay
+   outside `contentHash`, which keeps authorizing `hmi_classic_screen_edit`.
 2. Call `hmi_classic_tag_references` with `mode: "report"` and the capture
    receipt. A reference is the `Name` of a `LinkList` `Tag` or `Value` open link
    (`TargetID="@OpenLink"`): item properties, animations, faceplate interface
@@ -302,8 +302,9 @@ name. `hmi_classic_tag_references` names them, offline, from one capture:
    capture and plan again with the same map before the next batch. Renamed screens
    no longer contain the old names and drop out.
 
-Screen templates, pop-ups and slide-ins are reported as `noApplyRoute`: this
-kind imports regular screens only, so their occurrences stay to change by hand.
+Templates and pop-ups are rewritten and batched like regular screens. Slide-ins
+are reported as `noApplyRoute`: this kind does not import them, so their
+occurrences stay to change by hand.
 
 ### Compiler diagnostics and completion
 

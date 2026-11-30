@@ -35,8 +35,8 @@ namespace TiaMcp.Openness.V21
                 foreach (var artifact in others.Properties())
                     documents.Add(artifact.Name, _classicDocuments.Read(artifact.Value.Value<string>("sha256"), File.ReadAllBytes(RequireScreenRecoveryFile(root, (JObject)artifact.Value))));
             var tags = ReadClassicTagEvidence(root, tagArtifacts);
-            var coverage = new JObject { ["regularScreens"] = screens.Count, ["templatesPopupsSlideins"] = others != null,
-                ["templateDocuments"] = others?.Count ?? 0, ["tagTables"] = tagArtifacts.Count, ["nativeTagNames"] = tags.Count };
+            var coverage = new JObject { ["screensTemplatesPopups"] = screens.Count, ["slideins"] = others != null,
+                ["slideinDocuments"] = others?.Count ?? 0, ["tagTables"] = tagArtifacts.Count, ["nativeTagNames"] = tags.Count };
             string output = Path.Combine(root, "tag-" + mode + "-" + Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(output);
             JObject result;
@@ -76,7 +76,7 @@ namespace TiaMcp.Openness.V21
                     result["expectedContentHash"] = manifest["contentHash"].DeepClone();
                     result["nextStep"] = "Review the rewritten screens, then change_prepare kind hmi_classic_screen_edit with batch 1's payload and change_apply it (checkpointSave, compile and save true). "
                         + "Applying a batch changes the content hash, so run hmi_classic_screen_capture and this rename again with the same map before the next batch; renamed screens drop out. "
-                        + "Templates, pop-ups and slide-ins (status noApplyRoute) stay to change by hand.";
+                        + "Slide-ins (status noApplyRoute) stay to change by hand.";
                 }
             }
             // Per-screen rewrite and preflight refusals are rows of the plan; what escapes is a request the plan cannot take.
@@ -89,8 +89,8 @@ namespace TiaMcp.Openness.V21
             return result;
         }
 
-        // Screen templates, pop-ups and slide-ins, exported for reference evidence only. They stay outside the regular-screen
-        // contentHash, which therefore keeps authorizing hmi_classic_screen_edit.
+        // Slide-ins, exported for reference evidence only. Templates and pop-ups are already in the capture (scope policy v2);
+        // slide-ins stay outside its contentHash, which therefore keeps authorizing hmi_classic_screen_edit.
         [MethodImpl(MethodImplOptions.NoInlining)]
         private JObject CaptureClassicTemplateEvidence(Project project, JObject identity, string directory)
         {
@@ -101,13 +101,11 @@ namespace TiaMcp.Openness.V21
             var capture = new HmiPreservationCapture(directory, project.Path.FullName, "classic", target.Path, "template-evidence");
             capture.Capture(() =>
             {
-                CaptureClassicEngineeringFolder(hmi.ScreenTemplateFolder, "ScreenTemplates", target.Path + "/screenTemplates", directory, files, capture, 0);
-                CaptureClassicEngineeringFolder(hmi.ScreenPopupFolder, "ScreenPopups", target.Path + "/screenPopups", directory, files, capture, 0);
                 if (hmi.ScreenSlideinFolder != null)
                     foreach (var slidein in hmi.ScreenSlideinFolder.ScreenSlideins)
                         CaptureHmiArtifact(directory, target.Path + "/screenSlideins/" + Segment(slidein.SlideinType.ToString()), files, capture, f => slidein.Export(f, ExportOptions.WithDefaults));
             }, () => files.Count);
-            if (capture.Failure != null) throw new BridgeException("HmiCaptureIncomplete", "Screen templates, pop-ups or slide-ins could not be exported completely.", capture.Failure);
+            if (capture.Failure != null) throw new BridgeException("HmiCaptureIncomplete", "Slide-ins could not be exported completely.", capture.Failure);
             return files;
         }
     }
