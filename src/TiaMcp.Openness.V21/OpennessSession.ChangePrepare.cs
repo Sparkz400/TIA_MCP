@@ -346,7 +346,7 @@ namespace TiaMcp.Openness.V21
             change.BlockNames = expected;
             change.Namespace = EngineeringSources.DeclaredNamespace(declarationSource, false);
             PrepareMutationScope(change, plc, "block", change.BlockNames);
-            PrepareBlockTargets(change, plc, false, false, effects);
+            PrepareBlockTargets(change, plc, false, false, effects, allowGeneratedSource: language != "SIMATIC_SD");
             string nativeLanguage = language == "AWL" ? "STL" : language;
             var findOld = CreateBlockFinder(plc, change);
             foreach (var name in expected)

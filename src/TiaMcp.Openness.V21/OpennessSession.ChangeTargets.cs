@@ -55,7 +55,7 @@ namespace TiaMcp.Openness.V21
 
         private static JObject ChangeCompilation(CompilerResult result, string target, int budget = DeviceCompilation.DefaultMessageBudget) => DeviceCompilation.Describe(result, target, budget);
 
-        private void PrepareBlockTargets(EngineeringChange change, PlcSelection plc, bool safety, bool mustExist, JArray effects)
+        private void PrepareBlockTargets(EngineeringChange change, PlcSelection plc, bool safety, bool mustExist, JArray effects, bool allowGeneratedSource = false)
         {
             var find = CreateBlockFinder(plc, change);
             foreach (var name in change.BlockNames)
@@ -66,8 +66,23 @@ namespace TiaMcp.Openness.V21
                     EnsureEditableBlock(block.Item, safety);
                     // TIA cannot export an inconsistent block, and a target needs its native backup and full fingerprint.
                     if (!block.Item.IsConsistent)
-                        throw new BridgeException("FingerprintUnavailable", "The target block " + name + " is inconsistent; its native backup and fingerprint cannot be established. Compile it first (plc_compile) or read its generated source. Nothing was changed.",
-                            new JObject { ["blockPath"] = block.Path, ["fallback"] = new JObject { ["tool"] = "block_read", ["format"] = "generatedSource" } });
+                    {
+                        // A block that does not compile because of what it references (a renamed tag, a changed type) stays
+                        // inconsistent until its source is fixed. source_upsert may replace an SCL/STL one: its generated
+                        // source is the backup and its metadata the fingerprint (EngineeringFingerprintRules.ReadBlockContent).
+                        string language = block.Item.ProgrammingLanguage.ToString();
+                        if (!allowGeneratedSource || safety || (language != "SCL" && language != "STL"))
+                            throw new BridgeException("FingerprintUnavailable", "The target block " + name + " is inconsistent; its native backup and fingerprint cannot be established. Compile it first (plc_compile) or read its generated source. Only source_upsert replaces an inconsistent standard SCL/STL block. Nothing was changed.",
+                                new JObject { ["blockPath"] = block.Path, ["programmingLanguage"] = language, ["fallback"] = new JObject { ["tool"] = "block_read", ["format"] = "generatedSource" } });
+                        string generated = GenerateInconsistentBlockBackup(plc, block, change.Directory);
+                        change.Backups.Add(new JObject { ["blockName"] = name, ["blockPath"] = block.Path, ["role"] = "generated-source", ["artifact"] = ChangeArtifact(generated) });
+                        if (change.GeneratedSourceTargets == null) change.GeneratedSourceTargets = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                        change.GeneratedSourceTargets.Add(name);
+                        effects.Add(new JObject { ["action"] = change.Kind, ["existingBlock"] = BlockInfo(block, plc.Path), ["inconsistentTarget"] = new JObject {
+                            ["backup"] = "generatedSource", ["programmingLanguage"] = language,
+                            ["note"] = "TIA does not export an inconsistent block as XML. Its generated source is retained as the backup; its identity, language and modification time are fingerprinted, its content is not. The recovery archive restores the whole project." } });
+                        continue;
+                    }
                     if (!change.PreflightOnly || ChangeBatchRules.IsStructured(change.Kind))
                     {
                         string backup = Path.Combine(change.Directory, "before-" + Guid.NewGuid().ToString("N") + ".xml");
