@@ -179,7 +179,8 @@ internal static class LibraryLocateTests
         var faceplate = Locate(Request("Panel_Brake"), lib);
         Check.Equal("notFound", Status(faceplate));
         Check.Equal("other", faceplate["otherMatches"]![0]!.Value<string>("family"));
-        Check.Equal("notLibraryObject", Status(Locate(Request("Some_Tag", "Tag"), lib)));
+        // Reported both as a called block and as a data type: only a code block can supply it.
+        Check.Equal("notFound", Status(Locate(Request("Udt_Brake", "Block", "Data type"), lib)));
         return Task.CompletedTask;
     }
 
