@@ -48,15 +48,8 @@ namespace TiaMcp.Openness.V21
                 using (_portal.ExclusiveAccess("TIA MCP: generate one external source file"))
                 {
                     bool modifiedBefore = project.IsModified;
-                    var before = new HashSet<string>(sources.ExternalSources.Select(source => source.Name), StringComparer.Ordinal);
-                    sources.GenerateSource(new IGenerateSource[] { block != null ? block : type }, new FileInfo(Path.Combine(directory.FullName, name + extension)), GenerateOptions.None);
-                    // The API documents a file result only; anything it leaves in the project is removed and the group re-verified.
-                    var added = sources.ExternalSources.Where(source => !before.Contains(source.Name)).ToList();
-                    var removed = new JArray(added.Select(source => source.Name));
-                    if (added.Count != 0) ObserveIndexOperation("generated_source_cleanup");
-                    foreach (var source in added) source.Delete();
-                    if (sources.ExternalSources.Any(source => !before.Contains(source.Name)))
-                        throw new BridgeException("ProjectSideEffect", "Source generation left an external source in the project that could not be removed.", new JObject { ["externalSources"] = removed });
+                    var removed = GenerateSourceFile(sources, block != null ? block : (IGenerateSource)type, Path.Combine(directory.FullName, name + extension),
+                        "Source generation left an external source in the project that could not be removed.");
                     result["export"] = new JObject { ["artifacts"] = DirectoryArtifacts(directory, "text/plain"), ["removedExternalSources"] = removed,
                         ["projectModifiedBefore"] = modifiedBefore, ["projectModifiedAfter"] = project.IsModified };
                     RecordIfThisReadModified(project, modifiedBefore, kind + "_read");
@@ -65,6 +58,21 @@ namespace TiaMcp.Openness.V21
             result["completeness"] = new JObject { ["complete"] = true, ["scope"] = format == "simaticSd" ? "Native SIMATIC SD document export of one " + kind : "Native generated external source of one " + kind + " without dependencies",
                 ["note"] = "Every file written into the fresh artifact directory is hashed. No normalized model is returned." };
             return result;
+        }
+
+        // Generates one external source file. The API documents a file result only; anything it leaves in the project is removed
+        // and the group checked again. The caller holds TIA's exclusive access (V21 refuses a nested one) and checked that the project is offline.
+        private JArray GenerateSourceFile(PlcExternalSourceSystemGroup sources, IGenerateSource item, string file, string leftoverMessage)
+        {
+            var before = new HashSet<string>(sources.ExternalSources.Select(source => source.Name), StringComparer.Ordinal);
+            sources.GenerateSource(new[] { item }, new FileInfo(file), GenerateOptions.None);
+            var added = sources.ExternalSources.Where(source => !before.Contains(source.Name)).ToList();
+            var removed = new JArray(added.Select(source => source.Name));
+            if (added.Count != 0) ObserveIndexOperation("generated_source_cleanup");
+            foreach (var source in added) source.Delete();
+            if (sources.ExternalSources.Any(source => !before.Contains(source.Name)))
+                throw new BridgeException("ProjectSideEffect", leftoverMessage, new JObject { ["externalSources"] = removed });
+            return removed;
         }
 
         // The backup of an inconsistent SCL/STL source_upsert target: its generated external source, written into the change
@@ -79,13 +87,7 @@ namespace TiaMcp.Openness.V21
             var directory = new DirectoryInfo(Directory.CreateDirectory(Path.Combine(changeDirectory, "generated-source-" + Guid.NewGuid().ToString("N"))).FullName);
             string file = Path.Combine(directory.FullName, SafeFileName(block.Item.Name) + extension);
             // Preparation already holds TIA's exclusive access, and V21 refuses a nested one ("Multiple instances of ExclusiveAccess is not supported").
-            {
-                var before = new HashSet<string>(sources.ExternalSources.Select(source => source.Name), StringComparer.Ordinal);
-                sources.GenerateSource(new IGenerateSource[] { block.Item }, new FileInfo(file), GenerateOptions.None);
-                foreach (var source in sources.ExternalSources.Where(source => !before.Contains(source.Name)).ToList()) source.Delete();
-                if (sources.ExternalSources.Any(source => !before.Contains(source.Name)))
-                    throw new BridgeException("ProjectSideEffect", "Source generation left an external source in the project that could not be removed. Nothing was changed.");
-            }
+            GenerateSourceFile(sources, block.Item, file, "Source generation left an external source in the project that could not be removed. Nothing was changed.");
             if (!File.Exists(file) || new FileInfo(file).Length == 0) throw new BridgeException("BackupUnavailable", "TIA generated no source for the inconsistent target " + block.Item.Name + ". Nothing was changed.");
             return file;
         }
