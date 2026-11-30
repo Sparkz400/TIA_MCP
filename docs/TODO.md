@@ -171,6 +171,11 @@ its RT application share the station name (CHANGELOG, Fixed).
   Checked natively on the UMAC-protected copy: a forced template import failure rolled back verified by content, and 24
   templates and pop-ups (865 references) were edited, taking the HMI from a cut listing to 59 errors. Owned-fixture
   qualification of templates and pop-ups is still missing.
+- [ ] **Complete compile warnings (G-012):** change compile results say `warningsComplete: false` because the public
+  API compiles changes only. Whether compiling each block through its own `ICompilable` service reports that block's
+  warnings is untested; check it on an owned fixture (a block with a known warning, compiled, then compiled again
+  unchanged) before offering a per-block warning review. The HMI side of the gap (cached answers, no rebuild-all) is
+  not yet part of the G-012 entry.
 - [ ] **Compile reporting and the post-import retry, natively:** `compile.listingCut`/`messageTotal`, `cachedAnswer`,
   `compile.baseline` and `compile.findingDelta` and the one retry of a post-import compile that hit "Cannot compile.
   Cannot access the project path." are covered by offline tests only (CHANGELOG). Check on a real Classic HMI that the
