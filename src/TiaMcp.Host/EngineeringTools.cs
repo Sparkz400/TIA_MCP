@@ -149,6 +149,16 @@ public sealed partial class TiaTools
     public Task<CallToolResult> PlcDocumentInventory(CancellationToken cancellationToken, string? projectName = null, string? plcPath = null, string? scopePath = null, int maxItems = 500, string[]? exportPaths = null)
         => Call("plc_document_inventory", new { projectName, plcPath, scopePath, maxItems = Limit(maxItems), exportPaths, artifactDirectory = ExportDirectory }, cancellationToken);
 
+    [McpServerTool(Name = "plc_tag_references", ReadOnly = true, Destructive = false, OpenWorld = false)]
+    [Description("Find and plan repairs of broken global paths in PLC blocks. mode=report (plcPath; optional blockPaths, maxBlocks, compileChangeId of a plc_compile, limit) reads the inconsistent blocks and the interfaces they name into a capture and lists each unresolved path with block/line locations, counts and unapplied candidates; pass capture to repeat offline. mode=rename (capture, renames {oldPath: newPath}) rewrites only those paths in SCL/STL code, not comments or strings, and returns per block edits, diff and a source_upsert payload; LAD/FBD: noApplyRoute. No project change.")]
+    public Task<CallToolResult> PlcTagReferences(JsonElement request, CancellationToken cancellationToken)
+    {
+        var arguments = System.Text.Json.Nodes.JsonNode.Parse(ObjectArguments(request).GetRawText())!.AsObject();
+        arguments["artifactDirectory"] = ExportDirectory;
+        arguments["changesDirectory"] = Path.Combine(options.ArtifactsDirectory, "changes");
+        return Call("plc_tag_references", arguments, cancellationToken);
+    }
+
     [McpServerTool(Name = "plc_loadable_generate", ReadOnly = true, Destructive = false, OpenWorld = false)]
     [Description("Generate a native loadable file for exact non-unit blockPaths or exact software unitPaths with an explicit target (plc or plcSim) into the artifact directory with SHA-256. Siemens documents loadables only for CPU 1518 and its subtypes from firmware V2.8; other CPUs refuse with UnsupportedCapability, and target_capabilities reports the plc_loadable_generate service per PLC. Refuses inconsistent objects instead of compiling. Never downloads, connects to a PLC/PLCSIM or changes runtime state.")]
     public Task<CallToolResult> PlcLoadableGenerate(string target, CancellationToken cancellationToken, string[]? blockPaths = null, string[]? unitPaths = null, string? projectName = null, string? plcPath = null)
