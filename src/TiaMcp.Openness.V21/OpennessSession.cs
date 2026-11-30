@@ -132,6 +132,7 @@ namespace TiaMcp.Openness.V21
                 case "hmi_classic_screen_capture": return CaptureClassicScreen(arguments);
                 case "hmi_content_fingerprint": return HmiContentFingerprint(arguments);
                 case "hmi_classic_screen_compose": return ClassicScreenCompose(arguments);
+                case "hmi_classic_tag_references": return ClassicTagReferences(arguments);
                 case "hmi_references": return HmiReferences(arguments);
                 case "hmi_capabilities": return HmiCapabilities(arguments);
                 case "project_index": return ProjectIndex(arguments);

@@ -3935,6 +3935,13 @@
         "X07",
         "X08"
       ]
+    },
+    {
+      "featureId": "hmi_classic_tag_references",
+      "obligations": [
+        "X07",
+        "X08"
+      ]
     }
   ],
   "manualResiduals": [
