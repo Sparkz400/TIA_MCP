@@ -25,9 +25,8 @@ namespace TiaMcp.Openness.V21
             var manifest = JObject.Parse(File.ReadAllText(capturePath));
             try { ClassicScreenRecoveryRules.RequireManifest(manifest); }
             catch (ArgumentException error) { throw new BridgeException("HmiCaptureIncomplete", error.Message); }
-            var tagArtifacts = manifest["tagArtifacts"] as JArray;
-            if (manifest.Value<string>("tagCoverage") != "all tables" || tagArtifacts == null || tagArtifacts.Count == 0)
-                throw new BridgeException("HmiTagEvidenceIncomplete", "Resolution needs every HMI tag table: capture again without includeTags=false or tagReferences.");
+            var tagArtifacts = ClassicTagReferenceRules.CompleteTagArtifacts(manifest)
+                ?? throw new BridgeException("HmiTagEvidenceIncomplete", "Resolution needs every HMI tag table: capture again without includeTags=false or tagReferences.");
             string hmiPath = manifest["identity"]?.Value<string>("hmiPath") ?? throw new BridgeException("HmiCaptureIncomplete", "The capture has no HMI identity.");
             var screens = ReadClassicScreenDocuments(root, manifest);
             var others = manifest["templateArtifacts"] as JObject;

@@ -26,6 +26,15 @@ namespace TiaMcp.Model
             internal string Name, LinkKind, Item, ItemType, Context;
         }
 
+        /// <summary>The capture's tag-table artifacts when they cover every table (tagCoverage "all tables"); null after
+        /// includeTags=false (no artifacts) or tagReferences (tagCoverage is then the array of selected references).</summary>
+        internal static JArray CompleteTagArtifacts(JObject manifest)
+        {
+            var coverage = manifest?["tagCoverage"];
+            var artifacts = manifest?["tagArtifacts"] as JArray;
+            return coverage?.Type == JTokenType.String && (string)coverage == "all tables" && artifacts != null && artifacts.Count > 0 ? artifacts : null;
+        }
+
         /// <summary>The Name elements of the open links of one export, in document order.</summary>
         internal static IEnumerable<XElement> LinkNames(XDocument document)
             => document.Descendants("LinkList").Elements()

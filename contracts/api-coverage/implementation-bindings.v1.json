@@ -2647,8 +2647,8 @@
     },
     {
       "path": "src/TiaMcp.Openness.V21/ClassicTagReferenceRules.cs",
-      "sha256": "f39ea28f933eaa49f2613aeacf22753753b86892a0527e10fb240b819d13dc44",
-      "bytes": 30256
+      "sha256": "7414074590d12982fb4c2a857c68fff49b37bee31fe059c952f3daffcbb032e4",
+      "bytes": 30870
     },
     {
       "path": "src/TiaMcp.Openness.V21/CompilationEvidenceRules.cs",
@@ -2977,8 +2977,8 @@
     },
     {
       "path": "src/TiaMcp.Openness.V21/OpennessSession.ClassicTagReferences.cs",
-      "sha256": "76001c57cac7af32d18f9ec4553d21d9cd7cd79e22084b4806399866f72b8d6b",
-      "bytes": 8571
+      "sha256": "a66207dd5568a170e3e9be85dd11b6a3769a8f1a3c4bd28991aa43c5b6a6e153",
+      "bytes": 8472
     },
     {
       "path": "src/TiaMcp.Openness.V21/OpennessSession.CompileChanges.cs",

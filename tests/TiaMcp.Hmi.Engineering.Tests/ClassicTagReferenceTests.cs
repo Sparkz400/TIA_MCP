@@ -94,6 +94,14 @@ static class ClassicTagReferenceTests
     {
         var tags = ClassicScreenPreflight.NativeTags(new[] { Tags() });
 
+        check("Resolution needs a capture of every tag table; a narrowed or tagless capture is refused", () => {
+            var artifacts = new JArray(new JObject { ["path"] = "C:/a/native-0.xml", ["sha256"] = new string('c', 64) });
+            Assert(ClassicTagReferenceRules.CompleteTagArtifacts(new JObject { ["tagCoverage"] = "all tables", ["tagArtifacts"] = artifacts }) != null);
+            Assert(ClassicTagReferenceRules.CompleteTagArtifacts(new JObject { ["tagCoverage"] = new JArray("\"Area.HMI\".Belts[0].Ready"), ["tagArtifacts"] = artifacts }) == null);
+            Assert(ClassicTagReferenceRules.CompleteTagArtifacts(new JObject { ["tagCoverage"] = "all tables", ["tagArtifacts"] = new JArray() }) == null);
+            Assert(ClassicTagReferenceRules.CompleteTagArtifacts(new JObject()) == null && ClassicTagReferenceRules.CompleteTagArtifacts(null) == null);
+        });
+
         check("Open links are LinkList Tag/Value names only; faceplate port names and constants are not references", () => {
             var links = ClassicTagReferenceRules.Links(Parse(Screen("Main", "Missing.Status", "Broken.Value"))).ToList();
             Assert(links.Count == 4, "four open links expected, got " + links.Count);
@@ -231,6 +239,8 @@ static class ClassicTagReferenceTests
             var inlined = (JObject)payload.DeepClone(); inlined.Remove("xmlArtifact"); inlined["xml"] = written[Hmi + "/screens/S1"];
             foreach (JObject member in inlined["additionalScreens"]) { member.Remove("xmlArtifact"); member["xml"] = written[member["target"].Value<string>("objectPath")]; }
             Assert(ClassicScreenBatchRules.Members(inlined).Length == 2);
+            HmiEngineeringRules.RequireRequest(inlined);
+            HmiEngineeringRules.RequireKind("hmi_classic_screen_edit", inlined);
             var selected = ClassicTagReferenceRules.RenamePlan(sources, documents, Hmi, tags, renames, identity, new string('a', 64), 8, 1_000_000,
                 (path, xml) => new JObject { ["path"] = path }, new HashSet<string> { Hmi + "/screens/S2" });
             Assert(((JArray)selected["batches"]).Single()["screens"].Single().Value<string>() == Hmi + "/screens/S2"
