@@ -25,8 +25,10 @@ namespace TiaMcp.Openness.V21
                 throw new BridgeException("InvalidRequest", "A patch names its block with blockPath, or blockName (with scopePath when the name is not unique).");
             string baseSha256 = SourcePatchRules.BaseSha256(patch);
             var edits = SourcePatchRules.ParseEdits(patch);
+            // The payload scopePath, else the top-level one (PrepareMutationScope refuses the two disagreeing later).
             var target = ResolveObjectTarget(new JObject { ["projectName"] = plc.Project.Name, ["plcPath"] = plc.Path, ["kind"] = "block",
-                ["objectPath"] = payload["blockPath"], ["name"] = payload["blockName"], ["scopePath"] = payload["scopePath"], ["namespace"] = payload["namespace"] });
+                ["objectPath"] = payload["blockPath"], ["name"] = payload["blockName"],
+                ["scopePath"] = payload.Value<string>("scopePath") ?? change.Selector.Value<string>("scopePath"), ["namespace"] = payload["namespace"] });
             block = target.Block ?? throw new BridgeException("BlockNotFound", "The patch target is not a block.");
             if (block.Item.IsKnowHowProtected) throw new BridgeException("ProtectedObject", "Know-how protected block cannot be changed: " + block.Item.Name);
             string language = block.Item.ProgrammingLanguage.ToString();
