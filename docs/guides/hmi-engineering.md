@@ -10,6 +10,8 @@ elements or the overview, import tag tables or modify graphic lists. Templates a
 pop-ups use the same owning-composition import as screens (`ScreenTemplates.Import`,
 `ScreenPopups.Import`; V21's user folders derive from the root folders); this was
 added on 30 November 2026 and is checked natively on one project, not qualified.
+[Broken tag references and renames](#broken-tag-references-and-renames) plans
+batches of this kind.
 
 This is an explicit narrower contract: every regular screen, template and pop-up of
 the selected HMI is exported before preparation, immediately before applying, after
@@ -251,6 +253,57 @@ before the checkpoint is deferred to the pre-import capture only as described
 under [where a screen change spends its time](#where-a-screen-change-spends-its-time). Per-export,
 tag-preflight, checkpoint-save/archive and final-save timings identify the next
 measured optimization opportunity.
+
+### Broken tag references and renames
+
+The Classic compiler reports a missing tag as "The tag does not exist" without its
+name. `hmi_classic_tag_references` names them, offline, from one capture:
+
+1. Call `hmi_classic_screen_capture` with `includeTemplates: true` and without
+   `includeTags: false` or `tagReferences`: the report needs every tag table.
+   `includeTemplates` also exports screen templates, pop-ups and slide-ins into
+   `templates`. They stay outside `contentHash`, which keeps authorizing
+   `hmi_classic_screen_edit`.
+2. Call `hmi_classic_tag_references` with `mode: "report"` and the capture
+   receipt. A reference is the `Name` of a `LinkList` `Tag` or `Value` open link
+   (`TargetID="@OpenLink"`): item properties, animations, faceplate interface
+   bindings and function-list parameters. Names under `AttributeList`, such as a
+   faceplate interface property name, are never references. A name resolves when
+   the exported tag tables contain it as a tag, a structure member
+   (`Hmi.Tag.TagStructureMember`), an array member (`Hmi.Tag.TagArrayMember`,
+   for example `db0900_HMI.Status.IO.Inputs[6]`) or with a quoted root
+   (`"db3100_Infeed.HMI".Status.x`). A `Value` link that names a captured screen,
+   template or pop-up counts as resolved; other unresolved `Value`-only names
+   carry a note, because a function-list parameter can name a text list, graphic
+   list or script. Each unresolved name lists its count, `reason`
+   (`UnknownRoot` or `UnknownMember`), every screen, item and link context, and
+   candidates: `renumberedSibling` (a resolvable name that differs in exactly one
+   number, such as `02_MaFuDrives` and `03_MaFuDrives`) and `identicalMemberPath`
+   (the same member path under another root), each `high`, `medium` or
+   `ambiguous`. Candidates are never applied. The response carries the first
+   `limit` names; `reportArtifact` holds all of them.
+3. Review a map of exact names and call `mode: "rename"` with
+   `renames: {"oldName": "newName"}`, optionally `screenPaths` and
+   `maxScreensPerBatch`. An entry whose new name is not in the tag export is
+   refused as a whole. In each regular screen only the `Name` text of matching
+   open links changes; a line diff (every changed line equals the original with
+   `Name` texts blanked) and a structural comparison of the two documents verify
+   that nothing else did, and each screen passes the same preflight as
+   preparation. A screen that fails either is listed as `refused`, not batched.
+4. The plan returns per-document counts, `remainingOccurrences`, `notFound`,
+   the rewritten `xmlArtifact`s and `batches`. Each batch's `payload` is a
+   complete `change_prepare` payload of kind `hmi_classic_screen_edit` with the
+   capture's `expectedContentHash`. Batches hold at most 8 screens and 3.75 MiB of
+   JSON-encoded request: the Host inlines every screen's XML into the bridge
+   request, whose JSON escaping turns `<`, `>` and `"` into six bytes each, so the
+   4 MiB bridge limit is reached well before 4 MiB of XML.
+5. Prepare and apply batch 1 as usual (capture hash, preflight, baseline and final
+   compile, verified rollback, journal). Applying it changes the content hash:
+   capture and plan again with the same map before the next batch. Renamed screens
+   no longer contain the old names and drop out.
+
+Screen templates, pop-ups and slide-ins are reported as `noApplyRoute`: this
+kind imports regular screens only, so their occurrences stay to change by hand.
 
 ### Compiler diagnostics and completion
 

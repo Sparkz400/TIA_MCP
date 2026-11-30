@@ -38,7 +38,8 @@ def main():
             client.notify('notifications/initialized')
             advertised = {t['name']: t for t in client.request('tools/list', {})['tools']}
             for name, field in [('change_prepare', 'payload'), ('hmi_inspect', 'request'),
-                                ('hmi_classic_screen_capture', 'request'), ('hmi_classic_screen_compose', 'request')]:
+                                ('hmi_classic_screen_capture', 'request'), ('hmi_classic_screen_compose', 'request'),
+                                ('hmi_classic_tag_references', 'request')]:
                 assert advertised[name]['inputSchema']['properties'][field]['type'] == 'object'
                 checks += 1
             # Valid bytes reach the absent worker; malformed or changed inputs must fail before that boundary.

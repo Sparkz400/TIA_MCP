@@ -375,11 +375,11 @@ scripts/CI clean-up). Nothing here was qualified natively: the changes are cover
 
 ### Open matrix rows by owner
 
-Catalog `0.5.5` (the matrix's `frozenFrom.catalogVersion`, read on 26 November): 60 open cells in 20 `unqualified` rows, each row under its first owner (the matrix summary counts a shared row once per owner, so it also lists X08 with 9 and L06 with 3); the matrix has 2,105 bound, 72 blocked and 3 descoped cells (the descoped cells were deferred until 25 November). Blocked rows are not listed, the descoped row is under [deferred rows](#deferred-rows). The blocker named is the one the catalog records (availability and limitations). The 29 October runs are in the [verification record](verification/native-reruns-20261029.md). Counted from `docs/plans/release-matrix.v1.json` by script on 26 November, after the [native runs of 26 November](verification/native-runs-20261126.md) bound 25 cells (the rows added from 14 to 20 November had none before); the 10 November reconciliation (catalog `0.4.180`, 28 open cells in 6 rows) is superseded by the rows added since, none of them with catalog evidence.
+Catalog `0.5.5` (the matrix's `frozenFrom.catalogVersion`, read on 26 November): 63 open cells in 21 `unqualified` rows, each row under its first owner (the matrix summary counts a shared row once per owner, so it also lists X08 with 9 and L06 with 3); the matrix has 2,105 bound, 72 blocked and 3 descoped cells (the descoped cells were deferred until 25 November). Blocked rows are not listed, the descoped row is under [deferred rows](#deferred-rows). The blocker named is the one the catalog records (availability and limitations). The 29 October runs are in the [verification record](verification/native-reruns-20261029.md). Counted from `docs/plans/release-matrix.v1.json` by script on 26 November, after the [native runs of 26 November](verification/native-runs-20261126.md) bound 25 cells (the rows added from 14 to 20 November had none before); the 10 November reconciliation (catalog `0.4.180`, 28 open cells in 6 rows) is superseded by the rows added since, none of them with catalog evidence.
 
 | Owner | Open cells | Rows | Blocker |
 | --- | --- | --- | --- |
-| X07 HMI | 13 | `change.hmi_classic_screen_edit`, `hmi_classic_screen_capture`, `hmi_classic_screen_compose` | Profile-wide, visual and runtime acceptance of the Classic screen workflow |
+| X07 HMI | 16 | `change.hmi_classic_screen_edit`, `hmi_classic_screen_capture`, `hmi_classic_screen_compose`, `hmi_classic_tag_references` | Profile-wide, visual and runtime acceptance of the Classic screen workflow |
 | X13 SDK feasibility | 12 | `runtime_unified_credential_binding`, `_connect`, `_alarms`, `_alarm_acknowledge`, `_status`, `_disconnect` | A running WinCC Unified PC Runtime; not natively run yet |
 | D12 Security and web | 10 | `runtime_web_download`, `runtime_web_backup`, `runtime_web_alarm_acknowledge` | A connected session whose firmware advertises the method; backup and acknowledgement also need a bound owned PLCSIM endpoint (backup in STOP); the 26 November native run was blocked by the PLCSIM adapter's network setup |
 | D06 Test Suite | 9 | `testsuite_system_plan_prepare` | Operator setup (TS-Q03) |
@@ -436,14 +436,27 @@ the catalog. The matrix was not changed.
   profile and for both Unified kinds: it does not separate HMI targets. Not covered: desk-configured fixtures and the
   other HMI kinds.
 
-Classic HMI screen work is **unqualified**, not deferred: X07 owns 13 open cells in
-`change.hmi_classic_screen_edit`, `hmi_classic_screen_capture` and
-`hmi_classic_screen_compose` (the two tools also list X08). Native two-screen batch
+Classic HMI screen work is **unqualified**, not deferred: X07 owns 16 open cells in
+`change.hmi_classic_screen_edit`, `hmi_classic_screen_capture`,
+`hmi_classic_screen_compose` and `hmi_classic_tag_references` (the three tools also list X08). Native two-screen batch
 success, later-member failure, reverse-order rollback, lost-response reconciliation,
 fresh reopen and measured timing now pass on an owned RT Advanced fixture. The
 [3 November continuation](verification/classic-screen-workflow-draft-20261103.md)
 records that bounded evidence. Profile-wide acceptance, visual behavior, runtime
 behavior and wider component/target coverage remain unqualified.
+
+- [ ] **Classic broken tag references (`hmi_classic_tag_references`, added 30 November, X07/X08, 3 cells):**
+  offline tests only. Qualify on an owned RT Advanced fixture with seeded broken references in screens, a
+  template and a pop-up: the report finds each one (Tag and function-list Value links, structure and array
+  members, quoted roots) and no faceplate interface property name; a rename batch prepared from the plan
+  imports, compiles without the "tag does not exist" findings it fixed, and reads back equal; a two-batch
+  rename with a recapture in between. Check natively whether a function-list `Value` open link can name a
+  non-tag object (text list, graphic list, script), which the report would list as unresolved.
+- [ ] **Templates and pop-ups in a tag rename:** the rename plan rewrites regular screens only, because
+  `hmi_classic_screen_edit` imports regular screens only; occurrences in screen templates, pop-ups and
+  slide-ins are reported as `noApplyRoute` and stay to change by hand. The public API imports them
+  (`ScreenTemplates.Import`, `ScreenPopups.Import`); the missing part is this project's preserving apply
+  route with its capture scope, rollback and compile rules.
 
 ### Deferred rows
 

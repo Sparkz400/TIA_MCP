@@ -84,6 +84,7 @@ internal static class ToolTitles
         ["hmi_classic_screen_capture"] = "Capture a Classic HMI screen baseline",
         ["hmi_content_fingerprint"] = "Read an HMI content hash",
         ["hmi_classic_screen_compose"] = "Compose Classic HMI screen components",
+        ["hmi_classic_tag_references"] = "Find and rename Classic HMI tag references",
         ["hmi_references"] = "Read HMI references",
         ["hmi_text_list_author"] = "Author an HMI text list",
         ["hmi_text_list_generate_set"] = "Generate HMI text lists",

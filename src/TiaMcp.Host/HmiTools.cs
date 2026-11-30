@@ -9,7 +9,7 @@ namespace TiaMcp.Host;
 public sealed partial class TiaTools
 {
     [McpServerTool(Name = "hmi_classic_screen_capture", ReadOnly = true, Destructive = false, OpenWorld = false)]
-    [Description("Capture all regular screens, screen templates and pop-up screens of one exact Classic RT Advanced HMI under exclusive access. Request: projectPath, target identity, optional includeTags=false or tagReferences. Optional area:{plcPath,blockFolderPath,...} also collects up to 64 PLC blocks, types and HMI members; inconsistent blocks return CompileRequired (the plc_compile route). Returns contentHash and hashed artifacts. No compilation or project mutation; runtime behavior unverified.")]
+    [Description("Capture all regular screens, screen templates and pop-up screens of one exact Classic RT Advanced HMI under exclusive access. Request: projectPath, target identity, optional includeTags=false or tagReferences, includeTemplates=true (slide-ins for hmi_classic_tag_references). Optional area:{plcPath,blockFolderPath,...} also collects up to 64 PLC blocks, types and HMI members; inconsistent blocks return CompileRequired (the plc_compile route). Returns contentHash and hashed artifacts. No compilation or project mutation; runtime behavior unverified.")]
     public Task<CallToolResult> HmiClassicScreenCapture(JsonElement request, CancellationToken cancellationToken)
         => Call("hmi_classic_screen_capture", HmiArguments(request), cancellationToken);
 
@@ -17,6 +17,11 @@ public sealed partial class TiaTools
     [Description("Compose a Classic screen from hashed capture artifacts, without changing TIA. Request: capture {path,sha256}, screenPath, optional removeItems, layers and components copied from source screens (attributes, tagReplacements, texts, captions, interfaceValues, eventParameters, visibility). Edits existing constants only. Returns XML, inert HTML preview and layout findings for change_prepare. No script/runtime execution or inferred array indices; unsupported shapes refuse.")]
     public Task<CallToolResult> HmiClassicScreenCompose(JsonElement request, CancellationToken cancellationToken)
         => Call("hmi_classic_screen_compose", HmiArguments(request), cancellationToken);
+
+    [McpServerTool(Name = "hmi_classic_tag_references", ReadOnly = true, Destructive = false, OpenWorld = false)]
+    [Description("Find and plan repairs of broken tag references in a Classic RT Advanced HMI from a capture receipt (capture with includeTemplates=true and all tag tables), without TIA access. mode=report: open-link tag names (Tag and function-list Value links) of screens, templates, pop-ups and slide-ins that do not resolve against the native tag export, with locations, counts and unapplied candidates. mode=rename with renames {oldName:newName}: rewrites only those link names in regular screens and returns hmi_classic_screen_edit batches bounded by count and request bytes.")]
+    public Task<CallToolResult> HmiClassicTagReferences(JsonElement request, CancellationToken cancellationToken)
+        => Call("hmi_classic_tag_references", HmiArguments(request), cancellationToken);
 
     [McpServerTool(Name = "hmi_content_fingerprint", ReadOnly = true, Destructive = false, OpenWorld = false)]
     [Description("Read the HMI native-content hash that change_prepare needs as expectedContentHash, without preparing a change. request: target (exact HMI identity from hmi_inspect), kind (the HMI change kind to prepare; the hash depends on it), operation (for hmi_classic_import). Runs the same preservation capture as change_prepare (can take minutes). Returns contentHash, usableAsExpectedContentHash, complete and missingCoverage. Nothing is changed or saved.")]

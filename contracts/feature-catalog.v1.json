@@ -30554,6 +30554,50 @@
         "AC-completeness",
         "AC-evidence"
       ]
+    },
+    {
+      "featureId": "hmi_classic_tag_references",
+      "domain": "hmi",
+      "title": "Report and rename broken Classic HMI tag references",
+      "mcpTools": [
+        "hmi_classic_tag_references"
+      ],
+      "changeKind": null,
+      "api": {
+        "status": "available",
+        "reasons": [
+          "Reads the public Classic screen, screen template, pop-up, slide-in and tag-table exports retained by hmi_classic_screen_capture; no new native call. Applying a rename uses the existing hmi_classic_screen_edit change kind."
+        ]
+      },
+      "implementation": {
+        "status": "partial",
+        "limitations": [
+          "Classic RT Advanced only, offline over a capture receipt that holds every HMI tag table; templates, pop-ups and slide-ins are read only when the capture used includeTemplates=true.",
+          "A reference is the Name of a LinkList Tag or Value open link; faceplate interface property names and other AttributeList names are not references. A function-list Value link may name a non-tag object (text list, graphic list, script); such names are reported with a note, and names of captured screens, templates and pop-ups count as resolved.",
+          "Resolution is against the exported HMI tag tables (structure and array members, quoted roots). Candidate names are suggestions only and are never applied.",
+          "rename rewrites only the Name text of matching open links in regular screens, verified by a line diff and a structural comparison, preflights each screen like hmi_classic_screen_edit preparation and returns its batches (at most 8 screens and 3.75 MiB of JSON-encoded request each). Templates, pop-ups and slide-ins have no apply route here. Each applied batch changes the content hash: capture and plan again before the next one.",
+          "Not natively qualified; the rewritten screens' native import, compile and readback are verified only when the batch is applied through hmi_classic_screen_edit."
+        ]
+      },
+      "qualification": {
+        "status": "unverified",
+        "evidenceIds": []
+      },
+      "availability": {
+        "status": "conditional",
+        "reasons": [
+          "Needs a hashed hmi_classic_screen_capture receipt with all tag tables; the retained artifact files stay local."
+        ]
+      },
+      "prerequisites": [
+        "Installed TIA V21 Openness; optional matching WinCC family module for native reads",
+        "Exact accessible project/device/runtime profile, license and protection state"
+      ],
+      "acceptanceCriteria": [
+        "AC-identity",
+        "AC-completeness",
+        "AC-evidence"
+      ]
     }
   ],
   "toolRenames": {
