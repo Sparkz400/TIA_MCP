@@ -452,11 +452,8 @@ behavior and wider component/target coverage remain unqualified.
   imports, compiles without the "tag does not exist" findings it fixed, and reads back equal; a two-batch
   rename with a recapture in between. Check natively whether a function-list `Value` open link can name a
   non-tag object (text list, graphic list, script), which the report would list as unresolved.
-- [ ] **Templates and pop-ups in a tag rename:** the rename plan rewrites regular screens only, because
-  `hmi_classic_screen_edit` imports regular screens only; occurrences in screen templates, pop-ups and
-  slide-ins are reported as `noApplyRoute` and stay to change by hand. The public API imports them
-  (`ScreenTemplates.Import`, `ScreenPopups.Import`); the missing part is this project's preserving apply
-  route with its capture scope, rollback and compile rules.
+- [x] **Templates and pop-ups in a tag rename:** since the screen edit took them into scope policy v2 on
+  30 November 2026, the rename plan rewrites and batches them too. Slide-ins remain `noApplyRoute`.
 
 ### Deferred rows
 

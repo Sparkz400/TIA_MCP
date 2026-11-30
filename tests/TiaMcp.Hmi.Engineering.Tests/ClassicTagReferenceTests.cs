@@ -214,9 +214,10 @@ static class ClassicTagReferenceTests
         check("The rename plan rewrites regular screens into prepared batches and counts what it cannot apply", () => {
             var sources = new Dictionary<string, string>(StringComparer.Ordinal);
             var documents = new Dictionary<string, XDocument>(StringComparer.Ordinal);
-            void Add(string path, string xml) { documents[path] = Parse(xml); if (path.Contains("/screens/")) sources[path] = xml; }
+            void Add(string path, string xml) { documents[path] = Parse(xml); if (!path.Contains("/screenSlideins/")) sources[path] = xml; }
             for (int i = 1; i <= 3; i++) Add(Hmi + "/screens/S" + i, Screen("S" + i, i == 3 ? "Plain" : "Area.02_MaFuDrives.Speed", "Area.02_MaFuDrives.Speed"));
             Add(Hmi + "/screenTemplates/T", Screen("T", "Area.02_MaFuDrives.Speed", "Plain", root: "Hmi.Screen.ScreenTemplate"));
+            Add(Hmi + "/screenSlideins/Top", Screen("Top", "Area.02_MaFuDrives.Speed", "Plain", root: "Hmi.Screen.ScreenSlidein"));
             var identity = new JObject { ["schemaVersion"] = 2, ["family"] = "classic", ["projectCopyId"] = "copy", ["sessionGeneration"] = "session",
                 ["hmiPath"] = Hmi, ["objectPath"] = Hmi, ["kind"] = "hmiDevice", ["name"] = "HMI_RT" };
             var written = new Dictionary<string, string>(StringComparer.Ordinal);
@@ -225,18 +226,21 @@ static class ClassicTagReferenceTests
                 (path, xml) => { written[path] = xml; return new JObject { ["path"] = "C:/artifacts/" + written.Count + ".xml", ["sha256"] = new string('b', 64), ["bytes"] = xml.Length }; });
             Assert(plan["renames"].Value<int>("accepted") == 2 && plan["renames"]["notFound"].Single().Value<string>() == "Absent" && ((JArray)plan["renames"]["refused"]).Count == 1);
             var rows = ((JArray)plan["documents"]).ToDictionary(r => r.Value<string>("path"), r => (JObject)r);
-            Assert(rows.Count == 4 && rows[Hmi + "/screens/S1"].Value<int>("replacementCount") == 3 && rows[Hmi + "/screens/S3"].Value<int>("replacementCount") == 1);
-            Assert(rows[Hmi + "/screenTemplates/T"].Value<string>("status") == "noApplyRoute" && plan["remainingOccurrences"].Value<int>("Area.02_MaFuDrives.Speed") == 2);
-            Assert(plan.Value<int>("replacementCount") == 7 && written.Count == 3 && written.Values.All(x => !x.Contains("02_MaFuDrives")));
+            // Templates and pop-ups are in the capture scope (policy v2) and are rewritten; a slide-in has no import route.
+            Assert(rows.Count == 5 && rows[Hmi + "/screens/S1"].Value<int>("replacementCount") == 3 && rows[Hmi + "/screens/S3"].Value<int>("replacementCount") == 1);
+            Assert(rows[Hmi + "/screenTemplates/T"].Value<string>("status") == "rewritten" && rows[Hmi + "/screenSlideins/Top"].Value<string>("status") == "noApplyRoute"
+                && plan["remainingOccurrences"].Value<int>("Area.02_MaFuDrives.Speed") == 2);
+            Assert(plan.Value<int>("replacementCount") == 9 && written.Count == 4 && written.Values.All(x => !x.Contains("02_MaFuDrives")));
             var batches = (JArray)plan["batches"];
             Assert(batches.Count == 2 && batches[0].Value<bool>("ready") && !batches[1].Value<bool>("ready"));
             var payload = (JObject)batches[0]["payload"];
             Assert(payload.Value<string>("operation") == "classic_xml_import" && payload.Value<string>("expectedContentHash") == new string('a', 64));
-            Assert(payload["target"].Value<string>("objectPath") == Hmi + "/screens/S1" && payload["target"].Value<string>("kind") == "hmiScreen" && payload["target"].Value<string>("name") == "S1");
-            Assert(((JArray)payload["additionalScreens"]).Single()["target"].Value<string>("objectPath") == Hmi + "/screens/S2" && payload["xml"] == null);
+            // Ordinal path order puts the template first: /screenTemplates/ sorts before /screens/.
+            Assert(payload["target"].Value<string>("objectPath") == Hmi + "/screenTemplates/T" && payload["target"].Value<string>("kind") == "hmiScreen" && payload["target"].Value<string>("name") == "T");
+            Assert(((JArray)payload["additionalScreens"]).Single()["target"].Value<string>("objectPath") == Hmi + "/screens/S1" && payload["xml"] == null);
             Assert(identity.Value<string>("objectPath") == Hmi, "the capture identity stays untouched");
             // The payload shape passes the batch rules once the Host has inlined the artifacts.
-            var inlined = (JObject)payload.DeepClone(); inlined.Remove("xmlArtifact"); inlined["xml"] = written[Hmi + "/screens/S1"];
+            var inlined = (JObject)payload.DeepClone(); inlined.Remove("xmlArtifact"); inlined["xml"] = written[Hmi + "/screenTemplates/T"];
             foreach (JObject member in inlined["additionalScreens"]) { member.Remove("xmlArtifact"); member["xml"] = written[member["target"].Value<string>("objectPath")]; }
             Assert(ClassicScreenBatchRules.Members(inlined).Length == 2);
             HmiEngineeringRules.RequireRequest(inlined);
@@ -244,15 +248,17 @@ static class ClassicTagReferenceTests
             var selected = ClassicTagReferenceRules.RenamePlan(sources, documents, Hmi, tags, renames, identity, new string('a', 64), 8, 1_000_000,
                 (path, xml) => new JObject { ["path"] = path }, new HashSet<string> { Hmi + "/screens/S2" });
             Assert(((JArray)selected["batches"]).Single()["screens"].Single().Value<string>() == Hmi + "/screens/S2"
-                && ((JArray)selected["documents"]).Count(r => r.Value<string>("status") == "notSelected") == 2);
+                && ((JArray)selected["documents"]).Count(r => r.Value<string>("status") == "notSelected") == 3);
             var tooLarge = ClassicTagReferenceRules.RenamePlan(sources, documents, Hmi, tags, renames, identity, new string('a', 64), 8, 1000, (path, xml) => new JObject());
-            Assert(((JArray)tooLarge["batches"]).Count == 0 && ((JArray)tooLarge["documents"]).Count(r => r.Value<string>("status") == "refused") == 3);
+            Assert(((JArray)tooLarge["batches"]).Count == 0 && ((JArray)tooLarge["documents"]).Count(r => r.Value<string>("status") == "refused") == 4);
         });
 
         check("A rewritten screen that fails the screen preflight is refused, not batched", () => {
             string broken = Screen("S1", "Old", "Old").Replace("<Left>10</Left><Top>60</Top>", "<Left>900</Left><Top>60</Top>");
             var sources = new Dictionary<string, string> { [Hmi + "/screens/S1"] = broken };
-            var documents = new Dictionary<string, XDocument> { [Hmi + "/screens/S1"] = Parse(broken) };
+            // The native original is in bounds; only the rewritten candidate moves an item out, which the preflight refuses
+            // (an item that keeps its original geometry is exempt since 30 November 2026).
+            var documents = new Dictionary<string, XDocument> { [Hmi + "/screens/S1"] = Parse(Screen("S1", "Old", "Old")) };
             var plan = ClassicTagReferenceRules.RenamePlan(sources, documents, Hmi, tags, new JObject { ["Old"] = "Plain" }, new JObject(), new string('a', 64), 8, 1_000_000, (p, x) => new JObject());
             Assert(((JArray)plan["batches"]).Count == 0 && plan["documents"][0].Value<string>("status") == "refused" && plan["documents"][0].Value<string>("reason").Contains("outside"));
         });

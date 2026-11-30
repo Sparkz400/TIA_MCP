@@ -362,7 +362,8 @@ namespace TiaMcp.Model
                     ["replacementCount"] = uses.Values.Sum() };
                 rows.Add(row);
                 string reason = null;
-                if (kind != "screen") { row["status"] = "noApplyRoute"; reason = "hmi_classic_screen_edit imports regular screens only; change this " + kind + " in TIA Portal or with an import route for it."; }
+                // hmi_classic_screen_edit imports what its capture scope holds (policy v2: regular screens, templates, pop-ups).
+                if (!sources.ContainsKey(document.Key)) { row["status"] = "noApplyRoute"; reason = "hmi_classic_screen_edit imports regular screens, screen templates and pop-ups only; change this " + kind + " in TIA Portal."; }
                 else if (selected != null && !selected.Contains(document.Key)) { row["status"] = "notSelected"; reason = "Not listed in screenPaths."; }
                 else
                 {
