@@ -399,6 +399,8 @@ namespace TiaMcp.Openness.V21
             // A batch's block index no longer matches the project; the readback and the next item walk again.
             DropBlockIndex(plc);
             if (FindBlockByName(plc, change.BlockNames[0], false, change) != null) throw new BridgeException("MutationVerificationFailed", "Deleted block still exists.");
+            // The readback found it gone: a batch's shared dependency scan drops its row (OpennessSession.BatchLookups.cs).
+            NoteDependencyObjectDeleted(plc, target.Path);
         }
 
         private void ApplyBlockRename(EngineeringChange change, JObject payload)

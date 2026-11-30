@@ -664,6 +664,7 @@ count += TagTableRowChecks.Run();
 count += TagBatchChecks.Run();
 count += ChangeBatchChecks.Run();
 count += BatchBlockIndexChecks.Run();
+count += BatchSharedScanChecks.Run();
 count += SourcePatchChecks.Run();
 count += SafetyTagRenameChecks.Run();
 count += DriveObjectChecks.Run();

@@ -76,17 +76,20 @@ namespace TiaMcp.Openness.V21
         private void ApplyChangeBatch(EngineeringChange change, Project project)
         {
             // A fresh shared walk for the apply (OpennessSession.BatchLookups.cs), never the preparation's: the project was
-            // checked against the fingerprint, saved and archived since. It ends with the last item.
+            // checked against the fingerprint, saved and archived since. It ends with the last item. The preflight builds what
+            // the kind's checks read (block index, type index, scope names, dependency scan, F-I/O ranges) once for all items.
             using (var shared = BeginBatchLookups(project))
             {
                 MeasureChange(change, "batch-items-preflight", () => { PreflightBatchItems(change, project); return true; });
                 RecordBatchLookups(change, "batch-items-preflight", shared.Lookups, change.BatchMembers.Count);
-                // Nothing was written yet. From the first write on, the index stays on only for the kinds whose apply keeps it exact.
-                bool keep = ChangeBatchRules.KeepsBlockIndexDuringWrites(change.Kind);
-                if (!keep) SwitchOffBlockIndex(shared.Lookups);
+                // Nothing was written yet. From the first write on, each shared structure stays on only for the kinds whose
+                // apply keeps it exact (ChangeBatchRules.*DuringWrites); the F-I/O ranges stay for all, as no kind writes hardware.
+                var kept = KeepSharedLookupsForWrites(shared.Lookups, change.Kind);
                 MeasureChange(change, "batch-items-write", () => { WriteBatchItems(change, project); return true; });
                 RecordBatchLookups(change, "batch-items-write", shared.Lookups, change.BatchMembers.Count);
-                change.PhaseTimings.OfType<JObject>().Last()["blockIndexDuringWrites"] = keep;
+                var written = change.PhaseTimings.OfType<JObject>().Last();
+                written["blockIndexDuringWrites"] = kept.Value<bool>("blockIndex");
+                written["sharedDuringWrites"] = kept;
             }
             // Every kind's apply reads its own write back before it returns.
             change.Readbacks.Add(new JObject { ["role"] = "batch-items-applied", ["verifiedItems"] = change.BatchMembers.Count });
