@@ -297,8 +297,8 @@
     },
     {
       "path": "contracts/feature-catalog.v1.json",
-      "sha256": "9fa477d1dc86c2f7ed3f9beca4bcb7753fbfd47209618860d586b4fc4ec29247",
-      "bytes": 1968949
+      "sha256": "0d53b20ea7e5ba27498b7c2a2f19edbb6416344bb6f9a7e6645e3661e00816ae",
+      "bytes": 1970289
     },
     {
       "path": "contracts/fixture-manifest.schema.json",
@@ -3007,8 +3007,8 @@
     },
     {
       "path": "src/TiaMcp.Openness.V21/OpennessSession.CredentialRoute.cs",
-      "sha256": "547c79c24c61b6188d29bfb0b4380df86cf5d072a7d87c558348a9fcb2d744a5",
-      "bytes": 4506
+      "sha256": "8f0d38711bb3312ec01a9dc77ef0000529723339550de36a4b5c85bbbba7c538",
+      "bytes": 4591
     },
     {
       "path": "src/TiaMcp.Openness.V21/OpennessSession.DbSnapshots.cs",
@@ -3252,8 +3252,8 @@
     },
     {
       "path": "src/TiaMcp.Openness.V21/OpennessSession.Projects.cs",
-      "sha256": "216136b7db875987334a94e26b27c4271527a82a73abd4a0e061adb3f22e5af2",
-      "bytes": 32626
+      "sha256": "4e78e0225a0bc70fd828924c2848b5327fc44f956942ce6a34239ed9097ab19c",
+      "bytes": 33306
     },
     {
       "path": "src/TiaMcp.Openness.V21/OpennessSession.QualificationAncillary.cs",

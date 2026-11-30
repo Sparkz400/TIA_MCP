@@ -142,7 +142,8 @@ with evidence from an owned fixture.
   login (bound to the archive path or the copied project's path), every UMAC refusal carries `credentialGuidance` with
   the binding and the local CLI command, and a call without a login is detected by TIA's callback
   ([route](reference/protected-credentials.md#retrieve-and-copy-umac-route)). Not yet run natively on an owned
-  protected scratch: `project_retrieve` without a login (does TIA call the callback after extracting, how does it
+  protected scratch: first, that leaving TIA's login request unanswered ends the open or retrieve with an exception
+  and keeps the Portal usable (a thrown callback disposed it on the download route), then `project_retrieve` without a login (does TIA call the callback after extracting, how does it
   report a callback that answers nothing, is `extractedProjectPath` set), with the right and a wrong stored login,
   `project_copy` of a project opened with a login (secondary retrieve), `project_open_copy` refusing it, and
   `project_open` without a login now passing a callback (`UmacCredentialRequired` instead of TIA's message; an

@@ -6425,6 +6425,7 @@
       "implementation": {
         "status": "implemented",
         "limitations": [
+          "30 November 2026 (offline only, native call changed): the worker now always passes a UMAC delegate; without a login it leaves TIA's login request unanswered and refuses afterwards with UmacCredentialRequired. An unprotected project never calls it; not rerun natively.",
           "Bounded public-API coverage; see target_capabilities and operation documentation.",
           "Qualification covers the default primary open only; readOnly=true is the separate unverified feature project_open.read_only.",
           "16 November 2026 (not curated evidence): when TIA refuses the open and another Portal has the project open, the error is ProjectLocked naming that Portal. Offline tests only.",
@@ -6475,7 +6476,7 @@
           "readOnly=true opens the project as a secondary project; if TIA reports it as primary the worker closes it unsaved and fails with ReadOnlyOpenUnverified.",
           "The worker refuses mutations on any non-primary project through its shared offline-engineering precondition (ReadOnlyProject): change_prepare/apply/restore, library changes, simulation, translation, watch and component routes. Export-based reads (block, type and tag-table reads and other exports) are refused by TIA there and reported as ReadOnlyProject; inventory and inspection reads remain available.",
           "Natively qualified (local.project_settings.20261028): readOnly opens the copy as the only, secondary project; inventory and inspection reads work, TIA itself refuses exports there (reported as ReadOnlyProject) and the worker refuses changes with ReadOnlyProject.",
-          "Without umacCredential no UMAC delegate is passed; a protected project opens only through project_open.umac_login, which is unverified."
+          "A UMAC delegate is always passed (30 November 2026, offline only, native call changed): without umacCredential it leaves TIA's login request unanswered and the open fails with UmacCredentialRequired; a protected project opens only through project_open.umac_login, which is unverified."
         ]
       },
       "qualification": {
@@ -6560,6 +6561,7 @@
       "implementation": {
         "status": "implemented",
         "limitations": [
+          "30 November 2026 (offline only, native call changed): Retrieve now takes a UMAC delegate (ProjectComposition.Retrieve(FileInfo, DirectoryInfo, UmacDelegate)); a protected archive needs umacUserName, umacUserType and umacCredential bound to the archive path (docs/reference/protected-credentials.md#retrieve-and-copy-umac-route), and one without a login fails with UmacCredentialRequired. Not rerun natively.",
           "Bounded public-API coverage; see target_capabilities and operation documentation."
         ]
       },
@@ -6649,6 +6651,7 @@
       "implementation": {
         "status": "partial",
         "limitations": [
+          "30 November 2026 (offline only, native call changed): the secondary retrieve now takes a UMAC delegate; a protected source needs umacUserName, umacUserType and umacCredential bound to the source project's path. Not rerun natively.",
           "Requires a worker-owned instance; unsaved source edits are refused (UnsavedProject) because the source is never saved.",
           "Runs through shared mutation admission: the source project path, the new archive and the new destination are reserved; an unknown outcome is reconciled by engineering_admission_reconcile (source not saved since admission, archive and destination absent or fingerprint-equal to the source).",
           "The copy is verified by project name and new location only; its content is not compared to the source in the success path. The copy is closed after retrieval; open it with project_open in a fresh instance.",
@@ -7102,6 +7105,7 @@
       "implementation": {
         "status": "partial",
         "limitations": [
+          "30 November 2026 (offline only, native call changed): Retrieve and Open now take a UMAC delegate that answers nothing; a project opened with a UMAC login is refused before it is closed (UmacOpenCopyUnsupported). Not rerun natively.",
           "Needs exactly one open, saved project in a worker-owned instance; it archives it, closes it and leaves the retrieved copy open.",
           "The original project's files are never written; the copy lives under the Host's copies artifacts.",
           "A read-only (secondary) source is closed and its saved folder copied file by file, because V21 refuses Project.Archive on a secondary project (natively observed on 14 November 2026: 'The operation is not permitted in a read-only context').",

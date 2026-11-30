@@ -300,8 +300,11 @@ exact binding (`UmacCredentialRequired`). `project_copy` of a project this sessi
 sent without one, is refused the same way, naming the binding of the credential `project_open` used.
 
 When TIA asks for a login during the dispatch and none was given, the call fails with `UmacCredentialRequired`
-and a binding template; TIA extracts the archive before it asks, so `extractedProjectPath` reports the folder it
-left. A stored login TIA does not accept fails with `UmacLoginFailed` or `UmacLoginRejected`. These three
+and a binding template; `extractedProjectPath` reports a project folder TIA left in the destination, if any (without
+a callback, TIA was seen extracting the archive before it refused the open; with one this is not yet observed). The
+callback leaves that request unanswered and the refusal is raised when TIA returns, because a worker exception
+thrown from a TIA callback left the Portal disposed on the simulation download route; only a second request for the
+same unanswered login throws. A stored login TIA does not accept fails with `UmacLoginFailed` or `UmacLoginRejected`. These three
 outcomes are recorded as returned, not `outcomeUnknown`: the retrieve only read its archive and wrote its new
 owned destination, the copy only archived its saved source, so the retry with the credential is not held as
 `ResourceBusy`. `project_open_copy` takes no login: it refuses a project opened with one before closing it
