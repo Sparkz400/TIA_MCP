@@ -378,6 +378,44 @@ records; they were not re-run on those days.
 - **Suggested API:** `ICompilable.Compile(CompileOptions)` with a rebuild-all option, or a
   `PlcSoftware.RebuildAll()` returning a `CompilerResult`.
 
+### G-013: Identify compiler messages and the symbol they report without parsing UI text
+
+- **Status:** open
+- **Area:** PLC
+- **Found:** 2026-11-30, TIA Portal V21, `Siemens.Engineering.Base`
+- **Missing:** A language-independent identity for compiler findings. A
+  `CompilerResultMessage` carries the message only as UI text: an undefined block, PLC
+  data type, tag or constant is reported as `Block "name" not defined` in an English UI
+  and in other words in other UI languages. There is no message number, no category, no
+  structured operand (the undefined name and its kind) and no reference to the object
+  that contains the finding, only the `Path` text of the message tree.
+- **Editor equivalent:** Inspector window > Info > Compile: each finding has "Go to",
+  which opens the block at the faulty network or line, and the editor underlines the
+  undefined operand there.
+- **Evidence:** Public metadata of the installed `PublicAPI/V21/net48/Siemens.Engineering.Base.xml`
+  (2026-11-30): the only `P:` members of `Siemens.Engineering.Compiler.CompilerResultMessage`
+  are `DateTime`, `Description`, `ErrorCount`, `Messages`, `Parent`, `Path`, `State` and
+  `WarningCount`; `CompilerResult` adds nothing per message. No public member name in
+  the V21 assemblies contains `Unresolved`. This repository parses the English text
+  (`UnresolvedSymbolRules`, evidence `local.unresolved-symbols.20261107`); with another
+  UI language the list is empty. Whether `GetAttributeInfos()` of a message exposes more
+  at runtime was not checked natively. Reproduction on an owned fixture (a PLC whose FB
+  calls a block that is not in the project, compiled with the English and the German UI)
+  is still to be recorded.
+- **Impact here:** `plc_compile` results list undefined symbols only on an English UI,
+  and `library_locate` can derive the names it looks up from a compile only there; on
+  other UI languages the caller has to type the names. The calling block is known only
+  from the message `Path` texts.
+- **Benefit if added:** Tools that repair or explain compile errors (missing library
+  types after a copy or an upgrade, renamed tags, deleted blocks) without depending on
+  the UI language, and a direct link from each finding to the object that contains it.
+- **Workaround:** Parse the English message text and keep the message tree's `Path`
+  texts as the location. Public API, but bound to one UI language and to wording that
+  may change between versions.
+- **Suggested API:** On `CompilerResultMessage`: a stable `MessageId`, a typed
+  `Operand` (name and kind: block, data type, tag, constant) for "not defined" findings,
+  and an `IEngineeringObject Source` (the containing block or type), as "Go to" uses.
+
 ## Submissions
 
 | Date | Sent to | Entries | Reference / reply |

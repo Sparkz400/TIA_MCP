@@ -54,6 +54,7 @@
     <Compile Include="../../src/TiaMcp.Openness.V21/CompileBaselineRules.cs" Link="CompileBaselineRules.cs" />
     <Compile Include="../../src/TiaMcp.Openness.V21/SourceRefreshRules.cs" Link="SourceRefreshRules.cs" />
     <Compile Include="../../src/TiaMcp.Openness.V21/UnresolvedSymbolRules.cs" Link="UnresolvedSymbolRules.cs" />
+    <Compile Include="../../src/TiaMcp.Openness.V21/LibraryLocateRules.cs" Link="LibraryLocateRules.cs" />
     <Compile Include="../../src/TiaMcp.Openness.V21/IntentRules.cs" Link="IntentRules.cs" />
     <Compile Include="../../src/TiaMcp.Openness.V21/ChangeMilestoneRules.cs" Link="ChangeMilestoneRules.cs" />
     <Compile Include="../../src/TiaMcp.Openness.V21/PhysicalDownloadRules.cs" Link="PhysicalDownloadRules.cs" />
