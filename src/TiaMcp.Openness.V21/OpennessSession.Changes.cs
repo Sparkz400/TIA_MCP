@@ -637,6 +637,8 @@ namespace TiaMcp.Openness.V21
             internal JArray HardwareBeforeManifest;
             internal string[] BlockNames = Array.Empty<string>();
             internal string[] ObjectNames = Array.Empty<string>();
+            // source_upsert targets that were inconsistent at preparation: backed up as generated source, fingerprinted by metadata.
+            internal HashSet<string> GeneratedSourceTargets;
             internal readonly JArray Backups = new JArray();
             internal readonly JArray Stages = new JArray();
             internal IEngineeringObject AttributeTarget;

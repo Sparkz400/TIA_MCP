@@ -66,6 +66,29 @@ namespace TiaMcp.Openness.V21
             return result;
         }
 
+        // The backup of an inconsistent SCL/STL source_upsert target: its generated external source, written into the change
+        // directory with the same cleanup as block_read format=generatedSource. Called only inside change preparation, which holds the exclusive access.
+        private string GenerateInconsistentBlockBackup(PlcSelection plc, BlockEntry block, string changeDirectory)
+        {
+            var scope = SoftwareScopes(plc, new ScanBudget(50000)).Where(s => block.Path.StartsWith(s.Path + "/", StringComparison.Ordinal))
+                .OrderByDescending(s => s.Path.Length).FirstOrDefault();
+            var sources = (scope?.Unit?.ExternalSourceGroup ?? plc.Software.ExternalSourceGroup) as PlcExternalSourceSystemGroup
+                ?? throw new BridgeException("UnsupportedCapability", "The target's scope exposes no external-source system group, so an inconsistent block has no backup route.");
+            string extension = block.Item.ProgrammingLanguage.ToString() == "STL" ? ".awl" : ".scl";
+            var directory = new DirectoryInfo(Directory.CreateDirectory(Path.Combine(changeDirectory, "generated-source-" + Guid.NewGuid().ToString("N"))).FullName);
+            string file = Path.Combine(directory.FullName, SafeFileName(block.Item.Name) + extension);
+            // Preparation already holds TIA's exclusive access, and V21 refuses a nested one ("Multiple instances of ExclusiveAccess is not supported").
+            {
+                var before = new HashSet<string>(sources.ExternalSources.Select(source => source.Name), StringComparer.Ordinal);
+                sources.GenerateSource(new IGenerateSource[] { block.Item }, new FileInfo(file), GenerateOptions.None);
+                foreach (var source in sources.ExternalSources.Where(source => !before.Contains(source.Name)).ToList()) source.Delete();
+                if (sources.ExternalSources.Any(source => !before.Contains(source.Name)))
+                    throw new BridgeException("ProjectSideEffect", "Source generation left an external source in the project that could not be removed. Nothing was changed.");
+            }
+            if (!File.Exists(file) || new FileInfo(file).Length == 0) throw new BridgeException("BackupUnavailable", "TIA generated no source for the inconsistent target " + block.Item.Name + ". Nothing was changed.");
+            return file;
+        }
+
         private JObject PlcDocumentInventory(JObject args)
         {
             var plc = SelectInspectionPlc(args, "scopePath");

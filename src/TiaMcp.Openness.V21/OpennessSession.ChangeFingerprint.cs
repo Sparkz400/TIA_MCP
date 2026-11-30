@@ -35,7 +35,7 @@ namespace TiaMcp.Openness.V21
         private sealed class ProjectContent
         {
             internal JArray Hardware = new JArray(), Software = new JArray(), SafetyStates = new JArray();
-            internal JArray GeneratedExclusions = new JArray(), MissingProviders = new JArray(), InconsistentBystanders = new JArray();
+            internal JArray GeneratedExclusions = new JArray(), MissingProviders = new JArray(), InconsistentBystanders = new JArray(), GeneratedSourceTargets = new JArray();
             internal int NativeFingerprintBlocks;
             internal readonly List<Tuple<string, PlcSoftware>> Plcs = new List<Tuple<string, PlcSoftware>>();
             internal readonly List<bool> SafetyCoverage = new List<bool>();
@@ -45,7 +45,7 @@ namespace TiaMcp.Openness.V21
             {
                 var copy = new ProjectContent { Hardware = (JArray)Hardware.DeepClone(), Software = (JArray)Software.DeepClone(), SafetyStates = safetyStates ?? (JArray)SafetyStates.DeepClone(),
                     GeneratedExclusions = (JArray)GeneratedExclusions.DeepClone(), MissingProviders = (JArray)MissingProviders.DeepClone(),
-                    InconsistentBystanders = (JArray)InconsistentBystanders.DeepClone(), NativeFingerprintBlocks = NativeFingerprintBlocks };
+                    InconsistentBystanders = (JArray)InconsistentBystanders.DeepClone(), GeneratedSourceTargets = (JArray)GeneratedSourceTargets.DeepClone(), NativeFingerprintBlocks = NativeFingerprintBlocks };
                 copy.Plcs.AddRange(Plcs); copy.SafetyCoverage.AddRange(SafetyCoverage);
                 return copy;
             }
@@ -138,7 +138,7 @@ namespace TiaMcp.Openness.V21
                         {
                             var provider = block.Item.GetService<FingerprintProvider>();
                             return provider == null ? null : new JArray(provider.GetFingerprints().OrderBy(f => f.Id).Select(f => new JObject { ["id"] = f.Id.ToString(), ["value"] = ChangeScalar(f.Value) }));
-                        }, targets.Contains(block.Item.Name));
+                        }, targets.Contains(block.Item.Name), change.GeneratedSourceTargets != null && change.GeneratedSourceTargets.Contains(block.Item.Name));
                         info["fingerprintMode"] = content.Mode;
                         if (content.Payload != null) { info["fingerprints"] = content.Payload; read.NativeFingerprintBlocks++; }
                         else if (content.Mode == "protectedGeneratedMetadata")
@@ -146,6 +146,7 @@ namespace TiaMcp.Openness.V21
                                 ["mode"] = content.Mode, ["consistent"] = consistentBlock,
                                 ["reason"] = "Protected native system-group derived payload: checksum API can reject generated safety blocks after compilation; identity/modified/protection/consistency metadata remains covered." });
                         else if (content.Mode == "inconsistentMetadataOnly") inconsistentBystanders.Add(block.Path);
+                        else if (content.Mode == "inconsistentTargetGeneratedSource") read.GeneratedSourceTargets.Add(block.Path);
                         else missingProviders.Add(block.Path);
                         blockItems.Add(info);
                     }
@@ -265,6 +266,7 @@ namespace TiaMcp.Openness.V21
             change.FingerprintCoverage = new JObject { ["policyVersion"] = 2, ["complete"] = false, ["nativeFingerprintBlocks"] = nativeFingerprintBlocks,
                 ["protectedGeneratedPayloadExclusions"] = generatedExclusions, ["blocksWithoutNativeProvider"] = missingProviders,
                 ["inconsistentBlocksMetadataOnly"] = inconsistentBystanders,
+                ["inconsistentTargetsGeneratedSourceBackup"] = content.GeneratedSourceTargets,
                 ["safetyCoverage"] = new JArray(safetyStates.Select(state => new JObject { ["plcPath"] = state["plcPath"].DeepClone(),
                     ["available"] = state["safety"]["available"].DeepClone(), ["signatureCount"] = (state["safety"]["signatures"] as JArray)?.Count ?? 0 })),
                 ["limitations"] = new JArray("Generated payload bytes and unexposed vendor data are not fingerprinted; explicit covered native metadata and available safety signatures are compared.",
