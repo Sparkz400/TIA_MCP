@@ -8,13 +8,13 @@ static class ClassicScreenEditTests
     {
         const string kind = "hmi_classic_screen_edit", hmi = "/projects/Test/devices/HMI/hmi/Runtime";
         void Assert(bool value) { if (!value) throw new Exception("Screen scope assertion failed"); }
-        check("Screen edit admits only existing regular RT Advanced screens and XML import", () => {
+        check("Screen edit admits only existing RT Advanced screens, templates and pop-ups through XML import", () => {
             foreach (string family in new[] { "classic", "unified" })
             foreach (string profile in new[] { "classic-rt-advanced", "classic-basic", "classic-comfort", "unified-pc" })
             foreach (string operation in new[] { "classic_xml_import", "scalar_property_set", "screen_create" })
-            foreach (string type in new[] { "Siemens.Engineering.Hmi.Screen.Screen", "Siemens.Engineering.Hmi.Screen.ScreenTemplate", "Siemens.Engineering.Hmi.Tag.TagTable", "Siemens.Engineering.Hmi.TextGraphicList.GraphicList" }) {
+            foreach (string type in new[] { "Siemens.Engineering.Hmi.Screen.Screen", "Siemens.Engineering.Hmi.Screen.ScreenTemplate", "Siemens.Engineering.Hmi.Screen.ScreenPopup", "Siemens.Engineering.Hmi.Screen.ScreenSlidein", "Siemens.Engineering.Hmi.Tag.TagTable", "Siemens.Engineering.Hmi.TextGraphicList.GraphicList" }) {
                 var gate = HmiEngineeringRules.KindGate(kind, family, profile, operation, type);
-                Assert(gate.Value<bool>("available") == (family == "classic" && profile == "classic-rt-advanced" && operation == "classic_xml_import" && type == "Siemens.Engineering.Hmi.Screen.Screen"));
+                Assert(gate.Value<bool>("available") == (family == "classic" && profile == "classic-rt-advanced" && operation == "classic_xml_import" && HmiEngineeringRules.ClassicScreenEditTypes.Contains(type)));
                 Assert(gate.Value<string>("nativeQualification") == "unverified");
             }
         });
@@ -38,6 +38,28 @@ static class ClassicScreenEditTests
                 if (damage == "empty") bad["artifacts"] = new JObject();
                 if (damage == "failure") bad["nativeFailure"] = new JObject { ["message"] = "export failed" };
                 Assert(!HmiEngineeringRules.ScopeAccepted(kind, bad));
+            }
+        });
+        check("Policy v2 scope and batches admit templates and pop-ups, each with the export of its own kind", () => {
+            var capture = new HmiPreservationCapture("unused", "copy.ap21", "classic", hmi, "test", _ => { });
+            var artifact = new JObject { ["sha256"] = new string('a', 64) };
+            var artifacts = new JObject { [hmi + "/screens/Main"] = artifact, [hmi + "/screenTemplates/Menu"] = artifact.DeepClone(),
+                [hmi + "/screenPopups/folders/Basic/PopUp_Message"] = artifact.DeepClone() };
+            var targets = new JArray(new JObject { ["family"] = "classic", ["hmiPath"] = hmi });
+            var manifest = capture.Manifest(kind, artifacts, new JArray(HmiPreservationRules.ClassicScreenExportNote), targets);
+            Assert(HmiEngineeringRules.ScopeAccepted(kind, manifest) && manifest.Value<string>("scopePolicy") == "classic-screens-templates-popups-selected-hmi-v2");
+            var slideIn = (JObject)manifest.DeepClone(); slideIn["artifacts"][hmi + "/screenSlideins/Top"] = artifact.DeepClone();
+            Assert(!HmiEngineeringRules.ScopeAccepted(kind, slideIn));
+            JObject Member(string path, string root) => new JObject { ["target"] = new JObject { ["family"] = "classic", ["projectCopyId"] = "c", ["sessionGeneration"] = "s",
+                ["hmiPath"] = hmi, ["objectPath"] = hmi + path, ["kind"] = "hmiScreen" }, ["xml"] = "<Document><" + root + "><AttributeList><Name>X</Name></AttributeList></" + root + "></Document>" };
+            var payload = Member("/screenTemplates/folders/Sub/3001_Menu", "Hmi.Screen.ScreenTemplate");
+            payload["additionalScreens"] = new JArray(Member("/screenPopups/PopUp_Message", "Hmi.Screen.ScreenPopup"), Member("/screens/Main", "Hmi.Screen.Screen"));
+            Assert(ClassicScreenBatchRules.Members(payload).Length == 3);
+            Assert(ClassicScreenCompileRules.EditedScreenNames(payload).SetEquals(new[] { "3001_Menu", "PopUp_Message", "Main" }));
+            foreach (var (path, root) in new[] { ("/screenTemplates/Menu", "Hmi.Screen.Screen"), ("/screens/Main", "Hmi.Screen.ScreenPopup"), ("/screenSlideins/Top", "Hmi.Screen.ScreenSlidein") }) {
+                bool refused = false;
+                try { ClassicScreenBatchRules.Members(Member(path, root)); } catch (ArgumentException) { refused = true; }
+                Assert(refused);
             }
         });
         check("Screen preservation refuses changed, added and removed peers", () => {

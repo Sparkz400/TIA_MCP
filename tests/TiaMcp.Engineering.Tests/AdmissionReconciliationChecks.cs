@@ -107,7 +107,7 @@ internal static class AdmissionReconciliationChecks
             var v = Fresh(); v["processId"] = 123; v["originalProcessRunning"] = true;
             v["verificationMode"] = "classic-screen-terminal-in-open-project-v1";
             v["changeKind"] = "hmi_classic_screen_edit"; v["terminalState"] = "applied";
-            v["scopePolicy"] = "classic-regular-screens-selected-hmi-v1"; v["projectIsModified"] = false;
+            v["scopePolicy"] = "classic-screens-templates-popups-selected-hmi-v2"; v["projectIsModified"] = false;
             foreach (string p in new[] { "nativeExclusiveAccess", "retainedArtifactsVerified", "terminalJournalUnchanged", "savedProjectFingerprintMatches", "screenScopeMatches" }) v[p] = true;
             return v;
         }

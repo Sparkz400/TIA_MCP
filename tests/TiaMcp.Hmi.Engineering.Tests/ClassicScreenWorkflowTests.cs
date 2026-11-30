@@ -120,6 +120,30 @@ static class ClassicScreenWorkflowTests
             ClassicScreenComposer.NormalizeTabIndexes(screen);
             Assert(ClassicScreenPreflight.Items(screen).Select(x => int.Parse(x.Element("AttributeList").Element("TabIndex").Value, CultureInfo.InvariantCulture)).SequenceEqual(native));
         });
+        check("Preflight skips the rectangle of a native group, which exports none, but no other item without one", () => {
+            // Observed 30 November 2026: Classic RT Advanced exports Hmi.Screen.Group without Left/Top/Width/Height.
+            foreach(var (type,ok) in new[]{("Hmi.Screen.Group",true),("Hmi.Screen.Rectangle",false)}) {
+                var original=Screen();var candidate=Screen();var item=ClassicScreenPreflight.Items(candidate).Single();
+                item.Name=type; foreach(var field in new[]{"Left","Top","Width","Height"}) item.Element("AttributeList").Element(field).Remove();
+                if(ok) ClassicScreenPreflight.Check(candidate,original,new[]{original},new HashSet<string>());
+                else Reject(()=>ClassicScreenPreflight.Check(candidate,original,new[]{original},new HashSet<string>()));
+            }
+            var named=Screen(); var group=ClassicScreenPreflight.Items(named).Single(); group.Name="Hmi.Screen.Group"; group.Parent.Add(new XElement(group));
+            Reject(()=>ClassicScreenPreflight.Check(named,Screen(),new[]{Screen()},new HashSet<string>()));
+        });
+        check("Preflight exempts only what an item keeps from the original: an unchanged out-of-bounds item passes, a moved one refuses", () => {
+            // Observed 30 November 2026: a native scrollbar already outside its Classic screen rectangle.
+            XDocument Outside(int left) { var d=Screen(); ClassicScreenPreflight.Items(d).Single().Element("AttributeList").SetElementValue("Left",left); return d; }
+            var original=Outside(790);
+            var renamed=Outside(790); ClassicScreenPreflight.Items(renamed).Single().Add(new XElement("LinkList",new XElement("Tag",new XElement("Name","Known"))));
+            ClassicScreenPreflight.Check(renamed,original,new[]{original},new HashSet<string>{"Known"});
+            Reject(()=>ClassicScreenPreflight.Check(Outside(795),original,new[]{original},new HashSet<string>()));
+            var unordered=Outside(30); unordered.Descendants("ObjectList").Skip(2).First().Add(new XElement("Hmi.Globalization.Font"),new XElement("Hmi.Dynamic.VisibilityAnimation"));
+            var stillUnordered=new XDocument(unordered);
+            ClassicScreenPreflight.Check(stillUnordered,unordered,new[]{unordered},new HashSet<string>());
+            var other=new XDocument(unordered); ClassicScreenPreflight.Items(other).Single().Name="Hmi.Screen.Circle";
+            Reject(()=>ClassicScreenPreflight.Check(other,unordered,new[]{unordered},new HashSet<string>()));
+        });
         check("Preflight admits native horizontal/vertical lines but no zero-area line or other item", () => {
             foreach(var (type,w,h,ok) in new[]{("Hmi.Screen.Line",530,0,true),("Hmi.Screen.Line",0,40,true),("Hmi.Screen.Line",0,0,false),("Hmi.Screen.Line",-1,40,false),("Hmi.Screen.Rectangle",530,0,false)}) {
                 var original=Screen();var candidate=Screen();var item=ClassicScreenPreflight.Items(candidate).Single();

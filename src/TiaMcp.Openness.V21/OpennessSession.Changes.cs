@@ -267,10 +267,12 @@ namespace TiaMcp.Openness.V21
                         // a Classic screen edit or tag-table import may also resolve some (HmiEngineeringRules.AllowsResolvedCompileProblems),
                         // and a screen edit that removes the last error may reveal warnings outside its screens (ClassicScreenCompileRules.NoNewProblems).
                         bool resolvedAllowed = HmiEngineeringRules.AllowsResolvedCompileProblems(change.Kind, change.HmiBeforeManifest);
-                        JArray unmaskedWarnings = null;
+                        JArray unmaskedWarnings = null, cappedTargets = null;
                         bool noNewHmiProblems = resolvedAllowed && ClassicScreenCompileRules.NoNewProblems(change.HmiEvidence["baselineCompile"] as JObject, change.Compilation,
-                            change.Kind == "hmi_classic_screen_edit" ? ClassicScreenCompileRules.EditedScreenNames(change.Payload) : null, out unmaskedWarnings);
+                            change.Kind == "hmi_classic_screen_edit" ? ClassicScreenCompileRules.EditedScreenNames(change.Payload) : null, out unmaskedWarnings, out cappedTargets);
                         if (noNewHmiProblems && unmaskedWarnings.Count > 0) change.Compilation["unmaskedWarnings"] = unmaskedWarnings;
+                        // A baseline cut at the compiler's display maximum was judged on counts, not rows; the result must say so.
+                        if (noNewHmiProblems && cappedTargets.Count > 0) change.Compilation["cappedVerification"] = cappedTargets;
                         if (resolvedAllowed ? !noNewHmiProblems
                             : change.Kind == "hmi_text_list_import" || HmiEngineeringRules.IsAdmittedKind(change.Kind) ? !HmiTextListImportRules.CompileProblemsUnchanged(change.HmiEvidence["baselineCompile"] as JObject, change.Compilation)
                             : change.Kind == TagTableImportRules.Kind ? change.Compilation?["baselineComparison"]?.Value<bool>("verified") != true

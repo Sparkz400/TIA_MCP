@@ -3,16 +3,22 @@
 ## Bounded Classic screen editing
 
 `change_prepare` kind `hmi_classic_screen_edit` accepts `classic_xml_import` of one
-existing, unlinked regular screen on `classic-rt-advanced`. It uses the existing
-change lifecycle and the same payload schema as `hmi_classic_import`. It does not
-create screens, edit templates, import tag tables or modify graphic lists.
+existing, unlinked regular screen, screen template or pop-up screen on
+`classic-rt-advanced`. It uses the existing change lifecycle and the same payload
+schema as `hmi_classic_import`. It does not create screens, edit slide-ins, global
+elements or the overview, import tag tables or modify graphic lists. Templates and
+pop-ups use the same owning-composition import as screens (`ScreenTemplates.Import`,
+`ScreenPopups.Import`; V21's user folders derive from the root folders); this was
+added on 30 November 2026 and is checked natively on one project, not qualified.
 
-This is an explicit narrower contract: every regular screen of the selected HMI
-is exported before preparation, immediately before applying, after compile/save,
-and during recovery. Only the selected screen may differ. Its native readback
-must match the prepared XML under the existing Classic import comparison.
-A separate `scopePolicy` (`classic-regular-screens-selected-hmi-v1`) participates
-in the content hash, so a screen-only hash cannot stand in for a whole-HMI hash.
+This is an explicit narrower contract: every regular screen, template and pop-up of
+the selected HMI is exported before preparation, immediately before applying, after
+compile/save, and during recovery. Only the selected screens may differ. Each native
+readback must match the prepared XML under the existing Classic import comparison.
+A separate `scopePolicy` (`classic-screens-templates-popups-selected-hmi-v2`; v1
+covered regular screens only) participates in the content hash, so a screen-only
+hash cannot stand in for a whole-HMI hash. Journals written under v1 cannot be
+reconciled in place by a v2 worker; `change_restore` still applies to them.
 A failed export or a changed/added/removed peer screen refuses verification.
 The stale-change fingerprint binds project path, last save time, unsaved-state flag
 and the declared screen hash. It does not fingerprint PLC or hardware payloads,
@@ -124,8 +130,8 @@ evidence; profile-wide, visual and runtime qualification remain unverified.
    see the area authoring options below. Unsupported formatting/annotations refuse.
 3. Prepare `hmi_classic_screen_edit` with the capture hash and the usual first
    `target`/`xml`, optionally adding one to seven `additionalScreens` entries.
-   Every member must be an existing regular screen of the same HMI, project copy
-   and session. Each `xml` may instead be `xmlArtifact: {path, sha256, bytes?}`,
+   Every member must be an existing regular screen, template or pop-up of the same
+   HMI, project copy and session, and its XML the native export of that kind. Each `xml` may instead be `xmlArtifact: {path, sha256, bytes?}`,
    including the complete artifact reference returned by composition. The optional
    integer byte count must match the retained file. The path
    must be absolute and inside the Host artifact root. Changed bytes, malformed
@@ -219,10 +225,27 @@ compile that finds errors (`Compiling aborted (…)`) before some later checks. 
 edit removes the last error, those checks run and report findings that were there all
 along. On 10 November 2026 a 3024–3027 batch took 110 errors to 0 and revealed 18
 warnings in other screens and project graphics. So when the baseline aborted with
-errors and the final compile has none, a new **warning** is accepted if its owner
-hierarchy names none of the edited screens. The warning count may then rise. The change
+errors and the final compile has no more errors than it, a new **warning** is accepted if
+its owner hierarchy names none of the edited screens (until 30 November 2026 only when the
+final compile had no errors at all; that day 29 errors to 8 revealed 20 "No graphics list
+assigned" warnings in library faceplate types). The warning count may then rise. A rollback
+compile may likewise add warnings outside the attempted screens when its errors equal the
+baseline's; the rollback is then proven by content and records `rollbackRevealedWarnings`. The change
 result lists each accepted warning in `compile.unmaskedWarnings`. A new error, or any
 new finding inside an edited screen, still refuses.
+
+A second exception covers a baseline whose listing the compiler cut. V21 stops listing an
+HMI compile at 1,000 errors and adds an Information row with the real total, for example
+`The number of compiler messages (3345) is greater than the maximum number of messages
+that can be displayed (1000).` The listed rows are then a window: a repair reveals rows the
+window hid, and a row comparison would call them new. For `hmi_classic_screen_edit` only,
+such a target is judged on counts instead: the listed error count must not rise, and the
+compiler's total must not rise (while still cut) or the complete after-listing must hold
+no more errors and warnings than the baseline total. The result lists each such target in
+`compile.cappedVerification` with both totals. This is weaker than the row comparison:
+an error introduced in an edited screen cannot be told apart from one the cut listing hid,
+so review the edited screens yourself. Tag-table imports and uncut baselines keep the row
+comparison, and the rollback still requires the exact baseline rows.
 Currently recognized screen completion summaries are the observed English
 `Compiling finished (errors: …; warnings: …)` and `Compilation completed: … errors,
 … warnings.` shapes; unknown/localized summaries refuse without importing.

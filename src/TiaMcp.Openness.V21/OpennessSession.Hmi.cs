@@ -275,15 +275,24 @@ namespace TiaMcp.Openness.V21
             string ownerPath = path.Substring(0, separator);
             // Establish uniqueness through the bounded native hierarchy, but read software/catalog
             // attributes only on the requested owner. Full inventory remains HmiDiscover's job.
-            var owners = DeviceItems(project, capture.Budget).Where(e => e.Path == ownerPath).Take(2).ToArray();
+            var owners = DeviceItems(project, capture.Budget).Where(e => e.Path == ownerPath).ToArray();
             if (capture.Budget.Truncated) throw new BridgeException("TraversalLimit", "The selected hardware owner cannot be uniquely established.");
-            if (owners.Length != 1) throw new BridgeException(owners.Length == 0 ? "HmiTargetNotFound" : "AmbiguousTarget", "The exact HMI hardware owner was not found uniquely.");
-            var entry = owners[0];
-            var software = entry.Item.GetService<SoftwareContainer>()?.Software;
-            string type = software?.GetType().FullName;
-            string family = type == "Siemens.Engineering.Hmi.HmiTarget" ? "classic" : type == "Siemens.Engineering.HmiUnified.HmiSoftware" ? "unified" : null;
-            if (family == null || ownerPath + "/hmi/" + Segment(software.Name) != path)
-                throw new BridgeException("HmiTargetNotFound", "The selected owner does not expose the exact supported HMI software.");
+            // Same-named siblings share the owner path; only the item exposing this exact HMI software is the owner.
+            var distinct = new HashSet<DeviceItem>();
+            var matches = new List<HardwareEntry>(); Software software = null; string family = null;
+            foreach (var candidate in owners)
+            {
+                if (!distinct.Add(candidate.Item)) continue;
+                var candidateSoftware = candidate.Item.GetService<SoftwareContainer>()?.Software;
+                string type = candidateSoftware?.GetType().FullName;
+                string candidateFamily = type == "Siemens.Engineering.Hmi.HmiTarget" ? "classic" : type == "Siemens.Engineering.HmiUnified.HmiSoftware" ? "unified" : null;
+                if (candidateFamily == null || ownerPath + "/hmi/" + Segment(candidateSoftware.Name) != path) continue;
+                matches.Add(candidate); software = candidateSoftware; family = candidateFamily;
+            }
+            string refusal = HmiInspectionRules.ExactOwnerRefusal(distinct.Count, matches.Count);
+            if (refusal != null) throw new BridgeException(refusal, distinct.Count == 0 || matches.Count > 1
+                ? "The exact HMI hardware owner was not found uniquely." : "The selected owner does not expose the exact supported HMI software.");
+            var entry = matches[0];
             var metadata = HmiHardwareMetadata(entry.Item, entry.Path, family, capture);
             if (capture.Budget.Truncated) throw new BridgeException("TraversalLimit", "Selected HMI metadata is incomplete.");
             return new HmiDiscoveredTarget { Software = software, Hardware = entry.Item, Family = family, DevicePath = entry.Path,

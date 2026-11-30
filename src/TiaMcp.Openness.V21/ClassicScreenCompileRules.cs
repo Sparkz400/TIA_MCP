@@ -35,13 +35,13 @@ namespace TiaMcp.Model
             : null;
 
         /// <summary>Null when the rollback compile restored the baseline diagnostics exactly; otherwise the reason, naming a compiler that could not run apart from a real difference.</summary>
-        /// <param name="scopeRestored">The full regular-screen scope was captured after the rollback compile and equals the pre-import capture.</param>
+        /// <param name="scopeRestored">The full screen, template and pop-up scope was captured after the rollback compile and equals the pre-import capture.</param>
         /// <param name="editSaved">The apply had already saved the edited project (stage changed_project_saved) when it failed.</param>
         internal static string RollbackCompileFailure(JObject baseline, JObject rollback, bool scopeRestored, bool editSaved = false)
         {
             if (IsTransientPathFailure(rollback))
                 return "The HMI compiler could not run for the rollback compile (\"" + PathFailureText + "\"), so the restored diagnostics could not be compared with the baseline."
-                    + (!scopeRestored ? "" : " Every attempted screen was re-imported and read back, and the regular-screen scope equals the pre-import capture. The rollback was not saved: "
+                    + (!scopeRestored ? "" : " Every attempted screen was re-imported and read back, and the screen, template and pop-up scope equals the pre-import capture. The rollback was not saved: "
                         + (editSaved ? "the saved project holds the edit, and closing the project without saving returns to the edit, not to the original screens. The retained recovery archive is the checkpoint."
                             : "the saved project is still the checkpoint. Closing the project without saving returns to it; compile the HMI again after reopening."));
             return Completed(rollback) && ProblemsUnchanged(baseline, rollback) ? null : "Rollback compiler diagnostics do not match the successful baseline.";
@@ -70,14 +70,84 @@ namespace TiaMcp.Model
 
         internal static bool NoNewProblems(JObject before, JObject after) => NoNewProblems(before, after, null, out _);
 
+        internal static bool NoNewProblems(JObject before, JObject after, ICollection<string> editedScreens, out JArray unmasked)
+            => NoNewProblems(before, after, editedScreens, out unmasked, out _);
+
+        // V21 Classic stops listing an HMI compile at 1,000 errors and reports the real number in an Information row (observed
+        // 30 November 2026: "Compiling aborted (errors: 1000; warnings: 0)" after "The number of compiler messages (3345) is
+        // greater than the maximum number of messages that can be displayed (1000)."). The listed rows are then a window, not
+        // the diagnostics: a repair reveals rows the window hid, which a row comparison would call introduced.
+        private static readonly Regex Overflow = new Regex(@"\AThe number of compiler messages \((?<total>[0-9]+)\) is greater than the maximum number of messages that can be displayed \((?<shown>[0-9]+)\)\.\z");
+
+        /// <summary>Whether a rollback compile that differs from the baseline rows may still stand: every baseline target's listing was cut
+        /// (OverflowTotal) and the rollback compile completed over the same targets. Under a cut listing the rows are a window that a
+        /// cached baseline answer and a real compile place differently (observed 30 November 2026: a cached "No HMI runtime-relevant
+        /// changes" baseline of 1,211 messages against a real rollback compile of 1,243 for identical restored content), so the
+        /// caller must prove the rollback by content instead: every exported screen equal to the pre-import capture.</summary>
+        internal static bool CappedRollbackComparable(JObject baseline, JObject rollback)
+        {
+            if (!Completed(rollback) || IsTransientPathFailure(rollback) || !(baseline?["targets"] is JArray before) || before.Count == 0) return false;
+            var after = ((JArray)rollback["targets"]).Select(t => t.Value<string>("target")).OrderBy(x => x, StringComparer.Ordinal);
+            return before.All(t => OverflowTotal(t) != null) && before.Select(t => t.Value<string>("target")).OrderBy(x => x, StringComparer.Ordinal).SequenceEqual(after);
+        }
+
+        /// <summary>Whether a rollback compile that differs from the baseline rows only by warnings outside the attempted screens may stand:
+        /// both completed over the same targets, every error row and both error counts are identical, and each added warning names
+        /// no attempted screen. V21 reports warnings only for what it recompiles, so a rollback compile of restored screens can list
+        /// warnings the baseline compile skipped (observed 30 November 2026 in library faceplate types). The caller proves the rollback
+        /// by content: every screen, template and pop-up equal to the pre-import capture. Returns the added warnings, or null.</summary>
+        internal static JArray RollbackRevealedWarnings(JObject baseline, JObject rollback, ICollection<string> attemptedScreens)
+        {
+            if (!Completed(baseline) || !Completed(rollback) || IsTransientPathFailure(rollback) || attemptedScreens == null || attemptedScreens.Count == 0) return null;
+            var b = ProblemSet(baseline); var r = ProblemSet(rollback);
+            if (!b.Keys.OrderBy(x => x, StringComparer.Ordinal).SequenceEqual(r.Keys.OrderBy(x => x, StringComparer.Ordinal))) return null;
+            var added = new JArray();
+            foreach (var target in r)
+            {
+                var bt = baseline["targets"].Single(t => t.Value<string>("target") == target.Key);
+                var rt = rollback["targets"].Single(t => t.Value<string>("target") == target.Key);
+                if (bt.Value<int>("errorCount") != rt.Value<int>("errorCount")) return null;
+                var remaining = new List<string>(b[target.Key]);
+                foreach (string diagnostic in target.Value)
+                {
+                    if (remaining.Remove(diagnostic)) continue;
+                    if (!OutsideEditedScreens(diagnostic, attemptedScreens, out JArray row)) return null;
+                    added.Add(row);
+                }
+                if (remaining.Any(p => JArray.Parse(p)[0].Value<string>() == "Error")) return null;
+            }
+            return added;
+        }
+
+        /// <summary>The compiler's own message total of a target whose listing was cut at the display maximum; null when the listing is complete.</summary>
+        internal static long? OverflowTotal(JToken target)
+        {
+            long? total = null;
+            foreach (var row in (target?["messages"] as JArray)?.OfType<JObject>() ?? Enumerable.Empty<JObject>())
+            {
+                if (row.Value<string>("state") != "Information") continue;
+                var match = Overflow.Match(row.Value<string>("description") ?? "");
+                if (!match.Success || !long.TryParse(match.Groups["total"].Value, out long value)) continue;
+                if (total != null) return null; // two overflow rows in one target: not a shape this rule knows
+                total = value;
+            }
+            return total;
+        }
+
         // V21 stops an HMI compile that finds errors ("Compiling aborted") before some later checks. When an edit removes the
         // last error, those checks run and report findings that existed all along (observed 10 November 2026: 110 errors -> 0
         // revealed 18 warnings in other screens and project graphics). With editedScreens given, such a baseline-aborted,
         // now error-free target accepts new warnings whose owner hierarchy names no edited screen and returns them in
         // `unmasked`. Every error, every new finding inside an edited screen, and every other case still fails.
-        internal static bool NoNewProblems(JObject before, JObject after, ICollection<string> editedScreens, out JArray unmasked)
+        // A screen edit on a target whose baseline listing was cut (OverflowTotal) cannot be compared row by row. It is accepted
+        // only on what the compiler still counts: the error count is not higher, and the compiler's total is not higher (still
+        // cut) or the complete after-listing holds no more findings than that total. Such a target is reported in `capped`;
+        // the residual risk is that an error introduced in an edited screen is indistinguishable from one the window hid.
+        // A tag-table import (editedScreens null) and every uncut baseline keep the row comparison.
+        internal static bool NoNewProblems(JObject before, JObject after, ICollection<string> editedScreens, out JArray unmasked, out JArray capped)
         {
             unmasked = new JArray();
+            capped = new JArray();
             if (!Completed(before) || !Completed(after)) return false;
             var b = ProblemSet(before); var a = ProblemSet(after);
             if (!b.Keys.OrderBy(x => x, StringComparer.Ordinal).SequenceEqual(a.Keys.OrderBy(x => x, StringComparer.Ordinal))) return false;
@@ -85,7 +155,24 @@ namespace TiaMcp.Model
             {
                 var bt = before["targets"].Single(t => t.Value<string>("target") == target.Key);
                 var at = after["targets"].Single(t => t.Value<string>("target") == target.Key);
-                bool unmasking = editedScreens != null && editedScreens.Count > 0 && bt.Value<int>("errorCount") > 0 && at.Value<int>("errorCount") == 0
+                long? totalBefore = OverflowTotal(bt);
+                if (totalBefore != null && editedScreens != null && editedScreens.Count > 0)
+                {
+                    long? totalAfter = OverflowTotal(at);
+                    int errorsBefore = bt.Value<int>("errorCount"), errorsAfter = at.Value<int>("errorCount"), warningsAfter = at.Value<int>("warningCount");
+                    if (errorsAfter > errorsBefore || (totalAfter != null ? totalAfter > totalBefore : (long)errorsAfter + warningsAfter > totalBefore)) return false;
+                    capped.Add(new JObject { ["target"] = target.Key, ["messageTotalBefore"] = totalBefore, ["messageTotalAfter"] = totalAfter,
+                        ["listedErrorsBefore"] = errorsBefore, ["listedErrorsAfter"] = errorsAfter, ["warningsAfter"] = warningsAfter,
+                        ["afterListingComplete"] = totalAfter == null,
+                        ["note"] = "The baseline listing was cut at the compiler's display maximum, so rows were not compared: accepted on counts only. An error introduced in an edited screen cannot be told apart from one the cut listing hid." });
+                    continue;
+                }
+                // Revealed warnings: V21 reports a warning only for an object it recompiles, and an aborted compile skips later checks.
+                // Removing errors therefore surfaces warnings elsewhere that existed all along (10 November 2026: 110 errors to 0 revealed
+                // 18 warnings; 30 November 2026: 29 errors to 8 revealed 20 "No graphics list assigned" warnings in library faceplate
+                // types that a rollback compile of the unchanged screens reported too). Accepted only outside the edited screens and
+                // only while the error count does not rise; every new error and every new finding in an edited screen still fails.
+                bool unmasking = editedScreens != null && editedScreens.Count > 0 && bt.Value<int>("errorCount") > 0 && at.Value<int>("errorCount") <= bt.Value<int>("errorCount")
                     && (bt["messages"] as JArray)?.Last?.Value<string>("description")?.StartsWith("Compiling aborted (", StringComparison.Ordinal) == true;
                 var remaining = new List<string>(b[target.Key]);
                 foreach (string diagnostic in target.Value)
@@ -120,7 +207,7 @@ namespace TiaMcp.Model
                 string path = (target as JObject)?.Value<string>("objectPath");
                 int slash = path?.LastIndexOf('/') ?? -1;
                 string name = slash < 0 ? null : Uri.UnescapeDataString(path.Substring(slash + 1));
-                if (string.IsNullOrEmpty(name) || path.IndexOf("/screens/", StringComparison.Ordinal) < 0)
+                if (string.IsNullOrEmpty(name) || !HmiPreservationRules.ClassicScreenEditSegments.Any(s => path.IndexOf(s, StringComparison.Ordinal) >= 0))
                     throw new ArgumentException("Every edited screen needs an exact screen objectPath.");
                 names.Add(name);
             }

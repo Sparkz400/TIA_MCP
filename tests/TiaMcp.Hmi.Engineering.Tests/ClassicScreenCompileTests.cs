@@ -132,10 +132,54 @@ static class ClassicScreenCompileTests
             Assert(!ClassicScreenCompileRules.NoNewProblems(baseline, clean, new HashSet<string> { "3004_Other" }, out _));
             var inside = Result(0, "Compiling finished (errors: {e}; warnings: {w})", In("3024_Edited", "Warning", "A new warning in the edited screen.").ToArray());
             Assert(!ClassicScreenCompileRules.NoNewProblems(baseline, inside, edited, out _));
+            // Errors that remain do not stop warnings elsewhere from being revealed (30 November 2026: 29 errors to 8 revealed 20
+            // faceplate-type warnings); a new error, a rising error count or a new warning in an edited screen still fails.
             var stillFailing = Result(1, "Compiling aborted (errors: {e}; warnings: {w})", In("3024_Edited", "Error", "The tag does not exist.").Concat(In("3004_Other", "Warning", "Revealed?")).ToArray());
-            Assert(!ClassicScreenCompileRules.NoNewProblems(baseline, stillFailing, edited, out _));
+            Assert(ClassicScreenCompileRules.NoNewProblems(baseline, stillFailing, edited, out var stillUnmasked) && stillUnmasked.Count == 1);
+            Assert(!ClassicScreenCompileRules.NoNewProblems(baseline, stillFailing));
+            var newError = Result(2, "Compiling aborted (errors: {e}; warnings: {w})", In("3024_Edited", "Error", "The tag does not exist.").Concat(In("3004_Other", "Error", "New error.")).ToArray());
+            Assert(!ClassicScreenCompileRules.NoNewProblems(baseline, newError, edited, out _));
+            var editedWarning = Result(1, "Compiling aborted (errors: {e}; warnings: {w})", In("3024_Edited", "Error", "The tag does not exist.").Concat(In("3024_Edited", "Warning", "In the edited screen.")).ToArray());
+            Assert(!ClassicScreenCompileRules.NoNewProblems(baseline, editedWarning, edited, out _));
+            // A rollback compile may add warnings outside the attempted screens only, with identical errors.
+            var rollbackBase = Result(1, "Compiling aborted (errors: {e}; warnings: {w})", In("3024_Edited", "Error", "The tag does not exist.").ToArray());
+            Assert(ClassicScreenCompileRules.RollbackRevealedWarnings(rollbackBase, stillFailing, edited)?.Count == 1);
+            Assert(ClassicScreenCompileRules.RollbackRevealedWarnings(rollbackBase, editedWarning, edited) == null);
+            Assert(ClassicScreenCompileRules.RollbackRevealedWarnings(rollbackBase, newError, edited) == null);
+            Assert(ClassicScreenCompileRules.RollbackRevealedWarnings(rollbackBase, Result(0, "Compiling finished (errors: {e}; warnings: {w})", In("3004_Other", "Warning", "W").ToArray()), edited) == null);
+            Assert(ClassicScreenCompileRules.RollbackRevealedWarnings(rollbackBase, stillFailing, new HashSet<string>()) == null);
             var finishedBaseline = Result(1, "Compiling finished (errors: {e}; warnings: {w})", In("3024_Edited", "Error", "The tag does not exist.").ToArray());
             Assert(!ClassicScreenCompileRules.NoNewProblems(finishedBaseline, clean, edited, out _));
+            // V21 cuts the listing at its display maximum and reports the real total (observed 30 November 2026: 1,000 of 3,345).
+            JObject Capped(int listed, long? total, int warnings, params JObject[] findings)
+            {
+                var rows = new JArray(Row("", "Runtime", "Error", 0), Row("Software compilation started.", null, "Information", 1));
+                foreach (var f in findings) rows.Add(f);
+                if (total != null) rows.Add(Row($"The number of compiler messages ({total}) is greater than the maximum number of messages that can be displayed (1000).", null, "Information", 1));
+                rows.Add(Row($"Compiling aborted (errors: {listed}; warnings: {warnings})", null, "Error", 0));
+                return new JObject { ["errorCount"] = listed, ["warningCount"] = warnings, ["targets"] = new JArray(new JObject {
+                    ["target"] = "/hmi/Runtime", ["errorCount"] = listed, ["warningCount"] = warnings, ["messagesTruncated"] = false, ["messages"] = rows }) };
+            }
+            var window = In("3024_Edited", "Error", "The tag does not exist.").Concat(In("3031_Other", "Error", "The tag does not exist.")).ToArray();
+            var revealed = In("3031_Other", "Error", "The tag does not exist.").Concat(In("3040_Hidden", "Error", "The tag does not exist.")).ToArray();
+            var cappedBefore = Capped(2, 3345, 0, window);
+            Assert(ClassicScreenCompileRules.OverflowTotal(cappedBefore["targets"][0]) == 3345 && ClassicScreenCompileRules.OverflowTotal(baseline["targets"][0]) == null);
+            Assert(ClassicScreenCompileRules.NoNewProblems(cappedBefore, Capped(2, 3344, 0, revealed), edited, out _, out var capped)
+                && capped.Count == 1 && capped[0].Value<long>("messageTotalBefore") == 3345 && capped[0].Value<long>("messageTotalAfter") == 3344);
+            Assert(!ClassicScreenCompileRules.NoNewProblems(cappedBefore, Capped(2, 3346, 0, revealed), edited, out _, out _));
+            Assert(!ClassicScreenCompileRules.NoNewProblems(cappedBefore, Capped(2, 3344, 0, revealed)));
+            Assert(!ClassicScreenCompileRules.NoNewProblems(cappedBefore, Capped(2, 3344, 0, revealed), new HashSet<string>(), out _, out _));
+            var underCap = Result(1, "Compiling aborted (errors: {e}; warnings: {w})", In("3040_Hidden", "Error", "The tag does not exist.").Concat(In("3050_Hidden", "Warning", "W")).ToArray());
+            Assert(ClassicScreenCompileRules.NoNewProblems(cappedBefore, underCap, edited, out _, out capped) && capped[0].Value<bool>("afterListingComplete"));
+            Assert(!ClassicScreenCompileRules.NoNewProblems(Capped(2, 1, 0, window), underCap, edited, out _, out _));
+            // A rollback under a cut baseline is proven by content; rows may differ, but only a completed compile over the same targets stands.
+            Assert(ClassicScreenCompileRules.RollbackCompileFailure(cappedBefore, Capped(2, 3343, 0, revealed), true) != null
+                && ClassicScreenCompileRules.CappedRollbackComparable(cappedBefore, Capped(2, 3343, 0, revealed)));
+            Assert(!ClassicScreenCompileRules.CappedRollbackComparable(baseline, clean) && !ClassicScreenCompileRules.CappedRollbackComparable(cappedBefore, new JObject()));
+            var otherTarget = Capped(2, 3343, 0, revealed); otherTarget["targets"][0]["target"] = "/hmi/Other";
+            Assert(!ClassicScreenCompileRules.CappedRollbackComparable(cappedBefore, otherTarget));
+            var twoOverflowRows = Capped(2, 3345, 0, window); ((JArray)twoOverflowRows["targets"][0]["messages"]).Insert(2, Row("The number of compiler messages (5) is greater than the maximum number of messages that can be displayed (1000).", null, "Information", 1));
+            Assert(ClassicScreenCompileRules.OverflowTotal(twoOverflowRows["targets"][0]) == null && !ClassicScreenCompileRules.NoNewProblems(twoOverflowRows, Capped(2, 3344, 0, revealed), edited, out _, out _));
             Assert(ClassicScreenCompileRules.EditedScreenNames(new JObject { ["target"] = new JObject { ["objectPath"] = "/hmi/R/screens/folders/302x/3024_A%20B" },
                 ["additionalScreens"] = new JArray(new JObject { ["target"] = new JObject { ["objectPath"] = "/hmi/R/screens/B" } }) }).SetEquals(new[] { "3024_A B", "B" }));
             try { ClassicScreenCompileRules.EditedScreenNames(new JObject { ["target"] = new JObject { ["name"] = "A" } }); throw new Exception("Expected a missing-path refusal"); }

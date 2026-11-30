@@ -86,8 +86,9 @@ namespace TiaMcp.Openness.V21
             return result;
         }
 
-        // Default listing budget for compile summaries. Callers that compare complete diagnostic sets
-        // (Classic screen edits on HMIs with many pre-existing findings) pass a larger budget.
+        // Default listing budget for compile summaries. Callers that compare complete diagnostic sets pass a larger budget:
+        // every change_apply compile, because a truncated list is incomplete evidence and fails the change, so a compile-only
+        // change on an HMI with 1,000 pre-existing errors otherwise ended recovery_required (observed 30 November 2026).
         internal const int DefaultMessageBudget = 500;
         internal const int ComparisonMessageBudget = 20000;
 
@@ -124,7 +125,7 @@ namespace TiaMcp.Openness.V21
                 throw new BridgeException("CompileScopeChanged", "Device compiler targets differ from the independently authorized inventory.");
         }
 
-        internal static JObject Compile(Project project, Action<string, string> journal = null, IEnumerable<string> expectedTargets = null)
+        internal static JObject Compile(Project project, Action<string, string> journal = null, IEnumerable<string> expectedTargets = null, int budget = DefaultMessageBudget)
         {
             var entries = Entries(project);
             if (expectedTargets != null) RequireTargets(entries, expectedTargets);
@@ -141,7 +142,7 @@ namespace TiaMcp.Openness.V21
                 journal?.Invoke(target.Entry.Path, "dispatching");
                 var compiled = target.Compiler.Compile();
                 errors = checked(errors + compiled.ErrorCount); warnings = checked(warnings + compiled.WarningCount);
-                var receipt = Describe(compiled, target.Entry.Item.Name);
+                var receipt = Describe(compiled, target.Entry.Item.Name, budget);
                 receipt["targetPath"] = target.Entry.Path;
                 targets.Add(receipt);
                 journal?.Invoke(target.Entry.Path, "completed");

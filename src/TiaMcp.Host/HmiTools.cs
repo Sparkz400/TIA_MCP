@@ -9,7 +9,7 @@ namespace TiaMcp.Host;
 public sealed partial class TiaTools
 {
     [McpServerTool(Name = "hmi_classic_screen_capture", ReadOnly = true, Destructive = false, OpenWorld = false)]
-    [Description("Capture all regular screens of one exact Classic RT Advanced HMI under exclusive access. Request: projectPath, target identity, optional includeTags=false or tagReferences. Optional area:{plcPath,blockFolderPath,...} also collects up to 64 PLC blocks, types and HMI members; inconsistent blocks return CompileRequired (the plc_compile route). Returns contentHash and hashed artifacts. No compilation or project mutation; runtime behavior unverified.")]
+    [Description("Capture all regular screens, screen templates and pop-up screens of one exact Classic RT Advanced HMI under exclusive access. Request: projectPath, target identity, optional includeTags=false or tagReferences. Optional area:{plcPath,blockFolderPath,...} also collects up to 64 PLC blocks, types and HMI members; inconsistent blocks return CompileRequired (the plc_compile route). Returns contentHash and hashed artifacts. No compilation or project mutation; runtime behavior unverified.")]
     public Task<CallToolResult> HmiClassicScreenCapture(JsonElement request, CancellationToken cancellationToken)
         => Call("hmi_classic_screen_capture", HmiArguments(request), cancellationToken);
 

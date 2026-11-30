@@ -173,6 +173,8 @@ public static class ChangeResultCompaction
         }
         // Warnings a Classic screen edit revealed outside its screens by removing the last error; accepted, so always shown.
         if (compile["unmaskedWarnings"] is JsonArray unmasked) result["unmaskedWarnings"] = Bound(unmasked.DeepClone());
+        // A Classic screen edit whose baseline listing the compiler cut was accepted on counts only; always shown so it is never read as row-verified.
+        if (compile["cappedVerification"] is JsonArray capped) result["cappedVerification"] = Bound(capped.DeepClone());
         return result;
     }
 

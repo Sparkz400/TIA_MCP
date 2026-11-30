@@ -44,12 +44,13 @@ namespace TiaMcp.Openness.V21
             if (change.Kind == "hmi_text_list_import") return CompileHmiTextListTarget(project, (JObject)change.Payload["target"]);
             if (IsCompileOnlyKind(change.Kind) && change.Kind != "plc_compile") return CompileOnly(change, project);
             if (CompileOnlyRules.CompilesEveryDevice(change.Kind) || PlcAlarmProjectKinds.Contains(change.Kind))
-                return CompileDeviceProject(project);
+                return CompileDeviceProject(project, null, DeviceCompilation.ComparisonMessageBudget);
             var plc = SelectPlc(change.Selector);
+            // Change compiles are compared or judged complete, so they list every finding (see DeviceCompilation.ComparisonMessageBudget).
             return PlcCompilation.Compile(plc.Software.GetService<ICompilable>(), plc.Path, stage => {
                 change.Stages.Add(stage);
                 WriteChangeJournal(change);
-            });
+            }, DeviceCompilation.ComparisonMessageBudget);
         }
 
         private static JObject ChangeCompilation(CompilerResult result, string target, int budget = DeviceCompilation.DefaultMessageBudget) => DeviceCompilation.Describe(result, target, budget);

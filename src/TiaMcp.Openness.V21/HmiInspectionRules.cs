@@ -31,6 +31,13 @@ namespace TiaMcp.Openness.V21
 
         internal static string Escape(string value) => Uri.EscapeDataString(value ?? "");
 
+        // Sibling device items may share a name, and so an owner path: a PC station's IE CP and its WinCC RT Advanced
+        // application both carry the station name (observed 30 November 2026). An hmiPath is the owner path plus the HMI
+        // software name, so the owner is the one distinct item on that path whose supported HMI software has that name.
+        // Returns the refusal code, or null when exactly one owner matches.
+        internal static string ExactOwnerRefusal(int distinctItemsOnPath, int matchingHmiOwners)
+            => matchingHmiOwners == 1 ? null : distinctItemsOnPath == 0 || matchingHmiOwners == 0 ? "HmiTargetNotFound" : "AmbiguousTarget";
+
         internal static string NamedChildPath(string parent, string name)
             => string.IsNullOrEmpty(name) ? null : parent + "/" + Escape(name);
 

@@ -214,6 +214,13 @@ namespace TiaMcp.Tests
             first.Compiler.After = null; first.Compiler.Result.ErrorCount = 2; first.Compiler.Result.WarningCount = 3;
             var receipt = OpennessSession.CompileDevicesForTest(new() { Devices = [first, second] });
             Check.Equal(2, (int)receipt["errorCount"]!); Check.Equal(3, (int)receipt["warningCount"]!);
+            // Change compiles pass the comparison budget through, so 1,000 pre-existing errors are listed completely.
+            first.Compiler.Result.Messages = Enumerable.Range(0, 1000).Select(_ => new CompilerResultMessage { State = "Error" }).ToArray();
+            Check.Equal(true, (bool)DeviceCompilation.Compile(new() { Devices = [first] })["targets"]![0]!["messagesTruncated"]!);
+            var full = DeviceCompilation.Compile(new() { Devices = [first] }, budget: DeviceCompilation.ComparisonMessageBudget);
+            Check.Equal(false, (bool)full["targets"]![0]!["messagesTruncated"]!); Check.Equal(1000, ((JArray)full["targets"]![0]!["messages"]!).Count);
+            var plc = PlcCompilation.Compile(first.Compiler, "/plc", null, DeviceCompilation.ComparisonMessageBudget)["targets"]![0]!;
+            Check.Equal(false, (bool)plc["messagesTruncated"]!); Check.Equal(1000, ((JArray)plc["messages"]!).Count);
         }
     }
 }

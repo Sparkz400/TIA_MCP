@@ -137,6 +137,34 @@ with evidence from an owned fixture.
   `scripts/curate_evidence.py` would record it as failed, the Debug binaries that ran are gone, it holds user-profile
   paths, and it does not cover the global user. Binding needs a rerun. The matrix was not changed.
 
+## Field findings from a Classic RT Advanced HMI repair (30 November)
+
+An `hmi_compile` on a customer PC station with WinCC RT Advanced and 1,000 pre-existing HMI errors showed two defects,
+fixed the same day and covered by offline tests only: compile-only changes listed 500 messages, so the change ended
+`recovery_required` and blocked further edits, and the exact HMI resolver refused the station because its IE CP and
+its RT application share the station name (CHANGELOG, Fixed).
+
+- [x] **Native check of both fixes:** on the same project after a package update, `hmi_inspect section=tags` resolved
+  the target and an `hmi_compile` ended `applied` with all 1,714 rows (`messagesTruncated` false). Owned-fixture
+  regression evidence is still missing.
+- [x] **Capped Classic HMI compile:** V21 stops an HMI compile at 1,000 errors ("Compiling aborted (errors: 1000;
+  warnings: 0)" and an Information row "The number of compiler messages (3345) is greater than the maximum number of
+  messages that can be displayed (1000)"). `hmi_classic_screen_edit` now judges such a baseline on counts and reports
+  `compile.cappedVerification` (CHANGELOG). Checked natively on a UMAC-protected copy of the field project: two
+  unchanged compiles gave identical 1,716-row listings, a forced import failure rolled back verified, and 51 screens
+  were edited in batches with the total falling from 3,345 to 1,211. The same edits on the live project ended at
+  1,248 (identical through the eighth screen, diverging after), so the total is not a pure function of content.
+  Owned-fixture regression evidence is missing.
+- [x] **Classic templates and pop-ups:** `hmi_classic_screen_edit` imports them since 30 November 2026 (scope policy v2).
+  Checked natively on the UMAC-protected copy: a forced template import failure rolled back verified by content, and 24
+  templates and pop-ups (865 references) were edited, taking the HMI from a cut listing to 59 errors. Owned-fixture
+  qualification of templates and pop-ups is still missing.
+- [ ] **Screen batches over the 4 MiB bridge request:** eight large Classic screens exceeded it ("The bridge request
+  exceeds 4 MiB."). Size batches by bytes, or pass the screens by reference to the worker.
+- [ ] **`device_inventory` without `devicePath` failed with `InventoryFailure`** ("Inventory input or artifact could not
+  be processed") on the same project; `hardware_inspect` with the device path (not its item) answered `HardwareNotFound`.
+  Reproduce on an owned fixture and find the cause.
+
 ## Audit follow-ups (25 November)
 
 A check of the repository, the installed server and CI on 25 November. Fixed the same day, offline tests only: the

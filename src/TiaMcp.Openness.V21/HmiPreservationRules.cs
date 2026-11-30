@@ -15,8 +15,12 @@ namespace TiaMcp.Model
     internal static class HmiPreservationRules
     {
         internal const int PolicyVersion = 1;
-        internal const string ClassicScreenPolicy = "classic-regular-screens-selected-hmi-v1";
-        internal const string ClassicScreenExportNote = "Only regular screens of the selected Classic HMI are exported and compared. Graphic lists, images, tag tables, connections, scripts, text lists, templates, popups, slide-ins, global/overview screens, alarms, libraries and other HMI targets are not compared. Screen references are retained in XML; their external dependency content is not verified. This is not whole-HMI preservation or runtime verification.";
+        // v2 (30 November 2026) adds screen templates and pop-up screens to the edited and compared scope; v1 covered regular screens only.
+        internal const string ClassicScreenPolicy = "classic-screens-templates-popups-selected-hmi-v2";
+        // The root elements and inventory path segments of the three Classic screen kinds the bounded screen edit imports, in the same order.
+        internal static readonly string[] ClassicScreenEditRoots = { "Hmi.Screen.Screen", "Hmi.Screen.ScreenTemplate", "Hmi.Screen.ScreenPopup" };
+        internal static readonly string[] ClassicScreenEditSegments = { "/screens/", "/screenTemplates/", "/screenPopups/" };
+        internal const string ClassicScreenExportNote = "Only regular screens, screen templates and pop-up screens of the selected Classic HMI are exported and compared. Graphic lists, images, tag tables, connections, scripts, text lists, slide-ins, global/overview screens, alarms, libraries and other HMI targets are not compared. Screen references are retained in XML; their external dependency content is not verified. This is not whole-HMI preservation or runtime verification.";
         internal const long MaxDocumentBytes = 64L * 1024 * 1024;
         // The two coverage notes every Unified capture records; hmi_text_list_import and hmi_external_tag_create accept exactly these (HmiEngineeringRules.StandingNotes).
         internal const string UnifiedTagTableExportNote = "Unified tag tables were exported using their documented native composition export. Export stability, full dependency closure and unrelated-resource preservation remain unqualified.";

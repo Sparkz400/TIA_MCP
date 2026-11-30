@@ -179,7 +179,7 @@ namespace TiaMcp.Openness.V21
                     ChangeHash(scope.ToString(Formatting.None)), locationIndependent);
             }
             // This named kind promises screen-scope equality, not PLC payload or hardware equality.
-            // A regular-screen import cannot write PLC blocks, and an inconsistent unrelated block
+            // A screen, template or pop-up import cannot write PLC blocks, and an inconsistent unrelated block
             // must not force a PLC compile merely to edit a screen. Keep project-state stale guards.
             if (change.Kind == "hmi_classic_screen_edit")
             {
