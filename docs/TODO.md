@@ -275,6 +275,19 @@ Offline tests only.
   `LibraryType.Namespace` (public in V21) with qualified compiler names once a native compile shows how
   a missing namespaced callee is reported.
 
+## F-block number ranges (30 November)
+
+A rebuild of a field PLC warned that 105 standard blocks (a vendor library's FBs/FCs and some instance
+DBs) lie in the number range reserved for the safety program. The tools could list every block number
+(`software_inspect include=blocks`) but not the reserved range itself.
+
+- [ ] **Read the reserved F-block ranges:** `safety_inspect` lists the scalar `SafetySettings` attributes
+  only. V21's public API also has `SafetySettings.AssignmentOfBlockNumbers` with `FromFB`/`ToFB`,
+  `FromFC`/`ToFC`, `FromDB`/`ToDB` and `ManagementMode` (installed `PublicAPI/V21/net48/Siemens.Engineering.Safety.xml`),
+  so this is not an Openness gap. Read it, and report the standard blocks whose numbers fall inside
+  (the compiler's "reserved for the safety program" warning). Writing the range stays out of scope: it is a
+  safety setting.
+
 ## Audit follow-ups (25 November)
 
 A check of the repository, the installed server and CI on 25 November. Fixed the same day, offline tests only: the
