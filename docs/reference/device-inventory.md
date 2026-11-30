@@ -22,8 +22,8 @@ names in separate groups. Sibling device items with one name share a canonical p
 name); their rows, and the rows below them, get `[n]` path suffixes in native order
 and carry the shared `canonicalPath`, which is the path `hardware_inspect` takes, and
 `coverage.sameNamedSiblings` lists each such group. Before 30 November 2026 such a
-project failed the whole capture with `InventoryFailure`; a path the worker still
-repeats is refused as `InventoryDuplicateIdentity` naming it.
+project most likely failed the whole capture with `InventoryFailure`; a path the worker
+still repeats is refused as `InventoryDuplicateIdentity` naming it.
 
 The collector traverses project devices, ungrouped devices, nested groups and
 device items. Bounds: 50,000 visited objects, depth 64, 48 MiB native spool,

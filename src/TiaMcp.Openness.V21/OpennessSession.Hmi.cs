@@ -110,7 +110,8 @@ namespace TiaMcp.Openness.V21
                     RequireHmiModule(target.Family);
                     if (target.Family == "classic") HmiCaptureClassic(project, target, section, args, capture, includeScreenOwner: args.Value<bool?>("includeScreenOwner") == true);
                     else HmiCaptureUnified(project, target, section, args, capture, includeScreenOwner: args.Value<bool?>("includeScreenOwner") == true);
-                    if (target.Family == "classic" && section == "tags") HmiClassicTagDetails(args, capture);
+                    // Only reads that retain artifacts export: the project-model capture calls this without an artifactDirectory.
+                    if (target.Family == "classic" && section == "tags" && args.Value<string>("artifactDirectory") != null) HmiClassicTagDetails(args, capture);
                     if (args.Value<bool?>("includeSource") == true) HmiExportInspectionSource(target, section, args, capture);
                 }
                 catch (Exception error) { capture.Status = "failed"; capture.CandidateScopesComplete = false; capture.Diagnostics.Add(HmiDiagnostic(section, error)); }
@@ -540,6 +541,9 @@ namespace TiaMcp.Openness.V21
             var tables = capture.Entries.Where(e => e.Identity.Value<string>("kind") == "hmiTagTable" && e.Native is Siemens.Engineering.Hmi.Tag.TagTable)
                 .Where(e => exact == null || exact == e.Identity.Value<string>("hmiPath") || exact == e.Identity.Value<string>("objectPath")
                     || exact.StartsWith(e.Identity.Value<string>("objectPath") + "/tags/", StringComparison.Ordinal)).ToList();
+            if (tables.Count == 0) return;
+            capture.Diagnostics.Add(new JObject { ["code"] = "HmiClassicTagDetailsCoverage", ["limits"] = HmiInspectionRules.ClassicTagLimits(), ["nativeQualification"] = "unverified",
+                ["reason"] = "classicTag on Classic tag rows is parsed from one retained native export per tag table (artifacts list them by objectPath); the field names are read as exported." });
             int exported = 0; long bytes = 0;
             foreach (var table in tables)
             {
@@ -564,12 +568,20 @@ namespace TiaMcp.Openness.V21
                     XDocument document;
                     using (var reader = XmlReader.Create(file.FullName, new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, MaxCharactersInDocument = 16 * 1024 * 1024 }))
                         document = XDocument.Load(reader);
-                    var details = HmiInspectionRules.ClassicTagDetails(document, capture.Budget.Take);
+                    // Its own bound: the tags were already charged to maxVisited when they were listed.
+                    var details = HmiInspectionRules.ClassicTagDetails(document, HmiInspectionRules.ClassicTagParseLimit, out bool parseCut);
+                    if (parseCut)
+                    {
+                        if (capture.Status == "complete") capture.Status = "unavailable";
+                        capture.Diagnostics.Add(new JObject { ["code"] = "HmiClassicTagDetailsLimit", ["tagTablePath"] = tablePath,
+                            ["reason"] = "The tag-table export holds more tags than the parse bound; later tags have no classicTag." });
+                    }
                     foreach (var tag in tags)
                     {
                         if (!details.TryGetValue(tag.Identity.Value<string>("name") ?? "", out var detail))
-                            detail = new JObject { ["available"] = false, ["reason"] = "The native tag-table export holds no Hmi.Tag.Tag of this name." };
-                        detail["source"] = new JObject { ["kind"] = "nativeTagTableExport", ["tagTablePath"] = tablePath, ["nativeQualification"] = "unverified" };
+                            detail = new JObject { ["available"] = false, ["reason"] = parseCut ? "Not parsed: the tag-table export exceeded the parse bound."
+                                : "The native tag-table export holds no Hmi.Tag.Tag of this name." };
+                        detail["source"] = "nativeTagTableExport";
                         if (!HmiAttachMetadata(tag, "classicTag", detail, capture)) return;
                     }
                 }

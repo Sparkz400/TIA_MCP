@@ -209,35 +209,41 @@ namespace TiaMcp.Openness.V21
                 ["automaticRewiringAllowed"] = false };
         }
 
-        internal const int ClassicTagMemberLimit = 256, ClassicTagMemberDepth = 16, ClassicTagScalarLimit = 64, ClassicTagTextLimit = 1024;
+        internal const int ClassicTagMemberLimit = 256, ClassicTagMemberDepth = 16, ClassicTagScalarLimit = 64, ClassicTagTextLimit = 1024, ClassicTagParseLimit = 50000;
+
+        internal static JObject ClassicTagLimits() => new JObject { ["tagsPerTable"] = ClassicTagParseLimit, ["members"] = ClassicTagMemberLimit,
+            ["memberDepth"] = ClassicTagMemberDepth, ["scalars"] = ClassicTagScalarLimit, ["textCharacters"] = ClassicTagTextLimit };
 
         /// <summary>The public Classic Siemens.Engineering.Hmi.Tag.Tag exposes only Name (V21 Siemens.Engineering.WinCC metadata:
         /// properties Name and Parent), so hmi_inspect returned nothing else for Classic tags. Its connection, PLC tag, data type,
         /// acquisition and structure members are in the native tag-table export. Returns one bounded summary per exported
         /// Hmi.Tag.Tag name: every scalar of its AttributeList and every LinkList link (by its Name child) as exported, the
         /// commonly used ones repeated under fixed keys (null when the export has none), and the TagStructureMember /
-        /// TagArrayMember tree. Nothing is inferred from names.</summary>
-        internal static Dictionary<string, JObject> ClassicTagDetails(XDocument table, Func<bool> take)
+        /// TagArrayMember tree. Empty attribute values are left out of the dump to keep rows small. Nothing is inferred from
+        /// names. At most maximumTags tags are parsed; truncated reports a cut.</summary>
+        internal static Dictionary<string, JObject> ClassicTagDetails(XDocument table, int maximumTags, out bool truncated)
         {
-            var result = new Dictionary<string, JObject>(StringComparer.Ordinal);
+            var result = new Dictionary<string, JObject>(StringComparer.Ordinal); truncated = false;
             foreach (var tag in table.Descendants().Where(e => e.Name.LocalName == "Hmi.Tag.Tag"))
             {
-                if (!take()) break;
+                if (result.Count >= maximumTags) { truncated = true; break; }
                 var attributes = ClassicScalars(tag, out bool attributesTruncated);
                 var links = ClassicLinks(tag);
                 string name = attributes.Value<string>("Name");
                 if (string.IsNullOrEmpty(name) || result.ContainsKey(name)) continue;
                 int visited = 0; bool membersTruncated = false;
                 var members = ClassicTagMembers(tag, name, 0, ref visited, ref membersTruncated);
-                result[name] = new JObject {
+                var detail = new JObject {
                     ["connection"] = links["Connection"]?.DeepClone(), ["plcTag"] = links["ControllerTag"]?.DeepClone(),
                     ["dataType"] = links["DataType"]?.DeepClone(), ["hmiDataType"] = links["HmiDataType"]?.DeepClone(),
                     ["acquisitionCycle"] = links["AcquisitionCycle"]?.DeepClone(), ["acquisitionMode"] = attributes["AcquisitionTriggerMode"]?.DeepClone(),
-                    ["accessMode"] = attributes["AddressAccessMode"]?.DeepClone(), ["logicalAddress"] = attributes["LogicalAddress"]?.DeepClone(),
-                    ["attributes"] = attributes, ["links"] = links, ["members"] = members,
-                    ["memberCount"] = tag.Descendants().Count(e => e.Name.LocalName == "Hmi.Tag.TagStructureMember" || e.Name.LocalName == "Hmi.Tag.TagArrayMember"),
-                    ["membersTruncated"] = membersTruncated, ["attributesTruncated"] = attributesTruncated,
-                    ["limits"] = new JObject { ["members"] = ClassicTagMemberLimit, ["memberDepth"] = ClassicTagMemberDepth, ["scalars"] = ClassicTagScalarLimit, ["textCharacters"] = ClassicTagTextLimit } };
+                    ["accessMode"] = attributes["AddressAccessMode"]?.DeepClone(), ["logicalAddress"] = attributes["LogicalAddress"]?.DeepClone() };
+                foreach (var empty in attributes.Properties().Where(p => p.Value.Type == JTokenType.String && p.Value.Value<string>().Length == 0).ToList()) empty.Remove();
+                detail["attributes"] = attributes; detail["links"] = links; detail["members"] = members;
+                detail["memberCount"] = tag.Descendants().Count(e => e.Name.LocalName == "Hmi.Tag.TagStructureMember" || e.Name.LocalName == "Hmi.Tag.TagArrayMember");
+                if (membersTruncated) detail["membersTruncated"] = true;
+                if (attributesTruncated) detail["attributesTruncated"] = true;
+                result[name] = detail;
             }
             return result;
         }
