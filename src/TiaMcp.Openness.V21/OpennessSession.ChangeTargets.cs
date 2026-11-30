@@ -156,9 +156,9 @@ namespace TiaMcp.Openness.V21
             // Inside a batch change: the batch's one walk of the PLC's blocks (OpennessSession.BatchLookups.cs), same filters.
             if (CachedBlocks(plc) is BatchBlockIndex<BlockEntry> index)
             {
-                var indexed = index.InScope(scope.Path).Where(row => row.Namespace == change.Namespace && (!exactGroup || ObjectIdentity.ParentPath(row.Path) == change.GroupPath))
-                    .ToLookup(row => row.Name, row => row.Item, StringComparer.OrdinalIgnoreCase);
-                return (name, required) => FoundBlock(indexed[name].ToArray(), name, required);
+                // A null namespace matches no block natively ((Namespace ?? "") is never null), so it finds none here either.
+                if (change.Namespace == null) return (name, required) => FoundBlock(new BlockEntry[0], name, required);
+                return (name, required) => FoundBlock(index.Find(scope.Path, change.Namespace, exactGroup ? change.GroupPath : null, name).Select(row => row.Item).ToArray(), name, required);
             }
             var budget = new ScanBudget(50000);
             var byName = ScopeBlocks(scope, budget)

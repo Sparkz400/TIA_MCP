@@ -300,7 +300,11 @@ scope listing and about six walks of all blocks; the items now share one walk pe
   `phaseTimings` (`batch-items-prepare`, `batch-items-preflight`, `batch-items-write`, `blockIndexBuilds`,
   `plcSelections`) with a worker built from `claude/integration-20261130` before this change, and check that
   the refusals (`BlockNumberCollision` against a bystander and between two items, `ObjectExists`, `AmbiguousTarget`)
-  and the readbacks are unchanged. Record where the remaining per-item time goes (backup export, attribute reads).
+  and the readbacks are unchanged. Record where the remaining per-item time goes (backup export, attribute reads):
+  the root cause above comes from reading the code and counting native calls, not from a profile. At about 0.25 ms per
+  property read ([measured](verification/batched-capture-reads-20261112.md)) the block walks explain about 3–4 s of the
+  14 s per item; the hardware walk of each `SelectPlc` was not measured. While it runs, poll `change_status
+  progressOnly=true` and check that `batchProgress` advances item by item in all three stages.
 - [ ] **Share the remaining per-item scans:** a `block_delete` batch still exports every other block, type and tag
   table once per item for its dependency scan (`CheckDeleteDependencies`), and `tag_create`, `constant_create` and
   `constant_set` batches walk every tag table per item (`RejectTagNameCollision`). One export or one name set per

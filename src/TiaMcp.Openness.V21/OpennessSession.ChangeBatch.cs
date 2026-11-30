@@ -50,8 +50,10 @@ namespace TiaMcp.Openness.V21
 
         private void PrepareBatchItems(EngineeringChange change, Project project, JObject[] payloads, JArray rows, List<EngineeringChange> members)
         {
+            var progress = new BatchItemReporter(change, "prepare", payloads.Length);
             for (int index = 0; index < payloads.Length; index++)
             {
+                progress.Begin(index);
                 var member = new EngineeringChange
                 {
                     Id = change.Id, Kind = change.Kind, Payload = payloads[index], Directory = Path.Combine(change.Directory, "items", index.ToString("000")),
@@ -68,6 +70,7 @@ namespace TiaMcp.Openness.V21
                 members.Add(member);
                 foreach (var backup in member.Backups) { var copy = (JObject)backup.DeepClone(); copy["index"] = index; change.Backups.Add(copy); }
             }
+            progress.Finish();
         }
 
         private void ApplyChangeBatch(EngineeringChange change, Project project)
@@ -96,8 +99,10 @@ namespace TiaMcp.Openness.V21
             // against the project as it is now, before the first item is written. The stale-revision fingerprint was just
             // checked, but it does not cover everything a kind's own checks read (a tag's safety flag, a dependency scan).
             var probes = new List<EngineeringChange>();
+            var progress = new BatchItemReporter(change, "preflight", change.BatchMembers.Count);
             for (int index = 0; index < change.BatchMembers.Count; index++)
             {
+                progress.Begin(index);
                 var member = change.BatchMembers[index];
                 var probe = new EngineeringChange
                 {
@@ -117,20 +122,62 @@ namespace TiaMcp.Openness.V21
                     throw new BridgeException("PreviewStale", "items[" + index + "] resolves to another software scope than at preparation. No item was written.");
                 probes.Add(probe);
             }
+            progress.Finish();
             RequireIndependentItems(probes);
             change.Stages.Add("batch_items_preflighted");
         }
 
         private void WriteBatchItems(EngineeringChange change, Project project)
         {
+            var progress = new BatchItemReporter(change, "write", change.BatchMembers.Count);
             for (int index = 0; index < change.BatchMembers.Count; index++)
             {
+                progress.Begin(index);
                 try { ApplyEngineeringMutation(change.BatchMembers[index], project); }
                 // Native TIA failures are wrapped too: the caller must learn which item failed and how many were written.
                 catch (Exception error)
                 {
                     throw BatchItemFailure(error, index, index == 0 ? "No item was written before it." : "Items 0.." + (index - 1) + " were already written; recover from the checkpoint.");
                 }
+            }
+            progress.Finish();
+        }
+
+        // Per-item progress of one batch phase in progress.json (batchProgress, ChangeBatchRules.ItemProgress): written before
+        // each item, so a long phase shows which item runs and how long the finished ones took, and once after the last. One
+        // small atomic file replacement per item, no native read and no journal write; a failed write never fails the change.
+        private sealed class BatchItemReporter
+        {
+            private readonly EngineeringChange _change;
+            private readonly string _stage;
+            private readonly int _total;
+            private readonly System.Diagnostics.Stopwatch _clock = System.Diagnostics.Stopwatch.StartNew();
+            private long _itemStarted;
+            private long? _lastItem;
+
+            internal BatchItemReporter(EngineeringChange change, string stage, int total) { _change = change; _stage = stage; _total = total; }
+
+            internal void Begin(int index)
+            {
+                long now = _clock.ElapsedMilliseconds;
+                if (index > 0) _lastItem = now - _itemStarted;
+                _itemStarted = now;
+                Report(index, now);
+            }
+
+            internal void Finish()
+            {
+                long now = _clock.ElapsedMilliseconds;
+                if (_total > 0) _lastItem = now - _itemStarted;
+                Report(_total, now);
+            }
+
+            private void Report(int completed, long elapsed)
+            {
+                if (_total < 1) return;
+                _change.BatchProgress = ChangeBatchRules.ItemProgress(_stage, completed, _total, elapsed, _lastItem, DateTime.UtcNow);
+                try { SaveChangeProgress(_change); }
+                catch (Exception error) when (error is IOException || error is UnauthorizedAccessException) { /* Diagnostic only; the journal stays authoritative. */ }
             }
         }
 

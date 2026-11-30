@@ -77,6 +77,32 @@ namespace TiaMcp.Openness.V21
 
         internal static bool KeepsBlockIndexDuringWrites(string kind) => BlockIndexDuringWrites.Contains(kind, StringComparer.Ordinal);
 
+        /// <summary>The per-item progress of a batch phase that progress.json carries as batchProgress, written before each item
+        /// and once after the last (OpennessSession.ChangeBatch.cs). Diagnostic only, and cheap to write: no native read.</summary>
+        /// <param name="stage">prepare, preflight or write.</param>
+        /// <param name="completed">Items finished in this phase.</param>
+        /// <param name="total">Items of the batch.</param>
+        /// <param name="elapsedMilliseconds">Time since the phase's first item started.</param>
+        /// <param name="lastItemMilliseconds">Duration of the item finished last; null before the first.</param>
+        /// <param name="nowUtc">The time of the record.</param>
+        internal static JObject ItemProgress(string stage, int completed, int total, long elapsedMilliseconds, long? lastItemMilliseconds, DateTime nowUtc)
+        {
+            if (total < 1 || completed < 0 || completed > total) throw new ArgumentOutOfRangeException(nameof(completed), "completed must lie in 0.." + total + ".");
+            long? average = completed == 0 ? (long?)null : elapsedMilliseconds / completed;
+            return new JObject
+            {
+                ["stage"] = stage, ["completedItems"] = completed, ["totalItems"] = total,
+                // The item running now: its index in payload.items, or null once every item of the phase is done.
+                ["currentIndex"] = completed < total ? (JToken)completed : JValue.CreateNull(),
+                ["elapsedMilliseconds"] = elapsedMilliseconds,
+                ["lastItemMilliseconds"] = lastItemMilliseconds,
+                ["averageItemMilliseconds"] = average,
+                // A plain extrapolation from the items done so far; items of one batch can differ widely.
+                ["estimatedRemainingMilliseconds"] = average == null ? null : average * (total - completed),
+                ["updatedAtUtc"] = nowUtc.ToUniversalTime().ToString("O"),
+            };
+        }
+
         internal static bool HasItems(JObject payload) => payload?["items"] != null && payload["items"].Type != JTokenType.Null;
 
         /// <summary>True for a batch of one of <see cref="Kinds"/>. A payload with items on any other kind but tag_set refuses.</summary>

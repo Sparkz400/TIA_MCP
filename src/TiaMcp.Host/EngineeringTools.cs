@@ -403,8 +403,10 @@ public sealed partial class TiaTools
             data["progressAvailable"] = true; data["outcomeVerified"] = false; data["automaticRetryAllowed"] = false;
             // #219: equal fingerprints mean nothing new to report; elapsed time of the running phase is recomputed per poll.
             var phases = (data["phases"] as System.Text.Json.Nodes.JsonArray ?? []).OfType<System.Text.Json.Nodes.JsonObject>().ToArray();
+            // A batch change also reports each finished item (batchProgress), so the fingerprint moves with its item count.
+            string batch = data["batchProgress"] is System.Text.Json.Nodes.JsonObject items ? "|items:" + items["stage"] + ":" + items["completedItems"] : "";
             data["phaseFingerprint"] = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(
-                (data["state"]?.ToString() ?? "") + "|" + string.Join(",", phases.Select(p => p["phase"] + ":" + p["state"]))))).ToLowerInvariant()[..16];
+                (data["state"]?.ToString() ?? "") + "|" + string.Join(",", phases.Select(p => p["phase"] + ":" + p["state"])) + batch))).ToLowerInvariant()[..16];
             var running = phases.LastOrDefault(p => p["state"]?.ToString() == "running");
             data["currentPhase"] = running?["phase"]?.ToString();
             if (running?["startedAtUtc"]?.ToString() is string started && DateTimeOffset.TryParse(started, out var since))

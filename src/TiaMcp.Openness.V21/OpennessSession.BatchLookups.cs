@@ -106,11 +106,13 @@ namespace TiaMcp.Openness.V21
             foreach (var scope in scopes)
             {
                 // Takes from the budget per unit as SoftwareScopes does.
-                if (scope.Unit != null && !budget.Take()) break;
+                if (budget.Truncated || (scope.Unit != null && !budget.Take())) break;
                 foreach (var block in ScopeBlocks(scope, budget))
                 {
                     var item = block.Item;
-                    index.Add(scope.Path, block.Path, item.Name, item.Namespace, BlockNumberKind(item), block, () => item.Number);
+                    try { index.Add(scope.Path, block.Path, item.Name, item.Namespace, BlockNumberKind(item), block, () => item.Number); }
+                    // Two blocks on one canonical path: the native walks tolerate that, so the callers walk natively too.
+                    catch (InvalidOperationException) { budget.Truncated = true; break; }
                 }
             }
             lookups.BlockIndexBuilds++;

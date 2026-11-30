@@ -79,7 +79,30 @@ internal static class BatchBlockIndexChecks
         foreach (string kind in ChangeBatchRules.Kinds.Except(ChangeBatchRules.BlockIndexDuringWrites))
             Check(!ChangeBatchRules.KeepsBlockIndexDuringWrites(kind), kind + " switches the index off before its first write");
         Check(!ChangeBatchRules.KeepsBlockIndexDuringWrites("Block_Number_Set") && !ChangeBatchRules.KeepsBlockIndexDuringWrites(null), "the kind is matched exactly");
+
+        // Per-item progress in progress.json.
+        var at = new DateTime(2026, 11, 30, 19, 29, 0, DateTimeKind.Utc);
+        var start = ChangeBatchRules.ItemProgress("write", 0, 95, 0, null, at);
+        Check(start.Value<string>("stage") == "write" && start.Value<int>("completedItems") == 0 && start.Value<int>("totalItems") == 95 && start.Value<int>("currentIndex") == 0
+              && start["averageItemMilliseconds"].Type == Newtonsoft.Json.Linq.JTokenType.Null && start["estimatedRemainingMilliseconds"].Type == Newtonsoft.Json.Linq.JTokenType.Null
+              && start["lastItemMilliseconds"].Type == Newtonsoft.Json.Linq.JTokenType.Null && start.Value<string>("updatedAtUtc") == "2026-11-30T19:29:00.0000000Z",
+              "before the first item: item 0 runs, nothing finished, no estimate");
+        var middle = ChangeBatchRules.ItemProgress("prepare", 10, 95, 140_000, 13_500, at);
+        Check(middle.Value<int>("currentIndex") == 10 && middle.Value<long>("averageItemMilliseconds") == 14_000 && middle.Value<long>("lastItemMilliseconds") == 13_500
+              && middle.Value<long>("estimatedRemainingMilliseconds") == 85 * 14_000 && middle.Value<long>("elapsedMilliseconds") == 140_000,
+              "after ten items: the next index runs, with the average and a plain extrapolation of the rest");
+        var done = ChangeBatchRules.ItemProgress("preflight", 95, 95, 95_000, 900, at);
+        Check(done["currentIndex"].Type == Newtonsoft.Json.Linq.JTokenType.Null && done.Value<long>("estimatedRemainingMilliseconds") == 0 && done.Value<int>("completedItems") == 95,
+              "after the last item no item runs and nothing remains");
+        Check(ThrowsRange(() => ChangeBatchRules.ItemProgress("write", 96, 95, 0, null, at)) && ThrowsRange(() => ChangeBatchRules.ItemProgress("write", -1, 95, 0, null, at))
+              && ThrowsRange(() => ChangeBatchRules.ItemProgress("write", 0, 0, 0, null, at)), "a count outside the batch is refused");
         return count;
+    }
+
+    private static bool ThrowsRange(Action action)
+    {
+        try { action(); return false; }
+        catch (ArgumentOutOfRangeException) { return true; }
     }
 
     private static bool Throws(Action action)
