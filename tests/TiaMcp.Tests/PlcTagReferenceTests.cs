@@ -104,7 +104,7 @@ internal static class PlcTagReferenceTests
     private static PlcReferenceEvidence Evidence(JObject? compilation = null)
     {
         var evidence = new PlcReferenceEvidence { PlcPath = "/projects/P/devices/PLC_1/items/PLC_1/plc/PLC_1", Model = Model(), Compilation = compilation };
-        evidence.Blocks.Add(new PlcReferenceEvidence.Block { Name = "FC_Jog", Path = "/plc/blocks/FC_Jog", Kind = "FC", Language = "SCL", Source = Scl, SourceSha256 = "base", SourceBom = true });
+        evidence.Blocks.Add(new PlcReferenceEvidence.Block { Name = "FC_Jog", Path = "/plc/blocks/FC_Jog", Kind = "FC", Language = "SCL", Source = Scl, SourceSha256 = "base", SourceBom = true, ModifiedDate = "2026-11-30T12:00:00.0000000Z" });
         evidence.Blocks.Add(new PlcReferenceEvidence.Block { Name = "FC_Stl", Path = "/plc/blocks/FC_Stl", Kind = "FC", Language = "STL", Source = Stl, SourceSha256 = "stl" });
         evidence.Blocks.Add(new PlcReferenceEvidence.Block { Name = "FC_Lad", Path = "/plc/blocks/FC_Lad", Kind = "FC", Language = "LAD", Xml = Lad() });
         evidence.Blocks.Add(new PlcReferenceEvidence.Block { Name = "FC_Graph", Path = "/plc/blocks/FC_Graph", Kind = "FB", Language = "GRAPH", Unscanned = "LanguageNotScanned" });
@@ -146,6 +146,10 @@ internal static class PlcTagReferenceTests
         Check.Equal("\"A\".m.\"c d\"", nested[0].Key);
         Check.Equal("[1, \"B\".i]", nested[0].Segments[1].Index);
         Check.Equal(0, PlcSourceScanner.Scan("\"unterminated := 1;", true).Count);
+        // Members named Title or Region are not the keywords: the rest of their line is still code.
+        Check.Equal("\"DB\".x", PlcSourceScanner.Scan("#cfg.Title := \"DB\".x;", true).Single().Key);
+        Check.Equal("\"DB\".y", PlcSourceScanner.Scan("#a.Region := \"DB\".y; x := 1; REGION := 2;", true).Single().Key);
+        Check.Equal(0, PlcSourceScanner.Scan("  REGION it's \"DB\".z\n", true).Count);
         Check.Equal(0, PlcSourceScanner.Scan("x := 'it$'s \"A\".b'; (* \"C\" *)", true).Count);
         return Task.CompletedTask;
     }
@@ -300,6 +304,7 @@ internal static class PlcTagReferenceTests
         var jog = blocks["FC_Jog"];
         Check.Equal("planned", jog.Value<string>("status"));
         Check.Equal("base", jog.Value<string>("baseSourceSha256"));
+        Check.Equal("2026-11-30T12:00:00.0000000Z", jog.Value<string>("capturedModifiedDate"));
         var after = written["FC_Jog"].Split("\r\n");
         var before = Scl.Split("\r\n");
         Check.Equal(before.Length, after.Length);
