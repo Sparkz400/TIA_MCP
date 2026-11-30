@@ -262,11 +262,20 @@ Such a baseline is a valid diagnostics reference, but it generated nothing, so i
 not show that the compiler can run in this TIA session; the journal records it as
 `hmiEvidence.baselineCompileSkippedGeneration: true`. The path failure can therefore
 first appear in the compile after the import. On 11 November 2026 it did, and again in
-the rollback compile two minutes later; its cause is not identified and it is not
-detected before the import. The change then reports `CompileFailed` with
-`compile.compilerUnavailable: true` and a message naming the compiler, and rollback
-proceeds as described under
-[screen failure recovery](#screen-failure-recovery-without-closing-tia). See the
+the rollback compile two minutes later; on 30 November 2026 it hit the compile after a
+successful 4-screen import. Its cause is not identified and it is not detected before
+the import. The compile after the import is therefore retried once, for this exact
+result only: a fresh capture must first show every edited screen equal to its candidate
+and every other screen, template and pop-up equal to the pre-import capture (otherwise
+`PreservationMismatch`). The journal keeps the first attempt as
+`hmiEvidence.finalCompileFirstAttempt` and the capture as
+`hmiEvidence.finalCompileRetryScope`, adds the stage `hmi_final_compile_retry`, and the
+retried result carries `compile.retriedAfterPathFailure: true` with `compile.retryNote`.
+The retried compile is judged by the ordinary rules. When it fails the same way, the
+change reports `CompileFailed` with `compile.compilerUnavailable: true` and a message
+naming the compiler and the retry, and rollback proceeds as described under
+[screen failure recovery](#screen-failure-recovery-without-closing-tia). Ordinary
+errors, any other compiler text, and the rollback compile are never retried. See the
 [11 November record](../verification/classic-screen-compile-path-failure-20261111.md).
 
 For inconsistent PLC source use `change_prepare(kind="plc_compile", payload={},
@@ -283,6 +292,40 @@ not reported finished merely because its intermediate state is `recovery_require
 
 See the [4 November verification record](../verification/classic-screen-smoothing-20261104.md)
 for test coverage and current native qualification limits.
+
+#### What the change result reports about compiles
+
+The summary of every change result (`change_apply`, `change_status`) carries these
+report-only fields; none of them changes a verdict:
+
+- `compile.listingCut: true` and `compile.messageTotal` when V21 cut a listing at its display
+  maximum, from its `The number of compiler messages (N) is greater than …` row; each
+  cut target carries the same pair. `messageTotal` sums the compiler's own total of each
+  cut target and the listed errors plus warnings of the others. A caller no longer has to
+  open the journal to see that 1,000 listed errors stand for 3,345 messages.
+- `compile.cachedAnswer: true` with `compile.cachedAnswerNote` when V21 answered from its
+  last compile (`No HMI runtime-relevant changes …`), for example on `hmi_compile`. Such a
+  result generated nothing, and its rows may not match a real compile of the same content:
+  on 30 November 2026, under a cut listing, a cached baseline listed 1,211 messages and a
+  real compile of identical content 1,243. The journal's baseline, final and rollback
+  compiles of `hmi_classic_screen_edit` and the admitted HMI kinds carry the same flags;
+  the baseline of `hmi_text_list_import` does not, but its `compile.baseline` does.
+- `compile.baseline` for HMI change kinds with a compile before the write: its error and
+  warning counts, `listingCut`/`messageTotal`, `cachedAnswer` and
+  `retriedAfterPathFailure` (the retry before the import). The rows stay in
+  `hmiEvidence.baselineCompile`.
+- `compile.findingDelta` for the same kinds: the errors and warnings the change removed
+  and added, compared like the verification compares them, grouped by owner. The owner is
+  the shallowest name in the message's owner hierarchy that is a captured regular screen,
+  template or pop-up (or an edited screen); otherwise the shallowest owner below the
+  compile root, or `null`. Counts are exact; the worker lists at most 50 owners (largest
+  change first) with 10 findings per side, the summary 15 owners with 2 findings per side
+  and texts cut at 160 characters (`detail=full` has the worker's list, the journal every
+  row). `rowsComparable: false` means a listing was cut, so the rows are windows: an added
+  row may be one the baseline window hid. `baselineCachedAnswer: true` names a cached
+  baseline. `hmi_compile` has no compile before it and therefore no delta. The owner
+  derivation follows the observed trees (screen, then item, then message) and has not been
+  checked natively against every owner kind.
 
 ## Temporary Classic graphic-list export containment
 
