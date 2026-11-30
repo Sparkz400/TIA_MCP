@@ -252,6 +252,9 @@ namespace TiaMcp.Openness.V21
                     if (compile)
                     {
                         change.Compilation = CompileEngineeringChange(change, project);
+                        // A screen edit's compile after the import that hit the exact path failure gets one retry (ClassicScreenCompileRules.RetriesFinalCompile).
+                        if (change.Kind == "hmi_classic_screen_edit" && ClassicScreenCompileRules.RetriesFinalCompile(change.Compilation, change.Stages.Values<string>()))
+                            change.Compilation = RetryClassicScreenFinalCompile(change, project);
                         change.Stages.Add("compile_finished");
                         if (compileOnlyPlc != null)
                         {
@@ -265,6 +268,15 @@ namespace TiaMcp.Openness.V21
                             change.Compilation["compilerSucceeded"] = CompilationEvidenceRules.IsSuccessful(change.Compilation);
                             change.Compilation["unresolvedSymbols"] = UnresolvedSymbolRules.From(change.Compilation);
                             if (change.CompileBaseline != null) change.Compilation["baselineComparison"] = CompileBaselineRules.Compare(change.CompileBaseline, change.Compilation, change.BlockNames.Concat(change.ObjectNames));
+                            // Report-only: a cut listing's real total, a cached answer, and for HMI kinds the baseline and the findings by owner.
+                            ClassicScreenCompileRules.Annotate(change.Compilation);
+                            if (change.HmiEvidence?["baselineCompile"] is JObject hmiBaseline)
+                            {
+                                change.Compilation["baseline"] = ClassicScreenCompileRules.BaselineSummary(hmiBaseline, change.HmiEvidence["baselineCompileFirstAttempt"] != null);
+                                var findingDelta = ClassicScreenCompileRules.FindingDelta(hmiBaseline, change.Compilation, ClassicScreenCompileRules.ScopeOwnerNames(
+                                    change.HmiEvidence["preImport"] as JObject ?? change.HmiBeforeManifest, change.Kind == "hmi_classic_screen_edit" ? ClassicScreenCompileRules.EditedScreenNames(change.Payload) : null));
+                                if (findingDelta != null) change.Compilation["findingDelta"] = findingDelta;
+                            }
                         }
                         // A text-list import or an admitted HMI kind must leave the compiler problems as the compile before the write found them;
                         // a Classic screen edit or tag-table import may also resolve some (HmiEngineeringRules.AllowsResolvedCompileProblems),

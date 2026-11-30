@@ -30,9 +30,126 @@ namespace TiaMcp.Model
 
         /// <summary>Why the compile after the import does not verify the edit, when the reason is the compiler rather than the edit; otherwise null.</summary>
         internal static string FinalCompileUnavailable(JObject compilation) => IsTransientPathFailure(compilation)
-            ? "The HMI compiler could not run after the import (\"" + PathFailureText + "\"). Its result says nothing about the edited screens. "
+            ? "The HMI compiler could not run after the import (\"" + PathFailureText + "\")"
+                + (compilation.Value<bool?>("retriedAfterPathFailure") == true ? ", also on its one retry" : "") + ". Its result says nothing about the edited screens. "
                 + "Verified screen rollback is attempted; inspect the retained outcome."
             : null;
+
+        internal const string RetryNote = "The first compile after the import ended with \"" + PathFailureText + "\". A fresh capture showed every edited screen equal to its candidate "
+            + "and every other screen, template and pop-up equal to the pre-import capture, so the compile was dispatched once more; this is its result. The first attempt is retained as hmiEvidence.finalCompileFirstAttempt.";
+
+        /// <summary>Whether the compile after a screen import gets its one retry: only the exact path failure, and only once
+        /// (the stage hmi_final_compile_retry marks the retry). The caller proves the imported scope intact before dispatching it.</summary>
+        internal static bool RetriesFinalCompile(JObject compilation, IEnumerable<string> stages)
+            => IsTransientPathFailure(compilation) && !(stages ?? Enumerable.Empty<string>()).Contains("hmi_final_compile_retry", StringComparer.Ordinal);
+
+        internal const string CachedAnswerNote = "V21 answered this compile from its last error-free HMI compilation (\"" + GenerationSkippedText + "\"). "
+            + "It generated nothing, and its rows may not match a real compile of the same content (observed 30 November 2026 under a cut listing: 1,211 cached against 1,243 real messages).";
+        internal const string ListingCutNote = "The compiler stopped listing at its display maximum; messageTotal is its own count from the Information row, and the listed rows are a window of the diagnostics.";
+
+        /// <summary>Marks a compile result for the change summary, without changing a row or a counter: listingCut and messageTotal on each target
+        /// whose listing the compiler cut (OverflowTotal), the same at the top with the sum over targets (listed errors plus warnings for an uncut
+        /// target), and cachedAnswer with a note when V21 answered from its last compile (SkippedGeneration). Idempotent; adds nothing otherwise.</summary>
+        internal static JObject Annotate(JObject compilation)
+        {
+            if (!(compilation?["targets"] is JArray targets)) return compilation;
+            bool cut = false, known = true; long total = 0;
+            foreach (var target in targets.OfType<JObject>())
+            {
+                long? overflow = OverflowTotal(target);
+                if (overflow != null) { target["listingCut"] = true; target["messageTotal"] = overflow.Value; cut = true; total += overflow.Value; }
+                else if (target["errorCount"]?.Type == JTokenType.Integer && target["warningCount"]?.Type == JTokenType.Integer) total += target.Value<long>("errorCount") + target.Value<long>("warningCount");
+                else known = false;
+            }
+            if (cut)
+            {
+                compilation["listingCut"] = true;
+                if (known) compilation["messageTotal"] = total;
+                compilation["listingCutNote"] = ListingCutNote;
+            }
+            if (SkippedGeneration(compilation)) { compilation["cachedAnswer"] = true; compilation["cachedAnswerNote"] = CachedAnswerNote; }
+            return compilation;
+        }
+
+        /// <summary>The baseline compile of an HMI change as the change result shows it: counts, a cut listing's total, a cached answer and a retried compiler.</summary>
+        internal static JObject BaselineSummary(JObject baseline, bool retriedAfterPathFailure)
+        {
+            if (baseline == null) return null;
+            var annotated = Annotate(new JObject { ["errorCount"] = baseline["errorCount"]?.DeepClone(), ["warningCount"] = baseline["warningCount"]?.DeepClone(), ["targets"] = baseline["targets"]?.DeepClone() });
+            annotated.Remove("targets");
+            if (retriedAfterPathFailure) annotated["retriedAfterPathFailure"] = true;
+            annotated["note"] = "The compile after the checkpoint and before the write; full rows in hmiEvidence.baselineCompile.";
+            return annotated;
+        }
+
+        internal const int MaxDeltaOwners = 50;
+        internal const int MaxDeltaExamples = 10;
+
+        /// <summary>The names an owner hierarchy is matched against first: the last objectPath segment (unescaped) of every captured
+        /// regular screen, template and pop-up, plus the given names. Empty for a missing or unknown manifest.</summary>
+        internal static HashSet<string> ScopeOwnerNames(JObject manifest, IEnumerable<string> extra = null)
+        {
+            var names = new HashSet<string>(extra ?? Enumerable.Empty<string>(), StringComparer.Ordinal);
+            if (manifest?["artifacts"] is JObject artifacts)
+                foreach (var property in artifacts.Properties())
+                {
+                    int slash = property.Name.LastIndexOf('/');
+                    if (slash < 0 || slash == property.Name.Length - 1 || !HmiPreservationRules.ClassicScreenEditSegments.Any(s => property.Name.IndexOf(s, StringComparison.Ordinal) >= 0)) continue;
+                    try { names.Add(Uri.UnescapeDataString(property.Name.Substring(slash + 1))); }
+                    catch (UriFormatException) { }
+                }
+            return names;
+        }
+
+        /// <summary>The errors and warnings a change removed and added, from the compile before the write to the compile after it, grouped by owner.
+        /// Rows are compared as NoNewProblems compares them (state, text, owner hierarchy; generated trigger labels and the timestamp wrapper
+        /// normalized). A row's owner is the shallowest name of its hierarchy in ownerNames (the captured screens, templates and pop-ups),
+        /// otherwise the shallowest non-null owner below the compile root; null when it has none. Counts are exact; at most MaxDeltaOwners
+        /// owners (largest change first) with MaxDeltaExamples rows per side are listed. rowsComparable is false when either listing was cut:
+        /// the rows are then windows, and a row "added" may be one the baseline window hid. Null unless both are completed compiles of the same targets.</summary>
+        internal static JObject FindingDelta(JObject before, JObject after, ICollection<string> ownerNames)
+        {
+            if (!Completed(before) || !Completed(after)) return null;
+            var b = ProblemSet(before); var a = ProblemSet(after);
+            if (!b.Keys.OrderBy(x => x, StringComparer.Ordinal).SequenceEqual(a.Keys.OrderBy(x => x, StringComparer.Ordinal))) return null;
+            var groups = new Dictionary<string, (string Owner, List<JObject> Removed, List<JObject> Added)>(StringComparer.Ordinal);
+            void Add(string diagnostic, bool added)
+            {
+                var row = JArray.Parse(diagnostic);
+                var chain = JArray.Parse(row[2].Value<string>()).Select(o => o.Type == JTokenType.String ? o.Value<string>() : null).ToList();
+                string root = chain.Count > 0 ? chain[0] : null;
+                var below = chain.Skip(1).Where(o => !string.IsNullOrEmpty(o) && o != root).Distinct(StringComparer.Ordinal).ToList();
+                string owner = below.FirstOrDefault(o => ownerNames != null && ownerNames.Contains(o)) ?? below.FirstOrDefault();
+                string key = owner ?? "\0";
+                if (!groups.TryGetValue(key, out var group)) groups[key] = group = (owner, new List<JObject>(), new List<JObject>());
+                (added ? group.Added : group.Removed).Add(new JObject { ["state"] = row[0].DeepClone(), ["description"] = row[1].DeepClone(), ["owners"] = new JArray(below) });
+            }
+            int removedCount = 0, addedCount = 0;
+            foreach (string target in a.Keys.OrderBy(x => x, StringComparer.Ordinal))
+            {
+                var remaining = new List<string>(b[target]);
+                var added = new List<string>();
+                foreach (string diagnostic in a[target]) if (!remaining.Remove(diagnostic)) added.Add(diagnostic);
+                foreach (string diagnostic in remaining) { Add(diagnostic, false); removedCount++; }
+                foreach (string diagnostic in added) { Add(diagnostic, true); addedCount++; }
+            }
+            bool cut = new[] { before, after }.Any(c => c["targets"].Any(t => OverflowTotal(t) != null));
+            var ordered = groups.Values.OrderByDescending(g => g.Removed.Count + g.Added.Count).ThenBy(g => g.Owner ?? "", StringComparer.Ordinal).ToList();
+            JArray Examples(List<JObject> rows) => new JArray(rows.Take(MaxDeltaExamples));
+            var result = new JObject
+            {
+                ["removed"] = removedCount, ["added"] = addedCount, ["ownerCount"] = ordered.Count,
+                ["owners"] = new JArray(ordered.Take(MaxDeltaOwners).Select(g => new JObject { ["owner"] = g.Owner != null ? (JToken)g.Owner : JValue.CreateNull(), ["removed"] = g.Removed.Count, ["added"] = g.Added.Count,
+                    ["removedFindings"] = Examples(g.Removed), ["addedFindings"] = Examples(g.Added) })),
+                ["rowsComparable"] = !cut,
+            };
+            if (ordered.Count > MaxDeltaOwners) result["ownersOmitted"] = ordered.Count - MaxDeltaOwners;
+            if (SkippedGeneration(before)) result["baselineCachedAnswer"] = true;
+            result["note"] = cut
+                ? "A listing was cut at the compiler's display maximum, so the rows are windows: an added row may be one the baseline window hid, and a removed row one the final window no longer shows. The compiler totals are in messageTotal."
+                : "Errors and warnings that differ between the compile before the write and the compile after it, by owner (screen, template or pop-up where the owner hierarchy names one). Unchanged findings are not listed.";
+            return result;
+        }
 
         /// <summary>Null when the rollback compile restored the baseline diagnostics exactly; otherwise the reason, naming a compiler that could not run apart from a real difference.</summary>
         /// <param name="scopeRestored">The full screen, template and pop-up scope was captured after the rollback compile and equals the pre-import capture.</param>

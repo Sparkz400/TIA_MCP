@@ -420,6 +420,7 @@ internal static partial class Program
             ("Change input references stay inside the artifact directory, bounded, UTF-8 and exclusive of inline text", ChangeInputAndCompactionTests.InputReferencesAreBoundedAndExclusive),
             ("Change results are summarized with compile counts, introduced findings and artifact paths", ChangeInputAndCompactionTests.ChangeViewsAreSummarized),
             ("Change status journals are summarized", ChangeInputAndCompactionTests.ChangeStatusJournalsAreSummarized),
+            ("HMI compile summaries carry a cut listing's total, a cached answer and a bounded finding delta by owner", ChangeInputAndCompactionTests.HmiCompileSummariesCarryTotalsCacheFlagsAndFindingDelta),
             ("A tag_set batch summary lists every item", ChangeInputAndCompactionTests.TagBatchSummariesListEveryItem),
             ("detail=standard reduces HMI artifact maps; summaries carry stage timings", ChangeInputAndCompactionTests.DetailLevelsReduceHmiArtifactMaps),
             ("A project's lock owners are the other Portals that have it open", ProjectLockRulesTests.HoldersAreOtherPortalsWithTheSameProject),
