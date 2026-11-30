@@ -278,6 +278,21 @@ naming the compiler and the retry, and rollback proceeds as described under
 errors, any other compiler text, and the rollback compile are never retried. See the
 [11 November record](../verification/classic-screen-compile-path-failure-20261111.md).
 
+For inconsistent PLC source use `change_prepare(kind="plc_compile", payload={},
+plcPath="<exact path>")`; for one HMI use `kind="hmi_compile"` and `payload.target`.
+These checkpointed compile-only operations report completed diagnostics with
+`compilerSucceeded=false` when ordinary errors remain. Their fingerprint covers
+compiler identity/project save state, not source preservation. Native exceptions,
+incomplete results and infrastructure failures still retain recovery state.
+
+Progress is refreshed after journal state transitions. The nonblocking Host
+view overlays a recorded final state from the journal, but continues to return
+`outcomeVerified=false` and cannot authorize replay. A recovery in progress is
+not reported finished merely because its intermediate state is `recovery_required`.
+
+See the [4 November verification record](../verification/classic-screen-smoothing-20261104.md)
+for test coverage and current native qualification limits.
+
 #### What the change result reports about compiles
 
 The summary of every change result (`change_apply`, `change_status`) carries these
@@ -292,8 +307,9 @@ report-only fields; none of them changes a verdict:
   last compile (`No HMI runtime-relevant changes …`), for example on `hmi_compile`. Such a
   result generated nothing, and its rows may not match a real compile of the same content:
   on 30 November 2026, under a cut listing, a cached baseline listed 1,211 messages and a
-  real compile of identical content 1,243. The baseline, final and rollback compile
-  evidence of HMI changes carries the same flags.
+  real compile of identical content 1,243. The journal's baseline, final and rollback
+  compiles of `hmi_classic_screen_edit` and the admitted HMI kinds carry the same flags;
+  the baseline of `hmi_text_list_import` does not, but its `compile.baseline` does.
 - `compile.baseline` for HMI change kinds with a compile before the write: its error and
   warning counts, `listingCut`/`messageTotal`, `cachedAnswer` and
   `retriedAfterPathFailure` (the retry before the import). The rows stay in
@@ -310,21 +326,6 @@ report-only fields; none of them changes a verdict:
   baseline. `hmi_compile` has no compile before it and therefore no delta. The owner
   derivation follows the observed trees (screen, then item, then message) and has not been
   checked natively against every owner kind.
-
-For inconsistent PLC source use `change_prepare(kind="plc_compile", payload={},
-plcPath="<exact path>")`; for one HMI use `kind="hmi_compile"` and `payload.target`.
-These checkpointed compile-only operations report completed diagnostics with
-`compilerSucceeded=false` when ordinary errors remain. Their fingerprint covers
-compiler identity/project save state, not source preservation. Native exceptions,
-incomplete results and infrastructure failures still retain recovery state.
-
-Progress is refreshed after journal state transitions. The nonblocking Host
-view overlays a recorded final state from the journal, but continues to return
-`outcomeVerified=false` and cannot authorize replay. A recovery in progress is
-not reported finished merely because its intermediate state is `recovery_required`.
-
-See the [4 November verification record](../verification/classic-screen-smoothing-20261104.md)
-for test coverage and current native qualification limits.
 
 ## Temporary Classic graphic-list export containment
 
