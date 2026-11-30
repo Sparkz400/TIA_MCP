@@ -6,7 +6,8 @@ namespace TiaMcp.Core.Engineering;
 
 /// <summary>Summary views of change_prepare/change_apply results. The worker's full view echoes the payload (whole sources and XML),
 /// every compiler message and all readback evidence; the journal keeps all of it. The summary keeps what a client needs to decide
-/// and continue: identity, hash, state, stages, failures, compile counts with introduced/resolved findings, warnings and artifact paths.
+/// and continue: identity, hash, state, stages, failures, compile counts with introduced/resolved findings (for HMI kinds a bounded
+/// finding delta by owner, the baseline counts, a cut listing's real total and a cached-answer flag), warnings and artifact paths.
 /// Full detail stays available through includeDetails=true or change_status(includeDetails=true).</summary>
 public static class ChangeResultCompaction
 {
@@ -175,7 +176,48 @@ public static class ChangeResultCompaction
         if (compile["unmaskedWarnings"] is JsonArray unmasked) result["unmaskedWarnings"] = Bound(unmasked.DeepClone());
         // A Classic screen edit whose baseline listing the compiler cut was accepted on counts only; always shown so it is never read as row-verified.
         if (compile["cappedVerification"] is JsonArray capped) result["cappedVerification"] = Bound(capped.DeepClone());
+        // The baseline compile of an HMI change: counts, a cut listing's total and a cached answer (whose rows may not match a real compile).
+        if (compile["baseline"] is JsonObject hmiBaseline) result["baseline"] = Bound(hmiBaseline.DeepClone());
+        if (compile["findingDelta"] is JsonObject delta) result["findingDelta"] = FindingDelta(delta);
         return result;
+    }
+
+    public const int MaxDeltaOwners = 15;
+    public const int MaxDeltaExamples = 2;
+    public const int MaxDeltaText = 160;
+
+    // Findings an HMI change removed or added, by owner: exact counts, the largest owners first, a few rows each with short text.
+    private static JsonObject FindingDelta(JsonObject delta)
+    {
+        var result = new JsonObject();
+        foreach (var (name, value) in delta)
+            if (value is JsonValue) result[name] = Bound(value.DeepClone());
+        if (delta["owners"] is not JsonArray owners) return result;
+        var listed = owners.OfType<JsonObject>().ToArray();
+        result["owners"] = new JsonArray(listed.Take(MaxDeltaOwners).Select(owner =>
+        {
+            var row = new JsonObject { ["owner"] = Short(owner["owner"]), ["removed"] = owner["removed"]?.DeepClone(), ["added"] = owner["added"]?.DeepClone() };
+            foreach (string side in new[] { "removedFindings", "addedFindings" })
+                if (owner[side] is JsonArray findings)
+                    row[side] = new JsonArray(findings.OfType<JsonObject>().Take(MaxDeltaExamples).Select(f => (JsonNode)new JsonObject
+                    {
+                        ["state"] = Short(f["state"]),
+                        ["description"] = Short(f["description"]),
+                        ["owners"] = f["owners"] is JsonArray chain ? new JsonArray(chain.Take(8).Select(Short).ToArray()) : null,
+                    }).ToArray());
+            return (JsonNode)row;
+        }).ToArray());
+        int prior = delta["ownersOmitted"] is JsonValue earlier && earlier.TryGetValue(out int count) ? count : 0;
+        int omitted = Math.Max(0, listed.Length - MaxDeltaOwners) + prior;
+        if (omitted > 0) result["ownersOmitted"] = omitted;
+        return result;
+    }
+
+    // A short text stays as it is; a longer one is cut and ends with "..." (the full text is in the full view and the journal).
+    private static JsonNode? Short(JsonNode? node)
+    {
+        if (node is not JsonValue value || !value.TryGetValue(out string? text) || text.Length <= MaxDeltaText) return node?.DeepClone();
+        return JsonValue.Create(text[..MaxDeltaText] + "...");
     }
 
     /// <summary>Bounds every string and array in a node; replaced strings keep their length and SHA-256.</summary>

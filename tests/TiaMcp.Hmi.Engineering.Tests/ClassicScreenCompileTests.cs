@@ -185,5 +185,111 @@ static class ClassicScreenCompileTests
             try { ClassicScreenCompileRules.EditedScreenNames(new JObject { ["target"] = new JObject { ["name"] = "A" } }); throw new Exception("Expected a missing-path refusal"); }
             catch (ArgumentException) { }
         });
+        check("A compile result reports a cut listing's real total and a cached answer without changing rows or counters", () => {
+            JObject Capped(long? total)
+            {
+                var rows = new JArray(Row("", "Runtime", "Error", 0), Row("Software compilation started.", null, "Information", 1), Row("", "3024_A", "Error", 1), Row("The tag does not exist.", null, "Error", 2));
+                if (total != null) rows.Add(Row($"The number of compiler messages ({total}) is greater than the maximum number of messages that can be displayed (1000).", null, "Information", 1));
+                rows.Add(Row("Compiling aborted (errors: 1000; warnings: 0)", null, "Error", 0));
+                return new JObject { ["errorCount"] = 1000, ["warningCount"] = 0, ["targets"] = new JArray(new JObject {
+                    ["target"] = "/hmi/Runtime", ["errorCount"] = 1000, ["warningCount"] = 0, ["messagesTruncated"] = false, ["messages"] = rows }) };
+            }
+            var cut = Capped(3345); var rowsBefore = cut["targets"][0]["messages"].DeepClone();
+            ClassicScreenCompileRules.Annotate(cut);
+            Assert(cut.Value<bool>("listingCut") && cut.Value<long>("messageTotal") == 3345 && cut.Value<string>("listingCutNote").Contains("window"));
+            Assert(cut["targets"][0].Value<bool>("listingCut") && cut["targets"][0].Value<long>("messageTotal") == 3345);
+            Assert(JToken.DeepEquals(rowsBefore, cut["targets"][0]["messages"]) && cut.Value<int>("errorCount") == 1000 && cut["cachedAnswer"] == null);
+            var twice = (JObject)cut.DeepClone(); ClassicScreenCompileRules.Annotate(twice); Assert(JToken.DeepEquals(cut, twice));
+            // A complete listing gets nothing; a second target adds its listed counts to the top-level total.
+            var complete = Capped(null); var copy = complete.DeepClone();
+            Assert(JToken.DeepEquals(ClassicScreenCompileRules.Annotate(complete), copy));
+            var two = Capped(3345); var other = (JObject)Capped(null)["targets"][0]; other["target"] = "/hmi/Other"; other["errorCount"] = 2; other["warningCount"] = 3;
+            ((JArray)two["targets"]).Add(other);
+            Assert(ClassicScreenCompileRules.Annotate(two).Value<long>("messageTotal") == 3350 && two["targets"][1]["listingCut"] == null);
+            // V21's answer from its last compile is flagged with a note that its rows may differ from a real compile.
+            var cached = Completed(Fixture()); ((JArray)cached["targets"][0]["messages"]).Insert(3, Row(ClassicScreenCompileRules.GenerationSkippedText, null, "Information", 2));
+            ClassicScreenCompileRules.Annotate(cached);
+            Assert(cached.Value<bool>("cachedAnswer") && cached.Value<string>("cachedAnswerNote").Contains("may not match a real compile") && cached["listingCut"] == null);
+            Assert(ClassicScreenCompileRules.Completed(cached) && ClassicScreenCompileRules.ProblemsUnchanged(cached, Completed(Fixture())));
+            Assert(ClassicScreenCompileRules.Annotate(null) == null && ClassicScreenCompileRules.Annotate(new JObject()).Count == 0);
+            // The baseline summary carries counts and the same flags, not the rows.
+            var summary = ClassicScreenCompileRules.BaselineSummary(cached, true);
+            Assert(summary.Value<bool>("cachedAnswer") && summary.Value<bool>("retriedAfterPathFailure") && summary.Value<int>("warningCount") == 1 && summary["targets"] == null);
+            var cutSummary = ClassicScreenCompileRules.BaselineSummary(Capped(3345), false);
+            Assert(cutSummary.Value<long>("messageTotal") == 3345 && cutSummary["retriedAfterPathFailure"] == null && cutSummary["cachedAnswer"] == null);
+        });
+        check("The finding delta lists removed and added findings by screen, bounded, and marks windows of cut listings", () => {
+            JObject Result(int errors, params JObject[] findings)
+            {
+                int warnings = findings.Count(f => f.Value<string>("state") == "Warning" && f.Value<string>("description") != "");
+                var rows = new JArray(Row("", "Runtime", errors > 0 ? "Error" : "Warning", 0), Row("Software compilation started.", null, "Information", 1));
+                foreach (var f in findings) rows.Add(f);
+                rows.Add(Row($"Compiling {(errors > 0 ? "aborted" : "finished")} (errors: {errors}; warnings: {warnings})", null, errors > 0 ? "Error" : "Warning", 0));
+                return new JObject { ["errorCount"] = errors, ["warningCount"] = warnings, ["targets"] = new JArray(new JObject {
+                    ["target"] = "/hmi/Runtime", ["errorCount"] = errors, ["warningCount"] = warnings, ["messagesTruncated"] = false, ["messages"] = rows }) };
+            }
+            // Screen -> item -> finding, as the revealed-warning fixtures; and a pop-up under a folder node the rule does not know.
+            JObject[] In(string screen, string state, string text, string item = "Item_1") => new[] { Row("", screen, state, 1), Row("", item, state, 2), Row(text, null, state, 3) };
+            JObject[] Nested(string folder, string screen, string state, string text) => new[] { Row("", folder, state, 1), Row("", screen, state, 2), Row(text, null, state, 3) };
+            var before = Result(3, In("3024_A", "Error", "The tag does not exist.").Concat(In("3024_A", "Error", "The tag does not exist.", "Item_2"))
+                .Concat(Nested("Screens", "Popup_1", "Error", "Missing list.")).Concat(In("3031_B", "Warning", "Known warning.")).ToArray());
+            var after = Result(1, Nested("Screens", "Popup_1", "Error", "Missing list.").Concat(In("3031_B", "Warning", "Known warning.")).Concat(In("3004_C", "Warning", "Revealed.")).ToArray());
+            var names = ClassicScreenCompileRules.ScopeOwnerNames(new JObject { ["artifacts"] = new JObject {
+                ["/hmi/R/screens/folders/302x/3024_A"] = new JObject(), ["/hmi/R/screenPopups/Popup_1"] = new JObject(), ["/hmi/R/screens/3004_C"] = new JObject(), ["/hmi/R/tags/T"] = new JObject() } }, new[] { "3031_B" });
+            Assert(names.SetEquals(new[] { "3024_A", "Popup_1", "3004_C", "3031_B" }));
+            var delta = ClassicScreenCompileRules.FindingDelta(before, after, names);
+            Assert(delta.Value<int>("removed") == 2 && delta.Value<int>("added") == 1 && delta.Value<int>("ownerCount") == 2 && delta.Value<bool>("rowsComparable"));
+            var owners = (JArray)delta["owners"];
+            Assert(owners[0].Value<string>("owner") == "3024_A" && owners[0].Value<int>("removed") == 2 && owners[0].Value<int>("added") == 0
+                && owners[0]["removedFindings"][0].Value<string>("description") == "The tag does not exist." && owners[0]["removedFindings"][0]["owners"].Values<string>().SequenceEqual(new[] { "3024_A", "Item_1" }));
+            Assert(owners[1].Value<string>("owner") == "3004_C" && owners[1].Value<int>("added") == 1 && owners[1]["addedFindings"][0].Value<string>("state") == "Warning");
+            // Without known names the shallowest owner below the root groups the row: the folder node, not the pop-up.
+            var unnamed = ClassicScreenCompileRules.FindingDelta(Result(1, Nested("Screens", "Popup_1", "Error", "Missing list.")), Result(0), null);
+            Assert(unnamed["owners"][0].Value<string>("owner") == "Screens" && unnamed.Value<int>("removed") == 1);
+            Assert(ClassicScreenCompileRules.FindingDelta(Result(1, Nested("Screens", "Popup_1", "Error", "Missing list.")), Result(0), names)["owners"][0].Value<string>("owner") == "Popup_1");
+            // The timestamp wrapper shares the root's path and is no owner (the Fixture tree: root, wrapper, owner).
+            var fixtureDelta = ClassicScreenCompileRules.FindingDelta(Completed(Fixture()), Completed(Fixture(owner: "ControlB")), null);
+            Assert(fixtureDelta.Value<int>("removed") == 1 && fixtureDelta.Value<int>("added") == 1 && fixtureDelta["owners"].Select(o => o.Value<string>("owner")).OrderBy(x => x).SequenceEqual(new[] { "ControlA", "ControlB" }));
+            // A finding the root itself owns has no owner; an unchanged result has an empty delta.
+            Assert(ClassicScreenCompileRules.FindingDelta(Result(0, Row("Root warning.", null, "Warning", 1)), Result(0), null)["owners"][0]["owner"].Type == JTokenType.Null);
+            var same = ClassicScreenCompileRules.FindingDelta(before, (JObject)before.DeepClone(), names);
+            Assert(same.Value<int>("removed") == 0 && same.Value<int>("added") == 0 && ((JArray)same["owners"]).Count == 0);
+            // Exact counts, bounded lists: the largest owners first, a few rows per side.
+            var many = Result(0, Enumerable.Range(0, 70).SelectMany(i => Enumerable.Range(0, i == 0 ? 15 : 1).SelectMany(j => In("S" + i.ToString("00"), "Warning", "W" + j, "I" + j))).ToArray());
+            var big = ClassicScreenCompileRules.FindingDelta(Result(0), many, null);
+            Assert(big.Value<int>("added") == 84 && big.Value<int>("ownerCount") == 70 && big.Value<int>("ownersOmitted") == 20 && ((JArray)big["owners"]).Count == ClassicScreenCompileRules.MaxDeltaOwners);
+            Assert(big["owners"][0].Value<string>("owner") == "S00" && big["owners"][0].Value<int>("added") == 15 && ((JArray)big["owners"][0]["addedFindings"]).Count == ClassicScreenCompileRules.MaxDeltaExamples);
+            // A cut listing makes the rows windows; a cached baseline is named. Neither changes the counts.
+            var cutAfter = (JObject)after.DeepClone(); ((JArray)cutAfter["targets"][0]["messages"]).Insert(2, Row("The number of compiler messages (3345) is greater than the maximum number of messages that can be displayed (1000).", null, "Information", 1));
+            var windowed = ClassicScreenCompileRules.FindingDelta(before, cutAfter, names);
+            Assert(!windowed.Value<bool>("rowsComparable") && windowed.Value<string>("note").Contains("windows") && windowed.Value<int>("removed") == 2);
+            var cachedBefore = (JObject)before.DeepClone(); ((JArray)cachedBefore["targets"][0]["messages"]).Insert(2, Row(ClassicScreenCompileRules.GenerationSkippedText, null, "Information", 1));
+            Assert(ClassicScreenCompileRules.FindingDelta(cachedBefore, after, names).Value<bool>("baselineCachedAnswer"));
+            // No delta from a compiler that could not run, an unknown tree or another target.
+            var failed = (JObject)after.DeepClone(); ((JArray)failed["targets"][0]["messages"]).Insert(2, Row(ClassicScreenCompileRules.PathFailureText, null, "Error", 1));
+            Assert(ClassicScreenCompileRules.FindingDelta(before, failed, names) == null && ClassicScreenCompileRules.FindingDelta(before, new JObject(), names) == null
+                && ClassicScreenCompileRules.FindingDelta(null, after, names) == null);
+            var moved = (JObject)after.DeepClone(); moved["targets"][0]["target"] = "/hmi/Other";
+            Assert(ClassicScreenCompileRules.FindingDelta(before, moved, names) == null);
+            Assert(ClassicScreenCompileRules.ScopeOwnerNames(null).Count == 0 && ClassicScreenCompileRules.ScopeOwnerNames(new JObject { ["artifacts"] = new JArray() }).Count == 0);
+        });
+        check("Only the exact path failure after a screen import is retried, and only once", () => {
+            var failed = Fixture(); failed["errorCount"] = 1; failed["targets"][0]["errorCount"] = 1;
+            var rows = (JArray)failed["targets"][0]["messages"];
+            rows.Insert(rows.Count - 1, Row(ClassicScreenCompileRules.PathFailureText, null, "Error", 2));
+            rows.Last["description"] = "Compiling aborted (errors: 1; warnings: 1)";
+            var stages = new[] { "recovery_archive_created", "mutation_applied" };
+            Assert(ClassicScreenCompileRules.RetriesFinalCompile(failed, stages) && ClassicScreenCompileRules.RetriesFinalCompile(failed, null));
+            Assert(!ClassicScreenCompileRules.RetriesFinalCompile(failed, stages.Append("hmi_final_compile_retry")));
+            // Ordinary errors, a different compiler text and a cached answer are verdicts, not a compiler that could not run.
+            var ordinary = (JObject)failed.DeepClone(); ordinary["targets"][0]["messages"][rows.Count - 2]["description"] = "Cannot compile. The tag does not exist.";
+            Assert(!ClassicScreenCompileRules.RetriesFinalCompile(ordinary, stages) && !ClassicScreenCompileRules.RetriesFinalCompile(Completed(Fixture()), stages) && !ClassicScreenCompileRules.RetriesFinalCompile(null, stages));
+            var asWarning = (JObject)failed.DeepClone(); asWarning["targets"][0]["messages"][rows.Count - 2]["state"] = "Warning";
+            Assert(!ClassicScreenCompileRules.RetriesFinalCompile(asWarning, stages));
+            // A second path failure says the retry also failed.
+            Assert(!ClassicScreenCompileRules.FinalCompileUnavailable(failed).Contains("retry"));
+            var again = (JObject)failed.DeepClone(); again["retriedAfterPathFailure"] = true;
+            Assert(ClassicScreenCompileRules.FinalCompileUnavailable(again).Contains("also on its one retry") && ClassicScreenCompileRules.RetryNote.Contains("finalCompileFirstAttempt"));
+        });
     }
 }

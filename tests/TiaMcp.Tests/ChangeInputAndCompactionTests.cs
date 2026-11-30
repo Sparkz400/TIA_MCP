@@ -242,6 +242,62 @@ internal static class ChangeInputAndCompactionTests
         return Task.CompletedTask;
     }
 
+    internal static Task HmiCompileSummariesCarryTotalsCacheFlagsAndFindingDelta()
+    {
+        // Worst case the worker can return: 50 owners with 10 long rows per side (ClassicScreenCompileRules.MaxDeltaOwners/MaxDeltaExamples).
+        JsonArray Rows(string owner, string side) => new(Enumerable.Range(0, 10).Select(i => (JsonNode)new JsonObject
+        {
+            ["state"] = "Error", ["description"] = side + " " + i + " " + new string('d', 2000), ["owners"] = new JsonArray(owner, "Item_" + i),
+        }).ToArray());
+        var owners = new JsonArray(Enumerable.Range(0, 50).Select(i => (JsonNode)new JsonObject
+        {
+            ["owner"] = i == 49 ? null : "Screen_" + i + new string('n', 500), ["removed"] = 40, ["added"] = 12,
+            ["removedFindings"] = Rows("Screen_" + i, "removed"), ["addedFindings"] = Rows("Screen_" + i, "added"),
+        }).ToArray());
+        var view = new JsonObject
+        {
+            ["changeId"] = "c3", ["state"] = "failed", ["journalPath"] = "j",
+            ["preview"] = new JsonObject { ["kind"] = "hmi_classic_screen_edit" },
+            ["compile"] = new JsonObject
+            {
+                ["errorCount"] = 1000, ["warningCount"] = 0, ["listingCut"] = true, ["messageTotal"] = 3345, ["listingCutNote"] = "window",
+                ["retriedAfterPathFailure"] = true, ["retryNote"] = "retried once",
+                ["targets"] = new JsonArray(new JsonObject { ["target"] = "/hmi/Runtime", ["errorCount"] = 1000, ["warningCount"] = 0, ["listingCut"] = true, ["messageTotal"] = 3345, ["messages"] = new JsonArray() }),
+                ["baseline"] = new JsonObject { ["errorCount"] = 1000, ["warningCount"] = 0, ["cachedAnswer"] = true, ["cachedAnswerNote"] = "may not match a real compile", ["listingCut"] = true, ["messageTotal"] = 3300 },
+                ["findingDelta"] = new JsonObject { ["removed"] = 2000, ["added"] = 600, ["ownerCount"] = 75, ["ownersOmitted"] = 25, ["rowsComparable"] = false, ["note"] = "windows", ["owners"] = owners },
+            },
+        };
+        var full = view.ToJsonString();
+        var compile = ChangeResultCompaction.Compact(view)!["compile"]!;
+        Check.Equal(full, view.ToJsonString());
+        Check.Equal(true, compile["listingCut"]!.GetValue<bool>());
+        Check.Equal(3345, compile["messageTotal"]!.GetValue<int>());
+        Check.Equal(true, compile["retriedAfterPathFailure"]!.GetValue<bool>());
+        Check.Equal(3345, compile["targets"]![0]!["messageTotal"]!.GetValue<int>());
+        Check.Equal(true, compile["baseline"]!["cachedAnswer"]!.GetValue<bool>());
+        Check.Equal(3300, compile["baseline"]!["messageTotal"]!.GetValue<int>());
+        var delta = compile["findingDelta"]!;
+        Check.Equal(2000, delta["removed"]!.GetValue<int>());
+        Check.Equal(false, delta["rowsComparable"]!.GetValue<bool>());
+        Check.Equal(ChangeResultCompaction.MaxDeltaOwners, delta["owners"]!.AsArray().Count);
+        Check.Equal(75 - ChangeResultCompaction.MaxDeltaOwners, delta["ownersOmitted"]!.GetValue<int>());
+        var first = delta["owners"]![0]!;
+        Check.Equal(40, first["removed"]!.GetValue<int>());
+        Check.Equal(ChangeResultCompaction.MaxDeltaExamples, first["addedFindings"]!.AsArray().Count);
+        Check.Equal(ChangeResultCompaction.MaxDeltaText + 3, first["owner"]!.GetValue<string>().Length);
+        var row = first["removedFindings"]![0]!;
+        Check.Equal(true, row["description"]!.GetValue<string>().StartsWith("removed 0 ddd", StringComparison.Ordinal) && row["description"]!.GetValue<string>().EndsWith("...", StringComparison.Ordinal));
+        Check.Equal("Item_0", row["owners"]![1]!.GetValue<string>());
+        if (delta.ToJsonString().Length > 20 * 1024) throw new InvalidOperationException("Finding delta is not bounded: " + delta.ToJsonString().Length);
+        // A short owner stays a string; an owner-less row stays null.
+        var small = ChangeResultCompaction.Compact(new JsonObject { ["changeId"] = "c4", ["compile"] = new JsonObject { ["findingDelta"] = new JsonObject {
+            ["removed"] = 1, ["added"] = 0, ["owners"] = new JsonArray(new JsonObject { ["owner"] = "3024_A", ["removed"] = 1, ["added"] = 0 }, new JsonObject { ["owner"] = null }) } } })!;
+        Check.Equal("3024_A", small["compile"]!["findingDelta"]!["owners"]![0]!["owner"]!.GetValue<string>());
+        Check.Equal(null, small["compile"]!["findingDelta"]!["owners"]![1]!["owner"]);
+        Check.Equal(null, small["compile"]!["findingDelta"]!["ownersOmitted"]);
+        return Task.CompletedTask;
+    }
+
     private static (string, string, string) NoUploads(string reference) => throw new BridgeException("InvalidRequest", "No uploads in this test.");
 
     private static Task Run(Action action) { action(); return Task.CompletedTask; }
