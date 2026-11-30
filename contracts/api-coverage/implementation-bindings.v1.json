@@ -932,8 +932,8 @@
     },
     {
       "path": "src/TiaMcp.Core/BridgeProtocol.cs",
-      "sha256": "0641160bcb0d522d55bb3d1146d78e217f54baa5fa45f61e9f672ec7a1238760",
-      "bytes": 5904
+      "sha256": "e75ef3f05215879ff9335664a00b3d0905966c020112550eecec322b87605717",
+      "bytes": 6797
     },
     {
       "path": "src/TiaMcp.Core/Collaboration/MultiuserReview.cs",
@@ -1164,6 +1164,11 @@
       "path": "src/TiaMcp.Core/Engineering/ChangeResultCompaction.cs",
       "sha256": "b015262e3e9c3ff8295762fbaca3c9fc4f4dd491c6b0163b75321927655412b5",
       "bytes": 14660
+    },
+    {
+      "path": "src/TiaMcp.Core/Engineering/ClassicScreenBatchBudget.cs",
+      "sha256": "50e6fb519966787a373ff3195e60e21c4c81ce42fe467ca56c6db7f34d12e8fe",
+      "bytes": 4510
     },
     {
       "path": "src/TiaMcp.Core/Engineering/CompositeEngineeringCapture.cs",
@@ -2037,8 +2042,8 @@
     },
     {
       "path": "src/TiaMcp.Host/EngineeringTools.cs",
-      "sha256": "cd2df1dc82b7758ab97c2ce61b315afeb33ba09c6e95a2b1ee3fbee30230ce57",
-      "bytes": 53796
+      "sha256": "a27c0b8ee23ba790816123fe0fba59a012b59e124581b5025157c527bc671137",
+      "bytes": 54090
     },
     {
       "path": "src/TiaMcp.Host/GraphTools.cs",
@@ -2581,6 +2586,11 @@
       "bytes": 7585
     },
     {
+      "path": "src/TiaMcp.Openness.V21/ClassicScreenAdmissionRules.cs",
+      "sha256": "4850f8c97745c4da8da586b2586b49d83da9e26a58d7c4e1727f5001621da44f",
+      "bytes": 3209
+    },
+    {
       "path": "src/TiaMcp.Openness.V21/ClassicScreenAreaReport.cs",
       "sha256": "2af30fbe6e987433fc4939397670f15606dcfc72d40bbfd75a697a8b449b3622",
       "bytes": 6213
@@ -2777,8 +2787,8 @@
     },
     {
       "path": "src/TiaMcp.Openness.V21/HmiPreservationRules.cs",
-      "sha256": "42111d6bfa927e0cd845f681c08b4b5d5b6acfc32e0360257ee9d0a42e36153d",
-      "bytes": 18178
+      "sha256": "cf170b683157b6444cfc16d55a7a188c537f29d1e81ea1d17ad8b8029a5a5641",
+      "bytes": 18410
     },
     {
       "path": "src/TiaMcp.Openness.V21/HmiProjectModelRules.cs",
@@ -2912,8 +2922,8 @@
     },
     {
       "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangeFingerprint.cs",
-      "sha256": "d507c4d41334089fd12604e9dfb4d09bb354977dbc63f56ac6eb466cf687cba7",
-      "bytes": 24903
+      "sha256": "8f59eab8bbad78012e25df7f4e009d5dcff3bd630ef936f13aa6ba026949c34d",
+      "bytes": 25585
     },
     {
       "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
@@ -3057,8 +3067,8 @@
     },
     {
       "path": "src/TiaMcp.Openness.V21/OpennessSession.HmiEngineering.cs",
-      "sha256": "bd7dc363cbc920ab9a13e56ae13fe6fb6092ff71583e03f3b2d58d4f3db93ae1",
-      "bytes": 95845
+      "sha256": "a2be5dc57b8aa9f31d2aebdec2d3683cf74e241cdac4c2720d4f1095a80d99ed",
+      "bytes": 96580
     },
     {
       "path": "src/TiaMcp.Openness.V21/OpennessSession.HmiExports.cs",
@@ -4022,8 +4032,8 @@
       "host": {
         "path": "src/TiaMcp.Host/EngineeringTools.cs",
         "name": "AccessInspect",
-        "line": 400,
-        "endLine": 401,
+        "line": 406,
+        "endLine": 407,
         "sha256": "b5906a20f69a20a6d11f61d18bf5db195180900641566669c529238005f8bd5c"
       },
       "bridgeOperations": [
@@ -4037,8 +4047,8 @@
         {
           "path": "src/TiaMcp.Host/EngineeringTools.cs",
           "name": "AccessInspect",
-          "line": 400,
-          "endLine": 401,
+          "line": 406,
+          "endLine": 407,
           "sha256": "b5906a20f69a20a6d11f61d18bf5db195180900641566669c529238005f8bd5c"
         },
         {
@@ -10224,6 +10234,13 @@
           "line": 35,
           "endLine": 36,
           "sha256": "fc99ac1cb86cffd2e4511a0c55ae55ddaa599b519acc08fdb2efa764da360359"
+        },
+        {
+          "path": "src/TiaMcp.Core/Engineering/ClassicScreenBatchBudget.cs",
+          "name": "Split",
+          "line": 49,
+          "endLine": 70,
+          "sha256": "c10f1c6020fb9aa41feecced81d80283bf05d96c2f73f4b729b8df179279abcb"
         }
       ],
       "reviewState": "static_entrypoint_bound",
@@ -11015,8 +11032,8 @@
       "host": {
         "path": "src/TiaMcp.Host/EngineeringTools.cs",
         "name": "CertificateInspect",
-        "line": 405,
-        "endLine": 406,
+        "line": 411,
+        "endLine": 412,
         "sha256": "9b76c75afcdd764921f0f752fdb2efe6708925922340e1213498bcbeec5e36db"
       },
       "bridgeOperations": [
@@ -11030,8 +11047,8 @@
         {
           "path": "src/TiaMcp.Host/EngineeringTools.cs",
           "name": "CertificateInspect",
-          "line": 405,
-          "endLine": 406,
+          "line": 411,
+          "endLine": 412,
           "sha256": "9b76c75afcdd764921f0f752fdb2efe6708925922340e1213498bcbeec5e36db"
         },
         {
@@ -11141,8 +11158,8 @@
       "host": {
         "path": "src/TiaMcp.Host/EngineeringTools.cs",
         "name": "ChangeApply",
-        "line": 281,
-        "endLine": 283,
+        "line": 287,
+        "endLine": 289,
         "sha256": "b2e8749aac9975a044acc766ae937195edfa15ddb75c91f9c1314e363982fd34"
       },
       "bridgeOperations": [
@@ -11157,22 +11174,22 @@
         {
           "path": "src/TiaMcp.Host/EngineeringTools.cs",
           "name": "ChangeApply",
-          "line": 281,
-          "endLine": 283,
+          "line": 287,
+          "endLine": 289,
           "sha256": "b2e8749aac9975a044acc766ae937195edfa15ddb75c91f9c1314e363982fd34"
         },
         {
           "path": "src/TiaMcp.Host/EngineeringTools.cs",
           "name": "Level",
-          "line": 288,
-          "endLine": 292,
+          "line": 294,
+          "endLine": 298,
           "sha256": "b024f587fbb9580ab26b24a64a4f70b3ca1a5cc38920468d9d08fa565a40feb9"
         },
         {
           "path": "src/TiaMcp.Host/EngineeringTools.cs",
           "name": "Compacted",
-          "line": 295,
-          "endLine": 306,
+          "line": 301,
+          "endLine": 312,
           "sha256": "50ed179fa20038593e15eb1025ba080e071c9086e6218441c4e5ceaf25d12614"
         },
         {
@@ -11246,15 +11263,15 @@
         {
           "path": "src/TiaMcp.Host/EngineeringTools.cs",
           "name": "Compacted",
-          "line": 295,
-          "endLine": 306,
+          "line": 301,
+          "endLine": 312,
           "sha256": "50ed179fa20038593e15eb1025ba080e071c9086e6218441c4e5ceaf25d12614"
         },
         {
           "path": "src/TiaMcp.Host/EngineeringTools.cs",
           "name": "Level",
-          "line": 288,
-          "endLine": 292,
+          "line": 294,
+          "endLine": 298,
           "sha256": "b024f587fbb9580ab26b24a64a4f70b3ca1a5cc38920468d9d08fa565a40feb9"
         }
       ],
@@ -11417,15 +11434,15 @@
         {
           "path": "src/TiaMcp.Host/EngineeringTools.cs",
           "name": "Level",
-          "line": 288,
-          "endLine": 292,
+          "line": 294,
+          "endLine": 298,
           "sha256": "b024f587fbb9580ab26b24a64a4f70b3ca1a5cc38920468d9d08fa565a40feb9"
         },
         {
           "path": "src/TiaMcp.Host/EngineeringTools.cs",
           "name": "Compacted",
-          "line": 295,
-          "endLine": 306,
+          "line": 301,
+          "endLine": 312,
           "sha256": "50ed179fa20038593e15eb1025ba080e071c9086e6218441c4e5ceaf25d12614"
         },
         {
@@ -11439,21 +11456,21 @@
           "path": "src/TiaMcp.Host/EngineeringTools.cs",
           "name": "ChangePrepareCore",
           "line": 219,
-          "endLine": 273,
-          "sha256": "8e4a872ecce5410fdeadd51979facf0f3b3aa176bef943d8f38a6c4b1704c31b"
+          "endLine": 279,
+          "sha256": "1fa42b36185ec9576047ec2570f3a7ce79a1ede3f20d92e6a7e9b5a74e02531f"
         },
         {
           "path": "src/TiaMcp.Host/EngineeringTools.cs",
           "name": "ObjectArguments",
-          "line": 427,
-          "endLine": 427,
+          "line": 433,
+          "endLine": 433,
           "sha256": "8fc0e294ebcfbdd7e24969b93e6e942f5735aa8a2b85e75ca49f08c3c3801dda"
         },
         {
           "path": "src/TiaMcp.Host/EngineeringTools.cs",
           "name": "IsSafetyWrite",
-          "line": 275,
-          "endLine": 277,
+          "line": 281,
+          "endLine": 283,
           "sha256": "d9586e80c396f3bc57a6999c80fdf480be75c18929c9d86a9eb9ae3f3604b00f"
         },
         {
@@ -11500,21 +11517,21 @@
           "path": "src/TiaMcp.Host/EngineeringTools.cs",
           "name": "ChangePrepareCore",
           "line": 219,
-          "endLine": 273,
-          "sha256": "8e4a872ecce5410fdeadd51979facf0f3b3aa176bef943d8f38a6c4b1704c31b"
+          "endLine": 279,
+          "sha256": "1fa42b36185ec9576047ec2570f3a7ce79a1ede3f20d92e6a7e9b5a74e02531f"
         },
         {
           "path": "src/TiaMcp.Host/EngineeringTools.cs",
           "name": "Compacted",
-          "line": 295,
-          "endLine": 306,
+          "line": 301,
+          "endLine": 312,
           "sha256": "50ed179fa20038593e15eb1025ba080e071c9086e6218441c4e5ceaf25d12614"
         },
         {
           "path": "src/TiaMcp.Host/EngineeringTools.cs",
           "name": "Level",
-          "line": 288,
-          "endLine": 292,
+          "line": 294,
+          "endLine": 298,
           "sha256": "b024f587fbb9580ab26b24a64a4f70b3ca1a5cc38920468d9d08fa565a40feb9"
         }
       ],
@@ -11528,8 +11545,8 @@
       "host": {
         "path": "src/TiaMcp.Host/EngineeringTools.cs",
         "name": "ChangeRestore",
-        "line": 382,
-        "endLine": 389,
+        "line": 388,
+        "endLine": 395,
         "sha256": "2ba0a3d5b056a0c61481085f424c7140b3d91ba7370629598d0aca546133d648"
       },
       "bridgeOperations": [
@@ -11544,8 +11561,8 @@
         {
           "path": "src/TiaMcp.Host/EngineeringTools.cs",
           "name": "ChangeRestore",
-          "line": 382,
-          "endLine": 389,
+          "line": 388,
+          "endLine": 395,
           "sha256": "2ba0a3d5b056a0c61481085f424c7140b3d91ba7370629598d0aca546133d648"
         },
         {
@@ -11620,8 +11637,8 @@
       "host": {
         "path": "src/TiaMcp.Host/EngineeringTools.cs",
         "name": "ChangeStatus",
-        "line": 310,
-        "endLine": 316,
+        "line": 316,
+        "endLine": 322,
         "sha256": "f799f2a671976d9a6d624eadca1f14aa1773f9677a98f0508f2fd73a40ecbaa5"
       },
       "bridgeOperations": [
@@ -11638,22 +11655,22 @@
         {
           "path": "src/TiaMcp.Host/EngineeringTools.cs",
           "name": "ChangeStatus",
-          "line": 310,
-          "endLine": 316,
+          "line": 316,
+          "endLine": 322,
           "sha256": "f799f2a671976d9a6d624eadca1f14aa1773f9677a98f0508f2fd73a40ecbaa5"
         },
         {
           "path": "src/TiaMcp.Host/EngineeringTools.cs",
           "name": "Level",
-          "line": 288,
-          "endLine": 292,
+          "line": 294,
+          "endLine": 298,
           "sha256": "b024f587fbb9580ab26b24a64a4f70b3ca1a5cc38920468d9d08fa565a40feb9"
         },
         {
           "path": "src/TiaMcp.Host/EngineeringTools.cs",
           "name": "Compacted",
-          "line": 295,
-          "endLine": 306,
+          "line": 301,
+          "endLine": 312,
           "sha256": "50ed179fa20038593e15eb1025ba080e071c9086e6218441c4e5ceaf25d12614"
         },
         {
@@ -11666,15 +11683,15 @@
         {
           "path": "src/TiaMcp.Host/EngineeringTools.cs",
           "name": "ChangeProgress",
-          "line": 348,
-          "endLine": 378,
+          "line": 354,
+          "endLine": 384,
           "sha256": "5b6e794e91993254bbf903985282827cf33a93846c9a9b4a706645b8e2185edc"
         },
         {
           "path": "src/TiaMcp.Host/EngineeringTools.cs",
           "name": "JournalState",
-          "line": 326,
-          "endLine": 346,
+          "line": 332,
+          "endLine": 352,
           "sha256": "a44f27247f6e4b68a947bd37c6bb38b8bd3a4be785519be44776515b95b28f54"
         },
         {
@@ -11741,22 +11758,22 @@
         {
           "path": "src/TiaMcp.Host/EngineeringTools.cs",
           "name": "ChangeProgress",
-          "line": 348,
-          "endLine": 378,
+          "line": 354,
+          "endLine": 384,
           "sha256": "5b6e794e91993254bbf903985282827cf33a93846c9a9b4a706645b8e2185edc"
         },
         {
           "path": "src/TiaMcp.Host/EngineeringTools.cs",
           "name": "Compacted",
-          "line": 295,
-          "endLine": 306,
+          "line": 301,
+          "endLine": 312,
           "sha256": "50ed179fa20038593e15eb1025ba080e071c9086e6218441c4e5ceaf25d12614"
         },
         {
           "path": "src/TiaMcp.Host/EngineeringTools.cs",
           "name": "Level",
-          "line": 288,
-          "endLine": 292,
+          "line": 294,
+          "endLine": 298,
           "sha256": "b024f587fbb9580ab26b24a64a4f70b3ca1a5cc38920468d9d08fa565a40feb9"
         }
       ],
@@ -15873,6 +15890,13 @@
           "line": 35,
           "endLine": 36,
           "sha256": "fc99ac1cb86cffd2e4511a0c55ae55ddaa599b519acc08fdb2efa764da360359"
+        },
+        {
+          "path": "src/TiaMcp.Core/Engineering/ClassicScreenBatchBudget.cs",
+          "name": "Split",
+          "line": 49,
+          "endLine": 70,
+          "sha256": "c10f1c6020fb9aa41feecced81d80283bf05d96c2f73f4b729b8df179279abcb"
         },
         {
           "path": "src/TiaMcp.Core/Inventory/SiemensWebIdentity.cs",
@@ -23219,8 +23243,8 @@
         {
           "path": "src/TiaMcp.Host/EngineeringTools.cs",
           "name": "ObjectArguments",
-          "line": 427,
-          "endLine": 427,
+          "line": 433,
+          "endLine": 433,
           "sha256": "8fc0e294ebcfbdd7e24969b93e6e942f5735aa8a2b85e75ca49f08c3c3801dda"
         },
         {
@@ -23287,8 +23311,8 @@
         {
           "path": "src/TiaMcp.Host/EngineeringTools.cs",
           "name": "ObjectArguments",
-          "line": 427,
-          "endLine": 427,
+          "line": 433,
+          "endLine": 433,
           "sha256": "8fc0e294ebcfbdd7e24969b93e6e942f5735aa8a2b85e75ca49f08c3c3801dda"
         },
         {
@@ -25340,8 +25364,8 @@
         {
           "path": "src/TiaMcp.Host/EngineeringTools.cs",
           "name": "ObjectArguments",
-          "line": 427,
-          "endLine": 427,
+          "line": 433,
+          "endLine": 433,
           "sha256": "8fc0e294ebcfbdd7e24969b93e6e942f5735aa8a2b85e75ca49f08c3c3801dda"
         },
         {
@@ -25408,8 +25432,8 @@
         {
           "path": "src/TiaMcp.Host/EngineeringTools.cs",
           "name": "ObjectArguments",
-          "line": 427,
-          "endLine": 427,
+          "line": 433,
+          "endLine": 433,
           "sha256": "8fc0e294ebcfbdd7e24969b93e6e942f5735aa8a2b85e75ca49f08c3c3801dda"
         }
       ],
@@ -25452,8 +25476,8 @@
         {
           "path": "src/TiaMcp.Host/EngineeringTools.cs",
           "name": "ObjectArguments",
-          "line": 427,
-          "endLine": 427,
+          "line": 433,
+          "endLine": 433,
           "sha256": "8fc0e294ebcfbdd7e24969b93e6e942f5735aa8a2b85e75ca49f08c3c3801dda"
         },
         {
@@ -25564,8 +25588,8 @@
         {
           "path": "src/TiaMcp.Host/EngineeringTools.cs",
           "name": "ObjectArguments",
-          "line": 427,
-          "endLine": 427,
+          "line": 433,
+          "endLine": 433,
           "sha256": "8fc0e294ebcfbdd7e24969b93e6e942f5735aa8a2b85e75ca49f08c3c3801dda"
         },
         {
@@ -26678,8 +26702,8 @@
         {
           "path": "src/TiaMcp.Host/EngineeringTools.cs",
           "name": "ObjectArguments",
-          "line": 427,
-          "endLine": 427,
+          "line": 433,
+          "endLine": 433,
           "sha256": "8fc0e294ebcfbdd7e24969b93e6e942f5735aa8a2b85e75ca49f08c3c3801dda"
         },
         {
@@ -26790,8 +26814,8 @@
         {
           "path": "src/TiaMcp.Host/EngineeringTools.cs",
           "name": "ObjectArguments",
-          "line": 427,
-          "endLine": 427,
+          "line": 433,
+          "endLine": 433,
           "sha256": "8fc0e294ebcfbdd7e24969b93e6e942f5735aa8a2b85e75ca49f08c3c3801dda"
         },
         {
@@ -26902,8 +26926,8 @@
         {
           "path": "src/TiaMcp.Host/EngineeringTools.cs",
           "name": "ObjectArguments",
-          "line": 427,
-          "endLine": 427,
+          "line": 433,
+          "endLine": 433,
           "sha256": "8fc0e294ebcfbdd7e24969b93e6e942f5735aa8a2b85e75ca49f08c3c3801dda"
         },
         {
@@ -27927,8 +27951,8 @@
         {
           "path": "src/TiaMcp.Host/EngineeringTools.cs",
           "name": "ObjectArguments",
-          "line": 427,
-          "endLine": 427,
+          "line": 433,
+          "endLine": 433,
           "sha256": "8fc0e294ebcfbdd7e24969b93e6e942f5735aa8a2b85e75ca49f08c3c3801dda"
         },
         {
@@ -27995,8 +28019,8 @@
         {
           "path": "src/TiaMcp.Host/EngineeringTools.cs",
           "name": "ObjectArguments",
-          "line": 427,
-          "endLine": 427,
+          "line": 433,
+          "endLine": 433,
           "sha256": "8fc0e294ebcfbdd7e24969b93e6e942f5735aa8a2b85e75ca49f08c3c3801dda"
         }
       ],
@@ -28036,8 +28060,8 @@
         {
           "path": "src/TiaMcp.Host/EngineeringTools.cs",
           "name": "ObjectArguments",
-          "line": 427,
-          "endLine": 427,
+          "line": 433,
+          "endLine": 433,
           "sha256": "8fc0e294ebcfbdd7e24969b93e6e942f5735aa8a2b85e75ca49f08c3c3801dda"
         },
         {
@@ -28104,8 +28128,8 @@
         {
           "path": "src/TiaMcp.Host/EngineeringTools.cs",
           "name": "ObjectArguments",
-          "line": 427,
-          "endLine": 427,
+          "line": 433,
+          "endLine": 433,
           "sha256": "8fc0e294ebcfbdd7e24969b93e6e942f5735aa8a2b85e75ca49f08c3c3801dda"
         },
         {
@@ -28443,8 +28467,8 @@
         {
           "path": "src/TiaMcp.Host/EngineeringTools.cs",
           "name": "ObjectArguments",
-          "line": 427,
-          "endLine": 427,
+          "line": 433,
+          "endLine": 433,
           "sha256": "8fc0e294ebcfbdd7e24969b93e6e942f5735aa8a2b85e75ca49f08c3c3801dda"
         },
         {
@@ -28518,8 +28542,8 @@
         {
           "path": "src/TiaMcp.Host/EngineeringTools.cs",
           "name": "ObjectArguments",
-          "line": 427,
-          "endLine": 427,
+          "line": 433,
+          "endLine": 433,
           "sha256": "8fc0e294ebcfbdd7e24969b93e6e942f5735aa8a2b85e75ca49f08c3c3801dda"
         },
         {
@@ -30196,8 +30220,8 @@
         {
           "path": "src/TiaMcp.Host/EngineeringTools.cs",
           "name": "ObjectArguments",
-          "line": 427,
-          "endLine": 427,
+          "line": 433,
+          "endLine": 433,
           "sha256": "8fc0e294ebcfbdd7e24969b93e6e942f5735aa8a2b85e75ca49f08c3c3801dda"
         },
         {
@@ -30264,8 +30288,8 @@
         {
           "path": "src/TiaMcp.Host/EngineeringTools.cs",
           "name": "ObjectArguments",
-          "line": 427,
-          "endLine": 427,
+          "line": 433,
+          "endLine": 433,
           "sha256": "8fc0e294ebcfbdd7e24969b93e6e942f5735aa8a2b85e75ca49f08c3c3801dda"
         },
         {
@@ -30483,8 +30507,8 @@
         {
           "path": "src/TiaMcp.Host/EngineeringTools.cs",
           "name": "ObjectArguments",
-          "line": 427,
-          "endLine": 427,
+          "line": 433,
+          "endLine": 433,
           "sha256": "8fc0e294ebcfbdd7e24969b93e6e942f5735aa8a2b85e75ca49f08c3c3801dda"
         },
         {
@@ -30551,8 +30575,8 @@
         {
           "path": "src/TiaMcp.Host/EngineeringTools.cs",
           "name": "ObjectArguments",
-          "line": 427,
-          "endLine": 427,
+          "line": 433,
+          "endLine": 433,
           "sha256": "8fc0e294ebcfbdd7e24969b93e6e942f5735aa8a2b85e75ca49f08c3c3801dda"
         }
       ],
@@ -31590,8 +31614,8 @@
         {
           "path": "src/TiaMcp.Host/EngineeringTools.cs",
           "name": "ObjectArguments",
-          "line": 427,
-          "endLine": 427,
+          "line": 433,
+          "endLine": 433,
           "sha256": "8fc0e294ebcfbdd7e24969b93e6e942f5735aa8a2b85e75ca49f08c3c3801dda"
         },
         {
@@ -31658,8 +31682,8 @@
         {
           "path": "src/TiaMcp.Host/EngineeringTools.cs",
           "name": "ObjectArguments",
-          "line": 427,
-          "endLine": 427,
+          "line": 433,
+          "endLine": 433,
           "sha256": "8fc0e294ebcfbdd7e24969b93e6e942f5735aa8a2b85e75ca49f08c3c3801dda"
         }
       ],
@@ -35503,8 +35527,8 @@
         {
           "path": "src/TiaMcp.Host/EngineeringTools.cs",
           "name": "ObjectArguments",
-          "line": 427,
-          "endLine": 427,
+          "line": 433,
+          "endLine": 433,
           "sha256": "8fc0e294ebcfbdd7e24969b93e6e942f5735aa8a2b85e75ca49f08c3c3801dda"
         },
         {
@@ -35571,8 +35595,8 @@
         {
           "path": "src/TiaMcp.Host/EngineeringTools.cs",
           "name": "ObjectArguments",
-          "line": 427,
-          "endLine": 427,
+          "line": 433,
+          "endLine": 433,
           "sha256": "8fc0e294ebcfbdd7e24969b93e6e942f5735aa8a2b85e75ca49f08c3c3801dda"
         }
       ],
@@ -49642,6 +49666,13 @@
           "sha256": "e2285f0ef01fdbf622af2727b97b02ef2c15804235fe0ef443ae5ea9d9ccb344"
         },
         {
+          "path": "src/TiaMcp.Core/Engineering/ClassicScreenBatchBudget.cs",
+          "name": "Require",
+          "line": 17,
+          "endLine": 45,
+          "sha256": "5cc80b078ba2afbd7a9f9727a0377a39185f1514c2c322da3f0daf200ff07d07"
+        },
+        {
           "path": "src/TiaMcp.Core/Engineering/CompositeEngineeringReview.cs",
           "name": "Require",
           "line": 408,
@@ -57578,6 +57609,13 @@
           "line": 258,
           "endLine": 259,
           "sha256": "e2285f0ef01fdbf622af2727b97b02ef2c15804235fe0ef443ae5ea9d9ccb344"
+        },
+        {
+          "path": "src/TiaMcp.Core/Engineering/ClassicScreenBatchBudget.cs",
+          "name": "Require",
+          "line": 17,
+          "endLine": 45,
+          "sha256": "5cc80b078ba2afbd7a9f9727a0377a39185f1514c2c322da3f0daf200ff07d07"
         },
         {
           "path": "src/TiaMcp.Core/Engineering/CompositeEngineeringReview.cs",
@@ -66450,8 +66488,8 @@
       "host": {
         "path": "src/TiaMcp.Host/EngineeringTools.cs",
         "name": "SafetyInspect",
-        "line": 395,
-        "endLine": 396,
+        "line": 401,
+        "endLine": 402,
         "sha256": "b2bdc3a91c6ad93c11d6b24246fab7ed9ab8b5fd10b98cab49603128c607499e"
       },
       "bridgeOperations": [
@@ -66465,8 +66503,8 @@
         {
           "path": "src/TiaMcp.Host/EngineeringTools.cs",
           "name": "SafetyInspect",
-          "line": 395,
-          "endLine": 396,
+          "line": 401,
+          "endLine": 402,
           "sha256": "b2bdc3a91c6ad93c11d6b24246fab7ed9ab8b5fd10b98cab49603128c607499e"
         },
         {
@@ -66576,8 +66614,8 @@
       "host": {
         "path": "src/TiaMcp.Host/EngineeringTools.cs",
         "name": "SafetyPrintout",
-        "line": 425,
-        "endLine": 426,
+        "line": 431,
+        "endLine": 432,
         "sha256": "d531ccc1a0839cdd5dd855ddc0ebb213859fcfe2f4d20d09869854061dc6a4f8"
       },
       "bridgeOperations": [
@@ -66591,8 +66629,8 @@
         {
           "path": "src/TiaMcp.Host/EngineeringTools.cs",
           "name": "SafetyPrintout",
-          "line": 425,
-          "endLine": 426,
+          "line": 431,
+          "endLine": 432,
           "sha256": "d531ccc1a0839cdd5dd855ddc0ebb213859fcfe2f4d20d09869854061dc6a4f8"
         },
         {
@@ -66702,8 +66740,8 @@
       "host": {
         "path": "src/TiaMcp.Host/EngineeringTools.cs",
         "name": "SafetyValidationInspect",
-        "line": 420,
-        "endLine": 421,
+        "line": 426,
+        "endLine": 427,
         "sha256": "10eea11f4a3b29ffa29d5a154e8c92eee0a260b699747c8b843b0a23b0a52430"
       },
       "bridgeOperations": [
@@ -66717,8 +66755,8 @@
         {
           "path": "src/TiaMcp.Host/EngineeringTools.cs",
           "name": "SafetyValidationInspect",
-          "line": 420,
-          "endLine": 421,
+          "line": 426,
+          "endLine": 427,
           "sha256": "10eea11f4a3b29ffa29d5a154e8c92eee0a260b699747c8b843b0a23b0a52430"
         },
         {
@@ -72046,8 +72084,8 @@
         {
           "path": "src/TiaMcp.Host/EngineeringTools.cs",
           "name": "ObjectArguments",
-          "line": 427,
-          "endLine": 427,
+          "line": 433,
+          "endLine": 433,
           "sha256": "8fc0e294ebcfbdd7e24969b93e6e942f5735aa8a2b85e75ca49f08c3c3801dda"
         },
         {
@@ -72114,8 +72152,8 @@
         {
           "path": "src/TiaMcp.Host/EngineeringTools.cs",
           "name": "ObjectArguments",
-          "line": 427,
-          "endLine": 427,
+          "line": 433,
+          "endLine": 433,
           "sha256": "8fc0e294ebcfbdd7e24969b93e6e942f5735aa8a2b85e75ca49f08c3c3801dda"
         }
       ],
@@ -86575,8 +86613,8 @@
       "host": {
         "path": "src/TiaMcp.Host/EngineeringTools.cs",
         "name": "VciWorkspaceInspect",
-        "line": 415,
-        "endLine": 416,
+        "line": 421,
+        "endLine": 422,
         "sha256": "134981bcd3e7a67153b5837b6327dbf37dacffb002a7ec55c60c8d01e7b54d3d"
       },
       "bridgeOperations": [
@@ -86590,8 +86628,8 @@
         {
           "path": "src/TiaMcp.Host/EngineeringTools.cs",
           "name": "VciWorkspaceInspect",
-          "line": 415,
-          "endLine": 416,
+          "line": 421,
+          "endLine": 422,
           "sha256": "134981bcd3e7a67153b5837b6327dbf37dacffb002a7ec55c60c8d01e7b54d3d"
         },
         {
@@ -89375,8 +89413,8 @@
       "host": {
         "path": "src/TiaMcp.Host/EngineeringTools.cs",
         "name": "WebInspect",
-        "line": 410,
-        "endLine": 411,
+        "line": 416,
+        "endLine": 417,
         "sha256": "8191bfa9de6f2b5b0c84b44bd6f872985be461ba3fcb05030517f8dc9f17814b"
       },
       "bridgeOperations": [
@@ -89390,8 +89428,8 @@
         {
           "path": "src/TiaMcp.Host/EngineeringTools.cs",
           "name": "WebInspect",
-          "line": 410,
-          "endLine": 411,
+          "line": 416,
+          "endLine": 417,
           "sha256": "8191bfa9de6f2b5b0c84b44bd6f872985be461ba3fcb05030517f8dc9f17814b"
         },
         {
@@ -95034,9 +95072,9 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.HmiEngineering.cs",
               "name": "ApplyHmiEngineeringMutation",
-              "line": 510,
-              "endLine": 552,
-              "sha256": "c604d589c91247c404ec6489b4a124d1f4cacdffe65f049f09feeac2ee8dc55d"
+              "line": 511,
+              "endLine": 558,
+              "sha256": "76265bb6161f9ce8eb6f605c197fef1d7bb57286e2c554b91de3b12a4fc91507"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.HmiTextListImport.cs",
@@ -97164,9 +97202,9 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.HmiEngineering.cs",
               "name": "ApplyHmiEngineeringMutation",
-              "line": 510,
-              "endLine": 552,
-              "sha256": "c604d589c91247c404ec6489b4a124d1f4cacdffe65f049f09feeac2ee8dc55d"
+              "line": 511,
+              "endLine": 558,
+              "sha256": "76265bb6161f9ce8eb6f605c197fef1d7bb57286e2c554b91de3b12a4fc91507"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.HmiTextListImport.cs",
@@ -99325,9 +99363,9 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.HmiEngineering.cs",
               "name": "ApplyHmiEngineeringMutation",
-              "line": 510,
-              "endLine": 552,
-              "sha256": "c604d589c91247c404ec6489b4a124d1f4cacdffe65f049f09feeac2ee8dc55d"
+              "line": 511,
+              "endLine": 558,
+              "sha256": "76265bb6161f9ce8eb6f605c197fef1d7bb57286e2c554b91de3b12a4fc91507"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.HmiTextListImport.cs",
@@ -101455,9 +101493,9 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.HmiEngineering.cs",
               "name": "ApplyHmiEngineeringMutation",
-              "line": 510,
-              "endLine": 552,
-              "sha256": "c604d589c91247c404ec6489b4a124d1f4cacdffe65f049f09feeac2ee8dc55d"
+              "line": 511,
+              "endLine": 558,
+              "sha256": "76265bb6161f9ce8eb6f605c197fef1d7bb57286e2c554b91de3b12a4fc91507"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.HmiTextListImport.cs",
@@ -103585,9 +103623,9 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.HmiEngineering.cs",
               "name": "ApplyHmiEngineeringMutation",
-              "line": 510,
-              "endLine": 552,
-              "sha256": "c604d589c91247c404ec6489b4a124d1f4cacdffe65f049f09feeac2ee8dc55d"
+              "line": 511,
+              "endLine": 558,
+              "sha256": "76265bb6161f9ce8eb6f605c197fef1d7bb57286e2c554b91de3b12a4fc91507"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.HmiTextListImport.cs",
@@ -105715,9 +105753,9 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.HmiEngineering.cs",
               "name": "ApplyHmiEngineeringMutation",
-              "line": 510,
-              "endLine": 552,
-              "sha256": "c604d589c91247c404ec6489b4a124d1f4cacdffe65f049f09feeac2ee8dc55d"
+              "line": 511,
+              "endLine": 558,
+              "sha256": "76265bb6161f9ce8eb6f605c197fef1d7bb57286e2c554b91de3b12a4fc91507"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.HmiTextListImport.cs",
@@ -107845,9 +107883,9 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.HmiEngineering.cs",
               "name": "ApplyHmiEngineeringMutation",
-              "line": 510,
-              "endLine": 552,
-              "sha256": "c604d589c91247c404ec6489b4a124d1f4cacdffe65f049f09feeac2ee8dc55d"
+              "line": 511,
+              "endLine": 558,
+              "sha256": "76265bb6161f9ce8eb6f605c197fef1d7bb57286e2c554b91de3b12a4fc91507"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.HmiTextListImport.cs",
@@ -109975,9 +110013,9 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.HmiEngineering.cs",
               "name": "ApplyHmiEngineeringMutation",
-              "line": 510,
-              "endLine": 552,
-              "sha256": "c604d589c91247c404ec6489b4a124d1f4cacdffe65f049f09feeac2ee8dc55d"
+              "line": 511,
+              "endLine": 558,
+              "sha256": "76265bb6161f9ce8eb6f605c197fef1d7bb57286e2c554b91de3b12a4fc91507"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.HmiTextListImport.cs",
@@ -118656,6 +118694,7 @@
         "src/TiaMcp.Core/Diagnostics/TracePlanning.cs",
         "src/TiaMcp.Core/Diagnostics/TraceQualityComparison.cs",
         "src/TiaMcp.Core/Drives/DriveProfileReview.cs",
+        "src/TiaMcp.Core/Engineering/ClassicScreenBatchBudget.cs",
         "src/TiaMcp.Core/Engineering/CompositeEngineeringConsumers.cs",
         "src/TiaMcp.Core/Engineering/CompositeEngineeringReview.cs",
         "src/TiaMcp.Core/EngineeringJobs/ComponentQualificationWindowStore.cs",
@@ -128938,6 +128977,7 @@
         "src/TiaMcp.Core/Diagnostics/DiagnosticSignalSelector.cs",
         "src/TiaMcp.Core/Diagnostics/DiagnosticTemplates.cs",
         "src/TiaMcp.Core/Diagnostics/TraceMeasurements.cs",
+        "src/TiaMcp.Core/Engineering/ClassicScreenBatchBudget.cs",
         "src/TiaMcp.Core/Engineering/CompositeEngineeringCapture.cs",
         "src/TiaMcp.Core/Engineering/DriveInventory.cs",
         "src/TiaMcp.Core/Inventory/InventoryStore.cs",
@@ -140712,6 +140752,7 @@
         "src/TiaMcp.Core/AutomationMl/AutomationMlDocument.cs",
         "src/TiaMcp.Core/AutomationMlWorkflowStore.cs",
         "src/TiaMcp.Core/CompositeEngineeringWorkflowStore.cs",
+        "src/TiaMcp.Core/Engineering/ClassicScreenBatchBudget.cs",
         "src/TiaMcp.Core/Engineering/CompositeEngineeringReview.cs",
         "src/TiaMcp.Core/EngineeringJobs/SimulationProvisionRecovery.cs",
         "src/TiaMcp.Core/GraphWorkflowStore.cs",
@@ -142782,6 +142823,7 @@
         "src/TiaMcp.Core/AutomationMlWorkflowStore.cs",
         "src/TiaMcp.Core/CompositeEngineeringWorkflowStore.cs",
         "src/TiaMcp.Core/Engineering/CanonicalJson.cs",
+        "src/TiaMcp.Core/Engineering/ClassicScreenBatchBudget.cs",
         "src/TiaMcp.Core/Engineering/CompositeEngineeringReview.cs",
         "src/TiaMcp.Core/EngineeringJobs/ComponentQualificationWindowStore.cs",
         "src/TiaMcp.Core/EngineeringJobs/EngineeringMutationAdmissionStore.cs",

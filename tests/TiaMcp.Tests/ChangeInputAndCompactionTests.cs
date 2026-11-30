@@ -298,6 +298,64 @@ internal static class ChangeInputAndCompactionTests
         return Task.CompletedTask;
     }
 
+    internal static Task ScreenBatchesAreSizedAgainstTheBridgeRequest()
+    {
+        static string Ids(IReadOnlyList<IReadOnlyList<int>> groups) => string.Join("|", groups.Select(g => string.Join(",", g)));
+        // Ordered, consecutive groups within the budget; at most eight members; an oversized member stands alone.
+        Check.Equal("0,1|2,3|4", Ids(ClassicScreenBatchBudget.Split([4, 5, 6, 3, 9], 10)));
+        Check.Equal("0,1,2,3,4,5,6,7|8", Ids(ClassicScreenBatchBudget.Split(Enumerable.Repeat(1L, 9).ToArray(), 100)));
+        Check.Equal("0|1|2", Ids(ClassicScreenBatchBudget.Split([3, 20, 3], 10)));
+        Check.Equal("", Ids(ClassicScreenBatchBudget.Split([], 10)));
+        Check.Equal(true, Throws(() => ClassicScreenBatchBudget.Split([1], 0)));
+        Check.Equal(true, Throws(() => ClassicScreenBatchBudget.Split([-1], 10)));
+
+        JsonObject Member(int index, int characters) => new()
+        {
+            ["target"] = new JsonObject { ["family"] = "classic", ["objectPath"] = "/hmi/screens/S" + index },
+            ["xml"] = "<Document>" + new string('x', characters) + "</Document>",
+        };
+        JsonObject Payload(int count, int characters)
+        {
+            var first = Member(1, characters);
+            first["operation"] = "classic_xml_import";
+            first["expectedContentHash"] = new string('a', 64);
+            if (count > 1) first["additionalScreens"] = new JsonArray(Enumerable.Range(2, count - 1).Select(i => (JsonNode)Member(i, characters)).ToArray());
+            return first;
+        }
+        // Eight 600 KB screens (about 4.6 MiB) are refused with sizes and an ordered split; nothing reaches the worker.
+        var refused = Check.ThrowsAsync<BridgeOperationException>(() => { ClassicScreenBatchBudget.Require(Payload(8, 600_000)); return Task.CompletedTask; }).GetAwaiter().GetResult();
+        Check.Equal("ScreenBatchTooLarge", refused.Code);
+        var details = JsonNode.Parse(refused.Details!.Value.GetRawText())!;
+        Check.Equal(8, details["memberRequestBytes"]!.AsArray().Count);
+        var batches = details["suggestedBatches"]!.AsArray().Select(b => b!.AsArray().Select(n => n!.GetValue<int>()).ToArray()).ToArray();
+        Check.Equal("1,2,3,4,5,6,7,8", string.Join(",", batches.SelectMany(b => b)));
+        Check.Equal(true, batches.Length >= 2);
+        foreach (var batch in batches)
+        {
+            // Every suggested batch fits the bridge request as a payload of its own.
+            var members = batch.Select(i => Member(i, 600_000)).ToArray();
+            var payload = members[0];
+            payload["operation"] = "classic_xml_import";
+            payload["expectedContentHash"] = new string('a', 64);
+            if (members.Length > 1) payload["additionalScreens"] = new JsonArray(members.Skip(1).Select(m => (JsonNode)m).ToArray());
+            ClassicScreenBatchBudget.Require(payload);
+            BridgeProtocol.EncodeRequest("fits", "change_prepare", new { kind = "hmi_classic_screen_edit", payload });
+        }
+        Check.Equal(true, refused.Message.Contains("screens 1-", StringComparison.Ordinal) && refused.Message.Contains("Nothing was prepared", StringComparison.Ordinal));
+        // A batch within the budget passes unchanged.
+        ClassicScreenBatchBudget.Require(Payload(3, 600_000));
+        // One screen above the request on its own is named as such, with no split to follow.
+        var lone = Check.ThrowsAsync<BridgeOperationException>(() => { ClassicScreenBatchBudget.Require(Payload(1, 4_200_000)); return Task.CompletedTask; }).GetAwaiter().GetResult();
+        Check.Equal(true, lone.Message.Contains("does not fit the request on its own", StringComparison.Ordinal) && !lone.Message.Contains("changes, in this order", StringComparison.Ordinal));
+        return Task.CompletedTask;
+    }
+
+    private static bool Throws(Action action)
+    {
+        try { action(); return false; }
+        catch (ArgumentException) { return true; }
+    }
+
     private static (string, string, string) NoUploads(string reference) => throw new BridgeException("InvalidRequest", "No uploads in this test.");
 
     private static Task Run(Action action) { action(); return Task.CompletedTask; }
