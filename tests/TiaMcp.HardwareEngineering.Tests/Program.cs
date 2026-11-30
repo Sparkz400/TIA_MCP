@@ -663,6 +663,7 @@ count += TagAddressChecks.Run();
 count += TagTableRowChecks.Run();
 count += TagBatchChecks.Run();
 count += ChangeBatchChecks.Run();
+count += SourcePatchChecks.Run();
 count += SafetyTagRenameChecks.Run();
 count += DriveObjectChecks.Run();
 count += SafetyDriveGuardChecks.Run();

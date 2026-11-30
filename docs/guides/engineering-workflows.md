@@ -364,8 +364,8 @@ in one software scope, and an optional `scopePath` beside `items` that every ite
 inherits: `constant_set`, `tag_create`, `constant_create`, `tag_delete`,
 `constant_delete`, `tag_table_create`, `tag_table_rename`, `block_rename`,
 `block_attributes_set`, `type_rename`, `block_number_set`, `group_create`,
-`group_rename`, `block_delete`, `call_parameter_set`, `graphical_operand_set`, `graphical_network_patch` and
-`graphical_network_insert`. A `block_delete` batch scans dependencies per item against the unchanged project, so a
+`group_rename`, `block_delete`, `call_parameter_set`, `graphical_operand_set`, `graphical_network_patch`,
+`graphical_network_insert` and `source_upsert` ([several sources in one change](#several-sources-in-one-change)). A `block_delete` batch scans dependencies per item against the unchanged project, so a
 block that another block of the same batch references is still refused: delete the referencing block in an earlier
 change. The call and graphical edits take one item per block (two items naming one block are refused); each item's
 block is read back against its own requested XML after the shared compile. `graphical_typed_edit`, `graph_import` and
@@ -504,7 +504,61 @@ The result separates three things:
 - **What the compiler now reports.** `compile.baselineComparison` lists findings that already existed, were resolved or were introduced ([compile verification](#compile-verification)).
 - **What is not proven.** Neither result names a cause. A finding that disappeared after a refresh is an observation, not proof that the refresh fixed a particular defect; report it that way, and keep anything only a user saw separate from what the result confirms.
 
-A block that is already inconsistent stops `source_upsert` at prepare (`FingerprintUnavailable`); compile it first. An interrupted refresh is reconciled like any interrupted change ([prepare, apply, inspect](#prepare-apply-inspect)). Natively checked on 7 November 2026 (`local.source-refresh.20261107`).
+A block that is already inconsistent is replaced only if it is a standard SCL or STL block: its generated source becomes the backup (`role: "generated-source"`), and its identity, language and modification time are fingerprinted instead of its content. Any other inconsistent target stops `source_upsert` at prepare (`FingerprintUnavailable`); compile it first. An interrupted refresh is reconciled like any interrupted change ([prepare, apply, inspect](#prepare-apply-inspect)). Natively checked on 7 November 2026 (`local.source-refresh.20261107`).
+
+## Patch a block's source
+
+To change a few lines of an SCL or STL code block (FB, FC or OB), send only those lines. Hand-patching a block_read export is not needed, and it risks patching an export that is already stale.
+
+1. Read the block with `block_read`, `format: "generatedSource"`. The result's `source` holds `text`, `lineCount` and `sha256`. `sha256` is the SHA-256 of the generated file bytes.
+2. Prepare `source_upsert` with `blockPath` and the edits:
+
+   ```json
+   {
+     "blockPath": "/projects/Fixture/plc/CPU/blocks/FC_Scale",
+     "patch": {
+       "baseSha256": "<source.sha256>",
+       "edits": [
+         { "line": 9, "expected": "\t#Out := #In * 2;", "text": "\t#Out := #In * 3;" },
+         { "line": 10, "expected": "\t#Ok := TRUE;", "text": null },
+         { "line": 5, "expected": "      In : Int;", "insertAfter": ["      Offset : Int;"] }
+       ]
+     }
+   }
+   ```
+
+   Edit fields:
+
+   - `line` is the 1-based number in the source you read, and every edit refers to that original numbering.
+   - `expected` is the exact current text of that line, without its line break. Whitespace and case count.
+   - `text` replaces the line, and `text: null` deletes it.
+   - `insertBefore` and `insertAfter` add lines around it.
+   - Give one edit per line, and no line break inside any text.
+3. Preparation generates the block's source again and checks it before anything else:
+   - A different hash refuses with `SourcePatchBaseMismatch`. The block changed since you read it; read it again and rebuild the edits.
+   - A different line refuses with `SourcePatchLineMismatch`, naming the edit, the line and its current text.
+
+   The patched text then takes the ordinary `source_upsert` route:
+   - `language` and `expectedBlockNames` come from the block.
+   - An inconsistent block is handled as above.
+   - A patched source that would resolve to another block (another group, namespace or name) refuses with `SourceScopeMismatch`.
+
+   `preview.sourcePatch` shows the edit and line counts, the base and requested source artifacts, and the unified `diff` (also kept in `diffArtifact`). Review the diff before you apply.
+
+A patch covers standard SCL and STL code blocks; send a DB's whole source. TIA still regenerates the whole block from the patched source, so the refresh comparison and compile verification above apply unchanged. Offline-tested only: the byte stability of a generated source across two generations has not been checked natively yet (see `docs/TODO.md`).
+
+## Several sources in one change
+
+`source_upsert` takes `items` like the other batch kinds: `{"scopePath": ..., "items": [<source payload>, <patch payload>, ...]}`, 1 to 100 items. All items run under one fingerprint check, one checkpoint archive, one compile pair and one save, and `change_restore` rolls the whole change back.
+
+- **One group per source.** TIA generates every block of one external source into one block group, which is why a single source whose existing blocks sit in different groups refuses with `GroupMismatch`. Give each group its own item instead. Each item is prepared with all `source_upsert` checks, including its own group check, and imported as its own external source.
+- **No block twice.** Two items may not declare the same block. A refused item refuses the whole change before anything is written.
+- **One software scope.** Items in different software scopes refuse with `ScopeMismatch`. Each unit has its own external-source group and namespace, so prepare one change per unit.
+- **No SIMATIC_SD.** The `SIMATIC_SD` route imports one new block per change and stays a change of its own.
+- **Order matters.** Items are generated in their order before the one compile. Put a block that a later item calls or instantiates in an earlier item.
+- **Evidence covers every item.** The fingerprint, the `source-refresh-comparison` readback (rows carry `index`) and the post-save check that every declared block still exists cover every item in its own group.
+
+`sourceRef` works per item, but the inlined sources together must fit the 4 MiB bridge request (`RequestTooLarge`); split larger batches. Offline-tested only; several external sources under one compile have not been run natively yet.
 
 ## Unresolved symbols
 
@@ -567,7 +621,7 @@ Block/type/tag-table changes also accept an exact `scopePath` for a standard PLC
 | `project_simulation_enable` | `enabled: true` or `false` | Sets only `IsSimulationDuringBlockCompilationEnabled`, with checkpoint and a compile of every device: the setting changes how every PLC compiles, so no `plcPath` is needed in a project with several PLCs. Does not start or download to a simulator. |
 | `project_attributes_set` | `attributes: {...}` with any of `Author`, `Copyright`, `Family`, `Version` | Project-scoped string attributes that native attribute info reports readable and writable; preview shows before/requested values and apply records verified readback. `Comment` is multilingual and not writable here. |
 | `project_languages_set` | Any of `addActive: [...]`, `removeActive: [...]`, `referenceLanguage`, `editingLanguage` (culture names such as `"en-US"`) | Languages must be supported by the project. Removing the current or requested reference/editing language is refused, and both must be active afterwards. Apply adds, sets, then removes, and verifies the full active/reference/editing readback. Removing a language can discard its texts; the checkpoint archive is the way back. |
-| `source_upsert` | `language: "SCL"` or `"STL"`/`"AWL"`, `source`, `expectedBlockNames: [...]` | Creates or updates the explicitly declared FB/FC/OB/DB set through an external source. Existing block languages must be preserved. Absolute references overlapping owned F-I/O refuse before generation because TIA may create implicit safety tags; the lexical scan conservatively includes comments and quoted text. |
+| `source_upsert` | `language: "SCL"` or `"STL"`/`"AWL"`, `source`, `expectedBlockNames: [...]`; or `blockPath`, `patch: {baseSha256, edits}`; or `items: [...]` of either | Creates or updates the explicitly declared FB/FC/OB/DB set through an external source. Existing block languages must be preserved. Absolute references overlapping owned F-I/O refuse before generation because TIA may create implicit safety tags; the lexical scan conservatively includes comments and quoted text. A `patch` edits one SCL/STL code block's generated source by line ([patch a block's source](#patch-a-blocks-source)); `items` carries several sources of one software scope, each generated into its own group, under one checkpoint, compile and rollback ([several sources in one change](#several-sources-in-one-change)). |
 | `block_import_xml` | `xml`, `expectedBlockNames: [...]` | Native SimaticML import for standard FB/FC/OB/DBs; also supports exported LAD/FBD XML round trips. Absolute I/O operands are checked against owned F-I/O before import, including graphical edits and project-ward VCI block imports; an unqualified XML I/O type or offset refuses on a PLC with F-I/O. |
 | `graph_import` | `graphRef` (retained GRAPH document) or `path` (inside the Host artifact directory), `expectedBlockNames: [one name]` | Imports one GRAPH v6 block document through the `block_import_xml` route. The Host refuses documents with reader errors, unsupported grammar or empty Interlock/Supervision modules (`EmptyNativeCondition`) first. Requires `compile=true`; the compiled block must re-export unchanged beyond `DocumentInfo` before saving. See the [GRAPH workflow](../reference/graph-host-workflow.md#native-export-and-import). To add, remove or rename steps and transitions, set comments/titles or set contact-series conditions, first run the Host-only `graph_edit` tool on a retained document and import its result handle ([typed edits](../reference/graph-host-workflow.md#typed-edits)); added steps/transitions can fail the exact readback. Verified (`local.graph_changes.20261028`). |
 | `graphical_operand_set` | `blockName` or `blockPath`, `networkId`, `accessUid`, `components: [...]` | Changes selected existing symbolic operand components in a standard LAD/FBD network. See the narrow scope below. |

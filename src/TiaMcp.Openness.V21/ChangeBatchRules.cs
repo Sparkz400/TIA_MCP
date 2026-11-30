@@ -22,13 +22,19 @@ namespace TiaMcp.Openness.V21
         // unchanged project, so a block referenced by another block of the same batch is still refused (delete the
         // referencing block in an earlier change); the result never depends on the order of deletes. The structured block
         // edits batch with one item per block (see StructuredKinds). Deletions of types and groups (nesting), typed graphical
-        // edits and GRAPH imports (their own readbacks), and the import kinds (already multi-object) are not batched.
+        // edits and GRAPH imports (their own readbacks), and the XML import kinds (already multi-object) are not batched.
+        // source_upsert batches one source per item. One source already carries several blocks, but TIA generates every block
+        // of one external source into one block group (GenerateBlocksFromSource takes one group, and GroupMismatch refuses a
+        // source whose existing blocks sit in different groups), so blocks of different groups need one source each. The
+        // items may sit in different groups of one software scope; no block may be declared by two items (RequireDistinctBlocks),
+        // and the native SIMATIC SD route stays a change of its own.
         internal static readonly string[] Kinds =
         {
             "constant_set", "tag_create", "constant_create", "tag_delete", "constant_delete",
             "tag_table_create", "tag_table_rename", "block_rename", "block_attributes_set", "type_rename",
             "block_number_set", "group_create", "group_rename", "block_delete",
             "call_parameter_set", "graphical_operand_set", "graphical_network_patch", "graphical_network_insert",
+            "source_upsert",
         };
 
         // Structured block edits: each item rewrites one block's exported XML, so items must name different blocks, the
@@ -36,6 +42,30 @@ namespace TiaMcp.Openness.V21
         internal static readonly string[] StructuredKinds = { "call_parameter_set", "graphical_operand_set", "graphical_network_patch", "graphical_network_insert" };
 
         internal static bool IsStructured(string kind) => StructuredKinds.Contains(kind, StringComparer.Ordinal);
+
+        /// <summary>Kinds whose apply-time preflight writes a prepared input file (a structured edit's requested XML, a source
+        /// item's requested source) and therefore runs in a directory of its own, so the item's previewed input stays untouched.</summary>
+        internal static bool PreflightsApart(string kind) => IsStructured(kind) || kind == "source_upsert";
+
+        /// <summary>Refuses a source_upsert batch in which two items declare the same block (namespace and name, ignoring case),
+        /// or an item uses the native SIMATIC SD route, which imports one explicit new block per document as a change of its own.</summary>
+        /// <param name="items">Per item: its payload language (null for a patch item), the namespace its source declares and its block names.</param>
+        internal static void RequireDistinctBlocks(IReadOnlyList<(string Language, string Namespace, string[] Names)> items)
+        {
+            var seen = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+            for (int index = 0; index < items.Count; index++)
+            {
+                if (string.Equals(items[index].Language, "SIMATIC_SD", StringComparison.OrdinalIgnoreCase))
+                    throw new BridgeException("InvalidRequest", "items[" + index + "] uses the SIMATIC_SD route, which imports one new block per change; prepare it as a source_upsert of its own. Nothing was written.");
+                foreach (string name in items[index].Names ?? Array.Empty<string>())
+                {
+                    string key = (items[index].Namespace ?? "") + "\n" + name;
+                    if (seen.TryGetValue(key, out int first))
+                        throw new BridgeException("InvalidRequest", "items[" + first + "] and items[" + index + "] both declare block " + name + "; a block is generated from one source only. Nothing was written.");
+                    seen.Add(key, index);
+                }
+            }
+        }
 
         internal static bool HasItems(JObject payload) => payload?["items"] != null && payload["items"].Type != JTokenType.Null;
 

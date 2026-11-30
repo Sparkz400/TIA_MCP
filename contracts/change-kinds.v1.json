@@ -1410,13 +1410,16 @@
       "title": "Generate explicit SCL/STL blocks",
       "qualification": "verified",
       "documented": true,
-      "payload": "`language: \"SCL\"` or `\"STL\"`/`\"AWL\"`, `source`, `expectedBlockNames: [...]`",
+      "payload": "`language: \"SCL\"` or `\"STL\"`/`\"AWL\"`, `source`, `expectedBlockNames: [...]`; or `blockPath`, `patch: {baseSha256, edits}`; or `items: [...]` of either",
       "fields": [
         "language",
         "source",
-        "expectedBlockNames"
+        "expectedBlockNames",
+        "blockPath",
+        "patch",
+        "items"
       ],
-      "description": "Creates or updates the explicitly declared FB/FC/OB/DB set through an external source. Existing block languages must be preserved. Absolute references overlapping owned F-I/O refuse before generation because TIA may create implicit safety tags; the lexical scan conservatively includes comments and quoted text.",
+      "description": "Creates or updates the explicitly declared FB/FC/OB/DB set through an external source. Existing block languages must be preserved. Absolute references overlapping owned F-I/O refuse before generation because TIA may create implicit safety tags; the lexical scan conservatively includes comments and quoted text. A `patch` edits one SCL/STL code block's generated source by line ([patch a block's source](#patch-a-blocks-source)); `items` carries several sources of one software scope, each generated into its own group, under one checkpoint, compile and rollback ([several sources in one change](#several-sources-in-one-change)).",
       "source": "docs/guides/engineering-workflows.md#supported-payloads"
     },
     "tag_create": {

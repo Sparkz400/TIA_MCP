@@ -45,7 +45,9 @@ public static class ChangeResultCompaction
             foreach (string name in PreviewFields)
                 if (preview[name] is { } value) summary[name] = Bound(value.DeepClone());
             // A tag_set batch lists every edit: the worker bounds the item count, so only strings are bounded here.
-            if (preview["items"] is JsonArray items) summary["items"] = new JsonArray(items.Select(item => Bound(item?.DeepClone())).ToArray());
+            if (preview["items"] is JsonArray items) summary["items"] = new JsonArray(items.Select(item => BoundWithPatch(item)).ToArray());
+            // A source_upsert patch: its unified diff is what the client reviews, so it stays inline up to MaxDiff.
+            if (preview["sourcePatch"] is JsonObject patch) summary["sourcePatch"] = SourcePatch(patch);
             if (preview["payload"] is JsonObject payload) summary["payload"] = Payload(payload);
             if (preview["intent"] is JsonObject intent)
                 summary["intent"] = new JsonObject { ["conflicts"] = Bound(intent["conflicts"]?.DeepClone()), ["previouslyConfirmed"] = Bound(intent["previouslyConfirmed"]?.DeepClone()) };
@@ -221,6 +223,23 @@ public static class ChangeResultCompaction
     }
 
     /// <summary>Bounds every string and array in a node; replaced strings keep their length and SHA-256.</summary>
+    /// <summary>The largest source patch diff a summary keeps inline; a longer one is bounded like any string (its artifact stays).</summary>
+    public const int MaxDiff = 16 * 1024;
+
+    private static JsonNode SourcePatch(JsonObject patch)
+    {
+        var bounded = Bound(patch.DeepClone())!.AsObject();
+        if (patch["diff"] is JsonValue value && value.TryGetValue(out string? diff) && diff.Length <= MaxDiff) bounded["diff"] = diff;
+        return bounded;
+    }
+
+    private static JsonNode? BoundWithPatch(JsonNode? item)
+    {
+        var bounded = Bound(item?.DeepClone());
+        if (item is JsonObject row && row["sourcePatch"] is JsonObject patch && bounded is JsonObject result) result["sourcePatch"] = SourcePatch(patch);
+        return bounded;
+    }
+
     public static JsonNode? Bound(JsonNode? node)
     {
         switch (node)
