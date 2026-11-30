@@ -159,6 +159,11 @@ its RT application share the station name (CHANGELOG, Fixed).
   Checked natively on the UMAC-protected copy: a forced template import failure rolled back verified by content, and 24
   templates and pop-ups (865 references) were edited, taking the HMI from a cut listing to 59 errors. Owned-fixture
   qualification of templates and pop-ups is still missing.
+- [ ] **Compile reporting and the post-import retry, natively:** `compile.listingCut`/`messageTotal`, `cachedAnswer`,
+  `compile.baseline` and `compile.findingDelta` and the one retry of a post-import compile that hit "Cannot compile.
+  Cannot access the project path." are covered by offline tests only (CHANGELOG). Check on a real Classic HMI that the
+  delta's owners name the screens, templates and pop-ups of a real message tree, that a cached `hmi_compile` answer is
+  flagged, and the retry path (the path failure cannot be provoked on demand; record it when it recurs).
 - [ ] **Screen batches over the 4 MiB bridge request:** eight large Classic screens exceeded it ("The bridge request
   exceeds 4 MiB."). Size batches by bytes, or pass the screens by reference to the worker.
 - [ ] **`device_inventory` without `devicePath` failed with `InventoryFailure`** ("Inventory input or artifact could not
