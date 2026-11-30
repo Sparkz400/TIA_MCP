@@ -69,4 +69,24 @@ internal static class SoftwareObjectFilterTests
         }
         return Task.CompletedTask;
     }
+
+    internal static Task NamePrefixReachesTagsAndConstants()
+    {
+        // include=constants namePrefix=INPUTS_PLC returned nothing: the prefix was compared with the tag-table name only.
+        var names = new SoftwareObjectFilter(null, "INPUTS_PLC");
+        Check.Equal("members", names.TagTableSelection(Plc + "/tags/Constants", "Constants"));
+        Check.Equal(true, names.MatchesName("inputs_plc_count"));
+        Check.Equal(false, names.MatchesName("OUTPUTS_PLC_COUNT"));
+        Check.Equal(false, names.MatchesName(null));
+        // A table named by the prefix is still listed whole, as before.
+        Check.Equal("whole", names.TagTableSelection(Plc + "/tags/INPUTS_PLC_Table", "INPUTS_PLC_Table"));
+        Check.Equal("whole", new SoftwareObjectFilter(null, null).TagTableSelection(Plc + "/tags/Any", "Any"));
+        // groupPath still decides which tables are read at all, with or without a name prefix.
+        var grouped = new SoftwareObjectFilter("Station 3000", "INPUTS_PLC");
+        Check.Equal("excluded", grouped.TagTableSelection(Plc + "/tags/groups/Other/Constants", "Constants"));
+        Check.Equal("members", grouped.TagTableSelection(Plc + "/tags/groups/Station%203000/Constants", "Constants"));
+        Check.Equal("whole", new SoftwareObjectFilter("Station 3000", null).TagTableSelection(Plc + "/tags/groups/Station%203000/Constants", "Constants"));
+        Check.Equal(true, names.Matches(Plc + "/blocks/INPUTS_PLC_FC", "INPUTS_PLC_FC"));
+        return Task.CompletedTask;
+    }
 }
