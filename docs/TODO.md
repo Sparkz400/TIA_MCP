@@ -431,7 +431,7 @@ scripts/CI clean-up). Nothing here was qualified natively: the changes are cover
 
 ### Open matrix rows by owner
 
-Catalog `0.5.5` (the matrix's `frozenFrom.catalogVersion`, read on 26 November): 66 open cells in 22 `unqualified` rows, each row under its first owner (the matrix summary counts a shared row once per owner, so it also lists X08 with 9, L02 with 3 and L06 with 3); the matrix has 2,105 bound, 72 blocked and 3 descoped cells (the descoped cells were deferred until 25 November). Blocked rows are not listed, the descoped row is under [deferred rows](#deferred-rows). The blocker named is the one the catalog records (availability and limitations). The 29 October runs are in the [verification record](verification/native-reruns-20261029.md). Counted from `docs/plans/release-matrix.v1.json` by script on 26 November, after the [native runs of 26 November](verification/native-runs-20261126.md) bound 25 cells (the rows added from 14 to 20 November had none before); the 10 November reconciliation (catalog `0.4.180`, 28 open cells in 6 rows) is superseded by the rows added since, none of them with catalog evidence.
+Catalog `0.5.5` (the matrix's `frozenFrom.catalogVersion`, read on 26 November): 69 open cells in 23 `unqualified` rows, each row under its first owner (the matrix summary counts a shared row once per owner, so it also lists X08 with 9, L02 with 3 and L06 with 3); the matrix has 2,105 bound, 72 blocked and 3 descoped cells (the descoped cells were deferred until 25 November). Blocked rows are not listed, the descoped row is under [deferred rows](#deferred-rows). The blocker named is the one the catalog records (availability and limitations). The 29 October runs are in the [verification record](verification/native-reruns-20261029.md). Counted from `docs/plans/release-matrix.v1.json` by script on 26 November, after the [native runs of 26 November](verification/native-runs-20261126.md) bound 25 cells (the rows added from 14 to 20 November had none before); the 10 November reconciliation (catalog `0.4.180`, 28 open cells in 6 rows) is superseded by the rows added since, none of them with catalog evidence.
 
 | Owner | Open cells | Rows | Blocker |
 | --- | --- | --- | --- |
@@ -441,6 +441,7 @@ Catalog `0.5.5` (the matrix's `frozenFrom.catalogVersion`, read on 26 November):
 | D06 Test Suite | 9 | `testsuite_system_plan_prepare` | Operator setup (TS-Q03) |
 | D09 Online diagnostics | 8 | `plc_physical_targets`, `plc_physical_online_compare`, `plc_physical_station_upload`, `plc_physical_download` | Not qualified on a physical PLC (B05) |
 | D16 Physical runtime | 3 | `runtime.physical_plc` | Owned physical PLC |
+| L04 Explorer and integration | 3 | `plc_tag_references` | Not natively run yet: generated-source text, compiler message wording and the DB and type exports of a restructured PLC (see the entry below) |
 | L05 Qualification and libraries | 3 | `deployment.vm_qualification` | VMware guest |
 | X02 Libraries | 3 | `library_locate` | Not natively run yet |
 | X01 Platform | 2 | `project_open.umac_login` | No catalog evidence; the 20 November check is not curated, and the global (UMC) user needs a UMC endpoint |
@@ -512,6 +513,22 @@ behavior and wider component/target coverage remain unqualified.
   non-tag object (text list, graphic list, script), which the report would list as unresolved.
 - [x] **Templates and pop-ups in a tag rename:** since the screen edit took them into scope policy v2 on
   30 November 2026, the rename plan rewrites and batches them too. Slide-ins remain `noApplyRoute`.
+
+- [ ] **Broken PLC references (`plc_tag_references`, added 30 November, L04/X11, 3 cells):** offline tests only.
+  Qualify on an owned scratch PLC: restructure a global DB (flatten a struct, remove a member, rename a UDT
+  member) with SCL, STL and LAD users, compile with `plc_compile`, then check natively that (1) the generated
+  source of an inconsistent SCL/STL block keeps the broken paths as written, leaves no external source behind
+  and does not change the project's save state; (2) the compiler message text of a broken member path names
+  the quoted path the report matches (`compileMessages` > 0), in an English and a German UI; (3) instance DB,
+  type-derived DB and array DB exports give the members (or the opaque reasons) the model expects, and IEC
+  timer instances stay unverifiable instead of unresolved; (4) an inconsistent LAD block's XML export either
+  succeeds with its Access symbols or is listed as unscanned; (5) a rename plan's `source_upsert` change
+  (payload `sourceRef`) prepares, applies with compile and leaves the block consistent; (6) whether TIA treats a
+  case-only difference as an error at all (`CaseMismatch`).
+- [ ] **PLC reference rename for LAD/FBD and multi-block apply:** occurrences in LAD/FBD blocks are reported as
+  `noApplyRoute`; `graphical_operand_set` could rewrite them per operand. The plan's per-line `edits` and
+  `baseSourceSha256` fit `source_upsert`'s `patch` mode and `items` batch (both merged 30 November), but the plan
+  still emits one whole-source `source_upsert` change per block; emitting patch items in one batch is open.
 
 ### Deferred rows
 
