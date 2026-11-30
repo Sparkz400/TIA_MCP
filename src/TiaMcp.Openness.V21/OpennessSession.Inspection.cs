@@ -483,6 +483,22 @@ namespace TiaMcp.Openness.V21
 
         private static List<SoftwareScope> SoftwareScopes(PlcSelection plc, ScanBudget budget, JArray warnings = null)
         {
+            // Inside a batch change the scopes are listed once (OpennessSession.BatchLookups.cs); the budget is charged as below.
+            if (warnings == null && CachedSoftwareScopes(plc) is List<SoftwareScope> cached)
+            {
+                var listed = new List<SoftwareScope>();
+                foreach (var scope in cached)
+                {
+                    if (scope.Unit != null && !budget.Take()) break;
+                    listed.Add(scope);
+                }
+                return listed;
+            }
+            return NativeSoftwareScopes(plc, budget, warnings);
+        }
+
+        private static List<SoftwareScope> NativeSoftwareScopes(PlcSelection plc, ScanBudget budget, JArray warnings)
+        {
             var scopes = new List<SoftwareScope> { new SoftwareScope { Name = plc.Software.Name, Kind = "plc", Path = plc.Path,
                 Blocks = plc.Software.BlockGroup, Tags = plc.Software.TagTableGroup, Types = plc.Software.TypeGroup } };
             try

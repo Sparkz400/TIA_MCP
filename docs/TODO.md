@@ -288,6 +288,25 @@ DBs) lie in the number range reserved for the safety program. The tools could li
   (the compiler's "reserved for the safety program" warning). Writing the range stays out of scope: it is a
   safety setting.
 
+## Slow batch changes (30 November)
+
+A `block_number_set` batch of 95 items on a field PLC of about 650 blocks took about 14 s per item to
+prepare and about as long per item to apply. By code reading, every item repeated the PLC selection, the
+scope listing and about six walks of all blocks; the items now share one walk per preparation and per apply
+(`OpennessSession.BatchLookups.cs`, [guide](guides/engineering-workflows.md#items-on-other-kinds)). Offline tests only.
+
+- [ ] **Time a large batch natively:** on an owned copy of a PLC with about 600 blocks, prepare and apply a
+  `block_number_set` batch of 95 items (and a 95-item `block_rename` and `block_attributes_set` batch), compare
+  `phaseTimings` (`batch-items-prepare`, `batch-items-preflight`, `batch-items-write`, `blockIndexBuilds`,
+  `plcSelections`) with a worker built from `claude/integration-20261130` before this change, and check that
+  the refusals (`BlockNumberCollision` against a bystander and between two items, `ObjectExists`, `AmbiguousTarget`)
+  and the readbacks are unchanged. Record where the remaining per-item time goes (backup export, attribute reads).
+- [ ] **Share the remaining per-item scans:** a `block_delete` batch still exports every other block, type and tag
+  table once per item for its dependency scan (`CheckDeleteDependencies`), and `tag_create`, `constant_create` and
+  `constant_set` batches walk every tag table per item (`RejectTagNameCollision`). One export or one name set per
+  batch, checked per item, would remove both; the write loop of those kinds must then rebuild or update it after
+  each write.
+
 ## Audit follow-ups (25 November)
 
 A check of the repository, the installed server and CI on 25 November. Fixed the same day, offline tests only: the

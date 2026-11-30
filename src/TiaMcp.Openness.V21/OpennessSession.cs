@@ -852,7 +852,8 @@ namespace TiaMcp.Openness.V21
             return SelectProject(_portal, args);
         }
 
-        private PlcSelection SelectPlc(JObject args) => SelectPlc(SelectProject(args), args);
+        // Inside a batch change the PLC is selected once per plcPath (OpennessSession.BatchLookups.cs).
+        private PlcSelection SelectPlc(JObject args) => CachedPlcSelection(SelectProject(args), args);
 
         private BlockSelection SelectBlock(JObject args)
         {

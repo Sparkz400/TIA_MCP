@@ -152,18 +152,27 @@ namespace TiaMcp.Openness.V21
         // One walk of the change's software scope; each lookup then refuses an ambiguous or (if required) missing name as a single walk would.
         private Func<string, bool, BlockEntry> CreateBlockFinder(PlcSelection plc, EngineeringChange change, bool exactGroup = true)
         {
+            var scope = ResolveSoftwareScope(plc, change.ScopePath);
+            // Inside a batch change: the batch's one walk of the PLC's blocks (OpennessSession.BatchLookups.cs), same filters.
+            if (CachedBlocks(plc) is BatchBlockIndex<BlockEntry> index)
+            {
+                var indexed = index.InScope(scope.Path).Where(row => row.Namespace == change.Namespace && (!exactGroup || ObjectIdentity.ParentPath(row.Path) == change.GroupPath))
+                    .ToLookup(row => row.Name, row => row.Item, StringComparer.OrdinalIgnoreCase);
+                return (name, required) => FoundBlock(indexed[name].ToArray(), name, required);
+            }
             var budget = new ScanBudget(50000);
-            var byName = ScopeBlocks(ResolveSoftwareScope(plc, change.ScopePath), budget)
+            var byName = ScopeBlocks(scope, budget)
                 .Where(b => (b.Item.Namespace ?? "") == change.Namespace && (!exactGroup || ObjectIdentity.ParentPath(b.Path) == change.GroupPath))
                 .ToLookup(b => b.Item.Name, StringComparer.OrdinalIgnoreCase);
             if (budget.Truncated) throw new BridgeException("TraversalLimit", "Block lookup was incomplete.");
-            return (name, required) =>
-            {
-                var blocks = byName[name].ToArray();
-                if (blocks.Length > 1) throw new BridgeException("AmbiguousTarget", "Multiple blocks have name: " + name);
-                if (blocks.Length == 0 && required) throw new BridgeException("BlockNotFound", "Block not found: " + name);
-                return blocks.FirstOrDefault();
-            };
+            return (name, required) => FoundBlock(byName[name].ToArray(), name, required);
+        }
+
+        private static BlockEntry FoundBlock(BlockEntry[] blocks, string name, bool required)
+        {
+            if (blocks.Length > 1) throw new BridgeException("AmbiguousTarget", "Multiple blocks have name: " + name);
+            if (blocks.Length == 0 && required) throw new BridgeException("BlockNotFound", "Block not found: " + name);
+            return blocks.FirstOrDefault();
         }
 
         // Every engineering mutation route calls this; read-only callers pass write: false.

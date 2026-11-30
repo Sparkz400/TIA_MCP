@@ -17,23 +17,12 @@ namespace TiaMcp.Openness.V21
             var preview = new JObject { ["effects"] = new JArray(), ["warnings"] = new JArray() };
             var rows = new JArray();
             var members = new List<EngineeringChange>();
-            for (int index = 0; index < payloads.Length; index++)
+            // Every item keeps all of its own checks; they read the PLC selection, its scopes and its blocks from one shared
+            // walk (OpennessSession.BatchLookups.cs). Preparation writes nothing, so the walk stays exact for every item.
+            using (var shared = BeginBatchLookups(project))
             {
-                var member = new EngineeringChange
-                {
-                    Id = change.Id, Kind = change.Kind, Payload = payloads[index], Directory = Path.Combine(change.Directory, "items", index.ToString("000")),
-                    ProjectPath = change.ProjectPath, ProjectName = change.ProjectName, Selector = (JObject)change.Selector.DeepClone(),
-                    State = "preparing", PreparedProcessId = change.PreparedProcessId, BatchIndex = index
-                };
-                Directory.CreateDirectory(member.Directory);
-                JObject row;
-                try { row = PrepareEngineeringMutation(member, project); }
-                catch (Exception error) { throw BatchItemFailure(error, index, "The whole change is refused; nothing was written."); }
-                row["index"] = index;
-                row["payload"] = PreviewPayload(member);
-                rows.Add(row);
-                members.Add(member);
-                foreach (var backup in member.Backups) { var copy = (JObject)backup.DeepClone(); copy["index"] = index; change.Backups.Add(copy); }
+                MeasureChange(change, "batch-items-prepare", () => { PrepareBatchItems(change, project, payloads, rows, members); return true; });
+                RecordBatchLookups(change, "batch-items-prepare", shared.Lookups, payloads.Length);
             }
             var scopes = members.Select(m => m.ScopePath).Distinct(StringComparer.Ordinal).ToArray();
             if (scopes.Length != 1 || scopes[0] == null) throw new BridgeException("ScopeMismatch", "The items span multiple software scopes; split the change per scope. Nothing was written.");
@@ -59,7 +48,49 @@ namespace TiaMcp.Openness.V21
             return preview;
         }
 
+        private void PrepareBatchItems(EngineeringChange change, Project project, JObject[] payloads, JArray rows, List<EngineeringChange> members)
+        {
+            for (int index = 0; index < payloads.Length; index++)
+            {
+                var member = new EngineeringChange
+                {
+                    Id = change.Id, Kind = change.Kind, Payload = payloads[index], Directory = Path.Combine(change.Directory, "items", index.ToString("000")),
+                    ProjectPath = change.ProjectPath, ProjectName = change.ProjectName, Selector = (JObject)change.Selector.DeepClone(),
+                    State = "preparing", PreparedProcessId = change.PreparedProcessId, BatchIndex = index
+                };
+                Directory.CreateDirectory(member.Directory);
+                JObject row;
+                try { row = PrepareEngineeringMutation(member, project); }
+                catch (Exception error) { throw BatchItemFailure(error, index, "The whole change is refused; nothing was written."); }
+                row["index"] = index;
+                row["payload"] = PreviewPayload(member);
+                rows.Add(row);
+                members.Add(member);
+                foreach (var backup in member.Backups) { var copy = (JObject)backup.DeepClone(); copy["index"] = index; change.Backups.Add(copy); }
+            }
+        }
+
         private void ApplyChangeBatch(EngineeringChange change, Project project)
+        {
+            // A fresh shared walk for the apply (OpennessSession.BatchLookups.cs), never the preparation's: the project was
+            // checked against the fingerprint, saved and archived since. It ends with the last item.
+            using (var shared = BeginBatchLookups(project))
+            {
+                MeasureChange(change, "batch-items-preflight", () => { PreflightBatchItems(change, project); return true; });
+                RecordBatchLookups(change, "batch-items-preflight", shared.Lookups, change.BatchMembers.Count);
+                // Nothing was written yet. From the first write on, the index stays on only for the kinds whose apply keeps it exact.
+                bool keep = ChangeBatchRules.KeepsBlockIndexDuringWrites(change.Kind);
+                if (!keep) SwitchOffBlockIndex(shared.Lookups);
+                MeasureChange(change, "batch-items-write", () => { WriteBatchItems(change, project); return true; });
+                RecordBatchLookups(change, "batch-items-write", shared.Lookups, change.BatchMembers.Count);
+                change.PhaseTimings.OfType<JObject>().Last()["blockIndexDuringWrites"] = keep;
+            }
+            // Every kind's apply reads its own write back before it returns.
+            change.Readbacks.Add(new JObject { ["role"] = "batch-items-applied", ["verifiedItems"] = change.BatchMembers.Count });
+            change.Stages.Add("batch_items_verified");
+        }
+
+        private void PreflightBatchItems(EngineeringChange change, Project project)
         {
             // Group preflight: every item is prepared once more, with all of its kind's checks and without backup exports,
             // against the project as it is now, before the first item is written. The stale-revision fingerprint was just
@@ -88,6 +119,10 @@ namespace TiaMcp.Openness.V21
             }
             RequireIndependentItems(probes);
             change.Stages.Add("batch_items_preflighted");
+        }
+
+        private void WriteBatchItems(EngineeringChange change, Project project)
+        {
             for (int index = 0; index < change.BatchMembers.Count; index++)
             {
                 try { ApplyEngineeringMutation(change.BatchMembers[index], project); }
@@ -97,9 +132,6 @@ namespace TiaMcp.Openness.V21
                     throw BatchItemFailure(error, index, index == 0 ? "No item was written before it." : "Items 0.." + (index - 1) + " were already written; recover from the checkpoint.");
                 }
             }
-            // Every kind's apply reads its own write back before it returns.
-            change.Readbacks.Add(new JObject { ["role"] = "batch-items-applied", ["verifiedItems"] = change.BatchMembers.Count });
-            change.Stages.Add("batch_items_verified");
         }
 
         private static BridgeException BatchItemFailure(Exception error, int index, string outcome)
