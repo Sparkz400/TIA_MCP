@@ -78,7 +78,9 @@ namespace TiaMcp.Openness.V21
                 // access, physical download or password/safety acknowledgement occurs.
                 var compiler = plc.Software.GetService<ICompilable>();
                 if (compiler == null) throw new BridgeException("UnsupportedCapability", "The selected PLC does not expose compilation.");
+                bool modifiedBeforeCompile = plc.Project.IsModified;
                 var compiled = compiler.Compile();
+                RecordIfThisReadModified(plc.Project, modifiedBeforeCompile, "simulation_download");
                 var compilationMessages = new JArray();
                 var compilationBudget = new ScanBudget(2000);
                 AddCompileMessages(compiled.Messages, compilationMessages, compilationBudget, 0);

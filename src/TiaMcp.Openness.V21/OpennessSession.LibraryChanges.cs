@@ -998,10 +998,13 @@ namespace TiaMcp.Openness.V21
                     change.State = "applied"; change.Journal["engineeringVerified"] = change.Project != null;
                     change.Journal["persistenceVerified"] = false; change.Journal["runtimeVerified"] = false;
                     LibraryJournal(change, "transaction", "completed");
+                    if (change.Project != null) RecordToolLeftSaveState(change.Project, "change_apply", change.Id, change.Kind);
                     return LibraryChangeView(change);
                 }
                 catch (Exception exception)
                 {
+                    // Past the checkpoint the project's unsaved state is this change's (UnsavedEditRules).
+                    if (change.State == "applying" && change.Project != null) RecordToolLeftSaveState(change.Project, "change_apply", change.Id, change.Kind);
                     change.State = "recovery_required"; change.Journal["failure"] = new JObject { ["code"] = (exception as BridgeException)?.Code ?? "NativeLibraryError", ["message"] = exception.Message, ["details"] = (exception as BridgeException)?.Details, ["nativeExceptionChain"] = NativeFailureText.Chain(exception) };
                     LibraryJournal(change, "transaction", "failed");
                     throw new BridgeException((exception as BridgeException)?.Code ?? "NativeLibraryError", exception.Message, LibraryChangeView(change));

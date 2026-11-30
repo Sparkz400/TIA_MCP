@@ -54,6 +54,7 @@ namespace TiaMcp.Openness.V21
                 ["truncated"] = budget.Truncated, ["visitedItems"] = budget.Used, ["maxVisited"] = maximum, ["warnings"] = warnings,
                 ["devicePath"] = wanted, ["projectModifiedBefore"] = modifiedBefore, ["projectModifiedAfter"] = project.IsModified,
                 ["scope"] = "Configured devices and device items, including built-in submodules. Field availability is independent of traversal completeness. Capture is not transactional." };
+            RecordIfThisReadModified(project, modifiedBefore, "device_inventory");
             return result;
         }
 

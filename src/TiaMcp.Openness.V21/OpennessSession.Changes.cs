@@ -88,6 +88,8 @@ namespace TiaMcp.Openness.V21
                 change.Preview["kind"] = kind;
                 change.Preview["project"] = ProjectInfo(project);
                 change.Preview["isModified"] = project.IsModified;
+                // Kept beside the hash-bound preview: it depends on this session's history, not on the requested change.
+                change.UnsavedEditsAtPrepare = AssessUnsavedEdits(project, "prepare");
                 change.Preview["payload"] = PreviewPayload(change);
                 change.Preview["baseFingerprint"] = change.BaseFingerprint;
                 change.Preview["fingerprintScope"] = "Project save state; hardware identities and network configuration; exposed software scopes, user-block identities/native fingerprints, type/tag-table metadata and selected mutation attributes. Protected blocks reached through native generated system groups use identity/modified/protection/consistency metadata instead of generated payload checksums; owning PLC safety signatures and runtime-group metadata are included. Unexposed vendor data and generated payload bytes are not covered.";
@@ -215,6 +217,7 @@ namespace TiaMcp.Openness.V21
                     // Inside the try: a failed journal write must still end in a resolvable state.
                     WriteChangeJournal(change);
                     InvalidateHmiObservations();
+                    change.UnsavedEditsAtCheckpoint = AssessUnsavedEdits(project, "checkpoint");
                     MeasureChange(change, "checkpoint-save", () => { project.Save(); return true; });
                     change.Stages.Add("prechange_project_saved");
                     change.ArchivePath = Path.Combine(change.Directory, "before.zap21");
@@ -325,6 +328,7 @@ namespace TiaMcp.Openness.V21
                         ? ClassicScreenCapturedFingerprint(change, project, change.HmiEvidence["after-save"] as JObject)
                         : MeasureChange(change, "after-fingerprint", () => EngineeringFingerprint(change, project));
                     change.State = "applied";
+                    RecordToolLeftSaveState(project, "change_apply", change.Id, change.Kind);
                     WriteChangeJournal(change);
                 }
                 catch (Exception ex)
@@ -345,6 +349,8 @@ namespace TiaMcp.Openness.V21
                         catch (Exception fingerprint) { change.Readbacks.Add(new JObject { ["role"] = "after-fingerprint-failure", ["chain"] = NativeFailureText.Chain(fingerprint) }); }
                     else { change.AttributeTarget = null; change.TagBatchTargets = null; change.BatchMembers = null; }
                     change.Stages.Add("change_finished_with_failure");
+                    // Once the checkpoint saved, the project's unsaved state is what this change and its rollback left.
+                    if (change.Stages.Any(stage => (string)stage == "prechange_project_saved")) RecordToolLeftSaveState(project, "change_apply", change.Id, change.Kind);
                     WriteChangeJournal(change);
                     throw new BridgeException((ex as BridgeException)?.Code ?? "EngineeringError", ex.Message, ChangeView(change));
                 }
@@ -561,6 +567,7 @@ namespace TiaMcp.Openness.V21
 
         // preview.isModified is fixed at change_prepare (the preview is hash-bound); this says what apply saved since.
         // Read from the progress milestones (checkpointSaved, saved), so every kind's save stages count the same way there and here.
+        // unsavedEditsNotByThisTool is the latest UnsavedEditRules assessment: right before the checkpoint save once apply reached it, else at prepare.
         private static JObject ProjectSaveView(EngineeringChange change, JObject progress)
         {
             string Milestone(string name) => (progress?["milestones"] as JArray)?.OfType<JObject>().FirstOrDefault(m => m.Value<string>("milestone") == name)?.Value<string>("status");
@@ -568,8 +575,13 @@ namespace TiaMcp.Openness.V21
                 ["isModifiedAtPrepare"] = change.Preview?["isModified"]?.DeepClone(),
                 ["savedBeforeApply"] = Milestone("checkpointSaved") == "done",
                 ["savedAfterApply"] = Milestone("saved") == "done",
-                ["note"] = "preview.isModified is the state at change_prepare. savedBeforeApply is the checkpointSave of change_apply, which writes the in-memory edits before its recovery archive; savedAfterApply is its final save." };
+                ["unsavedEditsNotByThisTool"] = (change.UnsavedEditsAtCheckpoint ?? change.UnsavedEditsAtPrepare)?["unsavedEditsNotByThisTool"]?.DeepClone(),
+                ["unsavedEdits"] = UnsavedEditsView(change),
+                ["note"] = "preview.isModified is the state at change_prepare. savedBeforeApply is the checkpointSave of change_apply, which writes the in-memory edits before its recovery archive; savedAfterApply is its final save. unsavedEditsNotByThisTool true: that checkpoint saves (or saved) edits this tool did not make; null: undetermined, see unsavedEdits." };
         }
+
+        private static JObject UnsavedEditsView(EngineeringChange change) => change.UnsavedEditsAtPrepare == null && change.UnsavedEditsAtCheckpoint == null ? null
+            : new JObject { ["signal"] = UnsavedEditRules.Signal, ["atPrepare"] = change.UnsavedEditsAtPrepare?.DeepClone(), ["atCheckpoint"] = change.UnsavedEditsAtCheckpoint?.DeepClone() };
 
         // How often this change's fingerprints read the whole project and how often they reused the last read of the same saved state.
         private static JObject FingerprintContentView(EngineeringChange change) => new JObject { ["fullReads"] = change.ProjectContentReads, ["reusedForSavedState"] = change.ProjectContentReuses };
@@ -595,6 +607,7 @@ namespace TiaMcp.Openness.V21
             var data = new JObject { ["changeId"] = change.Id, ["kind"] = change.Kind, ["state"] = change.State,
                 ["updatedAtUtc"] = DateTime.UtcNow.ToString("O"), ["projectPath"] = change.ProjectPath,
                 ["previewHash"] = change.PreviewHash, ["baseFingerprint"] = change.BaseFingerprint, ["afterFingerprint"] = change.AfterFingerprint,
+                ["unsavedEdits"] = UnsavedEditsView(change),
                 ["fingerprintCoverage"] = change.FingerprintCoverage?.DeepClone(),
                 ["preview"] = change.Preview?.DeepClone(), ["idempotencyKey"] = change.IdempotencyKey,
                 ["recoveryArchive"] = change.ArchivePath, ["recoveryArchiveSha256"] = change.ArchiveHash,
@@ -634,6 +647,8 @@ namespace TiaMcp.Openness.V21
             internal DateTime PreparedUtc = DateTime.UtcNow;
             internal JObject Selector, Payload, Preview, Compilation, RecoveredProject, SafetyAfter, ScratchSecurity, TechnologyAfter, FingerprintCoverage;
             internal JObject HmiEvidence, HmiBeforeManifest, TagTableEvidence, CompileBaseline;
+            // UnsavedEditRules assessments at change_prepare and right before the checkpoint save; outside the hash-bound preview.
+            internal JObject UnsavedEditsAtPrepare, UnsavedEditsAtCheckpoint;
             internal JArray HardwareBeforeManifest;
             internal string[] BlockNames = Array.Empty<string>();
             internal string[] ObjectNames = Array.Empty<string>();

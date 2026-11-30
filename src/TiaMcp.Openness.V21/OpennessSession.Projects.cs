@@ -168,7 +168,9 @@ namespace TiaMcp.Openness.V21
             {
                 _projectContent.Clear();
                 InvalidateHmiObservations();
+                result["unsavedEdits"] = AssessUnsavedEdits(project, "save");
                 project.Save();
+                RecordToolLeftSaveState(project, "project_save");
             }
             result["saved"] = modified;
             result["isModifiedAfter"] = project.IsModified;
