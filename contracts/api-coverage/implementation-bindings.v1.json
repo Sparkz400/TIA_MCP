@@ -1372,8 +1372,8 @@
     },
     {
       "path": "src/TiaMcp.Core/Inventory/InventoryStore.cs",
-      "sha256": "a7dc7ba87b1da1e7775785226d68cc517ed9f4764e6b22601d23c6cae4c61afb",
-      "bytes": 5566
+      "sha256": "bb861e6412df4115464860aff0d7145760fa036af870f364dded7d3bd4cae240",
+      "bytes": 5582
     },
     {
       "path": "src/TiaMcp.Core/Inventory/SiemensWebIdentity.cs",
@@ -2037,8 +2037,8 @@
     },
     {
       "path": "src/TiaMcp.Host/EngineeringTools.cs",
-      "sha256": "bef435aefa814061e6575b1cd485d550435cec2dc21d8c1a1e5ac54f2a1b6fb7",
-      "bytes": 53816
+      "sha256": "cd2df1dc82b7758ab97c2ce61b315afeb33ba09c6e95a2b1ee3fbee30230ce57",
+      "bytes": 53796
     },
     {
       "path": "src/TiaMcp.Host/GraphTools.cs",
@@ -2742,8 +2742,8 @@
     },
     {
       "path": "src/TiaMcp.Openness.V21/HmiInspectionRules.cs",
-      "sha256": "5743e83f5fbc22cbb75269adc0ab21270b221b1409df77d8a619507635817307",
-      "bytes": 26860
+      "sha256": "c66a2727a0d4938a7ffaef168c520ff72f3d930b47036950041ea5c129fc057b",
+      "bytes": 27458
     },
     {
       "path": "src/TiaMcp.Openness.V21/HmiInternalTagCreation.cs",
@@ -3042,8 +3042,8 @@
     },
     {
       "path": "src/TiaMcp.Openness.V21/OpennessSession.Hmi.cs",
-      "sha256": "4d4079bb0aa609fddf0a5331c60310fc00b6eb39dae7ac63e7f6ed3166f184f8",
-      "bytes": 66432
+      "sha256": "52f078d5a5442efde51beb628ce225c0568e8b39757b4d617283e226506cee43",
+      "bytes": 67629
     },
     {
       "path": "src/TiaMcp.Openness.V21/OpennessSession.HmiBehaviors.cs",
@@ -4704,8 +4704,8 @@
         {
           "path": "src/TiaMcp.Core/Inventory/InventoryStore.cs",
           "name": "Page",
-          "line": 65,
-          "endLine": 80,
+          "line": 68,
+          "endLine": 83,
           "sha256": "4891246b22de30076116cea6286dc3557ccc108f781b60aa284621ea891f4598"
         },
         {
@@ -5706,8 +5706,8 @@
         {
           "path": "src/TiaMcp.Core/Inventory/InventoryStore.cs",
           "name": "Page",
-          "line": 65,
-          "endLine": 80,
+          "line": 68,
+          "endLine": 83,
           "sha256": "4891246b22de30076116cea6286dc3557ccc108f781b60aa284621ea891f4598"
         },
         {
@@ -8271,8 +8271,8 @@
         {
           "path": "src/TiaMcp.Core/Inventory/InventoryStore.cs",
           "name": "Release",
-          "line": 62,
-          "endLine": 62,
+          "line": 65,
+          "endLine": 65,
           "sha256": "91fa86be069c23af8bf711f5f11efb408add511ec56922576e3bcdc062cbacdb"
         },
         {
@@ -13480,8 +13480,8 @@
         {
           "path": "src/TiaMcp.Core/Inventory/InventoryStore.cs",
           "name": "Page",
-          "line": 65,
-          "endLine": 80,
+          "line": 68,
+          "endLine": 83,
           "sha256": "4891246b22de30076116cea6286dc3557ccc108f781b60aa284621ea891f4598"
         },
         {
@@ -15047,8 +15047,8 @@
         {
           "path": "src/TiaMcp.Core/Inventory/InventoryStore.cs",
           "name": "Page",
-          "line": 65,
-          "endLine": 80,
+          "line": 68,
+          "endLine": 83,
           "sha256": "4891246b22de30076116cea6286dc3557ccc108f781b60aa284621ea891f4598"
         },
         {
@@ -15783,8 +15783,8 @@
         {
           "path": "src/TiaMcp.Core/Inventory/InventoryStore.cs",
           "name": "Get",
-          "line": 56,
-          "endLine": 60,
+          "line": 59,
+          "endLine": 63,
           "sha256": "c3e4bf96ed55fda17998b43ba73c4693ceab595e02ae2f37c0fedd50b52446d9"
         },
         {
@@ -16303,8 +16303,8 @@
         {
           "path": "src/TiaMcp.Core/Inventory/InventoryStore.cs",
           "name": "Page",
-          "line": 65,
-          "endLine": 80,
+          "line": 68,
+          "endLine": 83,
           "sha256": "4891246b22de30076116cea6286dc3557ccc108f781b60aa284621ea891f4598"
         },
         {
@@ -16654,8 +16654,8 @@
         {
           "path": "src/TiaMcp.Core/Inventory/InventoryStore.cs",
           "name": "Get",
-          "line": 56,
-          "endLine": 60,
+          "line": 59,
+          "endLine": 63,
           "sha256": "c3e4bf96ed55fda17998b43ba73c4693ceab595e02ae2f37c0fedd50b52446d9"
         },
         {
@@ -22568,8 +22568,8 @@
         {
           "path": "src/TiaMcp.Core/Inventory/InventoryStore.cs",
           "name": "Page",
-          "line": 65,
-          "endLine": 80,
+          "line": 68,
+          "endLine": 83,
           "sha256": "4891246b22de30076116cea6286dc3557ccc108f781b60aa284621ea891f4598"
         },
         {
@@ -26203,8 +26203,8 @@
         {
           "path": "src/TiaMcp.Core/Inventory/InventoryStore.cs",
           "name": "Page",
-          "line": 65,
-          "endLine": 80,
+          "line": 68,
+          "endLine": 83,
           "sha256": "4891246b22de30076116cea6286dc3557ccc108f781b60aa284621ea891f4598"
         },
         {
@@ -29196,8 +29196,8 @@
         {
           "path": "src/TiaMcp.Core/Inventory/InventoryStore.cs",
           "name": "Release",
-          "line": 62,
-          "endLine": 62,
+          "line": 65,
+          "endLine": 65,
           "sha256": "91fa86be069c23af8bf711f5f11efb408add511ec56922576e3bcdc062cbacdb"
         },
         {
@@ -31122,8 +31122,8 @@
         {
           "path": "src/TiaMcp.Core/Inventory/InventoryStore.cs",
           "name": "Page",
-          "line": 65,
-          "endLine": 80,
+          "line": 68,
+          "endLine": 83,
           "sha256": "4891246b22de30076116cea6286dc3557ccc108f781b60aa284621ea891f4598"
         },
         {
@@ -38985,8 +38985,8 @@
         {
           "path": "src/TiaMcp.Core/Inventory/InventoryStore.cs",
           "name": "Page",
-          "line": 65,
-          "endLine": 80,
+          "line": 68,
+          "endLine": 83,
           "sha256": "4891246b22de30076116cea6286dc3557ccc108f781b60aa284621ea891f4598"
         },
         {
@@ -45276,8 +45276,8 @@
         {
           "path": "src/TiaMcp.Core/Inventory/InventoryStore.cs",
           "name": "Page",
-          "line": 65,
-          "endLine": 80,
+          "line": 68,
+          "endLine": 83,
           "sha256": "4891246b22de30076116cea6286dc3557ccc108f781b60aa284621ea891f4598"
         },
         {
@@ -46628,8 +46628,8 @@
         {
           "path": "src/TiaMcp.Core/Inventory/InventoryStore.cs",
           "name": "Page",
-          "line": 65,
-          "endLine": 80,
+          "line": 68,
+          "endLine": 83,
           "sha256": "4891246b22de30076116cea6286dc3557ccc108f781b60aa284621ea891f4598"
         },
         {
@@ -50700,8 +50700,8 @@
         {
           "path": "src/TiaMcp.Core/Inventory/InventoryStore.cs",
           "name": "Page",
-          "line": 65,
-          "endLine": 80,
+          "line": 68,
+          "endLine": 83,
           "sha256": "4891246b22de30076116cea6286dc3557ccc108f781b60aa284621ea891f4598"
         },
         {
@@ -56053,8 +56053,8 @@
         {
           "path": "src/TiaMcp.Core/Inventory/InventoryStore.cs",
           "name": "Page",
-          "line": 65,
-          "endLine": 80,
+          "line": 68,
+          "endLine": 83,
           "sha256": "4891246b22de30076116cea6286dc3557ccc108f781b60aa284621ea891f4598"
         },
         {
@@ -66004,8 +66004,8 @@
         {
           "path": "src/TiaMcp.Core/Inventory/InventoryStore.cs",
           "name": "Page",
-          "line": 65,
-          "endLine": 80,
+          "line": 68,
+          "endLine": 83,
           "sha256": "4891246b22de30076116cea6286dc3557ccc108f781b60aa284621ea891f4598"
         },
         {
@@ -71362,8 +71362,8 @@
         {
           "path": "src/TiaMcp.Core/Inventory/InventoryStore.cs",
           "name": "Page",
-          "line": 65,
-          "endLine": 80,
+          "line": 68,
+          "endLine": 83,
           "sha256": "4891246b22de30076116cea6286dc3557ccc108f781b60aa284621ea891f4598"
         },
         {
@@ -72685,8 +72685,8 @@
         {
           "path": "src/TiaMcp.Core/Inventory/InventoryStore.cs",
           "name": "Page",
-          "line": 65,
-          "endLine": 80,
+          "line": 68,
+          "endLine": 83,
           "sha256": "4891246b22de30076116cea6286dc3557ccc108f781b60aa284621ea891f4598"
         },
         {
@@ -73687,8 +73687,8 @@
         {
           "path": "src/TiaMcp.Core/Inventory/InventoryStore.cs",
           "name": "Page",
-          "line": 65,
-          "endLine": 80,
+          "line": 68,
+          "endLine": 83,
           "sha256": "4891246b22de30076116cea6286dc3557ccc108f781b60aa284621ea891f4598"
         },
         {
@@ -88929,8 +88929,8 @@
         {
           "path": "src/TiaMcp.Core/Inventory/InventoryStore.cs",
           "name": "Page",
-          "line": 65,
-          "endLine": 80,
+          "line": 68,
+          "endLine": 83,
           "sha256": "4891246b22de30076116cea6286dc3557ccc108f781b60aa284621ea891f4598"
         },
         {
