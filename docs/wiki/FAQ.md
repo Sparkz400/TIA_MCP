@@ -30,6 +30,8 @@ Typed LAD/FBD support is tied to exact CPU, firmware and route profiles. The sec
 
 Changes are not transactions across Siemens calls. Each applied change has a checkpoint and journal for recovery; see the [engineering workflow](https://github.com/Sparkz400/TIA_MCP/blob/main/docs/guides/engineering-workflows.md).
 
+The checkpoint saves the whole project first, including unsaved edits someone made in the TIA editor. Change results warn about such edits (`projectSave.unsavedEditsNotByThisTool`); see [unsaved edits](https://github.com/Sparkz400/TIA_MCP/blob/main/docs/guides/engineering-workflows.md#unsaved-edits-that-are-not-this-tools).
+
 For bounded Classic screen imports, a verified restoration can keep the same
 project open. A completed edit with a lost response also has an evidence-based
 lock reconciliation path. Unverified recovery still holds the lock. See

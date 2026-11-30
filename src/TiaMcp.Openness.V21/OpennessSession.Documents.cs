@@ -59,6 +59,7 @@ namespace TiaMcp.Openness.V21
                         throw new BridgeException("ProjectSideEffect", "Source generation left an external source in the project that could not be removed.", new JObject { ["externalSources"] = removed });
                     result["export"] = new JObject { ["artifacts"] = DirectoryArtifacts(directory, "text/plain"), ["removedExternalSources"] = removed,
                         ["projectModifiedBefore"] = modifiedBefore, ["projectModifiedAfter"] = project.IsModified };
+                    RecordIfThisReadModified(project, modifiedBefore, "generated_source_read");
                 }
             }
             result["completeness"] = new JObject { ["complete"] = true, ["scope"] = format == "simaticSd" ? "Native SIMATIC SD document export of one " + kind : "Native generated external source of one " + kind + " without dependencies",

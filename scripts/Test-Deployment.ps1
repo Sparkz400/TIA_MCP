@@ -50,6 +50,31 @@ $interactive = (& $generator -BundlePath 'C:\TIA MCP' -SshHost 'tia-vm' -Session
 $interactiveCommand = [Text.Encoding]::Unicode.GetString([Convert]::FromBase64String(($interactive.mcpServers.'tia-v21'.args[-1] -split ' ')[-1]))
 Assert-Check ($interactiveCommand -match ' -InteractiveSession(?:;|$)') 'Explicit interactive mode was lost in the SSH command.'
 Assert-Rejected { & $generator -BundlePath 'C:\TiaMcp' -SessionMode Auto } 'An implicit fallback mode was accepted.'
+# The developer checkout route starts the checkout's Debug Host directly with explicit worker and artifact paths.
+$checkoutRoot = [IO.Path]::GetFullPath((Split-Path $PSScriptRoot -Parent)).TrimEnd('\')
+$checkout = (& $generator -CheckoutPath $checkoutRoot -Toolsets 'core,hmi' -TimeoutSeconds 600 -GitExecutable 'C:\Program Files\Git\cmd\git.exe' -UaClientIdentity default -WarningAction SilentlyContinue) | ConvertFrom-Json
+$checkoutServer = $checkout.mcpServers.'tia-v21'
+Assert-Check ($checkoutServer.command -ceq ($checkoutRoot + '\src\TiaMcp.Host\bin\Debug\net10.0-windows\TiaMcp.Host.exe')) 'Checkout configuration does not start the checkout Debug Host.'
+$checkoutArgs = @($checkoutServer.args)
+function Get-OptionValue([object[]]$Arguments, [string]$Name) { $index = [Array]::IndexOf($Arguments, $Name); if ($index -lt 0 -or $index + 1 -ge $Arguments.Count) { $null } else { $Arguments[$index + 1] } }
+Assert-Check ((Get-OptionValue $checkoutArgs '--worker') -ceq ($checkoutRoot + '\src\TiaMcp.Openness.V21\bin\Debug\net48\TiaMcp.Openness.V21.exe')) 'Checkout configuration lost the Debug engineering worker.'
+Assert-Check ((Get-OptionValue $checkoutArgs '--sim-worker') -ceq ($checkoutRoot + '\src\TiaMcp.Simulator.V8\bin\Debug\net48\TiaMcp.Simulator.V8.exe')) 'Checkout configuration lost the Debug simulator worker.'
+Assert-Check ((Get-OptionValue $checkoutArgs '--artifacts') -ceq ($checkoutRoot + '\artifacts')) 'Checkout configuration lost the checkout artifact directory.'
+Assert-Check ((Get-OptionValue $checkoutArgs '--timeout-seconds') -ceq '600') 'Checkout configuration lost the timeout.'
+Assert-Check ((Get-OptionValue $checkoutArgs '--toolsets') -ceq 'core,hmi') 'Checkout configuration lost the toolsets.'
+Assert-Check ((Get-OptionValue $checkoutArgs '--git-executable') -ceq 'C:\Program Files\Git\cmd\git.exe' -and (Get-OptionValue $checkoutArgs '--ua-client-identity') -ceq 'default') 'Checkout configuration lost a Host option.'
+Assert-Check (@($checkoutArgs | Where-Object { $_ -like '*Start-TiaMcp*' -or $_ -eq '-StrictBundle' }).Count -eq 0) 'Checkout configuration went through the bundle launcher.'
+$checkoutCustom = (& $generator -CheckoutPath ($checkoutRoot + '\') -ArtifactsDirectory 'D:\Tia Data' -TiaApiDirectory 'C:\TIA API' -SimulatorApiDirectory 'C:\SIM API' -ServerName 'tia-v21-dev' -WarningAction SilentlyContinue) | ConvertFrom-Json
+$customArgs = @($checkoutCustom.mcpServers.'tia-v21-dev'.args)
+Assert-Check ((Get-OptionValue $customArgs '--artifacts') -ceq 'D:\Tia Data' -and (Get-OptionValue $customArgs '--api-dir') -ceq 'C:\TIA API' -and (Get-OptionValue $customArgs '--sim-api-dir') -ceq 'C:\SIM API') 'Checkout overrides were lost.'
+Assert-Check ($null -eq (Get-OptionValue $customArgs '--toolsets') -and $checkoutCustom.mcpServers.'tia-v21-dev'.command -like ($checkoutRoot + '\src\*')) 'Checkout configuration with a trailing separator or server name changed.'
+Assert-Check (((& $generator -BundlePath 'C:\TiaMcp' -ServerName 'tia-release') | ConvertFrom-Json).mcpServers.'tia-release'.command -eq 'powershell.exe') 'Bundle configuration ignored the server name.'
+foreach ($bundleOnly in @(@{ SshHost = 'tia-vm' }, @{ StrictBundle = $true }, @{ SessionMode = 'InteractiveUser' }, @{ ConnectTimeoutSeconds = 5 }, @{ BundlePath = 'C:\TiaMcp' })) {
+    Assert-Rejected { & $generator -CheckoutPath $checkoutRoot @bundleOnly -WarningAction SilentlyContinue } ('Checkout configuration accepted a bundle-only parameter: ' + ($bundleOnly.Keys -join ','))
+}
+Assert-Rejected { & $generator -CheckoutPath 'C:\Windows' } 'A folder without TiaMcp.slnx was accepted as a checkout.' 'TiaMcp.slnx'
+foreach ($path in @('relative/path','C:\x\..\y','C:\bad*path')) { Assert-Rejected { & $generator -CheckoutPath $path } ('Unsafe checkout path accepted: ' + $path) 'fully qualified' }
+Assert-Rejected { & $generator -CheckoutPath $checkoutRoot -ServerName 'tia v21' } 'A server name with a space was accepted.'
 
 $repoRoot = [IO.Path]::GetFullPath((Split-Path $PSScriptRoot -Parent))
 $testRoot = Join-Path $repoRoot ('artifacts/deployment-tests-' + [Guid]::NewGuid().ToString('N'))
