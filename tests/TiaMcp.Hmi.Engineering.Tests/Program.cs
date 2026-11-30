@@ -367,6 +367,13 @@ Check("Classic export timestamp normalization is narrow and rejects unknown shap
     Reject(() => HmiPreservationRules.ClassicContentHash(first.Replace("<Created>", "<Created custom='payload'>")));
     var nested = first.Replace("<UnknownX>", "<Created>2026-10-08T00:00:00Z</Created><UnknownX>");
     Assert(HmiPreservationRules.ClassicContentHash(nested) != HmiPreservationRules.ClassicContentHash(nested.Replace("00:00:00Z", "00:00:01Z")));
+    // The capture hashes the document it already parsed; that equals hashing the text and leaves the document unchanged.
+    foreach (string text in new[] { first, second, nested, xml, "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n" + first.Replace("><", ">\n  <") }) {
+        var parsed = HmiPreservationRules.ReadXml(text);
+        string before = parsed.ToString(SaveOptions.DisableFormatting);
+        Assert(HmiPreservationRules.ClassicContentHash(parsed) == HmiPreservationRules.ClassicContentHash(text));
+        Assert(parsed.ToString(SaveOptions.DisableFormatting) == before);
+    }
 });
 Check("Partial native exports never establish a complete content fingerprint", () => {
     var artifacts = new Dictionary<string, string> { ["/a"] = new string('a', 64) };

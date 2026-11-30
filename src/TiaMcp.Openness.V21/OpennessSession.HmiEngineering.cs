@@ -293,7 +293,8 @@ namespace TiaMcp.Openness.V21
                 var xml = HmiPreservationRules.ReadXml(File.ReadAllText(path));
                 if (xml.Root?.Name == System.Xml.Linq.XName.Get("Document") && xml.Descendants().Any(e => e.Name.LocalName.StartsWith("Hmi.", StringComparison.Ordinal)))
                 {
-                    artifact["contentSha256"] = HmiPreservationRules.ClassicContentHash(File.ReadAllText(path));
+                    // The document parsed above, not a second read and parse of the same file (a capture holds up to 2048 of them).
+                    artifact["contentSha256"] = HmiPreservationRules.ClassicContentHash(xml);
                     artifact["normalization"] = "Classic-only /Document/DocumentInfo/Created export timestamp; no content fields removed";
                 }
             }
@@ -536,6 +537,11 @@ namespace TiaMcp.Openness.V21
                 RequireHmiScope(change, compiled);
                 change.HmiEvidence["preImport"] = compiled;
                 change.HmiEvidence["baselineCompileChangedCapture"] = compiled.Value<string>("contentHash") != change.HmiBeforeManifest.Value<string>("contentHash");
+                // A deferred admission proves the prepared content here, before any import. preImport is already set,
+                // so the failure path proves the scope untouched against this capture and reports not_applied.
+                string stale = change.Kind == "hmi_classic_screen_edit" ? ClassicScreenAdmissionRules.PreImportStaleReason(change.HmiEvidence.Value<string>("admissionContentProof"),
+                    change.HmiBeforeManifest.Value<string>("contentHash"), compiled.Value<string>("contentHash")) : null;
+                if (stale != null) throw new BridgeException("StaleRevision", stale);
                 // Recorded, not refused: such a baseline is a valid diagnostics reference but did not exercise the generator.
                 if (change.Kind == "hmi_classic_screen_edit")
                     change.HmiEvidence["baselineCompileSkippedGeneration"] = ClassicScreenCompileRules.SkippedGeneration(change.HmiEvidence["baselineCompile"] as JObject);
