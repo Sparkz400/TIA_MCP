@@ -88,5 +88,32 @@ static class ClassicScreenEditTests
             Assert(Hash("copy.ap21", "save1", false, 'a', true) == Hash("recovered.ap21", "save2", true, 'a', true));
             Assert(Hash("copy.ap21", "save1", false, 'a', true) != Hash("recovered.ap21", "save2", true, 'b', true));
         });
+        check("Admission defers the screen export only for a prepared, unmodified project at its prepared save time", () => {
+            string prepared = new string('a', 64);
+            string baseFingerprint = HmiEngineeringRules.ClassicScreenFingerprint("copy.ap21", "save1", false, prepared, false);
+            string Deferred(string state = "prepared", string path = "copy.ap21", string saved = "save1", bool dirty = false, bool independent = false, string fingerprint = null, string content = null)
+                => ClassicScreenAdmissionRules.DeferredContentHash(state, fingerprint ?? baseFingerprint, content ?? prepared, path, saved, dirty, independent);
+            Assert(Deferred() == prepared);
+            // The deferred hash reproduces the prepared fingerprint, so mutation begin, dispatch and the stale check agree.
+            Assert(HmiEngineeringRules.ClassicScreenFingerprint("copy.ap21", "save1", false, Deferred(), false) == baseFingerprint);
+            Assert(Deferred(dirty: true) == null);                   // unsaved edits now
+            Assert(Deferred(saved: "save2") == null);                // saved since preparation
+            Assert(Deferred(path: "moved.ap21") == null);            // another project or location
+            Assert(Deferred(independent: true) == null);             // recovery comparison of a retrieved copy
+            foreach (string state in new[] { "preparing", "checkpointing", "applying", "applied", "rolled_back", "recovery_required", null })
+                Assert(Deferred(state: state) == null);              // preparation itself, and every outcome or restore check
+            Assert(Deferred(fingerprint: HmiEngineeringRules.ClassicScreenFingerprint("copy.ap21", "save1", true, prepared, false)) == null); // prepared with unsaved edits
+            Assert(Deferred(fingerprint: "") == null && Deferred(content: "") == null && Deferred(content: "not-a-hash") == null);
+            Assert(Deferred(saved: "") == null);
+        });
+        check("A deferred admission refuses at the pre-import capture when the scope differs from the prepared one", () => {
+            string prepared = new string('a', 64), other = new string('b', 64);
+            Assert(ClassicScreenAdmissionRules.PreImportStaleReason(ClassicScreenAdmissionRules.Deferred, prepared, prepared) == null);
+            Assert(ClassicScreenAdmissionRules.PreImportStaleReason(ClassicScreenAdmissionRules.Deferred, prepared, other)?.Contains("No screen was imported") == true);
+            Assert(ClassicScreenAdmissionRules.PreImportStaleReason(ClassicScreenAdmissionRules.Deferred, prepared, null) != null);
+            // An admission that exported the scope keeps the earlier rule: a difference after the checkpoint is the compiler's and is recorded.
+            Assert(ClassicScreenAdmissionRules.PreImportStaleReason(ClassicScreenAdmissionRules.Captured, prepared, other) == null);
+            Assert(ClassicScreenAdmissionRules.PreImportStaleReason(null, prepared, other) == null);
+        });
     }
 }

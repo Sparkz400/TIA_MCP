@@ -183,7 +183,12 @@ namespace TiaMcp.Openness.V21
             // must not force a PLC compile merely to edit a screen. Keep project-state stale guards.
             if (change.Kind == "hmi_classic_screen_edit")
             {
-                string contentHash = HmiEngineeringFingerprint(change, project);
+                // An unmodified project at its prepared save time defers the admission's content proof to the pre-import capture.
+                string contentHash = ClassicScreenAdmissionRules.DeferredContentHash(change.State, change.BaseFingerprint, change.HmiBeforeManifest?.Value<string>("contentHash"),
+                    project.Path.FullName, project.LastModified.ToString("O"), project.IsModified, locationIndependent);
+                if (change.State == "prepared" && change.HmiEvidence != null)
+                    change.HmiEvidence["admissionContentProof"] = contentHash != null ? ClassicScreenAdmissionRules.Deferred : ClassicScreenAdmissionRules.Captured;
+                contentHash = contentHash ?? HmiEngineeringFingerprint(change, project);
                 change.FingerprintCoverage = new JObject { ["policyVersion"] = 1, ["complete"] = false,
                     ["scopePolicy"] = HmiPreservationRules.ClassicScreenPolicy, ["nativeFingerprintBlocks"] = 0,
                     ["limitations"] = new JArray(HmiPreservationRules.ClassicScreenExportNote, "PLC and hardware content is not fingerprinted; project path, last save time and unsaved-state flag are checked.") };

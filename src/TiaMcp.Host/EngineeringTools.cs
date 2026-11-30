@@ -231,7 +231,13 @@ public sealed partial class TiaTools
             catch (Exception error) when (error is BridgeException or IOException or UnauthorizedAccessException)
             { return Failure(error as BridgeException ?? new BridgeException("ArtifactUnavailable", error.Message)); }
         if (kind == "hmi_classic_screen_edit")
-            try { request = ClassicScreenArtifactPayload(payload); }
+            try
+            {
+                var screens = ClassicScreenArtifactPayload(payload);
+                // Every member's XML is now inline; refuse a batch above the bridge request with an ordered split, before sending.
+                TiaMcp.Core.Engineering.ClassicScreenBatchBudget.Require(screens);
+                request = screens;
+            }
             catch (Exception error) when (error is BridgeException or IOException or UnauthorizedAccessException or JsonException or InvalidOperationException or ArgumentException)
             { return Failure(error as BridgeException ?? new BridgeException("HmiCandidateUnavailable", error.Message)); }
         // TiaMcp.Graph targets net10 and cannot load in the net48 worker, so GRAPH documents are validated here before native preparation.
