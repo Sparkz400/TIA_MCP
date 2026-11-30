@@ -164,6 +164,17 @@ its RT application share the station name (CHANGELOG, Fixed).
 - [ ] **`device_inventory` without `devicePath` failed with `InventoryFailure`** ("Inventory input or artifact could not
   be processed") on the same project; `hardware_inspect` with the device path (not its item) answered `HardwareNotFound`.
   Reproduce on an owned fixture and find the cause.
+- [ ] **Unsaved edits of the user saved by the checkpoint:** the user edited library blocks and constants in the TIA
+  editor while changes were applied, and only asking them showed that `checkpointSave` would save those edits too.
+  Change results now carry `projectSave.unsavedEditsNotByThisTool`, judged on `IsModified`/`LastModified` against the
+  save state this worker session last left ([engineering workflows](guides/engineering-workflows.md#unsaved-edits-that-are-not-this-tools);
+  offline tests only). Check natively on an owned fixture: an editor edit (a block, a constant, a library type and a
+  screen) sets `IsModified` and gives `true` at prepare and at the checkpoint; an apply with `save: false` gives `null`;
+  a save in the editor followed by an edit gives `true`.
+- [ ] **Developer worker route, native check:** `New-McpConfiguration.ps1 -CheckoutPath` starts the checkout's Debug
+  Host and workers ([developer checkout route](guides/deployment.md#developer-checkout-route); offline tests only).
+  Run it once from a client with a granted AllowList: attach, a read and `host_build_identity` before and after a worker
+  rebuild.
 
 ## Audit follow-ups (25 November)
 
