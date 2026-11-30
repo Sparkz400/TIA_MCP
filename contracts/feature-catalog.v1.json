@@ -5943,7 +5943,7 @@
       ],
       "limitations": [
         "Owned instances created by the run only; no TIA project or download. The by-age case uses folders whose file times the runner set back, not aged storage.",
-        "Not covered: a held link to an archive and storage left by another worker (orphaned) — orphaned instances are listed by sim_status, not deleted."
+        "Not covered: a held link to an archive and storage left by another worker (orphaned) \u2014 orphaned instances are listed by sim_status, not deleted."
       ]
     },
     {
@@ -30592,6 +30592,51 @@
       "prerequisites": [
         "Installed TIA V21 Openness; optional matching WinCC family module for native reads",
         "Exact accessible project/device/runtime profile, license and protection state"
+      ],
+      "acceptanceCriteria": [
+        "AC-identity",
+        "AC-completeness",
+        "AC-evidence"
+      ]
+    },
+    {
+      "featureId": "library_locate",
+      "domain": "libraries",
+      "title": "Locate undefined blocks and PLC data types in libraries",
+      "mcpTools": [
+        "library_locate"
+      ],
+      "changeKind": null,
+      "api": {
+        "status": "available",
+        "reasons": [
+          "Reads the public library metadata library_query reads (ILibrary.TypeFolder and MasterCopyFolder, LibraryType.Name, Guid and Versions, LibraryTypeVersion.VersionNumber, State and IsDefault, MasterCopyContentDescription.ContentName), the PLC block and type groups, TiaPortal.GlobalLibraries and GlobalLibraries.GetGlobalLibraryInfos(); no new native call. Undefined names come from a recorded compile result, whose public CompilerResultMessage carries localized text only (openness-gaps G-013)."
+        ]
+      },
+      "implementation": {
+        "status": "partial",
+        "limitations": [
+          "Read-only. Never compiles, opens, copies or instantiates: names come from the request, a compile result's unresolvedSymbols, or the compile of an in-session or journaled change (changeId, or the newest in-session compile for plcPath).",
+          "Searches the selected project's library and the global libraries already open in TIA or through library_open. Closed catalog libraries are listed under notSearchedLibraries and hinted by name prefix only; they are not searched.",
+          "Names are compared exactly, then case-insensitively; namespaces are not compared. A compiler kind Block matches code-block types, Data type matches PLC data types and code-block types; other type families (HMI, drive, document) are listed but never recommended. Master copies match on their name or a content name.",
+          "The recommended version is the committed default, else the highest committed version, never one of a type marked do-not-use; a name in several libraries, or several types of one name, is ambiguous without a recommendation. A library walk that is truncated or hits an unloadable unnamed element makes a missing name unknown, not notFound.",
+          "Compile-derived names use the English UI message text (UnresolvedSymbolRules); other UI languages list nothing. referencedBy is the compiler message location; the program is not searched for callers.",
+          "Not natively qualified."
+        ]
+      },
+      "qualification": {
+        "status": "unverified",
+        "evidenceIds": []
+      },
+      "availability": {
+        "status": "conditional",
+        "reasons": [
+          "Requires installed/licensed V21 products, Openness authorization and an open project; global libraries must already be open to be searched."
+        ]
+      },
+      "prerequisites": [
+        "TIA V21 and an authorized engineering session.",
+        "An open project; for compile-derived names, an applied compiling change (plc_compile) in this worker session or its saved journal."
       ],
       "acceptanceCriteria": [
         "AC-identity",

@@ -4,7 +4,7 @@
   "frozenFrom": {
     "catalog": "contracts/feature-catalog.v1.json",
     "catalogVersion": "0.5.5",
-    "catalogSha256": "c0713319af229a3931cd8640c531a03178d98586039123ca26a5e9d981a88b4d",
+    "catalogSha256": "865d30b43dc951d428c36ea333cea147c4ef125df05562571658be99bef8e90a",
     "ledger": "docs/plans/release-obligations-20261015.json",
     "ledgerSha256": "5ad6d7bbf56bafce83a0016aaa5e48d0fda369dce536f7e1d1c7ec696ba1146d"
   },
@@ -12,19 +12,19 @@
     21
   ],
   "summary": {
-    "features": 497,
+    "features": 498,
     "support": {
       "descoped": 1,
       "limited": 347,
       "shipped": 116,
       "unavailable_target": 12,
-      "unqualified": 21
+      "unqualified": 22
     },
     "cells": {
       "blocked": 72,
       "bound": 2105,
       "descoped": 3,
-      "open": 63
+      "open": 66
     },
     "openCellsByOwner": {
       "D06": {
@@ -43,6 +43,10 @@
         "role": "Physical runtime",
         "open": 3
       },
+      "L02": {
+        "role": "Libraries and components",
+        "open": 3
+      },
       "L05": {
         "role": "Qualification and libraries",
         "open": 3
@@ -54,6 +58,10 @@
       "X01": {
         "role": "Platform",
         "open": 2
+      },
+      "X02": {
+        "role": "Libraries",
+        "open": 3
       },
       "X07": {
         "role": "HMI",
@@ -28205,6 +28213,37 @@
       "owners": [
         "X07",
         "X08"
+      ],
+      "evidenceIds": [],
+      "cells": [
+        {
+          "gate": "AC-identity",
+          "status": "open",
+          "evidenceIds": []
+        },
+        {
+          "gate": "AC-completeness",
+          "status": "open",
+          "evidenceIds": []
+        },
+        {
+          "gate": "AC-evidence",
+          "status": "open",
+          "evidenceIds": []
+        }
+      ]
+    },
+    {
+      "featureId": "library_locate",
+      "domain": "libraries",
+      "mcpTools": [
+        "library_locate"
+      ],
+      "changeKind": null,
+      "support": "unqualified",
+      "owners": [
+        "X02",
+        "L02"
       ],
       "evidenceIds": [],
       "cells": [
