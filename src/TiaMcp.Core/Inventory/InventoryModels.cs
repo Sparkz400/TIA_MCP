@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
 
 namespace TiaMcp.Core.Inventory;
@@ -19,6 +20,10 @@ public sealed record InventoryRow(string RowId, string Name, string DeviceName, 
     public Dictionary<string, InventoryField> Actual { get; init; } = ActualUnavailable("notRead", "Online identification has not been requested.");
     public InventoryOnline Online { get; init; } = new("notRead");
     public Dictionary<string, string> Comparisons { get; init; } = new();
+    /// <summary>Set only when Path carries a [n] suffix for same-named siblings (or lies below one): the canonical path the
+    /// other hardware tools use, which those siblings share.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? CanonicalPath { get; init; }
     public static readonly string[] ConfiguredKeys = ["plantDesignation", "locationIdentifier", "productDesignation", "mlfb", "firmware", "hardwareRevision", "slot", "ip", "typeIdentifier"];
     public static readonly string[] ActualKeys = ["mlfb", "firmware", "serialNumber", "hardwareRevision"];
     public static Dictionary<string, InventoryField> ActualUnavailable(string state, string reason) =>
@@ -58,7 +63,11 @@ public sealed record InventoryRow(string RowId, string Name, string DeviceName, 
 
 public sealed record InventoryCoverage(bool ScopeComplete, bool Truncated, int VisitedItems, int MaxVisited,
     string[] Warnings, string Scope = "Configured devices and device items; snapshot capture is not a TIA transaction.",
-    string? DevicePath = null, bool? ProjectModifiedBefore = null, bool? ProjectModifiedAfter = null);
+    string? DevicePath = null, bool? ProjectModifiedBefore = null, bool? ProjectModifiedAfter = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] InventorySiblingGroup[]? SameNamedSiblings = null);
+
+/// <summary>Sibling device items with one name share CanonicalPath; their inventory rows are Paths (with [n] suffixes).</summary>
+public sealed record InventorySiblingGroup(string CanonicalPath, string[] Paths);
 
 public sealed record InventoryMetadata(string SnapshotId, DateTimeOffset CapturedAtUtc, string ProjectPath,
     int TotalRows, InventoryCoverage Coverage, string? ParentSnapshotId = null,

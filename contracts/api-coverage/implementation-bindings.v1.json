@@ -137,8 +137,8 @@
     },
     {
       "path": "contracts/device-inventory.v1.schema.json",
-      "sha256": "bbbbfd1473caaace425a80aeb2c13e8dbae70d0cbb3ae7059255fa4d9eaba136",
-      "bytes": 4661
+      "sha256": "597f72a21a305f2c7873410c9cc7d71018379244f9dde96b83f872cee64c4b33",
+      "bytes": 5265
     },
     {
       "path": "contracts/diagnostic-alarm-bindings.v1.schema.json",
@@ -1367,13 +1367,13 @@
     },
     {
       "path": "src/TiaMcp.Core/Inventory/InventoryModels.cs",
-      "sha256": "9a9ca0fd143ec36a2ac1f25056c901fe22ecf1b254bb74c0bd16f385010d9e8d",
-      "bytes": 4264
+      "sha256": "b36a4cd79e2aab511e568789c1e6d530b051f4185a1380cb06707f1d4fab39d6",
+      "bytes": 4954
     },
     {
       "path": "src/TiaMcp.Core/Inventory/InventoryStore.cs",
-      "sha256": "2284799b52372103c4711e68ec7569701641d13db9252caa2361bf7649e37bef",
-      "bytes": 5321
+      "sha256": "a7dc7ba87b1da1e7775785226d68cc517ed9f4764e6b22601d23c6cae4c61afb",
+      "bytes": 5566
     },
     {
       "path": "src/TiaMcp.Core/Inventory/SiemensWebIdentity.cs",
@@ -2012,8 +2012,8 @@
     },
     {
       "path": "src/TiaMcp.Host/DeviceInventoryTools.cs",
-      "sha256": "d3f3905fa661ec57a0dc47daebc0bf3c71bb7f48b7086f2aa46d4ca998dec898",
-      "bytes": 16020
+      "sha256": "7eba4c2e9868a290dec7373e4e900d1abf1553d2b34b7b13a54b8823b4cdacb9",
+      "bytes": 16609
     },
     {
       "path": "src/TiaMcp.Host/DiagnosticTools.cs",
@@ -2037,8 +2037,8 @@
     },
     {
       "path": "src/TiaMcp.Host/EngineeringTools.cs",
-      "sha256": "a6c79e7090aba99e6141562fec2aa1f89c8c0bff21810338d1d80ddb4970d44b",
-      "bytes": 53649
+      "sha256": "bef435aefa814061e6575b1cd485d550435cec2dc21d8c1a1e5ac54f2a1b6fb7",
+      "bytes": 53816
     },
     {
       "path": "src/TiaMcp.Host/GraphTools.cs",
@@ -2592,8 +2592,8 @@
     },
     {
       "path": "src/TiaMcp.Openness.V21/ClassicScreenCompileRules.cs",
-      "sha256": "b1958ed3b2622783f8106c167f223db091066f79c9221bab371afe8a8f6e155a",
-      "bytes": 21087
+      "sha256": "61b21a564be3f5589c4023be18e1deb8a5ea7184ce4cbf7677a3a8ca766ba7af",
+      "bytes": 23895
     },
     {
       "path": "src/TiaMcp.Openness.V21/ClassicScreenComposer.Properties.cs",
@@ -2627,8 +2627,8 @@
     },
     {
       "path": "src/TiaMcp.Openness.V21/ClassicScreenRecoveryRules.cs",
-      "sha256": "2a02d710699651ce20128eec64826659654834f0d044e73275deab6dc5ae0ee4",
-      "bytes": 7318
+      "sha256": "755707aa7b599c8fde7415b9e01bb879bb6d673ac7b57e9dfd005aac71af5ef5",
+      "bytes": 7678
     },
     {
       "path": "src/TiaMcp.Openness.V21/CompilationEvidenceRules.cs",
@@ -2721,6 +2721,11 @@
       "bytes": 62576
     },
     {
+      "path": "src/TiaMcp.Openness.V21/HardwarePathRules.cs",
+      "sha256": "e1483e930012d39c933ac4d5bb9eca65d5bad436451475fb4d5a239fae8716d2",
+      "bytes": 3763
+    },
+    {
       "path": "src/TiaMcp.Openness.V21/HmiAssemblyIdentityRules.cs",
       "sha256": "78c78a8ebbe084cb47fb6b352a18ecdfdde7ad1795d569aafb4d4f4b8804aef8",
       "bytes": 875
@@ -2737,8 +2742,8 @@
     },
     {
       "path": "src/TiaMcp.Openness.V21/HmiInspectionRules.cs",
-      "sha256": "be6bf4ecef725736f2922886332f60940aa1d905be449feb359db0968e2d149e",
-      "bytes": 20764
+      "sha256": "5743e83f5fbc22cbb75269adc0ab21270b221b1409df77d8a619507635817307",
+      "bytes": 26860
     },
     {
       "path": "src/TiaMcp.Openness.V21/HmiInternalTagCreation.cs",
@@ -2947,8 +2952,8 @@
     },
     {
       "path": "src/TiaMcp.Openness.V21/OpennessSession.ClassicScreenRecovery.cs",
-      "sha256": "f5989e0723f4ef11fd0edcfdde5375d88cc306fa48dfa2707155a5e629fc9223",
-      "bytes": 17724
+      "sha256": "f84e98a41f553a47d42f1ca00210439639d9c24e8bd5328be098553f5107aa3e",
+      "bytes": 18725
     },
     {
       "path": "src/TiaMcp.Openness.V21/OpennessSession.CompileChanges.cs",
@@ -3002,8 +3007,8 @@
     },
     {
       "path": "src/TiaMcp.Openness.V21/OpennessSession.DeviceInventory.cs",
-      "sha256": "afc2a3bb4546e7909e53863252403b2f52770ce3c0b3f623dbe1577c06888788",
-      "bytes": 10684
+      "sha256": "a2244a401971568e3a3df29120f092ba88f17af56b11febea4c09f762f0cde72",
+      "bytes": 11884
     },
     {
       "path": "src/TiaMcp.Openness.V21/OpennessSession.Documents.cs",
@@ -3037,8 +3042,8 @@
     },
     {
       "path": "src/TiaMcp.Openness.V21/OpennessSession.Hmi.cs",
-      "sha256": "a4f4a3292728638c745b31894feeaa435e6ab288337e2b30265d9832d65e3a88",
-      "bytes": 62156
+      "sha256": "4d4079bb0aa609fddf0a5331c60310fc00b6eb39dae7ac63e7f6ed3166f184f8",
+      "bytes": 66432
     },
     {
       "path": "src/TiaMcp.Openness.V21/OpennessSession.HmiBehaviors.cs",
@@ -3087,8 +3092,8 @@
     },
     {
       "path": "src/TiaMcp.Openness.V21/OpennessSession.Inspection.cs",
-      "sha256": "0ab0f9c15eb9b78ad10d5d76a5e93ffbc4c7c820dfa667f793c584e5fbe6c6e5",
-      "bytes": 42707
+      "sha256": "24f0ef47105e1b21a7749a9d19fae771cb647b335f5785df10165d05e645f506",
+      "bytes": 44683
     },
     {
       "path": "src/TiaMcp.Openness.V21/OpennessSession.InspectionValues.cs",
@@ -3632,8 +3637,8 @@
     },
     {
       "path": "src/TiaMcp.Openness.V21/SoftwareObjectFilter.cs",
-      "sha256": "ae542b93d56fb38156d0fdb87237850edf8cc1b5f13280d86965955b0491d4aa",
-      "bytes": 4937
+      "sha256": "250b9afc94ea971fdb6e5923044566a4128c0c89136a81d054e03168fdd6898a",
+      "bytes": 5879
     },
     {
       "path": "src/TiaMcp.Openness.V21/SourceRefreshRules.cs",
@@ -4699,8 +4704,8 @@
         {
           "path": "src/TiaMcp.Core/Inventory/InventoryStore.cs",
           "name": "Page",
-          "line": 61,
-          "endLine": 76,
+          "line": 65,
+          "endLine": 80,
           "sha256": "4891246b22de30076116cea6286dc3557ccc108f781b60aa284621ea891f4598"
         },
         {
@@ -5701,8 +5706,8 @@
         {
           "path": "src/TiaMcp.Core/Inventory/InventoryStore.cs",
           "name": "Page",
-          "line": 61,
-          "endLine": 76,
+          "line": 65,
+          "endLine": 80,
           "sha256": "4891246b22de30076116cea6286dc3557ccc108f781b60aa284621ea891f4598"
         },
         {
@@ -6170,8 +6175,8 @@
         {
           "path": "src/TiaMcp.Host/DeviceInventoryTools.cs",
           "name": "Failure",
-          "line": 200,
-          "endLine": 207,
+          "line": 205,
+          "endLine": 212,
           "sha256": "c03d3647d1018acaac064037c0957bb6bb1af0205dd2811ea33ee283e5610481"
         },
         {
@@ -6324,8 +6329,8 @@
         {
           "path": "src/TiaMcp.Core/Inventory/InventoryModels.cs",
           "name": "Read",
-          "line": 8,
-          "endLine": 9,
+          "line": 9,
+          "endLine": 10,
           "sha256": "7b7040f0c8b176190b8264a75fc9f70cab911fa54d4e2fd73682c07b1577ffa6"
         },
         {
@@ -8266,8 +8271,8 @@
         {
           "path": "src/TiaMcp.Core/Inventory/InventoryStore.cs",
           "name": "Release",
-          "line": 58,
-          "endLine": 58,
+          "line": 62,
+          "endLine": 62,
           "sha256": "91fa86be069c23af8bf711f5f11efb408add511ec56922576e3bcdc062cbacdb"
         },
         {
@@ -9166,8 +9171,8 @@
         {
           "path": "src/TiaMcp.Core/Inventory/InventoryModels.cs",
           "name": "Compare",
-          "line": 27,
-          "endLine": 31,
+          "line": 32,
+          "endLine": 36,
           "sha256": "0a30e15cf052939dffde3e9c3e7b5d8802c7c36e9070adbb48d252b6d48b5a41"
         },
         {
@@ -10143,8 +10148,8 @@
         {
           "path": "src/TiaMcp.Host/DeviceInventoryTools.cs",
           "name": "Failure",
-          "line": 200,
-          "endLine": 207,
+          "line": 205,
+          "endLine": 212,
           "sha256": "c03d3647d1018acaac064037c0957bb6bb1af0205dd2811ea33ee283e5610481"
         },
         {
@@ -11802,7 +11807,7 @@
           "name": "Capture",
           "line": 26,
           "endLine": 50,
-          "sha256": "41ed70b7a17a1e27efd8edbd76bdfd246fb4546c8b46ee78078e2122a9c6e580"
+          "sha256": "61a67ea003f46f4e47e475cf795bbb90d195b72fb36168a6fac85a52f49f3129"
         },
         {
           "path": "src/TiaMcp.Core/TestSuite/TestSuiteDefinitionBundle.cs",
@@ -13475,8 +13480,8 @@
         {
           "path": "src/TiaMcp.Core/Inventory/InventoryStore.cs",
           "name": "Page",
-          "line": 61,
-          "endLine": 76,
+          "line": 65,
+          "endLine": 80,
           "sha256": "4891246b22de30076116cea6286dc3557ccc108f781b60aa284621ea891f4598"
         },
         {
@@ -14008,7 +14013,7 @@
           "name": "Capture",
           "line": 26,
           "endLine": 50,
-          "sha256": "41ed70b7a17a1e27efd8edbd76bdfd246fb4546c8b46ee78078e2122a9c6e580"
+          "sha256": "61a67ea003f46f4e47e475cf795bbb90d195b72fb36168a6fac85a52f49f3129"
         },
         {
           "path": "src/TiaMcp.Core/TestSuite/TestSuiteDefinitionBundle.cs",
@@ -15042,8 +15047,8 @@
         {
           "path": "src/TiaMcp.Core/Inventory/InventoryStore.cs",
           "name": "Page",
-          "line": 61,
-          "endLine": 76,
+          "line": 65,
+          "endLine": 80,
           "sha256": "4891246b22de30076116cea6286dc3557ccc108f781b60aa284621ea891f4598"
         },
         {
@@ -15530,36 +15535,36 @@
         {
           "path": "src/TiaMcp.Host/DeviceInventoryTools.cs",
           "name": "ReadSession",
-          "line": 180,
-          "endLine": 196,
+          "line": 185,
+          "endLine": 201,
           "sha256": "5b7ffa559387fb6541c2ab43122c1d70b06c92ae185848b6b85ff353b7c90135"
         },
         {
           "path": "src/TiaMcp.Host/DeviceInventoryTools.cs",
           "name": "IsExpected",
-          "line": 199,
-          "endLine": 199,
+          "line": 204,
+          "endLine": 204,
           "sha256": "9bacfb321250219ceb1cb904369ab7cce3d251343593fa6b234cbb78394d724d"
         },
         {
           "path": "src/TiaMcp.Host/DeviceInventoryTools.cs",
           "name": "Format",
-          "line": 208,
-          "endLine": 212,
+          "line": 213,
+          "endLine": 217,
           "sha256": "6e6eda446f7b41a1f083d238aae327ab0568bedc5ecaad23e123db2559f03d2b"
         },
         {
           "path": "src/TiaMcp.Host/DeviceInventoryTools.cs",
           "name": "Failure",
-          "line": 200,
-          "endLine": 207,
+          "line": 205,
+          "endLine": 212,
           "sha256": "c03d3647d1018acaac064037c0957bb6bb1af0205dd2811ea33ee283e5610481"
         },
         {
           "path": "src/TiaMcp.Host/DeviceInventoryTools.cs",
           "name": "Deadline",
-          "line": 198,
-          "endLine": 198,
+          "line": 203,
+          "endLine": 203,
           "sha256": "a382b1dd06c40b99ad6976ce47b68bb2204c68ee9d6319a80cfd01c977dd2f25"
         }
       ],
@@ -15605,7 +15610,7 @@
           "name": "Capture",
           "line": 26,
           "endLine": 50,
-          "sha256": "41ed70b7a17a1e27efd8edbd76bdfd246fb4546c8b46ee78078e2122a9c6e580"
+          "sha256": "61a67ea003f46f4e47e475cf795bbb90d195b72fb36168a6fac85a52f49f3129"
         },
         {
           "path": "src/TiaMcp.Core/TestSuite/TestSuiteDefinitionBundle.cs",
@@ -15694,8 +15699,8 @@
         {
           "path": "src/TiaMcp.Host/DeviceInventoryTools.cs",
           "name": "Deadline",
-          "line": 198,
-          "endLine": 198,
+          "line": 203,
+          "endLine": 203,
           "sha256": "a382b1dd06c40b99ad6976ce47b68bb2204c68ee9d6319a80cfd01c977dd2f25"
         },
         {
@@ -15708,8 +15713,8 @@
         {
           "path": "src/TiaMcp.Host/DeviceInventoryTools.cs",
           "name": "Failure",
-          "line": 200,
-          "endLine": 207,
+          "line": 205,
+          "endLine": 212,
           "sha256": "c03d3647d1018acaac064037c0957bb6bb1af0205dd2811ea33ee283e5610481"
         },
         {
@@ -15743,8 +15748,8 @@
         {
           "path": "src/TiaMcp.Host/DeviceInventoryTools.cs",
           "name": "Format",
-          "line": 208,
-          "endLine": 212,
+          "line": 213,
+          "endLine": 217,
           "sha256": "6e6eda446f7b41a1f083d238aae327ab0568bedc5ecaad23e123db2559f03d2b"
         },
         {
@@ -15778,8 +15783,8 @@
         {
           "path": "src/TiaMcp.Core/Inventory/InventoryStore.cs",
           "name": "Get",
-          "line": 52,
-          "endLine": 56,
+          "line": 56,
+          "endLine": 60,
           "sha256": "c3e4bf96ed55fda17998b43ba73c4693ceab595e02ae2f37c0fedd50b52446d9"
         },
         {
@@ -15799,8 +15804,8 @@
         {
           "path": "src/TiaMcp.Host/DeviceInventoryTools.cs",
           "name": "IsExpected",
-          "line": 199,
-          "endLine": 199,
+          "line": 204,
+          "endLine": 204,
           "sha256": "9bacfb321250219ceb1cb904369ab7cce3d251343593fa6b234cbb78394d724d"
         },
         {
@@ -15834,8 +15839,8 @@
         {
           "path": "src/TiaMcp.Host/DeviceInventoryTools.cs",
           "name": "ReadSession",
-          "line": 180,
-          "endLine": 196,
+          "line": 185,
+          "endLine": 201,
           "sha256": "5b7ffa559387fb6541c2ab43122c1d70b06c92ae185848b6b85ff353b7c90135"
         },
         {
@@ -15922,30 +15927,30 @@
         {
           "path": "src/TiaMcp.Host/DeviceInventoryTools.cs",
           "name": "IsExpected",
-          "line": 199,
-          "endLine": 199,
+          "line": 204,
+          "endLine": 204,
           "sha256": "9bacfb321250219ceb1cb904369ab7cce3d251343593fa6b234cbb78394d724d"
         },
         {
           "path": "src/TiaMcp.Host/DeviceInventoryTools.cs",
           "name": "Format",
-          "line": 208,
-          "endLine": 212,
+          "line": 213,
+          "endLine": 217,
           "sha256": "6e6eda446f7b41a1f083d238aae327ab0568bedc5ecaad23e123db2559f03d2b"
         },
         {
           "path": "src/TiaMcp.Host/DeviceInventoryTools.cs",
           "name": "Failure",
-          "line": 200,
-          "endLine": 207,
+          "line": 205,
+          "endLine": 212,
           "sha256": "c03d3647d1018acaac064037c0957bb6bb1af0205dd2811ea33ee283e5610481"
         },
         {
           "path": "src/TiaMcp.Host/DeviceInventoryTools.cs",
           "name": "AggregateNetworkAddresses",
           "line": 154,
-          "endLine": 178,
-          "sha256": "cb0ae28b5b360ecb7fb1ccb926efab4cc83b271f231c1a7284a7168062cee227"
+          "endLine": 183,
+          "sha256": "4a464c5fbf592687d155cb1005d5308224dd857b4662660490ff48e0d553c1b3"
         }
       ],
       "workerRoutes": [
@@ -16047,8 +16052,8 @@
           "path": "src/TiaMcp.Host/DeviceInventoryTools.cs",
           "name": "AggregateNetworkAddresses",
           "line": 154,
-          "endLine": 178,
-          "sha256": "cb0ae28b5b360ecb7fb1ccb926efab4cc83b271f231c1a7284a7168062cee227"
+          "endLine": 183,
+          "sha256": "4a464c5fbf592687d155cb1005d5308224dd857b4662660490ff48e0d553c1b3"
         },
         {
           "path": "src/TiaMcp.Core/BridgeClient.cs",
@@ -16104,7 +16109,7 @@
           "name": "Capture",
           "line": 26,
           "endLine": 50,
-          "sha256": "41ed70b7a17a1e27efd8edbd76bdfd246fb4546c8b46ee78078e2122a9c6e580"
+          "sha256": "61a67ea003f46f4e47e475cf795bbb90d195b72fb36168a6fac85a52f49f3129"
         },
         {
           "path": "src/TiaMcp.Core/TestSuite/TestSuiteDefinitionBundle.cs",
@@ -16172,8 +16177,8 @@
         {
           "path": "src/TiaMcp.Host/DeviceInventoryTools.cs",
           "name": "Failure",
-          "line": 200,
-          "endLine": 207,
+          "line": 205,
+          "endLine": 212,
           "sha256": "c03d3647d1018acaac064037c0957bb6bb1af0205dd2811ea33ee283e5610481"
         },
         {
@@ -16207,8 +16212,8 @@
         {
           "path": "src/TiaMcp.Host/DeviceInventoryTools.cs",
           "name": "Format",
-          "line": 208,
-          "endLine": 212,
+          "line": 213,
+          "endLine": 217,
           "sha256": "6e6eda446f7b41a1f083d238aae327ab0568bedc5ecaad23e123db2559f03d2b"
         },
         {
@@ -16242,8 +16247,8 @@
         {
           "path": "src/TiaMcp.Host/DeviceInventoryTools.cs",
           "name": "IsExpected",
-          "line": 199,
-          "endLine": 199,
+          "line": 204,
+          "endLine": 204,
           "sha256": "9bacfb321250219ceb1cb904369ab7cce3d251343593fa6b234cbb78394d724d"
         },
         {
@@ -16298,8 +16303,8 @@
         {
           "path": "src/TiaMcp.Core/Inventory/InventoryStore.cs",
           "name": "Page",
-          "line": 61,
-          "endLine": 76,
+          "line": 65,
+          "endLine": 80,
           "sha256": "4891246b22de30076116cea6286dc3557ccc108f781b60aa284621ea891f4598"
         },
         {
@@ -16548,22 +16553,22 @@
         {
           "path": "src/TiaMcp.Host/DeviceInventoryTools.cs",
           "name": "IsExpected",
-          "line": 199,
-          "endLine": 199,
+          "line": 204,
+          "endLine": 204,
           "sha256": "9bacfb321250219ceb1cb904369ab7cce3d251343593fa6b234cbb78394d724d"
         },
         {
           "path": "src/TiaMcp.Host/DeviceInventoryTools.cs",
           "name": "Format",
-          "line": 208,
-          "endLine": 212,
+          "line": 213,
+          "endLine": 217,
           "sha256": "6e6eda446f7b41a1f083d238aae327ab0568bedc5ecaad23e123db2559f03d2b"
         },
         {
           "path": "src/TiaMcp.Host/DeviceInventoryTools.cs",
           "name": "Failure",
-          "line": 200,
-          "endLine": 207,
+          "line": 205,
+          "endLine": 212,
           "sha256": "c03d3647d1018acaac064037c0957bb6bb1af0205dd2811ea33ee283e5610481"
         }
       ],
@@ -16579,8 +16584,8 @@
         {
           "path": "src/TiaMcp.Host/DeviceInventoryTools.cs",
           "name": "Failure",
-          "line": 200,
-          "endLine": 207,
+          "line": 205,
+          "endLine": 212,
           "sha256": "c03d3647d1018acaac064037c0957bb6bb1af0205dd2811ea33ee283e5610481"
         },
         {
@@ -16614,8 +16619,8 @@
         {
           "path": "src/TiaMcp.Host/DeviceInventoryTools.cs",
           "name": "Format",
-          "line": 208,
-          "endLine": 212,
+          "line": 213,
+          "endLine": 217,
           "sha256": "6e6eda446f7b41a1f083d238aae327ab0568bedc5ecaad23e123db2559f03d2b"
         },
         {
@@ -16649,8 +16654,8 @@
         {
           "path": "src/TiaMcp.Core/Inventory/InventoryStore.cs",
           "name": "Get",
-          "line": 52,
-          "endLine": 56,
+          "line": 56,
+          "endLine": 60,
           "sha256": "c3e4bf96ed55fda17998b43ba73c4693ceab595e02ae2f37c0fedd50b52446d9"
         },
         {
@@ -16663,8 +16668,8 @@
         {
           "path": "src/TiaMcp.Host/DeviceInventoryTools.cs",
           "name": "IsExpected",
-          "line": 199,
-          "endLine": 199,
+          "line": 204,
+          "endLine": 204,
           "sha256": "9bacfb321250219ceb1cb904369ab7cce3d251343593fa6b234cbb78394d724d"
         },
         {
@@ -16824,29 +16829,29 @@
         {
           "path": "src/TiaMcp.Host/DeviceInventoryTools.cs",
           "name": "ReadSession",
-          "line": 180,
-          "endLine": 196,
+          "line": 185,
+          "endLine": 201,
           "sha256": "5b7ffa559387fb6541c2ab43122c1d70b06c92ae185848b6b85ff353b7c90135"
         },
         {
           "path": "src/TiaMcp.Host/DeviceInventoryTools.cs",
           "name": "IsExpected",
-          "line": 199,
-          "endLine": 199,
+          "line": 204,
+          "endLine": 204,
           "sha256": "9bacfb321250219ceb1cb904369ab7cce3d251343593fa6b234cbb78394d724d"
         },
         {
           "path": "src/TiaMcp.Host/DeviceInventoryTools.cs",
           "name": "Format",
-          "line": 208,
-          "endLine": 212,
+          "line": 213,
+          "endLine": 217,
           "sha256": "6e6eda446f7b41a1f083d238aae327ab0568bedc5ecaad23e123db2559f03d2b"
         },
         {
           "path": "src/TiaMcp.Host/DeviceInventoryTools.cs",
           "name": "Failure",
-          "line": 200,
-          "endLine": 207,
+          "line": 205,
+          "endLine": 212,
           "sha256": "c03d3647d1018acaac064037c0957bb6bb1af0205dd2811ea33ee283e5610481"
         }
       ],
@@ -16904,8 +16909,8 @@
         {
           "path": "src/TiaMcp.Host/DeviceInventoryTools.cs",
           "name": "Failure",
-          "line": 200,
-          "endLine": 207,
+          "line": 205,
+          "endLine": 212,
           "sha256": "c03d3647d1018acaac064037c0957bb6bb1af0205dd2811ea33ee283e5610481"
         },
         {
@@ -16939,8 +16944,8 @@
         {
           "path": "src/TiaMcp.Host/DeviceInventoryTools.cs",
           "name": "Format",
-          "line": 208,
-          "endLine": 212,
+          "line": 213,
+          "endLine": 217,
           "sha256": "6e6eda446f7b41a1f083d238aae327ab0568bedc5ecaad23e123db2559f03d2b"
         },
         {
@@ -16974,8 +16979,8 @@
         {
           "path": "src/TiaMcp.Host/DeviceInventoryTools.cs",
           "name": "IsExpected",
-          "line": 199,
-          "endLine": 199,
+          "line": 204,
+          "endLine": 204,
           "sha256": "9bacfb321250219ceb1cb904369ab7cce3d251343593fa6b234cbb78394d724d"
         },
         {
@@ -16995,8 +17000,8 @@
         {
           "path": "src/TiaMcp.Host/DeviceInventoryTools.cs",
           "name": "ReadSession",
-          "line": 180,
-          "endLine": 196,
+          "line": 185,
+          "endLine": 201,
           "sha256": "5b7ffa559387fb6541c2ab43122c1d70b06c92ae185848b6b85ff353b7c90135"
         }
       ],
@@ -17569,8 +17574,8 @@
         {
           "path": "src/TiaMcp.Core/Inventory/InventoryModels.cs",
           "name": "Compare",
-          "line": 27,
-          "endLine": 31,
+          "line": 32,
+          "endLine": 36,
           "sha256": "0a30e15cf052939dffde3e9c3e7b5d8802c7c36e9070adbb48d252b6d48b5a41"
         },
         {
@@ -20088,8 +20093,8 @@
         {
           "path": "src/TiaMcp.Core/Inventory/InventoryModels.cs",
           "name": "Compare",
-          "line": 27,
-          "endLine": 31,
+          "line": 32,
+          "endLine": 36,
           "sha256": "0a30e15cf052939dffde3e9c3e7b5d8802c7c36e9070adbb48d252b6d48b5a41"
         },
         {
@@ -21123,8 +21128,8 @@
         {
           "path": "src/TiaMcp.Core/Inventory/InventoryModels.cs",
           "name": "Read",
-          "line": 8,
-          "endLine": 9,
+          "line": 9,
+          "endLine": 10,
           "sha256": "7b7040f0c8b176190b8264a75fc9f70cab911fa54d4e2fd73682c07b1577ffa6"
         },
         {
@@ -21647,7 +21652,7 @@
           "name": "Capture",
           "line": 26,
           "endLine": 50,
-          "sha256": "41ed70b7a17a1e27efd8edbd76bdfd246fb4546c8b46ee78078e2122a9c6e580"
+          "sha256": "61a67ea003f46f4e47e475cf795bbb90d195b72fb36168a6fac85a52f49f3129"
         },
         {
           "path": "src/TiaMcp.Core/TestSuite/TestSuiteDefinitionBundle.cs",
@@ -22563,8 +22568,8 @@
         {
           "path": "src/TiaMcp.Core/Inventory/InventoryStore.cs",
           "name": "Page",
-          "line": 61,
-          "endLine": 76,
+          "line": 65,
+          "endLine": 80,
           "sha256": "4891246b22de30076116cea6286dc3557ccc108f781b60aa284621ea891f4598"
         },
         {
@@ -23721,8 +23726,8 @@
         {
           "path": "src/TiaMcp.Core/Inventory/InventoryModels.cs",
           "name": "Compare",
-          "line": 27,
-          "endLine": 31,
+          "line": 32,
+          "endLine": 36,
           "sha256": "0a30e15cf052939dffde3e9c3e7b5d8802c7c36e9070adbb48d252b6d48b5a41"
         },
         {
@@ -26198,8 +26203,8 @@
         {
           "path": "src/TiaMcp.Core/Inventory/InventoryStore.cs",
           "name": "Page",
-          "line": 61,
-          "endLine": 76,
+          "line": 65,
+          "endLine": 80,
           "sha256": "4891246b22de30076116cea6286dc3557ccc108f781b60aa284621ea891f4598"
         },
         {
@@ -29191,8 +29196,8 @@
         {
           "path": "src/TiaMcp.Core/Inventory/InventoryStore.cs",
           "name": "Release",
-          "line": 58,
-          "endLine": 58,
+          "line": 62,
+          "endLine": 62,
           "sha256": "91fa86be069c23af8bf711f5f11efb408add511ec56922576e3bcdc062cbacdb"
         },
         {
@@ -31117,8 +31122,8 @@
         {
           "path": "src/TiaMcp.Core/Inventory/InventoryStore.cs",
           "name": "Page",
-          "line": 61,
-          "endLine": 76,
+          "line": 65,
+          "endLine": 80,
           "sha256": "4891246b22de30076116cea6286dc3557ccc108f781b60aa284621ea891f4598"
         },
         {
@@ -31744,8 +31749,8 @@
         {
           "path": "src/TiaMcp.Core/Inventory/InventoryModels.cs",
           "name": "Compare",
-          "line": 27,
-          "endLine": 31,
+          "line": 32,
+          "endLine": 36,
           "sha256": "0a30e15cf052939dffde3e9c3e7b5d8802c7c36e9070adbb48d252b6d48b5a41"
         },
         {
@@ -34099,8 +34104,8 @@
         {
           "path": "src/TiaMcp.Host/DeviceInventoryTools.cs",
           "name": "Failure",
-          "line": 200,
-          "endLine": 207,
+          "line": 205,
+          "endLine": 212,
           "sha256": "c03d3647d1018acaac064037c0957bb6bb1af0205dd2811ea33ee283e5610481"
         },
         {
@@ -34938,8 +34943,8 @@
         {
           "path": "src/TiaMcp.Host/DeviceInventoryTools.cs",
           "name": "Failure",
-          "line": 200,
-          "endLine": 207,
+          "line": 205,
+          "endLine": 212,
           "sha256": "c03d3647d1018acaac064037c0957bb6bb1af0205dd2811ea33ee283e5610481"
         },
         {
@@ -37376,8 +37381,8 @@
         {
           "path": "src/TiaMcp.Core/Inventory/InventoryModels.cs",
           "name": "Compare",
-          "line": 27,
-          "endLine": 31,
+          "line": 32,
+          "endLine": 36,
           "sha256": "0a30e15cf052939dffde3e9c3e7b5d8802c7c36e9070adbb48d252b6d48b5a41"
         },
         {
@@ -38980,8 +38985,8 @@
         {
           "path": "src/TiaMcp.Core/Inventory/InventoryStore.cs",
           "name": "Page",
-          "line": 61,
-          "endLine": 76,
+          "line": 65,
+          "endLine": 80,
           "sha256": "4891246b22de30076116cea6286dc3557ccc108f781b60aa284621ea891f4598"
         },
         {
@@ -41539,8 +41544,8 @@
         {
           "path": "src/TiaMcp.Host/DeviceInventoryTools.cs",
           "name": "Failure",
-          "line": 200,
-          "endLine": 207,
+          "line": 205,
+          "endLine": 212,
           "sha256": "c03d3647d1018acaac064037c0957bb6bb1af0205dd2811ea33ee283e5610481"
         },
         {
@@ -42237,7 +42242,7 @@
           "name": "Capture",
           "line": 26,
           "endLine": 50,
-          "sha256": "41ed70b7a17a1e27efd8edbd76bdfd246fb4546c8b46ee78078e2122a9c6e580"
+          "sha256": "61a67ea003f46f4e47e475cf795bbb90d195b72fb36168a6fac85a52f49f3129"
         },
         {
           "path": "src/TiaMcp.Core/TestSuite/TestSuiteDefinitionBundle.cs",
@@ -42804,7 +42809,7 @@
           "name": "Capture",
           "line": 26,
           "endLine": 50,
-          "sha256": "41ed70b7a17a1e27efd8edbd76bdfd246fb4546c8b46ee78078e2122a9c6e580"
+          "sha256": "61a67ea003f46f4e47e475cf795bbb90d195b72fb36168a6fac85a52f49f3129"
         },
         {
           "path": "src/TiaMcp.Core/TestSuite/TestSuiteDefinitionBundle.cs",
@@ -43033,8 +43038,8 @@
         {
           "path": "src/TiaMcp.Core/Inventory/InventoryModels.cs",
           "name": "Read",
-          "line": 8,
-          "endLine": 9,
+          "line": 9,
+          "endLine": 10,
           "sha256": "7b7040f0c8b176190b8264a75fc9f70cab911fa54d4e2fd73682c07b1577ffa6"
         },
         {
@@ -44537,8 +44542,8 @@
         {
           "path": "src/TiaMcp.Core/Inventory/InventoryModels.cs",
           "name": "Read",
-          "line": 8,
-          "endLine": 9,
+          "line": 9,
+          "endLine": 10,
           "sha256": "7b7040f0c8b176190b8264a75fc9f70cab911fa54d4e2fd73682c07b1577ffa6"
         },
         {
@@ -45271,8 +45276,8 @@
         {
           "path": "src/TiaMcp.Core/Inventory/InventoryStore.cs",
           "name": "Page",
-          "line": 61,
-          "endLine": 76,
+          "line": 65,
+          "endLine": 80,
           "sha256": "4891246b22de30076116cea6286dc3557ccc108f781b60aa284621ea891f4598"
         },
         {
@@ -46623,8 +46628,8 @@
         {
           "path": "src/TiaMcp.Core/Inventory/InventoryStore.cs",
           "name": "Page",
-          "line": 61,
-          "endLine": 76,
+          "line": 65,
+          "endLine": 80,
           "sha256": "4891246b22de30076116cea6286dc3557ccc108f781b60aa284621ea891f4598"
         },
         {
@@ -50695,8 +50700,8 @@
         {
           "path": "src/TiaMcp.Core/Inventory/InventoryStore.cs",
           "name": "Page",
-          "line": 61,
-          "endLine": 76,
+          "line": 65,
+          "endLine": 80,
           "sha256": "4891246b22de30076116cea6286dc3557ccc108f781b60aa284621ea891f4598"
         },
         {
@@ -54571,8 +54576,8 @@
         {
           "path": "src/TiaMcp.Core/Inventory/InventoryModels.cs",
           "name": "Read",
-          "line": 8,
-          "endLine": 9,
+          "line": 9,
+          "endLine": 10,
           "sha256": "7b7040f0c8b176190b8264a75fc9f70cab911fa54d4e2fd73682c07b1577ffa6"
         },
         {
@@ -56048,8 +56053,8 @@
         {
           "path": "src/TiaMcp.Core/Inventory/InventoryStore.cs",
           "name": "Page",
-          "line": 61,
-          "endLine": 76,
+          "line": 65,
+          "endLine": 80,
           "sha256": "4891246b22de30076116cea6286dc3557ccc108f781b60aa284621ea891f4598"
         },
         {
@@ -65999,8 +66004,8 @@
         {
           "path": "src/TiaMcp.Core/Inventory/InventoryStore.cs",
           "name": "Page",
-          "line": 61,
-          "endLine": 76,
+          "line": 65,
+          "endLine": 80,
           "sha256": "4891246b22de30076116cea6286dc3557ccc108f781b60aa284621ea891f4598"
         },
         {
@@ -70210,8 +70215,8 @@
         {
           "path": "src/TiaMcp.Host/DeviceInventoryTools.cs",
           "name": "Failure",
-          "line": 200,
-          "endLine": 207,
+          "line": 205,
+          "endLine": 212,
           "sha256": "c03d3647d1018acaac064037c0957bb6bb1af0205dd2811ea33ee283e5610481"
         },
         {
@@ -70453,8 +70458,8 @@
         {
           "path": "src/TiaMcp.Host/DeviceInventoryTools.cs",
           "name": "Failure",
-          "line": 200,
-          "endLine": 207,
+          "line": 205,
+          "endLine": 212,
           "sha256": "c03d3647d1018acaac064037c0957bb6bb1af0205dd2811ea33ee283e5610481"
         },
         {
@@ -71357,8 +71362,8 @@
         {
           "path": "src/TiaMcp.Core/Inventory/InventoryStore.cs",
           "name": "Page",
-          "line": 61,
-          "endLine": 76,
+          "line": 65,
+          "endLine": 80,
           "sha256": "4891246b22de30076116cea6286dc3557ccc108f781b60aa284621ea891f4598"
         },
         {
@@ -72680,8 +72685,8 @@
         {
           "path": "src/TiaMcp.Core/Inventory/InventoryStore.cs",
           "name": "Page",
-          "line": 61,
-          "endLine": 76,
+          "line": 65,
+          "endLine": 80,
           "sha256": "4891246b22de30076116cea6286dc3557ccc108f781b60aa284621ea891f4598"
         },
         {
@@ -73682,8 +73687,8 @@
         {
           "path": "src/TiaMcp.Core/Inventory/InventoryStore.cs",
           "name": "Page",
-          "line": 61,
-          "endLine": 76,
+          "line": 65,
+          "endLine": 80,
           "sha256": "4891246b22de30076116cea6286dc3557ccc108f781b60aa284621ea891f4598"
         },
         {
@@ -78075,8 +78080,8 @@
         {
           "path": "src/TiaMcp.Core/Inventory/InventoryModels.cs",
           "name": "Compare",
-          "line": 27,
-          "endLine": 31,
+          "line": 32,
+          "endLine": 36,
           "sha256": "0a30e15cf052939dffde3e9c3e7b5d8802c7c36e9070adbb48d252b6d48b5a41"
         },
         {
@@ -78985,7 +78990,7 @@
           "name": "Capture",
           "line": 26,
           "endLine": 50,
-          "sha256": "41ed70b7a17a1e27efd8edbd76bdfd246fb4546c8b46ee78078e2122a9c6e580"
+          "sha256": "61a67ea003f46f4e47e475cf795bbb90d195b72fb36168a6fac85a52f49f3129"
         },
         {
           "path": "src/TiaMcp.Core/TestSuite/TestSuiteDefinitionBundle.cs",
@@ -80210,7 +80215,7 @@
           "name": "Capture",
           "line": 26,
           "endLine": 50,
-          "sha256": "41ed70b7a17a1e27efd8edbd76bdfd246fb4546c8b46ee78078e2122a9c6e580"
+          "sha256": "61a67ea003f46f4e47e475cf795bbb90d195b72fb36168a6fac85a52f49f3129"
         },
         {
           "path": "src/TiaMcp.Core/TestSuite/TestSuiteDefinitionBundle.cs",
@@ -80746,7 +80751,7 @@
           "name": "Capture",
           "line": 26,
           "endLine": 50,
-          "sha256": "41ed70b7a17a1e27efd8edbd76bdfd246fb4546c8b46ee78078e2122a9c6e580"
+          "sha256": "61a67ea003f46f4e47e475cf795bbb90d195b72fb36168a6fac85a52f49f3129"
         },
         {
           "path": "src/TiaMcp.Core/TestSuite/TestSuiteDefinitionBundle.cs",
@@ -87167,8 +87172,8 @@
         {
           "path": "src/TiaMcp.Host/DeviceInventoryTools.cs",
           "name": "Failure",
-          "line": 200,
-          "endLine": 207,
+          "line": 205,
+          "endLine": 212,
           "sha256": "c03d3647d1018acaac064037c0957bb6bb1af0205dd2811ea33ee283e5610481"
         },
         {
@@ -88924,8 +88929,8 @@
         {
           "path": "src/TiaMcp.Core/Inventory/InventoryStore.cs",
           "name": "Page",
-          "line": 61,
-          "endLine": 76,
+          "line": 65,
+          "endLine": 80,
           "sha256": "4891246b22de30076116cea6286dc3557ccc108f781b60aa284621ea891f4598"
         },
         {
@@ -94866,15 +94871,15 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.Inspection.cs",
               "name": "SafetyAdministrationFor",
-              "line": 448,
-              "endLine": 448,
+              "line": 467,
+              "endLine": 467,
               "sha256": "a3a09c738c705adf094f0e9f29aaa03b1bc81ef0aa1e28532b3c9521f76fab2a"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.Inspection.cs",
               "name": "SafetyAdministrationFor",
-              "line": 450,
-              "endLine": 463,
+              "line": 469,
+              "endLine": 482,
               "sha256": "6a2a8c48286653c38757dd28a4f021f7c455b31c99e3658dff824f518c2cfa61"
             }
           ]
@@ -96996,15 +97001,15 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.Inspection.cs",
               "name": "SafetyAdministrationFor",
-              "line": 448,
-              "endLine": 448,
+              "line": 467,
+              "endLine": 467,
               "sha256": "a3a09c738c705adf094f0e9f29aaa03b1bc81ef0aa1e28532b3c9521f76fab2a"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.Inspection.cs",
               "name": "SafetyAdministrationFor",
-              "line": 450,
-              "endLine": 463,
+              "line": 469,
+              "endLine": 482,
               "sha256": "6a2a8c48286653c38757dd28a4f021f7c455b31c99e3658dff824f518c2cfa61"
             }
           ]
@@ -99157,15 +99162,15 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.Inspection.cs",
               "name": "SafetyAdministrationFor",
-              "line": 448,
-              "endLine": 448,
+              "line": 467,
+              "endLine": 467,
               "sha256": "a3a09c738c705adf094f0e9f29aaa03b1bc81ef0aa1e28532b3c9521f76fab2a"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.Inspection.cs",
               "name": "SafetyAdministrationFor",
-              "line": 450,
-              "endLine": 463,
+              "line": 469,
+              "endLine": 482,
               "sha256": "6a2a8c48286653c38757dd28a4f021f7c455b31c99e3658dff824f518c2cfa61"
             }
           ]
@@ -101287,15 +101292,15 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.Inspection.cs",
               "name": "SafetyAdministrationFor",
-              "line": 448,
-              "endLine": 448,
+              "line": 467,
+              "endLine": 467,
               "sha256": "a3a09c738c705adf094f0e9f29aaa03b1bc81ef0aa1e28532b3c9521f76fab2a"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.Inspection.cs",
               "name": "SafetyAdministrationFor",
-              "line": 450,
-              "endLine": 463,
+              "line": 469,
+              "endLine": 482,
               "sha256": "6a2a8c48286653c38757dd28a4f021f7c455b31c99e3658dff824f518c2cfa61"
             }
           ]
@@ -103417,15 +103422,15 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.Inspection.cs",
               "name": "SafetyAdministrationFor",
-              "line": 448,
-              "endLine": 448,
+              "line": 467,
+              "endLine": 467,
               "sha256": "a3a09c738c705adf094f0e9f29aaa03b1bc81ef0aa1e28532b3c9521f76fab2a"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.Inspection.cs",
               "name": "SafetyAdministrationFor",
-              "line": 450,
-              "endLine": 463,
+              "line": 469,
+              "endLine": 482,
               "sha256": "6a2a8c48286653c38757dd28a4f021f7c455b31c99e3658dff824f518c2cfa61"
             }
           ]
@@ -105547,15 +105552,15 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.Inspection.cs",
               "name": "SafetyAdministrationFor",
-              "line": 448,
-              "endLine": 448,
+              "line": 467,
+              "endLine": 467,
               "sha256": "a3a09c738c705adf094f0e9f29aaa03b1bc81ef0aa1e28532b3c9521f76fab2a"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.Inspection.cs",
               "name": "SafetyAdministrationFor",
-              "line": 450,
-              "endLine": 463,
+              "line": 469,
+              "endLine": 482,
               "sha256": "6a2a8c48286653c38757dd28a4f021f7c455b31c99e3658dff824f518c2cfa61"
             }
           ]
@@ -107677,15 +107682,15 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.Inspection.cs",
               "name": "SafetyAdministrationFor",
-              "line": 448,
-              "endLine": 448,
+              "line": 467,
+              "endLine": 467,
               "sha256": "a3a09c738c705adf094f0e9f29aaa03b1bc81ef0aa1e28532b3c9521f76fab2a"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.Inspection.cs",
               "name": "SafetyAdministrationFor",
-              "line": 450,
-              "endLine": 463,
+              "line": 469,
+              "endLine": 482,
               "sha256": "6a2a8c48286653c38757dd28a4f021f7c455b31c99e3658dff824f518c2cfa61"
             }
           ]
@@ -109807,15 +109812,15 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.Inspection.cs",
               "name": "SafetyAdministrationFor",
-              "line": 448,
-              "endLine": 448,
+              "line": 467,
+              "endLine": 467,
               "sha256": "a3a09c738c705adf094f0e9f29aaa03b1bc81ef0aa1e28532b3c9521f76fab2a"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.Inspection.cs",
               "name": "SafetyAdministrationFor",
-              "line": 450,
-              "endLine": 463,
+              "line": 469,
+              "endLine": 482,
               "sha256": "6a2a8c48286653c38757dd28a4f021f7c455b31c99e3658dff824f518c2cfa61"
             }
           ]
@@ -111227,8 +111232,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.Inspection.cs",
               "name": "SoftwareScopes",
-              "line": 465,
-              "endLine": 490,
+              "line": 484,
+              "endLine": 509,
               "sha256": "3a7814809c8836b17fe4aed0dee15ec96c44daa2b7b5b100d587515e6bfc2b94"
             }
           ]
@@ -111296,8 +111301,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.Inspection.cs",
               "name": "SoftwareScopes",
-              "line": 465,
-              "endLine": 490,
+              "line": 484,
+              "endLine": 509,
               "sha256": "3a7814809c8836b17fe4aed0dee15ec96c44daa2b7b5b100d587515e6bfc2b94"
             },
             {
@@ -111851,8 +111856,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.Inspection.cs",
               "name": "SoftwareScopes",
-              "line": 465,
-              "endLine": 490,
+              "line": 484,
+              "endLine": 509,
               "sha256": "3a7814809c8836b17fe4aed0dee15ec96c44daa2b7b5b100d587515e6bfc2b94"
             }
           ]
@@ -112112,8 +112117,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.Inspection.cs",
               "name": "SoftwareScopes",
-              "line": 465,
-              "endLine": 490,
+              "line": 484,
+              "endLine": 509,
               "sha256": "3a7814809c8836b17fe4aed0dee15ec96c44daa2b7b5b100d587515e6bfc2b94"
             }
           ]
@@ -112847,8 +112852,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.Inspection.cs",
               "name": "SoftwareScopes",
-              "line": 465,
-              "endLine": 490,
+              "line": 484,
+              "endLine": 509,
               "sha256": "3a7814809c8836b17fe4aed0dee15ec96c44daa2b7b5b100d587515e6bfc2b94"
             },
             {
@@ -112910,8 +112915,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.Inspection.cs",
               "name": "SoftwareScopes",
-              "line": 465,
-              "endLine": 490,
+              "line": 484,
+              "endLine": 509,
               "sha256": "3a7814809c8836b17fe4aed0dee15ec96c44daa2b7b5b100d587515e6bfc2b94"
             },
             {
@@ -112952,8 +112957,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.Inspection.cs",
               "name": "SoftwareScopes",
-              "line": 465,
-              "endLine": 490,
+              "line": 484,
+              "endLine": 509,
               "sha256": "3a7814809c8836b17fe4aed0dee15ec96c44daa2b7b5b100d587515e6bfc2b94"
             },
             {
@@ -114588,15 +114593,15 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.Inspection.cs",
               "name": "SafetyAdministrationFor",
-              "line": 448,
-              "endLine": 448,
+              "line": 467,
+              "endLine": 467,
               "sha256": "a3a09c738c705adf094f0e9f29aaa03b1bc81ef0aa1e28532b3c9521f76fab2a"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.Inspection.cs",
               "name": "SafetyAdministrationFor",
-              "line": 450,
-              "endLine": 463,
+              "line": 469,
+              "endLine": 482,
               "sha256": "6a2a8c48286653c38757dd28a4f021f7c455b31c99e3658dff824f518c2cfa61"
             }
           ]

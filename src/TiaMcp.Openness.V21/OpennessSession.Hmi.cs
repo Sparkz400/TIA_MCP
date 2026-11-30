@@ -110,6 +110,7 @@ namespace TiaMcp.Openness.V21
                     RequireHmiModule(target.Family);
                     if (target.Family == "classic") HmiCaptureClassic(project, target, section, args, capture, includeScreenOwner: args.Value<bool?>("includeScreenOwner") == true);
                     else HmiCaptureUnified(project, target, section, args, capture, includeScreenOwner: args.Value<bool?>("includeScreenOwner") == true);
+                    if (target.Family == "classic" && section == "tags") HmiClassicTagDetails(args, capture);
                     if (args.Value<bool?>("includeSource") == true) HmiExportInspectionSource(target, section, args, capture);
                 }
                 catch (Exception error) { capture.Status = "failed"; capture.CandidateScopesComplete = false; capture.Diagnostics.Add(HmiDiagnostic(section, error)); }
@@ -526,6 +527,58 @@ namespace TiaMcp.Openness.V21
             }
             else if (section == "model") { capture.Status = "unsupported"; capture.Diagnostics.Add(new JObject { ["code"] = "HmiSectionUnsupported", ["reason"] = "The typed model walker covers the Unified object model; Classic content is retained through its native exports." }); }
             else { capture.Status = "unsupported"; capture.Diagnostics.Add(new JObject { ["code"] = "HmiSectionUnsupported", ["reason"] = "Installed Classic HmiTarget exposes no public alarm composition. No private project database is inspected." }); }
+        }
+
+        // The public Classic Hmi.Tag.Tag exposes only Name, so its binding and type come from the native tag-table export
+        // (HmiInspectionRules.ClassicTagDetails). One export per table, only for hmi_inspect section=tags (an exact objectPath
+        // narrows it to its own table). The exports are retained as artifacts; rows carry no export hash, because an export
+        // records its creation time and the rows feed metadataRevision, which must not change between pages.
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private void HmiClassicTagDetails(JObject args, HmiCapture capture)
+        {
+            string exact = args.Value<string>("objectPath") ?? (args["target"] as JObject ?? args["identity"] as JObject)?.Value<string>("objectPath");
+            var tables = capture.Entries.Where(e => e.Identity.Value<string>("kind") == "hmiTagTable" && e.Native is Siemens.Engineering.Hmi.Tag.TagTable)
+                .Where(e => exact == null || exact == e.Identity.Value<string>("hmiPath") || exact == e.Identity.Value<string>("objectPath")
+                    || exact.StartsWith(e.Identity.Value<string>("objectPath") + "/tags/", StringComparison.Ordinal)).ToList();
+            int exported = 0; long bytes = 0;
+            foreach (var table in tables)
+            {
+                if (capture.Budget.Truncated) break;
+                string tablePath = table.Identity.Value<string>("objectPath");
+                var tags = capture.Entries.Where(e => e.Identity.Value<string>("kind") == "hmiTag" && e.Row.Value<string>("parentPath") == tablePath + "/tags").ToList();
+                if (tags.Count == 0) continue;
+                if (exported >= 64 || bytes > 32L * 1024 * 1024)
+                {
+                    if (capture.Status == "complete") capture.Status = "unavailable";
+                    capture.Diagnostics.Add(new JObject { ["code"] = "HmiClassicTagDetailsLimit", ["tagTablePath"] = tablePath,
+                        ["reason"] = "Classic tag details read at most 64 tag-table exports (32 MiB) per call; select an exact tag or table objectPath for the rest." });
+                    break;
+                }
+                try
+                {
+                    var file = NewInspectionArtifact(args, "hmi-tag-table");
+                    ((Siemens.Engineering.Hmi.Tag.TagTable)table.Native).Export(file, ExportOptions.WithDefaults);
+                    exported++; bytes += file.Length;
+                    var artifact = FileArtifact(file); artifact["objectPath"] = tablePath; capture.Artifacts.Add(artifact);
+                    if (file.Length > 16 * 1024 * 1024) throw new BridgeException("HmiExportLimit", "The tag-table export exceeds the 16 MiB parser bound; the retained artifact is available.");
+                    XDocument document;
+                    using (var reader = XmlReader.Create(file.FullName, new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, MaxCharactersInDocument = 16 * 1024 * 1024 }))
+                        document = XDocument.Load(reader);
+                    var details = HmiInspectionRules.ClassicTagDetails(document, capture.Budget.Take);
+                    foreach (var tag in tags)
+                    {
+                        if (!details.TryGetValue(tag.Identity.Value<string>("name") ?? "", out var detail))
+                            detail = new JObject { ["available"] = false, ["reason"] = "The native tag-table export holds no Hmi.Tag.Tag of this name." };
+                        detail["source"] = new JObject { ["kind"] = "nativeTagTableExport", ["tagTablePath"] = tablePath, ["nativeQualification"] = "unverified" };
+                        if (!HmiAttachMetadata(tag, "classicTag", detail, capture)) return;
+                    }
+                }
+                catch (Exception error)
+                {
+                    if (capture.Status == "complete") capture.Status = "unavailable";
+                    if (capture.Diagnostics.Count < 100) capture.Diagnostics.Add(HmiDiagnostic("Classic tag-table export " + tablePath, error)); else capture.Budget.Truncated = true;
+                }
+            }
         }
 
         private void HmiClassicScreens(Project project, HmiDiscoveredTarget target, Siemens.Engineering.Hmi.HmiTarget hmi, HmiCapture capture, string selectedPath = null)

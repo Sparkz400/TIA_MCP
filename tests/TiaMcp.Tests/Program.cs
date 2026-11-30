@@ -439,6 +439,7 @@ internal static partial class Program
             ("Software object filter matches group chains from the top of each area", SoftwareObjectFilterTests.GroupChainsMatchFromTheTopOfEachArea),
             ("Software object filter matches full group paths and name prefixes", SoftwareObjectFilterTests.FullGroupPathsAndNamePrefixes),
             ("Software group paths have their own bound and are omitted with include", SoftwareObjectFilterTests.GroupPathsHaveTheirOwnBound),
+            ("Software namePrefix reaches tags and constants, not only tag-table names", SoftwareObjectFilterTests.NamePrefixReachesTagsAndConstants),
             ("Graphical UId renumbering prediction is a fixed point of every native corpus export", GraphicalUidRenumberingTests.NativeExportsAreFixedPointsOfThePrediction),
             ("Graphical UId renumbering orders an inserted series contact like V21", GraphicalUidRenumberingTests.SeriesContactInsertionIsRenumberedInNativeOrder),
             ("Graphical UId renumbering refuses orders it cannot derive and leaves the document unchanged", GraphicalUidRenumberingTests.UnderivableOrdersAreRefused)

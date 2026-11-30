@@ -28,6 +28,7 @@ namespace TiaMcp.Openness.V21
             string projectPath = project.Path == null ? null : project.Path.FullName;
             if (projectPath == null) throw new BridgeException("ProjectIdentityUnavailable", "A project file path is required for inventory provenance.");
             string root = "/projects/" + Segment(project.Name);
+            var siblings = new JArray();
             using (var stream = new FileStream(file.FullName, FileMode.CreateNew, FileAccess.Write, FileShare.None))
             using (var writer = new StreamWriter(stream, new UTF8Encoding(false)))
             {
@@ -40,9 +41,10 @@ namespace TiaMcp.Openness.V21
                     { budget.Truncated = true; warnings.Add("Inventory reached its 48 MiB spool / 96 KiB row bound."); return; }
                     writer.WriteLine(line); bytes += size; count++;
                 };
-                InventoryDevices(project.Devices, root + "/devices", projectPath, budget, emit, warnings, wanted);
-                InventoryDevices(project.UngroupedDevicesGroup.Devices, root + "/ungrouped", projectPath, budget, emit, warnings, wanted);
-                InventoryGroups(project.DeviceGroups, root + "/groups", projectPath, budget, emit, warnings, 0, wanted);
+                var context = new InventoryContext { ProjectPath = projectPath, Budget = budget, Emit = emit, Warnings = warnings, Siblings = siblings };
+                InventoryDevices(project.Devices, root + "/devices", context, wanted);
+                InventoryDevices(project.UngroupedDevicesGroup.Devices, root + "/ungrouped", context, wanted);
+                InventoryGroups(project.DeviceGroups, root + "/groups", context, 0, wanted);
             }
             if (wanted != null && count == 0 && !budget.Truncated && warnings.Count == 0)
                 throw new BridgeException("DeviceNotFound", "No device matches the exact devicePath.");
@@ -53,64 +55,75 @@ namespace TiaMcp.Openness.V21
             result["coverage"] = new JObject { ["scopeComplete"] = !budget.Truncated && warnings.Count == 0,
                 ["truncated"] = budget.Truncated, ["visitedItems"] = budget.Used, ["maxVisited"] = maximum, ["warnings"] = warnings,
                 ["devicePath"] = wanted, ["projectModifiedBefore"] = modifiedBefore, ["projectModifiedAfter"] = project.IsModified,
+                ["sameNamedSiblings"] = siblings,
                 ["scope"] = "Configured devices and device items, including built-in submodules. Field availability is independent of traversal completeness. Capture is not transactional." };
             return result;
         }
 
-        private static void InventoryGroups(IEnumerable<DeviceUserGroup> groups, string root, string projectPath,
-            ScanBudget budget, Action<JObject> emit, JArray warnings, int depth, string wanted)
+        private sealed class InventoryContext
         {
-            if (depth > 64) { budget.Truncated = true; return; }
+            internal string ProjectPath; internal ScanBudget Budget; internal Action<JObject> Emit; internal JArray Warnings, Siblings;
+        }
+
+        private static void InventoryGroups(IEnumerable<DeviceUserGroup> groups, string root, InventoryContext context, int depth, string wanted)
+        {
+            if (depth > 64) { context.Budget.Truncated = true; return; }
             try
             {
                 foreach (var group in groups)
                 {
-                    if (!budget.Take()) return;
+                    if (!context.Budget.Take()) return;
                     string path = root + "/" + Segment(group.Name);
-                    InventoryDevices(group.Devices, path + "/devices", projectPath, budget, emit, warnings, wanted);
-                    InventoryGroups(group.Groups, path + "/groups", projectPath, budget, emit, warnings, depth + 1, wanted);
+                    InventoryDevices(group.Devices, path + "/devices", context, wanted);
+                    InventoryGroups(group.Groups, path + "/groups", context, depth + 1, wanted);
                 }
             }
-            catch (Exception error) { warnings.Add(root + ": " + error.GetType().Name); }
+            catch (Exception error) { context.Warnings.Add(root + ": " + error.GetType().Name); }
         }
 
-        private static void InventoryDevices(IEnumerable<Device> devices, string root, string projectPath,
-            ScanBudget budget, Action<JObject> emit, JArray warnings, string wanted)
+        private static void InventoryDevices(IEnumerable<Device> devices, string root, InventoryContext context, string wanted)
         {
             try
             {
                 foreach (var device in devices)
                 {
-                    if (!budget.Take()) return;
+                    if (!context.Budget.Take()) return;
                     string path = root + "/" + Segment(device.Name);
                     if (wanted != null && !string.Equals(path, wanted, StringComparison.Ordinal)) continue;
-                    emit(InventoryNativeRow(device, device.Name, device.Name, "device", path, null, projectPath));
-                    InventoryItems(device.DeviceItems, path, projectPath, device.Name, budget, emit, warnings, 0);
+                    context.Emit(InventoryNativeRow(device, device.Name, device.Name, "device", path, null, context.ProjectPath, null));
+                    InventoryItems(device.DeviceItems, path, path, device.Name, context, 0);
                 }
             }
-            catch (Exception error) { warnings.Add(root + ": " + error.GetType().Name); }
+            catch (Exception error) { context.Warnings.Add(root + ": " + error.GetType().Name); }
         }
 
-        private static void InventoryItems(IEnumerable<DeviceItem> items, string root, string projectPath, string deviceName,
-            ScanBudget budget, Action<JObject> emit, JArray warnings, int depth)
+        // root is the parent's row path (unique); canonicalRoot its canonical path, which same-named ancestors may share.
+        private static void InventoryItems(IEnumerable<DeviceItem> items, string root, string canonicalRoot, string deviceName, InventoryContext context, int depth)
         {
-            if (depth > 64) { budget.Truncated = true; return; }
+            if (depth > 64) { context.Budget.Truncated = true; return; }
             try
             {
-                foreach (var item in items)
+                var list = items.ToList();
+                var canonical = list.Select(item => Segment(item.Name)).ToArray();
+                var unique = HardwarePathRules.UniqueSiblingSegments(canonical);
+                for (int i = 0; i < list.Count; i++)
                 {
-                    if (!budget.Take()) return;
-                    string path = root + "/items/" + Segment(item.Name);
+                    if (!context.Budget.Take()) return;
+                    var item = list[i];
+                    string path = root + "/items/" + unique[i], canonicalPath = canonicalRoot + "/items/" + canonical[i];
+                    if (unique[i] != canonical[i] && Array.IndexOf(canonical, canonical[i]) == i && context.Siblings.Count < 64)
+                        context.Siblings.Add(new JObject { ["canonicalPath"] = canonicalPath, ["paths"] = new JArray(Enumerable.Range(0, list.Count)
+                            .Where(j => canonical[j] == canonical[i]).Select(j => root + "/items/" + unique[j])) });
                     string kind = item.Classification.ToString() == "CPU" ? "cpu" : item.Classification.ToString() == "HM" ? "headModule" : item.IsBuiltIn ? "builtIn" : "module";
-                    emit(InventoryNativeRow(item, item.Name, deviceName, kind, path, root, projectPath));
-                    InventoryItems(item.DeviceItems, path, projectPath, deviceName, budget, emit, warnings, depth + 1);
+                    context.Emit(InventoryNativeRow(item, item.Name, deviceName, kind, path, root, context.ProjectPath, path == canonicalPath ? null : canonicalPath));
+                    InventoryItems(item.DeviceItems, path, canonicalPath, deviceName, context, depth + 1);
                 }
             }
-            catch (Exception error) { warnings.Add(root + ": " + error.GetType().Name); }
+            catch (Exception error) { context.Warnings.Add(root + ": " + error.GetType().Name); }
         }
 
         private static JObject InventoryNativeRow(IEngineeringObject target, string name, string deviceName,
-            string kind, string path, string parentPath, string projectPath)
+            string kind, string path, string parentPath, string projectPath, string canonicalPath)
         {
             var fields = new JObject(); HashSet<string> names = null;
             try { names = new HashSet<string>(target.GetAttributeInfos().Select(a => a.Name), StringComparer.Ordinal); }
@@ -149,8 +162,10 @@ namespace TiaMcp.Openness.V21
                 }
                 catch (Exception error) { fields["ip"] = InventoryMissing("readError", path, error.GetType().Name); }
             }
-            return new JObject { ["rowId"] = path, ["name"] = name, ["deviceName"] = deviceName, ["kind"] = kind,
+            var row = new JObject { ["rowId"] = path, ["name"] = name, ["deviceName"] = deviceName, ["kind"] = kind,
                 ["path"] = path, ["parentPath"] = parentPath, ["projectPath"] = projectPath, ["configured"] = fields };
+            if (canonicalPath != null) row["canonicalPath"] = canonicalPath;
+            return row;
         }
 
         private static JObject InventoryValue(object value, string source)
