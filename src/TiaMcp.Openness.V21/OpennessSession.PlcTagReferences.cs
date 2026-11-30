@@ -29,7 +29,7 @@ namespace TiaMcp.Openness.V21
             string capturePath;
             if (args["capture"] != null)
             {
-                foreach (string field in new[] { "blockPaths", "maxBlocks", "compileChangeId", "plcPath", "projectName" })
+                foreach (string field in new[] { "blockPaths", "dataBlocks", "maxBlocks", "compileChangeId", "plcPath", "projectName" })
                     if (args[field] != null) throw new BridgeException("InvalidRequest", field + " selects a new capture; it cannot be combined with capture.");
                 capturePath = RequirePlcReferenceFile(root, args["capture"] as JObject);
             }
@@ -70,8 +70,10 @@ namespace TiaMcp.Openness.V21
                     string path = Path.Combine(output, "plc-reference-rename-plan.json");
                     File.WriteAllText(path, result.ToString());
                     result["planArtifact"] = ChangeArtifact(path);
+                    result["capturedAtUtc"] = manifest["capturedAtUtc"]?.DeepClone();
                     result["nextStep"] = "Review each block's diff, then change_prepare its change (kind source_upsert, payload with sourceRef) and change_apply it with compile=true. "
-                        + "Each block is its own change. Then run plc_tag_references mode=report again: a new capture shows what still does not resolve. LAD/FBD occurrences (noApplyRoute) stay to change by hand.";
+                        + "A patched source replaces the whole block with the text captured at capturedAtUtc: capture right before planning and do not edit these blocks in the TIA editor in between "
+                        + "(each planned block lists the capturedModifiedDate to compare). Each block is its own change. Then run plc_tag_references mode=report again: a new capture shows what still does not resolve. LAD/FBD occurrences (noApplyRoute) stay to change by hand.";
                 }
             }
             catch (ArgumentException error) { throw new BridgeException("InvalidRequest", error.Message); }
@@ -101,7 +103,7 @@ namespace TiaMcp.Openness.V21
             foreach (var row in (manifest["blocks"] as JArray ?? new JArray()).OfType<JObject>())
             {
                 var block = new PlcReferenceEvidence.Block { Name = row.Value<string>("name"), Path = row.Value<string>("path"), Kind = row.Value<string>("kind"),
-                    Language = row.Value<string>("language"), Unscanned = row.Value<string>("unscanned") };
+                    Language = row.Value<string>("language"), Unscanned = row.Value<string>("unscanned"), ModifiedDate = row.Value<string>("modifiedDate") };
                 if (row["source"] is JObject source)
                 {
                     var bytes = File.ReadAllBytes(RequirePlcReferenceFile(root, source));
@@ -135,6 +137,7 @@ namespace TiaMcp.Openness.V21
             int maxBlocks = args["maxBlocks"] == null ? 64 : args["maxBlocks"].Type == JTokenType.Integer && args.Value<int>("maxBlocks") is int m && m >= 1 && m <= MaxReferenceBlocks ? m
                 : throw new BridgeException("InvalidRequest", "maxBlocks must be an integer from 1 to " + MaxReferenceBlocks + ".");
             var explicitPaths = ChangeStringArray(args, "blockPaths", MaxReferenceBlocks, 4096, true);
+            var extraDataBlocks = ChangeStringArray(args, "dataBlocks", 64, 4096, true);
             string directory = Path.Combine(root, "plc-references-capture-" + Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(directory);
             var manifest = new JObject { ["schemaVersion"] = PlcReferenceCaptureSchema, ["plcPath"] = plc.Path, ["project"] = ProjectInfo(project),
@@ -215,7 +218,7 @@ namespace TiaMcp.Openness.V21
                     var item = block.Entry.Item;
                     string language = item.ProgrammingLanguage.ToString();
                     var row = new JObject { ["name"] = item.Name, ["path"] = block.Entry.Path, ["kind"] = item.GetType().Name, ["language"] = language,
-                        ["isConsistent"] = item.IsConsistent, ["scopePath"] = block.Scope.Path, ["selectedBy"] = new JArray(block.SelectedBy) };
+                        ["isConsistent"] = item.IsConsistent, ["modifiedDate"] = item.ModifiedDate.ToUniversalTime().ToString("O"), ["scopePath"] = block.Scope.Path, ["selectedBy"] = new JArray(block.SelectedBy) };
                     rows.Add(row);
                     string stem = ++index + "-" + SafeFileName(item.Name);
                     if (item.IsKnowHowProtected) { row["unscanned"] = "KnowHowProtected"; continue; }
@@ -266,6 +269,17 @@ namespace TiaMcp.Openness.V21
                     foreach (var reference in PlcTagReferenceRules.GraphicalReferences(ExportedXml.Load(xml.Value<string>("path")))) roots.Add(reference.Key[0]);
             }
             foreach (var finding in PlcTagReferenceRules.CompileFindings(compilation)) roots.Add(finding.Names[0]);
+            // A root that names no block may be a renamed DB: read its case-only and renumbered candidates too, so a rename
+            // to them can be checked. dataBlocks names further DBs a rename may target.
+            var dataBlockNames = all.Where(b => b.Entry.Item is DataBlock).Select(b => b.Entry.Item.Name).Distinct(StringComparer.Ordinal).ToList();
+            foreach (string unknown in roots.Where(r => blockKinds[r] == null && tags[r] == null).ToList())
+                foreach (string candidate in dataBlockNames.Where(n => string.Equals(n, unknown, StringComparison.OrdinalIgnoreCase) || PlcTagReferenceRules.Renumbered(n, unknown)))
+                    roots.Add(candidate);
+            foreach (string name in extraDataBlocks)
+            {
+                if (!dataBlockNames.Contains(name)) throw new BridgeException("ObjectNotFound", "dataBlocks names no data block of this PLC: " + name, new JObject { ["dataBlock"] = name });
+                roots.Add(name);
+            }
             var interfaces = new JObject();
             var interfaceFailures = new JObject();
             var pendingTypes = new Queue<string>();

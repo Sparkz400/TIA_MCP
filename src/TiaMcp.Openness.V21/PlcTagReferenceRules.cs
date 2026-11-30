@@ -15,7 +15,7 @@ namespace TiaMcp.Model
     {
         internal sealed class Block
         {
-            internal string Name, Path, Kind, Language, Source, SourceSha256, Unscanned;
+            internal string Name, Path, Kind, Language, Source, SourceSha256, Unscanned, ModifiedDate;
             internal bool SourceBom;
             internal XDocument Xml;
             internal bool Textual => Source != null;
@@ -472,7 +472,7 @@ namespace TiaMcp.Model
                 expectedKeys.Add(PlcPath.Format(newNames));
             }
             if (edits.Count == 0 && skipped.Count == 0) return null;
-            var row = new JObject { ["block"] = block.Name, ["blockPath"] = block.Path, ["language"] = block.Language, ["baseSourceSha256"] = block.SourceSha256 };
+            var row = new JObject { ["block"] = block.Name, ["blockPath"] = block.Path, ["language"] = block.Language, ["baseSourceSha256"] = block.SourceSha256, ["capturedModifiedDate"] = block.ModifiedDate };
             if (edits.Count == 0) { row["status"] = "unchanged"; row["skipped"] = skipped; return row; }
             edits = edits.OrderBy(e => e.Start).ToList();
             for (int i = 1; i < edits.Count; i++)

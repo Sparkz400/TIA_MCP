@@ -110,9 +110,11 @@ namespace TiaMcp.Model
                 if (c == '.')
                 {
                     // A member of something that is not a global root (a local, a call result): never a root itself.
+                    // Its name is consumed here, so a member called Title or Region is never read as a keyword.
                     i++;
                     while (i < to && IsSpace(s[i])) i++;
                     if (i < to && s[i] == '"') i = SkipQuoted(s, i, to);
+                    else while (i < to && IsIdentChar(s[i])) i++;
                     continue;
                 }
                 if (char.IsDigit(c) && (i == from || !IsIdentChar(s[i - 1])))
@@ -129,7 +131,7 @@ namespace TiaMcp.Model
                     if (e < to && s[e] == '#') { i = SkipTypedLiteral(s, e + 1, to); continue; }
                     if (trackBody && !code && word.Equals("BEGIN", StringComparison.OrdinalIgnoreCase)) code = true;
                     else if (trackBody && code && BodyEnds.Contains(word)) code = false;
-                    else if (code && (word.Equals("REGION", StringComparison.OrdinalIgnoreCase)
+                    else if (code && AtLineStart(s, i, from) && (word.Equals("REGION", StringComparison.OrdinalIgnoreCase)
                         || word.Equals("TITLE", StringComparison.OrdinalIgnoreCase) && NextNonSpace(s, e, to) == '='))
                     {
                         // Free text to the end of the line: a region name or network title may hold ' or ".
@@ -298,6 +300,14 @@ namespace TiaMcp.Model
         {
             while (i < to && (s[i] == ' ' || s[i] == '\t')) i++;
             return i < to ? s[i] : '\0';
+        }
+
+        /// <summary>Only blanks precede position <paramref name="i"/> on its line (REGION and TITLE start a statement line).</summary>
+        private static bool AtLineStart(string s, int i, int from)
+        {
+            int p = i - 1;
+            while (p >= from && (s[p] == ' ' || s[p] == '\t')) p--;
+            return p < from || s[p] == '\n' || s[p] == '\r';
         }
 
         private static bool IsSpace(char c) => c == ' ' || c == '\t' || c == '\r' || c == '\n';
