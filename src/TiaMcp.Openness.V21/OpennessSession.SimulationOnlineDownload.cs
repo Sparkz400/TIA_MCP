@@ -58,7 +58,7 @@ namespace TiaMcp.Openness.V21
             var login = OwnedSimulationLogin(change.Payload, marker);
             var credential = ValidateSimulationCredential(change.Payload, plc.Project, hardware);
             // The download carries the reviewed in-memory state; a failed compilation downloads nothing.
-            change.Compilation = PlcCompilation.Compile(plc.Software.GetService<ICompilable>(), plc.Path, stage => { change.Stages.Add(stage); WriteChangeJournal(change); });
+            change.Compilation = CompilationEvidenceRules.MarkWarningCoverage(PlcCompilation.Compile(plc.Software.GetService<ICompilable>(), plc.Path, stage => { change.Stages.Add(stage); WriteChangeJournal(change); }));
             if (!CompilationEvidenceRules.IsSuccessful(change.Compilation))
                 throw new BridgeException("CompileFailed", "The PLC failed compilation or its diagnostic evidence is incomplete; nothing was downloaded.");
             change.Stages.Add("compile_finished");

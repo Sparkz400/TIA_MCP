@@ -2042,8 +2042,8 @@
     },
     {
       "path": "src/TiaMcp.Host/EngineeringTools.cs",
-      "sha256": "69d9f393be6987e01fa6999be6e72fac7c71406b7219bbe3dd231eee216ca562",
-      "bytes": 56332
+      "sha256": "be9e7c75c64d7a1f037edc6de9d4e322c9d5f71fdfec0e9e0b139746012d14c3",
+      "bytes": 56547
     },
     {
       "path": "src/TiaMcp.Host/GraphTools.cs",
@@ -2652,8 +2652,8 @@
     },
     {
       "path": "src/TiaMcp.Openness.V21/CompilationEvidenceRules.cs",
-      "sha256": "eee9ad1931d135510d7a111a147e613111c55cea3d48d3deb637398da2b89eaa",
-      "bytes": 5327
+      "sha256": "391a3adab251dd8a8e7366ad11b34cc8547bfe0f0953d52da54dbd9286ca8153",
+      "bytes": 6869
     },
     {
       "path": "src/TiaMcp.Openness.V21/CompileBaselineRules.cs",
@@ -2952,8 +2952,8 @@
     },
     {
       "path": "src/TiaMcp.Openness.V21/OpennessSession.Changes.cs",
-      "sha256": "51f3ec8eb839be6f57f446df87fd3c331a6cfd0bbdfbc13bdac64028b717c247",
-      "bytes": 61900
+      "sha256": "c84865c4fcd1d51899d1f2b91bd5a8aabb76736b822a7ef707bc58704863cc9f",
+      "bytes": 62112
     },
     {
       "path": "src/TiaMcp.Openness.V21/OpennessSession.ClassicScreenArea.cs",
@@ -3137,8 +3137,8 @@
     },
     {
       "path": "src/TiaMcp.Openness.V21/OpennessSession.LibraryChanges.cs",
-      "sha256": "03923583bad875399f4cd8e16dc0b8c46d0c3948982d0a1dc0d6113562257f09",
-      "bytes": 131959
+      "sha256": "1c52d277e3b54a5065110fb845af8dea15212ff5f829482be4194eaa30c2e5cc",
+      "bytes": 132037
     },
     {
       "path": "src/TiaMcp.Openness.V21/OpennessSession.LibraryHmi.cs",
@@ -3342,8 +3342,8 @@
     },
     {
       "path": "src/TiaMcp.Openness.V21/OpennessSession.SimulationOnlineDownload.cs",
-      "sha256": "97bdcb4b1fb0a7873e0ea6b4219b79054b0398bf9d9310cd3095eb1c34b74cc2",
-      "bytes": 20196
+      "sha256": "c538290c6fcf754f2f203518bbaaf933d2f5fbe281a9afdfd6305cdf4164757f",
+      "bytes": 20242
     },
     {
       "path": "src/TiaMcp.Openness.V21/OpennessSession.SimulationProvision.cs",
@@ -94564,8 +94564,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.Changes.cs",
               "name": "PreviewPayload",
-              "line": 469,
-              "endLine": 482,
+              "line": 471,
+              "endLine": 484,
               "sha256": "9c9f73f01ebc737db714f3dba29e16aad0185f430bc448c69bef700f9f4f21a4"
             },
             {
@@ -95349,7 +95349,7 @@
               "name": "ApplySimulationDownloadOnline",
               "line": 51,
               "endLine": 85,
-              "sha256": "3fa7bb058ec3ca0eba82b2b4d786637b38e5d8778b40192fe9c49bbe0df2e7fb"
+              "sha256": "7d6e5d24a9ccbe8f0be5b4e8e3d382a195a67a264b08f22121f316a4b3f03929"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangeApply.cs",
@@ -96694,8 +96694,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.Changes.cs",
               "name": "PreviewPayload",
-              "line": 469,
-              "endLine": 482,
+              "line": 471,
+              "endLine": 484,
               "sha256": "9c9f73f01ebc737db714f3dba29e16aad0185f430bc448c69bef700f9f4f21a4"
             },
             {
@@ -97479,7 +97479,7 @@
               "name": "ApplySimulationDownloadOnline",
               "line": 51,
               "endLine": 85,
-              "sha256": "3fa7bb058ec3ca0eba82b2b4d786637b38e5d8778b40192fe9c49bbe0df2e7fb"
+              "sha256": "7d6e5d24a9ccbe8f0be5b4e8e3d382a195a67a264b08f22121f316a4b3f03929"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangeApply.cs",
@@ -98855,8 +98855,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.Changes.cs",
               "name": "PreviewPayload",
-              "line": 469,
-              "endLine": 482,
+              "line": 471,
+              "endLine": 484,
               "sha256": "9c9f73f01ebc737db714f3dba29e16aad0185f430bc448c69bef700f9f4f21a4"
             },
             {
@@ -99640,7 +99640,7 @@
               "name": "ApplySimulationDownloadOnline",
               "line": 51,
               "endLine": 85,
-              "sha256": "3fa7bb058ec3ca0eba82b2b4d786637b38e5d8778b40192fe9c49bbe0df2e7fb"
+              "sha256": "7d6e5d24a9ccbe8f0be5b4e8e3d382a195a67a264b08f22121f316a4b3f03929"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangeApply.cs",
@@ -100985,8 +100985,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.Changes.cs",
               "name": "PreviewPayload",
-              "line": 469,
-              "endLine": 482,
+              "line": 471,
+              "endLine": 484,
               "sha256": "9c9f73f01ebc737db714f3dba29e16aad0185f430bc448c69bef700f9f4f21a4"
             },
             {
@@ -101770,7 +101770,7 @@
               "name": "ApplySimulationDownloadOnline",
               "line": 51,
               "endLine": 85,
-              "sha256": "3fa7bb058ec3ca0eba82b2b4d786637b38e5d8778b40192fe9c49bbe0df2e7fb"
+              "sha256": "7d6e5d24a9ccbe8f0be5b4e8e3d382a195a67a264b08f22121f316a4b3f03929"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangeApply.cs",
@@ -103115,8 +103115,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.Changes.cs",
               "name": "PreviewPayload",
-              "line": 469,
-              "endLine": 482,
+              "line": 471,
+              "endLine": 484,
               "sha256": "9c9f73f01ebc737db714f3dba29e16aad0185f430bc448c69bef700f9f4f21a4"
             },
             {
@@ -103900,7 +103900,7 @@
               "name": "ApplySimulationDownloadOnline",
               "line": 51,
               "endLine": 85,
-              "sha256": "3fa7bb058ec3ca0eba82b2b4d786637b38e5d8778b40192fe9c49bbe0df2e7fb"
+              "sha256": "7d6e5d24a9ccbe8f0be5b4e8e3d382a195a67a264b08f22121f316a4b3f03929"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangeApply.cs",
@@ -105245,8 +105245,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.Changes.cs",
               "name": "PreviewPayload",
-              "line": 469,
-              "endLine": 482,
+              "line": 471,
+              "endLine": 484,
               "sha256": "9c9f73f01ebc737db714f3dba29e16aad0185f430bc448c69bef700f9f4f21a4"
             },
             {
@@ -106030,7 +106030,7 @@
               "name": "ApplySimulationDownloadOnline",
               "line": 51,
               "endLine": 85,
-              "sha256": "3fa7bb058ec3ca0eba82b2b4d786637b38e5d8778b40192fe9c49bbe0df2e7fb"
+              "sha256": "7d6e5d24a9ccbe8f0be5b4e8e3d382a195a67a264b08f22121f316a4b3f03929"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangeApply.cs",
@@ -107375,8 +107375,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.Changes.cs",
               "name": "PreviewPayload",
-              "line": 469,
-              "endLine": 482,
+              "line": 471,
+              "endLine": 484,
               "sha256": "9c9f73f01ebc737db714f3dba29e16aad0185f430bc448c69bef700f9f4f21a4"
             },
             {
@@ -108160,7 +108160,7 @@
               "name": "ApplySimulationDownloadOnline",
               "line": 51,
               "endLine": 85,
-              "sha256": "3fa7bb058ec3ca0eba82b2b4d786637b38e5d8778b40192fe9c49bbe0df2e7fb"
+              "sha256": "7d6e5d24a9ccbe8f0be5b4e8e3d382a195a67a264b08f22121f316a4b3f03929"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangeApply.cs",
@@ -109505,8 +109505,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.Changes.cs",
               "name": "PreviewPayload",
-              "line": 469,
-              "endLine": 482,
+              "line": 471,
+              "endLine": 484,
               "sha256": "9c9f73f01ebc737db714f3dba29e16aad0185f430bc448c69bef700f9f4f21a4"
             },
             {
@@ -110290,7 +110290,7 @@
               "name": "ApplySimulationDownloadOnline",
               "line": 51,
               "endLine": 85,
-              "sha256": "3fa7bb058ec3ca0eba82b2b4d786637b38e5d8778b40192fe9c49bbe0df2e7fb"
+              "sha256": "7d6e5d24a9ccbe8f0be5b4e8e3d382a195a67a264b08f22121f316a4b3f03929"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangeApply.cs",
@@ -111007,8 +111007,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.LibraryChanges.cs",
               "name": "LibraryWrittenResources",
-              "line": 1015,
-              "endLine": 1019,
+              "line": 1016,
+              "endLine": 1020,
               "sha256": "68750ee5b78f1b8ad7f20811163621f983e312ad0651f0e2d0e46041429f4812"
             },
             {
@@ -111026,8 +111026,8 @@
           "anchor": {
             "path": "src/TiaMcp.Openness.V21/OpennessSession.LibraryChanges.cs",
             "name": "ApplyLibraryAction",
-            "line": 1075,
-            "endLine": 1255,
+            "line": 1076,
+            "endLine": 1256,
             "sha256": "d76910122dbf5ac783e8544d73b3da45e6328cd6bb126c58370a8971ed4cb7ef"
           },
           "handlers": []
@@ -111069,8 +111069,8 @@
           "anchor": {
             "path": "src/TiaMcp.Openness.V21/OpennessSession.LibraryChanges.cs",
             "name": "ApplyLibraryAction",
-            "line": 1075,
-            "endLine": 1255,
+            "line": 1076,
+            "endLine": 1256,
             "sha256": "d76910122dbf5ac783e8544d73b3da45e6328cd6bb126c58370a8971ed4cb7ef"
           },
           "handlers": [
@@ -111183,8 +111183,8 @@
           "anchor": {
             "path": "src/TiaMcp.Openness.V21/OpennessSession.LibraryChanges.cs",
             "name": "ApplyLibraryAction",
-            "line": 1075,
-            "endLine": 1255,
+            "line": 1076,
+            "endLine": 1256,
             "sha256": "d76910122dbf5ac783e8544d73b3da45e6328cd6bb126c58370a8971ed4cb7ef"
           },
           "handlers": [
@@ -111205,8 +111205,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.LibraryChanges.cs",
               "name": "LibraryJournal",
-              "line": 1264,
-              "endLine": 1269,
+              "line": 1265,
+              "endLine": 1270,
               "sha256": "c0878607d7c62c5e7250b3d1f982f611f62317dcd28fb44b25e84fc8b9f0ed5f"
             },
             {
@@ -111240,8 +111240,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.LibraryChanges.cs",
               "name": "WriteLibraryRecord",
-              "line": 1271,
-              "endLine": 1274,
+              "line": 1272,
+              "endLine": 1275,
               "sha256": "eb7308208ae1b2a54098b20da0c0914116c57487c6bdb7e94719f646200bf366"
             },
             {
@@ -111325,8 +111325,8 @@
           "anchor": {
             "path": "src/TiaMcp.Openness.V21/OpennessSession.LibraryChanges.cs",
             "name": "ApplyLibraryAction",
-            "line": 1075,
-            "endLine": 1255,
+            "line": 1076,
+            "endLine": 1256,
             "sha256": "d76910122dbf5ac783e8544d73b3da45e6328cd6bb126c58370a8971ed4cb7ef"
           },
           "handlers": [
@@ -111383,8 +111383,8 @@
           "anchor": {
             "path": "src/TiaMcp.Openness.V21/OpennessSession.LibraryChanges.cs",
             "name": "ApplyLibraryAction",
-            "line": 1075,
-            "endLine": 1255,
+            "line": 1076,
+            "endLine": 1256,
             "sha256": "d76910122dbf5ac783e8544d73b3da45e6328cd6bb126c58370a8971ed4cb7ef"
           },
           "handlers": [
@@ -111476,8 +111476,8 @@
           "anchor": {
             "path": "src/TiaMcp.Openness.V21/OpennessSession.LibraryChanges.cs",
             "name": "ApplyLibraryAction",
-            "line": 1075,
-            "endLine": 1255,
+            "line": 1076,
+            "endLine": 1256,
             "sha256": "d76910122dbf5ac783e8544d73b3da45e6328cd6bb126c58370a8971ed4cb7ef"
           },
           "handlers": [
@@ -111583,8 +111583,8 @@
           "anchor": {
             "path": "src/TiaMcp.Openness.V21/OpennessSession.LibraryChanges.cs",
             "name": "ApplyLibraryAction",
-            "line": 1075,
-            "endLine": 1255,
+            "line": 1076,
+            "endLine": 1256,
             "sha256": "d76910122dbf5ac783e8544d73b3da45e6328cd6bb126c58370a8971ed4cb7ef"
           },
           "handlers": []
@@ -111654,8 +111654,8 @@
           "anchor": {
             "path": "src/TiaMcp.Openness.V21/OpennessSession.LibraryChanges.cs",
             "name": "ApplyLibraryAction",
-            "line": 1075,
-            "endLine": 1255,
+            "line": 1076,
+            "endLine": 1256,
             "sha256": "d76910122dbf5ac783e8544d73b3da45e6328cd6bb126c58370a8971ed4cb7ef"
           },
           "handlers": [
@@ -111733,8 +111733,8 @@
           "anchor": {
             "path": "src/TiaMcp.Openness.V21/OpennessSession.LibraryChanges.cs",
             "name": "ApplyLibraryAction",
-            "line": 1075,
-            "endLine": 1255,
+            "line": 1076,
+            "endLine": 1256,
             "sha256": "d76910122dbf5ac783e8544d73b3da45e6328cd6bb126c58370a8971ed4cb7ef"
           },
           "handlers": [
@@ -111819,8 +111819,8 @@
           "anchor": {
             "path": "src/TiaMcp.Openness.V21/OpennessSession.LibraryChanges.cs",
             "name": "ApplyLibraryAction",
-            "line": 1075,
-            "endLine": 1255,
+            "line": 1076,
+            "endLine": 1256,
             "sha256": "d76910122dbf5ac783e8544d73b3da45e6328cd6bb126c58370a8971ed4cb7ef"
           },
           "handlers": [
@@ -111968,8 +111968,8 @@
           "anchor": {
             "path": "src/TiaMcp.Openness.V21/OpennessSession.LibraryChanges.cs",
             "name": "ApplyLibraryAction",
-            "line": 1075,
-            "endLine": 1255,
+            "line": 1076,
+            "endLine": 1256,
             "sha256": "d76910122dbf5ac783e8544d73b3da45e6328cd6bb126c58370a8971ed4cb7ef"
           },
           "handlers": [
@@ -112004,8 +112004,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.LibraryChanges.cs",
               "name": "LibraryJournal",
-              "line": 1264,
-              "endLine": 1269,
+              "line": 1265,
+              "endLine": 1270,
               "sha256": "c0878607d7c62c5e7250b3d1f982f611f62317dcd28fb44b25e84fc8b9f0ed5f"
             },
             {
@@ -112067,8 +112067,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.LibraryChanges.cs",
               "name": "WriteLibraryRecord",
-              "line": 1271,
-              "endLine": 1274,
+              "line": 1272,
+              "endLine": 1275,
               "sha256": "eb7308208ae1b2a54098b20da0c0914116c57487c6bdb7e94719f646200bf366"
             },
             {
@@ -112229,8 +112229,8 @@
           "anchor": {
             "path": "src/TiaMcp.Openness.V21/OpennessSession.LibraryChanges.cs",
             "name": "ApplyLibraryAction",
-            "line": 1075,
-            "endLine": 1255,
+            "line": 1076,
+            "endLine": 1256,
             "sha256": "d76910122dbf5ac783e8544d73b3da45e6328cd6bb126c58370a8971ed4cb7ef"
           },
           "handlers": [
@@ -112265,8 +112265,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.LibraryChanges.cs",
               "name": "LibraryJournal",
-              "line": 1264,
-              "endLine": 1269,
+              "line": 1265,
+              "endLine": 1270,
               "sha256": "c0878607d7c62c5e7250b3d1f982f611f62317dcd28fb44b25e84fc8b9f0ed5f"
             },
             {
@@ -112328,8 +112328,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.LibraryChanges.cs",
               "name": "WriteLibraryRecord",
-              "line": 1271,
-              "endLine": 1274,
+              "line": 1272,
+              "endLine": 1275,
               "sha256": "eb7308208ae1b2a54098b20da0c0914116c57487c6bdb7e94719f646200bf366"
             },
             {
@@ -112420,16 +112420,16 @@
           "anchor": {
             "path": "src/TiaMcp.Openness.V21/OpennessSession.LibraryChanges.cs",
             "name": "ApplyLibraryAction",
-            "line": 1075,
-            "endLine": 1255,
+            "line": 1076,
+            "endLine": 1256,
             "sha256": "d76910122dbf5ac783e8544d73b3da45e6328cd6bb126c58370a8971ed4cb7ef"
           },
           "handlers": [
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.LibraryChanges.cs",
               "name": "ApplyLibraryFolderOperation",
-              "line": 1257,
-              "endLine": 1262,
+              "line": 1258,
+              "endLine": 1263,
               "sha256": "4dbba9216845df0d89362e58b1153e5c3892d5f03c8df4d885ef669f34c4e54c"
             },
             {
@@ -112548,8 +112548,8 @@
           "anchor": {
             "path": "src/TiaMcp.Openness.V21/OpennessSession.LibraryChanges.cs",
             "name": "ApplyLibraryAction",
-            "line": 1075,
-            "endLine": 1255,
+            "line": 1076,
+            "endLine": 1256,
             "sha256": "d76910122dbf5ac783e8544d73b3da45e6328cd6bb126c58370a8971ed4cb7ef"
           },
           "handlers": [
@@ -112570,8 +112570,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.LibraryChanges.cs",
               "name": "LibraryJournal",
-              "line": 1264,
-              "endLine": 1269,
+              "line": 1265,
+              "endLine": 1270,
               "sha256": "c0878607d7c62c5e7250b3d1f982f611f62317dcd28fb44b25e84fc8b9f0ed5f"
             },
             {
@@ -112605,8 +112605,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.LibraryChanges.cs",
               "name": "WriteLibraryRecord",
-              "line": 1271,
-              "endLine": 1274,
+              "line": 1272,
+              "endLine": 1275,
               "sha256": "eb7308208ae1b2a54098b20da0c0914116c57487c6bdb7e94719f646200bf366"
             },
             {
@@ -112704,8 +112704,8 @@
           "anchor": {
             "path": "src/TiaMcp.Openness.V21/OpennessSession.LibraryChanges.cs",
             "name": "ApplyLibraryAction",
-            "line": 1075,
-            "endLine": 1255,
+            "line": 1076,
+            "endLine": 1256,
             "sha256": "d76910122dbf5ac783e8544d73b3da45e6328cd6bb126c58370a8971ed4cb7ef"
           },
           "handlers": [
@@ -112785,8 +112785,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.LibraryChanges.cs",
               "name": "LibraryWrittenResources",
-              "line": 1015,
-              "endLine": 1019,
+              "line": 1016,
+              "endLine": 1020,
               "sha256": "68750ee5b78f1b8ad7f20811163621f983e312ad0651f0e2d0e46041429f4812"
             },
             {
@@ -112804,8 +112804,8 @@
           "anchor": {
             "path": "src/TiaMcp.Openness.V21/OpennessSession.LibraryChanges.cs",
             "name": "ApplyLibraryAction",
-            "line": 1075,
-            "endLine": 1255,
+            "line": 1076,
+            "endLine": 1256,
             "sha256": "d76910122dbf5ac783e8544d73b3da45e6328cd6bb126c58370a8971ed4cb7ef"
           },
           "handlers": []
@@ -112875,8 +112875,8 @@
           "anchor": {
             "path": "src/TiaMcp.Openness.V21/OpennessSession.LibraryChanges.cs",
             "name": "ApplyLibraryAction",
-            "line": 1075,
-            "endLine": 1255,
+            "line": 1076,
+            "endLine": 1256,
             "sha256": "d76910122dbf5ac783e8544d73b3da45e6328cd6bb126c58370a8971ed4cb7ef"
           },
           "handlers": [
@@ -112968,8 +112968,8 @@
           "anchor": {
             "path": "src/TiaMcp.Openness.V21/OpennessSession.LibraryChanges.cs",
             "name": "ApplyLibraryAction",
-            "line": 1075,
-            "endLine": 1255,
+            "line": 1076,
+            "endLine": 1256,
             "sha256": "d76910122dbf5ac783e8544d73b3da45e6328cd6bb126c58370a8971ed4cb7ef"
           },
           "handlers": [
@@ -113208,8 +113208,8 @@
           "anchor": {
             "path": "src/TiaMcp.Openness.V21/OpennessSession.LibraryChanges.cs",
             "name": "ApplyLibraryAction",
-            "line": 1075,
-            "endLine": 1255,
+            "line": 1076,
+            "endLine": 1256,
             "sha256": "d76910122dbf5ac783e8544d73b3da45e6328cd6bb126c58370a8971ed4cb7ef"
           },
           "handlers": [
@@ -113230,8 +113230,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.LibraryChanges.cs",
               "name": "LibraryJournal",
-              "line": 1264,
-              "endLine": 1269,
+              "line": 1265,
+              "endLine": 1270,
               "sha256": "c0878607d7c62c5e7250b3d1f982f611f62317dcd28fb44b25e84fc8b9f0ed5f"
             },
             {
@@ -113265,8 +113265,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.LibraryChanges.cs",
               "name": "WriteLibraryRecord",
-              "line": 1271,
-              "endLine": 1274,
+              "line": 1272,
+              "endLine": 1275,
               "sha256": "eb7308208ae1b2a54098b20da0c0914116c57487c6bdb7e94719f646200bf366"
             }
           ]
@@ -113336,8 +113336,8 @@
           "anchor": {
             "path": "src/TiaMcp.Openness.V21/OpennessSession.LibraryChanges.cs",
             "name": "ApplyLibraryAction",
-            "line": 1075,
-            "endLine": 1255,
+            "line": 1076,
+            "endLine": 1256,
             "sha256": "d76910122dbf5ac783e8544d73b3da45e6328cd6bb126c58370a8971ed4cb7ef"
           },
           "handlers": [
@@ -113379,8 +113379,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.LibraryChanges.cs",
               "name": "LibraryJournal",
-              "line": 1264,
-              "endLine": 1269,
+              "line": 1265,
+              "endLine": 1270,
               "sha256": "c0878607d7c62c5e7250b3d1f982f611f62317dcd28fb44b25e84fc8b9f0ed5f"
             },
             {
@@ -113428,8 +113428,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.LibraryChanges.cs",
               "name": "WriteLibraryRecord",
-              "line": 1271,
-              "endLine": 1274,
+              "line": 1272,
+              "endLine": 1275,
               "sha256": "eb7308208ae1b2a54098b20da0c0914116c57487c6bdb7e94719f646200bf366"
             }
           ]
@@ -115189,7 +115189,7 @@
               "name": "ApplySimulationDownloadOnline",
               "line": 51,
               "endLine": 85,
-              "sha256": "3fa7bb058ec3ca0eba82b2b4d786637b38e5d8778b40192fe9c49bbe0df2e7fb"
+              "sha256": "7d6e5d24a9ccbe8f0be5b4e8e3d382a195a67a264b08f22121f316a4b3f03929"
             }
           ]
         }

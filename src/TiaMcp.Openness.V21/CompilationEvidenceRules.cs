@@ -37,6 +37,24 @@ namespace TiaMcp.Openness.V21
                 && errors == compilation.Value<long>("errorCount") && warnings == compilation.Value<long>("warningCount");
         }
 
+        // ICompilable.Compile() is the only public compile and compiles changes only, like the editor's "Software (only changes)";
+        // there is no public rebuild-all (Openness gap G-012). TIA reports a warning only for an object it recompiles, and an
+        // HMI compile without runtime-relevant changes answers from its last result (cachedAnswer), so a warning count is
+        // never the software's complete list: on 30 November 2026 a result with 0 warnings was misread as "no warnings".
+        internal const string WarningsNote = "TIA Openness compiles only changes (like the editor's \"Software (only changes)\"; there is no public rebuild-all, Openness gap G-012), "
+            + "so warningCount and the Warning rows cover only the objects this compile recompiled, and a cachedAnswer recompiled nothing. "
+            + "Zero warnings does not mean the software has none: \"Software (rebuild all)\" in the TIA Portal editor lists them all.";
+
+        /// <summary>Marks a compile result the tools return as an incomplete warning report: warningsComplete false and warningsNote.
+        /// Report-only, never part of a verdict; idempotent. Errors are not affected: TIA compiles an object with errors again on every compile.</summary>
+        internal static JObject MarkWarningCoverage(JObject compilation)
+        {
+            if (compilation == null) return null;
+            compilation["warningsComplete"] = false;
+            compilation["warningsNote"] = WarningsNote;
+            return compilation;
+        }
+
         internal static JObject SingleTarget(JObject diagnostics, string target)
         {
             if (diagnostics == null || string.IsNullOrWhiteSpace(target) || diagnostics["targets"] != null)

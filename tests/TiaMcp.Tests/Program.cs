@@ -422,6 +422,7 @@ internal static partial class Program
             ("Change results are summarized with compile counts, introduced findings and artifact paths", ChangeInputAndCompactionTests.ChangeViewsAreSummarized),
             ("Change status journals are summarized", ChangeInputAndCompactionTests.ChangeStatusJournalsAreSummarized),
             ("HMI compile summaries carry a cut listing's total, a cached answer and a bounded finding delta by owner", ChangeInputAndCompactionTests.HmiCompileSummariesCarryTotalsCacheFlagsAndFindingDelta),
+            ("Compile summaries at every detail level say the warnings are incomplete (G-012)", ChangeInputAndCompactionTests.CompileSummariesSayWarningsAreIncomplete),
             ("A tag_set batch summary lists every item", ChangeInputAndCompactionTests.TagBatchSummariesListEveryItem),
             ("detail=standard reduces HMI artifact maps; summaries carry stage timings", ChangeInputAndCompactionTests.DetailLevelsReduceHmiArtifactMaps),
             ("Classic screen batches above the bridge request are refused with an ordered split that fits", ChangeInputAndCompactionTests.ScreenBatchesAreSizedAgainstTheBridgeRequest),

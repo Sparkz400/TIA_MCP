@@ -973,6 +973,7 @@ namespace TiaMcp.Openness.V21
                         var result = LibraryCompile(change);
                         result["compilerSucceeded"] = CompilationEvidenceRules.IsSuccessful(result);
                         result["baselineComparison"] = CompileBaselineRules.Compare(baseline, result);
+                        CompilationEvidenceRules.MarkWarningCoverage(result);
                         change.Journal["compile"] = result; LibraryJournal(change, "compile", "completed");
                         if (!CompileBaselineRules.Accepts(baseline, result, (JObject)result["baselineComparison"]))
                             throw new BridgeException("CompileFailed", "Applied library change introduced or worsened compiler errors, changed the compile scope or returned incomplete diagnostics. Checkpoint resources remain available.");

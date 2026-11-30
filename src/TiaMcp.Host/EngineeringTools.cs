@@ -306,7 +306,7 @@ public sealed partial class TiaTools
         || kind == "tag_set" && payload.ValueKind == JsonValueKind.Object && payload.TryGetProperty("safetyAcknowledged", out _);
 
     [McpServerTool(Name = "change_apply", Destructive = true, OpenWorld = false)]
-    [Description("Apply a prepared offline change exactly once with its previewHash and a unique idempotencyKey. checkpointSave explicitly saves current edits before the recovery archive. A failed hmi_classic_screen_edit attempts one verified in-place restore (rolled_back, not_applied or recovery_required). Never retries the candidate, downloads or changes runtime values. After a lost response inspect change_status. Returns a summary unless includeDetails=true.")]
+    [Description("Apply a prepared offline change exactly once with its previewHash and a unique idempotencyKey. checkpointSave explicitly saves current edits before the recovery archive. A failed hmi_classic_screen_edit attempts one verified in-place restore (rolled_back, not_applied or recovery_required). Never retries the candidate, downloads or changes runtime values. After a lost response inspect change_status. Returns a summary unless includeDetails=true. compile.warningsComplete=false: TIA compiles changes only, so 0 warnings is not \"no warnings\"; editor rebuild all lists all (G-012).")]
     public async Task<CallToolResult> ChangeApply(string changeId, string previewHash, string idempotencyKey, bool checkpointSave, CancellationToken cancellationToken, bool compile = true, bool save = true, bool includeDetails = false,
         [Description(DetailDescription)] string? detail = null)
         => Compacted(await Call("change_apply", new { changeId, previewHash, idempotencyKey, checkpointSave, compile, save }, cancellationToken), Level(detail, includeDetails));
@@ -335,7 +335,7 @@ public sealed partial class TiaTools
     }
 
     [McpServerTool(Name = "change_status", ReadOnly = true, Destructive = false, OpenWorld = false)]
-    [Description("Inspect the journal and known outcome of a prepared/applied change. Do this after a partial failure; never automatically retry a write. Returns the same summary as change_prepare/change_apply; includeDetails=true (or detail=full) returns the full view with the complete preview, payload, compiler messages and readback evidence; detail=standard returns it with HMI preservation artifact maps reduced to a count and hash.")]
+    [Description("Inspect the journal and known outcome of a prepared/applied change. Do this after a partial failure; never automatically retry a write. Returns the same summary as change_prepare/change_apply; includeDetails=true (or detail=full) returns the full view with the complete preview, payload, compiler messages and readback evidence; detail=standard returns it with HMI preservation artifact maps reduced to a count and hash. compile.warningsComplete=false: warnings cover only recompiled objects (G-012).")]
     public async Task<CallToolResult> ChangeStatus(string changeId, CancellationToken cancellationToken, bool includeDetails = false, bool progressOnly = false,
         [Description(DetailDescription)] string? detail = null)
     {
