@@ -167,12 +167,13 @@ its RT application share the station name (CHANGELOG, Fixed).
 - [ ] **Screen apply time, native check:** one field screen change took 150–250 s, about 60 % of it in five full
   captures of 22–35 s each. Since 30 November the admission capture is deferred to the pre-import capture when the
   project has no unsaved edits at its prepared save time (CHANGELOG, Changed). Prove it on an owned Classic RT Advanced
-  fixture: an applied change shows `admissionContentProof: "deferred-to-pre-import"`, no `capture-fingerprint` phase
-  between `prepare-fingerprint` and `checkpoint-save`, and an apply time one capture shorter; with unsaved edits at
-  apply it shows `captured-at-admission`; a screen edited and saved in the TIA editor between prepare and apply refuses
-  with `StaleRevision` at the stale check (new save time), and one edited without saving refuses there too (full capture).
-  Also measure whether `after` and `after-save` ever differ: in 40 field applies they never did, which would be the
-  evidence for dropping one of them.
+  fixture: an applied change's journal shows `hmiEvidence.admissionContentProof: "deferred-to-pre-import"`, no
+  `capture-fingerprint` phase between `prepare-fingerprint` and `checkpoint-save`, and an apply time one capture shorter;
+  with unsaved edits at apply it shows `captured-at-admission`; a screen edited and saved in the TIA editor between
+  prepare and apply refuses with `StaleRevision` at the stale check (new save time), and one edited without saving
+  refuses there too (full capture). The pre-import refusal itself needs an edit TIA does not flag in `IsModified`, which
+  an ordinary editor edit cannot produce; it stays covered by unit tests only. Also measure whether `after` and
+  `after-save` ever differ: in 40 field applies they never did, which would be the evidence for dropping one of them.
 - [ ] **`device_inventory` without `devicePath` failed with `InventoryFailure`** ("Inventory input or artifact could not
   be processed") on the same project; `hardware_inspect` with the device path (not its item) answered `HardwareNotFound`.
   Reproduce on an owned fixture and find the cause.
