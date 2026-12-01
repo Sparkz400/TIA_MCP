@@ -8,7 +8,7 @@ notifications and its version. The tools themselves are listed by `feature_catal
 ## Tool groups (`--toolsets`)
 
 Every tool belongs to one group. Without `--toolsets` the Host advertises the `base` and `core`
-groups only. All groups, 308 tools on a default Host (the catalog has 335; the rest need a Host option such as `--physical-plc-online`), make the `tools/list` reply about 250 KB
+groups only. All groups, 311 tools on a default Host (the catalog has 338; the rest need a Host option such as `--physical-plc-online`), make the `tools/list` reply about 250 KB
 (about 700 KB before the 0.9.0 redesign, when large [output schemas](#titles-and-output-schemas) were inline), and
 every advertised tool costs model context (many MCP clients also limit the number of tools per server or
 per request). Start the Host with `--toolsets`
