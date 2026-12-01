@@ -300,7 +300,8 @@ Check("cabling list with one link missing rejected", "hardware_port_connect", ca
 Check("cabling list linking a port elsewhere rejected", "hardware_port_connect", cabling, rows => { SetLinks(rows, true); rows[6]["port"]["connectedPorts"] = new JArray(portB); rows[7]["port"]["connectedPorts"] = new JArray(portC); }, false, FourFreePorts);
 Check("cabling list collateral rejected", "hardware_port_connect", cabling, rows => { LinkAll(rows); rows[1]["attributes"]["Comment"] = "lost"; }, false, FourFreePorts);
 Check("cabling list item without a recorded path rejected", "hardware_port_connect", new JObject { ["items"] = new JArray(new JObject { ["device"] = "CPU", ["port"] = "P1", ["partnerHardwarePath"] = portB }) }, rows => SetLinks(rows, true), false, FourFreePorts);
-Check("empty cabling list rejected", "hardware_port_connect", new JObject { ["items"] = new JArray() }, _ => { }, false, FourFreePorts);
+Check("single link with items: null is a single link", "hardware_port_connect", new JObject { ["hardwarePath"] = portA, ["partnerHardwarePath"] = portB, ["items"] = null }, rows => SetLinks(rows, true), true, FourFreePorts);
+Check("empty cabling list rejected","hardware_port_connect", new JObject { ["items"] = new JArray() }, _ => { }, false, FourFreePorts);
 JObject Area(string name, int start) => new JObject { ["name"] = name, ["type"] = "CD", ["direction"] = "PartnerToLocal", ["positionNumber"] = start, ["localToPartnerLength"] = 0, ["partnerToLocalLength"] = 1,
     ["localAddresses"] = new JArray(new JObject { ["ioType"] = "Input", ["startAddress"] = start, ["lengthBits"] = 8 }), ["partnerAddresses"] = new JArray() };
 void Areas(JArray rows, params JObject[] areas) => rows[2]["network"]["transferAreas"] = new JArray(areas);

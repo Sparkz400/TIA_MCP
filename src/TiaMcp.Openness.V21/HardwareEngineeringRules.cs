@@ -215,7 +215,7 @@ namespace TiaMcp.Openness.V21
             var expected = (JArray)before.DeepClone();
             string path = payload.Value<string>("hardwarePath");
             // hardware_port_connect with items (a cabling list): every item's two ports, with the paths recorded at preparation.
-            bool linkItems = kind == "hardware_port_connect" && payload["items"] != null;
+            bool linkItems = kind == "hardware_port_connect" && ChangeBatchRules.HasItems(payload);
             var selected = kind == "cax_import" || kind == "safety_fparameter_set" || linkItems ? null : TargetRow(expected, path);
             if (kind == "cax_import")
             {

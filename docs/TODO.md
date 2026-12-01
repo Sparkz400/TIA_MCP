@@ -352,7 +352,9 @@ profiles), so no Openness gap was filed. Nothing of this ran natively yet.
   `unverified`) with the warnings of a device compile, with device replacement on and off. Record whether a
   device linked only to a switch outside the chain warns (the `unverified` verdict is a guess), whether a GSD
   device that does not support device replacement warns at all, and the warning's exact text and device name
-  (head module or station).
+  (head module or station). Include an ET 200SP station with a bus adapter: check whether its interface's
+  `NetworkInterface.Ports` lists the adapter's ports (otherwise the review reports `noPortsListed`) and whether
+  `NetworkPort.Interface` of such a port names the interface, which the cabling list's `interface/port` names use.
 - [ ] **Cabling list natively:** connect a 3-link cabling list by device and port names (one end given as
   `interface/port`), check the `port-links` readback, the preservation and that the device compile no longer warns
   for those devices; then the refusals: a port used twice, A–B and B–A, a port that already has a partner, a
