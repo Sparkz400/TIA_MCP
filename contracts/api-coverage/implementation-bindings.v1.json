@@ -1107,8 +1107,8 @@
     },
     {
       "path": "src/TiaMcp.Core/Diagnostics/TraceNumber.cs",
-      "sha256": "b212f1e8bfc731af1c84a29498afb2fb0b50ad793f1ad4b8d6e02fa84fcee7a1",
-      "bytes": 2821
+      "sha256": "4dd0355c3b5857e0f252067be502c02865d690bd1b2c8d31d7e206e23393e351",
+      "bytes": 3103
     },
     {
       "path": "src/TiaMcp.Core/Diagnostics/TracePlanning.cs",
