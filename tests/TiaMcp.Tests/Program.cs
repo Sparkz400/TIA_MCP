@@ -453,6 +453,7 @@ internal static partial class Program
             ("Graphical text renders F-FBD Safety instructions by name, instance and pins", SafetyReviewTests.SafetyInstructionsRenderByNameAndPins),
             ("Safety change review matches networks by content, not by renumbered ID", SafetyReviewTests.ReviewMatchesNetworksByContent),
             ("Safety change review shows signatures before and after and requires acceptance", SafetyReviewTests.ReviewShowsSignaturesAndAcceptance),
+            ("Worker guard admits only reads, login, logoff and printout of the safety program", SafetyReviewTests.WorkerGuardAllowsOnlyReviewedSafetyCalls),
             ("Graphical text renders boxes and calls with pin bindings", GraphicalNetworkTextTests.BoxesAndCallsShowPinBindings),
             ("Graphical text renders SCL networks as source text", GraphicalNetworkTextTests.StructuredTextBecomesSclSource),
             ("Typed graphical exports render as text or are refused under seeded mutations", GraphicalNetworkTextRobustnessTests.SeededMutationsAreRenderedOrRefused),

@@ -23,6 +23,16 @@ namespace TiaMcp.Openness.V21
         // safety_import_xml, or an ordinary block kind whose target is an F-block (preview.safetyEdit, bound by the preview hash).
         private static bool IsSafetyBlockChange(EngineeringChange change) => change.Kind == "safety_import_xml" || change.Preview?["safetyEdit"] != null;
 
+        // Every change whose preview shows safety signatures (safetyBefore: the F-block changes, safety_fparameter_set, safety_drive_tags and
+        // a safety tag rename) carries the acceptance statement in its preview, warnings and result.
+        private static void MarkSafetyAcceptance(JObject preview)
+        {
+            if (preview?["safetyBefore"] == null) return;
+            preview["safetyAcceptance"] = new JObject { ["acceptanceRequired"] = true, ["statement"] = SafetyEditRules.AcceptanceStatement };
+            if (preview["warnings"] is JArray warnings && !warnings.Any(warning => warning.Type == JTokenType.String && (string)warning == SafetyEditRules.AcceptanceStatement))
+                warnings.Add(SafetyEditRules.AcceptanceStatement);
+        }
+
         // Prepare of every F-block change: the login route, the signatures before and the review statement in the preview.
         private void PrepareSafetyEdit(EngineeringChange change, PlcSelection plc, JObject preview, string action)
         {
@@ -106,6 +116,17 @@ namespace TiaMcp.Openness.V21
         // The review record of an applied F-block change (safety-change-review.v1): never fails the change, which TIA already compiled and saved.
         private void WriteSafetyReview(EngineeringChange change)
         {
+            try { WriteSafetyReviewRecord(change); }
+            catch (Exception error) when (error is EngineeringException || error is IOException || error is UnauthorizedAccessException || error is BridgeException || error is InvalidOperationException)
+            {
+                change.Readbacks.Add(new JObject { ["role"] = "safety-review-failure", ["chain"] = NativeFailureText.Chain(error),
+                    ["acceptanceRequired"] = true, ["acceptance"] = SafetyEditRules.AcceptanceStatement,
+                    ["note"] = "The review record could not be written; compare preview.safetyBefore with safetyAfter and review the changed F-blocks in TIA yourself." });
+            }
+        }
+
+        private void WriteSafetyReviewRecord(EngineeringChange change)
+        {
             var plc = SelectPlc(change.Selector);
             var blocks = new JArray();
             for (int index = 0; index < change.BlockNames.Length; index++)
@@ -149,7 +170,7 @@ namespace TiaMcp.Openness.V21
 
         // The safetyReview field of a change view: the review readback without its block texts.
         private static JObject SafetyReviewView(EngineeringChange change) =>
-            change.Readbacks.OfType<JObject>().LastOrDefault(row => row.Value<string>("role") == "safety-review")?.DeepClone() as JObject;
+            change.Readbacks.OfType<JObject>().LastOrDefault(row => row.Value<string>("role") == "safety-review" || row.Value<string>("role") == "safety-review-failure")?.DeepClone() as JObject;
 
         // Delete of one user F-block: no runtime group names it, it is not generated or protected, its own cross-references name no other
         // block, and the export scan of every other exportable block finds no mention of it. Prepare and apply both run it.
@@ -196,33 +217,21 @@ namespace TiaMcp.Openness.V21
             if (analysis.Budget.Truncated || analysis.IndexTruncated) { result["usage"] = SafetyEditRules.UsageUnknown; result["reason"] = "The cross-reference read reached its bound."; return result; }
             var users = new JArray();
             foreach (var reference in analysis.References)
-            {
-                string other = OtherBlock(reference, target.Path, out bool targetUsed);
-                if (other == null || !targetUsed) continue;
-                users.Add(new JObject { ["blockPath"] = other, ["evidence"] = ReferenceJson(reference) });
-            }
+                // Any user counts: another block, a tag, an HMI object or a technology object (SafetyEditRules.UserOf).
+                if (UserOf(reference, target.Path) is string user)
+                    users.Add(new JObject { ["user"] = user, ["evidence"] = ReferenceJson(reference) });
             result["usedBy"] = users;
             result["usage"] = users.Count == 0 ? SafetyEditRules.UsageUnreferenced : SafetyEditRules.UsageReferencedOnly;
-            result["scope"] = "Native cross-references of the block itself; they depend on the last compile. A reference whose direction TIA does not state counts as a use.";
+            result["scope"] = "Native cross-references of the block itself; they depend on the last compile. Any other object that uses the block counts (block, tag, HMI or technology object), and a reference whose direction TIA does not state counts as a use.";
             return result;
         }
 
-        // The block on the other end of a reference touching blockPath; targetUsed is true when blockPath is (or may be) the used side.
-        private static string OtherBlock(NativeReference reference, string blockPath, out bool targetUsed)
-        {
-            targetUsed = false;
-            if (reference.Actor != null && reference.Subject != null)
-            {
-                if (reference.Subject.BlockPath == blockPath && reference.Actor.BlockPath != null && reference.Actor.BlockPath != blockPath) { targetUsed = true; return reference.Actor.BlockPath; }
-                if (reference.Actor.BlockPath == blockPath && reference.Subject.BlockPath != null && reference.Subject.BlockPath != blockPath) return reference.Subject.BlockPath;
-                return null;
-            }
-            // Direction unknown: either end may use the other, so it counts as a use of blockPath.
-            string source = reference.Source?.BlockPath, target = reference.Target?.BlockPath;
-            if (source == blockPath && target != null && target != blockPath) { targetUsed = true; return target; }
-            if (target == blockPath && source != null && source != blockPath) { targetUsed = true; return source; }
-            return null;
-        }
+        private static (string Block, string Key) End(AnalysisIdentity identity) => (identity?.BlockPath, identity?.Key);
+
+        private static string UserOf(NativeReference reference, string blockPath) => SafetyEditRules.UserOf(blockPath,
+            reference.Actor == null || reference.Subject == null ? ((string, string)?)null : End(reference.Actor),
+            reference.Actor == null || reference.Subject == null ? ((string, string)?)null : End(reference.Subject),
+            End(reference.Source), End(reference.Target));
 
         private NativeAnalysis NewBlockAnalysis(PlcSelection plc)
         {
@@ -260,7 +269,7 @@ namespace TiaMcp.Openness.V21
             foreach (var block in AllBlocks(plc, walk)) rows.Add((block, BlockType(block.Item), BatchedAttributeReads.Block(block.Item)));
             if (walk.Truncated) warnings.Add(new JObject { ["path"] = plc.Path, ["code"] = "TraversalLimit", ["message"] = "The block walk reached its bound; the block lists below are incomplete." });
             var inRange = SafetyEditRules.StandardBlocksInRanges(ranges, rows.Select(row => (row.Entry.Path, row.Values.Name, row.Type, row.Values.Number, row.Values.ProgrammingLanguage)));
-            result["standardBlocksInSafetyRanges"] = new JObject { ["count"] = inRange.Count, ["complete"] = !walk.Truncated && ranges.Count == 3, ["truncated"] = inRange.Count > max,
+            result["standardBlocksInSafetyRanges"] = new JObject { ["count"] = inRange.Count, ["complete"] = !walk.Truncated && ranges.Count == 3 && ranges.All(range => range.Valid), ["truncated"] = inRange.Count > max,
                 ["blocks"] = new JArray(inRange.Take(max)),
                 ["note"] = "Standard blocks whose number lies in a reserved range of SafetySettings.AssignmentOfBlockNumbers (the compiler's \"number range reserved for the safety program\" warning). Renumber them with block_number_set; the ranges themselves are a safety setting this tool does not write." };
             var groups = administration.RuntimeGroups.Select(group => new JObject { ["name"] = group.Name, ["mainSafetyBlockName"] = group.MainSafetyBlockName,
@@ -311,13 +320,13 @@ namespace TiaMcp.Openness.V21
                 catch (Exception error) when (error is EngineeringException || error is InvalidOperationException) { unread.Add(block.Path); analysis.Warnings.Add(InspectionWarning(block.Path, error)); }
             }
             if (analysis.Budget.Truncated || analysis.IndexTruncated) foreach (var block in fBlocks) unread.Add(block.Path);
+            // Every use of an F-block by another object (SafetyEditRules.UserOf): a block, or a tag, HMI or technology object by its key.
             var edges = new List<(string User, string Used)>();
+            var fBlockPaths = new HashSet<string>(fBlocks.Select(block => block.Path), StringComparer.Ordinal);
             foreach (var reference in analysis.References)
-            {
-                if (reference.Actor != null && reference.Subject != null) edges.Add((reference.Actor.BlockPath, reference.Subject.BlockPath));
-                // Direction unknown: both ways, so a use is never missed.
-                else { edges.Add((reference.Source?.BlockPath, reference.Target?.BlockPath)); edges.Add((reference.Target?.BlockPath, reference.Source?.BlockPath)); }
-            }
+                foreach (var used in new[] { reference.Actor?.BlockPath, reference.Subject?.BlockPath, reference.Source?.BlockPath, reference.Target?.BlockPath }
+                    .Where(path => path != null && fBlockPaths.Contains(path)).Distinct(StringComparer.Ordinal))
+                    if (UserOf(reference, used) is string user) edges.Add((user, used));
             // An instance DB uses its FB.
             var byName = analysis.Blocks.Values.Where(block => block.Item is FB).GroupBy(block => (block.Item.Namespace ?? "") + "\n" + block.Item.Name, StringComparer.OrdinalIgnoreCase)
                 .ToDictionary(group => group.Key, group => group.ToArray(), StringComparer.OrdinalIgnoreCase);

@@ -84,6 +84,33 @@ internal static class SafetyReviewTests
         return Task.CompletedTask;
     }
 
+    internal static Task WorkerGuardAllowsOnlyReviewedSafetyCalls()
+    {
+        foreach (var (description, method) in new[] {
+            ("Siemens.Engineering.Safety.SafetyAdministration.get_ProgramSignatures():X", "get_ProgramSignatures"),
+            ("Siemens.Engineering.Safety.SafetyAdministration.LoginToSafetyOfflineProgram(System.Security.SecureString):Void", "LoginToSafetyOfflineProgram"),
+            ("Siemens.Engineering.Safety.SafetyAdministration.LogoffFromSafetyOfflineProgram():Void", "LogoffFromSafetyOfflineProgram"),
+            ("Siemens.Engineering.Safety.RuntimeGroupComposition.GetEnumerator():X", "GetEnumerator"),
+            ("Siemens.Engineering.Safety.SafetyPrintout.Print(A,B,C,D):Void", "Print"),
+            ("Siemens.Engineering.SafetyValidation.TestValidity.CheckValidity():X", "CheckValidity"),
+            ("Siemens.Engineering.SW.Blocks.PlcBlock.Delete():Void", "Delete") })
+            Check.Equal<string?>(null, WorkerSafetyGuard.SafetyCallRefusal(description, method));
+        foreach (var (description, method) in new[] {
+            ("Siemens.Engineering.Safety.SafetyAdministration.SetSafetyOfflineProgramPassword(System.Security.SecureString):Void", "SetSafetyOfflineProgramPassword"),
+            ("Siemens.Engineering.Safety.SafetyAdministration.RevokeSafetyOfflineProgramPassword(System.Security.SecureString):Void", "RevokeSafetyOfflineProgramPassword"),
+            ("Siemens.Engineering.Safety.SafetySettings.set_SafetyModeCanBeDisabled(Boolean):Void", "set_SafetyModeCanBeDisabled"),
+            ("Siemens.Engineering.Safety.SafetySettings.CleanSystemGeneratedObjects():Void", "CleanSystemGeneratedObjects"),
+            ("Siemens.Engineering.Safety.GlobalSettings.SafetyModificationsPossible(Boolean):Void", "SafetyModificationsPossible"),
+            ("Siemens.Engineering.Safety.AssignmentOfBlockNumbers.set_FromFB(Int32):Void", "set_FromFB"),
+            ("Siemens.Engineering.Safety.RuntimeGroupComposition.Create(System.String):X", "Create"),
+            ("Siemens.Engineering.Safety.RuntimeGroup.GenerateGlobalFIOStatusBlock():X", "GenerateGlobalFIOStatusBlock"),
+            ("Siemens.Engineering.Safety.RuntimeGroup.Delete():Void", "Delete"),
+            ("Siemens.Engineering.Safety.SafetySettings.SetAttribute(System.String,System.Object):Void", "SetAttribute"),
+            ("Siemens.Engineering.Safety.Download.Configurations.SafetyProgram.set_CurrentSelection(X):Void", "set_CurrentSelection") })
+            Check.Equal(true, WorkerSafetyGuard.SafetyCallRefusal(description, method) is not null);
+        return Task.CompletedTask;
+    }
+
     internal static Task ReviewShowsSignaturesAndAcceptance()
     {
         JObject Safety(ulong collective, ulong software, bool loggedOn = false) => new()

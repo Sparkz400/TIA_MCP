@@ -71,6 +71,16 @@ internal static class SafetyEditChecks
         Check(usage["unreadButCalled"] == SafetyEditRules.UsageCalled, "positive evidence of a call wins over an unread block's own references");
         Check(!usage.ContainsKey("notAnFBlock") && !usage.ContainsKey("standardReader"), "only the listed F-blocks are classified");
 
+        // Users of an F-block in one reference: another block, or a non-block object (tag, HMI, technology object) by its key.
+        const string fdb = "/b/F_Data";
+        Check(SafetyEditRules.UserOf(fdb, ("/b/F_Main", "k1"), (fdb, "k2"), ("/b/F_Main", "k1"), (fdb, "k2")) == "/b/F_Main", "a block reading the F-block is its user");
+        Check(SafetyEditRules.UserOf(fdb, (null, "hmi:Screen_1/Field"), (fdb, "k2"), (null, "hmi:Screen_1/Field"), (fdb, "k2")) == "hmi:Screen_1/Field", "an HMI or tag user without a block counts by its key");
+        Check(SafetyEditRules.UserOf(fdb, (fdb, "k2"), ("/b/F_Other", "k3"), (fdb, "k2"), ("/b/F_Other", "k3")) == null, "what the F-block itself uses is not a use of it");
+        Check(SafetyEditRules.UserOf(fdb, (fdb, "k2"), (fdb, "k4"), (fdb, "k2"), (fdb, "k4")) == null, "a reference inside the block is not a use");
+        Check(SafetyEditRules.UserOf(fdb, null, null, (fdb, "k2"), (null, "tag:EStop")) == "tag:EStop" && SafetyEditRules.UserOf(fdb, null, null, ("/b/Std", "k5"), (fdb, "k2")) == "/b/Std",
+            "without a stated direction either end counts as a user");
+        Check(SafetyEditRules.UserOf(fdb, null, null, ("/b/A", "k6"), ("/b/B", "k7")) == null, "a reference between other objects is not a use");
+
         // Delete: only an unreferenced user F-block outside every runtime group.
         Check(SafetyEditRules.DeleteRefusal("F_Old", "F_FBD", false, false, Array.Empty<string>(), SafetyEditRules.UsageUnreferenced) == null, "an unreferenced user F-FB may be deleted");
         Check(SafetyEditRules.DeleteRefusal("F_OldDb", "F_DB", false, false, null, SafetyEditRules.UsageUnreferenced) == null, "an unreferenced F-DB may be deleted");

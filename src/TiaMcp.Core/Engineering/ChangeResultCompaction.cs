@@ -22,7 +22,7 @@ public static class ChangeResultCompaction
         "failure", "primaryFailure", "recoveryFailure", "recoveryDirectory", "recoveryArchive", "recoveryArchiveSha256", "previousStateArchive",
         "afterFingerprint", "automaticRetryAllowed", "recoveredFromDisk", "note", "projectSave",
         // Every safety change shows its signatures after the change and, for an F-block change, its review record and acceptance statement.
-        "safetyAfter", "safetyReview",
+        "safetyAfter", "safetyReview", "safetyAcceptance",
     ];
 
     private static readonly string[] PreviewFields =
@@ -30,7 +30,7 @@ public static class ChangeResultCompaction
         "changeId", "kind", "project", "isModified", "warnings", "effects", "language", "insertedNetworkId", "uidRenumbering",
         "targetScopePath", "targetGroupPath", "targetNamespace", "baseFingerprint", "checkpoint", "compileAndSave", "hardwareCrossCheck",
         // The safety signatures before the change, the F-block change and its login route.
-        "safetyBefore", "safetyEdit", "safetyLogin",
+        "safetyBefore", "safetyEdit", "safetyLogin", "safetyAcceptance",
     ];
 
     /// <summary>A change view (or a change_status journal envelope) as a bounded summary. Results that are already summaries,

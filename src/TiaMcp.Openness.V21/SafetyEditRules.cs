@@ -119,6 +119,20 @@ namespace TiaMcp.Openness.V21
             return result;
         }
 
+        /// <summary>The user of block in one native reference, or null when the reference is not a use of block by something else.
+        /// Each end is (the block that holds it, or null for a tag, HMI or other non-block object; its native key). With a stated
+        /// direction the subject must lie in block and the actor outside it; without one either end in block counts, so a use is never
+        /// missed. The user is its block path, or the key of a non-block object.</summary>
+        internal static string UserOf(string block, (string Block, string Key)? actor, (string Block, string Key)? subject, (string Block, string Key) source, (string Block, string Key) target)
+        {
+            string Id((string Block, string Key) end) => end.Block ?? end.Key;
+            if (actor != null && subject != null)
+                return subject.Value.Block == block && actor.Value.Block != block ? Id(actor.Value) : null;
+            if (source.Block == block && target.Block != block) return Id(target);
+            if (target.Block == block && source.Block != block) return Id(source);
+            return null;
+        }
+
         /// <summary>Why an F-block cannot be deleted, or null. Only a user F-block that no runtime group names, that is not generated or
         /// protected, and whose own cross-references name no user is deleted.</summary>
         internal static string DeleteRefusal(string name, string language, bool knowHowProtected, bool generated, IEnumerable<string> runtimeGroupRoles, string usage)
