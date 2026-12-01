@@ -24,6 +24,17 @@ namespace TiaMcp.Openness.V21
             selectors["name"] = change.Payload[nameKey];
             selectors["scopePath"] = change.Payload["scopePath"] ?? selectors["scopePath"];
             selectors["namespace"] = change.Payload["namespace"];
+            // Inside a batch change: the candidates ResolveObjectTarget would collect for kind type, from the batch's one walk
+            // of the PLC's types (OpennessSession.BatchLookups.cs), when the selectors name no other project. Anything but
+            // exactly one candidate goes the native way, which refuses as before.
+            if (kind == "type" && string.IsNullOrWhiteSpace(selectors.Value<string>("projectPath")) && CachedTypes(plc) is BatchBlockIndex<TypeEntry> types)
+            {
+                string wantedPath = selectors.Value<string>("objectPath"), wantedName = selectors.Value<string>("name"), wantedScope = selectors.Value<string>("scopePath"),
+                    wantedNamespace = selectors.Value<string>("namespace");
+                var candidates = types.All.Where(type => ObjectIdentity.Matches(type.Path, type.Name, type.ScopePath, wantedPath, wantedName, wantedScope)
+                    && (wantedNamespace == null || ObjectIdentity.NamespaceFromPath(type.Path) == wantedNamespace)).Take(2).ToArray();
+                if (candidates.Length == 1) return candidates[0].Name;
+            }
             return ResolveObjectTarget(selectors).Identity.Value<string>("name");
         }
 
@@ -46,7 +57,15 @@ namespace TiaMcp.Openness.V21
             {
                 string newName = ChangeText(change.Payload, "newName", 128);
                 var budget = new ScanBudget(50000);
-                if (ScopeTypes(ResolveSoftwareScope(plc, change.ScopePath), budget).Any(item => string.Equals(item.Item.Name, newName, StringComparison.OrdinalIgnoreCase) && (item.Item.Namespace ?? "") == change.Namespace))
+                // Inside a batch change: the batch's one walk of the PLC's types (OpennessSession.BatchLookups.cs). A null
+                // namespace matches no type natively ((Namespace ?? "") is never null), so only a set one is looked up there.
+                var scopePath = ResolveSoftwareScope(plc, change.ScopePath).Path;
+                if (change.Namespace != null && CachedTypes(plc) is BatchBlockIndex<TypeEntry> types)
+                {
+                    if (types.Find(scopePath, change.Namespace, null, newName).Length > 0)
+                        throw new BridgeException("ObjectExists", "A type already uses newName in the selected namespace.");
+                }
+                else if (ScopeTypes(ResolveSoftwareScope(plc, change.ScopePath), budget).Any(item => string.Equals(item.Item.Name, newName, StringComparison.OrdinalIgnoreCase) && (item.Item.Namespace ?? "") == change.Namespace))
                     throw new BridgeException("ObjectExists", "A type already uses newName in the selected namespace.");
                 if (budget.Truncated) throw new BridgeException("TraversalLimit", "Type collision lookup is incomplete.");
                 ValidateNamespaceOwnership(change, plc, "type", new[] { newName });
@@ -141,6 +160,10 @@ namespace TiaMcp.Openness.V21
                 string name = change.Payload.Value<string>("memberName");
                 if (table.Tags.Any(item => item.Name == name) || table.UserConstants.Any(item => item.Name == name))
                     throw new BridgeException("MutationVerificationFailed", "Deleted member still exists.");
+                // A batch's shared reads follow the verified delete: the scope loses the name, and the table is exported again
+                // before the next item's dependency scan reads it (OpennessSession.BatchLookups.cs).
+                NoteSymbolWritten(change.ScopePath, name, null);
+                NoteDependencyTableChanged(plc, ObjectIdentity.ObjectPath(change.GroupPath, change.ObjectNames[0], ""));
             }
             else
             {
@@ -162,6 +185,8 @@ namespace TiaMcp.Openness.V21
                         ["dataTypeName"] = renamed.DataTypeName, ["logicalAddress"] = renamed.LogicalAddress, ["isSafety"] = true });
                     change.Stages.Add("safety_tag_rename_verified");
                 }
+                // ApplyAttributes read the new Name back; a batch's shared scope names take it (constant_set).
+                if (attrs["Name"] != null) NoteSymbolWritten(change.ScopePath, change.Payload.Value<string>("memberName"), attrs.Value<string>("Name"));
             }
         }
 
@@ -317,6 +342,14 @@ namespace TiaMcp.Openness.V21
 
         private static void RejectTagNameCollision(EngineeringChange change, PlcSelection plc, string name, IEngineeringObject except)
         {
+            // Inside a batch change: the scope's names read once (OpennessSession.BatchLookups.cs). A case-only rename of the
+            // member itself keeps the native check, which skips that member by reference.
+            string exceptName = except is PlcTag exceptTag ? exceptTag.Name : except is PlcUserConstant exceptConstant ? exceptConstant.Name : null;
+            if ((except == null || exceptName != null) && BatchSymbolIndex.Answers(name, exceptName) && CachedSymbols(plc, change.ScopePath) is BatchSymbolIndex symbols)
+            {
+                if (symbols.Contains(name)) throw new BridgeException("ObjectExists", "A tag or constant already uses the requested name in the software scope.");
+                return;
+            }
             if (AllTagTables(ResolveSoftwareScope(plc, change.ScopePath).Tags).Any(item => item.Tags.Any(tag => !ReferenceEquals(tag, except) && string.Equals(tag.Name, name, StringComparison.OrdinalIgnoreCase)) ||
                 item.UserConstants.Any(constant => !ReferenceEquals(constant, except) && string.Equals(constant.Name, name, StringComparison.OrdinalIgnoreCase)) ||
                 item.SystemConstants.Any(constant => string.Equals(constant.Name, name, StringComparison.OrdinalIgnoreCase))))
@@ -354,6 +387,8 @@ namespace TiaMcp.Openness.V21
                 table.UserConstants.Create(name, type, detail);
                 var created = table.UserConstants.Find(name) ?? throw new BridgeException("MutationVerificationFailed", "Created user constant is missing from its table.");
                 if (created.DataTypeName != type || created.Value != detail) throw new BridgeException("MutationVerificationFailed", "Created user constant read-back differs from the request.");
+                // A batch's shared scope names take the verified name for the next items' collision checks.
+                NoteSymbolWritten(change.ScopePath, null, created.Name);
             }
             else
             {
@@ -363,6 +398,7 @@ namespace TiaMcp.Openness.V21
                 // TIA may return the absolute address with a leading % and normalized case.
                 if (created.DataTypeName != type || !string.Equals(created.LogicalAddress?.TrimStart('%'), detail.TrimStart('%'), StringComparison.OrdinalIgnoreCase))
                     throw new BridgeException("MutationVerificationFailed", "Created tag read-back differs from the request.");
+                NoteSymbolWritten(change.ScopePath, null, created.Name);
             }
         }
 
@@ -389,6 +425,9 @@ namespace TiaMcp.Openness.V21
             VerifyBlockTargets(change, plc, false);
             var block = FindBlockByName(plc, change.BlockNames[0], true, change);
             ApplyAttributes(block.Item, BlockEditAttributes(change, plc, block, out var allow), allow);
+            // ApplyAttributes read the Number back equal to the request; a batch's block index takes it for the next items' checks.
+            // block_attributes_set writes no name, namespace, group or number, so the index stays exact without an update.
+            if (change.Kind == "block_number_set") NoteBlockNumberWritten(plc, block.Path, change.Payload.Value<long>("number"));
         }
 
         private static JObject BlockEditAttributes(EngineeringChange change, PlcSelection plc, BlockEntry block, out HashSet<string> allow)
@@ -404,7 +443,14 @@ namespace TiaMcp.Openness.V21
             if (number < 1 || number > 65535) throw new BridgeException("InvalidRequest", "number must be an integer from 1 to 65535.");
             string kind = BlockNumberKind(block.Item);
             var budget = new ScanBudget(50000);
-            if (AllBlocks(plc, budget).Any(item => item.Path != block.Path && item.Item.Number == number && BlockNumberKind(item.Item) == kind))
+            // Inside a batch change: the batch's block index, whose numbers are read once and updated after each verified
+            // renumber (OpennessSession.BatchLookups.cs).
+            if (CachedBlocks(plc) is BatchBlockIndex<BlockEntry> index)
+            {
+                if (index.NumberHolder(kind, number, block.Path) != null)
+                    throw new BridgeException("BlockNumberCollision", "Another " + kind + " block already uses number " + number + ".");
+            }
+            else if (AllBlocks(plc, budget).Any(item => item.Path != block.Path && item.Item.Number == number && BlockNumberKind(item.Item) == kind))
                 throw new BridgeException("BlockNumberCollision", "Another " + kind + " block already uses number " + number + ".");
             if (budget.Truncated) throw new BridgeException("TraversalLimit", "Block-number collision check is incomplete.");
             change.BlockNumberKey = "blockNumber\n" + kind + "\n" + number;
@@ -474,8 +520,12 @@ namespace TiaMcp.Openness.V21
             return (int)number;
         }
 
-        private JObject CheckDeleteDependencies(EngineeringChange change, PlcSelection plc, IEngineeringObject target, string name)
+        // generatedSafetyBlocks: only for the delete of a user F-block (CheckSafetyBlockDelete), the generated F-runtime-group OB and
+        // system-group blocks whose export TIA refuses (G-009). They are listed in the result instead of refusing the scan; every other
+        // refused export still refuses, as for every standard delete.
+        private JObject CheckDeleteDependencies(EngineeringChange change, PlcSelection plc, IEngineeringObject target, string name, ISet<string> generatedSafetyBlocks = null)
         {
+            var skipped = new JArray();
             try { DependencyRules.RequirePolicy(change.Payload.Value<string>("dependencyPolicy")); }
             catch (ArgumentException ex) { throw new BridgeException("DependencyPolicyRequired", ex.Message); }
             var budget = new ScanBudget(50000);
@@ -485,6 +535,16 @@ namespace TiaMcp.Openness.V21
             string selectedOwnerPath = target is PlcBlock selectedBlock ? ObjectIdentity.ObjectPath(change.GroupPath, selectedBlock.Name, selectedBlock.Namespace) :
                 target is PlcType selectedType ? ObjectIdentity.ObjectPath(change.GroupPath, selectedType.Name, selectedType.Namespace) :
                 ObjectIdentity.ObjectPath(change.GroupPath, change.ObjectNames[0], "");
+            // Inside a batch change: one export of every object for all items (OpennessSession.BatchLookups.cs), checked here as
+            // the walk below would check it; null when only the native walk can answer.
+            // An F-block delete is never a batch item (SafetyEditRules.Requested), so it always takes the native walk.
+            if (generatedSafetyBlocks == null && CachedDependencyScan(plc, change.Directory) is BatchDependencyScan<IEngineeringObject> scan)
+            {
+                var outcome = scan.Check(selectedOwnerPath, target is PlcType || target is PlcBlock, name,
+                    target is PlcTag ? "SW.Tags.PlcTag" : target is PlcUserConstant ? "SW.Tags.PlcUserConstant" : null,
+                    row => ExportDependencyRow(scan, row, row.Item, row.Path, path));
+                if (outcome != null) return DependencyScanResult(outcome.Exported, new JArray(outcome.References.Select(DependencyReference)));
+            }
             Action<IEngineeringObject, string> inspect = (item, identity) =>
             {
                 if ((target is PlcType || target is PlcBlock) && string.Equals(identity, selectedOwnerPath, StringComparison.Ordinal)) return;
@@ -494,6 +554,11 @@ namespace TiaMcp.Openness.V21
                     if (item is PlcBlock block)
                     {
                         try { block.Export(new FileInfo(path), ExportOptions.WithDefaults, DocumentInfoOptions.None); }
+                        catch (Exception refused) when (!(refused is BridgeException) && generatedSafetyBlocks != null && generatedSafetyBlocks.Contains(identity))
+                        {
+                            skipped.Add(new JObject { ["objectPath"] = identity, ["reason"] = refused.Message + " " + BlockTraits(block) });
+                            return;
+                        }
                         catch (Exception refused) when (!(refused is BridgeException))
                         {
                             // TIA refuses to export some blocks, among them those it generates for a safety program (FOB_RTG1). Their native
@@ -508,7 +573,7 @@ namespace TiaMcp.Openness.V21
                     // Duplicate short names in other units/tables remain evidence.
                     if (item is PlcTagTable && (target is PlcTag || target is PlcUserConstant))
                         xml = DependencyRules.WithoutSelectedDeclaration(xml, identity, selectedOwnerPath, target is PlcTag ? "SW.Tags.PlcTag" : "SW.Tags.PlcUserConstant", name);
-                    if (DependencyRules.Mentions(xml, name)) references.Add(new JObject { ["objectPath"] = identity, ["evidence"] = "Exported XML contains the symbol as a token; unresolved expressions and comments conservatively count as dependencies." });
+                    if (DependencyRules.Mentions(xml, name)) references.Add(DependencyReference(identity));
                 }
                 catch (BridgeException) { throw; }
                 catch (Exception ex) { throw new BridgeException("DependencyCoverageIncomplete", "Cannot inspect " + identity + ": " + ex.Message); }
@@ -521,8 +586,22 @@ namespace TiaMcp.Openness.V21
                 foreach (var table in TagTables(scope.Tags, scope.Path + "/tags", budget)) inspect(table.Item, table.Path);
             }
             if (budget.Truncated) throw new BridgeException("DependencyCoverageIncomplete", "The exported dependency index is truncated.");
+            return DependencyScanResult(exported, references, generatedSafetyBlocks == null ? null : skipped);
+        }
+
+        private static JObject DependencyReference(string identity) => new JObject { ["objectPath"] = identity,
+            ["evidence"] = "Exported XML contains the symbol as a token; unresolved expressions and comments conservatively count as dependencies." };
+
+        // skippedGeneratedSafetyBlocks: only for an F-block delete (CheckDeleteDependencies with generatedSafetyBlocks).
+        private static JObject DependencyScanResult(int exported, JArray references, JArray skippedGeneratedSafetyBlocks = null)
+        {
             var result = new JObject { ["policy"] = "rejectReferenced", ["exportedObjects"] = exported, ["references"] = references,
                 ["scope"] = "Exposed offline PLC scopes, blocks, types and tag tables. Conservative token matching; runtime pointer aliases and external consumers cannot be proven absent.", ["cascade"] = false };
+            if (skippedGeneratedSafetyBlocks != null)
+            {
+                result["skippedGeneratedSafetyBlocks"] = skippedGeneratedSafetyBlocks;
+                result["skippedNote"] = "TIA refuses to export the generated F-runtime-group OB and the blocks of the system block groups (G-009), so they are not scanned. The F-system generates them; the compile of every device after the delete regenerates them and fails the change if anything still needs the deleted block.";
+            }
             if (references.Count != 0) throw new BridgeException("DependencyExists", "Remove explicit dependencies before deleting this object; no cascade is performed.", result);
             return result;
         }

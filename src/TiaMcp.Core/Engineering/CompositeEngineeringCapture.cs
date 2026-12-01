@@ -44,7 +44,7 @@ public static class CompositeEngineeringCapture
                 upload => (string)new ConnectionWorkflowStore(artifactsRoot).Review(reviewId, upload)["recordId"]!);
         }
 
-        var (drives, driveError) = await Native("drive_observe", new() { ["maxItems"] = 2000 });
+        var (drives, driveError) = await Native("drive_observe", new() { ["maxItems"] = 2000, ["includeComponents"] = false });
         var driveCapture = Row("drives", "drive_observe", driveError);
         foreach (var drive in drives?["drives"]?.AsArray() ?? new JsonArray())
             foreach (var item in drive!["driveObjects"]!.AsArray())

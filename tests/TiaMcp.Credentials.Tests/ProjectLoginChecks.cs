@@ -30,9 +30,9 @@ internal static class ProjectLoginChecks
               CredentialRoute.ProjectLoginBinding(project, "Engineer", "global").SubjectId == "globalUser",
             "Host and worker derive one UMAC binding: the project path, the user and its type, under the projectUmac purpose");
 
-        async Task<(LoginNative Native, BridgeException? Error)> Open(object arguments)
+        async Task<(LoginNative Native, BridgeException? Error)> Open(object arguments, LoginNative? native = null)
         {
-            var native = new LoginNative();
+            native ??= new LoginNative();
             try { await Route(native).CallAsync("project_open", arguments); return (native, null); }
             catch (BridgeException error) { return (native, error); }
         }
@@ -84,6 +84,30 @@ internal static class ProjectLoginChecks
         Refused(Open(Login(retired, project)).GetAwaiter().GetResult(), "CredentialRetired", "A retired credential refuses");
         Refused(Open(Login(vault.Create(binding, [0xff, 0xfe]), project)).GetAwaiter().GetResult(), "CredentialFormatInvalid", "A non-UTF-8 secret refuses before sealing");
 
+        // Guidance: a refusal that names a binding says how the user stores the password locally, never in the chat.
+        JsonObject? Details(BridgeException? error) => (error as BridgeOperationException)?.Details is { ValueKind: JsonValueKind.Object } d ? JsonNode.Parse(d.GetRawText())!.AsObject() : null;
+        bool Guided(JsonObject? details) => details?["credentialGuidance"] is JsonObject guidance && guidance["neverInChat"]!.GetValue<string>() == CredentialGuidance.NeverInChat &&
+            guidance["command"]!.GetValue<string>().Contains("--credential-store create --binding binding.json", StringComparison.Ordinal) &&
+            guidance["steps"]!.AsArray().Any(step => step!.GetValue<string>().Contains("project_open", StringComparison.Ordinal));
+        var preview = Open(new { path = project, readOnly = false, umac = new { userName = "Engineer", userType = "project", vaultName = (string?)null, reference = (JsonElement?)null } }).GetAwaiter().GetResult();
+        var previewDetails = Details(preview.Error);
+        check(preview.Error?.Code == "UmacCredentialRequired" && preview.Native.Calls.Count == 0 &&
+              (string?)previewDetails?["expectedBindingSha256"] == stored.Reference.BindingSha256 && Guided(previewDetails),
+            "umacUserName without umacCredential returns the exact binding, its hash and the local CLI command; nothing is opened");
+        check(Guided(Details(mismatch.Error)) && Guided(Details(Open(Login(missing, project)).GetAwaiter().GetResult().Error)) && Guided(Details(Open(Login(retired, project)).GetAwaiter().GetResult().Error)),
+            "CredentialContextMismatch, CredentialUnavailable and CredentialRetired carry the same guidance");
+        check(CredentialGuidance.Command("0123456789abcdef0123456789abcdef").EndsWith("--vault-name 0123456789abcdef0123456789abcdef", StringComparison.Ordinal) &&
+              !CredentialGuidance.Command("default").Contains("--vault-name", StringComparison.Ordinal), "The command names a non-default vault");
+        var protectedOpen = Open(new { path = project, readOnly = false }, new LoginNative
+        {
+            Refusal = new BridgeOperationException("UmacCredentialRequired", "No UMAC credential was given.",
+                JsonSerializer.SerializeToElement(JsonNode.Parse(RoutedCredentials.UmacRoute("project_open", project, null, null).ToString()), BridgeProtocol.Json)),
+        }).GetAwaiter().GetResult();
+        var protectedDetails = Details(protectedOpen.Error);
+        check(protectedOpen.Error?.Code == "UmacCredentialRequired" && (string?)protectedDetails?["bindingTemplate"]?["resource"]?["resourceId"] == RoutedCredentials.UmacUserPlaceholder &&
+              protectedDetails?["credentialGuidance"]?["steps"]?[0]?.GetValue<string>().Contains("never for the password", StringComparison.Ordinal) == true &&
+              protectedDetails?["expectedBindingSha256"] is null, "The worker's refusal of a protected project without a login gains guidance: ask for the user name only, then get the exact binding");
+
         var plain = Open(new { path = project, readOnly = true }).GetAwaiter().GetResult();
         check(plain.Error is null && plain.Native.Sent!["umac"] is null && plain.Native.Sent!["readOnly"]!.GetValue<bool>(), "project_open without a login passes through unchanged");
         check(RoutedCredentials.ParseUmac(null) is null && RoutedCredentials.ParseUmac(JValue.CreateNull()) is null, "The worker opens no login when none was sent");
@@ -100,10 +124,12 @@ internal static class ProjectLoginChecks
         internal List<string> Calls { get; } = [];
         internal JsonObject? Sent;
         internal string? Frame;
+        internal BridgeOperationException? Refusal;
         public Task<JsonElement> CallAsync(string operation, object? arguments = null, CancellationToken cancellationToken = default)
         {
             Calls.Add(operation); Frame = BridgeProtocol.EncodeRequest("fixture", operation, arguments);
             Sent = JsonSerializer.SerializeToNode(arguments, BridgeProtocol.Json)!.AsObject();
+            if (Refusal is not null) throw Refusal;
             return Task.FromResult(JsonSerializer.SerializeToElement(new { opened = true }, BridgeProtocol.Json));
         }
     }

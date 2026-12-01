@@ -227,6 +227,7 @@ namespace TiaMcp.Openness.V21
             result["completeness"] = new JObject { ["scopeComplete"] = !budget.Truncated, ["truncated"] = budget.Truncated, ["maxItems"] = max,
                 ["scope"] = "Native UpdateCheck log messages, depth-first; messages beyond maxItems or depth 64 and message parts beyond 50 are omitted. No update is performed." };
             result["projectModifiedByCheck"] = !modified && project.IsModified;
+            RecordIfThisReadModified(project, modified, "library_update_check");
             return result;
         }
 

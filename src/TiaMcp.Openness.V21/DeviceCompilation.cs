@@ -86,12 +86,14 @@ namespace TiaMcp.Openness.V21
             return result;
         }
 
-        // Default listing budget for compile summaries. Callers that compare complete diagnostic sets
-        // (Classic screen edits on HMIs with many pre-existing findings) pass a larger budget.
+        // Default listing budget for compile summaries. Callers that compare complete diagnostic sets pass a larger budget:
+        // every change_apply compile, because a truncated list is incomplete evidence and fails the change, so a compile-only
+        // change on an HMI with 1,000 pre-existing errors otherwise ended recovery_required (observed 30 November 2026).
         internal const int DefaultMessageBudget = 500;
         internal const int ComparisonMessageBudget = 20000;
 
-        internal static JObject Describe(CompilerResult result, string target, int budget = DefaultMessageBudget)
+        /// <param name="paths">Hardware paths per item name for <see cref="CompileMessageRules"/>; null leaves each finding's hardwarePath unresolved.</param>
+        internal static JObject Describe(CompilerResult result, string target, int budget = DefaultMessageBudget, Func<string, IReadOnlyList<string>> paths = null)
         {
             var messages = new JArray(); bool truncated = false; int visited = 0, omitted = 0;
             Action<IEnumerable<CompilerResultMessage>, int> collect = null;
@@ -109,8 +111,42 @@ namespace TiaMcp.Openness.V21
                 }
             };
             collect(result.Messages, 0);
+            // Additive fields on the findings only: CompileBaselineRules and CompilationEvidenceRules read description, path, state and depth.
+            var groups = CompileMessageRules.Annotate(messages, paths);
             return new JObject { ["target"] = target, ["state"] = result.State.ToString(), ["errorCount"] = result.ErrorCount,
-                ["warningCount"] = result.WarningCount, ["messages"] = messages, ["messagesTruncated"] = truncated, ["omittedSuccessRows"] = omitted };
+                ["warningCount"] = result.WarningCount, ["messages"] = messages, ["messagesTruncated"] = truncated, ["omittedSuccessRows"] = omitted,
+                ["messageGroups"] = groups };
+        }
+
+        /// <summary>Device and device item paths by name (the canonical paths of hardware_inspect and drive_observe), for the
+        /// compile message locations. A walk that fails or reaches its bound resolves nothing rather than a part, so a missing
+        /// path never makes another one look unique.</summary>
+        internal static Func<string, IReadOnlyList<string>> HardwareNames(List<Entry> devices)
+        {
+            var byName = new Dictionary<string, List<string>>(StringComparer.Ordinal);
+            void Add(string name, string path)
+            {
+                if (string.IsNullOrWhiteSpace(name)) return;
+                if (!byName.TryGetValue(name, out var list)) byName[name] = list = new List<string>();
+                list.Add(path);
+            }
+            try
+            {
+                int visited = 0;
+                Action<IEnumerable<DeviceItem>, string, int> walk = null;
+                walk = (items, parent, depth) => {
+                    foreach (var item in items)
+                    {
+                        if (depth > 64 || ++visited > 50000) throw new BridgeException("TraversalLimit", "Compile message hardware names exceed their bound.");
+                        string name = item.Name, path = parent + "/items/" + Uri.EscapeDataString(name ?? "");
+                        Add(name, path);
+                        walk(item.DeviceItems, path, depth + 1);
+                    }
+                };
+                foreach (var device in devices) { Add(device.Item.Name, device.Path); walk(device.Item.DeviceItems, device.Path, 0); }
+            }
+            catch (Exception) { return null; }
+            return name => name != null && byName.TryGetValue(name, out var list) ? list : (IReadOnlyList<string>)Array.Empty<string>();
         }
 
         internal static void RequireTargets(Project project, IEnumerable<string> expected) => RequireTargets(Entries(project), expected);
@@ -124,7 +160,7 @@ namespace TiaMcp.Openness.V21
                 throw new BridgeException("CompileScopeChanged", "Device compiler targets differ from the independently authorized inventory.");
         }
 
-        internal static JObject Compile(Project project, Action<string, string> journal = null, IEnumerable<string> expectedTargets = null)
+        internal static JObject Compile(Project project, Action<string, string> journal = null, IEnumerable<string> expectedTargets = null, int budget = DefaultMessageBudget)
         {
             var entries = Entries(project);
             if (expectedTargets != null) RequireTargets(entries, expectedTargets);
@@ -136,12 +172,15 @@ namespace TiaMcp.Openness.V21
                 ["targetPath"] = target.Entry.Path, ["reason"] = "The device exposes no compiler service (Device.GetService<ICompilable>() is null)." }));
             if (skipped.Count == selected.Count) throw new BridgeException("UnsupportedCapability", "No project device exposes a compiler service.");
             var targets = new JArray(); int errors = 0, warnings = 0;
+            Func<string, IReadOnlyList<string>> paths = null; bool indexed = false;
             foreach (var target in selected.Where(target => target.Compiler != null))
             {
                 journal?.Invoke(target.Entry.Path, "dispatching");
                 var compiled = target.Compiler.Compile();
                 errors = checked(errors + compiled.ErrorCount); warnings = checked(warnings + compiled.WarningCount);
-                var receipt = Describe(compiled, target.Entry.Item.Name);
+                // The name index is built once, at the first compile with findings, so a clean compile walks no hardware.
+                if (!indexed && (compiled.ErrorCount > 0 || compiled.WarningCount > 0)) { paths = HardwareNames(entries); indexed = true; }
+                var receipt = Describe(compiled, target.Entry.Item.Name, budget, paths);
                 receipt["targetPath"] = target.Entry.Path;
                 targets.Add(receipt);
                 journal?.Invoke(target.Entry.Path, "completed");

@@ -62,7 +62,7 @@ public sealed partial class TiaTools(IBridgeClient bridge, HostOptions options)
         => Call("project_properties", new { projectName, maxItems = Limit(maxItems) }, cancellationToken);
 
     [McpServerTool(Name = "block_read", ReadOnly = true, Destructive = false, OpenWorld = false)]
-    [Description("Export an offline block as original Siemens XML and inspect its metadata; no project changes. Use qualified paths from project_inventory when names are ambiguous. format: simaticSd or generatedSource (needs a writable offline project). render=text adds readable network text (complete in textArtifact). culture picks the comment language. Writes hashed artifacts; inline xml up to 64 KiB (never with render=text) unless includeXml=true (512 KiB).")]
+    [Description("Export an offline block as original Siemens XML and inspect its metadata; no project changes. Use qualified paths from project_inventory when names are ambiguous. format: simaticSd or generatedSource (needs a writable offline project; source has text, sha256 and lineCount for a source_upsert patch). render=text adds readable network text (complete in textArtifact). culture picks the comment language. Writes hashed artifacts; inline xml/source text up to 64 KiB (never with render=text) unless includeXml=true (512 KiB).")]
     public async Task<CallToolResult> BlockRead(CancellationToken cancellationToken, string? blockPath = null, string? blockName = null,
         string? plcPath = null, string? projectName = null, string? scopePath = null, string? format = null, string? render = null, string? culture = null, bool includeXml = false)
     {
@@ -250,6 +250,7 @@ public sealed partial class TiaTools(IBridgeClient bridge, HostOptions options)
     internal const int InlineXmlLimit = 64 * 1024;
     private static CallToolResult WithoutLargeXml(CallToolResult result, bool rendered)
     {
+        result = WithoutLargeSourceText(result);
         if (result.IsError == true || result.StructuredContent is not JsonElement content || content.ValueKind != JsonValueKind.Object
             || !content.TryGetProperty("xml", out var xml) || xml.ValueKind != JsonValueKind.String) return result;
         int characters = xml.GetString()!.Length;
@@ -261,6 +262,26 @@ public sealed partial class TiaTools(IBridgeClient bridge, HostOptions options)
             ["characters"] = characters,
             ["reason"] = rendered ? "render=text" : "larger than 64 KiB",
             ["read"] = "artifact.path with artifact_read, or block_read includeXml=true"
+        };
+        return Result(node.ToJsonString(BridgeProtocol.Json), false);
+    }
+
+    /// <summary>format=generatedSource returns source.text (with sha256 and lineCount for a source_upsert patch); like inline XML
+    /// it is kept up to 64 KiB unless includeXml=true. sha256 and lineCount always stay.</summary>
+    internal static CallToolResult WithoutLargeSourceText(CallToolResult result)
+    {
+        if (result.IsError == true || result.StructuredContent is not JsonElement content || content.ValueKind != JsonValueKind.Object
+            || !content.TryGetProperty("source", out var source) || source.ValueKind != JsonValueKind.Object
+            || !source.TryGetProperty("text", out var text) || text.ValueKind != JsonValueKind.String || text.GetString()!.Length <= InlineXmlLimit) return result;
+        var node = System.Text.Json.Nodes.JsonNode.Parse(content.GetRawText())!.AsObject();
+        var view = node["source"]!.AsObject();
+        int characters = text.GetString()!.Length;
+        view.Remove("text");
+        view["textOmitted"] = new System.Text.Json.Nodes.JsonObject
+        {
+            ["characters"] = characters,
+            ["reason"] = "larger than 64 KiB",
+            ["read"] = "source.path with artifact_read, or block_read includeXml=true"
         };
         return Result(node.ToJsonString(BridgeProtocol.Json), false);
     }

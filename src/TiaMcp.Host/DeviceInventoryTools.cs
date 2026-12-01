@@ -14,7 +14,7 @@ namespace TiaMcp.Host;
 public sealed class DeviceInventoryTools(IBridgeClient bridge, HostOptions options, InventoryStore store, IInventoryIdentityFactory identityFactory)
 {
     [McpServerTool(Name = "device_inventory", ReadOnly = true, Destructive = false, OpenWorld = false)]
-    [Description("Capture or page an immutable offline device/module inventory, including BMK fields, MLFB, configured firmware, slot, IP and project paths. Omit snapshotId to capture; optional exact devicePath narrows large projects to one device. Continue with the returned snapshotId and nextOffset as offset. count 1..200 rows and 256 KiB per page; maxVisited 100..50000. Explicit traversal and field gaps. Four bounded snapshots retained per host; export before eviction/restart. No online access.")]
+    [Description("Capture or page an immutable offline device/module inventory, including BMK fields, MLFB, configured firmware, slot, IP and project paths. Omit snapshotId to capture; optional exact devicePath narrows large projects to one device. Same-named sibling items get [n] path suffixes plus canonicalPath. Continue with the returned snapshotId and nextOffset as offset. count 1..200 rows and 256 KiB per page; maxVisited 100..50000. Explicit traversal and field gaps. Four bounded snapshots retained per host; export before eviction/restart. No online access.")]
     public async Task<CallToolResult> Inventory(CancellationToken cancellationToken, string? projectName = null,
         string? snapshotId = null, int offset = 0, int count = 100, int maxVisited = 50000, string? devicePath = null)
     {
@@ -153,7 +153,12 @@ public sealed class DeviceInventoryTools(IBridgeClient bridge, HostOptions optio
 
     internal static IEnumerable<InventoryRow> AggregateNetworkAddresses(List<InventoryRow> rows)
     {
-        var byPath = rows.ToDictionary(r => r.Path, StringComparer.Ordinal);
+        // A repeated path used to escape here as an ArgumentException, reported as the opaque InventoryFailure. The worker gives
+        // same-named siblings distinct [n] paths; anything still repeated is named in the refusal.
+        var byPath = new Dictionary<string, InventoryRow>(StringComparer.Ordinal);
+        foreach (var row in rows)
+            if (!byPath.TryAdd(row.Path, row))
+                throw new BridgeException("InventoryDuplicateIdentity", "The native inventory lists the path " + row.Path + " more than once; capture again with an exact devicePath to narrow the scope.");
         var inherited = new Dictionary<string, List<InventoryField>>(StringComparer.Ordinal);
         foreach (var row in rows.Where(r => r.Configured["ip"].State == "available"))
         {

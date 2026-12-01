@@ -151,6 +151,9 @@ namespace TiaMcp.Openness.V21
                 var hmi = (Siemens.Engineering.Hmi.HmiTarget)target.Software;
                 foreach (var screen in ClassicScreens(hmi.ScreenFolder.Screens, hmi.ScreenFolder.Folders, "/screens", 0))
                     CaptureHmiArtifact(directory, target.Path + screen.Item1, artifacts, capture, f => screen.Item2.Export(f, ExportOptions.WithDefaults));
+                // Policy v2: templates and pop-ups can be edited too, so they are captured and compared like regular screens.
+                CaptureClassicEngineeringFolder(hmi.ScreenTemplateFolder, "ScreenTemplates", target.Path + "/screenTemplates", directory, artifacts, capture, 0);
+                CaptureClassicEngineeringFolder(hmi.ScreenPopupFolder, "ScreenPopups", target.Path + "/screenPopups", directory, artifacts, capture, 0);
             }, () => artifacts.Count);
             var manifest = capture.Manifest(change.Kind, artifacts, new JArray(HmiPreservationRules.ClassicScreenExportNote), new JArray(HmiTargetView(target)));
             string path = capture.SaveManifest(manifest);
@@ -290,7 +293,8 @@ namespace TiaMcp.Openness.V21
                 var xml = HmiPreservationRules.ReadXml(File.ReadAllText(path));
                 if (xml.Root?.Name == System.Xml.Linq.XName.Get("Document") && xml.Descendants().Any(e => e.Name.LocalName.StartsWith("Hmi.", StringComparison.Ordinal)))
                 {
-                    artifact["contentSha256"] = HmiPreservationRules.ClassicContentHash(File.ReadAllText(path));
+                    // The document parsed above, not a second read and parse of the same file (a capture holds up to 2048 of them).
+                    artifact["contentSha256"] = HmiPreservationRules.ClassicContentHash(xml);
                     artifact["normalization"] = "Classic-only /Document/DocumentInfo/Created export timestamp; no content fields removed";
                 }
             }
@@ -533,6 +537,11 @@ namespace TiaMcp.Openness.V21
                 RequireHmiScope(change, compiled);
                 change.HmiEvidence["preImport"] = compiled;
                 change.HmiEvidence["baselineCompileChangedCapture"] = compiled.Value<string>("contentHash") != change.HmiBeforeManifest.Value<string>("contentHash");
+                // A deferred admission proves the prepared content here, before any import. preImport is already set,
+                // so the failure path proves the scope untouched against this capture and reports not_applied.
+                string stale = change.Kind == "hmi_classic_screen_edit" ? ClassicScreenAdmissionRules.PreImportStaleReason(change.HmiEvidence.Value<string>("admissionContentProof"),
+                    change.HmiBeforeManifest.Value<string>("contentHash"), compiled.Value<string>("contentHash")) : null;
+                if (stale != null) throw new BridgeException("StaleRevision", stale);
                 // Recorded, not refused: such a baseline is a valid diagnostics reference but did not exercise the generator.
                 if (change.Kind == "hmi_classic_screen_edit")
                     change.HmiEvidence["baselineCompileSkippedGeneration"] = ClassicScreenCompileRules.SkippedGeneration(change.HmiEvidence["baselineCompile"] as JObject);
@@ -546,6 +555,25 @@ namespace TiaMcp.Openness.V21
             else if (target.Family == "classic") ApplyClassicEngineeringBody(change, target.Software, (IEngineeringObject)entry.Native);
             else ApplyUnifiedEngineeringBody(change, project, (IEngineeringObject)entry.Native);
             change.Stages.Add("hmi_precise_readback_verified");
+        }
+
+        // The compile after a screen import ended with the exact path failure: the compiler could not run, which says nothing about the
+        // screens (11 November 2026; on 30 November 2026 it forced the rollback of a successful 4-screen import). Retry it once, as the
+        // baseline compile is retried, only after a fresh capture proves the imported state intact: every edited screen equal to its
+        // candidate, every other screen, template and pop-up equal to the pre-import capture. A failed check throws PreservationMismatch
+        // with the first compile reported; a second path failure takes the existing compilerUnavailable route. Nothing else is retried.
+        private JObject RetryClassicScreenFinalCompile(EngineeringChange change, Project project)
+        {
+            change.HmiEvidence["finalCompileFirstAttempt"] = change.Compilation.DeepClone();
+            change.Compilation["compilerUnavailable"] = true;
+            WriteChangeJournal(change);
+            change.HmiEvidence["finalCompileRetryScope"] = RequireHmiEngineeringPreservation(change, project, "final-compile-retry");
+            change.Stages.Add("hmi_final_compile_retry");
+            WriteChangeJournal(change);
+            var retried = CompileEngineeringChange(change, project);
+            retried["retriedAfterPathFailure"] = true;
+            retried["retryNote"] = ClassicScreenCompileRules.RetryNote;
+            return retried;
         }
 
         [MethodImpl(MethodImplOptions.NoInlining)]
@@ -808,6 +836,8 @@ namespace TiaMcp.Openness.V21
         // Screens and VB scripts can be library type instances; their XML alone cannot preserve the link.
         private static void RequireClassicImportUnlinked(IEngineeringObject native)
         {
+            // ScreenTemplate and ScreenPopup implement no IEngineeringServiceProvider in the V21 public metadata (checked 30 November
+            // 2026), so the public API exposes no library type instance for them and the link check does not apply.
             if (native is Siemens.Engineering.Hmi.Screen.Screen || native is Siemens.Engineering.Hmi.RuntimeScripting.VBScript) HmiLibraryLink.RequireNoLink(native);
         }
 
@@ -981,8 +1011,9 @@ namespace TiaMcp.Openness.V21
             // hundreds of findings must not be cut at the summary budget (observed: 313 errors, 59 warnings on a screen edit;
             // a full Classic tag-table import baseline of 144 errors, 169 warnings exceeded 500 rows on 9 November 2026).
             int budget = DeviceCompilation.ComparisonMessageBudget;
-            return new JObject { ["errorCount"] = result.ErrorCount, ["warningCount"] = result.WarningCount, ["targets"] = new JArray(ChangeCompilation(result, scope.Value<string>("compileScope"), budget)),
-                ["compileScope"] = scope["compileScopeKind"].DeepClone(), ["runtimeVerified"] = false };
+            // Annotated (cut listing total, cached answer) so the baseline and rollback evidence say so too; rows and counters are unchanged.
+            return ClassicScreenCompileRules.Annotate(new JObject { ["errorCount"] = result.ErrorCount, ["warningCount"] = result.WarningCount, ["targets"] = new JArray(ChangeCompilation(result, scope.Value<string>("compileScope"), budget)),
+                ["compileScope"] = scope["compileScopeKind"].DeepClone(), ["runtimeVerified"] = false });
         }
 
         private string HmiEngineeringFingerprint(EngineeringChange change, Project project)
@@ -999,6 +1030,21 @@ namespace TiaMcp.Openness.V21
         }
 
         private void VerifyHmiEngineeringPreservation(EngineeringChange change, Project project, string stage = "after")
+        {
+            var after = RequireHmiEngineeringPreservation(change, project, stage);
+            change.HmiEvidence[stage] = after;
+            change.HmiEvidence["preservationVerified"] = true;
+            if (change.Kind == "hmi_classic_screen_edit")
+            {
+                change.HmiEvidence["preservationScope"] = HmiPreservationRules.ClassicScreenPolicy;
+                change.HmiEvidence["wholeHmiPreservationVerified"] = false;
+            }
+            change.Stages.Add(stage == "after-save" ? "hmi_saved_screen_content_verified" : "hmi_unrelated_content_preserved");
+        }
+
+        // The written-state check alone: a fresh capture in which the edited objects equal their candidates and everything else the
+        // compiled pre-import capture. Records no stage or verdict; throws PreservationMismatch with the capture.
+        private JObject RequireHmiEngineeringPreservation(EngineeringChange change, Project project, string stage)
         {
             var after = CaptureHmiEngineeringScope(change, project, stage);
             // A text-list import or an admitted kind is compared with its compiled pre-import capture; recovery still compares with the checkpoint's.
@@ -1040,14 +1086,7 @@ namespace TiaMcp.Openness.V21
                 }
             }
             catch (ArgumentException error) { throw new BridgeException("PreservationMismatch", error.Message, after); }
-            change.HmiEvidence[stage] = after;
-            change.HmiEvidence["preservationVerified"] = true;
-            if (change.Kind == "hmi_classic_screen_edit")
-            {
-                change.HmiEvidence["preservationScope"] = HmiPreservationRules.ClassicScreenPolicy;
-                change.HmiEvidence["wholeHmiPreservationVerified"] = false;
-            }
-            change.Stages.Add(stage == "after-save" ? "hmi_saved_screen_content_verified" : "hmi_unrelated_content_preserved");
+            return after;
         }
 
         private void VerifyHmiEngineeringRecovery(EngineeringChange change, Project recovered)
