@@ -330,8 +330,9 @@ and a standard FB numbered inside the FB range):
 - [ ] **Safety login for the other safety kinds:** `safety_fparameter_set`, `safety_drive_tags` and the safety
   tag rename still refuse a password-protected safety program that TIA is not logged on to; give them the
   `safetyCredential` route of the F-block changes (`safety_fparameter_set` refuses every extra payload field today).
-- [x] **Global F-I/O status block:** decided and built offline on 1 December as the change kind
-  `safety_fio_status_block_generate`; its native checks are under
+- [ ] **Global F-I/O status block:** built offline on request on 1 December as the change kind
+  `safety_fio_status_block_generate` (the worker guard now admits `GenerateGlobalFIOStatusBlock`); a maintainer
+  still has to confirm that this call belongs in the tool. Its native checks are under
   [safety program review and F-I/O addresses](#safety-program-review-and-f-io-addresses-1-december).
 
 ## Safety program review and F-I/O addresses (1 December)
@@ -353,11 +354,17 @@ fed from a standard DB and a coil writing a tag on the standard device's output 
   `Failsafe_F_CRC_Length`)? Record input and output lengths, `Failsafe_F_CRC_Length`, `Failsafe_FIODBName` and on
   which item (module or subitem) the addresses sit; check that the CPU itself does not expose
   `Failsafe_FDestinationAddress` (its integrated I/O would then count as F-module).
-- [ ] **Channel addresses (candidate gap G-016):** the typed V21 API has no address on `Channel` (members
+- [ ] **Channel addresses (candidate Openness gap):** the typed V21 API has no address on `Channel` (members
   `Number`, `IoType`, `Type`) and only start and length on `Address` (`Siemens.Engineering.Base.xml`), so the
   user-data length of an F-module is derived. Read `GetAttributeInfos` of a `Channel` of the F-DI: if no attribute
-  gives the channel's or value status's bit address, add the gap entry (the editor shows them in the module's
+  gives the channel's or value status's bit address, add a gap entry to the register (the editor shows them in the module's
   "IO tags" tab); if one does, use it instead of the derivation.
+- [ ] **F-channel activation write (G-016):** on an owned F-DQ 8x24VDC PP HF and F-DI 8x24VDC HF, read the
+  access mode of `Failsafe_Activated` per channel and try `SetAttribute` once on the scratch; withdraw G-016 if it
+  is writable. Record the enum names behind `Failsafe_SensorEvaluation` 0/1 and `Failsafe_SensorSupply` 0..8
+  (8 is probably the external sensor supply) and whether `p9610` of a G120C reads through `Parameters` or only
+  `ReadParameters`; compare `safety_review` `fChannels` (pairs, unused active channels) and `profisafeAddresses`
+  with the editor.
 - [ ] **Failsafe channel parameters:** which object declares `Failsafe_SensorEvaluation`,
   `Failsafe_DiscrepancyBehavior`, `Failsafe_DiscrepancyTimeUnlimited`, the discrepancy time and `Failsafe_Activated`
   on the F-DI (module with `_n` suffix, `Channel`, or a subitem); `safety_review` `fChannelParameters` should show

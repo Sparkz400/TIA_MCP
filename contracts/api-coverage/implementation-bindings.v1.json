@@ -297,8 +297,8 @@
     },
     {
       "path": "contracts/feature-catalog.v1.json",
-      "sha256": "c898fd1b981490f8c9fce9861020355bc52b0afcbad1514c656062bd61603afd",
-      "bytes": 1994390
+      "sha256": "f90d60600f9ab9e1780fe2c618a3475513f5efcb4f25c41e174d5799cf21354b",
+      "bytes": 1994861
     },
     {
       "path": "contracts/fixture-manifest.schema.json",
@@ -1162,8 +1162,8 @@
     },
     {
       "path": "src/TiaMcp.Core/Engineering/ChangeResultCompaction.cs",
-      "sha256": "46fab9525b7d3a32ebe57c1c75ca575b9af6097f65bc791bbe72aabec98d84f6",
-      "bytes": 17029
+      "sha256": "0efe54ef1bfc1b5e5cca05803745cab07b6282cbdbf75a15793bb17427bd4c78",
+      "bytes": 17137
     },
     {
       "path": "src/TiaMcp.Core/Engineering/ClassicScreenBatchBudget.cs",
@@ -2962,8 +2962,8 @@
     },
     {
       "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangeApply.cs",
-      "sha256": "4cbc0d157cfc70d1fad96c5ea40ce7352f57f19776795a7e60b9cb2b3f695d79",
-      "bytes": 27365
+      "sha256": "c8a88084928e08dae134a0f6a7f05940057ebd2d7e9b8228268411e93f6f289c",
+      "bytes": 27381
     },
     {
       "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangeBatch.cs",
@@ -2977,8 +2977,8 @@
     },
     {
       "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
-      "sha256": "1b542b0615a75d0edbbed76095ceec74f4ff924aa9c0fe85485d6c3a247cf927",
-      "bytes": 52506
+      "sha256": "0aec1d503882cd6cc7060b1ada5bf08d9119176e47230bc19fad73ce5e5349fa",
+      "bytes": 52522
     },
     {
       "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangeProgress.cs",
@@ -3347,8 +3347,8 @@
     },
     {
       "path": "src/TiaMcp.Openness.V21/OpennessSession.SafetyEditing.cs",
-      "sha256": "aaaf2cf9e32dcc933f3f9481db57e339813252bd0f835a6f43f5d11cf826a131",
-      "bytes": 31113
+      "sha256": "83ab6405d9291eff4c738524209d3279fa49aabaae68757e65210211c8cf5997",
+      "bytes": 31191
     },
     {
       "path": "src/TiaMcp.Openness.V21/OpennessSession.SafetyIoChanges.cs",
@@ -3357,8 +3357,8 @@
     },
     {
       "path": "src/TiaMcp.Openness.V21/OpennessSession.SafetyReview.cs",
-      "sha256": "367ee687a2076e33401d968aa7833c8d7d4ee5a07074d1cddbbfdea1e85f5e5a",
-      "bytes": 20463
+      "sha256": "c7437780e4f079b56cbc612d281534f023035032e6bd834d37aeec027073386c",
+      "bytes": 24036
     },
     {
       "path": "src/TiaMcp.Openness.V21/OpennessSession.SafetyValidation.cs",
@@ -3747,13 +3747,13 @@
     },
     {
       "path": "src/TiaMcp.Openness.V21/SafetyIoRules.cs",
-      "sha256": "c939d30c11efdcc788064df83def4b4487030d224847d9f06320bb3e02239114",
-      "bytes": 21447
+      "sha256": "93badd092e32730f47971f5933e09b574194e39d40aa47d76f8b2e14c43a4dda",
+      "bytes": 22777
     },
     {
       "path": "src/TiaMcp.Openness.V21/SafetyProgramRules.cs",
-      "sha256": "7c3169a800b7ffbd8187bf8c24d0d4e07cec4ab17048e98fdffaea2277e25dbb",
-      "bytes": 48941
+      "sha256": "918b4ca02644028cc68f376244712aa1c206ad8967317d863cff3232c9e98098",
+      "bytes": 60571
     },
     {
       "path": "src/TiaMcp.Openness.V21/SafetyReviewRules.cs",
@@ -90734,7 +90734,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -90754,7 +90754,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -90785,7 +90785,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -90826,8 +90826,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.SafetyEditing.cs",
               "name": "CheckSafetyBlockDelete",
-              "line": 185,
-              "endLine": 210,
+              "line": 186,
+              "endLine": 211,
               "sha256": "a572d70a0401d463a1f330bffe8938ad20e2aa6adbaab6b065ba6f0147d946a4"
             },
             {
@@ -90889,7 +90889,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -90909,8 +90909,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.SafetyEditing.cs",
               "name": "CheckSafetyBlockDelete",
-              "line": 185,
-              "endLine": 210,
+              "line": 186,
+              "endLine": 211,
               "sha256": "a572d70a0401d463a1f330bffe8938ad20e2aa6adbaab6b065ba6f0147d946a4"
             },
             {
@@ -90983,7 +90983,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -91073,7 +91073,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -91160,7 +91160,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -91180,7 +91180,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -91211,7 +91211,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -91231,7 +91231,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -91262,7 +91262,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -91303,8 +91303,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.SafetyEditing.cs",
               "name": "CheckSafetyBlockDelete",
-              "line": 185,
-              "endLine": 210,
+              "line": 186,
+              "endLine": 211,
               "sha256": "a572d70a0401d463a1f330bffe8938ad20e2aa6adbaab6b065ba6f0147d946a4"
             },
             {
@@ -91366,7 +91366,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -91425,7 +91425,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -91445,7 +91445,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -91476,7 +91476,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -91496,7 +91496,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -91527,7 +91527,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -91631,7 +91631,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -91718,7 +91718,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -91822,7 +91822,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -91909,7 +91909,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -91929,7 +91929,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -91960,7 +91960,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -91987,7 +91987,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -92018,7 +92018,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -92045,7 +92045,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -92076,7 +92076,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -92103,7 +92103,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -92134,7 +92134,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -92161,7 +92161,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -92192,7 +92192,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -92212,7 +92212,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -92243,7 +92243,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -92263,7 +92263,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -92294,7 +92294,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -92314,7 +92314,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -92345,7 +92345,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -92365,7 +92365,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -92410,7 +92410,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -92430,7 +92430,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -92461,7 +92461,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -92481,7 +92481,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -92512,7 +92512,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -92532,7 +92532,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -92563,7 +92563,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -92583,7 +92583,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -92614,7 +92614,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -92645,7 +92645,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -92679,7 +92679,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -92724,7 +92724,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -92758,7 +92758,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -92803,7 +92803,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -92837,7 +92837,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -92882,7 +92882,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -92916,7 +92916,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -92947,7 +92947,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -93037,7 +93037,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -93124,7 +93124,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -93228,7 +93228,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -93315,7 +93315,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -93419,7 +93419,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -93506,7 +93506,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -93610,7 +93610,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -93697,7 +93697,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -93717,7 +93717,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -93748,7 +93748,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -93768,7 +93768,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -93806,7 +93806,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -93826,7 +93826,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -93864,7 +93864,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -93884,7 +93884,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -93922,7 +93922,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -93984,7 +93984,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -94015,7 +94015,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -94035,7 +94035,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -94066,7 +94066,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -94149,7 +94149,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -94187,7 +94187,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -94207,7 +94207,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -94238,7 +94238,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -94258,7 +94258,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -94289,7 +94289,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -94309,7 +94309,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -94340,7 +94340,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -94409,7 +94409,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -94475,7 +94475,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -94495,7 +94495,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -94533,7 +94533,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -94595,7 +94595,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -94633,7 +94633,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": []
         },
@@ -94645,7 +94645,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -94676,7 +94676,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": []
         },
@@ -94688,7 +94688,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -94719,7 +94719,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -94739,7 +94739,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -94770,7 +94770,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -94790,7 +94790,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -94821,7 +94821,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -94841,7 +94841,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -94872,7 +94872,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -94892,7 +94892,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -94923,7 +94923,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -95503,8 +95503,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.SafetyEditing.cs",
               "name": "CheckSafetyBlockDelete",
-              "line": 185,
-              "endLine": 210,
+              "line": 186,
+              "endLine": 211,
               "sha256": "a572d70a0401d463a1f330bffe8938ad20e2aa6adbaab6b065ba6f0147d946a4"
             },
             {
@@ -96238,7 +96238,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -96769,8 +96769,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.SafetyEditing.cs",
               "name": "CheckSafetyBlockDelete",
-              "line": 185,
-              "endLine": 210,
+              "line": 186,
+              "endLine": 211,
               "sha256": "a572d70a0401d463a1f330bffe8938ad20e2aa6adbaab6b065ba6f0147d946a4"
             },
             {
@@ -97165,7 +97165,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -97745,8 +97745,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.SafetyEditing.cs",
               "name": "CheckSafetyBlockDelete",
-              "line": 185,
-              "endLine": 210,
+              "line": 186,
+              "endLine": 211,
               "sha256": "a572d70a0401d463a1f330bffe8938ad20e2aa6adbaab6b065ba6f0147d946a4"
             },
             {
@@ -98480,7 +98480,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -99011,8 +99011,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.SafetyEditing.cs",
               "name": "CheckSafetyBlockDelete",
-              "line": 185,
-              "endLine": 210,
+              "line": 186,
+              "endLine": 211,
               "sha256": "a572d70a0401d463a1f330bffe8938ad20e2aa6adbaab6b065ba6f0147d946a4"
             },
             {
@@ -99407,7 +99407,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -99438,7 +99438,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -100018,8 +100018,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.SafetyEditing.cs",
               "name": "CheckSafetyBlockDelete",
-              "line": 185,
-              "endLine": 210,
+              "line": 186,
+              "endLine": 211,
               "sha256": "a572d70a0401d463a1f330bffe8938ad20e2aa6adbaab6b065ba6f0147d946a4"
             },
             {
@@ -100753,7 +100753,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -101284,8 +101284,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.SafetyEditing.cs",
               "name": "CheckSafetyBlockDelete",
-              "line": 185,
-              "endLine": 210,
+              "line": 186,
+              "endLine": 211,
               "sha256": "a572d70a0401d463a1f330bffe8938ad20e2aa6adbaab6b065ba6f0147d946a4"
             },
             {
@@ -101680,7 +101680,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -102260,8 +102260,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.SafetyEditing.cs",
               "name": "CheckSafetyBlockDelete",
-              "line": 185,
-              "endLine": 210,
+              "line": 186,
+              "endLine": 211,
               "sha256": "a572d70a0401d463a1f330bffe8938ad20e2aa6adbaab6b065ba6f0147d946a4"
             },
             {
@@ -102995,7 +102995,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -103526,8 +103526,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.SafetyEditing.cs",
               "name": "CheckSafetyBlockDelete",
-              "line": 185,
-              "endLine": 210,
+              "line": 186,
+              "endLine": 211,
               "sha256": "a572d70a0401d463a1f330bffe8938ad20e2aa6adbaab6b065ba6f0147d946a4"
             },
             {
@@ -103922,7 +103922,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -104502,8 +104502,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.SafetyEditing.cs",
               "name": "CheckSafetyBlockDelete",
-              "line": 185,
-              "endLine": 210,
+              "line": 186,
+              "endLine": 211,
               "sha256": "a572d70a0401d463a1f330bffe8938ad20e2aa6adbaab6b065ba6f0147d946a4"
             },
             {
@@ -105237,7 +105237,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -105768,8 +105768,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.SafetyEditing.cs",
               "name": "CheckSafetyBlockDelete",
-              "line": 185,
-              "endLine": 210,
+              "line": 186,
+              "endLine": 211,
               "sha256": "a572d70a0401d463a1f330bffe8938ad20e2aa6adbaab6b065ba6f0147d946a4"
             },
             {
@@ -106164,7 +106164,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -106744,8 +106744,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.SafetyEditing.cs",
               "name": "CheckSafetyBlockDelete",
-              "line": 185,
-              "endLine": 210,
+              "line": 186,
+              "endLine": 211,
               "sha256": "a572d70a0401d463a1f330bffe8938ad20e2aa6adbaab6b065ba6f0147d946a4"
             },
             {
@@ -107479,7 +107479,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -108010,8 +108010,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.SafetyEditing.cs",
               "name": "CheckSafetyBlockDelete",
-              "line": 185,
-              "endLine": 210,
+              "line": 186,
+              "endLine": 211,
               "sha256": "a572d70a0401d463a1f330bffe8938ad20e2aa6adbaab6b065ba6f0147d946a4"
             },
             {
@@ -108406,7 +108406,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -108986,8 +108986,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.SafetyEditing.cs",
               "name": "CheckSafetyBlockDelete",
-              "line": 185,
-              "endLine": 210,
+              "line": 186,
+              "endLine": 211,
               "sha256": "a572d70a0401d463a1f330bffe8938ad20e2aa6adbaab6b065ba6f0147d946a4"
             },
             {
@@ -109721,7 +109721,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -110252,8 +110252,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.SafetyEditing.cs",
               "name": "CheckSafetyBlockDelete",
-              "line": 185,
-              "endLine": 210,
+              "line": 186,
+              "endLine": 211,
               "sha256": "a572d70a0401d463a1f330bffe8938ad20e2aa6adbaab6b065ba6f0147d946a4"
             },
             {
@@ -110648,7 +110648,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -111228,8 +111228,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.SafetyEditing.cs",
               "name": "CheckSafetyBlockDelete",
-              "line": 185,
-              "endLine": 210,
+              "line": 186,
+              "endLine": 211,
               "sha256": "a572d70a0401d463a1f330bffe8938ad20e2aa6adbaab6b065ba6f0147d946a4"
             },
             {
@@ -111963,7 +111963,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -112494,8 +112494,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.SafetyEditing.cs",
               "name": "CheckSafetyBlockDelete",
-              "line": 185,
-              "endLine": 210,
+              "line": 186,
+              "endLine": 211,
               "sha256": "a572d70a0401d463a1f330bffe8938ad20e2aa6adbaab6b065ba6f0147d946a4"
             },
             {
@@ -112890,7 +112890,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -112910,7 +112910,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -113480,8 +113480,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.SafetyEditing.cs",
               "name": "Read",
-              "line": 355,
-              "endLine": 359,
+              "line": 356,
+              "endLine": 360,
               "sha256": "be4c5589e83582580afc13316a5a35abb7f312fa6a4dd0331cc774acb23cc8b2"
             },
             {
@@ -115115,8 +115115,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.SafetyEditing.cs",
               "name": "Read",
-              "line": 355,
-              "endLine": 359,
+              "line": 356,
+              "endLine": 360,
               "sha256": "be4c5589e83582580afc13316a5a35abb7f312fa6a4dd0331cc774acb23cc8b2"
             },
             {
@@ -115435,7 +115435,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -115497,7 +115497,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -115556,7 +115556,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -115576,7 +115576,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -115607,7 +115607,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -115627,7 +115627,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -115658,7 +115658,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -115678,7 +115678,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -115709,7 +115709,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -115729,7 +115729,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -115760,7 +115760,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -115780,7 +115780,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -115811,7 +115811,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -115831,7 +115831,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -115862,7 +115862,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -115882,7 +115882,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -115913,7 +115913,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -115933,7 +115933,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -115964,7 +115964,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -115984,7 +115984,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -116015,7 +116015,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -116035,7 +116035,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -116066,7 +116066,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -116086,7 +116086,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -116117,7 +116117,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -116137,7 +116137,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -116168,7 +116168,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -116220,7 +116220,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -116240,7 +116240,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -116271,7 +116271,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -116291,7 +116291,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -116322,7 +116322,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -116447,7 +116447,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -116492,7 +116492,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -116540,7 +116540,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -116599,7 +116599,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -116630,7 +116630,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -116671,7 +116671,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -116702,7 +116702,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -116736,7 +116736,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": []
         }
@@ -116759,7 +116759,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -116828,7 +116828,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -116850,8 +116850,49 @@
       "changeKind": "safety_fio_status_block_generate",
       "featureId": "change.safety_fio_status_block_generate",
       "dispatcherFamily": "engineering",
-      "branches": [],
-      "reviewState": "partial",
+      "branches": [
+        {
+          "phase": "PrepareEngineeringMutation",
+          "routeKind": "switch_case",
+          "anchor": {
+            "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
+            "name": "PrepareEngineeringMutation",
+            "line": 33,
+            "endLine": 352,
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
+          },
+          "handlers": [
+            {
+              "path": "src/TiaMcp.Openness.V21/OpennessSession.SafetyIoChanges.cs",
+              "name": "PrepareFioStatusBlock",
+              "line": 165,
+              "endLine": 181,
+              "sha256": "896315e38a9c3948ce5e0f44f7fba06136772828b833233a38a2a732843056a7"
+            }
+          ]
+        },
+        {
+          "phase": "ApplyEngineeringMutation",
+          "routeKind": "switch_case",
+          "anchor": {
+            "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangeApply.cs",
+            "name": "ApplyEngineeringMutation",
+            "line": 33,
+            "endLine": 312,
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
+          },
+          "handlers": [
+            {
+              "path": "src/TiaMcp.Openness.V21/OpennessSession.SafetyIoChanges.cs",
+              "name": "ApplyFioStatusBlock",
+              "line": 183,
+              "endLine": 203,
+              "sha256": "ff27715afadd197dd76ea8770623ab5eda6309702698e4ee11f70d85d9d97d6a"
+            }
+          ]
+        }
+      ],
+      "reviewState": "static_branches_bound",
       "gaps": [
         "Shared lifecycle, dynamic dispatch and native effects require separate semantic review."
       ]
@@ -116869,16 +116910,9 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
-            {
-              "path": "src/TiaMcp.Openness.V21/OpennessSession.SafetyIoChanges.cs",
-              "name": "PrepareFioStatusBlock",
-              "line": 165,
-              "endLine": 181,
-              "sha256": "896315e38a9c3948ce5e0f44f7fba06136772828b833233a38a2a732843056a7"
-            },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
               "name": "PrepareSafetyFParameterSet",
@@ -116931,7 +116965,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -116947,13 +116981,6 @@
               "line": 374,
               "endLine": 381,
               "sha256": "c485d4126db863756bc0ef8d51fac017aa1e559bacfe4452cd7d11d5c2a04da2"
-            },
-            {
-              "path": "src/TiaMcp.Openness.V21/OpennessSession.SafetyIoChanges.cs",
-              "name": "ApplyFioStatusBlock",
-              "line": 183,
-              "endLine": 203,
-              "sha256": "ff27715afadd197dd76ea8770623ab5eda6309702698e4ee11f70d85d9d97d6a"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.SafetyValidation.cs",
@@ -116983,7 +117010,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -117073,7 +117100,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -117160,7 +117187,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -117180,7 +117207,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -117211,7 +117238,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -117231,7 +117258,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -117262,7 +117289,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -117282,7 +117309,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -117313,7 +117340,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -117333,7 +117360,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -117364,7 +117391,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -117384,7 +117411,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -117415,7 +117442,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -117435,7 +117462,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -117466,7 +117493,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -117486,7 +117513,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -117517,7 +117544,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -117600,7 +117627,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -117687,7 +117714,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -117707,7 +117734,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -117752,7 +117779,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -117772,7 +117799,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -117803,7 +117830,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -117823,7 +117850,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -117854,7 +117881,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -117874,7 +117901,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -117905,7 +117932,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -117925,7 +117952,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -117956,7 +117983,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -118081,7 +118108,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -118126,7 +118153,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -118146,7 +118173,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -118177,7 +118204,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -118197,7 +118224,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -118228,7 +118255,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -118248,7 +118275,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -118279,7 +118306,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -118299,7 +118326,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -118330,7 +118357,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -118413,7 +118440,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -118444,7 +118471,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -118534,7 +118561,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -118600,7 +118627,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -118683,7 +118710,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -118721,7 +118748,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -118804,7 +118831,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -118835,7 +118862,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -118918,7 +118945,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -118977,7 +119004,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -118997,7 +119024,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -119028,7 +119055,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -119048,7 +119075,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -119079,7 +119106,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -119134,7 +119161,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -119193,7 +119220,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -119213,7 +119240,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -119244,7 +119271,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -119264,7 +119291,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -119295,7 +119322,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -119315,7 +119342,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -119346,7 +119373,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -119366,7 +119393,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -119397,7 +119424,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -119417,7 +119444,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -119448,7 +119475,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -119468,7 +119495,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -119499,7 +119526,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -119519,7 +119546,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -119550,7 +119577,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -119570,7 +119597,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -119601,7 +119628,7 @@
             "name": "PrepareEngineeringMutation",
             "line": 33,
             "endLine": 352,
-            "sha256": "cd83e95c211dbdca8805ed8df903eccfcb438e400988d5f9b4040ef8740dc0b1"
+            "sha256": "b80a1101824708790bda880a26e7187f55a4286f6ad68db473f23c358a74e008"
           },
           "handlers": [
             {
@@ -119621,7 +119648,7 @@
             "name": "ApplyEngineeringMutation",
             "line": 33,
             "endLine": 312,
-            "sha256": "8031a2d66f21b6d6296a59c270faa81b6096b4a4c884c2dbdc979a83e959e441"
+            "sha256": "cfd4f88881f1aff1c278fdcbbf91eabadd958eff0f070a952399227ef67b33a9"
           },
           "handlers": [
             {
@@ -128360,7 +128387,10 @@
         "src/TiaMcp.Host/PhysicalPlcTools.cs",
         "src/TiaMcp.Host/SimulatorTools.cs",
         "src/TiaMcp.Host/TiaTools.cs",
-        "src/TiaMcp.Host/WatchAuthoringQualificationTools.cs"
+        "src/TiaMcp.Host/WatchAuthoringQualificationTools.cs",
+        "src/TiaMcp.Openness.V21/OpennessSession.ChangeApply.cs",
+        "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
+        "src/TiaMcp.Openness.V21/OpennessSession.SafetyIoChanges.cs"
       ],
       "schemaBindings": [],
       "schemaReview": "unresolved",
@@ -128395,7 +128425,6 @@
         "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
         "src/TiaMcp.Openness.V21/OpennessSession.ChangeTargets.cs",
         "src/TiaMcp.Openness.V21/OpennessSession.ProjectModel.cs",
-        "src/TiaMcp.Openness.V21/OpennessSession.SafetyIoChanges.cs",
         "src/TiaMcp.Openness.V21/OpennessSession.SafetyValidation.cs",
         "src/TiaMcp.Openness.V21/OpennessSession.SecurityInspection.cs",
         "src/TiaMcp.Openness.V21/OpennessSession.cs"

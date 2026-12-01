@@ -116,6 +116,10 @@ Check("operating mode keeps other modules", "hardware_channel_attributes", mode,
 var address = new JObject { ["hardwarePath"] = module, ["ioType"] = "Input", ["oldStartAddress"] = 0, ["startAddress"] = 64 };
 Check("address move", "hardware_address_set", address, rows => rows[1]["addresses"][0]["startAddress"] = 64, true);
 Check("address length rejected", "hardware_address_set", address, rows => { rows[1]["addresses"][0]["startAddress"] = 64; rows[1]["addresses"][0]["lengthBits"] = 32; }, false);
+// An acknowledged F-module address change keeps the same preservation rule: only the selected range moves.
+var safetyAddress = (JObject)address.DeepClone(); safetyAddress["safetyAcknowledged"] = true;
+Check("acknowledged F-module address move", "hardware_address_set", safetyAddress, rows => rows[1]["addresses"][0]["startAddress"] = 64, true);
+Check("acknowledged F-module address move with a coupled collateral range rejected", "hardware_address_set", safetyAddress, rows => { rows[1]["addresses"][0]["startAddress"] = 64; rows[1]["addresses"].Last()["startAddress"] = 64; }, false, rows => ((JArray)rows[1]["addresses"]).Add(new JObject { ["ioType"] = "Output", ["startAddress"] = 0, ["lengthBits"] = 32, ["owners"] = new JArray() }));
 var plug = new JObject { ["hardwarePath"] = station, ["name"] = "DO", ["typeIdentifier"] = "Catalog:DI", ["positionNumber"] = 3 };
 Check("plug subtree", "hardware_plug", plug, rows => { rows.Add(Row(station + "/items/DO", 3)); rows.Add(Row(station + "/items/DO/items/Child", 1)); }, true);
 Check("plug physical rack with logical sibling", "hardware_plug", plug, rows => { var row = Row("/projects/P/devices/Remote/items/DO", 3); row["containerPath"] = station; rows.Add(row); }, true);

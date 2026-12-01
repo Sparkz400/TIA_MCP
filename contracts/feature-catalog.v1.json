@@ -8241,7 +8241,8 @@
           "Each I/O operand of the user F-blocks (absolute or through a PLC tag) is matched with the configured address ranges the PLC owns or may own: F-module user data, PROFIsafe frame, standard module (critical), unassigned or straddling two items. F-module user data is derived from the range length minus the PROFIsafe trailer of Failsafe_F_CRC_Length (status/control byte and CRC behind the user data); a drive's PROFIsafe telegram 30 holds its user data in the first word. Without a readable CRC length the verdict is fModuleSplitUndetermined.",
           "Acknowledgment inputs (ACK, ACK_GLOB, ACK_REI and inputs starting with ack, never ACK_NEC or ACK_REQ) and diagnostic outputs of FDBACK, ESTOP1, SFDOOR, EV1oo2DI and TWO_H_EN are followed inside one block; a block input or output is named, not traced to the caller.",
           "Unused F-I/O is reported only when every user F-block was read; F-block usage rests on cross-references of the last compile (G-009). Failsafe channel attributes are listed as TIA names them, per Channel object and per module attribute with a channel suffix; which object carries the sensor evaluation is not natively verified.",
-          "safety_inspect fioTagCheck returns the F-I/O section of the same review."
+          "safety_inspect fioTagCheck returns the F-I/O section of the same review.",
+          "Channel view (fChannels: 1oo2 pairs derived as n and n + half, 1oo1 and deactivated channels, discrepancy and sensor supply, derived channel bits and UnusedActiveFChannel when every F-block was read) and PROFIsafe address uniqueness (Failsafe_FDestinationAddress of F-modules, p9610 of drives with a PROFIsafe telegram). Channel attributes as read natively on 1 December 2026 on ET 200SP F-DI/F-DQ channel objects; F-channel activation is read-only (G-016)."
         ]
       },
       "qualification": {

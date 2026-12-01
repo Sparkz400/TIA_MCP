@@ -2,7 +2,7 @@ using Newtonsoft.Json.Linq;
 using TiaMcp.Openness.V21;
 
 // F-I/O tag consistency of a safety program (SafetyIoRules): which configured hardware range holds each I/O operand of the user
-// F-blocks. Synthetic hardware: a standard IO device whose 16-bit control word sits at Q2000..2001, an F-DQ moved to Q2049, an F-DI
+// F-blocks. Synthetic hardware: a standard IO device whose 16-bit control word sits at Q300..301, an F-DQ moved to Q340, an F-DI
 // at I10, a second F-DI nobody uses, an F-module with an unreadable CRC length and a drive's PROFIsafe telegram 30. No native evidence.
 internal static class SafetyIoChecks
 {
@@ -22,11 +22,11 @@ internal static class SafetyIoChecks
 
     internal static List<SafetyIoRules.Range> Hardware() => new List<SafetyIoRules.Range>
     {
-        new SafetyIoRules.Range { Path = Display, Name = "Control", Kind = SafetyIoRules.KindStandard, IoType = "Output", StartByte = 2000, LengthBits = 16 },
-        new SafetyIoRules.Range { Path = Display, Name = "Control", Kind = SafetyIoRules.KindStandard, IoType = "Input", StartByte = 2000, LengthBits = 32 },
+        new SafetyIoRules.Range { Path = Display, Name = "Control", Kind = SafetyIoRules.KindStandard, IoType = "Output", StartByte = 300, LengthBits = 16 },
+        new SafetyIoRules.Range { Path = Display, Name = "Control", Kind = SafetyIoRules.KindStandard, IoType = "Input", StartByte = 300, LengthBits = 32 },
         // F-DQ: one byte of outputs plus a 3-byte-CRC PROFIsafe trailer; its input range is the status byte and CRC only.
-        F(Fdq, "Output", 2049, 5, "ThreeByteCRC", "F02049_FDQ"),
-        F(Fdq, "Input", 2049, 4, "ThreeByteCRC", "F02049_FDQ"),
+        F(Fdq, "Output", 340, 5, "ThreeByteCRC", "F00340_FDQ"),
+        F(Fdq, "Input", 340, 4, "ThreeByteCRC", "F00340_FDQ"),
         // F-DI: channel byte and value-status byte, then the trailer.
         F(Fdi, "Input", 10, 6, "ThreeByteCRC", "F00010_FDI"),
         F(Fdi, "Output", 10, 4, "ThreeByteCRC", "F00010_FDI"),
@@ -55,30 +55,30 @@ internal static class SafetyIoChecks
         Check(SafetyIoRules.DriveTelegramUserData(30, 48).Bytes == 2 && SafetyIoRules.DriveTelegramUserData(31, 48).Bytes == null, "only telegram 30 has an established user data word");
 
         // The field finding: a safety output on a standard device's control word, the F-DQ moved elsewhere.
-        var field = SafetyIoRules.Classify("%Q2000.5", hardware);
+        var field = SafetyIoRules.Classify("%Q300.5", hardware);
         Check(field.Value<string>("verdict") == SafetyIoRules.VerdictStandard && field.Value<string>("severity") == SafetyIoRules.SeverityCritical, "a safety output in a standard module's control word is critical");
-        Check(field.Value<string>("message").Contains("standard module Control") && field["hardware"][0].Value<string>("range") == "Q 2000..2001", "the finding names the standard item and its range");
-        Check(Verdict("%Q2049.0") == SafetyIoRules.VerdictFUserData && Verdict("%Q2049.7") == SafetyIoRules.VerdictFUserData, "the moved F-DQ's output byte is user data");
-        Check(Verdict("%Q2050.0") == SafetyIoRules.VerdictFFrame && Verdict("%Q2053.7") == SafetyIoRules.VerdictFFrame, "the F-DQ's control byte and CRC are its PROFIsafe frame");
-        Check(Verdict("%Q2054.0") == SafetyIoRules.VerdictUnassigned, "the byte after the F-DQ is unassigned");
-        Check(Verdict("%I2049.0") == SafetyIoRules.VerdictFFrame, "the F-DQ's input range holds no user data: an input there reads the frame");
+        Check(field.Value<string>("message").Contains("standard module Control") && field["hardware"][0].Value<string>("range") == "Q 300..301", "the finding names the standard item and its range");
+        Check(Verdict("%Q340.0") == SafetyIoRules.VerdictFUserData && Verdict("%Q340.7") == SafetyIoRules.VerdictFUserData, "the moved F-DQ's output byte is user data");
+        Check(Verdict("%Q341.0") == SafetyIoRules.VerdictFFrame && Verdict("%Q344.7") == SafetyIoRules.VerdictFFrame, "the F-DQ's control byte and CRC are its PROFIsafe frame");
+        Check(Verdict("%Q345.0") == SafetyIoRules.VerdictUnassigned, "the byte after the F-DQ is unassigned");
+        Check(Verdict("%I340.0") == SafetyIoRules.VerdictFFrame, "the F-DQ's input range holds no user data: an input there reads the frame");
 
         // Input against output: the same byte number in the other direction is another range.
         Check(Verdict("%I10.3") == SafetyIoRules.VerdictFUserData && Verdict("%Q10.3") == SafetyIoRules.VerdictFFrame, "direction selects the range: F-DI input user data, its output range is frame");
-        Check(Verdict("%E10.3") == SafetyIoRules.VerdictFUserData && Verdict("%A2000.5") == SafetyIoRules.VerdictStandard, "German mnemonics classify like international ones");
+        Check(Verdict("%E10.3") == SafetyIoRules.VerdictFUserData && Verdict("%A300.5") == SafetyIoRules.VerdictStandard, "German mnemonics classify like international ones");
 
         // Multi-byte operands.
         Check(Verdict("%IW10") == SafetyIoRules.VerdictFUserData, "a word inside the F-DI's two user data bytes is user data");
         Check(Verdict("%IW11") == SafetyIoRules.VerdictStraddles, "a word across the last user data byte and the status byte straddles");
         Check(Verdict("%ID10") == SafetyIoRules.VerdictStraddles, "a double word across user data and frame straddles");
-        Check(Verdict("%QW1999") == SafetyIoRules.VerdictStraddles, "a word half outside a standard module straddles");
+        Check(Verdict("%QW299") == SafetyIoRules.VerdictStraddles, "a word half outside a standard module straddles");
         Check(Verdict("%IB12") == SafetyIoRules.VerdictFFrame, "a byte in the F-DI's frame is frame");
-        Check(Verdict("%QB2001") == SafetyIoRules.VerdictStandard, "a byte in the standard control word is standard");
-        var across = SafetyIoRules.Classify("%ID2000", new List<SafetyIoRules.Range>(hardware) {
-            new SafetyIoRules.Range { Path = "/projects/P/devices/Other", Kind = SafetyIoRules.KindStandard, IoType = "Input", StartByte = 2004, LengthBits = 8 } });
+        Check(Verdict("%QB301") == SafetyIoRules.VerdictStandard, "a byte in the standard control word is standard");
+        var across = SafetyIoRules.Classify("%ID300", new List<SafetyIoRules.Range>(hardware) {
+            new SafetyIoRules.Range { Path = "/projects/P/devices/Other", Kind = SafetyIoRules.KindStandard, IoType = "Input", StartByte = 304, LengthBits = 8 } });
         Check(across.Value<string>("verdict") == SafetyIoRules.VerdictStandard, "a double word wholly inside one standard input range is standard");
-        var twoItems = SafetyIoRules.Classify("%ID2002", new List<SafetyIoRules.Range>(hardware) {
-            new SafetyIoRules.Range { Path = "/projects/P/devices/Other", Kind = SafetyIoRules.KindStandard, IoType = "Input", StartByte = 2004, LengthBits = 8 } });
+        var twoItems = SafetyIoRules.Classify("%ID302", new List<SafetyIoRules.Range>(hardware) {
+            new SafetyIoRules.Range { Path = "/projects/P/devices/Other", Kind = SafetyIoRules.KindStandard, IoType = "Input", StartByte = 304, LengthBits = 8 } });
         Check(twoItems.Value<string>("verdict") == SafetyIoRules.VerdictStraddles && ((JArray)twoItems["hardware"]).Count == 2, "a double word across two items straddles and names both");
 
         // Unknown split, drive telegrams, unassigned and non-I/O operands.
@@ -99,8 +99,8 @@ internal static class SafetyIoChecks
         // The whole check: one row per tag and address, ordered critical first, unused F-I/O only with every block read.
         var operands = new[]
         {
-            new SafetyIoRules.Operand { Block = "F_Main", TagName = "Out_MainContactor", LogicalAddress = "%Q2000.5", Access = "write", Network = 4 },
-            new SafetyIoRules.Operand { Block = "F_Door", TagName = "Out_MainContactor", LogicalAddress = "%Q2000.5", Access = "read", Network = 1 },
+            new SafetyIoRules.Operand { Block = "F_Main", TagName = "Out_MainContactor", LogicalAddress = "%Q300.5", Access = "write", Network = 4 },
+            new SafetyIoRules.Operand { Block = "F_Door", TagName = "Out_MainContactor", LogicalAddress = "%Q300.5", Access = "read", Network = 1 },
             new SafetyIoRules.Operand { Block = "F_Main", TagName = "In_EStop", LogicalAddress = "%I10.0", Access = "read", Network = 1 },
             new SafetyIoRules.Operand { Block = "F_Main", TagName = "Drive_Sto", LogicalAddress = "%Q100.0", Access = "write", Network = 2 },
             new SafetyIoRules.Operand { Block = "F_Main", TagName = "Flag", LogicalAddress = "%M0.0", Access = "write", Network = 2 },
@@ -110,27 +110,27 @@ internal static class SafetyIoChecks
         var rows = ((JArray)check["operands"]).Cast<JObject>().ToArray();
         Check(rows.Length == 4, "bit memory is left out and one tag on one address is one row");
         Check(rows[0].Value<string>("tagName") == "Out_MainContactor" && rows[0].Value<string>("access") == "readWrite" && rows[0]["blocks"].Count() == 2, "rows merge accesses and blocks, critical first");
-        Check(rows[0].Value<string>("message").StartsWith("Tag Out_MainContactor: %Q2000.5", StringComparison.Ordinal), "the message names the tag");
+        Check(rows[0].Value<string>("message").StartsWith("Tag Out_MainContactor: %Q300.5", StringComparison.Ordinal), "the message names the tag");
         Check(check.Value<int>("critical") == 1 && check.Value<int>("warnings") == 1 && check["counts"].Value<int>("fUserData") == 2, "counts by severity and verdict");
         var unused = ((JArray)check["unusedFIo"]).Cast<JObject>().Select(row => row.Value<string>("modulePath")).ToArray();
         Check(unused.Contains(Fdi2) && unused.Contains(Fdq) && !unused.Contains(Fdi) && !unused.Contains(Unknown) && !unused.Contains(Drive), "unused F-I/O lists the F-modules whose user data nothing touches");
         var incomplete = SafetyIoRules.Check(operands, hardware, new[] { "F_Protected" });
         Check(incomplete["unusedFIo"].Type == JTokenType.Null && incomplete.Value<string>("unusedFIoUndetermined").Contains("F_Protected"), "an unread F-block leaves unused F-I/O undetermined");
-        var frameOnly = SafetyIoRules.Check(new[] { new SafetyIoRules.Operand { Block = "F_Main", TagName = "Ctl", LogicalAddress = "%Q2050.0", Access = "write" } }, hardware, Array.Empty<string>());
+        var frameOnly = SafetyIoRules.Check(new[] { new SafetyIoRules.Operand { Block = "F_Main", TagName = "Ctl", LogicalAddress = "%Q341.0", Access = "write" } }, hardware, Array.Empty<string>());
         Check(((JArray)frameOnly["unusedFIo"]).Any(row => row.Value<string>("modulePath") == Fdq), "an operand in the frame does not make the F-module used");
 
         // Address changes of a safety-program tag (tag_set with safetyAcknowledged).
-        Check(SafetyIoRules.AddressTargetRefusal("%Q2000.5", "%Q2049.5", hardware, out var ok) == null && ok.Value<string>("verdict") == SafetyIoRules.VerdictFUserData, "a move into the F-DQ's user data is admitted");
-        Check(SafetyIoRules.AddressTargetRefusal("%Q2000.5", "%Q2000.6", hardware, out _).Contains("standard module"), "a move within the standard module is refused");
-        Check(SafetyIoRules.AddressTargetRefusal("%Q2000.5", "%Q2050.0", hardware, out _).Contains("PROFIsafe frame"), "a move into the frame is refused");
-        Check(SafetyIoRules.AddressTargetRefusal("%Q2000.5", "%I10.0", hardware, out _).Contains("direction"), "a move to the other direction is refused");
-        Check(SafetyIoRules.AddressTargetRefusal("%Q2000.5", "%M0.0", hardware, out _) != null, "a move to bit memory is refused");
+        Check(SafetyIoRules.AddressTargetRefusal("%Q300.5", "%Q340.5", hardware, out var ok) == null && ok.Value<string>("verdict") == SafetyIoRules.VerdictFUserData, "a move into the F-DQ's user data is admitted");
+        Check(SafetyIoRules.AddressTargetRefusal("%Q300.5", "%Q300.6", hardware, out _).Contains("standard module"), "a move within the standard module is refused");
+        Check(SafetyIoRules.AddressTargetRefusal("%Q300.5", "%Q341.0", hardware, out _).Contains("PROFIsafe frame"), "a move into the frame is refused");
+        Check(SafetyIoRules.AddressTargetRefusal("%Q300.5", "%I10.0", hardware, out _).Contains("direction"), "a move to the other direction is refused");
+        Check(SafetyIoRules.AddressTargetRefusal("%Q300.5", "%M0.0", hardware, out _) != null, "a move to bit memory is refused");
         Check(SafetyIoRules.AddressTargetRefusal("%I10.0", "%I10.0", unresolved, out _).Contains("resolves"), "a move onto F-I/O of unresolved ownership is refused");
 
         // What an F-module address change leaves behind.
-        var left = SafetyIoRules.OperandsIn(check, "Output", 2000, 16);
+        var left = SafetyIoRules.OperandsIn(check, "Output", 300, 16);
         Check(left.Count == 1 && left[0].Value<string>("tagName") == "Out_MainContactor", "operands in a range are listed for an address change");
-        Check(SafetyIoRules.OperandsIn(check, "Input", 2000, 16).Count == 0, "operands of the other direction are not");
+        Check(SafetyIoRules.OperandsIn(check, "Input", 300, 16).Count == 0, "operands of the other direction are not");
         Check(SafetyIoRules.RangeText(new SafetyIoRules.Range { IoType = "Input", StartByte = 4, LengthBits = 3 }) == "I 4.0..4.2", "a bit range prints with bits");
 
         // A drive's PROFIsafe submodule seen by the hardware walk gives way to its telegram row.

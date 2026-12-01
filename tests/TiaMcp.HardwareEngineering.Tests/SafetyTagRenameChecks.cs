@@ -38,16 +38,16 @@ internal static class SafetyTagRenameChecks
 
         // The route: Name alone renames, LogicalAddress alone moves the tag into F-I/O user data, nothing else.
         Check(SafetyTagRenameRules.Route(Name("Safe2")) == SafetyTagRenameRules.RouteRename, "Name alone is a rename");
-        Check(SafetyTagRenameRules.Route(new JObject { ["LogicalAddress"] = "%Q2049.5" }) == SafetyTagRenameRules.RouteAddress, "LogicalAddress alone is an address change");
+        Check(SafetyTagRenameRules.Route(new JObject { ["LogicalAddress"] = "%Q340.5" }) == SafetyTagRenameRules.RouteAddress, "LogicalAddress alone is an address change");
         foreach (var attributes in new[] { new JObject { ["DataTypeName"] = "Bool" }, new JObject { ["Name"] = "Safe2", ["LogicalAddress"] = "%I0.0" },
                      new JObject { ["LogicalAddress"] = "%I0.0", ["DataTypeName"] = "Bool" }, new JObject { ["LogicalAddress"] = " " }, new JObject(), null })
             Check(Refused(() => SafetyTagRenameRules.Route(attributes)) == "SafetyBoundary", "a safety-program tag refuses attributes " + (attributes?.ToString(Newtonsoft.Json.Formatting.None) ?? "null"));
         Check(Message(() => SafetyTagRenameRules.Route(new JObject { ["LogicalAddress"] = "%I0.0", ["DataTypeName"] = "Bool" })).Contains("DataTypeName stays excluded"), "the route refusal names the excluded attribute");
         Check(SafetyTagRenameRules.AddressTagRefusal("Out", true, 0, null) == null && SafetyTagRenameRules.AddressTagRefusal("Out", false, 1, null) == null, "a safety tag or a tag an F-block uses may move");
         Check(SafetyTagRenameRules.AddressTagRefusal("Out", false, 0, new[] { "F_Protected" }).Contains("F_Protected"), "a standard tag no readable F-block uses is refused, naming unread F-blocks");
-        Check(SafetyTagRenameRules.AddressReadbackRefusal("%Q2049.5", "Bool", "%Q2049.5", "Bool", true) == null, "the moved tag reads back as a safety tag on its address");
-        Check(SafetyTagRenameRules.AddressReadbackRefusal("%Q2049.5", "Bool", "%Q2049.5", "Bool", false).Contains("not a safety tag"), "a moved tag that is no safety tag fails the readback");
-        Check(SafetyTagRenameRules.AddressReadbackRefusal("%Q2049.5", "Bool", "%Q2049.4", "Bool", true) != null && SafetyTagRenameRules.AddressReadbackRefusal("%Q2049.5", "Bool", "%Q2049.5", "Int", true) != null,
+        Check(SafetyTagRenameRules.AddressReadbackRefusal("%Q340.5", "Bool", "%Q340.5", "Bool", true) == null, "the moved tag reads back as a safety tag on its address");
+        Check(SafetyTagRenameRules.AddressReadbackRefusal("%Q340.5", "Bool", "%Q340.5", "Bool", false).Contains("not a safety tag"), "a moved tag that is no safety tag fails the readback");
+        Check(SafetyTagRenameRules.AddressReadbackRefusal("%Q340.5", "Bool", "%Q340.4", "Bool", true) != null && SafetyTagRenameRules.AddressReadbackRefusal("%Q340.5", "Bool", "%Q340.5", "Int", true) != null,
             "another address or data type fails the readback");
 
         // A batch never takes the flag: beside items, or inside an item.

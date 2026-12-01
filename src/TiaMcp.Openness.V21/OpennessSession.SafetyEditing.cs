@@ -172,6 +172,7 @@ namespace TiaMcp.Openness.V21
                 ["signatures"] = review["signatures"].DeepClone(), ["signaturesChanged"] = review["signaturesChanged"].DeepClone(),
                 ["blocks"] = new JArray(blocks.OfType<JObject>().Select(block => new JObject { ["name"] = block["name"], ["action"] = block["action"],
                     ["networkChanges"] = (block["networkChanges"] as JArray)?.Count, ["interfaceChanged"] = block["interfaceChanged"], ["reviewUnavailable"] = block["reviewUnavailable"] })),
+                ["details"] = details.Count > 0 ? details.DeepClone() : null,
                 ["acceptanceRequired"] = true, ["acceptance"] = SafetyEditRules.AcceptanceStatement });
             change.Stages.Add("safety_review_written");
         }
