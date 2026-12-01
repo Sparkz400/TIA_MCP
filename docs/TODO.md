@@ -335,6 +335,58 @@ scope listing and about six walks of all blocks; the items now share one walk pe
   kinds' member lookup (`MutationTagMember`) enumerates the table's tags or constants up to the member, and
   `tag_table_*`, `group_*` read table and group names per item; none of these walks the whole PLC.
 
+## Field findings from ET 200SP-hosted drives (1 December)
+
+A read-only look at a project with an ET 200SP Open Controller station whose central rack also hosts eleven
+drive axes. A hardware compile warned per axis about p0611, p0318/p0305, p0323 and unset controller data;
+`drive_observe` returned only the 25 separate SINAMICS devices (with r0305 rather than p0305, value 0) and no axis
+of the rack; `device_inventory` seemed to stop at the rack's module X190. Found by reading the code, offline tests
+only:
+
+- `device_inventory`: a page ends at 256 KiB, and rows of a deep station are about 3.3 KB, so page one held 81
+  rows with `nextOffset` set; the remaining modules and devices were on the next pages. Pages now report
+  `returnedRows`, `remainingRows` and `pageEnd` (`count`, `byteLimit`, `end`). Separately, one item whose name,
+  classification or children could not be read ended the whole sibling loop with one vague warning; each item is
+  now guarded and named, and an oversized row no longer ends the capture.
+- `drive_observe`: the row budget (`maxItems`, default 500) also ended the hardware walk, so later drives were
+  missing with only `completeness.truncated`. Discovery is now separate and complete (`discovery`,
+  `driveOffset`), visits items a device lists only through `Items`, lists drive components without drive objects,
+  reports p/r and the source composition per parameter (`ReadParameters` for numbers `Parameters` lacks), and the
+  nearest order number and firmware. Whether the rack's axes expose `DriveObjectContainer` at all is not known.
+- New: the reference comparison of `drive_observe`, the change kind `drive_parameter_copy`, and `location`,
+  `hardwarePath`, `parameters` and `messageGroups` on compile findings ([drives](guides/drives.md)).
+
+- [ ] **Native check on a project with ET 200SP-hosted drives:** on an owned copy (never the customer's open project),
+  run `drive_observe` without arguments and record for each rack module of a drive axis whether it appears under
+  `drives` (with which `reachedBy` and `hardwarePath`), only under `discovery.components` (with which services), or
+  nowhere; and how the 25 separate SINAMICS devices relate to the axes (device, `driveObjectsListedAt`). If the axes
+  appear only as components, find the item that holds their drive objects and record the route; if they appear
+  nowhere, check `Device.Items`, `DeviceItem.Items` and `Device.UnpluggedItems` by hand and record an Openness gap
+  when no public route reaches them.
+- [ ] **Native check of p and r parameters:** on the same copy, `drive_observe parameterNumbers=[300,301,305,311,318,323,611]`
+  on an axis and on a separate SINAMICS device; record which names come from `Parameters` and which from
+  `ReadParameters`, whether `ReadParameters.Find(number, index)` returns null or throws for a missing number, and
+  whether the r0305 seen in the field is the drive's real parameter or a display twin of a p0305 that `Parameters`
+  hides.
+- [ ] **Native run of `drive_parameter_copy`:** on an owned scratch with two drive objects of one type, copy p0305,
+  p0318, p0323, p0611 and p1460 from one to the other with checkpoint, device compile and save; check the preview's
+  `unchanged` rows, the readback, the side-effect diff (Startdrive may recalculate dependent parameters), that the
+  compile warnings for p0611 and p0318 disappear for the target axis, and `change_restore`. Then a refusal each:
+  an r-parameter (`ReadOnlyParameter`), a name the target lacks (`ParameterNotFound`), p0340 (`SafetyBoundary`) and a
+  stale target (`StaleRevision`).
+- [ ] **Try the two untried routes of G-014:** on an owned scratch, `Commissioning.SetMotorCode(motorCode, motorDataSet)`
+  for a catalogued Siemens servo motor (does it fill p0305, p0311, p0318, p0323, p0611 and the controller data?), and,
+  outside the protected list for that run only, a write of p0340 = 4 or 1 in the offline project (does Startdrive
+  recalculate the controller data offline?). Record both; offer a change kind for what works and narrow
+  [G-014](reference/openness-gaps.md#g-014-calculate-motor-and-controller-data-of-a-drive-offline).
+- [ ] **Native check of compile locations:** compile the station of the owned copy with `device_compile` and record
+  whether each per-axis warning's `location` resolves to the axis's `hardwarePath`, how the message tree names
+  modules (name, `Path` text of parent rows) and whether `parameters` lists p0611, p0318, p0305 and p0323. A
+  German and an English UI both.
+- [ ] **Time discovery on a large project:** `drive_observe` now asks every item for three Startdrive services
+  (`includeComponents=false` asks for one). Time it on a project with several thousand device items and record
+  whether `includeComponents` should default to false.
+
 ## Audit follow-ups (25 November)
 
 A check of the repository, the installed server and CI on 25 November. Fixed the same day, offline tests only: the
@@ -491,7 +543,7 @@ scripts/CI clean-up). Nothing here was qualified natively: the changes are cover
 
 ### Open matrix rows by owner
 
-Catalog `0.5.5` (the matrix's `frozenFrom.catalogVersion`, read on 26 November): 69 open cells in 23 `unqualified` rows, each row under its first owner (the matrix summary counts a shared row once per owner, so it also lists X08 with 9, L02 with 3 and L06 with 3); the matrix has 2,105 bound, 72 blocked and 3 descoped cells (the descoped cells were deferred until 25 November). Blocked rows are not listed, the descoped row is under [deferred rows](#deferred-rows). The blocker named is the one the catalog records (availability and limitations). The 29 October runs are in the [verification record](verification/native-reruns-20261029.md). Counted from `docs/plans/release-matrix.v1.json` by script on 26 November, after the [native runs of 26 November](verification/native-runs-20261126.md) bound 25 cells (the rows added from 14 to 20 November had none before); the 10 November reconciliation (catalog `0.4.180`, 28 open cells in 6 rows) is superseded by the rows added since, none of them with catalog evidence.
+Catalog `0.5.5` (the matrix's `frozenFrom.catalogVersion`, read on 26 November): 75 open cells in 24 `unqualified` rows, each row under its first owner (the matrix summary counts a shared row once per owner, so it also lists X08 with 9, L02 with 3 and L06 with 3); the matrix has 2,105 bound, 72 blocked and 3 descoped cells (the descoped cells were deferred until 25 November). Blocked rows are not listed, the descoped row is under [deferred rows](#deferred-rows). The blocker named is the one the catalog records (availability and limitations). The 29 October runs are in the [verification record](verification/native-reruns-20261029.md). Counted from `docs/plans/release-matrix.v1.json` by script on 26 November, after the [native runs of 26 November](verification/native-runs-20261126.md) bound 25 cells (the rows added from 14 to 20 November had none before); the 10 November reconciliation (catalog `0.4.180`, 28 open cells in 6 rows) is superseded by the rows added since, none of them with catalog evidence.
 
 | Owner | Open cells | Rows | Blocker |
 | --- | --- | --- | --- |
@@ -503,6 +555,7 @@ Catalog `0.5.5` (the matrix's `frozenFrom.catalogVersion`, read on 26 November):
 | D16 Physical runtime | 3 | `runtime.physical_plc` | Owned physical PLC |
 | L04 Explorer and integration | 3 | `plc_tag_references` | Not natively run yet: generated-source text, compiler message wording and the DB and type exports of a restructured PLC (see the entry below) |
 | L05 Qualification and libraries | 3 | `deployment.vm_qualification` | VMware guest |
+| D10 Drives | 6 | `change.drive_parameter_copy` | Not natively run yet: needs two drive objects of one type (see [ET 200SP-hosted drives](#field-findings-from-et-200sp-hosted-drives-1-december)) |
 | X02 Libraries | 3 | `library_locate` | Not natively run yet |
 | X01 Platform | 2 | `project_open.umac_login` | No catalog evidence; the 20 November check is not curated, and the global (UMC) user needs a UMC endpoint |
 

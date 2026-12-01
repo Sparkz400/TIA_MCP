@@ -28,7 +28,7 @@ namespace TiaMcp.Openness.V21
         /// <summary>Every hardware item exposing a DriveObjectContainer, in hardware order. components (optional) receives the
         /// items without one that expose another Startdrive drive service (ModuleAccessPoint, DriveItemHardwareModule).</summary>
         [MethodImpl(MethodImplOptions.NoInlining)]
-        private static List<DriveHost> DriveHosts(Project project, ScanBudget lookup, JArray warnings, JArray components)
+        private static List<DriveHost> DriveHosts(Project project, ScanBudget lookup, JArray warnings, JArray components, JObject probeErrors = null)
         {
             var hosts = new List<DriveHost>();
             var seen = new HashSet<DeviceItem>();
@@ -36,14 +36,14 @@ namespace TiaMcp.Openness.V21
             foreach (var device in DriveDevices(project, root, lookup, warnings))
             {
                 if (lookup.Truncated) break;
-                try { foreach (var item in device.Value.DeviceItems.ToList()) DriveVisit(item, device.Key + "/items/" + DriveSegment(item), device.Key, "DeviceItems", 0, seen, hosts, lookup, warnings, components); }
+                try { foreach (var item in device.Value.DeviceItems.ToList()) DriveVisit(item, device.Key + "/items/" + DriveSegment(item), device.Key, "DeviceItems", 0, seen, hosts, lookup, warnings, components, probeErrors); }
                 catch (Exception error) { warnings.Add(InspectionWarning(device.Key, error)); }
                 // An item the device associates (HardwareObject.Items) but does not compose under DeviceItems is visited as well;
                 // its path follows its Parent chain. Nothing is visited twice.
                 try
                 {
                     foreach (var item in device.Value.Items.ToList())
-                        if (!seen.Contains(item)) DriveVisit(item, DriveParentPath(item, device.Key), device.Key, "Device.Items", 0, seen, hosts, lookup, warnings, components);
+                        if (!seen.Contains(item)) DriveVisit(item, DriveParentPath(item, device.Key), device.Key, "Device.Items", 0, seen, hosts, lookup, warnings, components, probeErrors);
                 }
                 catch (Exception error) { warnings.Add(InspectionWarning(device.Key + "/Items", error)); }
             }
@@ -107,7 +107,7 @@ namespace TiaMcp.Openness.V21
         }
 
         private static void DriveVisit(DeviceItem item, string path, string devicePath, string reachedBy, int depth, HashSet<DeviceItem> seen, List<DriveHost> hosts,
-            ScanBudget lookup, JArray warnings, JArray components)
+            ScanBudget lookup, JArray warnings, JArray components, JObject probeErrors)
         {
             if (depth > 64) { lookup.Truncated = true; return; }
             if (!seen.Add(item) || !lookup.Take()) return;
@@ -115,7 +115,7 @@ namespace TiaMcp.Openness.V21
             try { container = item.GetService<DriveObjectContainer>(); }
             catch (Exception error) { warnings.Add(InspectionWarning(path, error)); }
             if (container != null) hosts.Add(new DriveHost { Item = item, Path = path, DevicePath = devicePath, ReachedBy = reachedBy, Container = container });
-            else if (components != null) DriveComponentProbe(item, path, devicePath, reachedBy, components);
+            else if (components != null) DriveComponentProbe(item, path, devicePath, reachedBy, components, probeErrors);
             List<DeviceItem> children;
             try { children = item.DeviceItems.ToList(); }
             catch (Exception error) { warnings.Add(InspectionWarning(path + "/items", error)); return; }
@@ -124,14 +124,14 @@ namespace TiaMcp.Openness.V21
                 string childPath;
                 try { childPath = path + "/items/" + DriveSegment(child); }
                 catch (Exception error) { warnings.Add(InspectionWarning(path + "/items", error)); continue; }
-                DriveVisit(child, childPath, devicePath, reachedBy, depth + 1, seen, hosts, lookup, warnings, components);
+                DriveVisit(child, childPath, devicePath, reachedBy, depth + 1, seen, hosts, lookup, warnings, components, probeErrors);
             }
         }
 
         // A drive component (a power unit, motor or encoder item, or the module access point of a drive module) without drive
         // objects of its own: listed so a project whose drives sit in another station or device can be traced. Probe failures
         // stay in the row and never make the drive coverage partial.
-        private static void DriveComponentProbe(DeviceItem item, string path, string devicePath, string reachedBy, JArray components)
+        private static void DriveComponentProbe(DeviceItem item, string path, string devicePath, string reachedBy, JArray components, JObject probeErrors)
         {
             if (components.Count >= 2000) return;
             var services = new JArray(); var errors = new JObject(); string componentName = null, typeName = null;
@@ -147,7 +147,18 @@ namespace TiaMcp.Openness.V21
             catch (Exception error) { errors["DriveItemHardwareModule"] = error.GetType().Name; }
             try { if (item.GetService<ModuleAccessPoint>() != null) services.Add("ModuleAccessPoint"); }
             catch (Exception error) { errors["ModuleAccessPoint"] = error.GetType().Name; }
-            if (services.Count == 0 && errors.Count == 0) return;
+            // A probe that fails on an item exposing no drive service is tallied by exception type, not listed per item,
+            // so a product that refuses the probe on every module cannot flood the result.
+            if (services.Count == 0)
+            {
+                if (probeErrors != null)
+                    foreach (var error in errors.Properties())
+                    {
+                        string key = error.Name + ":" + (string)error.Value;
+                        probeErrors[key] = (probeErrors.Value<int?>(key) ?? 0) + 1;
+                    }
+                return;
+            }
             components.Add(new JObject { ["hardwarePath"] = path, ["devicePath"] = devicePath, ["reachedBy"] = reachedBy, ["name"] = DriveRead(() => item.Name),
                 ["typeIdentifier"] = DriveRead(() => item.TypeIdentifier), ["orderNumber"] = DriveAttribute(item, "OrderNumber"), ["services"] = services,
                 ["componentName"] = componentName, ["typeName"] = typeName, ["serviceErrors"] = errors.Count == 0 ? null : errors });

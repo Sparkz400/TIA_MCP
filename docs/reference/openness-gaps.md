@@ -416,6 +416,59 @@ records; they were not re-run on those days.
   `Operand` (name and kind: block, data type, tag, constant) for "not defined" findings,
   and an `IEngineeringObject Source` (the containing block or type), as "Go to" uses.
 
+### G-014: Calculate motor and controller data of a drive offline
+
+- **Status:** open
+- **Area:** Drives
+- **Found:** 2026-12-01, TIA Portal V21 with SINAMICS Startdrive V21, `Siemens.Engineering.Startdrive`
+- **Missing:** A call that runs Startdrive's offline "calculate controller data"
+  (the automatic calculation of motor, closed-loop control and controller
+  parameters from the entered motor data) on one drive object, and a call that
+  starts or prepares the motor data identification. A hardware compile of a
+  project with several servo axes warns per axis that the thermal time constant
+  p0611 is not set, that the standstill current p0318 is far from the rated
+  current p0305, that the maximum current p0323 is unfavourable, and that the
+  controller parameters are not set and should be calculated offline or
+  identified. Through Openness the motor data can only be written parameter by
+  parameter; the controller settings that depend on them cannot be recalculated.
+- **Editor equivalent:** Drive > Parameter > Basic parameter assignment / Commissioning
+  wizard, "Calculate controller data" (calculation of the motor and control parameters
+  in the offline project), and the commissioning panel's motor data identification.
+- **Evidence:** Public metadata of the installed
+  `PublicAPI/V21/net48/Siemens.Engineering.Startdrive.xml` (2026-12-01): the only public
+  types of `Siemens.Engineering.MC.Drives.DFI` are `Commissioning`, `ConfigurationEntry`,
+  `ConfigurationEntryComposition`, `DriveDomainFunctions`, `DriveFunctionInterface`,
+  `DriveObjectActivation`, `DriveObjectFunctions`, `DriveObjectType`,
+  `DriveObjectTypeComposition`, `DriveObjectTypeHandler`, `EncoderConfiguration`,
+  `FunctionInUse`, `HardwareProjection`, `MotorConfiguration`, `OnlineDriveFunctionInterface`
+  and `SafetyCommissioning`. `Commissioning` has only `SetMotorCode(Int32, Int32)` and
+  `SetSimoGearMlfb(String)`; `DriveDomainFunctions` only `PerformFactoryReset(ResetMode)`
+  and `PerformRAMtoROMCopyAllDriveObject()`; `HardwareProjection` sets motor and encoder
+  types and configurations. A case-insensitive search of the file for "Calculat",
+  "Optimiz", "Optimis" and "Identif" finds only the Safety Integrated CRC calculation of
+  `SafetyCommissioning` and "Identifier" members (technology extensions, hardware
+  identifiers of telegrams and module access points, telegram numbers); none calculates
+  motor or controller data or identifies a motor. No native call was made. Reproduction on an owned fixture: a CPU with a Startdrive servo drive whose motor
+  data set has p0611 = 0, compiled; the compiler warns as above, and no public member
+  starts the calculation.
+- **Impact here:** `drive_parameter_copy` can copy motor data and controller gains from a
+  correctly configured axis to the others, but a project whose axes have no correct
+  reference still needs the engineer to run the calculation in the editor per axis.
+  The writes do not recalculate anything Startdrive would recalculate in its wizard.
+- **Benefit if added:** Commissioning many identical axes (machine series, modular
+  machines) from a script: enter or copy the motor data, calculate the controller data,
+  compile and compare, without opening every drive's wizard.
+- **Workaround:** Copy the motor data and the controller parameters (p1460, p1462, p1715,
+  p1717 and the like) from an axis configured in the editor (`drive_parameter_copy`). Two
+  public routes are untried and may cover part of it: `Commissioning.SetMotorCode`, which
+  may let Startdrive fill the motor data of a catalogued Siemens motor; and a write of the
+  drive parameter p0340 (automatic calculation of motor/control parameters), whose offline
+  effect in Startdrive is unknown and which this project deliberately refuses as a
+  commissioning parameter. If either works natively, this entry narrows to what is left.
+- **Suggested API:** On `DriveFunctionInterface.Commissioning`:
+  `CalculateControllerData(UInt16 motorDataSet)` returning the changed parameters, and an
+  offline `PrepareMotorIdentification(...)` matching the editor's wizard step.
+
 ## Submissions
 
 | Date | Sent to | Entries | Reference / reply |
