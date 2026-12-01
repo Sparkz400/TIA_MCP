@@ -20,6 +20,18 @@ namespace TiaMcp.Openness.V21
             ["resource"] = new JObject { ["provider"] = "siemensTiaPortalV21", ["authority"] = plcPath, ["ownerId"] = ownerId, ["resourceKind"] = purpose, ["resourceId"] = resourceId },
             ["purpose"] = purpose, ["subjectId"] = subjectId };
 
+        // The safety program password of one F-CPU, for an F-block change whose safety program is password protected
+        // (docs/reference/protected-credentials.md#change-apply-credential-route). Bound like the CPU protection level: authority
+        // the plcPath, owner the CPU item (the plcPath without its /plc/<name> suffix). Used only for LoginToSafetyOfflineProgram;
+        // no route sets, changes or revokes a safety password.
+        internal const string SafetyProgramPurpose = "safetyProgram";
+
+        internal static JObject SafetyProgramBinding(string plcPath)
+        {
+            int plc = plcPath?.LastIndexOf("/plc/", StringComparison.Ordinal) ?? -1;
+            return Binding(plcPath, plc > 0 ? plcPath.Substring(0, plc) : plcPath, SafetyProgramPurpose, "offlineProgram", "safetyProgramPassword");
+        }
+
         // The preview's public slots {slot, vaultName, reference, binding}, one per reference the payload names.
         internal static JArray Slots(JObject payload, JObject binding, params string[] slots) => new JArray(slots.Where(slot => payload[slot] != null).Select(slot => new JObject {
             ["slot"] = slot, ["vaultName"] = payload.Value<string>("vaultName") ?? "default", ["reference"] = payload[slot].DeepClone(), ["binding"] = binding.DeepClone() }));

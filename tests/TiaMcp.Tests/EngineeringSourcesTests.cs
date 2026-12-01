@@ -206,6 +206,16 @@ namespace TiaMcp.Tests
             Check.Equal(before, document.ToString(SaveOptions.DisableFormatting));
             document.Root!.Element("SW.Blocks.FC")!.Element("AttributeList")!.Element("ProgrammingLanguage")!.Value = "F_LAD";
             await SourceError("SafetyBoundary", () => EngineeringSources.SetGraphicalOperand(document, "1", "21", new[] { "Other" }));
+            // The F-block route (safety: true, from safetyAcknowledged) edits F-LAD/F-FBD networks of an F-block only.
+            await SourceError("SafetyBoundary", () => EngineeringSources.SetGraphicalOperand(document, "1", "21", new[] { "Other" }, true));
+            var safetyDocument = DecoratedGraphicalDocument("LAD");
+            safetyDocument.Root!.Element("SW.Blocks.FC")!.Element("AttributeList")!.Element("ProgrammingLanguage")!.Value = "F_LAD";
+            safetyDocument.Descendants("SW.Blocks.CompileUnit").Single().Element("AttributeList")!.Element("ProgrammingLanguage")!.Value = "F_LAD";
+            await SourceError("SafetyBoundary", () => EngineeringSources.SetGraphicalOperand(safetyDocument, "1", "21", new[] { "Other" }));
+            await SourceError("SafetyBoundary", () => EngineeringSources.PatchGraphicalNetwork(safetyDocument, "1", Array.Empty<string>(), new[] { "21" }));
+            EngineeringSources.SetGraphicalOperand(safetyDocument, "1", "21", new[] { "Other" }, true);
+            Check.Equal("Other", (string?)Network(safetyDocument).Descendants(Net + "Access").First(e => (string?)e.Attribute("UId") == "21").Descendants(Net + "Component").Single().Attribute("Name"));
+            await SourceError("SafetyBoundary", () => EngineeringSources.SetGraphicalOperand(DecoratedGraphicalDocument("LAD"), "1", "21", new[] { "Other" }, true));
         }
 
         internal static async Task NativeNetworkInsertionPreservesExistingUnitsAndChecksIds()

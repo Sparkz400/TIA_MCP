@@ -272,6 +272,15 @@ records; they were not re-run on those days.
 - **Benefit if added:** Safe automated deletes and renames on F-CPUs, and complete
   impact analysis for safety projects.
 - **Workaround:** The person deletes in the editor, which shows the references itself.
+- **Also affects (2026-12-01):** Finding F-blocks that the safety program no longer
+  calls (the compiler's "F-block is not used in the safety program" warning). Because
+  the F-runtime-group OB names no references, `safety_inspect fBlockUsage` starts from
+  each runtime group's main safety block (named by `RuntimeGroup.MainSafetyBlockName`)
+  and reads the cross-references of every F-block itself. The delete of a user F-block
+  (`block_delete` with `safetyAcknowledged`) lists the generated blocks whose export TIA
+  refuses instead of scanning them, and relies on the compile of every device after the
+  delete. Code: `src/TiaMcp.Openness.V21/OpennessSession.SafetyEditing.cs`; not natively
+  qualified.
 - **Note:** The protection of generated safety blocks is intentional. The request is a
   read-only way to query which symbols those blocks use (a reliable cross-reference or
   a name-usage query), not for exporting protected code.
@@ -415,6 +424,45 @@ records; they were not re-run on those days.
 - **Suggested API:** On `CompilerResultMessage`: a stable `MessageId`, a typed
   `Operand` (name and kind: block, data type, tag, constant) for "not defined" findings,
   and an `IEngineeringObject Source` (the containing block or type), as "Go to" uses.
+
+### G-014: Compile the safety program on its own
+
+- **Status:** open
+- **Area:** Safety
+- **Found:** 2026-12-01, TIA Portal V21, `Siemens.Engineering.Safety`, `Siemens.Engineering.Base`
+- **Missing:** A way to compile only the safety program of an F-CPU and to read its
+  compile state (consistent, compile required) without compiling the standard program.
+  `SafetyAdministration` has no compile member and no state member besides the offline
+  signatures and the login state. The only public compile entry point is
+  `ICompilable.Compile()` (`CompileProvider.Compile`) on the PLC software or device,
+  which compiles the standard and the safety program together.
+- **Editor equivalent:** The Safety Administration editor of the F-CPU (General area)
+  shows the state of the safety program; the F-CPU's shortcut menu Compile > Software
+  compiles it with the standard program. Whether the editor also offers a compile of
+  the safety program alone is to be confirmed on the owned fixture below.
+- **Evidence:** Public metadata of the installed `PublicAPI/V21/net48/Siemens.Engineering.Safety.xml`
+  (2026-12-01): the members of `Siemens.Engineering.Safety.SafetyAdministration` are
+  `ProgramSignatures`, `RuntimeGroups`, `Settings`, `IsLoggedOnToSafetyOfflineProgram`,
+  `IsSafetyOfflineProgramPasswordSet`, `LoginToSafetyOfflineProgram`,
+  `LogoffFromSafetyOfflineProgram`, `RevokeSafetyOfflineProgramPassword` and
+  `SetSafetyOfflineProgramPassword`; no member of that assembly's documentation contains
+  "Compil". `Siemens.Engineering.Base.xml` documents `CompileProvider.Compile` as
+  "Compiles the item", without options. `Siemens.Engineering.AddIn.Safety.xml` has
+  `SafetyCompileAddInProvider` and `SafetyCompileWorkflowAddIn`, an extension point for
+  add-ins that run during a safety compile, not a way to start one. Reproduction on an
+  owned fixture: an F-CPU (for example CPU 1511F-1 PN) with one changed F-FBD network
+  and one changed standard block; compile through the API and compare with the editor.
+- **Impact here:** Every F-block change compiles every device of the project, so a
+  change of one F-block waits for the whole project compile, and standard-program
+  findings appear in a safety change's compile result. The safety program state is
+  inferred from the compile result and the signatures.
+- **Benefit if added:** Faster, focused safety edits and a clear "safety program
+  consistent" state for review tools, without touching unrelated software.
+- **Workaround:** Compile the PLC software or every device through `ICompilable` and
+  judge the result against a baseline compile (this repository's compile baseline).
+  Public API; slower and broader than needed.
+- **Suggested API:** `SafetyAdministration.Compile()` returning a `CompilerResult`, and
+  a read-only `SafetyAdministration.ProgramState`.
 
 ## Submissions
 

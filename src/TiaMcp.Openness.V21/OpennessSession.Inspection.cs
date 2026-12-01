@@ -439,6 +439,8 @@ namespace TiaMcp.Openness.V21
                 signatures.Add(new JObject { ["type"] = signature.Type.ToString(), ["value"] = InspectionValue(signature.Value) });
             }
             result["settings"] = InspectionAttributes(administration.Settings, budget, warnings, plc.Path + "/safety/settings");
+            // Reserved F-block number ranges always; standard blocks inside them and the F-blocks with includeBlocks/fBlockUsage.
+            InspectSafetyBlocks(plc, administration, args, warnings, result);
             if (!string.IsNullOrWhiteSpace(args.Value<string>("blockName")) || !string.IsNullOrWhiteSpace(args.Value<string>("blockPath")))
             {
                 var block = SelectBlock(args);
@@ -460,8 +462,9 @@ namespace TiaMcp.Openness.V21
                 ? InspectionCoverage(budget, warnings, "Offline native safety runtime-group configuration, settings, program/block signatures, Failsafe_* parameters of the PLC and its F-I/O, and Safety Validation Assistant activation tests.",
                     "Reading signatures, F-parameters or test validity does not validate or approve a safety program", "Activation tests are project-level; evaluation-device correlation is by name only",
                     "No safety login, compile, download, activation-test execution, result reset, acceptance or runtime operation performed")
-                : InspectionCoverage(budget, warnings, "Offline native safety runtime-group configuration, settings and program/block signatures.",
-                    "Reading signatures does not validate or approve a safety program", "No safety login, compile, download, acceptance or runtime operation performed");
+                : InspectionCoverage(budget, warnings, "Offline native safety runtime-group configuration, settings, reserved F-block number ranges and program/block signatures; with includeBlocks the standard blocks in those ranges and the F-blocks with runtime-group roles; with fBlockUsage whether each F-block is reached from a runtime group's main safety block through native cross-references.",
+                    "Reading signatures does not validate or approve a safety program", "F-block usage rests on cross-references of the last compile; the generated F-runtime-group OB names none (G-009)",
+                    "No safety login, compile, download, acceptance or runtime operation performed");
             return result;
         }
 

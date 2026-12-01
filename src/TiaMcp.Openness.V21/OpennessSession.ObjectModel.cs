@@ -207,7 +207,8 @@ namespace TiaMcp.Openness.V21
                 throw new BridgeException("UnsupportedNamespace", "Tag tables have no namespace-qualified identity in this API; namespace selectors apply only to blocks and types.");
             if (selected.Unit == null && change.Namespace.Length != 0)
                 throw new BridgeException("UnsupportedNamespace", "Named block/type namespaces require an explicitly selected software-unit scope.");
-            if (selected.Kind == "safetyUnit" && change.Kind != "safety_import_xml")
+            // F-blocks of a safety unit: safety_import_xml, or an ordinary block kind asked for with safetyAcknowledged (SafetyEditRules).
+            if (selected.Kind == "safetyUnit" && change.Kind != "safety_import_xml" && !(Array.IndexOf(SafetyEditRules.Kinds, change.Kind) >= 0 && change.Payload?["safetyAcknowledged"]?.Type == JTokenType.Boolean && change.Payload.Value<bool>("safetyAcknowledged")))
                 throw new BridgeException("SafetyBoundary", "Safety-unit mutations require the explicit safety import workflow.");
             if (matches.Any(match => ObjectIdentity.IsGeneratedPath(match.Item2)))
                 throw new BridgeException("GeneratedObject", "Generated system-group objects are not eligible for direct mutation.");

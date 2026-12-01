@@ -330,7 +330,7 @@ namespace TiaMcp.Openness.V21
         private void ApplyBlockXmlImport(EngineeringChange change)
         {
             var plc = SelectPlc(change.Selector);
-            bool safety = change.Kind == "safety_import_xml";
+            bool safety = IsSafetyBlockChange(change);
             VerifyBlockTargets(change, plc, safety);
             if (safety) EnsureSafetyWritable(plc.Software);
             else RejectFIoBlockContent(plc, File.ReadAllText(change.InputPath), true);
@@ -392,9 +392,12 @@ namespace TiaMcp.Openness.V21
         private void ApplyBlockDelete(EngineeringChange change)
         {
             var plc = SelectPlc(change.Selector);
-            VerifyBlockTargets(change, plc, false);
+            bool safety = IsSafetyBlockChange(change);
+            VerifyBlockTargets(change, plc, safety);
             var target = FindBlockByName(plc, change.BlockNames[0], true, change);
-            CheckDeleteDependencies(change, plc, target.Item, target.Item.Name);
+            // An F-block delete repeats its own checks (runtime groups, cross-references, the scan) against the current project.
+            if (safety) { EnsureSafetyWritable(plc.Software); CheckSafetyBlockDelete(change, plc, target); }
+            else CheckDeleteDependencies(change, plc, target.Item, target.Item.Name);
             target.Item.Delete();
             // A batch's block index no longer matches the project; the readback and the next item walk again.
             DropBlockIndex(plc);

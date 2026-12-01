@@ -312,8 +312,10 @@ public sealed partial class TiaTools
     }
 
     private static bool IsSafetyWrite(string kind, JsonElement payload) => kind is "safety_import_xml" or "safety_fparameter_set" or "safety_drive_tags"
-        // The one generic safety edit: a tag_set that renames a safety tag (it is asked for with safetyAcknowledged).
-        || kind == "tag_set" && payload.ValueKind == JsonValueKind.Object && payload.TryGetProperty("safetyAcknowledged", out _);
+        // Every generic safety edit is asked for with safetyAcknowledged: a tag_set that renames a safety tag, and an F-block change through
+        // graphical_operand_set, graphical_network_patch, graphical_network_insert, call_parameter_set, block_import_xml or block_delete.
+        // Any kind that carries the field counts, so a new route can never slip past this gate; the worker refuses it where it does not apply.
+        || payload.ValueKind == JsonValueKind.Object && payload.TryGetProperty("safetyAcknowledged", out _);
 
     [McpServerTool(Name = "change_apply", Destructive = true, OpenWorld = false)]
     [Description("Apply a prepared offline change exactly once with its previewHash and a unique idempotencyKey. checkpointSave explicitly saves current edits before the recovery archive. A failed hmi_classic_screen_edit attempts one verified in-place restore (rolled_back, not_applied or recovery_required). Never retries the candidate, downloads or changes runtime values. After a lost response inspect change_status. Returns a summary unless includeDetails=true. compile.warningsComplete=false: TIA compiles changes only, so 0 warnings is not \"no warnings\"; editor rebuild all lists all (G-012).")]
@@ -432,9 +434,10 @@ public sealed partial class TiaTools
     private string ExportDirectory => Path.Combine(options.ArtifactsDirectory, "exports");
 
     [McpServerTool(Name = "safety_inspect", ReadOnly = true, Destructive = false, OpenWorld = false)]
-    [Description("Inspect exposed offline safety administration, runtime groups and signatures. Optional block selector requests a per-block signature. Does not unlock, accept or change a safety program.")]
-    public Task<CallToolResult> SafetyInspect(CancellationToken cancellationToken, string? projectName = null, string? plcPath = null, string? blockName = null, string? blockPath = null, int maxItems = 500, string? scopePath = null)
-        => Call("safety_inspect", new { projectName, plcPath, blockName, blockPath, scopePath, maxItems = Limit(maxItems) }, cancellationToken);
+    [Description("Inspect exposed offline safety administration, runtime groups, signatures and the reserved F-block number ranges (blockNumberAssignment). Optional block selector requests a per-block signature. includeBlocks lists standard blocks whose numbers lie in those ranges and the F-blocks with language and runtime-group role; fBlockUsage adds, from native cross-references, whether each F-block is called from the safety program (unused F-blocks are candidates, not proof). Does not log in, unlock, accept or change a safety program.")]
+    public Task<CallToolResult> SafetyInspect(CancellationToken cancellationToken, string? projectName = null, string? plcPath = null, string? blockName = null, string? blockPath = null, int maxItems = 500, string? scopePath = null,
+        bool includeBlocks = false, bool fBlockUsage = false)
+        => Call("safety_inspect", new { projectName, plcPath, blockName, blockPath, scopePath, maxItems = Limit(maxItems), includeBlocks, fBlockUsage }, cancellationToken);
 
     [McpServerTool(Name = "access_inspect", ReadOnly = true, Destructive = false, OpenWorld = false)]
     [Description("Read offline project UMAC users, UMC users/groups and roles with assigned engineering/device function rights, plus each CPU's access level, access-control/UMC settings, confidential-configuration state and legacy web users with permissions. Never reads passwords, hashes, secrets or private keys. Each observation's identity and snapshot can be passed to access_review. Optional exact hardwarePath narrows CPU rows; bounded by maxItems.")]

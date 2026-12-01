@@ -14,7 +14,7 @@ namespace TiaMcp.Host;
 internal static class CredentialGuidance
 {
     internal const string NeverInChat = "Never type or paste the password into the chat, a tool argument or a file. Only the user enters it, at the hidden prompt of the local command; tools take only the reference it prints.";
-    private static readonly string[] Codes = ["UmacCredentialRequired", "CredentialContextMismatch", "CredentialUnavailable", "CredentialRetired"];
+    private static readonly string[] Codes = ["UmacCredentialRequired", "SafetyLoginRequired", "CredentialContextMismatch", "CredentialUnavailable", "CredentialRetired"];
 
     /// <summary>The refusal with credentialGuidance (and the binding hash) added when it names a binding or a UMAC route; otherwise unchanged.</summary>
     internal static BridgeException Enrich(BridgeOperationException error)
@@ -73,6 +73,7 @@ internal static class CredentialGuidance
             "CredentialContextMismatch" => "The given reference belongs to another binding (path, user or type). " + call + ".",
             "CredentialUnavailable" => "The given reference cannot be read in this credential store (another vault name, Windows user or execution context, or the record is gone). " + call + ".",
             "CredentialRetired" => "The given reference was retired. " + call + ".",
+            "SafetyLoginRequired" => "Call change_prepare again with the same kind and payload plus safetyCredential set to the printed reference object (or log on to the safety program in TIA yourself and prepare again).",
             _ => call + ".",
         };
     }
