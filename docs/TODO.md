@@ -337,19 +337,23 @@ scope listing and about six walks of all blocks; the items now share one walk pe
 
 ## Field findings from ET 200SP-hosted drives (1 December)
 
-A read-only look at a project with an ET 200SP Open Controller station whose central rack also hosts eleven
+A read-only look at a project with an ET 200SP Open Controller station whose central rack also hosts several
 drive axes. A hardware compile warned per axis about p0611, p0318/p0305, p0323 and unset controller data;
-`drive_observe` returned only the 25 separate SINAMICS devices (with r0305 rather than p0305, value 0) and no axis
-of the rack; `device_inventory` seemed to stop at the rack's module X190. Found by reading the code, offline tests
-only:
+`drive_observe` returned only the separate SINAMICS devices of the project (with r0305 rather than p0305, value 0)
+and no axis of the rack; `device_inventory` seemed to stop at a module in the middle of the rack. Found by reading
+the code, offline tests only; the causes below are hypotheses until the native checks confirm them:
 
-- `device_inventory`: a page ends at 256 KiB, and rows of a deep station are about 3.3 KB, so page one held 81
-  rows with `nextOffset` set; the remaining modules and devices were on the next pages. Pages now report
+- `device_inventory` (hypothesis): a page ends at 256 KiB, and rows of a deep station are estimated at about
+  3.3 KB, about 77 rows per page, close to the 81 rows seen; so page one probably ended with `nextOffset` set and
+  the remaining modules and devices were on the next pages. Not confirmed: the field read did not record
+  `nextOffset` or `totalItems`. Pages now report
   `returnedRows`, `remainingRows` and `pageEnd` (`count`, `byteLimit`, `end`). Separately, one item whose name,
   classification or children could not be read ended the whole sibling loop with one vague warning; each item is
   now guarded and named, and an oversized row no longer ends the capture.
 - `drive_observe`: the row budget (`maxItems`, default 500) also ended the hardware walk, so later drives were
-  missing with only `completeness.truncated`. Discovery is now separate and complete (`discovery`,
+  missing with only `completeness.truncated` (code-proven). This does not explain the missing rack axes: the
+  station is walked before the separate devices, so a budget cut would drop those devices, not the axes. The axes
+  probably expose no `DriveObjectContainer` on the items walked; the fix may not surface them. Discovery is now separate and complete (`discovery`,
   `driveOffset`), visits items a device lists only through `Items`, lists drive components without drive objects,
   reports p/r and the source composition per parameter (`ReadParameters` for numbers `Parameters` lacks), and the
   nearest order number and firmware. Whether the rack's axes expose `DriveObjectContainer` at all is not known.
@@ -359,10 +363,15 @@ only:
 - [ ] **Native check on a project with ET 200SP-hosted drives:** on an owned copy (never the customer's open project),
   run `drive_observe` without arguments and record for each rack module of a drive axis whether it appears under
   `drives` (with which `reachedBy` and `hardwarePath`), only under `discovery.components` (with which services), or
-  nowhere; and how the 25 separate SINAMICS devices relate to the axes (device, `driveObjectsListedAt`). If the axes
+  nowhere; and how the separate SINAMICS devices relate to the axes (device, `driveObjectsListedAt`). If the axes
   appear only as components, find the item that holds their drive objects and record the route; if they appear
   nowhere, check `Device.Items`, `DeviceItem.Items` and `Device.UnpluggedItems` by hand and record an Openness gap
   when no public route reaches them.
+- [ ] **Native check of the inventory paging hypothesis:** on the same copy, `device_inventory` without
+  `devicePath`: record `pageEnd`, `returnedRows`, `remainingRows` and `totalItems` of page one, and that the following
+  pages hold the remaining rack modules (the drive axes included) and the separate SINAMICS devices. Before that, a
+  read-only `hardware_inspect` or `target_capabilities` on one axis module of the rack shows whether it exposes
+  `DriveObjectContainer` at all.
 - [ ] **Native check of p and r parameters:** on the same copy, `drive_observe parameterNumbers=[300,301,305,311,318,323,611]`
   on an axis and on a separate SINAMICS device; record which names come from `Parameters` and which from
   `ReadParameters`, whether `ReadParameters.Find(number, index)` returns null or throws for a missing number, and

@@ -81,7 +81,7 @@ public sealed class InventoryStore
         }
         int next = offset + rows.Count;
         long? total = snapshot.Metadata.Coverage.Truncated ? null : snapshot.Lines.Length;
-        // A page cut by the byte bound used to look like a short, complete capture (81 of several hundred rows of one station,
+        // A page cut by the byte bound can look like a short, complete capture (most likely 81 of several hundred rows of one station,
         // field report of 1 December 2026); the end reason and the remaining row count say so explicitly.
         string end = next >= snapshot.Lines.Length ? "end" : byteLimit ? "byteLimit" : "count";
         return new(snapshot.Metadata, rows.ToArray(), offset, next < snapshot.Lines.Length ? next : null, total, PageTotals.PageCount(total, count),

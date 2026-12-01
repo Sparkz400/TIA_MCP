@@ -431,9 +431,11 @@ records; they were not re-run on those days.
   controller parameters are not set and should be calculated offline or
   identified. Through Openness the motor data can only be written parameter by
   parameter; the controller settings that depend on them cannot be recalculated.
-- **Editor equivalent:** Drive > Parameter > Basic parameter assignment / Commissioning
-  wizard, "Calculate controller data" (calculation of the motor and control parameters
-  in the offline project), and the commissioning panel's motor data identification.
+- **Editor equivalent:** the offline calculation of the controller settings that the
+  compiler warning itself recommends ("let the speed/current controller settings be
+  calculated offline", or run the plant identification), and the commissioning panel's
+  motor data identification. The exact menu path in Startdrive V21 is not confirmed here
+  and is to be recorded with the reproduction.
 - **Evidence:** Public metadata of the installed
   `PublicAPI/V21/net48/Siemens.Engineering.Startdrive.xml` (2026-12-01): the only public
   types of `Siemens.Engineering.MC.Drives.DFI` are `Commissioning`, `ConfigurationEntry`,
@@ -448,9 +450,10 @@ records; they were not re-run on those days.
   "Optimiz", "Optimis" and "Identif" finds only the Safety Integrated CRC calculation of
   `SafetyCommissioning` and "Identifier" members (technology extensions, hardware
   identifiers of telegrams and module access points, telegram numbers); none calculates
-  motor or controller data or identifies a motor. No native call was made. Reproduction on an owned fixture: a CPU with a Startdrive servo drive whose motor
-  data set has p0611 = 0, compiled; the compiler warns as above, and no public member
-  starts the calculation.
+  motor or controller data or identifies a motor. No native call was made. The
+  reproduction on an owned fixture is still to be recorded: a CPU with a Startdrive servo
+  drive whose motor data set has p0611 = 0, compiled; the compiler is expected to warn as
+  above, with no public member that starts the calculation.
 - **Impact here:** `drive_parameter_copy` can copy motor data and controller gains from a
   correctly configured axis to the others, but a project whose axes have no correct
   reference still needs the engineer to run the calculation in the editor per axis.

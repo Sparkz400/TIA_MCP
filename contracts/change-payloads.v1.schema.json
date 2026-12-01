@@ -2611,7 +2611,7 @@
    "examples": [
     {
      "source": {
-      "hardwarePath": "/projects/Fixture/devices/PC-System/items/Rack_0/items/X195.1.1",
+      "hardwarePath": "/projects/Fixture/devices/Station/items/Rack_0/items/Axis_1",
       "driveObjectNumber": 2
      },
      "parameters": [
@@ -2621,11 +2621,11 @@
      ],
      "targets": [
       {
-       "hardwarePath": "/projects/Fixture/devices/PC-System/items/Rack_0/items/X195.2.1",
+       "hardwarePath": "/projects/Fixture/devices/Station/items/Rack_0/items/Axis_3",
        "driveObjectNumber": 2
       },
       {
-       "hardwarePath": "/projects/Fixture/devices/PC-System/items/Rack_0/items/X196.1.1",
+       "hardwarePath": "/projects/Fixture/devices/Station/items/Rack_0/items/Axis_4",
        "driveObjectIndex": 0
       }
      ]
