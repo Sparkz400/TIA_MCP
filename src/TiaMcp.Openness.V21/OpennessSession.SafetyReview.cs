@@ -30,7 +30,7 @@ namespace TiaMcp.Openness.V21
             var warnings = new JArray();
             string directory = Path.Combine(ArtifactDirectory(args), "safety-review-" + Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(directory);
-            var review = BuildSafetyProgramReview(plc, administration, warnings, directory, args.Value<bool?>("includeChannels") != false);
+            var review = BuildSafetyProgramReview(plc, administration, warnings, directory, args.Value<bool?>("includeChannels") != false, true);
             review["warnings"] = warnings;
             string json = Path.Combine(directory, "safety-review.json"), text = Path.Combine(directory, "safety-review.txt");
             File.WriteAllText(json, review.ToString(Newtonsoft.Json.Formatting.Indented), new UTF8Encoding(false));
@@ -62,7 +62,7 @@ namespace TiaMcp.Openness.V21
         {
             string directory = Path.Combine(ArtifactDirectory(args), "safety-io-" + Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(directory);
-            var review = BuildSafetyProgramReview(plc, administration, warnings, directory, false);
+            var review = BuildSafetyProgramReview(plc, administration, warnings, directory, false, false);
             result["fioTagCheck"] = new JObject
             {
                 ["check"] = review["fIoCheck"], ["driveTelegrams"] = review["driveTelegrams"], ["unreadBlocks"] = review["unreadBlocks"],
@@ -71,7 +71,7 @@ namespace TiaMcp.Openness.V21
             };
         }
 
-        private JObject BuildSafetyProgramReview(PlcSelection plc, SafetyAdministration administration, JArray warnings, string directory, bool channels)
+        private JObject BuildSafetyProgramReview(PlcSelection plc, SafetyAdministration administration, JArray warnings, string directory, bool channels, bool readUsage)
         {
             var groups = new JArray(administration.RuntimeGroups.Select(group => new JObject { ["name"] = group.Name, ["mainSafetyBlockName"] = group.MainSafetyBlockName,
                 ["mainSafetyBlockInstanceDbName"] = group.MainSafetyBlockIDbName, ["fObName"] = group.FOBName, ["infoDbName"] = group.InfoDbName,
@@ -79,9 +79,51 @@ namespace TiaMcp.Openness.V21
                 ["maximumCycleTime"] = InspectionValue(group.MaximumCycleTime), ["warnCycleTime"] = InspectionValue(group.WarnCycleTime) }));
             var signatures = new JArray(administration.ProgramSignatures.Signatures.Select(signature => new JObject { ["type"] = signature.Type.ToString(), ["value"] = InspectionValue(signature.Value) }));
             var context = SafetyReviewContext(plc, warnings, out var hardware, out var fModules);
-            var blocks = ReviewedFBlocks(plc, administration, warnings, directory, context, true, out var usage);
+            var blocks = ReviewedFBlocks(plc, administration, warnings, directory, context, readUsage, out var usage);
             var channelRows = channels ? SafetyChannelParameters(hardware, fModules, warnings) : new JArray();
-            return SafetyProgramRules.Review(plc.Path, groups, signatures, blocks, context, usage, channelRows, DateTime.UtcNow.ToString("O", CultureInfo.InvariantCulture));
+            return SafetyProgramRules.Review(plc.Path, groups, signatures, blocks, context, usage, channelRows, DateTime.UtcNow.ToString("O", CultureInfo.InvariantCulture),
+                ProfisafeAddresses(plc, context, hardware, fModules, warnings));
+        }
+
+        // Failsafe_FDestinationAddress of every F-module on the PLC's ranges and p9610 of every drive object with a PROFIsafe telegram.
+        private static JArray ProfisafeAddresses(PlcSelection plc, SafetyProgramRules.Context context, HardwareEntry[] hardware, List<HardwareEntry> fModules, JArray warnings)
+        {
+            var owned = new HashSet<string>(context.Ranges.Where(range => range.Kind == SafetyIoRules.KindFModule).Select(range => range.ModulePath), StringComparer.Ordinal);
+            var rows = new JArray(fModules.Where(module => owned.Contains(module.Path)).Select(module => new JObject { ["path"] = module.Path, ["name"] = module.Item.Name,
+                ["kind"] = "fModule", ["source"] = "Failsafe_FDestinationAddress", ["address"] = FailsafeValue(module.Item, "Failsafe_FDestinationAddress") }));
+            try { foreach (var row in Startdrive(() => DriveProfisafeAddresses(plc, hardware))) rows.Add(row); }
+            catch (BridgeException error) when (error.Code == "UnsupportedCapability") { /* No Startdrive: no drives to read. */ }
+            catch (Exception error) when (error is EngineeringException || error is InvalidOperationException || error is BridgeException)
+            { warnings.Add(new JObject { ["path"] = plc.Project.Name + "/drives", ["code"] = "DriveProfisafeAddressUnread", ["message"] = error.Message }); }
+            return rows;
+        }
+
+        // p9610 (PROFIsafe address) of each drive object with a PROFIsafe telegram the PLC owns or may own; Parameters first, then ReadParameters.
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static List<JObject> DriveProfisafeAddresses(PlcSelection plc, IEnumerable<HardwareEntry> hardware)
+        {
+            var rows = new List<JObject>();
+            foreach (var entry in hardware)
+            {
+                DriveObjectContainer container;
+                try { container = entry.Item.GetService<DriveObjectContainer>(); } catch (Exception) { continue; }
+                if (container == null) continue;
+                foreach (var drive in container.DriveObjects)
+                {
+                    var telegrams = drive.Telegrams.Where(t => t.Type == TelegramType.SafetyTelegram).ToArray();
+                    if (telegrams.Length == 0) continue;
+                    var owners = telegrams.SelectMany(t => t.Addresses).SelectMany(a => a.AddressControllers).Select(controller => ControllerMatchesSelectedPlc(controller, plc.Software)).ToArray();
+                    if (owners.Length > 0 && owners.All(owner => owner == false)) continue;
+                    JToken value = null;
+                    var parameter = drive.Parameters.Find("p9610");
+                    if (parameter != null) value = DriveValue(parameter, out _)?["text"];
+                    else value = DriveReadParameterRows(drive, new HashSet<int> { 9610 }, out _, out _).FirstOrDefault()?["value"]?["text"];
+                    if (value?.Type == JTokenType.String && long.TryParse(value.Value<string>(), NumberStyles.Integer, CultureInfo.InvariantCulture, out long parsed)) value = parsed;
+                    rows.Add(new JObject { ["path"] = entry.Path + "/driveObjects/" + drive.DriveObjectNumber.ToString(CultureInfo.InvariantCulture), ["name"] = entry.Item.Name,
+                        ["kind"] = "drive", ["source"] = "p9610", ["address"] = value?.DeepClone() });
+                }
+            }
+            return rows;
         }
 
         // Every user F-LAD/F-FBD block exported (or named as unread), the block languages of the PLC, and F-block usage from cross-references.

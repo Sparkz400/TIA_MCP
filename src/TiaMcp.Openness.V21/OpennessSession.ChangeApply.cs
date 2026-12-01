@@ -212,7 +212,7 @@ namespace TiaMcp.Openness.V21
                 case "safety_fparameter_set":
                     change.Readbacks.Add(new JObject { ["role"] = "f-parameter-readback", ["parameters"] = FParameterSet(change, project, true) });
                     break;
-                case FioStatusBlockKind:
+                case "safety_fio_status_block_generate":
                     ApplyFioStatusBlock(change);
                     break;
                 case "network_io_assign":

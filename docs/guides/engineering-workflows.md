@@ -1167,16 +1167,20 @@ record (`safety-program-review.v1`) is `safety-review.json` with a readable
   is derived, not read: the range length minus the PROFIsafe trailer of its
   `Failsafe_F_CRC_Length` (1 status/control byte plus a 3- or 4-byte CRC); without a
   readable CRC length the verdict is `fModuleSplitUndetermined`. A drive's PROFIsafe
-  telegram 30 holds its user data in the first word (S_STW1/S_ZSW1). `unusedFIo`
-  lists F-modules and telegrams whose user data no operand touches; it is `null`
-  while any user F-block is unread.
+  telegram 30 holds its user data in the first word (S_STW1/S_ZSW1). A member of a
+  structured tag (`"Tag".member`) is classified at the tag's start address and
+  flagged `memberOffsetUnresolved` (a warning). `unusedFIo` lists F-modules and
+  telegrams whose user data no operand touches; it is `null` while any user F-block
+  is unread or any global operand resolves to no tag, block or F-I/O DB
+  (`unresolvedOperands`).
 - `acknowledgments`: each acknowledgment input (`ACK`, `ACK_GLOB`, `ACK_REI` and
   inputs starting with `ack`, such as a user F-FB's `ackSafetyFaults`; not `ACK_NEC`
   or `ACK_REQ`) and each coil writing an `ACK_REI` or `ACK_GLOB` member, with the
   class of every operand behind it (through contacts and gates): `fIo`, `fData` (an
   F-DB), `fIoDb`, `standardData` (a standard DB such as a DataFromStandard DB, bit
   memory or a standard tag), `standardIo`, `blockInput` (traced no further) or
-  `local`, and an `origin` summary.
+  `local`, and an `origin` summary (`standardIo` is critical; an input in a PROFIsafe
+  frame, an undetermined split or no module is `ioUnverified`, a warning).
 - `diagnosticOutputs`: the outputs `ERROR` and `ACK_REQ` of `FDBACK`, `ACK_REQ` of
   `ESTOP1` and `SFDOOR`, `DISCF` and `ACK_REQ` of `EV1oo2DI` and `DISCF` of
   `TWO_H_EN` (and any wired output of those names): `reported` when a global operand
@@ -1203,7 +1207,28 @@ channel suffix (such as `Failsafe_ShortCircuitTest_3`). The V21 public API decla
 the value types (`Failsafe_SensorEvaluation` with 1oo1, 1oo2 equivalent and
 non-equivalent, `Failsafe_DiscrepancyBehavior`, `Failsafe_DiscrepancyTimeUnlimited`,
 `Failsafe_Activated`), but not which object carries them; the review shows what TIA
-returns and does not pair channels. Native check in [TODO.md](../TODO.md#safety-program-review-and-f-io-addresses-1-december).
+returns. A native read on 1 December 2026 found them on the `Channel` objects of the
+module's submodule item (ET 200SP F-DI 8x24VDC HF: `Failsafe_Activated`,
+`Failsafe_SensorEvaluation` as 1 on paired and 0 on single channels,
+`Failsafe_DiscrepancyTime`, `Failsafe_DiscrepancyBehavior`, `Failsafe_SensorSupply` and
+more; ET 200SP F-DQ 8x24VDC PP HF: `Failsafe_Activated` and
+`Failsafe_ActivatedLightTest`, both read-only).
+
+`fChannels` turns that into a channel view per F-module: `pairs1oo2` (channel n with
+n plus half the channel count, the ET 200SP F-DI layout; derived, not read),
+`channels1oo1`, `deactivated`, per channel the evaluation, discrepancy time and
+behavior, sensor supply, the derived bit in the module's user data (channel n is bit n)
+and whether a safety-program operand uses it (in a 1oo2 pair the lower channel's bit).
+An activated channel that no operand uses is an `UnusedActiveFChannel` finding, only
+when every user F-block was read. The tool cannot deactivate such a channel: the
+public API declares `Failsafe_Activated` read-only on F-channels
+([G-016](../reference/openness-gaps.md#g-016-activate-or-deactivate-a-channel-of-an-f-io-module)).
+
+**PROFIsafe addresses.** `profisafeAddresses` lists the PROFIsafe destination address
+of every F-module on the PLC's ranges (`Failsafe_FDestinationAddress`) and of every
+drive object with a PROFIsafe telegram (`p9610`, from `Parameters` or
+`ReadParameters`); a shared address is a critical `ProfisafeAddressDuplicate` finding,
+an unreadable one a `ProfisafeAddressUnread` warning. Native check in [TODO.md](../TODO.md#safety-program-review-and-f-io-addresses-1-december).
 
 Acknowledgment sources and diagnostic outputs are followed inside one block; the
 review names a block input or output and does not trace the caller. It is a reading

@@ -296,10 +296,11 @@ namespace TiaMcp.Openness.V21
             string scope = usage.Scope ?? "";
             if (scope.EndsWith("Constant", StringComparison.Ordinal) || (usage.Root == null && usage.Address == null)) { row["class"] = "constant"; return row; }
             string address = usage.Address;
-            if (address == null && scope == "GlobalVariable" && usage.Components.Length == 1 && context.Tags.TryGetValue(usage.Root, out var tag))
+            if (address == null && scope == "GlobalVariable" && usage.Root != null && context.Tags.TryGetValue(usage.Root, out var tag))
             {
                 address = tag.Address;
                 row["tagName"] = usage.Root;
+                if (usage.Components.Length > 1) row["member"] = string.Join(".", usage.Components.Skip(1));
                 row["logicalAddress"] = tag.Address;
                 row["isSafetyTag"] = tag.IsSafety;
                 if (TagAddressRules.Io(address) == null)
@@ -368,7 +369,8 @@ namespace TiaMcp.Openness.V21
                 classes.Add(row);
             }
             var kinds = classes.Select(c => c.Value<string>("class")).Distinct(StringComparer.Ordinal).ToArray();
-            string origin = kinds.Length == 0 ? "unconnected" : kinds.Contains("standardIo") || kinds.Any(k => k.StartsWith("io:", StringComparison.Ordinal)) ? "standardIo"
+            // Only a standard module is standardIo; an input in a PROFIsafe frame, an undetermined split or no module is ioUnverified.
+            string origin = kinds.Length == 0 ? "unconnected" : kinds.Contains("standardIo") ? "standardIo" : kinds.Any(k => k.StartsWith("io:", StringComparison.Ordinal)) ? "ioUnverified"
                 : kinds.Contains("standardData") || kinds.Contains("bitMemory") || kinds.Contains("standardTag") ? "standardData"
                 : kinds.All(k => k == "fIo") ? "fIo" : kinds.All(k => k == "fIo" || k == "fData" || k == "fIoDb" || k == "constant" || k == "powerrail") ? "safetyData"
                 : kinds.Contains("blockInput") ? "blockInput" : "other";
@@ -440,10 +442,19 @@ namespace TiaMcp.Openness.V21
             {
                 if (usage.Address != null && TagAddressRules.Io(usage.Address) != null)
                     yield return new SafetyIoRules.Operand { Block = block.Name, LogicalAddress = usage.Address, Access = usage.Access, Network = usage.Network };
-                else if (usage.Scope == "GlobalVariable" && usage.Components.Length == 1 && context.Tags.TryGetValue(usage.Root, out var tag) && TagAddressRules.Io(tag.Address) != null)
-                    yield return new SafetyIoRules.Operand { Block = block.Name, TagName = usage.Root, LogicalAddress = tag.Address, Access = usage.Access, Network = usage.Network };
+                // A member of a structured tag ("Tag".member, common on PROFIsafe telegrams) is classified at the tag's start address; Member says the offset is unresolved.
+                else if (usage.Scope == "GlobalVariable" && usage.Root != null && context.Tags.TryGetValue(usage.Root, out var tag) && TagAddressRules.Io(tag.Address) != null)
+                    yield return new SafetyIoRules.Operand { Block = block.Name, TagName = usage.Root, LogicalAddress = tag.Address, Access = usage.Access, Network = usage.Network,
+                        Member = usage.Components.Length > 1 ? string.Join(".", usage.Components.Skip(1)) : null };
             }
         }
+
+        /// <summary>Global operands of the block that resolve to no PLC tag, block or F-I/O DB: they may address I/O the review cannot see,
+        /// so unused F-I/O is not reported while any exists.</summary>
+        internal static IEnumerable<string> UnresolvedGlobals(Block block, Context context) => block.Usages
+            .Where(usage => usage.Scope == "GlobalVariable" && usage.Root != null && usage.Address == null && !context.Tags.ContainsKey(usage.Root)
+                && !context.Blocks.ContainsKey(usage.Root) && !context.FIoDbNames.Contains(usage.Root))
+            .Select(usage => block.Name + ": " + usage.Text).Distinct(StringComparer.Ordinal);
 
         /// <summary>One reviewed F-block for Review: identity, its exported document (null when unread) and its rendered networks.</summary>
         internal sealed class ReviewedBlock
@@ -455,12 +466,13 @@ namespace TiaMcp.Openness.V21
 
         /// <summary>The review record of one safety program.</summary>
         internal static JObject Review(string plcPath, JArray runtimeGroups, JArray signatures, IReadOnlyList<ReviewedBlock> blocks, Context context,
-            JObject fBlockUsage, JArray channelParameters, string observedAtUtc)
+            JObject fBlockUsage, JArray channelParameters, string observedAtUtc, JArray profisafeAddresses = null)
         {
             var analyses = new List<(ReviewedBlock Reviewed, Block Analysis)>();
             foreach (var reviewed in blocks.Where(b => b.Unread == null && b.Document != null)) analyses.Add((reviewed, Analyze(reviewed.Document)));
             var unread = blocks.Where(b => b.Unread != null || b.Document == null).Select(b => new JObject { ["name"] = b.Name, ["path"] = b.Path, ["language"] = b.Language, ["reason"] = b.Unread ?? "not exported" }).ToArray();
-            var check = SafetyIoRules.Check(analyses.SelectMany(a => IoOperands(a.Analysis, context)), context.Ranges, unread.Select(u => u.Value<string>("name")).ToArray());
+            var unresolved = analyses.SelectMany(a => UnresolvedGlobals(a.Analysis, context)).ToArray();
+            var check = SafetyIoRules.Check(analyses.SelectMany(a => IoOperands(a.Analysis, context)), context.Ranges, unread.Select(u => u.Value<string>("name")).ToArray(), unresolved);
             var byAddress = ((JArray)check["operands"]).OfType<JObject>().ToArray();
             var blockRows = new JArray();
             var acknowledgments = new JArray();
@@ -485,7 +497,19 @@ namespace TiaMcp.Openness.V21
             }
             var drives = DriveTelegrams(context.Ranges, byAddress);
             var unusedBlocks = fBlockUsage?["unusedUserFBlocks"] as JArray ?? new JArray();
+            var channels = ChannelReview(channelParameters ?? new JArray(), context.Ranges, byAddress, unread.Length == 0 && unresolved.Length == 0);
+            var addresses = DestinationCheck(profisafeAddresses ?? new JArray());
             var findings = new JArray();
+            foreach (var duplicate in (addresses["duplicates"] as JArray ?? new JArray()).OfType<JObject>())
+                findings.Add(new JObject { ["severity"] = SafetyIoRules.SeverityCritical, ["code"] = "ProfisafeAddressDuplicate", ["address"] = duplicate["address"],
+                    ["message"] = "The PROFIsafe destination address " + duplicate["address"] + " is used by " + string.Join(", ", duplicate["paths"].Values<string>()) + "; every F-module and PROFIsafe drive needs its own." });
+            foreach (var path in (addresses["unreadable"] as JArray ?? new JArray()).Values<string>())
+                findings.Add(new JObject { ["severity"] = SafetyIoRules.SeverityWarning, ["code"] = "ProfisafeAddressUnread", ["path"] = path,
+                    ["message"] = "The PROFIsafe destination address of " + path + " could not be read; its uniqueness is not checked." });
+            foreach (var module in channels.OfType<JObject>())
+                foreach (var channel in (module["unusedActiveChannels"] as JArray ?? new JArray()).OfType<JObject>())
+                    findings.Add(new JObject { ["severity"] = SafetyIoRules.SeverityWarning, ["code"] = "UnusedActiveFChannel", ["modulePath"] = module["modulePath"], ["channel"] = channel["number"],
+                        ["message"] = "Channel " + channel["number"] + " of the F-module " + (module.Value<string>("moduleName") ?? module.Value<string>("modulePath")) + " is activated, and no safety-program operand uses its derived address " + channel["derivedAddress"] + "." });
             foreach (var row in byAddress.Where(r => r.Value<string>("severity") != SafetyIoRules.SeverityOk))
                 findings.Add(new JObject { ["severity"] = row["severity"], ["code"] = "FIoOperand." + row.Value<string>("verdict"), ["tagName"] = row["tagName"],
                     ["logicalAddress"] = row["logicalAddress"], ["blocks"] = row["blocks"]?.DeepClone(), ["message"] = row["message"] });
@@ -494,8 +518,8 @@ namespace TiaMcp.Openness.V21
                     ["message"] = "The user F-block " + row.Value<string>("name") + " could not be read (" + row.Value<string>("reason") + "); its operands, acknowledgments and outputs are not in this review." });
             foreach (var row in diagnostics.OfType<JObject>().Where(r => r.Value<string>("status") == "unreported"))
                 findings.Add(new JObject { ["severity"] = SafetyIoRules.SeverityWarning, ["code"] = "UnreportedOutput", ["block"] = row["block"], ["network"] = row["network"], ["message"] = row["message"] });
-            foreach (var row in acknowledgments.OfType<JObject>().Where(r => r.Value<string>("origin") == "standardIo" || r.Value<string>("origin") == "standardData" || r.Value<string>("origin") == "unconnected"))
-                findings.Add(new JObject { ["severity"] = row.Value<string>("origin") == "standardIo" ? SafetyIoRules.SeverityCritical : "info", ["code"] = "Acknowledgment." + row.Value<string>("origin"),
+            foreach (var row in acknowledgments.OfType<JObject>().Where(r => r.Value<string>("origin") == "standardIo" || r.Value<string>("origin") == "ioUnverified" || r.Value<string>("origin") == "standardData" || r.Value<string>("origin") == "unconnected"))
+                findings.Add(new JObject { ["severity"] = row.Value<string>("origin") == "standardIo" ? SafetyIoRules.SeverityCritical : row.Value<string>("origin") == "ioUnverified" ? SafetyIoRules.SeverityWarning : "info", ["code"] = "Acknowledgment." + row.Value<string>("origin"),
                     ["block"] = row["block"], ["network"] = row["network"],
                     ["message"] = row.Value<string>("instruction") + " " + (row.Value<string>("instance") ?? "") + " " + row.Value<string>("pin") + " in " + row.Value<string>("block") + " network " + row.Value<string>("network") +
                         (row.Value<string>("origin") == "unconnected" ? " is not connected." : " comes from " + string.Join(", ", row["sources"].Select(s => s.Value<string>("text") + " (" + s.Value<string>("class") + ")")) + ".") });
@@ -523,7 +547,7 @@ namespace TiaMcp.Openness.V21
                 ["diagnosticOutputs"] = diagnostics,
                 ["driveTelegrams"] = drives,
                 ["unusedFBlocks"] = unusedBlocks.DeepClone(), ["fBlockUsage"] = fBlockUsage?.DeepClone(),
-                ["fChannelParameters"] = channelParameters ?? new JArray(),
+                ["fChannelParameters"] = channelParameters ?? new JArray(), ["fChannels"] = channels, ["profisafeAddresses"] = addresses,
                 ["acceptanceRequired"] = true, ["acceptance"] = SafetyEditRules.AcceptanceStatement,
                 ["scope"] = "Offline review of the user F-blocks (F-LAD/F-FBD FlgNet networks of their exports), the PLC tags and the configured hardware address ranges. " +
                     "Acknowledgment sources and diagnostic outputs are followed inside one block only: a block input or output is named, not traced to the caller. " +
@@ -555,6 +579,108 @@ namespace TiaMcp.Openness.V21
                 });
             }
             return result;
+        }
+
+        private static bool? Activated(JToken value)
+        {
+            if (value == null || value.Type == JTokenType.Null) return null;
+            if (value.Type == JTokenType.Boolean) return value.Value<bool>();
+            if (value.Type == JTokenType.Integer) return value.Value<long>() != 0;
+            string text = value.Type == JTokenType.String ? value.Value<string>() : null;
+            return text == "Active" || text == "Activated" || text == "True" ? true : text == "Deactivated" || text == "Inactive" || text == "False" ? false : (bool?)null;
+        }
+
+        /// <summary>The sensor evaluation of a channel: 1oo1, 1oo2 or the value as TIA gives it. The enum names (Value1oo1Evaluation,
+        /// Value1oo2Evaluation...) map by name; a numeric value maps 0 to 1oo1 and 1 to 1oo2, as read natively on an ET 200SP F-DI 8x24VDC HF
+        /// on 1 December 2026 (paired channels 1, single channels 0).</summary>
+        internal static string Evaluation(JToken value)
+        {
+            if (value == null || value.Type == JTokenType.Null) return null;
+            if (value.Type == JTokenType.Integer) return value.Value<long>() == 0 ? "1oo1" : value.Value<long>() == 1 ? "1oo2" : value.ToString();
+            string text = value.ToString();
+            return text.IndexOf("1oo2", StringComparison.Ordinal) >= 0 ? "1oo2" : text.IndexOf("1oo1", StringComparison.Ordinal) >= 0 ? "1oo1" : text;
+        }
+
+        /// <summary>The channel view of each F-module from its failsafe channel parameters (ChannelParameters rows): activated and
+        /// deactivated channels, 1oo1 channels, 1oo2 pairs, discrepancy and sensor supply per channel, the bit each digital channel has in
+        /// the module's user data (derived: channel n is bit n of the user data in its direction) and whether a safety-program operand
+        /// uses it. 1oo2 channels pair n with n + half the channel count of that direction (the ET 200SP F-DI layout); the pairing is
+        /// derived, not read. Unused activated channels are listed only when the operand list is complete.</summary>
+        internal static JArray ChannelReview(JArray channelParameters, IEnumerable<SafetyIoRules.Range> ranges, IEnumerable<JObject> operandRows, bool operandsComplete)
+        {
+            var rangeList = ranges.ToList();
+            var rows = operandRows.ToList();
+            var result = new JArray();
+            foreach (var module in channelParameters.OfType<JObject>())
+            {
+                string modulePath = module.Value<string>("modulePath");
+                var channels = (module["channels"] as JArray ?? new JArray()).OfType<JObject>().Where(c => c["ioType"]?.Type == JTokenType.String).ToList();
+                if (channels.Count == 0) continue;
+                var view = new JArray();
+                var pairs = new JArray();
+                var unused = new JArray();
+                foreach (var direction in channels.GroupBy(c => c.Value<string>("ioType"), StringComparer.Ordinal))
+                {
+                    var list = direction.OrderBy(c => c.Value<int>("number")).ToList();
+                    int half = (list.Max(c => c.Value<int>("number")) + 1) / 2;
+                    var range = rangeList.FirstOrDefault(r => r.ModulePath == modulePath && r.IoType == direction.Key && r.Kind == SafetyIoRules.KindFModule);
+                    var evaluations = list.ToDictionary(c => c.Value<int>("number"), c => Evaluation(Attribute(c, "Failsafe_SensorEvaluation")));
+                    foreach (var channel in list)
+                    {
+                        int number = channel.Value<int>("number");
+                        bool? active = Activated(Attribute(channel, "Failsafe_Activated"));
+                        string evaluation = evaluations[number];
+                        int? partner = evaluation == "1oo2" ? (number < half ? number + half : number - half) : (int?)null;
+                        if (partner != null && (!evaluations.TryGetValue(partner.Value, out var other) || other != "1oo2")) partner = null;
+                        string address = null; bool? used = null;
+                        bool digital = string.Equals(channel.Value<string>("type"), "Digital", StringComparison.OrdinalIgnoreCase);
+                        if (digital && range?.UserDataBytes != null && number < range.UserDataBytes.Value * 8)
+                        {
+                            int bit = range.StartByte * 8 + number;
+                            address = "%" + (direction.Key == "Input" ? "I" : "Q") + bit / 8 + "." + bit % 8;
+                            // In a 1oo2 pair the process value is the lower channel's bit; the upper channel is used when its partner is.
+                            int valueBit = partner != null && partner.Value < number ? range.StartByte * 8 + partner.Value : bit;
+                            used = rows.Any(row => row.Value<string>("ioType") == direction.Key && row.Value<int>("startBit") <= valueBit && valueBit < row.Value<int>("startBit") + row.Value<int>("lengthBits"));
+                        }
+                        var item = new JObject
+                        {
+                            ["number"] = number, ["ioType"] = direction.Key, ["type"] = channel["type"], ["activated"] = active, ["evaluation"] = evaluation, ["pairedWith"] = partner,
+                            ["discrepancyTime"] = Attribute(channel, "Failsafe_DiscrepancyTime")?.DeepClone(), ["discrepancyBehavior"] = Attribute(channel, "Failsafe_DiscrepancyBehavior")?.DeepClone(),
+                            ["sensorSupply"] = Attribute(channel, "Failsafe_SensorSupply")?.DeepClone(), ["derivedAddress"] = address, ["usedBySafetyProgram"] = used,
+                        };
+                        view.Add(item);
+                        if (partner != null && number < partner.Value) pairs.Add(new JArray(number, partner.Value));
+                        if (operandsComplete && active == true && used == false) unused.Add(new JObject { ["number"] = number, ["ioType"] = direction.Key, ["derivedAddress"] = address });
+                    }
+                }
+                result.Add(new JObject
+                {
+                    ["modulePath"] = modulePath, ["moduleName"] = module["moduleName"], ["channels"] = view, ["pairs1oo2"] = pairs,
+                    ["channels1oo1"] = new JArray(view.OfType<JObject>().Where(c => c.Value<string>("evaluation") == "1oo1").Select(c => c["number"])),
+                    ["deactivated"] = new JArray(view.OfType<JObject>().Where(c => c.Value<bool?>("activated") == false).Select(c => c["number"])),
+                    ["unusedActiveChannels"] = unused,
+                    ["basis"] = "Channel bits and 1oo2 pairs are derived (channel n is bit n of the user data; pairs n and n + half the channels), not read from TIA.",
+                });
+            }
+            return result;
+        }
+
+        private static JToken Attribute(JObject channel, string name) => channel["channelAttributes"]?[name] ?? channel["moduleAttributes"]?[name + "_" + channel.Value<int>("number")];
+
+        /// <summary>Uniqueness of the PROFIsafe destination addresses (Failsafe_FDestinationAddress of each F-module, p9610 of each drive
+        /// with a PROFIsafe telegram). rows: { path, kind, address }; an address that is not an integer is unreadable.</summary>
+        internal static JObject DestinationCheck(JArray rows)
+        {
+            var list = rows.OfType<JObject>().ToList();
+            var readable = list.Where(r => r["address"]?.Type == JTokenType.Integer).ToList();
+            var duplicates = readable.GroupBy(r => r.Value<long>("address")).Where(g => g.Count() > 1).OrderBy(g => g.Key)
+                .Select(g => new JObject { ["address"] = g.Key, ["paths"] = new JArray(g.Select(r => r.Value<string>("path"))) });
+            return new JObject
+            {
+                ["rows"] = new JArray(list.Select(r => r.DeepClone())), ["duplicates"] = new JArray(duplicates),
+                ["unreadable"] = new JArray(list.Where(r => r["address"]?.Type != JTokenType.Integer).Select(r => r["path"])),
+                ["scope"] = "F-modules on the PLC's address ranges and drives with a PROFIsafe telegram; Failsafe_FDestinationAddress and p9610 must each be unique.",
+            };
         }
 
         private static readonly Regex ChannelSuffix = new Regex(@"^(?<name>Failsafe_.+?)_(?<channel>\d{1,3})$", RegexOptions.CultureInvariant);

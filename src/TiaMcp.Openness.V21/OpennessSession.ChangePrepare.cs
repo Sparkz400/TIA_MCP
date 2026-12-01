@@ -217,7 +217,7 @@ namespace TiaMcp.Openness.V21
                 case "safety_fparameter_set":
                     PrepareSafetyFParameterSet(change, project, preview, effects);
                     break;
-                case FioStatusBlockKind:
+                case "safety_fio_status_block_generate":
                     PrepareFioStatusBlock(change, preview, effects);
                     break;
                 case "network_io_assign":

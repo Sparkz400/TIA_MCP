@@ -54,6 +54,8 @@ namespace TiaMcp.Openness.V21
         internal sealed class Operand
         {
             internal string Block, TagName, LogicalAddress;
+            /// <summary>The member path of a structured tag ("Tag".member), classified at the tag's start address; null for a whole tag.</summary>
+            internal string Member;
             /// <summary>read, write or unknown.</summary>
             internal string Access;
             internal int? Network;
@@ -193,7 +195,7 @@ namespace TiaMcp.Openness.V21
         /// <summary>The F-I/O check of a safety program. operands: every use of an absolute I/O operand (directly or through a tag) in
         /// the user F-blocks that could be read; unreadBlocks: user F-blocks that could not be read (know-how protected, inconsistent or
         /// not exportable). Rows are one per address and tag; unused F-I/O is reported only when no user F-block is unread.</summary>
-        internal static JObject Check(IEnumerable<Operand> operands, IReadOnlyCollection<Range> ranges, IReadOnlyCollection<string> unreadBlocks)
+        internal static JObject Check(IEnumerable<Operand> operands, IReadOnlyCollection<Range> ranges, IReadOnlyCollection<string> unreadBlocks, IReadOnlyCollection<string> unresolvedOperands = null)
         {
             var rows = new List<JObject>();
             foreach (var group in operands.Where(op => TagAddressRules.Io(op.LogicalAddress) != null)
@@ -205,7 +207,15 @@ namespace TiaMcp.Openness.V21
                 var accesses = group.Select(op => op.Access ?? "unknown").Distinct(StringComparer.Ordinal).OrderBy(a => a, StringComparer.Ordinal).ToArray();
                 row["access"] = accesses.Length == 1 ? accesses[0] : accesses.Contains("unknown") ? "unknown" : "readWrite";
                 row["blocks"] = new JArray(group.Select(op => op.Block).Where(b => b != null).Distinct(StringComparer.Ordinal).OrderBy(b => b, StringComparer.Ordinal));
-                row["uses"] = new JArray(group.Select(op => new JObject { ["block"] = op.Block, ["network"] = op.Network, ["access"] = op.Access ?? "unknown" }));
+                row["uses"] = new JArray(group.Select(op => new JObject { ["block"] = op.Block, ["network"] = op.Network, ["access"] = op.Access ?? "unknown", ["member"] = op.Member }));
+                var members = group.Select(op => op.Member).Where(m => m != null).Distinct(StringComparer.Ordinal).OrderBy(m => m, StringComparer.Ordinal).ToArray();
+                if (members.Length > 0)
+                {
+                    row["members"] = new JArray(members);
+                    row["memberOffsetUnresolved"] = true;
+                    if (row.Value<string>("severity") == SeverityOk) row["severity"] = SeverityWarning;
+                    row["message"] = row.Value<string>("message") + " Members " + string.Join(", ", members) + " are classified at the tag's start address; their own offsets are not resolved.";
+                }
                 if (first.TagName != null) row["message"] = "Tag " + first.TagName + ": " + row.Value<string>("message");
                 rows.Add(row);
             }
@@ -216,14 +226,17 @@ namespace TiaMcp.Openness.V21
             foreach (var verdict in new[] { VerdictFUserData, VerdictFUndetermined, VerdictFFrame, VerdictStandard, VerdictUnassigned, VerdictStraddles })
                 counts[verdict] = rows.Count(row => row.Value<string>("verdict") == verdict);
             var unread = (unreadBlocks ?? Array.Empty<string>()).OrderBy(name => name, StringComparer.Ordinal).ToArray();
+            var unresolved = (unresolvedOperands ?? Array.Empty<string>()).OrderBy(name => name, StringComparer.Ordinal).ToArray();
+            bool complete = unread.Length == 0 && unresolved.Length == 0;
             return new JObject
             {
                 ["operands"] = new JArray(rows), ["counts"] = counts,
                 ["critical"] = rows.Count(row => row.Value<string>("severity") == SeverityCritical),
                 ["warnings"] = rows.Count(row => row.Value<string>("severity") == SeverityWarning),
-                ["unreadBlocks"] = new JArray(unread),
-                ["unusedFIo"] = unread.Length == 0 ? UnusedFIo(rows, ranges) : null,
-                ["unusedFIoUndetermined"] = unread.Length == 0 ? null : "User F-blocks could not be read (" + string.Join(", ", unread) + "), so no F-I/O is reported as unused.",
+                ["unreadBlocks"] = new JArray(unread), ["unresolvedOperands"] = new JArray(unresolved),
+                ["unusedFIo"] = complete ? UnusedFIo(rows, ranges) : null,
+                ["unusedFIoUndetermined"] = complete ? null : unread.Length > 0 ? "User F-blocks could not be read (" + string.Join(", ", unread) + "), so no F-I/O is reported as unused."
+                    : "Global operands resolve to no PLC tag or block (" + string.Join(", ", unresolved.Take(10)) + "), so no F-I/O is reported as unused.",
                 ["scope"] = "Absolute I/O operands of the user F-blocks (F-LAD/F-FBD), directly or through a PLC tag, matched with the configured address ranges of the hardware the PLC owns or may own. " +
                     "F-module user data is derived from the range length and Failsafe_F_CRC_Length (PROFIsafe places the status/control byte and CRC behind the user data); a drive's PROFIsafe telegram 30 holds its user data in the first word. " +
                     "F-I/O DB members (QBAD, PASS_OUT, ACK_REI and the like) are not I/O operands. A reading aid, not a validation of the safety program.",

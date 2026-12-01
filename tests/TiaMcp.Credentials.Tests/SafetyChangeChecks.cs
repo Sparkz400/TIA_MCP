@@ -37,7 +37,7 @@ internal static class SafetyChangeChecks
         }
         var rename = await Prepare(off, "tag_set", """{"memberName":"A","safetyAcknowledged":true}""");
         check(rename == ("SafetyChangesDisabled", 0), "A safety tag rename is refused without the launch option");
-        var moduleAddress = await Prepare(off, "hardware_address_set", """{"hardwarePath":"/p/FDQ","ioType":"Output","oldStartAddress":0,"startAddress":2049,"safetyAcknowledged":true}""");
+        var moduleAddress = await Prepare(off, "hardware_address_set", """{"hardwarePath":"/p/FDQ","ioType":"Output","oldStartAddress":0,"startAddress":340,"safetyAcknowledged":true}""");
         check(moduleAddress == ("SafetyChangesDisabled", 0), "An F-module address change is refused without the launch option");
         var statusBlock = await Prepare(off, "safety_fio_status_block_generate", """{"runtimeGroupName":"RTG1"}""");
         check(statusBlock == ("SafetyChangesDisabled", 0), "safety_fio_status_block_generate is refused without the launch option even without the flag");

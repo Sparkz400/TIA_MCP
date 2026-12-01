@@ -21,7 +21,7 @@ internal static partial class Program
             try
             {
                 WorkerSafetyGuard.Verify(args[1]);
-                Console.WriteLine("PASS Compiled worker keeps discovery/attachment descriptors disposal-free, isolates closure of its own qualification Portal and contains no Classic GraphicList.Export call and no call that sets or revokes a safety password or writes a safety setting. No Siemens assembly was loaded.");
+                Console.WriteLine("PASS Compiled worker keeps discovery/attachment descriptors disposal-free, isolates closure of its own qualification Portal and contains no Classic GraphicList.Export call and no Siemens.Engineering.Safety call beyond reads, login, logoff, printout and F-I/O status block generation (no call that sets or revokes a safety password or writes a safety setting). No Siemens assembly was loaded.");
                 return 0;
             }
             catch (Exception exception)
@@ -453,11 +453,13 @@ internal static partial class Program
             ("Graphical text renders F-FBD Safety instructions by name, instance and pins", SafetyReviewTests.SafetyInstructionsRenderByNameAndPins),
             ("Safety change review matches networks by content, not by renumbered ID", SafetyReviewTests.ReviewMatchesNetworksByContent),
             ("Safety change review shows signatures before and after and requires acceptance", SafetyReviewTests.ReviewShowsSignaturesAndAcceptance),
-            ("Worker guard admits only reads, login, logoff and printout of the safety program", SafetyReviewTests.WorkerGuardAllowsOnlyReviewedSafetyCalls),
+            ("Worker guard admits only reads, login, logoff, printout and F-I/O status block generation of the safety program", SafetyReviewTests.WorkerGuardAllowsOnlyReviewedSafetyCalls),
             ("Safety program review reads operands with their access, instructions with their pins and coil assignments", SafetyProgramReviewTests.OperandsInstructionsAndAssignmentsAreRead),
             ("Safety program review classifies acknowledgment sources and finds unreported diagnostic outputs", SafetyProgramReviewTests.AcknowledgmentsAndDiagnosticOutputsAreClassified),
             ("Safety program review finds standard I/O, PROFIsafe frames, unread and unused objects and drive telegram operands", SafetyProgramReviewTests.ReviewFindsStandardIoFramesAndUnusedObjects),
             ("Safety program review groups failsafe channel parameters per channel", SafetyProgramReviewTests.ChannelParametersGroupPerChannel),
+            ("Safety program review shows 1oo2 pairs, deactivated and unused active F-channels and duplicate PROFIsafe addresses", SafetyProgramReviewTests.ChannelViewPairsAndUnusedActiveChannels),
+            ("Safety program review flags structured tag members, unresolved globals and acknowledgments from unverified I/O", SafetyProgramReviewTests.StructuredTagsUnresolvedGlobalsAndUnverifiedAcknowledgments),
             ("Graphical text renders boxes and calls with pin bindings", GraphicalNetworkTextTests.BoxesAndCallsShowPinBindings),
             ("Graphical text renders SCL networks as source text", GraphicalNetworkTextTests.StructuredTextBecomesSclSource),
             ("Typed graphical exports render as text or are refused under seeded mutations", GraphicalNetworkTextRobustnessTests.SeededMutationsAreRenderedOrRefused),
