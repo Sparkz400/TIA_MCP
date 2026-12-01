@@ -3974,6 +3974,12 @@
         "L04",
         "X11"
       ]
+    },
+    {
+      "featureId": "hardware_service_probe",
+      "obligations": [
+        "X10"
+      ]
     }
   ],
   "manualResiduals": [

@@ -77,6 +77,7 @@ internal static class ToolTitles
         ["hardware_catalog_search"] = "Search the hardware catalog",
         ["hardware_gsd_export"] = "Export a GSD file",
         ["hardware_inspect"] = "Inspect hardware",
+        ["hardware_service_probe"] = "Probe the services of a hardware item",
         ["hmi_capabilities"] = "Show HMI capabilities",
         ["hmi_component_review"] = "Review HMI components",
         ["hmi_component_review_page"] = "Page an HMI component review",
