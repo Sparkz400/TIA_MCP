@@ -28,7 +28,9 @@ param(
     [ValidateRange(5,3600)][int]$TimeoutSeconds = 300,
     [Parameter(ParameterSetName='Bundle')][ValidateRange(1,120)][int]$ConnectTimeoutSeconds = 15,
     [Parameter(ParameterSetName='Bundle')][switch]$StrictBundle,
-    [ValidatePattern('^[A-Za-z0-9_-]{1,64}$')][string]$ServerName = 'tia-v21'
+    [ValidatePattern('^[A-Za-z0-9_-]{1,64}$')][string]$ServerName = 'tia-v21',
+    # Opt in to safety-program writes (Host --enable-safety-changes); off by default.
+    [switch]$EnableSafetyChanges
 )
 $ErrorActionPreference = 'Stop'
 if ($PSBoundParameters.ContainsKey('UaClientIdentity') -and $UaClientIdentity -cnotmatch '^(default|[0-9a-f]{32})$') { throw 'UaClientIdentity must be default or 32 lowercase hexadecimal characters.' }
@@ -57,6 +59,7 @@ if ($PSCmdlet.ParameterSetName -eq 'Checkout') {
     $hostArguments = @('--worker', $engineeringWorker, '--sim-worker', $simulatorWorker,
         '--artifacts', $(if ($ArtifactsDirectory) { $ArtifactsDirectory } else { $root + '\artifacts' }), '--timeout-seconds', $TimeoutSeconds.ToString())
     if ($Toolsets) { $hostArguments += @('--toolsets', $Toolsets) }
+    if ($EnableSafetyChanges) { $hostArguments += '--enable-safety-changes' }
     if ($TiaApiDirectory) { $hostArguments += @('--api-dir', $TiaApiDirectory) }
     if ($SimulatorApiDirectory) { $hostArguments += @('--sim-api-dir', $SimulatorApiDirectory) }
     if ($GitExecutable) { $hostArguments += @('--git-executable', $GitExecutable) }
@@ -73,6 +76,7 @@ foreach ($override in @(@{value=$ArtifactsDirectory; name='ArtifactsDirectory'},
 if ($StrictBundle) { $launcherArguments += '-StrictBundle' }
 if ($UaClientIdentity) { $launcherArguments += @('-UaClientIdentity', $UaClientIdentity) }
 if ($Toolsets) { $launcherArguments += @('-Toolsets', $Toolsets) }
+if ($EnableSafetyChanges) { $launcherArguments += '-EnableSafetyChanges' }
 if ($SessionMode -eq 'InteractiveUser') { $launcherArguments += '-InteractiveSession' }
 if ($SshHost) {
     if ($SshHost -notmatch '^(?:[a-zA-Z0-9_][a-zA-Z0-9_.-]*@)?[a-zA-Z0-9_][a-zA-Z0-9_.-]*$') {

@@ -9,7 +9,9 @@ param(
     [switch]$StrictBundle,
     [switch]$InteractiveSession,
     [switch]$Diagnose,
-    [switch]$CheckOpennessRegistration
+    [switch]$CheckOpennessRegistration,
+    # Opt in to safety-program writes (Host --enable-safety-changes); off by default.
+    [switch]$EnableSafetyChanges
 )
 $ErrorActionPreference = 'Stop'
 if ($PSBoundParameters.ContainsKey('UaClientIdentity') -and $UaClientIdentity -cnotmatch '^(default|[0-9a-f]{32})$') { throw 'UaClientIdentity must be default or 32 lowercase hexadecimal characters.' }
@@ -54,6 +56,7 @@ if ($verification.bundleKind -eq 'offline') { $launchArguments += '--no-native-w
 if ($GitExecutable) { $launchArguments += @('--git-executable', $GitExecutable) }
 if ($UaClientIdentity) { $launchArguments += @('--ua-client-identity', $UaClientIdentity) }
 if ($Toolsets) { $launchArguments += @('--toolsets', $Toolsets) }
+if ($EnableSafetyChanges) { $launchArguments += '--enable-safety-changes' }
 if ($Diagnose) { $launchArguments += '--diagnose' }
 if ($CheckOpennessRegistration) { $launchArguments += '--check-openness-registration' }
 if ($TiaApiDirectory) { $launchArguments += @('--api-dir', $TiaApiDirectory) }
