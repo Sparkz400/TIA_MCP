@@ -227,7 +227,8 @@ namespace TiaMcp.Openness.V21
                 }
                 if (service == null) { nulls.Add(type.FullName); continue; }
                 var described = new JObject { ["requestedType"] = type.FullName, ["source"] = source, ["runtimeType"] = service.GetType().FullName, ["runtimeTypePublic"] = service.GetType().IsVisible };
-                var same = objects.FirstOrDefault(existing => ReferenceEquals(existing.Service, service) || SafeEquals(existing.Service, service));
+                // Reference identity only: Siemens Equals() is a method call the probe does not make.
+                var same = objects.FirstOrDefault(existing => ReferenceEquals(existing.Service, service));
                 if (same.Service != null) described["sameObjectAs"] = same.Type;
                 else
                 {
@@ -241,12 +242,6 @@ namespace TiaMcp.Openness.V21
             row["nullServices"] = nulls;
             row["serviceErrors"] = errors;
             return row;
-        }
-
-        private static bool SafeEquals(object left, object right)
-        {
-            try { return left.Equals(right); }
-            catch (Exception) { return false; }
         }
 
         private static void DescribeService(object service, Type requested, string path, JObject described, JArray warnings)

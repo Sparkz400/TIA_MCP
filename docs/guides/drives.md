@@ -251,7 +251,8 @@ qualified; offline tests only.
 
 - `hardware_service_probe` asks one exact item (or a device) for every public Openness
   service type with `GetService<T>()`: the 124 public `IEngineeringService` types of the V21
-  assemblies outside the Add-In API, after loading those assemblies, Startdrive included. It
+  assemblies outside the Add-In API and the interface itself (125 `candidateTypes`), after
+  loading those assemblies, Startdrive included. It
   also lists what the object says about itself: `GetServiceInfos()`, its composition names
   and its action names, as metadata. For each service that comes back it reads the simple
   property values and the attributes, and lists the method signatures without calling them.

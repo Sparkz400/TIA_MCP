@@ -585,7 +585,7 @@ records; they were not re-run on those days.
   `Channel` objects and no further subitems. Not yet tried natively: a CAx (AutomationML) export of
   the station and probing the module with every other public `GetService<T>()` type. Both are read-only
   tools since 1 December: `cax_export` with `itemName`/`attributeQuery` searches the exported AML, and
-  `hardware_service_probe` asks the module for each of the 124 public service types of the V21 assemblies
+  `hardware_service_probe` asks the module for each of the 124 public service types of the V21 assemblies (and for `IEngineeringService` itself)
   (Add-In API excluded) and lists its native service, composition and action infos; their result
   belongs here ([TODO](../TODO.md#field-findings-from-et-200sp-hosted-drives-1-december)). (3) The installed
   `PublicAPI/V21/HW Parameter description/TIA Portal Openness Hardware parameters.pdf`
