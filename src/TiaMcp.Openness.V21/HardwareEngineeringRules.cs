@@ -734,10 +734,18 @@ namespace TiaMcp.Openness.V21
                         ". Change routes select hardware by its canonical path and cannot tell them apart; rename the siblings in TIA Portal first.");
                 }
             }
-            // A plugged module named like an existing child of its container would renumber that sibling group, so no row of the
-            // container's children would keep its path and the comparison after the write would fail.
-            if (kind == "hardware_plug" && payload?["hardwarePath"]?.Type == JTokenType.String && payload["name"]?.Type == JTokenType.String &&
-                before.OfType<JObject>().Any(row => row.Value<string>("containerPath") == payload.Value<string>("hardwarePath") && row.Value<string>("name") == payload.Value<string>("name")))
+            // Best effort: a plugged module named like an existing child of its container would renumber that sibling group, so no
+            // row of the group would keep its path and the comparison after the write would fail. [n] numbering follows the item
+            // tree, and the native container can differ from the tree parent (logical items), so both are matched.
+            string container = payload?["hardwarePath"]?.Type == JTokenType.String ? payload.Value<string>("hardwarePath") : null;
+            bool Child(JObject row)
+            {
+                string canonical = row["canonicalPath"]?.Type == JTokenType.String ? row.Value<string>("canonicalPath") : row.Value<string>("path");
+                int split = canonical.LastIndexOf("/items/", StringComparison.Ordinal);
+                return row.Value<string>("containerPath") == container || split > 0 && canonical.Substring(0, split) == container;
+            }
+            if (kind == "hardware_plug" && container != null && payload["name"]?.Type == JTokenType.String &&
+                before.OfType<JObject>().Any(row => Child(row) && row.Value<string>("name") == payload.Value<string>("name")))
                 throw new BridgeException("ObjectExists", "The container already holds an item named " + payload.Value<string>("name") + "; plug the module under a name no sibling has.");
         }
 
