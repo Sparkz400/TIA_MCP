@@ -193,6 +193,7 @@ namespace TiaMcp.Openness.V21
                 throw new BridgeException("InvalidRequest", "This engineering operation requires compile=true.");
             // An F-block change compiles every device, so the safety program is compiled and the signatures after are current.
             if (!compile && IsSafetyBlockChange(change)) throw new BridgeException("InvalidRequest", "F-block changes require compile=true: the safety program is compiled with the change, so the safety signatures after the change are current.");
+            if (!compile && (change.Kind == FioStatusBlockKind || IsSafetyReviewedChange(change))) throw new BridgeException("InvalidRequest", "Safety changes require compile=true: the safety program is compiled with the change, so the safety signatures after the change are current.");
             if (change.Kind == "cax_import") RequireCaxImportRoute();
             var project = ProjectForChange(change);
             EnsureProjectOffline(project);
@@ -359,8 +360,8 @@ namespace TiaMcp.Openness.V21
                     if (change.TagBatchTablePaths != null) { VerifyTagBatch(change, save ? "after-save" : "after-compile"); change.Stages.Add("tag_batch_verified_after_" + (save ? "save" : "compile")); }
                     // The login state is part of the safety state and the fingerprint, so a login this apply made ends before both are read.
                     SafetyLogoff(change, ref safetyLoggedOn);
-                    if (IsSafetyBlockChange(change) || change.Kind == "plc_compile" || change.Kind == "safety_fparameter_set" || change.Kind == "safety_drive_tags" || change.Preview?["safetyTagRename"] != null) change.SafetyAfter = ReadSafety(SelectPlc(change.Selector).Software);
-                    if (IsSafetyBlockChange(change)) WriteSafetyReview(change);
+                    if (IsSafetyBlockChange(change) || change.Kind == "plc_compile" || change.Kind == "safety_fparameter_set" || change.Kind == "safety_drive_tags" || change.Preview?["safetyTagRename"] != null || change.Preview?["safetyBefore"] != null) change.SafetyAfter = ReadSafety(SelectPlc(change.Selector).Software);
+                    if (IsSafetyBlockChange(change) || IsSafetyReviewedChange(change)) WriteSafetyReview(change);
                     change.AfterFingerprint = change.Kind == "hmi_classic_screen_edit"
                         ? ClassicScreenCapturedFingerprint(change, project, change.HmiEvidence["after-save"] as JObject)
                         : MeasureChange(change, "after-fingerprint", () => EngineeringFingerprint(change, project));
@@ -595,7 +596,7 @@ namespace TiaMcp.Openness.V21
             view["previousStateArchive"] = change.RecoveryPreviousArchive;
             view["recoveredProject"] = change.RecoveredProject?.DeepClone();
             view["safetyAfter"] = change.SafetyAfter?.DeepClone();
-            if (IsSafetyBlockChange(change)) view["safetyReview"] = SafetyReviewView(change);
+            if (IsSafetyBlockChange(change) || IsSafetyReviewedChange(change)) view["safetyReview"] = SafetyReviewView(change);
             if (change.Preview?["safetyAcceptance"] != null) view["safetyAcceptance"] = change.Preview["safetyAcceptance"].DeepClone();
             view["technologyAfter"] = change.TechnologyAfter?.DeepClone();
             view["readbacks"] = change.Readbacks.DeepClone();

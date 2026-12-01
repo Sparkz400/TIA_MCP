@@ -592,7 +592,7 @@ Test("CLI toolsets select named groups and refuse unknown, empty or repeated val
     Equal("simulation", ToolGroups.Of("plc_station_upload")); Equal("core", ToolGroups.Of("plc_compare"));
     Equal("reviews", ToolGroups.Of("software_unit_review")); Equal("core", ToolGroups.Of("software_inspect"));
     // Native reads are core, not reviews; style-job tools that always refuse are hidden even from --toolsets all.
-    foreach (var read in new[] { "safety_inspect", "access_inspect", "connection_inspect", "web_inspect", "certificate_inspect", "drive_observe" }) Equal("core", ToolGroups.Of(read));
+    foreach (var read in new[] { "safety_inspect", "safety_review", "access_inspect", "connection_inspect", "web_inspect", "certificate_inspect", "drive_observe" }) Equal("core", ToolGroups.Of(read));
     Equal("reviews", ToolGroups.Of("safety_evidence_review")); Equal("reviews", ToolGroups.Of("access_review"));
     Equal(true, ToolGroups.Advertised("safety_inspect", ToolGroups.Default)); Equal(false, ToolGroups.Advertised("access_review", ToolGroups.Default));
     foreach (var hidden in new[] { "testsuite_style_job_execute_next", "testsuite_style_job_recover", "testsuite_style_job_reconcile" })

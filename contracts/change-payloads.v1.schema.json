@@ -107,6 +107,7 @@
   "project_languages_set",
   "project_simulation_enable",
   "safety_drive_tags",
+  "safety_fio_status_block_generate",
   "safety_fparameter_set",
   "safety_import_xml",
   "simulation_download_online",
@@ -3871,6 +3872,17 @@
      "type": "integer",
      "minimum": 0,
      "maximum": 2147483647
+    },
+    "safetyAcknowledged": {
+     "const": true,
+     "description": "Selects an address range of an F-module on the selected F-PLC's F-source (drives' PROFIsafe telegrams stay refused). Needs a Host started with --enable-safety-changes."
+    },
+    "safetyCredential": {
+     "$ref": "#/$defs/common.credential",
+     "description": "Reference to the safety program password (purpose safetyProgram), only when the safety program is password protected and TIA is not logged on. Requires safetyAcknowledged."
+    },
+    "vaultName": {
+     "$ref": "#/$defs/common.vaultName"
     }
    },
    "required": [
@@ -3892,7 +3904,12 @@
      "oldStartAddress": 0,
      "startAddress": 100
     }
-   ]
+   ],
+   "dependentRequired": {
+    "safetyCredential": [
+     "safetyAcknowledged"
+    ]
+   }
   },
   "hardware_attributes": {
    "type": "object",
@@ -6304,6 +6321,40 @@
     ]
    }
   },
+  "safety_fio_status_block_generate": {
+   "type": "object",
+   "properties": {
+    "safetyAcknowledged": {
+     "const": true,
+     "description": "Required. Needs a Host started with --enable-safety-changes."
+    },
+    "runtimeGroupName": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 128,
+     "description": "Exact name of one F-runtime group of the selected PLC (safety_inspect runtimeGroups)."
+    },
+    "safetyCredential": {
+     "$ref": "#/$defs/common.credential",
+     "description": "Reference to the safety program password (purpose safetyProgram), only when the safety program is password protected and TIA is not logged on. Requires safetyAcknowledged."
+    },
+    "vaultName": {
+     "$ref": "#/$defs/common.vaultName"
+    }
+   },
+   "required": [
+    "safetyAcknowledged",
+    "runtimeGroupName"
+   ],
+   "additionalProperties": false,
+   "description": "Regenerates the runtime group's global F-I/O status block (RuntimeGroup.GenerateGlobalFIOStatusBlock), compiles every device and writes the safety review record; acceptance stays in TIA.",
+   "examples": [
+    {
+     "safetyAcknowledged": true,
+     "runtimeGroupName": "RTG1"
+    }
+   ]
+  },
   "safety_import_xml": {
    "type": "object",
    "properties": {
@@ -7360,6 +7411,13 @@
       },
       "items": {
        "type": "null"
+      },
+      "safetyCredential": {
+       "$ref": "#/$defs/common.credential",
+       "description": "Reference to the safety program password (purpose safetyProgram), only when the safety program is password protected and TIA is not logged on. Requires safetyAcknowledged."
+      },
+      "vaultName": {
+       "$ref": "#/$defs/common.vaultName"
       }
      },
      "required": [
@@ -7370,13 +7428,27 @@
       "safetyAcknowledged": {
        "properties": {
         "attributes": {
-         "required": [
-          "Name"
-         ],
-         "maxProperties": 1
+         "maxProperties": 1,
+         "anyOf": [
+          {
+           "required": [
+            "Name"
+           ]
+          },
+          {
+           "required": [
+            "LogicalAddress"
+           ]
+          }
+         ]
         }
        }
       }
+     },
+     "dependentRequired": {
+      "safetyCredential": [
+       "safetyAcknowledged"
+      ]
      }
     },
     {
@@ -7458,7 +7530,7 @@
      "additionalProperties": false
     }
    ],
-   "description": "One tag edit, or a batch of up to 500. safetyAcknowledged only for renaming a safety tag with Name alone.",
+   "description": "One tag edit, or a batch of up to 500. safetyAcknowledged only on a single edit: Name alone renames a safety tag, LogicalAddress alone moves a tag the safety program uses into the user data of an F-module the F-PLC owns.",
    "examples": [
     {
      "tagTableName": "Tags_Line",

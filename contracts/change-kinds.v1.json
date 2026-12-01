@@ -556,14 +556,15 @@
       "title": "Change one exact native configured I/O start address",
       "qualification": "verified",
       "documented": true,
-      "payload": "`hardwarePath`, `ioType`, `oldStartAddress`, `startAddress`",
+      "payload": "`hardwarePath`, `ioType`, `oldStartAddress`, `startAddress`, optional `safetyAcknowledged`",
       "fields": [
         "hardwarePath",
         "ioType",
         "oldStartAddress",
-        "startAddress"
+        "startAddress",
+        "safetyAcknowledged"
       ],
-      "description": "Changes the start byte of exactly one configured I/O range; `ioType` must match the native inventory value. Length is preserved. Ownership and overlaps are checked again at apply time.",
+      "description": "Changes the start byte of exactly one configured I/O range; `ioType` must match the native inventory value. Length is preserved. Ownership and overlaps are checked again at apply time. Safety hardware is refused unless `safetyAcknowledged: true` selects an F-module of the selected F-PLC ([F-I/O addresses](#editing-the-safety-program)).",
       "source": "docs/guides/engineering-workflows.md#supported-payloads"
     },
     "hardware_attributes": {
@@ -1300,6 +1301,21 @@
       "description": "Creates one Bool safety tag per named bit of one drive object's PROFIsafe telegram 30 status word (S_ZSW1, input) or control word (S_STW1, output) on the owning F-PLC, at the addresses Startdrive reports (see `drive_inventory`). Word bit 0..7 is byte n+1, bit 8..15 byte n of the word at `%IW`/`%QW` n (S7 words are big-endian), so status bit 0 of a telegram at `%IW0` is `%I1.0`; the preview lists each address. The route gives no bit a meaning: take the bit assignment from the drive's Safety Integrated documentation. Word tags are not offered (`tags` is refused with `InvalidRequest`): the F-compiler refuses a Word access to a drive's F-I/O. Refuses other telegrams, a name in use, a bit an existing tag already covers (`AddressInUse`, also a Word tag an earlier version created; delete it in TIA first) and addresses outside an F-I/O range of this drive the PLC owns; reads each tag back as a safety tag and compiles the device. Generic tag routes refuse these addresses with `SafetyBoundary`. Verified (`local.safety.drive-tags-bool.20261112`): an F-FBD network of the main safety block reads a created status bit and writes a created control bit and compiles.",
       "source": "docs/guides/engineering-workflows.md#supported-payloads"
     },
+    "safety_fio_status_block_generate": {
+      "featureId": "change.safety_fio_status_block_generate",
+      "title": "Regenerate a runtime group's global F-I/O status block",
+      "qualification": "unverified",
+      "documented": true,
+      "payload": "`safetyAcknowledged: true`, `runtimeGroupName`, optional `safetyCredential` and `vaultName`",
+      "fields": [
+        "safetyAcknowledged",
+        "runtimeGroupName",
+        "safetyCredential",
+        "vaultName"
+      ],
+      "description": "Creates or overwrites the global F-I/O status block of one F-runtime group (`RuntimeGroup.GenerateGlobalFIOStatusBlock`), lists every block the call created or changed, compiles every device and writes the safety review record ([F-I/O addresses](#editing-the-safety-program)). Not natively qualified.",
+      "source": "docs/guides/engineering-workflows.md#supported-payloads"
+    },
     "safety_fparameter_set": {
       "featureId": "change.safety_fparameter_set",
       "title": "Set allowlisted F-parameters of F-I/O owned by one safety PLC",
@@ -1485,7 +1501,7 @@
         "attributes",
         "items"
       ],
-      "description": "Edits an existing tag's exposed writable `Name`, `DataTypeName` and/or `LogicalAddress`. A new `LogicalAddress` inside the address range of an F-I/O the PLC owns refuses at prepare with `SafetyBoundary`; nothing is written. With `items`, 1 to 500 such edits in one software scope share one fingerprint check, checkpoint archive, compile and save; a refusal on any item refuses the whole change before a write. A safety tag is refused (`SafetyBoundary`) with one exception: a single `tag_set` with `safetyAcknowledged: true` and `attributes` holding only `Name` [renames it](#renaming-a-safety-tag).",
+      "description": "Edits an existing tag's exposed writable `Name`, `DataTypeName` and/or `LogicalAddress`. A new `LogicalAddress` inside the address range of an F-I/O the PLC owns refuses at prepare with `SafetyBoundary`; nothing is written. With `items`, 1 to 500 such edits in one software scope share one fingerprint check, checkpoint archive, compile and save; a refusal on any item refuses the whole change before a write. A safety tag is refused (`SafetyBoundary`) with two exceptions, each a single `tag_set` with `safetyAcknowledged: true`: `attributes` holding only `Name` [renames it](#renaming-a-safety-tag), and `attributes` holding only `LogicalAddress` moves a tag the safety program uses into F-I/O user data ([F-I/O addresses](#editing-the-safety-program)).",
       "source": "docs/guides/engineering-workflows.md#supported-payloads"
     },
     "tag_table_create": {
