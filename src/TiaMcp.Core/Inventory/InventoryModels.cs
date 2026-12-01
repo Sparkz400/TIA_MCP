@@ -74,6 +74,8 @@ public sealed record InventoryMetadata(string SnapshotId, DateTimeOffset Capture
     string Freshness = "snapshotOnly", string HardwareQualification = "unverified", int SchemaVersion = 1);
 
 /// <summary>TotalItems repeats Snapshot.TotalRows and PageCount counts pages at the requested count; both are null when the
-/// capture stopped at maxVisited (Coverage.Truncated), whose row total is partial.</summary>
+/// capture stopped at maxVisited (Coverage.Truncated), whose row total is partial. ReturnedRows, RemainingRows and PageEnd
+/// say why a page holds fewer rows than requested: "count" (the requested count), "byteLimit" (the 256 KiB page bound,
+/// often near 80 rows of a deep station) or "end" (no row follows). A page that ends early is never the whole snapshot.</summary>
 public sealed record InventoryPage(InventoryMetadata Snapshot, InventoryRow[] Rows, int Offset, int? NextOffset,
-    long? TotalItems = null, long? PageCount = null);
+    long? TotalItems = null, long? PageCount = null, int ReturnedRows = 0, int RemainingRows = 0, string PageEnd = "end");

@@ -32,6 +32,21 @@ do
 Check(seen.Count == 30000 && pages > 170, "Large inventory was not silently truncated");
 var lastPage = store.Page(snapshot.Metadata.SnapshotId, 29900, 173);
 Check(lastPage.NextOffset is null && lastPage.TotalItems == 30000 && lastPage.PageCount == 174, "The last page repeats totalRows as totalItems and counts ceil(30000/173) pages");
+Check(lastPage.ReturnedRows == 100 && lastPage.RemainingRows == 0 && lastPage.PageEnd == "end", "The last page ends at the end of the snapshot");
+Check(store.Page(snapshot.Metadata.SnapshotId, 0, 50) is { PageEnd: "count", ReturnedRows: 50, RemainingRows: 29950 }, "A full page ends at the requested count");
+// Field report of 1 December 2026: rows of a deep ET 200SP station are about 3.3 KB, so the 256 KiB page bound ended page one
+// after 81 of several hundred rows, which read like a complete capture of one device. The page now says why it ended.
+InventoryRow DeepRow(int i)
+{
+    string path = "/projects/Fixture_Project/devices/PC-System/items/Rack_0/items/X" + (150 + i) + ".1.1/items/X" + (150 + i) + ".1.1_Submodule";
+    var fields = InventoryRow.ConfiguredKeys.ToDictionary(k => k, k => InventoryField.Missing("notExposed", "This engineering object does not expose this attribute.", path + "@" + k + new string('x', 140)));
+    return new InventoryRow(path, "X" + i, "PC-System", "module", path, path[..path.LastIndexOf("/items/", StringComparison.Ordinal)], "project.ap21", fields);
+}
+var deepStore = new InventoryStore();
+var deep = deepStore.Capture(Enumerable.Range(0, 300).Select(DeepRow), "project.ap21", coverage, DateTimeOffset.UtcNow);
+var deepPage = deepStore.Page(deep.Metadata.SnapshotId, 0, 100);
+Check(deepPage.PageEnd == "byteLimit" && deepPage.ReturnedRows == deepPage.Rows.Length && deepPage.ReturnedRows < 100 && deepPage.NextOffset == deepPage.ReturnedRows
+    && deepPage.RemainingRows == 300 - deepPage.ReturnedRows && deepPage.TotalItems == 300, "A page cut by the byte bound says so, with the rows that remain");
 var emptyStore = new InventoryStore(); // its own store: an extra capture here must not evict the snapshots the checks below use
 var emptyPage = emptyStore.Page(emptyStore.Capture([], "project.ap21", coverage, DateTimeOffset.UtcNow).Metadata.SnapshotId);
 Check(emptyPage.Rows.Length == 0 && emptyPage.NextOffset is null && emptyPage.TotalItems == 0 && emptyPage.PageCount == 0, "An empty snapshot has zero items and zero pages");

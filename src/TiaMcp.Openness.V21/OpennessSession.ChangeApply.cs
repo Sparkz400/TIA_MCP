@@ -275,6 +275,9 @@ namespace TiaMcp.Openness.V21
                 case "drive_parameter_set":
                     change.Readbacks.Add(new JObject { ["role"] = "drive-parameter-readback", ["parameters"] = Startdrive(() => DriveParameterSet(change, project, true)) });
                     break;
+                case "drive_parameter_copy":
+                    change.Readbacks.Add(new JObject { ["role"] = "drive-parameter-copy-readback", ["copy"] = Startdrive(() => DriveParameterCopy(change, project, true)) });
+                    break;
                 case "drive_telegram_set":
                     Startdrive(() => DriveTelegramSet(change, project, true));
                     break;

@@ -305,6 +305,12 @@ namespace TiaMcp.Openness.V21
                     effects.Add(new JObject { ["hardwarePath"] = payload["hardwarePath"].DeepClone(), [DriveObjectRules.Handle(payload)] = payload[DriveObjectRules.Handle(payload)].DeepClone(), ["action"] = change.Kind });
                     ((JArray)preview["warnings"]).Add("Startdrive may recalculate dependent parameters. Apply reads the listed parameters back and records every other parameter whose value changed (readbacks role drive-parameter-side-effects). A value outside the parameter's declared limits refuses before anything is written. Offline project only: no online write, download or RAM-to-ROM.");
                     break;
+                case "drive_parameter_copy":
+                    preview["parameterCopy"] = Startdrive(() => DriveParameterCopy(change, project, false));
+                    foreach (var target in ((JArray)preview["parameterCopy"]["targets"]).OfType<JObject>().Where(target => target.Value<int>("writeCount") > 0))
+                        effects.Add(new JObject { ["hardwarePath"] = target["hardwarePath"].DeepClone(), [DriveObjectRules.Handle(target)] = target[DriveObjectRules.Handle(target)].DeepClone(), ["action"] = change.Kind });
+                    ((JArray)preview["warnings"]).Add("Copies the listed p-parameters from the source drive object to every target whose value differs (rows with status write). Startdrive may recalculate dependent parameters; apply reads every written row back and records, per target, every other parameter whose value changed (readbacks role drive-parameter-copy-side-effects). It does not run the motor identification or the controller calculation (Openness gap G-014). Offline project only: no online write, download or RAM-to-ROM.");
+                    break;
                 case "drive_motor_configure":
                     preview["motorChange"] = Startdrive(() => DriveMotorConfigure(change, project, false));
                     effects.Add(new JObject { ["hardwarePath"] = payload["hardwarePath"].DeepClone(), [DriveObjectRules.Handle(payload)] = payload[DriveObjectRules.Handle(payload)].DeepClone(),
