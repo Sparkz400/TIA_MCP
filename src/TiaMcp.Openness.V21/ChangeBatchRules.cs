@@ -19,7 +19,8 @@ namespace TiaMcp.Openness.V21
         // group_create (no two items may create one name under one parent; a parent another item creates does not exist yet
         // and refuses at that item's own prepare) and group_rename (as before, and no item's group may lie inside another
         // item's, whose rename would move its path). block_delete is batched: each item's dependency scan runs against the
-        // unchanged project, so a block referenced by another block of the same batch is still refused (delete the
+        // unchanged project (all items read one shared export, BatchDependencyScan), so a block referenced by another block
+        // of the same batch is still refused (delete the
         // referencing block in an earlier change); the result never depends on the order of deletes. The structured block
         // edits batch with one item per block (see StructuredKinds). Deletions of types and groups (nesting), typed graphical
         // edits and GRAPH imports (their own readbacks), and the XML import kinds (already multi-object) are not batched.
