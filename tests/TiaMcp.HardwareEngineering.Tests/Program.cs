@@ -687,6 +687,7 @@ count += SafetyDriveGuardChecks.Run();
 count += ChangeArgumentsChecks.Run();
 count += ProfileRowPathChecks.Run();
 count += HardwarePathChecks.Run();
+count += HardwarePreservationPathChecks.Run();
 count += PnTopologyChecks.Run();
 // A project-wide setting compiles every device: one PLC's compile left the other PLC inconsistent and its fingerprint unavailable (sl2).
 foreach (var kind in new[] { "project_simulation_enable", "safety_import_xml", "safety_fparameter_set", "hardware_plug", "connection_create", "certificate_create", "opcua_server_settings_set", "network_mrp_set", "hardware_shared_device_access" })

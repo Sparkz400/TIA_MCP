@@ -29,6 +29,50 @@ namespace TiaMcp.Openness.V21
             return result;
         }
 
+        /// <summary>Unique row paths for the hardware preservation manifest. canonicalPaths are the device-item paths of
+        /// OpennessTraversal.DeviceItems in its depth-first pre-order (each item before its children). Siblings are the items of
+        /// one parent item, or the top-level items of one device; same-named siblings get "[n]" as in UniqueSiblingSegments and
+        /// every descendant inherits its parent's row path, so two same-named parents with same-named children still differ.
+        /// Unique names keep their canonical path. A native order that does not change keeps every path; a same-named sibling
+        /// added or removed renumbers its group, which the preservation comparison then reports.</summary>
+        internal static string[] UniqueManifestPaths(IReadOnlyList<string> canonicalPaths)
+        {
+            const string items = "/items/";
+            int count = canonicalPaths.Count;
+            var parents = new int[count]; var segments = new string[count]; var roots = new string[count];
+            var stack = new List<int>();
+            for (int i = 0; i < count; i++)
+            {
+                string path = canonicalPaths[i] ?? throw new ArgumentException("A hardware path is null.");
+                int split = path.LastIndexOf(items, StringComparison.Ordinal);
+                if (split <= 0 || split + items.Length == path.Length) throw new ArgumentException("Not a device-item path: " + path);
+                // Escaped segments contain no '/', so the parent path is everything before the last "/items/".
+                string parentPath = path.Substring(0, split);
+                segments[i] = path.Substring(split + items.Length);
+                while (stack.Count != 0 && !string.Equals(canonicalPaths[stack[stack.Count - 1]], parentPath, StringComparison.Ordinal)) stack.RemoveAt(stack.Count - 1);
+                parents[i] = stack.Count == 0 ? -1 : stack[stack.Count - 1];
+                roots[i] = parentPath;
+                stack.Add(i);
+            }
+            // Top-level items group by their device path; nested items by their parent's index, never by its (shared) canonical path.
+            var groups = new Dictionary<string, List<int>>(StringComparer.Ordinal);
+            for (int i = 0; i < count; i++)
+            {
+                string key = parents[i] < 0 ? "device:" + roots[i] : "item:" + parents[i];
+                if (!groups.TryGetValue(key, out var members)) groups[key] = members = new List<int>();
+                members.Add(i);
+            }
+            var unique = new string[count];
+            foreach (var members in groups.Values)
+            {
+                var suffixed = UniqueSiblingSegments(members.Select(i => segments[i]).ToArray());
+                for (int k = 0; k < members.Count; k++) unique[members[k]] = suffixed[k];
+            }
+            var result = new string[count];
+            for (int i = 0; i < count; i++) result[i] = (parents[i] < 0 ? roots[i] : result[parents[i]]) + items + unique[i];
+            return result;
+        }
+
         /// <summary>How hardware_inspect reads hardwarePath: "all" without one, "item" when it is an exact device-item path (every
         /// same-named sibling on that path is returned), "device" when it is a device path whose items lie below it, else "none".</summary>
         internal static string SelectionMode(string wanted, IEnumerable<string> itemPaths)

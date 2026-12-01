@@ -413,6 +413,13 @@ profiles), so no Openness gap was filed. Nothing of this ran natively yet.
   readback, and that the compile then drops the warning. Note whether a CPU in I-device mode or without an IO system
   declares both attributes.
 
+## Hardware preservation with same-named items (1 December)
+
+A `hardware_address_set` on a GSD submodule of a field project (PROFINET GSD devices with several same-named submodules under one parent, devices in the ungrouped devices folder) wrote, compiled and then ended `recovery_required`: same-named siblings gave two manifest rows one path. Fixed 1 December, offline tests only: manifest rows use `[n]` row paths with `canonicalPath`, and the manifest and the payload paths are checked at prepare ([guide](guides/network-inspection.md#same-named-sibling-items-in-the-preservation-manifest)).
+
+- [ ] **Native check:** on an owned copy of a project with same-named GSD submodules (never the customer's open project), rerun `hardware_address_set` on a uniquely named submodule; check that it applies with `configured_hardware_preservation_verified`, that `hardware-before.json` and `hardware-after.json` carry the `[n]` rows with `canonicalPath` in the same order, and that the native order of the same-named submodules is stable between the two captures. Then the refusals: a `hardwarePath` naming the same-named submodules (`AmbiguousTarget`), and record whether V21 lets `hardware_plug` give a GSD submodule the name of an existing sibling.
+- [ ] **Same-named targets in change routes:** `ChangeHardware` (`OpennessSession.ChangeTargets.cs`) takes the first item of a canonical path, so a hardware kind without a preservation manifest (`hardware_attributes`, the drive kinds) writes the first of several same-named siblings without refusing. Decide between refusing such a path with `AmbiguousTarget` (one full walk per resolution) and accepting `[n]` row paths as targets.
+
 ## Field findings from ET 200SP-hosted drives (1 December)
 
 A read-only look at a project with an ET 200SP Open Controller station whose central rack also hosts several

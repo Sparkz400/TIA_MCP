@@ -2767,13 +2767,13 @@
     },
     {
       "path": "src/TiaMcp.Openness.V21/HardwareEngineeringRules.cs",
-      "sha256": "0f1d9b5a6185281f1e691dccc954521117f196a0100b53c140c64f246c17ee01",
-      "bytes": 63412
+      "sha256": "56f9ad2a7afb672dde33f9f364d5af7b88d8ac2a3e7901e082c9df5b81c3b1e9",
+      "bytes": 67074
     },
     {
       "path": "src/TiaMcp.Openness.V21/HardwarePathRules.cs",
-      "sha256": "e1483e930012d39c933ac4d5bb9eca65d5bad436451475fb4d5a239fae8716d2",
-      "bytes": 3763
+      "sha256": "dd49884bb4b916da5e7571f36a771ad21918e6ace4b8f848334d6d68bcb8c2ca",
+      "bytes": 6833
     },
     {
       "path": "src/TiaMcp.Openness.V21/HmiAssemblyIdentityRules.cs",
@@ -3337,8 +3337,8 @@
     },
     {
       "path": "src/TiaMcp.Openness.V21/OpennessSession.RemoteIoEditing.cs",
-      "sha256": "747a1baba9ea1235b699422cdfd0de95f1c94d03beb91ddd1d6152688ae6414b",
-      "bytes": 42789
+      "sha256": "540d561e72dfb44f21194ca53573b7300cfe9d6d096d28d372e612b5d2c26d39",
+      "bytes": 43913
     },
     {
       "path": "src/TiaMcp.Openness.V21/OpennessSession.SafetyDriveTags.cs",
@@ -91827,9 +91827,9 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.RemoteIoEditing.cs",
               "name": "PrepareHardwarePreservation",
-              "line": 393,
-              "endLine": 409,
-              "sha256": "9bd8372b81e3f312d7cb89b1ec8d34d2b1bb351920e7de721e25dcfe4db87259"
+              "line": 404,
+              "endLine": 422,
+              "sha256": "b98de8c8ee902f8d52d8e5cd0582587cad2b8ad07ea37d304191586a7de345c7"
             }
           ]
         },
@@ -91885,9 +91885,9 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.RemoteIoEditing.cs",
               "name": "PrepareHardwarePreservation",
-              "line": 393,
-              "endLine": 409,
-              "sha256": "9bd8372b81e3f312d7cb89b1ec8d34d2b1bb351920e7de721e25dcfe4db87259"
+              "line": 404,
+              "endLine": 422,
+              "sha256": "b98de8c8ee902f8d52d8e5cd0582587cad2b8ad07ea37d304191586a7de345c7"
             }
           ]
         },
@@ -91943,9 +91943,9 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.RemoteIoEditing.cs",
               "name": "PrepareHardwarePreservation",
-              "line": 393,
-              "endLine": 409,
-              "sha256": "9bd8372b81e3f312d7cb89b1ec8d34d2b1bb351920e7de721e25dcfe4db87259"
+              "line": 404,
+              "endLine": 422,
+              "sha256": "b98de8c8ee902f8d52d8e5cd0582587cad2b8ad07ea37d304191586a7de345c7"
             }
           ]
         },
@@ -92001,9 +92001,9 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.RemoteIoEditing.cs",
               "name": "PrepareHardwarePreservation",
-              "line": 393,
-              "endLine": 409,
-              "sha256": "9bd8372b81e3f312d7cb89b1ec8d34d2b1bb351920e7de721e25dcfe4db87259"
+              "line": 404,
+              "endLine": 422,
+              "sha256": "b98de8c8ee902f8d52d8e5cd0582587cad2b8ad07ea37d304191586a7de345c7"
             }
           ]
         },
@@ -95021,9 +95021,9 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.RemoteIoEditing.cs",
               "name": "PrepareHardwarePreservation",
-              "line": 393,
-              "endLine": 409,
-              "sha256": "9bd8372b81e3f312d7cb89b1ec8d34d2b1bb351920e7de721e25dcfe4db87259"
+              "line": 404,
+              "endLine": 422,
+              "sha256": "b98de8c8ee902f8d52d8e5cd0582587cad2b8ad07ea37d304191586a7de345c7"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.HardwareTopology.cs",
@@ -97249,9 +97249,9 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.RemoteIoEditing.cs",
               "name": "PrepareHardwarePreservation",
-              "line": 393,
-              "endLine": 409,
-              "sha256": "9bd8372b81e3f312d7cb89b1ec8d34d2b1bb351920e7de721e25dcfe4db87259"
+              "line": 404,
+              "endLine": 422,
+              "sha256": "b98de8c8ee902f8d52d8e5cd0582587cad2b8ad07ea37d304191586a7de345c7"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.HardwareTopology.cs",
@@ -99508,9 +99508,9 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.RemoteIoEditing.cs",
               "name": "PrepareHardwarePreservation",
-              "line": 393,
-              "endLine": 409,
-              "sha256": "9bd8372b81e3f312d7cb89b1ec8d34d2b1bb351920e7de721e25dcfe4db87259"
+              "line": 404,
+              "endLine": 422,
+              "sha256": "b98de8c8ee902f8d52d8e5cd0582587cad2b8ad07ea37d304191586a7de345c7"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.HardwareTopology.cs",
@@ -101736,9 +101736,9 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.RemoteIoEditing.cs",
               "name": "PrepareHardwarePreservation",
-              "line": 393,
-              "endLine": 409,
-              "sha256": "9bd8372b81e3f312d7cb89b1ec8d34d2b1bb351920e7de721e25dcfe4db87259"
+              "line": 404,
+              "endLine": 422,
+              "sha256": "b98de8c8ee902f8d52d8e5cd0582587cad2b8ad07ea37d304191586a7de345c7"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.HardwareTopology.cs",
@@ -103964,9 +103964,9 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.RemoteIoEditing.cs",
               "name": "PrepareHardwarePreservation",
-              "line": 393,
-              "endLine": 409,
-              "sha256": "9bd8372b81e3f312d7cb89b1ec8d34d2b1bb351920e7de721e25dcfe4db87259"
+              "line": 404,
+              "endLine": 422,
+              "sha256": "b98de8c8ee902f8d52d8e5cd0582587cad2b8ad07ea37d304191586a7de345c7"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.HardwareTopology.cs",
@@ -106192,9 +106192,9 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.RemoteIoEditing.cs",
               "name": "PrepareHardwarePreservation",
-              "line": 393,
-              "endLine": 409,
-              "sha256": "9bd8372b81e3f312d7cb89b1ec8d34d2b1bb351920e7de721e25dcfe4db87259"
+              "line": 404,
+              "endLine": 422,
+              "sha256": "b98de8c8ee902f8d52d8e5cd0582587cad2b8ad07ea37d304191586a7de345c7"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.HardwareTopology.cs",
@@ -108420,9 +108420,9 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.RemoteIoEditing.cs",
               "name": "PrepareHardwarePreservation",
-              "line": 393,
-              "endLine": 409,
-              "sha256": "9bd8372b81e3f312d7cb89b1ec8d34d2b1bb351920e7de721e25dcfe4db87259"
+              "line": 404,
+              "endLine": 422,
+              "sha256": "b98de8c8ee902f8d52d8e5cd0582587cad2b8ad07ea37d304191586a7de345c7"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.HardwareTopology.cs",
@@ -110648,9 +110648,9 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.RemoteIoEditing.cs",
               "name": "PrepareHardwarePreservation",
-              "line": 393,
-              "endLine": 409,
-              "sha256": "9bd8372b81e3f312d7cb89b1ec8d34d2b1bb351920e7de721e25dcfe4db87259"
+              "line": 404,
+              "endLine": 422,
+              "sha256": "b98de8c8ee902f8d52d8e5cd0582587cad2b8ad07ea37d304191586a7de345c7"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.HardwareTopology.cs",
