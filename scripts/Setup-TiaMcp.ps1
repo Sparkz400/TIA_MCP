@@ -18,7 +18,9 @@ param(
     [string]$SimulatorApiDirectory,
     [ValidatePattern('^[a-z]+(,[a-z]+)*$')][string]$Toolsets,
     [ValidateRange(5,3600)][int]$TimeoutSeconds = 300,
-    [switch]$InspectOnly
+    [switch]$InspectOnly,
+    # Writes -EnableSafetyChanges into the generated configuration (Host --enable-safety-changes).
+    [switch]$EnableSafetyChanges
 )
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
@@ -47,7 +49,7 @@ if ($ReportPath -and (Assert-OpennessLocalPath $ReportPath).Equals($artifacts,[S
     throw 'ReportPath must be distinct from ArtifactsDirectory.'
 }
 # Generate first so invalid configuration options fail before registration.
-$configurationArgs = @{BundlePath=$bundle;ArtifactsDirectory=$artifacts;TimeoutSeconds=$TimeoutSeconds;StrictBundle=$true}
+$configurationArgs = @{BundlePath=$bundle;ArtifactsDirectory=$artifacts;TimeoutSeconds=$TimeoutSeconds;StrictBundle=$true;EnableSafetyChanges=$EnableSafetyChanges}
 foreach ($name in @('TiaApiDirectory','SimulatorApiDirectory','Toolsets')) {
     if ($PSBoundParameters.ContainsKey($name)) { $configurationArgs[$name] = $PSBoundParameters[$name] }
 }
