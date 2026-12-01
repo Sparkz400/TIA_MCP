@@ -246,6 +246,7 @@
     "VersionSelectionUnsupported"
   ],
   "experimentalTools": [
+    "hardware_service_probe",
     "hmi_classic_screen_capture",
     "hmi_classic_screen_compose",
     "hmi_classic_tag_references",

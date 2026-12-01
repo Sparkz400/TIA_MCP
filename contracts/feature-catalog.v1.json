@@ -28593,7 +28593,8 @@
           "Uses the V19+ TransferResult overloads, which write no native log file; the message tree (up to 50000 messages, truncation explicit) is retained as <export>.transfer-result.json beside the AML and maxItems messages are returned. Both files are returned with SHA-256.",
           "Whole project or one exact device path from device_inventory. Siemens excludes drives, most HMI devices and listed Scalance/system device types from CAx exchange.",
           "Exports the in-memory project state without saving; projectModifiedBefore/After report unsaved edits. An error state or a missing AML file refuses with the retained transfer result.",
-          "The AML is published as an automationml document record (CAEX 2.15/3.0, at most 8 MiB); a publication failure is reported beside the still valid native export."
+          "The AML is published as an automationml document record (CAEX 2.15/3.0, at most 8 MiB); a publication failure is reported beside the still valid native export.",
+          "itemName/attributeQuery (added 1 December 2026, offline tests only): the Host streams the exported AML (up to 512 MiB, DTD prohibited, nothing external resolved) and returns, under itemAttributes, the attributes of the instance InternalElements whose Name equals itemName case-insensitively (else contains it) and of their child elements and interfaces, with flattened attribute path, value, default, unit, data type, RefSemantic and description, optionally narrowed by attributeQuery (maxAttributes 1..5000, truncation explicit). Class libraries are not searched; only what the Siemens CAx export writes can be found. An export Siemens refuses (CaxExportFailed) that still wrote the AML is searched too, with itemAttributes in the error details. The native export call is unchanged."
         ]
       },
       "qualification": {
@@ -30843,6 +30844,50 @@
       "prerequisites": [
         "TIA V21 and authorized Windows user for native operations",
         "Applicable native services and project protection state"
+      ],
+      "acceptanceCriteria": [
+        "AC-identity",
+        "AC-completeness",
+        "AC-evidence"
+      ]
+    },
+    {
+      "featureId": "hardware_service_probe",
+      "domain": "hardware",
+      "title": "Probe the Openness services of a hardware item (discovery aid)",
+      "mcpTools": [
+        "hardware_service_probe"
+      ],
+      "changeKind": null,
+      "api": {
+        "status": "available",
+        "reasons": [
+          "Installed V21 Siemens.Engineering.Base: IEngineeringServiceProvider.GetService<T>() and GetServiceInfos(), IEngineeringObject.GetCompositionInfos(), GetInvocationInfos(), GetAttributeInfos() and GetAttribute(String). The asked types are every public reference type implementing Siemens.Engineering.IEngineeringService in the public Siemens.Engineering assemblies; an offline scan of the installed V21 PublicAPI/V21/net48 assemblies (1 December 2026) found 124 such types outside the Add-In API and no generic service definition; the interface itself is asked too (125 candidates)."
+        ]
+      },
+      "implementation": {
+        "status": "partial",
+        "limitations": [
+          "Discovery aid, read-only: one exact device-item path or device path, optionally with the items below it (maxItems 1..64 targets). Calls GetService<T>() for each candidate type by reflection, reads the target's native service, composition and action infos as metadata, and for each returned service (returned objects are told apart by reference, without calling Equals) only the getters of simple-valued properties (primitives, strings, enums, Version, Guid, date and time values) and its attributes. Getters returning objects or collections, compositions (no GetComposition), actions (no Invoke), setters, Create, Delete, Export/Import, compile and save are never called; method signatures are listed as metadata.",
+          "Loads every public Siemens.Engineering*.dll of the worker's API directory (Add-In API excluded) through the worker's resolver before scanning, and lists each assembly with its load state and service-type count, so a null result is evidence only together with that list.",
+          "Property and attribute names matching password, credential, private key, secret or token are not read. Values are limited to 4096 characters, 64 properties and 64 method signatures per service and 256 attributes per service.",
+          "projectModifiedBefore/After report the project's unsaved state around the probe; a probe that left a saved project modified is recorded like other reads.",
+          "Not natively qualified; added 1 December 2026 with offline tests of the type filter, getter admission, target selection, bounds and a source guard against mutating calls."
+        ]
+      },
+      "qualification": {
+        "status": "unverified",
+        "evidenceIds": []
+      },
+      "availability": {
+        "status": "conditional",
+        "reasons": [
+          "Requires an attached V21 project; which services a target returns depends on the hardware and the installed products (Startdrive for drive services)."
+        ]
+      },
+      "prerequisites": [
+        "TIA V21 and authorized Windows user for native operations",
+        "An open project with the selected hardware"
       ],
       "acceptanceCriteria": [
         "AC-identity",
