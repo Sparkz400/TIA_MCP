@@ -40,6 +40,11 @@ internal static class HardwarePreservationPathChecks
             .SequenceEqual(new[] { Head, Head + "/items/A", "/projects/P/devices/Other/items/Head", "/projects/P/devices/Other/items/Head/items/A" }),
             "Same names in different devices are not siblings and keep their paths");
         Check(HardwarePathRules.UniqueManifestPaths(Array.Empty<string>()).Length == 0, "No hardware, no paths");
+        Check(HardwarePathRules.UniqueManifestPaths(new[] { Head + "/items/", Head + "/items//items/Child", Head + "/items/B" })
+            .SequenceEqual(new[] { Head + "/items/", Head + "/items//items/Child", Head + "/items/B" }), "An item with an empty name is an ordinary row with its children");
+        Check(HardwarePathRules.UniqueManifestPaths(new[] { Head + "/items/", Head + "/items//items/Child", Head + "/items/", Head + "/items//items/Child" })
+            .SequenceEqual(new[] { Head + "/items/[1]", Head + "/items/[1]/items/Child", Head + "/items/[2]", Head + "/items/[2]/items/Child" }),
+            "Two items with empty names get [1] and [2], and their children follow them");
         try { HardwarePathRules.UniqueManifestPaths(new[] { "/projects/P/devices/D" }); Check(false, "A device path without /items/ is refused"); }
         catch (ArgumentException) { Check(true, "A device path without /items/ is refused"); }
 
@@ -112,6 +117,9 @@ internal static class HardwarePreservationPathChecks
             "A [n] row path itself is no canonical path; the change route reports it as not found");
         Check(Code(() => HardwareEngineeringRules.RequirePreparable("hardware_plug", new JObject { ["hardwarePath"] = Head, ["name"] = "Result Data 32Byte" }, before)) == "ObjectExists",
             "Plugging a module under a name its container already holds is refused at prepare");
+        var logical = (JArray)before.DeepClone(); logical[3]["containerPath"] = null;
+        Check(Code(() => HardwareEngineeringRules.RequirePreparable("hardware_plug", new JObject { ["hardwarePath"] = Head, ["name"] = "Display" }, logical)) == "ObjectExists",
+            "The plug guard also matches a child whose native container is not its tree parent");
         Check(Code(() => HardwareEngineeringRules.RequirePreparable("hardware_plug", new JObject { ["hardwarePath"] = Head, ["name"] = "Display 2" }, before)) == null,
             "Plugging a module under a new name prepares");
         return count;

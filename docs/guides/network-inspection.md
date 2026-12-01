@@ -40,16 +40,6 @@ Controller assignments require the selected PLC's native ownership. Without `sha
 
 All five module/slot/channel/address/controller operations require compilation and a whole-project checkpoint. Their preservation manifest captures all observed hardware paths/type identifiers/slots, reviewed hardware and channel fields, configured address ranges/owners, node settings and exact I/O-system assignments. An operation-specific comparison permits only the reviewed change and its explicitly bounded dependent effects. Unrelated changes fail with `MutationVerificationFailed` and retain the archive. Archive retrieval must match the exact prechange configured manifest before recovery reports success. Unknown vendor payloads and parameters outside the reviewed allowlist are outside this metadata contract.
 
-### Same-named sibling items in the preservation manifest
-
-Sibling device items may share a name (several identical submodules of a PROFINET GSD device, a PC station's CP and its application), and so a canonical hardware path. The preservation manifest gives each such sibling a unique row path with `[n]` (1-based, native order), as `device_inventory` does; its descendants follow that path, and the row keeps `canonicalPath`. Owner references in the manifest use the row path. The manifest is checked at prepare, before anything is written:
-
-- a manifest without unique, nonempty, control-free row paths refuses with `HardwarePreservationUnavailable`;
-- a payload path that names same-named siblings, or an item below one of them, refuses with `AmbiguousTarget` and lists the `[n]` rows: change routes select hardware by canonical path and cannot tell them apart, so rename the siblings in TIA Portal first;
-- `hardware_plug` under a name the container already holds refuses with `ObjectExists`.
-
-A same-named sibling that a change adds or removes renumbers its group, so the comparison after the write reports the renumbered rows and fails closed.
-
 `scripts/qualify_remote_io.py` creates its own scratch CPU and selects an IM 155-6 PN ST and DI module from the installed catalog. It exercises prepared assignment/module/slot/address/channel changes, compilation, a fresh owned TIA/worker reopen, disconnect and archive recovery. It records each gate separately and never treats API availability or a passing pure test as native qualification. The three new feature-catalog entries remain unverified until corresponding native evidence is recorded. The focused `TiaMcp.HardwareEngineering.Tests` suite covers permitted changes and rejection of collateral module, channel, address, controller and second-interface changes.
 
 The first 12 October native attempt (`artifacts/p16n/native-01.json`) found that a newly created IM 155-6 PN ST V6.4 cannot compile before its submodules are assigned. It stopped at the existing `hardware_add` prerequisite with five native unassigned-submodule errors; none of the new operation gates ran. The checkpoint was retrieved successfully and the exact owned TIA process, worker and host exited cleanly. The runner now uses the existing explicit `compile=false, save=false` option only for head/subnet prerequisites and requires full compilation at the first controller assignment. The failed attempt remains preserved.
@@ -434,6 +424,16 @@ verification; recovery still uses the existing exact manifest comparison.
 includes the retained native V21 server fixture, but does not qualify a newly built
 native worker. Broader communication connection engineering is tracked separately
 in the [D08 plan](../plans/expansion-plans/communication-connections.md).
+
+### Same-named sibling items in the preservation manifest
+
+Sibling device items may share a name (several identical submodules of a PROFINET GSD device, a PC station's CP and its application), and so a canonical hardware path. The preservation manifest gives each such sibling a unique row path with `[n]` (1-based, native order), as `device_inventory` does; its descendants follow that path, and the row keeps `canonicalPath`. Owner references in the manifest use the row path. The manifest is checked at prepare, before anything is written:
+
+- a manifest without unique, nonempty, control-free row paths refuses with `HardwarePreservationUnavailable`;
+- a payload path that names same-named siblings, or an item below one of them, refuses with `AmbiguousTarget` and lists the `[n]` rows: change routes select hardware by canonical path and cannot tell them apart, so rename the siblings in TIA Portal first;
+- `hardware_plug` under a name the container already holds refuses with `ObjectExists` (best effort: whether V21 lets a plugged module take a sibling's name is not verified natively).
+
+A same-named sibling that a change adds or removes renumbers its group, so the comparison after the write reports the renumbered rows and fails closed.
 
 ## Configured communication connections
 

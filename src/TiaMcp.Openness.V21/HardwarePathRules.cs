@@ -45,8 +45,9 @@ namespace TiaMcp.Openness.V21
             {
                 string path = canonicalPaths[i] ?? throw new ArgumentException("A hardware path is null.");
                 int split = path.LastIndexOf(items, StringComparison.Ordinal);
-                if (split <= 0 || split + items.Length == path.Length) throw new ArgumentException("Not a device-item path: " + path);
-                // Escaped segments contain no '/', so the parent path is everything before the last "/items/".
+                if (split <= 0) throw new ArgumentException("Not a device-item path: " + path);
+                // Escaped segments contain no '/', so the parent path is everything before the last "/items/". An item with an
+                // empty name has an empty segment (a path ending in "/items/") and is an ordinary sibling.
                 string parentPath = path.Substring(0, split);
                 segments[i] = path.Substring(split + items.Length);
                 while (stack.Count != 0 && !string.Equals(canonicalPaths[stack[stack.Count - 1]], parentPath, StringComparison.Ordinal)) stack.RemoveAt(stack.Count - 1);
