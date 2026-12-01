@@ -4,7 +4,7 @@
   "frozenFrom": {
     "catalog": "contracts/feature-catalog.v1.json",
     "catalogVersion": "0.5.5",
-    "catalogSha256": "1c3481f8958e7aae4eeb5b3691869e94578588a0c25176c2f4d9735b968a1fca",
+    "catalogSha256": "c898fd1b981490f8c9fce9861020355bc52b0afcbad1514c656062bd61603afd",
     "ledger": "docs/plans/release-obligations-20261015.json",
     "ledgerSha256": "5ad6d7bbf56bafce83a0016aaa5e48d0fda369dce536f7e1d1c7ec696ba1146d"
   },
@@ -12,19 +12,19 @@
     21
   ],
   "summary": {
-    "features": 500,
+    "features": 502,
     "support": {
       "descoped": 1,
       "limited": 347,
       "shipped": 116,
       "unavailable_target": 12,
-      "unqualified": 24
+      "unqualified": 26
     },
     "cells": {
       "blocked": 72,
       "bound": 2105,
       "descoped": 3,
-      "open": 75
+      "open": 84
     },
     "openCellsByOwner": {
       "D06": {
@@ -42,6 +42,10 @@
       "D12": {
         "role": "Security and web",
         "open": 10
+      },
+      "D14": {
+        "role": "Safety",
+        "open": 9
       },
       "D16": {
         "role": "Physical runtime",
@@ -1807,6 +1811,36 @@
           "evidenceIds": [
             "local.safety_changes.20261028"
           ]
+        }
+      ]
+    },
+    {
+      "featureId": "safety_review",
+      "domain": "safety",
+      "mcpTools": [
+        "safety_review"
+      ],
+      "changeKind": null,
+      "support": "unqualified",
+      "owners": [
+        "D14"
+      ],
+      "evidenceIds": [],
+      "cells": [
+        {
+          "gate": "AC-identity",
+          "status": "open",
+          "evidenceIds": []
+        },
+        {
+          "gate": "AC-completeness",
+          "status": "open",
+          "evidenceIds": []
+        },
+        {
+          "gate": "AC-evidence",
+          "status": "open",
+          "evidenceIds": []
         }
       ]
     },
@@ -5947,6 +5981,54 @@
           "evidenceIds": [
             "local.safety.drive-tags-bool.20261112"
           ]
+        }
+      ]
+    },
+    {
+      "featureId": "change.safety_fio_status_block_generate",
+      "domain": "safety",
+      "mcpTools": [
+        "change_prepare",
+        "change_apply",
+        "change_status",
+        "change_restore"
+      ],
+      "changeKind": "safety_fio_status_block_generate",
+      "support": "unqualified",
+      "owners": [
+        "D14"
+      ],
+      "evidenceIds": [],
+      "cells": [
+        {
+          "gate": "AC-identity",
+          "status": "open",
+          "evidenceIds": []
+        },
+        {
+          "gate": "AC-preserve",
+          "status": "open",
+          "evidenceIds": []
+        },
+        {
+          "gate": "AC-preview",
+          "status": "open",
+          "evidenceIds": []
+        },
+        {
+          "gate": "AC-native",
+          "status": "open",
+          "evidenceIds": []
+        },
+        {
+          "gate": "AC-recovery",
+          "status": "open",
+          "evidenceIds": []
+        },
+        {
+          "gate": "AC-evidence",
+          "status": "open",
+          "evidenceIds": []
         }
       ]
     },

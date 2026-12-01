@@ -90,6 +90,17 @@ namespace TiaMcp.Openness.V21
             return (null, "PROFIsafe telegram " + (telegram?.ToString(CultureInfo.InvariantCulture) ?? "unknown") + ": the user data length is not established here.");
         }
 
+        /// <summary>The ranges with drives' PROFIsafe telegrams added. A device item range that lies wholly inside a telegram range of the
+        /// same direction is the telegram's own submodule seen through the hardware walk; the telegram row replaces it.</summary>
+        internal static List<Range> WithDriveTelegrams(IEnumerable<Range> ranges, IEnumerable<Range> telegrams)
+        {
+            var added = (telegrams ?? Enumerable.Empty<Range>()).ToList();
+            var kept = ranges.Where(range => range.Kind == KindFDriveTelegram || !added.Any(telegram => telegram.IoType == range.IoType &&
+                range.StartByte * 8 >= telegram.StartByte * 8 && range.StartByte * 8 + range.LengthBits <= telegram.StartByte * 8 + telegram.LengthBits)).ToList();
+            kept.AddRange(added);
+            return kept;
+        }
+
         private sealed class Hit
         {
             internal Range Range;
