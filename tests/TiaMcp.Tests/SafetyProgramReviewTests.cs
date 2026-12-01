@@ -215,6 +215,17 @@ internal static class SafetyProgramReviewTests
         Check.Equal("3,4", string.Join(",", view[1]["unusedActiveChannels"]!.Select(c => c.Value<int>("number"))));
         Check.Equal("1oo2", SafetyProgramRules.Evaluation("Value1oo2EvaluationEquivalent")); Check.Equal("1oo1", SafetyProgramRules.Evaluation("Value1oo1Evaluation"));
         Check.Equal(0, ((JArray)SafetyProgramRules.ChannelReview(new JArray(fdq), context.Ranges, rows, false)[0]!["unusedActiveChannels"]!).Count);
+        // A module whose channels are always activated (Failsafe_Activated read-only, the editor shows "always activated"):
+        // unused active channels are listed for information only, not as findings.
+        var fixedFdq = SafetyProgramRules.ChannelParameters(Fdq, "FDQ", new JObject(), Enumerable.Range(0, 8).Select(n => (n, "Output", "Digital", Fdq + "/channels/" + n,
+            new JObject { ["Failsafe_Activated"] = "Active", ["Failsafe_Activated@access"] = "Read" })));
+        var fixedView = (JObject)SafetyProgramRules.ChannelReview(new JArray(fixedFdq), context.Ranges, rows, true)[0]!;
+        Check.Equal(0, ((JArray)fixedView["unusedActiveChannels"]!).Count);
+        Check.Equal("1,2,3,4,5,6,7", string.Join(",", fixedView["unusedAlwaysActiveChannels"]!.Select(c => c.Value<int>("number"))));
+        Check.Equal(true, fixedView["channels"]![3]!.Value<bool>("activationFixed"));
+        var fixedReview = SafetyProgramRules.Review("/p", new JArray(), new JArray(), new List<SafetyProgramRules.ReviewedBlock> { new() { Name = "F_Main", Document = XDocument.Parse(MainBlock()) } }, context, null,
+            new JArray(fixedFdq), "2026-12-01T00:00:00Z", new JArray());
+        Check.Equal(false, ((JArray)fixedReview["findings"]!).Any(f => f.Value<string>("code") == "UnusedActiveFChannel"));
         // PROFIsafe destination addresses: unique, a duplicate and an unreadable one.
         var unique = SafetyProgramRules.DestinationCheck(new JArray(new JObject { ["path"] = Fdi, ["address"] = 65534 }, new JObject { ["path"] = Fdq, ["address"] = 65533 }, new JObject { ["path"] = Drive, ["address"] = 65530 }));
         Check.Equal(0, ((JArray)unique["duplicates"]!).Count);

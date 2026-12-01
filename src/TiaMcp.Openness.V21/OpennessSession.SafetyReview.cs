@@ -302,7 +302,12 @@ namespace TiaMcp.Openness.V21
         {
             var result = new JObject();
             foreach (var row in InspectionAttributes(target, budget, warnings, path, include: IsFailsafeAttribute).OfType<JObject>())
-                if (row.Value<bool?>("valueCaptured") == true && row.Value<string>("name") is string name) result[name] = row["value"]?.DeepClone();
+                if (row.Value<bool?>("valueCaptured") == true && row.Value<string>("name") is string name)
+                {
+                    result[name] = row["value"]?.DeepClone();
+                    // A read-only activation is fixed by the module (the editor shows "always activated"), not a missing write route.
+                    if (name == "Failsafe_Activated" && row.Value<string>("accessMode") == "Read") result[name + "@access"] = "Read";
+                }
             return result;
         }
     }

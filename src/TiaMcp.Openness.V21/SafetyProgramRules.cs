@@ -619,6 +619,7 @@ namespace TiaMcp.Openness.V21
                 var view = new JArray();
                 var pairs = new JArray();
                 var unused = new JArray();
+                var unusedFixed = new JArray();
                 foreach (var direction in channels.GroupBy(c => c.Value<string>("ioType"), StringComparer.Ordinal))
                 {
                     var list = direction.OrderBy(c => c.Value<int>("number")).ToList();
@@ -629,6 +630,7 @@ namespace TiaMcp.Openness.V21
                     {
                         int number = channel.Value<int>("number");
                         bool? active = Activated(Attribute(channel, "Failsafe_Activated"));
+                        bool activationFixed = Attribute(channel, "Failsafe_Activated@access")?.ToString() == "Read";
                         string evaluation = evaluations[number];
                         int? partner = evaluation == "1oo2" ? (number < half ? number + half : number - half) : (int?)null;
                         if (partner != null && (!evaluations.TryGetValue(partner.Value, out var other) || other != "1oo2")) partner = null;
@@ -644,13 +646,16 @@ namespace TiaMcp.Openness.V21
                         }
                         var item = new JObject
                         {
-                            ["number"] = number, ["ioType"] = direction.Key, ["type"] = channel["type"], ["activated"] = active, ["evaluation"] = evaluation, ["pairedWith"] = partner,
+                            ["number"] = number, ["ioType"] = direction.Key, ["type"] = channel["type"], ["activated"] = active, ["activationFixed"] = activationFixed,
+                            ["evaluation"] = evaluation, ["pairedWith"] = partner,
                             ["discrepancyTime"] = Attribute(channel, "Failsafe_DiscrepancyTime")?.DeepClone(), ["discrepancyBehavior"] = Attribute(channel, "Failsafe_DiscrepancyBehavior")?.DeepClone(),
                             ["sensorSupply"] = Attribute(channel, "Failsafe_SensorSupply")?.DeepClone(), ["derivedAddress"] = address, ["usedBySafetyProgram"] = used,
                         };
                         view.Add(item);
                         if (partner != null && number < partner.Value) pairs.Add(new JArray(number, partner.Value));
-                        if (operandsComplete && active == true && used == false) unused.Add(new JObject { ["number"] = number, ["ioType"] = direction.Key, ["derivedAddress"] = address });
+                        // A channel the module always activates cannot be switched off, so it is listed for information, not as a finding.
+                        if (operandsComplete && active == true && used == false)
+                            (activationFixed ? unusedFixed : unused).Add(new JObject { ["number"] = number, ["ioType"] = direction.Key, ["derivedAddress"] = address });
                     }
                 }
                 result.Add(new JObject
@@ -659,6 +664,7 @@ namespace TiaMcp.Openness.V21
                     ["channels1oo1"] = new JArray(view.OfType<JObject>().Where(c => c.Value<string>("evaluation") == "1oo1").Select(c => c["number"])),
                     ["deactivated"] = new JArray(view.OfType<JObject>().Where(c => c.Value<bool?>("activated") == false).Select(c => c["number"])),
                     ["unusedActiveChannels"] = unused,
+                    ["unusedAlwaysActiveChannels"] = unusedFixed,
                     ["basis"] = "Channel bits and 1oo2 pairs are derived (channel n is bit n of the user data; pairs n and n + half the channels), not read from TIA.",
                 });
             }

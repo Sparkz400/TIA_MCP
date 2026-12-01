@@ -522,7 +522,12 @@ records; they were not re-run on those days.
 
 ### G-016: Activate or deactivate a channel of an F-I/O module
 
-- **Status:** open
+- **Status:** withdrawn (2026-12-01): not a gap. On the ET 200SP F-DQ 8x24VDC PP HF the TIA Portal
+  editor itself greys out "Activated" with the tooltip that the channel is always activated on this
+  F-module, so the read-only access mode reflects a fixed module property, not a withheld write.
+  `safety_review` therefore lists such channels as `unusedAlwaysActiveChannels` instead of reporting
+  `UnusedActiveFChannel`. Whether F-modules with a switchable activation (e.g. the F-DI) expose it as
+  `ReadWrite` is still to be recorded; reopen only if such a module refuses the write.
 - **Area:** Safety
 - **Found:** 2026-12-01, TIA Portal V21, `Siemens.Engineering.Base` (`Siemens.Engineering.HW.Channel`)
 - **Missing:** Writing the activation of an F-I/O channel. The channel objects of an
