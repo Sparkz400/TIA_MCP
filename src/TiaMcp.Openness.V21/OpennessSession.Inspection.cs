@@ -266,6 +266,7 @@ namespace TiaMcp.Openness.V21
 
         private JObject HardwareInspect(JObject args)
         {
+            if (args.Value<bool?>("topology") == true) return HardwareTopologyReview(args);
             var project = SelectProject(args);
             string wanted = args.Value<string>("hardwarePath");
             var lookup = new ScanBudget(50000);

@@ -40,7 +40,8 @@ namespace TiaMcp.Openness.V21
             if (change.Kind == "hmi_dynamization_create") return PrepareHmiEngineeringMutation(change, project);
             if (change.Kind == "hmi_event_handler_create") return PrepareHmiEngineeringMutation(change, project);
             if (change.Kind == "hmi_text_list_import") return PrepareHmiTextListImportMutation(change, project);
-            if (ChangeBatchRules.IsBatch(change.Kind, change.Payload)) return PrepareChangeBatch(change, project);
+            // hardware_port_connect handles its own items (a cabling list, PnTopologyRules): the shared batch takes one software scope.
+            if (change.Kind != "hardware_port_connect" && ChangeBatchRules.IsBatch(change.Kind, change.Payload)) return PrepareChangeBatch(change, project);
             var payload = change.Payload;
             var preview = new JObject { ["effects"] = new JArray(), ["warnings"] = new JArray() };
             var effects = (JArray)preview["effects"];
@@ -257,8 +258,18 @@ namespace TiaMcp.Openness.V21
                 {
                     var item = ChangeHardware(project, payload);
                     change.AttributeTarget = item.Item;
-                    HardwareEngineeringRules.RequireProfileWritable(ReadItemProfile(item.Item, out string profilePath), profilePath, null, ChangeObject(payload, "attributes").Properties().Select(property => property.Name));
-                    preview["attributeChanges"] = PrepareAttributes(item.Item, ChangeObject(payload, "attributes"), HardwareWriteAttributes);
+                    var requested = ChangeObject(payload, "attributes");
+                    if (PnTopologyRules.ReplacementAttributes.Any(name => requested[name] != null))
+                    {
+                        var network = item.Item.GetService<NetworkInterface>();
+                        bool controller = network != null && network.IoControllers.Count != 0;
+                        bool? replacement = controller && Declares(item.Item, PnTopologyRules.DeviceReplacement) && item.Item.GetAttribute(PnTopologyRules.DeviceReplacement) is bool value ? value : (bool?)null;
+                        PnTopologyRules.RequireReplacementRequest(requested, controller, replacement);
+                        ((JArray)preview["warnings"]).Add("Device replacement without exchangeable medium needs the topology (port interconnections) of every IO device that supports it; hardware_inspect topology: true lists the devices the compile would warn about. " +
+                            "These two interface attributes are written natively but were not exercised natively yet; the readback and the device compile decide.");
+                    }
+                    HardwareEngineeringRules.RequireProfileWritable(ReadItemProfile(item.Item, out string profilePath), profilePath, null, requested.Properties().Select(property => property.Name));
+                    preview["attributeChanges"] = PrepareAttributes(item.Item, requested, HardwareAttributeKindWrites);
                     effects.Add(new JObject { ["hardwarePath"] = item.Path });
                     break;
                 }

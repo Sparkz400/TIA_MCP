@@ -38,6 +38,10 @@ namespace TiaMcp.Openness.V21
             // A PROFINET interface's InterfaceOperatingModes flags: "IoController, IoDevice" makes an S7-1500 CPU an I-device.
             "InterfaceOperatingMode"
         }, StringComparer.Ordinal);
+        // What hardware_attributes writes: the reviewed subset plus the device-replacement options of an IO-controller PROFINET
+        // interface (PnTopologyRules.ReplacementAttributes). Preservation manifests of the other hardware kinds keep capturing
+        // HardwareWriteAttributes only. Declared after HardwareWriteAttributes: static fields of one file initialize in order.
+        private static readonly HashSet<string> HardwareAttributeKindWrites = new HashSet<string>(HardwareWriteAttributes.Concat(PnTopologyRules.ReplacementAttributes), StringComparer.Ordinal);
         private static readonly HashSet<string> NetworkWriteAttributes = new HashSet<string>(new[]
         {
             "Address", "SubnetMask", "RouterAddress", "UseRouter", "UseIpProtocol", "IpProtocolSelection",
