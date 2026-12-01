@@ -189,6 +189,11 @@ public sealed partial class TiaTools
     public Task<CallToolResult> HardwareGsdExport(string hardwarePath, string designation, CancellationToken cancellationToken, string? description = null, string? projectName = null)
         => Call("hardware_gsd_export", new { hardwarePath, designation, description, projectName, artifactDirectory = ExportDirectory }, cancellationToken);
 
+    [McpServerTool(Name = "hardware_service_probe", ReadOnly = true, Destructive = false, OpenWorld = false)]
+    [Description("Discovery aid for hardware no typed route reaches: ask one exact hardwarePath (device item or device) for every public Openness service type (GetService<T> over the Siemens.Engineering assemblies) and list its native service, composition and action infos. Per returned service: runtime type, simple property values, attributes, method signatures (never invoked). includeSubitems adds the items below it, maxItems 1..64 targets. Never sets, invokes, creates, deletes, exports or saves.")]
+    public Task<CallToolResult> HardwareServiceProbe(string hardwarePath, CancellationToken cancellationToken, string? projectName = null, bool includeSubitems = false, int maxItems = 8)
+        => Call("hardware_service_probe", new { hardwarePath, projectName, includeSubitems = includeSubitems ? true : (bool?)null, maxItems }, cancellationToken);
+
     [McpServerTool(Name = "technology_read", ReadOnly = true, Destructive = false, OpenWorld = false)]
     [Description("Inspect offline technology objects and exposed parameters. Select technologyName or technologyPath to inspect a specific object; absent selectors enumerate the PLC's objects.")]
     public Task<CallToolResult> TechnologyRead(CancellationToken cancellationToken, string? technologyName = null, string? technologyPath = null, string? projectName = null, string? plcPath = null, int maxItems = 500, string? parameterPrefix = null, bool exportXml = false)
