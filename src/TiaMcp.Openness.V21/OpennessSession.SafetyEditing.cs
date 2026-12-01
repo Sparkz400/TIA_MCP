@@ -74,7 +74,8 @@ namespace TiaMcp.Openness.V21
         // Returns true only when this apply logged on, so only then does it log off (SafetyLogoff).
         private bool SafetyLogin(EngineeringChange change)
         {
-            if (!IsSafetyBlockChange(change)) return false;
+            // The F-block changes and every other safety change whose prepare recorded a login route (PrepareSafetyLogin).
+            if (!IsSafetyBlockChange(change) && change.Preview?["safetyLogin"] == null) return false;
             var plc = SelectPlc(change.Selector);
             var administration = SafetyAdministrationFor(plc.Software) ?? throw new BridgeException("UnsupportedCapability", "No SafetyAdministration service is available on the selected PLC CPU.");
             if (!administration.IsSafetyOfflineProgramPasswordSet || administration.IsLoggedOnToSafetyOfflineProgram) return false;
@@ -155,8 +156,15 @@ namespace TiaMcp.Openness.V21
                 { row["reviewUnavailable"] = error.Message; }
                 blocks.Add(row);
             }
+            // A regenerated global F-I/O status block is a block of the review; its previous version stays in the checkpoint archive.
+            foreach (var generated in change.Readbacks.OfType<JObject>().Where(row => row.Value<string>("role") == "fio-status-block"))
+                blocks.Add(new JObject { ["name"] = generated["name"], ["action"] = generated.Value<bool?>("existedBefore") == true ? "regenerated" : "created",
+                    ["programmingLanguage"] = generated["programmingLanguage"], ["afterArtifact"] = generated["afterArtifact"]?.DeepClone(),
+                    ["beforeInCheckpointArchive"] = generated.Value<bool?>("existedBefore") == true });
             var review = SafetyReviewRules.Review(change.Id, change.Kind, plc.Path, blocks, change.Preview["safetyBefore"] as JObject, change.SafetyAfter,
                 DateTime.UtcNow.ToString("O", CultureInfo.InvariantCulture));
+            var details = SafetyChangeDetails(change);
+            if (details.Count > 0) review["details"] = details;
             string json = Path.Combine(change.Directory, "safety-review.json"), text = Path.Combine(change.Directory, "safety-review.txt");
             File.WriteAllText(json, review.ToString(Newtonsoft.Json.Formatting.Indented), new UTF8Encoding(false));
             File.WriteAllText(text, SafetyReviewRules.Text(review), new UTF8Encoding(false));

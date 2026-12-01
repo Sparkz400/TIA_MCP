@@ -101,13 +101,15 @@ namespace TiaMcp.Openness.V21
             string name = ChangeText(change.Payload, "memberName", 128);
             bool constant = change.Kind.StartsWith("constant_", StringComparison.Ordinal);
             IEngineeringObject member = constant ? (IEngineeringObject)table.UserConstants.FirstOrDefault(item => item.Name == name) : table.Tags.FirstOrDefault(item => item.Name == name);
-            // A safety tag takes one edit only, asked for explicitly: a single tag_set that renames it (SafetyTagRenameRules).
-            bool rename = SafetyTagRenameRules.Requested(change.Kind, change.Payload);
-            if (member is PlcTag tag && tag.IsSafety && !rename)
+            // A safety-program tag takes one edit, asked for explicitly with a single tag_set (SafetyTagRenameRules): a safety tag's rename,
+            // or the address change of a tag the safety program uses (a standard one too: the field case is a safety output on standard I/O).
+            bool acknowledged = SafetyTagRenameRules.Requested(change.Kind, change.Payload);
+            string route = acknowledged ? SafetyTagRenameRules.Route(change.Payload["attributes"] as JObject) : null;
+            if (member is PlcTag tag && tag.IsSafety && !acknowledged)
                 throw new BridgeException("SafetyBoundary", "Safety tags are excluded from generic tag edits and deletion, including tags in standard PLC tables. " +
-                    "Only a rename is available: a single tag_set with safetyAcknowledged=true and attributes containing only Name.");
-            if (rename && member is PlcTag standard && !standard.IsSafety)
-                throw new BridgeException("InvalidRequest", "safetyAcknowledged=true selects a safety tag, and " + name + " is a standard tag. Omit safetyAcknowledged.");
+                    "A single tag_set with safetyAcknowledged=true takes Name alone (a rename) or LogicalAddress alone (an address change into F-I/O user data).");
+            if (route == SafetyTagRenameRules.RouteRename && member is PlcTag standard && !standard.IsSafety)
+                throw new BridgeException("InvalidRequest", "safetyAcknowledged=true with Name selects a safety tag, and " + name + " is a standard tag. Omit safetyAcknowledged.");
             return member ?? throw new BridgeException("ObjectNotFound", "No editable " + (constant ? "user constant" : "tag") + " has the exact memberName. System constants are excluded.");
         }
 
@@ -133,7 +135,9 @@ namespace TiaMcp.Openness.V21
                 if (attrs.Count == 0) throw new BridgeException("InvalidRequest", "attributes must contain at least one editable field.");
                 var allow = TagEditAttributes(change, plc, member, attrs);
                 if (attrs["Name"] != null) RejectTagNameCollision(change, plc, ChangeText(attrs, "Name", 128), member);
-                if (member is PlcTag safetyTag && safetyTag.IsSafety)
+                bool addressRoute = SafetyTagRenameRules.Requested(change.Kind, change.Payload) && SafetyTagRenameRules.Route(attrs) == SafetyTagRenameRules.RouteAddress;
+                if (addressRoute) PrepareSafetyTagAddress(change, plc, (PlcTag)member, ChangeText(attrs, "LogicalAddress", 1024), preview);
+                else if (member is PlcTag safetyTag && safetyTag.IsSafety)
                 {
                     preview["safetyBefore"] = ReadSafety(plc.Software);
                     preview["safetyTagRename"] = new JObject { ["memberName"] = safetyTag.Name, ["newName"] = attrs.Value<string>("Name"),
@@ -141,7 +145,7 @@ namespace TiaMcp.Openness.V21
                     ((JArray)preview["warnings"]).Add("Renames a safety tag. Blocks of the safety program that use it must be compiled again, and the safety program signatures can change. " +
                         "Nothing here validates, accepts or approves the safety program; address and data type are not changed.");
                 }
-                if (change.Kind == "tag_set" && attrs["LogicalAddress"] != null) RejectFIoAddresses(plc, new[] { ChangeText(attrs, "LogicalAddress", 1024) });
+                if (change.Kind == "tag_set" && attrs["LogicalAddress"] != null && !addressRoute) RejectFIoAddresses(plc, new[] { ChangeText(attrs, "LogicalAddress", 1024) });
                 change.AttributeTarget = member;
                 ((JArray)preview["effects"]).Add(new JObject { ["memberName"] = change.Payload["memberName"], ["attributes"] = PrepareAttributes(member, attrs, allow) });
             }
@@ -168,7 +172,9 @@ namespace TiaMcp.Openness.V21
             else
             {
                 var attrs = ChangeObject(change.Payload, "attributes");
-                if (change.Kind == "tag_set" && attrs["LogicalAddress"] != null) RejectFIoAddresses(plc, new[] { ChangeText(attrs, "LogicalAddress", 1024) });
+                bool addressRoute = SafetyTagRenameRules.Requested(change.Kind, change.Payload) && SafetyTagRenameRules.Route(attrs) == SafetyTagRenameRules.RouteAddress;
+                if (change.Kind == "tag_set" && attrs["LogicalAddress"] != null && !addressRoute) RejectFIoAddresses(plc, new[] { ChangeText(attrs, "LogicalAddress", 1024) });
+                if (addressRoute) { ApplySafetyTagAddress(change, plc, table, (PlcTag)member, attrs); return; }
                 var safetyTag = member is PlcTag candidate && candidate.IsSafety ? candidate : null;
                 string address = safetyTag?.LogicalAddress, dataType = safetyTag?.DataTypeName;
                 ApplyAttributes(member, attrs, TagEditAttributes(change, plc, member, attrs));
@@ -194,8 +200,11 @@ namespace TiaMcp.Openness.V21
         /// program writable: its address and data type belong to the F-I/O configuration.</summary>
         private static HashSet<string> TagEditAttributes(EngineeringChange change, PlcSelection plc, IEngineeringObject member, JObject attrs)
         {
-            if (!(member is PlcTag tag) || !tag.IsSafety)
+            bool acknowledged = change.Kind == "tag_set" && change.Payload["safetyAcknowledged"]?.Type == JTokenType.Boolean && change.Payload.Value<bool>("safetyAcknowledged");
+            if (!(member is PlcTag tag) || (!tag.IsSafety && !acknowledged))
                 return new HashSet<string>(new[] { "Name", "DataTypeName", change.Kind == "constant_set" ? "Value" : "LogicalAddress" }, StringComparer.Ordinal);
+            // The address route checks the safety program login and its target in PrepareSafetyTagAddress/ApplySafetyTagAddress.
+            if (SafetyTagRenameRules.Route(attrs) == SafetyTagRenameRules.RouteAddress) return new HashSet<string>(new[] { "LogicalAddress" }, StringComparer.Ordinal);
             SafetyTagRenameRules.RequireNameOnly(attrs);
             EnsureSafetyWritable(plc.Software);
             return new HashSet<string>(new[] { "Name" }, StringComparer.Ordinal);

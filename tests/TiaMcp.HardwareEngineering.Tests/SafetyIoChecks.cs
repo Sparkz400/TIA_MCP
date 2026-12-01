@@ -132,6 +132,18 @@ internal static class SafetyIoChecks
         Check(left.Count == 1 && left[0].Value<string>("tagName") == "Out_MainContactor", "operands in a range are listed for an address change");
         Check(SafetyIoRules.OperandsIn(check, "Input", 2000, 16).Count == 0, "operands of the other direction are not");
         Check(SafetyIoRules.RangeText(new SafetyIoRules.Range { IoType = "Input", StartByte = 4, LengthBits = 3 }) == "I 4.0..4.2", "a bit range prints with bits");
+
+        // A drive's PROFIsafe submodule seen by the hardware walk gives way to its telegram row.
+        var walk = new List<SafetyIoRules.Range>
+        {
+            new SafetyIoRules.Range { Path = Drive + "/items/Safety", Kind = SafetyIoRules.KindStandard, IoType = "Input", StartByte = 100, LengthBits = 48 },
+            new SafetyIoRules.Range { Path = Drive + "/items/Std1", Kind = SafetyIoRules.KindStandard, IoType = "Input", StartByte = 106, LengthBits = 32 },
+        };
+        var telegram = hardware.Where(range => range.Kind == SafetyIoRules.KindFDriveTelegram && range.IoType == "Input").ToList();
+        var merged = SafetyIoRules.WithDriveTelegrams(walk, telegram);
+        Check(merged.Count == 2 && merged.Any(range => range.Path.EndsWith("/items/Std1", StringComparison.Ordinal)) && merged.Any(range => range.Kind == SafetyIoRules.KindFDriveTelegram),
+            "a drive's telegram replaces its own submodule range and keeps the standard telegram");
+        Check(SafetyIoRules.Classify("%I100.0", merged).Value<string>("verdict") == SafetyIoRules.VerdictFUserData, "after the merge the S_ZSW1 bit is user data, not a straddle");
         return count;
     }
 }

@@ -37,16 +37,17 @@ internal static class WorkerSafetyGuard
 
     // The safety policy, in metadata: a call into Siemens.Engineering.Safety (the safety administration, settings, runtime groups,
     // signatures and printout) must be a property getter or one of the members below. So the worker may read, enumerate, print and log
-    // on to and off from the safety offline program (an F-block change), but never sets, changes or revokes the safety password,
-    // allows disabling safety mode, writes a safety setting, the block number ranges or a runtime group, creates or deletes a runtime
-    // group, regenerates an F-I/O status block, cleans up the F-compile result or confirms a safety program download. A call through
+    // on to and off from the safety offline program (an F-block change), and regenerate a runtime group's global F-I/O status block
+    // (safety_fio_status_block_generate: acknowledged, compiled, reviewed and accepted in TIA like an F-block change), but never sets,
+    // changes or revokes the safety password, allows disabling safety mode, writes a safety setting, the block number ranges or a runtime
+    // group, creates or deletes a runtime group, cleans up the F-compile result or confirms a safety program download. A call through
     // the generic IEngineeringObject interface names that interface, not the safety type, and is outside this check.
     internal const string SafetyNamespace = "Siemens.Engineering.Safety.";
 
     internal static readonly string[] SafetyCallsAllowed =
     [
         "GetEnumerator", "Find", "Contains", "IndexOf", "Equals", "GetHashCode", "ToString",
-        "LoginToSafetyOfflineProgram", "LogoffFromSafetyOfflineProgram", "Print",
+        "LoginToSafetyOfflineProgram", "LogoffFromSafetyOfflineProgram", "Print", "GenerateGlobalFIOStatusBlock",
     ];
 
     /// <summary>Null when a call target is allowed, else why not. description is TypeNames.Describe's "Type.Member(Parameters):Return".</summary>
@@ -54,7 +55,7 @@ internal static class WorkerSafetyGuard
     {
         if (!description.StartsWith(SafetyNamespace, StringComparison.Ordinal)) return null;
         if (methodName.StartsWith("get_", StringComparison.Ordinal) || SafetyCallsAllowed.Contains(methodName, StringComparer.Ordinal)) return null;
-        return "calls " + description + ", which is not a reviewed read, login, logoff or printout of the safety program";
+        return "calls " + description + ", which is not a reviewed read, login, logoff, printout or F-I/O status block generation of the safety program";
     }
 
     internal static void VerifyNoSafetyWeakening(string path)

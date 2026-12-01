@@ -330,9 +330,54 @@ and a standard FB numbered inside the FB range):
 - [ ] **Safety login for the other safety kinds:** `safety_fparameter_set`, `safety_drive_tags` and the safety
   tag rename still refuse a password-protected safety program that TIA is not logged on to; give them the
   `safetyCredential` route of the F-block changes (`safety_fparameter_set` refuses every extra payload field today).
-- [ ] **Global F-I/O status block:** `RuntimeGroup.GenerateGlobalFIOStatusBlock()` is public in V21 ("creates a
-  global F-I/O status block or overrides it if it already exists"). Decide whether a change kind should
-  regenerate it after an F-I/O change (the second field warning), and qualify it with signatures before and after.
+- [x] **Global F-I/O status block:** decided and built offline on 1 December as the change kind
+  `safety_fio_status_block_generate`; its native checks are under
+  [safety program review and F-I/O addresses](#safety-program-review-and-f-io-addresses-1-december).
+
+## Safety program review and F-I/O addresses (1 December)
+
+A read-only review of a field F-CPU found every safety output tag of the main F-block on the 16-bit control word
+of a standard GSD IO device, while the F-DQ had been moved to another address; the F-compile reported only that
+the F-I/O hardware configuration had changed. `safety_review`, `safety_inspect fioTagCheck`, the address change of
+a safety-program tag (`tag_set`), of an F-module (`hardware_address_set`) and `safety_fio_status_block_generate`
+were built offline on 1 December ([guide](guides/engineering-workflows.md#reviewing-the-safety-program); rules in
+`SafetyIoRules` and `SafetyProgramRules`, tests on hand-written fixtures). The worker guard now admits
+`RuntimeGroup.GenerateGlobalFIOStatusBlock` beside the reads, login, logoff and printout. None of it has run
+natively. Native checks on an owned F-CPU fixture: a CPU 1511F-1 PN with an ET 200SP F-DI 8x24VDC HF and
+F-DQ 4x24VDC/2A PM HF, a standard IO device (a GSD submodule with a 16-bit output word is enough), a G120C with
+PROFIsafe telegram 30, and a main safety block with `ESTOP1`, `FDBACK` (its `ERROR` on a temp only), `ACK_GL`
+fed from a standard DB and a coil writing a tag on the standard device's output word:
+
+- [ ] **F-module address ranges:** `hardware_inspect` of the F-DI and F-DQ: does `Address.Length` include the
+  PROFIsafe status/control byte and CRC (the review assumes user data first, then 1 + CRC bytes, from
+  `Failsafe_F_CRC_Length`)? Record input and output lengths, `Failsafe_F_CRC_Length`, `Failsafe_FIODBName` and on
+  which item (module or subitem) the addresses sit; check that the CPU itself does not expose
+  `Failsafe_FDestinationAddress` (its integrated I/O would then count as F-module).
+- [ ] **Channel addresses (candidate gap G-016):** the typed V21 API has no address on `Channel` (members
+  `Number`, `IoType`, `Type`) and only start and length on `Address` (`Siemens.Engineering.Base.xml`), so the
+  user-data length of an F-module is derived. Read `GetAttributeInfos` of a `Channel` of the F-DI: if no attribute
+  gives the channel's or value status's bit address, add the gap entry (the editor shows them in the module's
+  "IO tags" tab); if one does, use it instead of the derivation.
+- [ ] **Failsafe channel parameters:** which object declares `Failsafe_SensorEvaluation`,
+  `Failsafe_DiscrepancyBehavior`, `Failsafe_DiscrepancyTimeUnlimited`, the discrepancy time and `Failsafe_Activated`
+  on the F-DI (module with `_n` suffix, `Channel`, or a subitem); `safety_review` `fChannelParameters` should show
+  them per channel. The value types are public enums in V21, so no gap is recorded for the evaluation mode.
+- [ ] **safety_review on the fixture:** the tag on the standard output word is `standardModule` (critical, naming
+  the device), the F-DQ is in `unusedFIo`, the drive's S_STW1 bit tag is `fUserData` under `driveTelegrams`,
+  `FDBACK.ERROR` is `unreported`, `ACK_GL.ACK_GLOB` is `standardData`. Export the F-blocks as fixtures and compare
+  the FlgNet parse (coil operands, box outputs, instance members) with the hand-written fixture.
+- [ ] **Tag address change:** `tag_set` with `safetyAcknowledged` and `LogicalAddress` alone moves the standard
+  tag into the F-DQ's user data: it reads back as a safety tag, the compile passes, `safetyAfter` shows changed
+  signatures and the review record names the move; refusals for the frame, the standard device, the other
+  direction and a tag no F-block uses; `change_restore` returns the old address.
+- [ ] **F-module address change:** `hardware_address_set` with `safetyAcknowledged` moves the F-DQ: check whether
+  TIA couples its input and output start (the preservation check would then refuse the coupled change and
+  leave `recovery_required`), whether the F-I/O DB is renamed after the compile, and that
+  `Failsafe_FParameterSignatureWithAddresses` changes in the readback; the drive's telegram stays refused.
+- [ ] **Regenerate the global F-I/O status block:** `safety_fio_status_block_generate` on the fixture's runtime
+  group, first without and then with an existing status block: the returned block's name, language and number,
+  the `blockChanges` list, the export, the compile of every device and the signatures; with a safety program
+  password, the `safetyCredential` route. Check whether the call needs the safety program login at all.
 
 ## Slow batch changes (30 November)
 
@@ -630,7 +675,7 @@ scripts/CI clean-up). Nothing here was qualified natively: the changes are cover
 
 ### Open matrix rows by owner
 
-Catalog `0.5.5` (the matrix's `frozenFrom.catalogVersion`, read on 26 November): 75 open cells in 24 `unqualified` rows, each row under its first owner (the matrix summary counts a shared row once per owner, so it also lists X08 with 9, L02 with 3 and L06 with 3); the matrix has 2,105 bound, 72 blocked and 3 descoped cells (the descoped cells were deferred until 25 November). Blocked rows are not listed, the descoped row is under [deferred rows](#deferred-rows). The blocker named is the one the catalog records (availability and limitations). The 29 October runs are in the [verification record](verification/native-reruns-20261029.md). Counted from `docs/plans/release-matrix.v1.json` by script on 26 November, after the [native runs of 26 November](verification/native-runs-20261126.md) bound 25 cells (the rows added from 14 to 20 November had none before); the 10 November reconciliation (catalog `0.4.180`, 28 open cells in 6 rows) is superseded by the rows added since, none of them with catalog evidence.
+Catalog `0.5.5` (the matrix's `frozenFrom.catalogVersion`, read on 26 November): 84 open cells in 26 `unqualified` rows, each row under its first owner (the matrix summary counts a shared row once per owner, so it also lists X08 with 9, L02 with 3 and L06 with 3); the matrix has 2,105 bound, 72 blocked and 3 descoped cells (the descoped cells were deferred until 25 November). Blocked rows are not listed, the descoped row is under [deferred rows](#deferred-rows). The blocker named is the one the catalog records (availability and limitations). The 29 October runs are in the [verification record](verification/native-reruns-20261029.md). Counted from `docs/plans/release-matrix.v1.json` by script on 26 November, after the [native runs of 26 November](verification/native-runs-20261126.md) bound 25 cells (the rows added from 14 to 20 November had none before); the 10 November reconciliation (catalog `0.4.180`, 28 open cells in 6 rows) is superseded by the rows added since, none of them with catalog evidence.
 
 | Owner | Open cells | Rows | Blocker |
 | --- | --- | --- | --- |
@@ -644,6 +689,7 @@ Catalog `0.5.5` (the matrix's `frozenFrom.catalogVersion`, read on 26 November):
 | L05 Qualification and libraries | 3 | `deployment.vm_qualification` | VMware guest |
 | D10 Drives | 6 | `change.drive_parameter_copy` | Not natively run yet: needs two drive objects of one type (see [ET 200SP-hosted drives](#field-findings-from-et-200sp-hosted-drives-1-december)) |
 | X02 Libraries | 3 | `library_locate` | Not natively run yet |
+| D14 Safety | 9 | `safety_review`, `change.safety_fio_status_block_generate` | Not natively run yet: needs an owned F-CPU fixture with F-modules, a standard module and a drive with PROFIsafe telegram 30 (see [safety program review](#safety-program-review-and-f-io-addresses-1-december)) |
 | X01 Platform | 2 | `project_open.umac_login` | No catalog evidence; the 20 November check is not curated, and the global (UMC) user needs a UMC endpoint |
 
 - **Compile-only kinds:** closed on 7 November. `fed08202` had demoted `change.plc_compile`, `change.device_compile`, `change.project_compile` and `change.hmi_compile` pending a native regression of its compile-only completion and identity/save-state fingerprint changes; all four passed it on current main (`local.compile-only.requalify.20261107`: engineering gaps 78/78, both desk HMI fixtures 31/31, X11 374/374).

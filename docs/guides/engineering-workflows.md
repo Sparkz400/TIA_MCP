@@ -321,9 +321,9 @@ explicitly:
 }
 ```
 
-- `attributes` must hold `Name` and nothing else. Address and data type belong to
-  the F-I/O configuration and stay excluded (`SafetyBoundary`), as does deleting a
-  safety tag.
+- `attributes` must hold `Name` and nothing else. The data type stays excluded
+  (`SafetyBoundary`), as does deleting a safety tag. The address moves only with
+  `LogicalAddress` alone, into F-I/O user data ([F-I/O addresses](#editing-the-safety-program)).
 - It is a single change only. `safetyAcknowledged` beside or inside `items` is
   refused, so a batch never edits a safety tag. On a standard tag, on `tag_delete`,
   `constant_set` or `constant_delete`, or with any value but `true`, the flag is
@@ -711,7 +711,7 @@ Block/type/tag-table changes also accept an exact `scopePath` for a standard PLC
 | `tag_table_create` | `tagTableName`, optional `scopePath`, `groupPath` | Creates one empty tag table; the name must be free in the software scope across all tag-table groups (case-insensitive). |
 | `tag_table_rename` | `tagTableName` or `tagTablePath`, `newName` | Renames one tag table; its members stay, and `newName` must be free in the software scope. |
 | `tag_table_delete` | `tagTableName` or `tagTablePath` | Deletes one empty user tag table (no tags, no user constants); the default tag table is refused with `DefaultTagTable`, a non-empty table with `TagTableNotEmpty`. |
-| `tag_set` | `tagTableName` or `tagTablePath`, `memberName`, `attributes: {...}`; or `items: [{tagTableName or tagTablePath, memberName, attributes}]` ([many edits in one change](#many-tag-edits-in-one-change)) | Edits an existing tag's exposed writable `Name`, `DataTypeName` and/or `LogicalAddress`. A new `LogicalAddress` inside the address range of an F-I/O the PLC owns refuses at prepare with `SafetyBoundary`; nothing is written. With `items`, 1 to 500 such edits in one software scope share one fingerprint check, checkpoint archive, compile and save; a refusal on any item refuses the whole change before a write. A safety tag is refused (`SafetyBoundary`) with one exception: a single `tag_set` with `safetyAcknowledged: true` and `attributes` holding only `Name` [renames it](#renaming-a-safety-tag). |
+| `tag_set` | `tagTableName` or `tagTablePath`, `memberName`, `attributes: {...}`; or `items: [{tagTableName or tagTablePath, memberName, attributes}]` ([many edits in one change](#many-tag-edits-in-one-change)) | Edits an existing tag's exposed writable `Name`, `DataTypeName` and/or `LogicalAddress`. A new `LogicalAddress` inside the address range of an F-I/O the PLC owns refuses at prepare with `SafetyBoundary`; nothing is written. With `items`, 1 to 500 such edits in one software scope share one fingerprint check, checkpoint archive, compile and save; a refusal on any item refuses the whole change before a write. A safety tag is refused (`SafetyBoundary`) with two exceptions, each a single `tag_set` with `safetyAcknowledged: true`: `attributes` holding only `Name` [renames it](#renaming-a-safety-tag), and `attributes` holding only `LogicalAddress` moves a tag the safety program uses into F-I/O user data ([F-I/O addresses](#editing-the-safety-program)). |
 | `constant_set` | `tagTableName` or `tagTablePath`, `memberName`, `attributes: {...}` | Edits an existing user constant's exposed writable `Name`, `DataTypeName` and/or `Value`. System constants are excluded. |
 | `tag_delete` / `constant_delete` | `tagTableName` or `tagTablePath`, `memberName`, `dependencyPolicy: "rejectReferenced"` | Deletes exactly one existing tag or user constant after dependency checks. |
 | `tag_create` | `tagTableName` or `tagTablePath`, `name`, `dataTypeName`, `logicalAddress` | Creates one tag in an existing table. Names already used by a tag or constant in the software scope are rejected. An absolute I/O address inside the address range of an F-I/O the PLC owns refuses at prepare with `SafetyBoundary` (TIA would make it a safety tag), before anything is created; a created tag TIA still reports as a safety tag fails verification. Readback is exact, so use native spelling such as `%M0.0`. The F-I/O refusal of `tag_create`, `tag_set`, `tag_table_import_xml`, project-ward `vci_synchronize` and tag-table `library_instantiate` was rechecked natively on an F-CPU with ET 200SP F-DI (`local.safety.fio-routes.20261101`). |
@@ -730,7 +730,7 @@ Block/type/tag-table changes also accept an exact `scopePath` for a standard PLC
 | `hardware_delete` | `hardwarePath` | Deletes a non-built-in pluggable item. CPUs, HMIs and containers holding software are excluded. |
 | `hardware_attributes` | `hardwarePath`, `attributes: {...}` | Writes only the bridge's reviewed attribute subset when native metadata also permits read/write, and the item type's [capability profile](network-inspection.md#module-capability-profiles) declares it writable when one exists. On an IO controller's PROFINET interface the subset includes `DeviceReplacementWithoutExchangeableMedium` and `OverwriteDeviceNames` (booleans; overwriting needs device replacement on), not yet written natively ([device replacement](network-inspection.md#profinet-topology-review-and-device-replacement)). |
 | `hardware_cpu_parameters` | `hardwarePath`, `attributes: {...}` with any of `CycleMaximumCycleTime`, `CycleMinimumCycleTime`, `CycleEnableMinimumCycleTime`, `CycleCommunicationLoad`, `StartupActionAfterPowerOn`, `StartupComparisonPresetToActualModule`, `StartupConfigurationTimeout`, `TimeSynchronizationNtpV2`, `TimeOfDayLocalTimeZone`, `TimeOfDayActivateDaylightSavingTime`, `PlcAccessControlConfiguration`; optional `protectionLevel` (`ReadAccess`, `HMIAccess` or `NoAccess`) with `credential` (the full-access password's `protected-credential-reference.v1`, [binding](../reference/protected-credentials.md#change-apply-credential-route)) and optional `vaultName`; `attributes` may be empty when `protectionLevel` is given | Writes only reviewed CPU parameters the item declares, with before/after preview, typed readback, device compile and configured-hardware preservation; unchanged requests refuse. `CycleMinimumCycleTime` exists only while `CycleEnableMinimumCycleTime` is true (enabling needs a value). Request the daylight-saving flag together with a zone that changes it. `PlcAccessControlConfiguration` takes only an enabled mode's exact name. Entering an access-level mode needs `protectionLevel` and `credential` in the same change, because V21 compiles those modes only with the full-access password; the Host routes it to that one apply. Full access (with or without fail-safe), a level outside an access-level mode, a missing credential and any other payload field refuse at prepare. V21 refuses the level while UMAC runtime access is enabled on the device, as on every owned scratch CPU, so the protection level is not natively qualified ([record](../verification/cpu-protection-20261030.md)). The other parameters are natively qualified on CPU 1511-1 PN V4.1 ([record](../verification/plcsim-openness-gaps-20261029.md)). |
-| `hardware_address_set` | `hardwarePath`, `ioType`, `oldStartAddress`, `startAddress` | Changes the start byte of exactly one configured I/O range; `ioType` must match the native inventory value. Length is preserved. Ownership and overlaps are checked again at apply time. |
+| `hardware_address_set` | `hardwarePath`, `ioType`, `oldStartAddress`, `startAddress`, optional `safetyAcknowledged` | Changes the start byte of exactly one configured I/O range; `ioType` must match the native inventory value. Length is preserved. Ownership and overlaps are checked again at apply time. Safety hardware is refused unless `safetyAcknowledged: true` selects an F-module of the selected F-PLC ([F-I/O addresses](#editing-the-safety-program)). |
 | `hardware_replace` | `hardwarePath`, `typeIdentifier`, optional `acceptLoss: true`, optional `acceptAddressChange: true` with `acknowledgedTags: [...]` | Changes one pluggable module's type with `DeviceItem.ChangeType` to an exact installed catalog identifier. Built-in and software-bearing items are excluded. The preview lists the subtree's addresses and child items; lost ones fail after the write (checkpoint restore) unless `acceptLoss` is true. Lost port interconnections always fail. With `acceptAddressChange`, addresses may move or resize: tags on the module's addresses must be named exactly in `acknowledgedTags` (else `AddressReferenced`), and the readback maps old to new ranges. See [network inspection](network-inspection.md#address-changing-replacement). |
 | `hardware_shared_device_access` | `hardwarePath` (a module or submodule of an assigned IO device), `accessType` (`PLC` with `assignmentTargetPath`, or `OutsideOfProject`), optional `externalIoControllers` (with `OutsideOfProject`) | Sets `SharedDeviceAccessConfigured` and `SharedDeviceAssignmentTarget`, from which V21 derives the read-only `SharedDeviceAccessType`. A direct PLC-to-PLC move is refused (set `OutsideOfProject` first). Address ranges keep their type, start and length with at most one owner among the station's I/O-system PLCs, except that `OutsideOfProject` releases the subtree's addresses and `PLC` brings them back owned by the target. See [shared devices](network-inspection.md#shared-devices). |
 | `hardware_port_connect` / `hardware_port_disconnect` | `hardwarePath`, `partnerHardwarePath` (both exact port device items); connect also takes a cabling list `items`, each item with `hardwarePath` or `device` + `port`, and `partnerHardwarePath` or `partnerDevice` + `partnerPort` | Connects two free ports or disconnects two linked ports with `NetworkPort.ConnectToPort`/`DisconnectFromPort`; forward and reverse `ConnectedPorts` readback and configured-hardware preservation including all port links. A cabling list connects up to 100 links in one change after refusing self-loops, a port used twice and ports that already have a partner. See [topology review](network-inspection.md#profinet-topology-review-and-device-replacement). |
@@ -773,6 +773,7 @@ Block/type/tag-table changes also accept an exact `scopePath` for a standard PLC
 | `safety_import_xml` | `xml`, `expectedBlockNames: [...]`, `safetyAcknowledged: true`, optional `safetyCredential` | Dedicated import for consistent, exportable user F-blocks on a safety-enabled PLC. A password-protected safety program needs a TIA login or a `safetyCredential` reference; apply needs `compile: true` and writes a review record ([editing the safety program](#editing-the-safety-program)). |
 | `safety_fparameter_set` | `safetyAcknowledged: true`, `parameters: [{ hardwarePath, name, expected, value }]` (1..64) | Writes the F-parameters the [F-parameter allowlist](#f-parameter-allowlist) qualifies for the F-I/O's module type, on F-I/O owned by the selected safety PLC (its central F-source address and solely owned I/O addresses). `expected` must equal the current value; an F-destination address used or planned by another F-I/O refuses (`AddressConflict`). The safety program must already be logged in if protected. The preview shows before/after and the F-I/O `Failsafe_*Signature*` attributes; apply reads back the values and signatures, needs `compile=true` (whole-project device compile) and verifies configured-hardware preservation. It changes the safety signatures and does not validate, approve, assign PROFIsafe addresses or download. Verified for `Failsafe_FDestinationAddress` (`local.safety_changes.20261028`). |
 | `safety_drive_tags` | `safetyAcknowledged: true`, `hardwarePath`, `driveObjectNumber` or `driveObjectIndex`, `tagTableName` (root group), `bits: [{ word: "status" or "control", bit: 0..15, name }]` (1..32) | Creates one Bool safety tag per named bit of one drive object's PROFIsafe telegram 30 status word (S_ZSW1, input) or control word (S_STW1, output) on the owning F-PLC, at the addresses Startdrive reports (see `drive_inventory`). Word bit 0..7 is byte n+1, bit 8..15 byte n of the word at `%IW`/`%QW` n (S7 words are big-endian), so status bit 0 of a telegram at `%IW0` is `%I1.0`; the preview lists each address. The route gives no bit a meaning: take the bit assignment from the drive's Safety Integrated documentation. Word tags are not offered (`tags` is refused with `InvalidRequest`): the F-compiler refuses a Word access to a drive's F-I/O. Refuses other telegrams, a name in use, a bit an existing tag already covers (`AddressInUse`, also a Word tag an earlier version created; delete it in TIA first) and addresses outside an F-I/O range of this drive the PLC owns; reads each tag back as a safety tag and compiles the device. Generic tag routes refuse these addresses with `SafetyBoundary`. Verified (`local.safety.drive-tags-bool.20261112`): an F-FBD network of the main safety block reads a created status bit and writes a created control bit and compiles. |
+| `safety_fio_status_block_generate` | `safetyAcknowledged: true`, `runtimeGroupName`, optional `safetyCredential` and `vaultName` | Creates or overwrites the global F-I/O status block of one F-runtime group (`RuntimeGroup.GenerateGlobalFIOStatusBlock`), lists every block the call created or changed, compiles every device and writes the safety review record ([F-I/O addresses](#editing-the-safety-program)). Not natively qualified. |
 | `testsuite_application_import` | `sourcePath` (absolute `.tat` or `.ttst`), `expectedTestCaseNames: [...]` (optional for `.ttst`), `expectedTestSetNames: [...]` (`.ttst` only) | Strict Test Suite application import (`ImportOptions.None`, no `IgnoreInvalidObject`): existing names refuse, the file is copied byte-exact and the native return plus `Find` readback must match the reviewed names. Sets nothing as scope and runs nothing. See [Test Suite application tests](../reference/testsuite-production-jobs.md#ts-05-application-tests). |
 | `testsuite_system_import` | `sourcePath` (absolute `.tst`), `expectedTestCaseNames: [...]` | Strict Test Suite system-test import (`SystemTestCaseComposition.LoadFromFile`, `ImportOptions.None`, no `IgnoreInvalidObject`): existing names refuse, the file is copied byte-exact and the native return plus `Find` readback must match the reviewed names. Sets no OPC UA scope and runs nothing. See [Test Suite system tests](../reference/testsuite-production-jobs.md#ts-06-system-tests). |
 | `plc_alarm_text_list_import` | `artifactPath` (.xlsx), `expectedSha256`, `importOption: "None"` or `"Override"`, `expectedTextListNames: [...]`, optional `scopePath` | Native PLC alarm user text-list import into one PLC or software unit. See [PLC alarm and ProDiag imports](#plc-alarm-and-prodiag-imports). |
@@ -1086,11 +1087,39 @@ Each F-block change keeps the guards of `safety_import_xml`:
   `acceptanceRequired: true`. Summary results keep all of these.
 
 `safety_import_xml` now takes `safetyCredential` too, needs `compile: true` and
-writes the same review. Every change that shows safety signatures (also
+writes the same review, as do the [F-I/O address changes](#editing-the-safety-program) below. Every change that shows safety signatures (also
 `safety_fparameter_set`, `safety_drive_tags` and a safety tag rename) carries
 `safetyAcceptance` with the acceptance statement in its preview and result; those
 three kinds take no `safetyCredential` and need a TIA login to a protected safety
 program.
+
+**F-I/O addresses.** Three more changes take `safetyAcknowledged: true`, each with the
+login route, `safetyBefore`, `compile: true` (every device), `safetyAfter`, the
+acceptance statement and the review record of the F-block changes (its `details`
+name what moved):
+
+- `tag_set` with `attributes` holding only `LogicalAddress` moves a tag the safety
+  program uses (a safety tag, or a standard tag a readable user F-block reads or
+  writes, as in the case above) into the user data of an F-module or PROFIsafe
+  telegram the F-PLC owns, in the same direction. Prepare exports the user F-blocks to
+  find the users and refuses a target that `fIoCheck` would not call `fUserData`
+  (`SafetyBoundary`), a standard tag no readable F-block uses (`InvalidRequest`) and a
+  data type or name beside the address. `preview.safetyAddressChange` holds the
+  current and target verdicts, the F-blocks that use the tag and other tags on the
+  target. Apply checks the target again, writes and requires the tag to read back on
+  the new address as a safety tag with its data type (`SafetyVerificationFailed`).
+- `hardware_address_set` changes the start address of an F-module on the selected
+  F-PLC's F-source (on the item with `Failsafe_FDestinationAddress` or below it); a
+  drive's PROFIsafe telegram stays refused. `preview.safetyAddressChange` lists the
+  safety-program operands left on the old range and those on the new one, the F-I/O DB
+  and `Failsafe_*Signature*` attributes; apply reads the signatures and the F-I/O DB
+  back. `Failsafe_FParameterSignatureWithAddresses` changes with the address.
+- `safety_fio_status_block_generate` (`runtimeGroupName`) calls
+  `RuntimeGroup.GenerateGlobalFIOStatusBlock`, which creates the runtime group's
+  global F-I/O status block or overwrites it: TIA's answer to "the hardware
+  configuration of the F-I/O has changed". The readback lists every block the call
+  created or changed; an overwritten block's previous version is in the checkpoint
+  archive.
 
 **Delete an unused F-block.** `block_delete` with `safetyAcknowledged: true`
 deletes one user F-block only when no runtime group names it (main safety block, its
@@ -1113,6 +1142,72 @@ accept the change there yourself, repeating your acceptance procedure (safety
 printout, signature record and the function tests your safety plan requires) before
 the program runs on a machine. A compiled and saved change is engineering evidence,
 not an acceptance.
+
+### Reviewing the safety program
+
+`safety_review` is a read-only review of one safety program for the person who
+checks it before accepting it in TIA. It never logs on, compiles, changes, accepts or
+signs anything. Arguments: `projectName`, `plcPath`, `maxItems` (findings inline,
+default 50) and `includeChannels` (default `true`). The summary is inline; the full
+record (`safety-program-review.v1`) is `safety-review.json` with a readable
+`safety-review.txt` in the export directory. The record holds:
+
+- `runtimeGroups` and `signatures` (offline values as TIA reports them).
+- `fBlocks`: every user F-LAD/F-FBD block with its `usage` (as `fBlockUsage`), its
+  networks as text and `fIoOperands`, the I/O operands it reads or writes with their
+  verdict. A know-how protected, inconsistent or unexportable F-block is listed in
+  `unreadBlocks` and as a `FBlockNotRead` finding.
+- `fIoCheck`: every absolute I/O operand of the F-blocks, directly or through a PLC
+  tag, matched with the configured address ranges of the hardware the PLC owns or may
+  own. `verdict` is `fUserData` (in the user data of an F-module or of a drive's
+  PROFIsafe telegram), `fProfisafeFrame` (in the status/control byte or CRC behind the
+  user data), `standardModule` (in a standard module or GSD submodule; critical, the
+  item is named), `unassigned` (in no configured range), `straddles` (across two items,
+  or user data and frame) or `fModuleSplitUndetermined`. The user data of an F-module
+  is derived, not read: the range length minus the PROFIsafe trailer of its
+  `Failsafe_F_CRC_Length` (1 status/control byte plus a 3- or 4-byte CRC); without a
+  readable CRC length the verdict is `fModuleSplitUndetermined`. A drive's PROFIsafe
+  telegram 30 holds its user data in the first word (S_STW1/S_ZSW1). `unusedFIo`
+  lists F-modules and telegrams whose user data no operand touches; it is `null`
+  while any user F-block is unread.
+- `acknowledgments`: each acknowledgment input (`ACK`, `ACK_GLOB`, `ACK_REI` and
+  inputs starting with `ack`, such as a user F-FB's `ackSafetyFaults`; not `ACK_NEC`
+  or `ACK_REQ`) and each coil writing an `ACK_REI` or `ACK_GLOB` member, with the
+  class of every operand behind it (through contacts and gates): `fIo`, `fData` (an
+  F-DB), `fIoDb`, `standardData` (a standard DB such as a DataFromStandard DB, bit
+  memory or a standard tag), `standardIo`, `blockInput` (traced no further) or
+  `local`, and an `origin` summary.
+- `diagnosticOutputs`: the outputs `ERROR` and `ACK_REQ` of `FDBACK`, `ACK_REQ` of
+  `ESTOP1` and `SFDOOR`, `DISCF` and `ACK_REQ` of `EV1oo2DI` and `DISCF` of
+  `TWO_H_EN` (and any wired output of those names): `reported` when a global operand
+  or the block's own output receives it, `usedInBlock` when logic or a local that is
+  read again does, and `unreported` when it is connected to nothing or written only to
+  locals nothing reads (an `UnreportedOutput` finding).
+- `driveTelegrams`: each drive's PROFIsafe telegram with the operands on it.
+- `unusedFBlocks` (as `fBlockUsage`), `fChannelParameters` (below) and `findings`,
+  ordered critical, warning, info.
+
+`safety_inspect` with `fioTagCheck: true` returns the F-I/O part of the same review
+(`fioTagCheck.check`, `driveTelegrams`, `unreadBlocks` and the F-I/O findings).
+
+The motivating case: every safety output tag of the main F-block pointed into the
+16-bit control word of a standard GSD IO device, while the F-DQ had been moved to
+another address. The F-compile did not report it. `fIoCheck` reports each such tag
+as `standardModule`, naming the device and its range, and lists the moved F-DQ in
+`unusedFIo`.
+
+**Failsafe channel parameters.** `fChannelParameters` lists per F-module the
+`Failsafe_*` attributes of the module and, per channel number, those each `Channel`
+object of the module and its subitems declares and the module attributes with a
+channel suffix (such as `Failsafe_ShortCircuitTest_3`). The V21 public API declares
+the value types (`Failsafe_SensorEvaluation` with 1oo1, 1oo2 equivalent and
+non-equivalent, `Failsafe_DiscrepancyBehavior`, `Failsafe_DiscrepancyTimeUnlimited`,
+`Failsafe_Activated`), but not which object carries them; the review shows what TIA
+returns and does not pair channels. Native check in [TODO.md](../TODO.md#safety-program-review-and-f-io-addresses-1-december).
+
+Acknowledgment sources and diagnostic outputs are followed inside one block; the
+review names a block input or output and does not trace the caller. It is a reading
+aid, not a validation. None of it is natively qualified yet.
 
 ### Safety validation and F-I/O inspection
 
