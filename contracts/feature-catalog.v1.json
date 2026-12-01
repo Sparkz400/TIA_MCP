@@ -2952,7 +2952,7 @@
         "evidence/local.typed.crossscope.engineering.rerun.20261029.json"
       ],
       "limitations": [
-        "Cross-unit cases start from the prepared archive artifacts/crossunit-prep/838e0c54\u2026.zap21 (relation and publication applied by scripts/prepare_crossunit_capture_archive.py); FB callees, instance storage across units and refusal paths are not run natively.",
+        "Cross-unit cases start from the prepared archive artifacts/crossunit-prep/838e0c54….zap21 (relation and publication applied by scripts/prepare_crossunit_capture_archive.py); FB callees, instance storage across units and refusal paths are not run natively.",
         "Engineering only: the runtime gate is not run."
       ]
     },
@@ -4393,7 +4393,7 @@
         "tiaVersion": 21,
         "machine": "PCNico",
         "sourceCommit": "d57defa5b499bfe94396d6079d4af603de5403ad",
-        "passedScope": "scripts/qualify_plc_component.py --canonical-hash-probe on a frozen Debug build of d57defa5 (artifacts/oi3, git archive; main with PR 184's RFC 8785 hashing, PR 186's exact decimal parsing of request floats and the runner scanners' RFC 8785 fix), passed: fresh owned scratch CPU 1511-1 PN 6ES7 511-1AL03-0AB0/V4.1 projects; the author scratch released and published the fixture's FB/UDT closure, the consumer scratch installed it through the Host's qualification_component_window (--component-qualification) in six children (start, applyLibrary, verifyImport, prepareGraphical, applyGraphical, verifyInstallation), with complete unrelated-content preservation, a fresh reopen, retrieval of the first import checkpoint to a new location with baseline equality and recovered reopen, and window completion (released, lifecycleEvidenceComplete). Each of the three advance requests (verifyImport, prepareGraphical, verifyInstallation) carried the non-ASCII key pr\u00fcfName\u540d\u524d, non-ASCII text with an astral emoji (sent as \\u escapes) and the number literals 1e3 and 2.2250738585072012e-308 written raw on the wire. The Host compares its RFC 8785 requestSha256 with the worker's before each dispatch and refuses a mismatch, so every child dispatching shows the two agreed; after the run a separate Python RFC 8785 recomputation of the verifyImport request (1e3 as 1000, the other as 2.2250738585072014e-308) reproduced the Host's recorded requestSha256 5d077eef."
+        "passedScope": "scripts/qualify_plc_component.py --canonical-hash-probe on a frozen Debug build of d57defa5 (artifacts/oi3, git archive; main with PR 184's RFC 8785 hashing, PR 186's exact decimal parsing of request floats and the runner scanners' RFC 8785 fix), passed: fresh owned scratch CPU 1511-1 PN 6ES7 511-1AL03-0AB0/V4.1 projects; the author scratch released and published the fixture's FB/UDT closure, the consumer scratch installed it through the Host's qualification_component_window (--component-qualification) in six children (start, applyLibrary, verifyImport, prepareGraphical, applyGraphical, verifyInstallation), with complete unrelated-content preservation, a fresh reopen, retrieval of the first import checkpoint to a new location with baseline equality and recovered reopen, and window completion (released, lifecycleEvidenceComplete). Each of the three advance requests (verifyImport, prepareGraphical, verifyInstallation) carried the non-ASCII key prüfName名前, non-ASCII text with an astral emoji (sent as \\u escapes) and the number literals 1e3 and 2.2250738585072012e-308 written raw on the wire. The Host compares its RFC 8785 requestSha256 with the worker's before each dispatch and refuses a mismatch, so every child dispatching shows the two agreed; after the run a separate Python RFC 8785 recomputation of the verifyImport request (1e3 as 1000, the other as 2.2250738585072014e-308) reproduced the Host's recorded requestSha256 5d077eef."
       },
       "artifacts": [
         "evidence/local.component.canonical-hash.20261101.json"
@@ -4411,7 +4411,7 @@
         "tiaVersion": 21,
         "machine": "PCNico",
         "sourceCommit": "4b970cc91fdb0532a49a0f6833f9e0cf8d664eb6",
-        "passedScope": "scripts/qualify_plc_component.py --canonical-hash-probe on a frozen Debug build of 4b970cc9 (artifacts/hz3, git archive; main with PR 190's exact worker number reading and range refusal, and PR 199's id-keeping refusal), passed: fresh owned scratch CPU 1511-1 PN 6ES7 511-1AL03-0AB0/V4.1 projects; the author scratch released and published the fixture's FB/UDT closure, the consumer scratch installed it through the Host's qualification_component_window (--component-qualification) in six children (start, applyLibrary, verifyImport, prepareGraphical, applyGraphical, verifyInstallation), with complete unrelated-content preservation, a fresh reopen, retrieval of the first import checkpoint to a new location with baseline equality and recovered reopen, and window completion (released, lifecycleEvidenceComplete). Before the first advance, the same advance request with 1.8e308 added was refused with InvalidRequest ('A request number is outside the double range.', from the worker's request reader, relayed by the Host with the request id); the window's revision, state and children (start, applyLibrary) were unchanged, and the verifyImport advance that followed dispatched on the same Host session. Each of the three advance requests carried the non-ASCII key pr\u00fcfName\u540d\u524d, non-ASCII text with an astral emoji (sent as \\u escapes) and the literals 1e3, 2.2250738585072012e-308 and 1.7976931348623158e308 written raw on the wire. The Host compares its RFC 8785 requestSha256 with the worker's before each dispatch and refuses a mismatch, so every child dispatching shows the two agreed; after the run a separate Python RFC 8785 recomputation of all three advance requests (1e3 as 1000, 2.2250738585072014e-308, 1.7976931348623157e+308, i.e. double.MaxValue) reproduced the Host's recorded hashes c857106f, 340dd121 and c5e740ce."
+        "passedScope": "scripts/qualify_plc_component.py --canonical-hash-probe on a frozen Debug build of 4b970cc9 (artifacts/hz3, git archive; main with PR 190's exact worker number reading and range refusal, and PR 199's id-keeping refusal), passed: fresh owned scratch CPU 1511-1 PN 6ES7 511-1AL03-0AB0/V4.1 projects; the author scratch released and published the fixture's FB/UDT closure, the consumer scratch installed it through the Host's qualification_component_window (--component-qualification) in six children (start, applyLibrary, verifyImport, prepareGraphical, applyGraphical, verifyInstallation), with complete unrelated-content preservation, a fresh reopen, retrieval of the first import checkpoint to a new location with baseline equality and recovered reopen, and window completion (released, lifecycleEvidenceComplete). Before the first advance, the same advance request with 1.8e308 added was refused with InvalidRequest ('A request number is outside the double range.', from the worker's request reader, relayed by the Host with the request id); the window's revision, state and children (start, applyLibrary) were unchanged, and the verifyImport advance that followed dispatched on the same Host session. Each of the three advance requests carried the non-ASCII key prüfName名前, non-ASCII text with an astral emoji (sent as \\u escapes) and the literals 1e3, 2.2250738585072012e-308 and 1.7976931348623158e308 written raw on the wire. The Host compares its RFC 8785 requestSha256 with the worker's before each dispatch and refuses a mismatch, so every child dispatching shows the two agreed; after the run a separate Python RFC 8785 recomputation of all three advance requests (1e3 as 1000, 2.2250738585072014e-308, 1.7976931348623157e+308, i.e. double.MaxValue) reproduced the Host's recorded hashes c857106f, 340dd121 and c5e740ce."
       },
       "artifacts": [
         "evidence/local.component.canonical-hash.20261102.json"
@@ -6425,6 +6425,7 @@
       "implementation": {
         "status": "implemented",
         "limitations": [
+          "30 November 2026 (offline only, native call changed): the worker now always passes a UMAC delegate; without a login it leaves TIA's login request unanswered and refuses afterwards with UmacCredentialRequired. An unprotected project never calls it; not rerun natively.",
           "Bounded public-API coverage; see target_capabilities and operation documentation.",
           "Qualification covers the default primary open only; readOnly=true is the separate unverified feature project_open.read_only.",
           "16 November 2026 (not curated evidence): when TIA refuses the open and another Portal has the project open, the error is ProjectLocked naming that Portal. Offline tests only.",
@@ -6475,7 +6476,7 @@
           "readOnly=true opens the project as a secondary project; if TIA reports it as primary the worker closes it unsaved and fails with ReadOnlyOpenUnverified.",
           "The worker refuses mutations on any non-primary project through its shared offline-engineering precondition (ReadOnlyProject): change_prepare/apply/restore, library changes, simulation, translation, watch and component routes. Export-based reads (block, type and tag-table reads and other exports) are refused by TIA there and reported as ReadOnlyProject; inventory and inspection reads remain available.",
           "Natively qualified (local.project_settings.20261028): readOnly opens the copy as the only, secondary project; inventory and inspection reads work, TIA itself refuses exports there (reported as ReadOnlyProject) and the worker refuses changes with ReadOnlyProject.",
-          "Without umacCredential no UMAC delegate is passed; a protected project opens only through project_open.umac_login, which is unverified."
+          "A UMAC delegate is always passed (30 November 2026, offline only, native call changed): without umacCredential it leaves TIA's login request unanswered and the open fails with UmacCredentialRequired; a protected project opens only through project_open.umac_login, which is unverified."
         ]
       },
       "qualification": {
@@ -6519,6 +6520,7 @@
         "limitations": [
           "umacUserName, umacUserType and umacCredential (a protected-credential-reference.v1 bound to the exact full project path, UMAC user and user type) open a protected project; the Host seals the stored password for that one open (project open UMAC route) and no raw password is accepted.",
           "TIA's login callback is answered once; a second request fails with UmacLoginRejected and a refused first answer with UmacLoginFailed, so a wrong password is never resent.",
+          "30 November 2026 (offline only): umacUserName without umacCredential returns the exact binding (UmacCredentialRequired), a protected project without a login fails with UmacCredentialRequired from TIA's callback instead of its localized message, and every UMAC credential refusal carries credentialGuidance (binding file, local CLI command, never the password in chat). project_retrieve and project_copy take the same login, bound to the archive path or the copied project's path (docs/reference/protected-credentials.md#retrieve-and-copy-umac-route); not run natively.",
           "20 November 2026 (not curated evidence): Host route, envelope and worker half covered by managed tests with current-user DPAPI. Checked once natively on 20 November with a project administrator on an owned protected scratch: read-write and read-only open, a wrong password (UmacLoginFailed after one request, account not locked) and an unprotected project (docs/verification/feedback-20261120.md). Global (UMC) users are not checked. The V19 adapter refuses it."
         ]
       },
@@ -6559,6 +6561,7 @@
       "implementation": {
         "status": "implemented",
         "limitations": [
+          "30 November 2026 (offline only, native call changed): Retrieve now takes a UMAC delegate (ProjectComposition.Retrieve(FileInfo, DirectoryInfo, UmacDelegate)); a protected archive needs umacUserName, umacUserType and umacCredential bound to the archive path (docs/reference/protected-credentials.md#retrieve-and-copy-umac-route), and one without a login fails with UmacCredentialRequired. Not rerun natively.",
           "Bounded public-API coverage; see target_capabilities and operation documentation."
         ]
       },
@@ -6648,6 +6651,7 @@
       "implementation": {
         "status": "partial",
         "limitations": [
+          "30 November 2026 (offline only, native call changed): the secondary retrieve now takes a UMAC delegate; a protected source needs umacUserName, umacUserType and umacCredential bound to the source project's path. Not rerun natively.",
           "Requires a worker-owned instance; unsaved source edits are refused (UnsavedProject) because the source is never saved.",
           "Runs through shared mutation admission: the source project path, the new archive and the new destination are reserved; an unknown outcome is reconciled by engineering_admission_reconcile (source not saved since admission, archive and destination absent or fingerprint-equal to the source).",
           "The copy is verified by project name and new location only; its content is not compared to the source in the success path. The copy is closed after retrieval; open it with project_open in a fresh instance.",
@@ -7101,6 +7105,7 @@
       "implementation": {
         "status": "partial",
         "limitations": [
+          "30 November 2026 (offline only, native call changed): Retrieve and Open now take a UMAC delegate that answers nothing; a project opened with a UMAC login is refused before it is closed (UmacOpenCopyUnsupported). Not rerun natively.",
           "Needs exactly one open, saved project in a worker-owned instance; it archives it, closes it and leaves the retrieved copy open.",
           "The original project's files are never written; the copy lives under the Host's copies artifacts.",
           "A read-only (secondary) source is closed and its saved folder copied file by file, because V21 refuses Project.Archive on a secondary project (natively observed on 14 November 2026: 'The operation is not permitted in a read-only context').",
@@ -8002,7 +8007,8 @@
           "Bounded public-API coverage; see target_capabilities and operation documentation.",
           "Configured I/O controller/connector/subnet inspection added on 2026-10-09; bounded owner resolution uses native object equality. New association coverage requires its own native evidence; distributed-I/O creation and physical topology remain outside this read route.",
           "The 17 October shared inspection-value repair bounds recursive display, excludes sensitive attribute getters, rejects duplicate metadata identities and distinguishes incomplete values/projections. It also changes software-unit relation display in the shared engineering fingerprint; that fingerprint remains incomplete metadata evidence. Linked synthetic-routine tests do not compile the native worker or qualify this source. Retained historical evidence is unchanged; repeat SDK/native qualification.",
-          "Port interconnections (NetworkInterface.Ports, NetworkPort.ConnectedPorts) and GSD identities (GsdDeviceItem/GsdDevice GsdId, GsdName, GsdType) are reported as configured offline data."
+          "Port interconnections (NetworkInterface.Ports, NetworkPort.ConnectedPorts) and GSD identities (GsdDeviceItem/GsdDevice GsdId, GsdName, GsdType) are reported as configured offline data.",
+          "topology=true (added 1 December, offline tests only) reviews one IO system of the IO controller at hardwarePath: IO-device ports with configured partners (native ConnectedPorts), reachability of the controller through configured links, the controller interface's DeviceReplacementWithoutExchangeableMedium and OverwriteDeviceNames, and a per-device prediction of the device-replacement topology warning (PnTopologyRules). The prediction mirrors the compile warning from configured data and is not natively checked; GSD support for device replacement is not read."
         ]
       },
       "qualification": {
@@ -8187,7 +8193,9 @@
         "limitations": [
           "2026-10-28: natively qualified on a CPU 1511F-1 PN with an ET 200SP station and two F-DI in an owned scratch under TIA Portal V21 Update 3 (local.safety_changes.20261028); the scratch's generated user holds Full access including fail-safe (failsafeRuntimeAccess). Exact F-PLC, runtime group Main_Safety_RTG1 and program signatures, explicit gaps, truncation at maxItems 1; a standard PLC is refused (UnsupportedCapability).",
           "Bounded public-API coverage; see target_capabilities and operation documentation.",
-          "The 17 October shared inspection-value repair bounds recursive display, excludes sensitive attribute getters, rejects duplicate metadata identities and distinguishes incomplete values/projections. It also changes software-unit relation display in the shared engineering fingerprint; that fingerprint remains incomplete metadata evidence. Linked synthetic-routine tests do not compile the native worker or qualify this source. Retained historical evidence is unchanged; repeat SDK/native qualification."
+          "The 17 October shared inspection-value repair bounds recursive display, excludes sensitive attribute getters, rejects duplicate metadata identities and distinguishes incomplete values/projections. It also changes software-unit relation display in the shared engineering fingerprint; that fingerprint remains incomplete metadata evidence. Linked synthetic-routine tests do not compile the native worker or qualify this source. Retained historical evidence is unchanged; repeat SDK/native qualification.",
+          "Reserved F-block ranges and F-block usage (added 1 December, offline tests only): blockNumberAssignment reads SafetySettings.AssignmentOfBlockNumbers (ManagementMode, FB/FC/DB from..to); includeBlocks lists standard blocks numbered inside those ranges and every F-block with runtime-group roles; fBlockUsage classifies each F-block from its own native cross-references (calledFromSafetyProgram, referencedOutsideSafetyProgram, notReferenced, unknown). Cross-references reflect the last compile; the generated F-runtime-group OB names none (G-009). Not natively exercised.",
+          "fioTagCheck (added 1 December, offline tests only): the F-I/O section of safety_review, every I/O operand of the user F-blocks matched with F-module user data, PROFIsafe frame, standard module or unassigned, plus unused F-I/O. Not natively exercised."
         ]
       },
       "qualification": {
@@ -8204,6 +8212,51 @@
       },
       "prerequisites": [
         "TIA V21 and authorized Windows user for native operations",
+        "Applicable native services and project protection state"
+      ],
+      "acceptanceCriteria": [
+        "AC-identity",
+        "AC-completeness",
+        "AC-evidence"
+      ]
+    },
+    {
+      "featureId": "safety_review",
+      "domain": "safety",
+      "title": "Review the safety program offline: F-I/O operands, acknowledgments, unreported outputs and unused objects",
+      "mcpTools": [
+        "safety_review"
+      ],
+      "changeKind": null,
+      "api": {
+        "status": "available",
+        "reasons": [
+          "V21 SafetyAdministration (RuntimeGroups, ProgramSignatures), PlcBlock.Export of user F-LAD/F-FBD blocks, PlcTag LogicalAddress/IsSafety, DeviceItem.Addresses with Failsafe_FDestinationAddress, Failsafe_F_CRC_Length and Failsafe_FIODBName, DeviceItem.Channels with Channel.GetAttributeInfos, and Startdrive DriveObject.Telegrams (SafetyTelegram)."
+        ]
+      },
+      "implementation": {
+        "status": "partial",
+        "limitations": [
+          "Added 1 December 2026, offline tests only (SafetyIoRules, SafetyProgramRules on hand-written F-FBD fixtures); not natively exercised.",
+          "Each I/O operand of the user F-blocks (absolute or through a PLC tag) is matched with the configured address ranges the PLC owns or may own: F-module user data, PROFIsafe frame, standard module (critical), unassigned or straddling two items. F-module user data is derived from the range length minus the PROFIsafe trailer of Failsafe_F_CRC_Length (status/control byte and CRC behind the user data); a drive's PROFIsafe telegram 30 holds its user data in the first word. Without a readable CRC length the verdict is fModuleSplitUndetermined.",
+          "Acknowledgment inputs (ACK, ACK_GLOB, ACK_REI and inputs starting with ack, never ACK_NEC or ACK_REQ) and diagnostic outputs of FDBACK, ESTOP1, SFDOOR, EV1oo2DI and TWO_H_EN are followed inside one block; a block input or output is named, not traced to the caller.",
+          "Unused F-I/O is reported only when every user F-block was read; F-block usage rests on cross-references of the last compile (G-009). Failsafe channel attributes are listed as TIA names them, per Channel object and per module attribute with a channel suffix; which object carries the sensor evaluation is not natively verified.",
+          "safety_inspect fioTagCheck returns the F-I/O section of the same review.",
+          "Channel view (fChannels: 1oo2 pairs derived as n and n + half, 1oo1 and deactivated channels, discrepancy and sensor supply, derived channel bits and UnusedActiveFChannel when every F-block was read) and PROFIsafe address uniqueness (Failsafe_FDestinationAddress of F-modules, p9610 of drives with a PROFIsafe telegram). Channel attributes as read natively on 1 December 2026 on ET 200SP F-DI/F-DQ channel objects; F-channel activation is read-only (G-016)."
+        ]
+      },
+      "qualification": {
+        "status": "unverified",
+        "evidenceIds": []
+      },
+      "availability": {
+        "status": "conditional",
+        "reasons": [
+          "Catalog entry is not a current-target authorization or availability result."
+        ]
+      },
+      "prerequisites": [
+        "TIA V21 with STEP 7 Safety and an authorized Windows user for native operations",
         "Applicable native services and project protection state"
       ],
       "acceptanceCriteria": [
@@ -10068,9 +10121,11 @@
           "Natively qualified on one owned scratch CPU 1511-1 PN (V21) at PLC-root scope (local.plc_object_mutations.20261028); software units, namespaces, safety and know-how protected objects are not qualified.",
           "Qualified routes: SCL (local.plc_object_mutations.20261028) and STL (local.milestones.reopen.20261028). The SIMATIC_SD route is not qualified.",
           "Only explicit supported objects and scopes; native protection and typed validation still apply.",
-          "One exact native group and namespace per change; cross-scope relocation and implicit namespace changes are rejected.",
+          "One exact native group and namespace per source (GenerateBlocksFromSource generates one external source into one group; GroupMismatch otherwise); cross-scope relocation and implicit namespace changes are rejected.",
           "SIMATIC_SD imports independently authored .s7dcl graphical reference documents through native ImportFromDocuments, mandatory compilation and checkpointing; only new exact declared names are permitted and existing blocks cannot be replaced by this route.",
           "The 17 October shared inspection-value repair bounds recursive display, excludes sensitive attribute getters, rejects duplicate metadata identities and distinguishes incomplete values/projections. It also changes software-unit relation display in the shared engineering fingerprint; that fingerprint remains incomplete metadata evidence. Linked synthetic-routine tests do not compile the native worker or qualify this source. Retained historical evidence is unchanged; repeat SDK/native qualification.",
+          "Line patch (since 30 November 2026, offline tests only, not covered by the qualification evidence): payload.patch {baseSha256, edits} instead of source generates the SCL/STL code block's source at preparation with the block_read format=generatedSource call, refuses SourcePatchBaseMismatch on another SHA-256 and SourcePatchLineMismatch on another current line text, and prepares the patched text as an ordinary source; preview.sourcePatch carries the unified diff. Byte stability of the generated source across generations is not natively checked.",
+          "Several sources per change (since 30 November 2026, offline tests only, not covered by the qualification evidence): payload.items (1..100 source or patch payloads of one software scope) imports one external source per item into that item's own group under one fingerprint, checkpoint, compile, save and restore; two items may not declare one block, SIMATIC_SD items and mixed scopes refuse.",
           "Compile verification (since 7 November 2026, #221): with compile=true the change's compile scope is compiled after the checkpoint and before the mutation, and apply fails only on an introduced or worsened error, a changed compile scope or incomplete diagnostics; unchanged findings elsewhere in that scope are listed in compile.baselineComparison (existing, resolved, introduced) and compilerSucceeded reports the compiler result separately (local.compile-baseline.unrelated-errors.20261107).",
           "Refresh evidence (since 7 November 2026, #216): a compiled source_upsert compares each existing block's native export before and after and reports number, interface, body (without layout tokens) and layout per block in the source-refresh-comparison readback; it is an observation beside compile.baselineComparison and infers no cause (local.source-refresh.20261107).",
           "Unrelated inconsistent blocks (since 7 November 2026, #221): an inconsistent block that is not a change target is fingerprinted by metadata only and listed in fingerprintCoverage.inconsistentBlocksMetadataOnly; change_restore of such a change refuses whole-project restore with ScopedRecoveryRequired, and an inconsistent target still refuses with FingerprintUnavailable (local.compile-baseline.unrelated-blocks.20261107)."
@@ -10182,7 +10237,8 @@
           "Only explicit supported objects and scopes; native protection and typed validation still apply.",
           "One exact native group and namespace per change; cross-scope relocation and implicit namespace changes are rejected.",
           "The 17 October shared inspection-value repair bounds recursive display, excludes sensitive attribute getters, rejects duplicate metadata identities and distinguishes incomplete values/projections. It also changes software-unit relation display in the shared engineering fingerprint; that fingerprint remains incomplete metadata evidence. Linked synthetic-routine tests do not compile the native worker or qualify this source. Retained historical evidence is unchanged; repeat SDK/native qualification.",
-          "Content readback after compile (local.block-import.readback.20261126): each supplied block is exported again without DocumentInfo and compared ignoring empty multilingual texts, whitespace in ObjectList containers, formatting and ID numbering; an equal block reports readbackVerified done, a difference is recorded in the block-import-content readback without failing the change. Verified for an SCL FC, an optimized DB and LAD/FBD FBs."
+          "Content readback after compile (local.block-import.readback.20261126): each supplied block is exported again without DocumentInfo and compared ignoring empty multilingual texts, whitespace in ObjectList containers, formatting and ID numbering; an equal block reports readbackVerified done, a difference is recorded in the block-import-content readback without failing the change. Verified for an SCL FC, an optimized DB and LAD/FBD FBs.",
+          "F-LAD/F-FBD/F-DB documents with safetyAcknowledged (added 1 December, offline tests only), through the safety guards of safety_import_xml; never mixed with standard blocks. Not natively exercised."
         ]
       },
       "qualification": {
@@ -10770,7 +10826,8 @@
           "The conservative exported-XML dependency scan runs at prepare and immediately before deletion. It excludes only the exact selected declaration and rejects references or incomplete evidence; no cascade deletion or automatic reference rewriting.",
           "The dependency guard refused deleting a referenced FB natively (DependencyExists) in local.plc_object_mutations.20261028.",
           "The 17 October shared inspection-value repair bounds recursive display, excludes sensitive attribute getters, rejects duplicate metadata identities and distinguishes incomplete values/projections. It also changes software-unit relation display in the shared engineering fingerprint; that fingerprint remains incomplete metadata evidence. Linked synthetic-routine tests do not compile the native worker or qualify this source. Retained historical evidence is unchanged; repeat SDK/native qualification.",
-          "On a PLC with a safety program the scan is refused with DependencyCoverageIncomplete by decision (12 November 2026): TIA refuses to export the generated F-runtime-group OB FOB_RTG1 (a know-how protected SCL OB), and its native cross-references name no references, so nothing proves it free of the name. The message names the block and its programming language, protection and consistency."
+          "On a PLC with a safety program the scan is refused with DependencyCoverageIncomplete by decision (12 November 2026): TIA refuses to export the generated F-runtime-group OB FOB_RTG1 (a know-how protected SCL OB), and its native cross-references name no references, so nothing proves it free of the name. The message names the block and its programming language, protection and consistency.",
+          "F-block delete (added 1 December, offline tests only): with safetyAcknowledged one user F-block that no runtime group names, that is not generated or protected, whose own cross-references name no user and that the export scan finds unmentioned; the generated blocks TIA refuses to export are listed as skipped for this delete only, and the compile of every device is the backstop. Not natively exercised."
         ]
       },
       "qualification": {
@@ -10989,7 +11046,8 @@
           "Natively qualified on one owned scratch CPU 1511-1 PN (V21) for one LAD and one FBD operand edit (local.milestones.reopen.20261028); software units, namespaces and safety blocks are not qualified.",
           "Only explicit supported objects and scopes; native protection and typed validation still apply.",
           "The 17 October shared inspection-value repair bounds recursive display, excludes sensitive attribute getters, rejects duplicate metadata identities and distinguishes incomplete values/projections. It also changes software-unit relation display in the shared engineering fingerprint; that fingerprint remains incomplete metadata evidence. Linked synthetic-routine tests do not compile the native worker or qualify this source. Retained historical evidence is unchanged; repeat SDK/native qualification.",
-          "14 November 2026: accepts items (one block per item; shared checkpoint, compile and save; structured readback per item). Natively checked for graphical_operand_set on two LAD blocks; not curated evidence."
+          "14 November 2026: accepts items (one block per item; shared checkpoint, compile and save; structured readback per item). Natively checked for graphical_operand_set on two LAD blocks; not curated evidence.",
+          "F-LAD/F-FBD networks with safetyAcknowledged (added 1 December, offline tests only), through the safety guards of safety_import_xml. Not natively exercised."
         ]
       },
       "qualification": {
@@ -11214,7 +11272,8 @@
           "The 17 October shared inspection-value repair bounds recursive display, excludes sensitive attribute getters, rejects duplicate metadata identities and distinguishes incomplete values/projections. It also changes software-unit relation display in the shared engineering fingerprint; that fingerprint remains incomplete metadata evidence. Linked synthetic-routine tests do not compile the native worker or qualify this source. Retained historical evidence is unchanged; repeat SDK/native qualification.",
           "Project-wide device compilation now uses exact device-path-v1 identities with complete service preflight and post-compile scope checks; changed native routes require SDK and product qualification. Independent device-inventory qualification is implemented for safety scratch and encoder hardware only.",
           "InterfaceOperatingMode (added 28 October) is allowlisted as a set of InterfaceOperatingModes names ([Flags] enums take Enum.ToString's form, for example \"IoController, IoDevice\") but not natively qualified: on a CPU 1511-1 PN interface it applies, and the device compile then requires a transfer area that no change kind creates.",
-          "Capability-profile check (added 31 October, unverified): when the nearest profiled item at or above the written one has a bundled profile (contracts/hardware-catalog-profiles.v1.json), a write it does not declare writable on that item's row is refused (AttributeNotWritable). The bundled contract holds the 13 profiles of local.hardware_changes.topology.20261101; an offline guard keeps every attribute write of the verified evidence admitted, and the refusal itself is not natively exercised."
+          "Capability-profile check (added 31 October, unverified): when the nearest profiled item at or above the written one has a bundled profile (contracts/hardware-catalog-profiles.v1.json), a write it does not declare writable on that item's row is refused (AttributeNotWritable). The bundled contract holds the 13 profiles of local.hardware_changes.topology.20261101; an offline guard keeps every attribute write of the verified evidence admitted, and the refusal itself is not natively exercised.",
+          "DeviceReplacementWithoutExchangeableMedium and OverwriteDeviceNames of an IO controller's PROFINET interface (added 1 December, offline tests only): names and ReadWrite System.Boolean access from the captured capability profiles of CPU 1511-1 PN and CPU 1214C; overwriting needs device replacement on. Not natively written yet."
         ]
       },
       "qualification": {
@@ -11675,7 +11734,8 @@
           "No changed F-logic behavior, safety-unit, F-I/O, commissioning or arbitrary safety-target qualification.",
           "The 17 October shared inspection-value repair bounds recursive display, excludes sensitive attribute getters, rejects duplicate metadata identities and distinguishes incomplete values/projections. It also changes software-unit relation display in the shared engineering fingerprint; that fingerprint remains incomplete metadata evidence. Linked synthetic-routine tests do not compile the native worker or qualify this source. Retained historical evidence is unchanged; repeat SDK/native qualification.",
           "2026-10-28: the import compiles every device, not only the PLC software; a PLC-only compile had left the F-compiler block DB1_C inconsistent until the next device compile (local.safety_import.20261028). Natively qualified with the device compile under an activated STEP 7 Safety license on a CPU 1511F-1 PN in an owned scratch (local.safety_import.device-compile.20261028): the generated F-FBD block Main_Safety_RTG1 re-imported with a comment change, every F-PLC block including DB1_C consistent right after the import, exact diff, fresh reopen, checkpoint restore and refusals for a missing acknowledgement, a scope mismatch, a standard block and a wrong previewHash. A project with a device that cannot be compiled (for example a Startdrive drive) cannot apply it.",
-          "Compile verification (since 7 November 2026, #221): with compile=true the change's compile scope is compiled after the checkpoint and before the mutation, and apply fails only on an introduced or worsened error, a changed compile scope or incomplete diagnostics; unchanged findings elsewhere in that scope are listed in compile.baselineComparison (existing, resolved, introduced) and compilerSucceeded reports the compiler result separately (local.compile-baseline.unrelated-errors.20261107)."
+          "Compile verification (since 7 November 2026, #221): with compile=true the change's compile scope is compiled after the checkpoint and before the mutation, and apply fails only on an introduced or worsened error, a changed compile scope or incomplete diagnostics; unchanged findings elsewhere in that scope are listed in compile.baselineComparison (existing, resolved, introduced) and compilerSucceeded reports the compiler result separately (local.compile-baseline.unrelated-errors.20261107).",
+          "Since 1 December (offline tests only): a password-protected safety program is logged on with a safetyCredential reference (purpose safetyProgram) routed to the one apply and logged off before the safety state and outcome fingerprint are read; compile=true is required; the result carries safetyReview (safety-review.json/.txt) and safetyAcceptance. The same safety route serves block_import_xml, graphical_operand_set, graphical_network_patch, graphical_network_insert, call_parameter_set and block_delete of user F-blocks with safetyAcknowledged. Not natively exercised."
         ]
       },
       "qualification": {
@@ -11796,6 +11856,54 @@
         "evidenceIds": [
           "local.safety.drive-tags-bool.20261112"
         ]
+      },
+      "availability": {
+        "status": "conditional",
+        "reasons": [
+          "Catalog entry is not a current-target authorization or availability result."
+        ]
+      },
+      "prerequisites": [
+        "TIA V21 with STEP 7 Safety and an authorized Windows user for native operations",
+        "Applicable native services and project protection state"
+      ],
+      "acceptanceCriteria": [
+        "AC-identity",
+        "AC-preserve",
+        "AC-preview",
+        "AC-native",
+        "AC-recovery",
+        "AC-evidence"
+      ]
+    },
+    {
+      "featureId": "change.safety_fio_status_block_generate",
+      "domain": "safety",
+      "title": "Regenerate a runtime group's global F-I/O status block",
+      "mcpTools": [
+        "change_prepare",
+        "change_apply",
+        "change_status",
+        "change_restore"
+      ],
+      "changeKind": "safety_fio_status_block_generate",
+      "api": {
+        "status": "available",
+        "reasons": [
+          "V21 Siemens.Engineering.Safety RuntimeGroup.GenerateGlobalFIOStatusBlock() returning a PlcBlock (\"Creates a global F-I/O status block or overrides it if it already exists\", Siemens.Engineering.Safety.xml)."
+        ]
+      },
+      "implementation": {
+        "status": "partial",
+        "limitations": [
+          "Added 1 December 2026, offline tests only; not natively exercised. Payload: safetyAcknowledged: true and runtimeGroupName (one F-runtime group of the PLC by exact name), optionally safetyCredential with vaultName for a password-protected safety program.",
+          "Apply logs on with the credential reference when TIA is not logged on, calls the method, lists every block the call created or changed (by path and modification time), exports the returned block, compiles every device, reads the signatures after and writes the safety-change-review.v1 record. An overwritten block's previous version stays in the checkpoint archive. Nothing accepts, validates or signs the safety program.",
+          "The worker safety guard admits GenerateGlobalFIOStatusBlock beside the reads, login, logoff and printout; every other Siemens.Engineering.Safety method stays refused."
+        ]
+      },
+      "qualification": {
+        "status": "unverified",
+        "evidenceIds": []
       },
       "availability": {
         "status": "conditional",
@@ -12854,7 +12962,8 @@
           "Software-unit routes, dependency behavior and broader CPU/instruction profiles still require native qualification.",
           "Native qualification is limited to the exact operations and fixture profile in the linked evidence; broader profiles and runtime behavior remain unqualified.",
           "The 17 October shared inspection-value repair bounds recursive display, excludes sensitive attribute getters, rejects duplicate metadata identities and distinguishes incomplete values/projections. It also changes software-unit relation display in the shared engineering fingerprint; that fingerprint remains incomplete metadata evidence. Linked synthetic-routine tests do not compile the native worker or qualify this source. Retained historical evidence is unchanged; repeat SDK/native qualification.",
-          "14 November 2026: accepts items (one block per item; shared checkpoint, compile and save; structured readback per item). Natively checked for graphical_operand_set on two LAD blocks; not curated evidence."
+          "14 November 2026: accepts items (one block per item; shared checkpoint, compile and save; structured readback per item). Natively checked for graphical_operand_set on two LAD blocks; not curated evidence.",
+          "F-LAD/F-FBD networks with safetyAcknowledged (added 1 December, offline tests only), through the safety guards of safety_import_xml. Not natively exercised."
         ]
       },
       "qualification": {
@@ -12908,7 +13017,8 @@
           "One explicit FlgNet/v5 compile unit with unique object IDs and matching network language; existing native content remains unchanged. No implicit ID rewriting or instruction synthesis.",
           "This new route has no recorded native compile, save/reopen, recovery or runtime qualification.",
           "The 17 October shared inspection-value repair bounds recursive display, excludes sensitive attribute getters, rejects duplicate metadata identities and distinguishes incomplete values/projections. It also changes software-unit relation display in the shared engineering fingerprint; that fingerprint remains incomplete metadata evidence. Linked synthetic-routine tests do not compile the native worker or qualify this source. Retained historical evidence is unchanged; repeat SDK/native qualification.",
-          "14 November 2026: accepts items (one block per item; shared checkpoint, compile and save; structured readback per item). Natively checked for graphical_operand_set on two LAD blocks; not curated evidence."
+          "14 November 2026: accepts items (one block per item; shared checkpoint, compile and save; structured readback per item). Natively checked for graphical_operand_set on two LAD blocks; not curated evidence.",
+          "F-LAD/F-FBD networks with safetyAcknowledged (added 1 December, offline tests only), through the safety guards of safety_import_xml. Not natively exercised."
         ]
       },
       "qualification": {
@@ -12963,7 +13073,8 @@
           "Shared graphical Access nodes, expression/indirect operands and safety scopes are rejected. Instance/multi-instance XML remains unchanged; symbol names alone do not prove exact target identity.",
           "Native SCL FC, FB global-instance and FB multi-instance input-argument edits passed exact preservation, guarded checkpoint recovery and fresh applied/recovered save-reopen checks on the recorded PLC-root profile only.",
           "The 17 October shared inspection-value repair bounds recursive display, excludes sensitive attribute getters, rejects duplicate metadata identities and distinguishes incomplete values/projections. It also changes software-unit relation display in the shared engineering fingerprint; that fingerprint remains incomplete metadata evidence. Linked synthetic-routine tests do not compile the native worker or qualify this source. Retained historical evidence is unchanged; repeat SDK/native qualification.",
-          "14 November 2026: accepts items (one block per item; shared checkpoint, compile and save; structured readback per item). Natively checked for graphical_operand_set on two LAD blocks; not curated evidence."
+          "14 November 2026: accepts items (one block per item; shared checkpoint, compile and save; structured readback per item). Natively checked for graphical_operand_set on two LAD blocks; not curated evidence.",
+          "F-LAD/F-FBD calls with safetyAcknowledged (added 1 December, offline tests only), through the safety guards of safety_import_xml. Not natively exercised."
         ]
       },
       "qualification": {
@@ -13181,7 +13292,8 @@
           "The 17 October shared inspection-value repair bounds recursive display, excludes sensitive attribute getters, rejects duplicate metadata identities and distinguishes incomplete values/projections. It also changes software-unit relation display in the shared engineering fingerprint; that fingerprint remains incomplete metadata evidence. Linked synthetic-routine tests do not compile the native worker or qualify this source. Retained historical evidence is unchanged; repeat SDK/native qualification.",
           "A LogicalAddress change to an absolute input or output address inside the address range of an F-I/O the PLC owns, or may own, refuses at prepare and again before the native write with SafetyBoundary (TIA would make the tag a safety tag); nothing is written (1 November 2026; rechecked natively in local.safety.fio-routes.20261101).",
           "Compile verification (since 7 November 2026, #221): with compile=true the change's compile scope is compiled after the checkpoint and before the mutation, and apply fails only on an introduced or worsened error, a changed compile scope or incomplete diagnostics; unchanged findings elsewhere in that scope are listed in compile.baselineComparison (existing, resolved, introduced) and compilerSucceeded reports the compiler result separately (local.compile-baseline.unrelated-errors.20261107).",
-          "Safety tags are refused, with one exception: a single tag_set with safetyAcknowledged=true and attributes holding only Name renames one (never inside items; safety offline program writable; safetyBefore, safetyTagRename and a warning in the preview; safetyAfter on the applied change). Qualified natively on an owned F-CPU for a PROFIsafe telegram tag no safety block uses (local.safety.tag-rename.20261111) and for a Bool telegram tag that one F-FBD network of the main safety block reads (local.safety.tag-rename-used.20261111): the block followed the rename and the offline signatures were unchanged in both runs. Other uses of a safety tag are not qualified, and nothing validates or accepts the safety program."
+          "Safety tags are refused, with one exception: a single tag_set with safetyAcknowledged=true and attributes holding only Name renames one (never inside items; safety offline program writable; safetyBefore, safetyTagRename and a warning in the preview; safetyAfter on the applied change). Qualified natively on an owned F-CPU for a PROFIsafe telegram tag no safety block uses (local.safety.tag-rename.20261111) and for a Bool telegram tag that one F-FBD network of the main safety block reads (local.safety.tag-rename-used.20261111): the block followed the rename and the offline signatures were unchanged in both runs. Other uses of a safety tag are not qualified, and nothing validates or accepts the safety program.",
+          "A single tag_set with safetyAcknowledged and LogicalAddress alone (added 1 December, offline tests only) moves a tag the safety program uses (a safety tag, or a standard tag a readable user F-block uses) into the user data of an F-module or PROFIsafe telegram the F-PLC owns, in the same direction; the moved tag must read back as a safety tag. Safety login route, signatures before and after and the review record as for F-block changes. Not natively exercised."
         ]
       },
       "qualification": {
@@ -13915,7 +14027,8 @@
           "Hardware preservation manifests now require unique nonempty string paths and object rows before comparison; malformed rows cannot be filtered away. This guard has portable linked-source regression evidence only; the changed native worker still needs SDK build and native qualification.",
           "Changed scalar-write guards require unique access metadata, known scalar types, complete batch preflight, fresh per-setter checks and exact typed readback. Null values require one explicit SupportedTypes entry. Linked-production synthetic tests do not qualify the real SDK or native preservation/recovery; historical evidence references are retained.",
           "The 17 October shared inspection-value repair bounds recursive display, excludes sensitive attribute getters, rejects duplicate metadata identities and distinguishes incomplete values/projections. It also changes software-unit relation display in the shared engineering fingerprint; that fingerprint remains incomplete metadata evidence. Linked synthetic-routine tests do not compile the native worker or qualify this source. Retained historical evidence is unchanged; repeat SDK/native qualification.",
-          "Project-wide device compilation now uses exact device-path-v1 identities with complete service preflight and post-compile scope checks; changed native routes require SDK and product qualification. Independent device-inventory qualification is implemented for safety scratch and encoder hardware only."
+          "Project-wide device compilation now uses exact device-path-v1 identities with complete service preflight and post-compile scope checks; changed native routes require SDK and product qualification. Independent device-inventory qualification is implemented for safety scratch and encoder hardware only.",
+          "With safetyAcknowledged (added 1 December, offline tests only) the start address of an F-module on the selected F-PLC's F-source may change; drives' PROFIsafe telegrams stay refused. The preview lists safety-program operands left on the old range and the F-parameter signatures; apply reads them back, compiles every device and writes the review record. Not natively exercised."
         ]
       },
       "qualification": {
@@ -17318,7 +17431,8 @@
           "hardwarePath and partnerHardwarePath each select one exact port device item exposing the native NetworkPort service; hardware_inspect lists them under network.ports.",
           "Configured-hardware preservation adds every port's ConnectedPorts owner paths to the manifest; only the two selected link entries may change. Compilation and the whole-project checkpoint are required.",
           "Configured offline topology only: no cable data, port options, alternative partners (tool changers), physical wiring or live topology.",
-          "Natively qualified in an owned scratch CPU 1511-1 PN V4.1 with a second CPU on one subnet (local.hardware_changes.20261028): X1 ports of the two CPUs connected, with TIA setting both ports' cable defaults (SignalDelaySelection, CableLength); self links, non-port items and connected ports refused; reopen and checkpoint restore. A second link between the same two CPUs forms a ring, which fails compile without media redundancy."
+          "Natively qualified in an owned scratch CPU 1511-1 PN V4.1 with a second CPU on one subnet (local.hardware_changes.20261028): X1 ports of the two CPUs connected, with TIA setting both ports' cable defaults (SignalDelaySelection, CableLength); self links, non-port items and connected ports refused; reopen and checkpoint restore. A second link between the same two CPUs forms a ring, which fails compile without media redundancy.",
+          "items (added 1 December, offline tests only): a cabling list of 1..100 links, each end an exact port path or a device plus port name, connected under one checkpoint, compile and save; self-loops, a port used twice and ports with a partner refuse before any write. Not natively exercised."
         ]
       },
       "qualification": {
@@ -28620,6 +28734,58 @@
       ]
     },
     {
+      "featureId": "change.drive_parameter_copy",
+      "domain": "drives",
+      "title": "Copy motor data and controller parameters from a reference drive object to other drive objects",
+      "mcpTools": [
+        "change_prepare",
+        "change_apply",
+        "change_status",
+        "change_restore"
+      ],
+      "changeKind": "drive_parameter_copy",
+      "api": {
+        "status": "available",
+        "reasons": [
+          "V21 Startdrive Openness offline write, as drive_parameter_set: DriveObject.Parameters.Find(string), the DriveParameter.Value getter and setter and MinValue/MaxValue, on the source and every target drive object."
+        ]
+      },
+      "implementation": {
+        "status": "partial",
+        "limitations": [
+          "Not natively qualified: offline tests cover the payload rules, the copy status per row and the reference comparison of drive_observe only. The native run on a project with ET 200SP-hosted drives is listed in docs/TODO.md.",
+          "source and 1..32 targets each name hardwarePath and exactly one drive object handle as drive_observe reports it; 1..64 exact p-parameter names (r-parameters refuse with ReadOnlyParameter). Every name must exist in DriveObject.Parameters of the source and of every target.",
+          "Every row of every target is preflighted before the first write: scalar values on both sides (BICO and unavailable values refuse), one native CLR type, the protected numbers of drive_parameter_set (Safety Integrated, commissioning, reset, save, identification, telegram selection, p0340) and the target's declared limits. Rows whose target value already equals the source are not written; a change that would write nothing refuses.",
+          "The identities and listed values of the source and every target are part of the change fingerprint. Apply writes every row, restores the earlier writes when a native setter fails (recovery then required), reads every written row back and records per target every other parameter whose value changed.",
+          "It does not run the motor identification or Startdrive's controller calculation, for which the public V21 API has no member (docs/reference/openness-gaps.md G-014). compile=true compiles every project device that has a compiler service. No online write, download or RAM-to-ROM."
+        ]
+      },
+      "qualification": {
+        "status": "unverified",
+        "evidenceIds": []
+      },
+      "availability": {
+        "status": "conditional",
+        "reasons": [
+          "Requires SINAMICS Startdrive V21 Openness, an offline project and drive objects exposed through DriveObjectContainer."
+        ]
+      },
+      "prerequisites": [
+        "TIA V21 and authorized Windows user for native operations",
+        "SINAMICS Startdrive V21 installed with its Openness assembly",
+        "Applicable native services and project protection state",
+        "A verified recovery checkpoint; compile=true to save"
+      ],
+      "acceptanceCriteria": [
+        "AC-identity",
+        "AC-preserve",
+        "AC-preview",
+        "AC-native",
+        "AC-recovery",
+        "AC-evidence"
+      ]
+    },
+    {
       "featureId": "change.drive_telegram_set",
       "domain": "drives",
       "title": "Change, insert or erase one telegram of an offline drive object",
@@ -30119,7 +30285,7 @@
           "Native, 1 November (build 10763a35): the route passed on the desk-configured TP700 Comfort pair (local.hmi.classic-import.route.20261101, 63/63 checks): every refusal before any write; BackColor on both HMIs' Overview_A (identity separation), a no-op and a GridColor import of Overview_B, a no-op import of the start screen and a QualificationTags import adding one internal tag, each with every stage, no compiler problems, the target's independent re-export carrying exactly the intended delta, every other export unchanged, same-key replay and another key refused RecoveryRequired; a stale preview refused; checkpoint restore and a fresh reopen. Worker loss at the checkpoint, during the baseline compile, the native write and the compile and after the save, and Host loss at the checkpoint, the write and the save, reconciled without replay (local.hmi.classic-import.interruption.20261101, 8/8).",
           "Qualified on one desk-configured TP700 Comfort fixture (start screen set in the editor). Import(Override) of the start screen kept it natively, but the start-screen setting has no public getter, so the compile rule is its only guard. Other Classic devices, object types, customer projects, runtime and visual behavior are not covered.",
           "Lifecycle, 1 November (build 2431ccf9): on the same TP700 Comfort pair both compiles of every apply named only the target HmiTarget, both Host lifetimes ended normally (Host and worker exit 0, owned TIA process exited) and a new TIA process then reopened the saved project read-write at once (local.hmi.lifecycle.20261101, 72/72).",
-          "WinCC RT Advanced and KTP700 Basic PN, 1\u20132 November (build 750121ea): the route passed on their seeded HmiSeeder baselines (no start screen; the compile rule kept that error unchanged after every apply) with 72/72 and 71/71 checks (local.hmi.classic-import.profiles.route.20261101; Basic has no popup), and ci-* interruption 8/8 on each (local.hmi.classic-import.profiles.interruption.20261102); production admits both profiles."
+          "WinCC RT Advanced and KTP700 Basic PN, 1–2 November (build 750121ea): the route passed on their seeded HmiSeeder baselines (no start screen; the compile rule kept that error unchanged after every apply) with 72/72 and 71/71 checks (local.hmi.classic-import.profiles.route.20261101; Basic has no popup), and ci-* interruption 8/8 on each (local.hmi.classic-import.profiles.interruption.20261102); production admits both profiles."
         ]
       },
       "qualification": {
@@ -30543,6 +30709,140 @@
       "prerequisites": [
         "Installed TIA V21 Openness; optional matching WinCC family module for native reads",
         "Exact accessible project/device/runtime profile, license and protection state"
+      ],
+      "acceptanceCriteria": [
+        "AC-identity",
+        "AC-completeness",
+        "AC-evidence"
+      ]
+    },
+    {
+      "featureId": "hmi_classic_tag_references",
+      "domain": "hmi",
+      "title": "Report and rename broken Classic HMI tag references",
+      "mcpTools": [
+        "hmi_classic_tag_references"
+      ],
+      "changeKind": null,
+      "api": {
+        "status": "available",
+        "reasons": [
+          "Reads the public Classic screen, screen template, pop-up, slide-in and tag-table exports retained by hmi_classic_screen_capture; no new native call. Applying a rename uses the existing hmi_classic_screen_edit change kind."
+        ]
+      },
+      "implementation": {
+        "status": "partial",
+        "limitations": [
+          "Classic RT Advanced only, offline over a capture receipt that holds every HMI tag table; templates, pop-ups and slide-ins are read only when the capture used includeTemplates=true.",
+          "A reference is the Name of a LinkList Tag or Value open link; faceplate interface property names and other AttributeList names are not references. A function-list Value link may name a non-tag object (text list, graphic list, script); such names are reported with a note, and names of captured screens, templates and pop-ups count as resolved.",
+          "Resolution is against the exported HMI tag tables (structure and array members, quoted roots). Candidate names are suggestions only and are never applied.",
+          "rename rewrites only the Name text of matching open links in regular screens, verified by a line diff and a structural comparison, preflights each screen like hmi_classic_screen_edit preparation and returns its batches (at most 8 screens and 3.75 MiB of JSON-encoded request each). Templates, pop-ups and slide-ins have no apply route here. Each applied batch changes the content hash: capture and plan again before the next one.",
+          "Not natively qualified; the rewritten screens' native import, compile and readback are verified only when the batch is applied through hmi_classic_screen_edit."
+        ]
+      },
+      "qualification": {
+        "status": "unverified",
+        "evidenceIds": []
+      },
+      "availability": {
+        "status": "conditional",
+        "reasons": [
+          "Needs a hashed hmi_classic_screen_capture receipt with all tag tables; the retained artifact files stay local."
+        ]
+      },
+      "prerequisites": [
+        "Installed TIA V21 Openness; optional matching WinCC family module for native reads",
+        "Exact accessible project/device/runtime profile, license and protection state"
+      ],
+      "acceptanceCriteria": [
+        "AC-identity",
+        "AC-completeness",
+        "AC-evidence"
+      ]
+    },
+    {
+      "featureId": "library_locate",
+      "domain": "libraries",
+      "title": "Locate undefined blocks and PLC data types in libraries",
+      "mcpTools": [
+        "library_locate"
+      ],
+      "changeKind": null,
+      "api": {
+        "status": "available",
+        "reasons": [
+          "Reads the public library metadata library_query reads (ILibrary.TypeFolder and MasterCopyFolder, LibraryType.Name, Guid and Versions, LibraryTypeVersion.VersionNumber, State and IsDefault, MasterCopyContentDescription.ContentName), the PLC block and type groups, TiaPortal.GlobalLibraries and GlobalLibraries.GetGlobalLibraryInfos(); no new native call. Undefined names come from a recorded compile result, whose public CompilerResultMessage carries localized text only (openness-gaps G-013)."
+        ]
+      },
+      "implementation": {
+        "status": "partial",
+        "limitations": [
+          "Read-only. Never compiles, opens, copies or instantiates: names come from the request, a compile result's unresolvedSymbols, or the compile of an in-session or journaled change (changeId, or the newest in-session compile for plcPath).",
+          "Searches the selected project's library and the global libraries already open in TIA or through library_open. Closed catalog libraries are listed under notSearchedLibraries and hinted by name prefix only; they are not searched.",
+          "Names are compared exactly, then case-insensitively; namespaces are not compared. A compiler kind Block matches code-block types, Data type matches PLC data types and code-block types; other type families (HMI, drive, document) are listed but never recommended. Master copies match on their name or a content name.",
+          "The recommended version is the committed default, else the highest committed version, never one of a type marked do-not-use; a name in several libraries, or several types of one name, is ambiguous without a recommendation. A library walk that is truncated or hits an unloadable unnamed element makes a missing name unknown, not notFound.",
+          "Compile-derived names use the English UI message text (UnresolvedSymbolRules); other UI languages list nothing. referencedBy is the compiler message location; the program is not searched for callers.",
+          "Not natively qualified."
+        ]
+      },
+      "qualification": {
+        "status": "unverified",
+        "evidenceIds": []
+      },
+      "availability": {
+        "status": "conditional",
+        "reasons": [
+          "Requires installed/licensed V21 products, Openness authorization and an open project; global libraries must already be open to be searched."
+        ]
+      },
+      "prerequisites": [
+        "TIA V21 and an authorized engineering session.",
+        "An open project; for compile-derived names, an applied compiling change (plc_compile) in this worker session or its saved journal."
+      ],
+      "acceptanceCriteria": [
+        "AC-identity",
+        "AC-completeness",
+        "AC-evidence"
+      ]
+    },
+    {
+      "featureId": "plc_tag_references",
+      "domain": "inspection",
+      "title": "Report and rename broken global references in PLC blocks",
+      "mcpTools": [
+        "plc_tag_references"
+      ],
+      "changeKind": null,
+      "api": {
+        "status": "available",
+        "reasons": [
+          "Reads public Openness exports only: generated external sources of SCL/STL blocks (PlcExternalSourceSystemGroup.GenerateSource, with the generated-source cleanup of block_read format=generatedSource), native XML of LAD/FBD blocks, data blocks and PLC data types, the tag-table and block inventory, and an optional journaled plc_compile result. Applying a rename uses the existing source_upsert change kind."
+        ]
+      },
+      "implementation": {
+        "status": "partial",
+        "limitations": [
+          "A report without capture reads the selected PLC natively under exclusive access (read-only; generated external sources are deleted again) and writes a hashed capture; every later report and every rename plan runs offline over that capture. Blocks scanned: blockPaths, program blocks named by the compiler error rows of compileChangeId, then every inconsistent program block (maxBlocks, default 64, at most 256). Data blocks read: those the scanned code and compiler messages name, the case-only and renumbered candidates of a root that names no block, and dataBlocks (up to 64) for further rename targets.",
+          "A reference is a quoted global path in SCL/STL code between BEGIN and END_FUNCTION, END_FUNCTION_BLOCK or END_ORGANIZATION_BLOCK; comments, string literals, attribute and pragma blocks, typed literals, REGION and TITLE free text and locals are skipped, index expressions are scanned. LAD/FBD operands come from Access Scope=GlobalVariable symbols, global call instances and called block names of the native XML. STL is a lexical scan, not a parser.",
+          "Resolution is against the current interfaces of the global and instance DBs the code names, the PLC data types their members use (the current type export wins over the members a DB export inlines), the PLC tags, constants, block and type names. Paths below a system type (DTL, IEC timers), an unread or protected type, an array DB, a technology object or a DB whose export names no members are unverifiable, not unresolved.",
+          "Compiler messages are matched by the quoted paths in their text only; the message wording of a broken member path is not interpreted. Candidates (caseOnly, segmentRemoved, segmentInserted, sameLeaf, renumberedRoot, identicalMemberPath) are suggestions only and are never applied.",
+          "rename takes an explicit {old path: new path} map: the old path must not resolve and the new path must resolve; only occurrences whose current path does not resolve are rewritten, longest old prefix first, keeping index expressions. A path with whitespace inside, a moved indexed segment or a result that would not resolve is skipped and listed. Each patched source is checked by re-lexing and by its block declaration; one source_upsert change per block, replacing the whole block with the captured text, so edits made in the TIA editor after the capture would be lost (each planned block carries capturedModifiedDate). LAD/FBD occurrences are reported as noApplyRoute. Paths through locals or parameters (#axis.OldMember of a changed type) are not references and are not found.",
+          "Not natively qualified: generated-source text, compiler message wording, the instance DB and type-derived DB exports and the source_upsert of a patched inconsistent block are verified only on a native run."
+        ]
+      },
+      "qualification": {
+        "status": "unverified",
+        "evidenceIds": []
+      },
+      "availability": {
+        "status": "conditional",
+        "reasons": [
+          "A report without capture needs an attached, offline, writable project (source generation is guarded like a write); a report over a capture or a rename plan needs only the retained capture files."
+        ]
+      },
+      "prerequisites": [
+        "TIA V21 and authorized Windows user for native operations",
+        "Applicable native services and project protection state"
       ],
       "acceptanceCriteria": [
         "AC-identity",

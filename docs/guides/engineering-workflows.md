@@ -27,6 +27,30 @@ Preparation returns `changeId`, `previewHash`, `preview`, `journalPath`, and `st
 
 `checkpointSave: true` **saves the entire current in-memory project**, including previously unsaved user edits, before creating `before.zap21`. Siemens requires a saved project for archiving. The worker will not apply a mutation unless that archive exists and its SHA-256 has been recorded. `save: true` after mutation requires `compile: true` and passed compile verification.
 
+### Unsaved edits that are not this tool's
+
+Someone may be editing the same project in the TIA editor while a change is prepared. Their unsaved edits would be saved by the checkpoint too. Every change result therefore carries `projectSave.unsavedEditsNotByThisTool`, a warning, not a refusal:
+
+- `true`: the project has unsaved edits that no change, save or recorded read of this worker session left. `change_prepare` says that `checkpointSave` will save them, `change_apply` that it saved them. Ask the user before applying.
+- `false`: the project has no unsaved edits.
+- `null`: undetermined; `basis` says why. Usually this worker session left unsaved edits itself (`thisSessionLeftUnsavedEdits`), for example a change applied with `save: false` or a failed change, and edits made on top of them cannot be told apart. `saveStateUnavailable` means the save state could not be read.
+
+`projectSave.unsavedEdits` gives the assessment at prepare (`atPrepare`) and right before the checkpoint save (`atCheckpoint`). Each has a `basis`, the save state it compared with (`lastLeftByThisSession`) and a `note`. The field sits beside the hash-bound preview, not in it; `preview.isModified` is unchanged.
+
+The signal is TIA's `Project.IsModified` and `Project.LastModified`, read the same way for every change kind. The worker records them, per TIA process and project path, whenever it leaves a project:
+
+- after each `change_apply`, including a failed one past the checkpoint save, and library changes;
+- after `project_save`;
+- after a call that left a saved project modified: `simulation_download` (its compile runs on the in-memory project), the owned PLCSIM online calls, `cax_export`, `device_inventory`, `device_inventory_export`, `project_text_export`, `library_update_check` and the generated-source formats of `block_read` and `type_read`.
+
+Change fingerprints are not compared, because they differ by kind: `hmi_classic_screen_edit` fingerprints its screen scope (`ClassicScreenCapturedFingerprint`) and the other kinds the project content (`EngineeringFingerprint`). A save outside the worker changes `LastModified`, so the edits after it count as someone else's.
+
+Limits:
+
+- The record lives in the worker process. After a worker restart, earlier unsaved edits count as not this tool's.
+- That TIA sets `IsModified` for every edit in its editor is not natively verified yet ([TODO](../TODO.md)).
+- Library change results (`library_*` kinds) do not carry the field. Their previews keep `unsavedTargetEdits`, which says only whether unsaved edits are present ([library management](library-management.md)).
+
 ### Large inputs and summary results
 
 A long SCL source or a full LAD block XML does not have to be pasted into the call. `source_upsert` takes `sourceRef` instead of `source`, and `block_import_xml` takes `xmlRef` instead of `xml`. The reference is either:
@@ -55,6 +79,8 @@ Every change result and `change_status` carry `progress`:
 - `notCovered`, a reminder that repository work, MCP qualification and the running build are separate questions
 
 `change_status` with `progressOnly: true` reads the progress receipt while a change runs. It reports `currentPhase` with its elapsed time, and a `phaseFingerprint` that changes only when the state or a phase changes. An unchanged fingerprint means there is nothing new to tell the user.
+
+A change with `items` also writes `batchProgress` into the receipt before each item and once after the last, during preparation (`stage: "prepare"`, phase `batch-items-prepare`), the apply preflight (`preflight`) and the writes (`write`): `completedItems`, `totalItems`, `currentIndex` (the item running now, null when the phase is done), `elapsedMilliseconds` since the phase's first item, `lastItemMilliseconds`, `averageItemMilliseconds`, `estimatedRemainingMilliseconds` (a plain extrapolation) and `updatedAtUtc`. Each update replaces `progress.json` atomically with no native read and no journal write, and the journal still records the item stages only when the phase ends. Its `phaseFingerprint` also changes with each finished item. The receipt exists from the start of preparation in the change directory, but `change_status` needs the `changeId` that `change_prepare` returns, so during preparation only the file itself can be read.
 
 The summary also carries `stageTimings`: each worker phase with its `state` and `elapsedMs`. Every tool result, change or not, carries the whole call's wall-clock time in `_meta["tiaMcp/durationMs"]`, Host queueing included.
 
@@ -87,6 +113,8 @@ The intent becomes part of the preview, so `previewHash` covers it, and it stays
 With `compile: true`, a change compiles its compile scope (the selected PLC, or every device for hardware, network, safety and other device-wide kinds) after the checkpoint and before the mutation, and again afterwards. Apply fails with `CompileFailed` only on an introduced or worsened error, a changed compile scope or incomplete diagnostics. Findings that were already there, such as another device's address conflict, do not fail the change. `compile.baselineComparison` lists them as existing (or resolved, once fixed) next to introduced ones, and `compile.compilerSucceeded` says whether the whole scope compiled without errors. A saved change with `compilerSucceeded: false` is valid; the project still has those errors. Without complete baseline diagnostics only a clean compile passes. Tag-table imports also fail on new or changed warnings ([below](#tag-table-import-scope)); compile-only kinds report their diagnostics as the result, and HMI kinds keep their own baseline rules. An inconsistent block that is not a target of the change is fingerprinted by its metadata only and listed in `fingerprintCoverage.inconsistentBlocksMetadataOnly`; because that is weaker, `change_restore` of such a change refuses whole-project restore with `ScopedRecoveryRequired` and names the retained archive. An inconsistent target still refuses with `FingerprintUnavailable`; compile it first or read its generated source. Natively checked on 7 November 2026 (`local.compile-baseline.unrelated-errors.20261107`, [record](../verification/unrelated-errors-20261107.md)).
 
 TIA's software compile is incremental, and it reports a warning only for an object it recompiles. A compile with nothing changed reports no warnings even when blocks have them, and recompiling an object reports its old warnings again. The comparison therefore cannot tell a new warning from an old one that is merely reported again. For a change that names its own objects (the blocks, data types or tag tables it writes), `baselineComparison` lists warnings of other objects under `revealed` (`revealedCount`, `revealedNote`) instead of `introduced`. Revealed warnings do not fail any change, including a tag-table import, and do not clear `verified`. For the same reason a warning listed as `resolved` is only known to be absent from this compile's output. Errors are different: TIA compiles an object with errors again on every compile, so errors are reported until they are fixed, and a new error is always `introduced`. Kinds without named objects (hardware, network, technology objects) keep every new finding as introduced. One consequence: a warning that a change really causes in another object, for example in a block that uses a retyped tag, is also listed as revealed. The warning behaviour was observed natively on 10 November 2026 in an owned scratch CPU (two SCL warnings: reported on import, absent from three following compiles, reported again on reimport of the unchanged block); in the same kind of probe no warning was ever located in a tag table or a PLC data type (tags on one address, an overlapping word, an input without hardware all compiled without warnings; a conversion warning sat under the block using them, and was listed as revealed when the tag or the type was renamed); the error behaviour was observed the same way on 11 November 2026 (a data type lost a member that a compiled FC uses; five consecutive compiles, one after an unrelated import, each reported the same error and the FC stayed inconsistent).
+
+Because of this, every compile result a change returns (`change_apply` and `change_status`, every kind including `plc_compile`, `device_compile`, `project_compile` and `hmi_compile`) carries `compile.warningsComplete: false` and `compile.warningsNote`. The public API has only `ICompilable.Compile()`, which compiles changes like the editor's "Software (only changes)"; there is no public counterpart of "Software (rebuild all)" (Openness gap G-012 in the [gap register](../reference/openness-gaps.md)). A result with 0 warnings therefore does not mean the software has no warnings, and a warning review through the tools is incomplete: run "Software (rebuild all)" in the TIA Portal editor for the complete list. An HMI compile answered from its last result (`compile.cachedAnswer`) recompiled nothing at all. The fields are report-only and change no verdict; errors are not affected.
 
 The new individual type/tag/constant edits, user-group edits, graphical network patches/inserts, call-argument edits, hardware-address edits, block renames and deletions, technology-object deletions and hardware deletions require `compile: true` even when `save` is false. Their native mutation routes are implemented; the pure regression tests do not establish qualification on a particular CPU, software-unit configuration or hardware family.
 
@@ -293,15 +321,16 @@ explicitly:
 }
 ```
 
-- `attributes` must hold `Name` and nothing else. Address and data type belong to
-  the F-I/O configuration and stay excluded (`SafetyBoundary`), as does deleting a
-  safety tag.
+- `attributes` must hold `Name` and nothing else. The data type stays excluded
+  (`SafetyBoundary`), as does deleting a safety tag. The address moves only with
+  `LogicalAddress` alone, into F-I/O user data ([F-I/O addresses](#editing-the-safety-program)).
 - It is a single change only. `safetyAcknowledged` beside or inside `items` is
   refused, so a batch never edits a safety tag. On a standard tag, on `tag_delete`,
   `constant_set` or `constant_delete`, or with any value but `true`, the flag is
   refused with `InvalidRequest`. Kinds that do not edit an existing tag ignore it.
 - The safety offline program must be writable. If it has a password and TIA is not
-  logged on, the change is refused with `SafetyLoginRequired`; the tool never takes
+  logged on, the change is refused with `SafetyLoginRequired`; this kind takes no
+  `safetyCredential` (only the [F-block changes](#editing-the-safety-program) do), and the tool never takes
   a safety password.
 - The preview holds `safetyTagRename` (old and new name, data type, address),
   `safetyBefore` (signatures and runtime groups) and a warning. After the write the
@@ -338,14 +367,15 @@ in one software scope, and an optional `scopePath` beside `items` that every ite
 inherits: `constant_set`, `tag_create`, `constant_create`, `tag_delete`,
 `constant_delete`, `tag_table_create`, `tag_table_rename`, `block_rename`,
 `block_attributes_set`, `type_rename`, `block_number_set`, `group_create`,
-`group_rename`, `block_delete`, `call_parameter_set`, `graphical_operand_set`, `graphical_network_patch` and
-`graphical_network_insert`. A `block_delete` batch scans dependencies per item against the unchanged project, so a
+`group_rename`, `block_delete`, `call_parameter_set`, `graphical_operand_set`, `graphical_network_patch`,
+`graphical_network_insert` and `source_upsert` ([several sources in one change](#several-sources-in-one-change)). A `block_delete` batch checks each item's dependencies against the unchanged project, so a
 block that another block of the same batch references is still refused: delete the referencing block in an earlier
 change. The call and graphical edits take one item per block (two items naming one block are refused); each item's
 block is read back against its own requested XML after the shared compile. `graphical_typed_edit`, `graph_import` and
 `call_connection_set` are not batched. Every kind's documented payload fields are listed in
 [`contracts/change-kinds.v1.json`](../../contracts/change-kinds.v1.json), also served as `tia://contracts/change-kinds.v1.json`. Any other field beside `items` is refused, and so is `items` on any
-other kind.
+other kind, except `tag_set` and `hardware_port_connect`, which take items of their own: a
+[cabling list](network-inspection.md#profinet-topology-review-and-device-replacement) for the latter.
 
 ```json
 {
@@ -394,7 +424,58 @@ fails. The fingerprint covers the
 requested attributes of every attribute item, and the change's target blocks and
 own objects are the union of its items'.
 
-Deleting blocks, data types or groups and the import kinds do not batch: their
+The items share their lookups instead of repeating them. While the items are
+prepared, and again while they are preflighted at apply, the PLC is selected once,
+its software scopes are listed once and its blocks are walked once, with each
+block's name and namespace read once and its number read on first need. Every item
+still runs all of its own checks (target, namespace, group, collisions) against
+that shared walk; the per-item backup export stays. Nothing is written while items
+are prepared or preflighted, so the walk stays exact. During the writes it is kept
+only for `block_number_set` (each verified new number is taken into it),
+`block_attributes_set` (which writes nothing it holds) and `block_rename` and
+`block_delete` (which drop it right after their write, so their readback and the
+next item walk again); every other kind writes with native lookups as before. The
+fingerprints, checkpoint, compiles and recovery do not use it. Before this, a batch
+of 95 `block_number_set` items on a PLC of about 650 blocks spent about 14 s per item
+while preparing.
+
+Other reads are shared the same way, each built when an item first needs it:
+
+- The F-I/O address ranges of the PLC, which `tag_create` (an I/O address),
+  `source_upsert` and the call and graphical edits check, are read once instead of
+  walking all project hardware once or twice per item. They stay for the writes of
+  every kind, since no batch kind writes hardware.
+- The tag and constant names of the software scope, which `tag_create`,
+  `constant_create` and a renaming `constant_set` check for collisions, are read once
+  instead of reading every name of every tag table per item. During the writes they
+  stay only for those three kinds, which add each created or renamed name after its
+  readback. A rename that changes only the case of the constant's own name keeps the
+  native check.
+- The dependency scan of `block_delete`, `tag_delete` and `constant_delete` exports
+  every block, type and tag table once instead of once per item. Each item is
+  checked against that export as the per-item scan would check it: its own block is
+  skipped, its own declaration is removed from its table, the count, references and
+  refusals are the same. Items are still checked against the unchanged project, so a
+  block another item of the batch references is still refused. During the writes the
+  export stays: a deleted block's row is removed after its readback, a table that
+  lost a tag or constant is exported again before it is next read, and a block that
+  has turned inconsistent since its export is exported again too, so its export
+  refusal surfaces as it would natively. A PLC with more than 2000 such objects, or a
+  walk that hits the traversal limit, is scanned per item natively as before.
+- The PLC's data types, which `type_rename` walked about four times per item (target,
+  scope, namespace ownership, new-name collision), are walked once.
+
+`phaseTimings` records `batch-items-prepare`, `batch-items-preflight` and
+`batch-items-write` with the item count and the shared reads made in that phase:
+`plcSelections`, `blockIndexBuilds`, `typeIndexBuilds`, `symbolIndexBuilds`,
+`dependencyScanBuilds`, `dependencyExports` (exports of the dependency scan,
+including tables exported again) and `fIoRangeReads`. The write entry also carries
+`sharedDuringWrites`, which of them stayed on during the writes. Still per item:
+the backup export of the item's block, type or tag table, a structured edit's own
+export, the native readbacks, and after a `block_rename` or `block_delete` write one
+walk of the PLC's blocks.
+
+Deleting data types or groups and the import kinds do not batch: their
 dependency scans and nesting make items depend on each other, and the import kinds
 already take several objects.
 
@@ -478,13 +559,78 @@ The result separates three things:
 - **What the compiler now reports.** `compile.baselineComparison` lists findings that already existed, were resolved or were introduced ([compile verification](#compile-verification)).
 - **What is not proven.** Neither result names a cause. A finding that disappeared after a refresh is an observation, not proof that the refresh fixed a particular defect; report it that way, and keep anything only a user saw separate from what the result confirms.
 
-A block that is already inconsistent stops `source_upsert` at prepare (`FingerprintUnavailable`); compile it first. An interrupted refresh is reconciled like any interrupted change ([prepare, apply, inspect](#prepare-apply-inspect)). Natively checked on 7 November 2026 (`local.source-refresh.20261107`).
+A block that is already inconsistent is replaced only if it is a standard SCL or STL block: its generated source becomes the backup (`role: "generated-source"`), and its identity, language and modification time are fingerprinted instead of its content. Any other inconsistent target stops `source_upsert` at prepare (`FingerprintUnavailable`); compile it first. An interrupted refresh is reconciled like any interrupted change ([prepare, apply, inspect](#prepare-apply-inspect)). Natively checked on 7 November 2026 (`local.source-refresh.20261107`).
+
+## Patch a block's source
+
+To change a few lines of an SCL or STL code block (FB, FC or OB), send only those lines. Hand-patching a block_read export is not needed, and it risks patching an export that is already stale.
+
+1. Read the block with `block_read`, `format: "generatedSource"`. The result's `source` holds `text`, `lineCount` and `sha256`. `sha256` is the SHA-256 of the generated file bytes.
+2. Prepare `source_upsert` with `blockPath` and the edits:
+
+   ```json
+   {
+     "blockPath": "/projects/Fixture/plc/CPU/blocks/FC_Scale",
+     "patch": {
+       "baseSha256": "<source.sha256>",
+       "edits": [
+         { "line": 9, "expected": "\t#Out := #In * 2;", "text": "\t#Out := #In * 3;" },
+         { "line": 10, "expected": "\t#Ok := TRUE;", "text": null },
+         { "line": 5, "expected": "      In : Int;", "insertAfter": ["      Offset : Int;"] }
+       ]
+     }
+   }
+   ```
+
+   Edit fields:
+
+   - `line` is the 1-based number in the source you read, and every edit refers to that original numbering.
+   - `expected` is the exact current text of that line, without its line break. Whitespace and case count.
+   - `text` replaces the line, and `text: null` deletes it.
+   - `insertBefore` and `insertAfter` add lines around it.
+   - Give one edit per line, and no line break inside any text.
+3. Preparation generates the block's source again and checks it before anything else:
+   - A different hash refuses with `SourcePatchBaseMismatch`. The block changed since you read it; read it again and rebuild the edits.
+   - A different line refuses with `SourcePatchLineMismatch`, naming the edit, the line and its current text.
+
+   The patched text then takes the ordinary `source_upsert` route:
+   - `language` and `expectedBlockNames` come from the block.
+   - An inconsistent block is handled as above.
+   - A patched source that would resolve to another block (another group, namespace or name) refuses with `SourceScopeMismatch`.
+
+   `preview.sourcePatch` shows the edit and line counts, the base and requested source artifacts, and the unified `diff` (also kept in `diffArtifact`). Review the diff before you apply.
+
+A patch covers standard SCL and STL code blocks; send a DB's whole source. TIA still regenerates the whole block from the patched source, so the refresh comparison and compile verification above apply unchanged. Offline-tested only: the byte stability of a generated source across two generations has not been checked natively yet (see `docs/TODO.md`).
+
+## Several sources in one change
+
+`source_upsert` takes `items` like the other batch kinds: `{"scopePath": ..., "items": [<source payload>, <patch payload>, ...]}`, 1 to 100 items. All items run under one fingerprint check, one checkpoint archive, one compile pair and one save, and `change_restore` rolls the whole change back.
+
+- **One group per source.** TIA generates every block of one external source into one block group, which is why a single source whose existing blocks sit in different groups refuses with `GroupMismatch`. Give each group its own item instead. Each item is prepared with all `source_upsert` checks, including its own group check, and imported as its own external source.
+- **No block twice.** Two items may not declare the same block. A refused item refuses the whole change before anything is written.
+- **One software scope.** Items in different software scopes refuse with `ScopeMismatch`. Each unit has its own external-source group and namespace, so prepare one change per unit.
+- **No SIMATIC_SD.** The `SIMATIC_SD` route imports one new block per change and stays a change of its own.
+- **Order matters.** Items are generated in their order before the one compile. Put a block that a later item calls or instantiates in an earlier item.
+- **Evidence covers every item.** The fingerprint, the `source-refresh-comparison` readback (rows carry `index`) and the post-save check that every declared block still exists cover every item in its own group.
+
+`sourceRef` works per item, but the inlined sources together must fit the 4 MiB bridge request (`RequestTooLarge`); split larger batches. Offline-tested only; several external sources under one compile have not been run natively yet.
 
 ## Unresolved symbols
 
 When a block references a tag, block, data type or constant that no longer exists, TIA may refuse to export it as XML. `block_read` then returns `BlockExportUnavailable` with the block's language. SCL, STL and DB blocks can still be read with `format: "generatedSource"`, which does not change them. LAD and FBD blocks have no generated source, but `format: "simaticSd"` exports them as SIMATIC SD documents with the unresolved operands and does not change them (natively checked on an inconsistent LAD block, 14 November 2026).
 
 Every compile result lists `compile.unresolvedSymbols`: each undefined name with its kind, compile target and the location of the message. The list comes from TIA's English compiler messages, so other UI languages list nothing. The worker never picks a replacement. Map each name explicitly: for example, a door or interlock signal needs the confirmed address and type from whoever owns the machine. Then recreate the symbol through an ordinary change such as `tag_table_import_xml`, which also works beside an inconsistent block. Each repair symbol is therefore a journaled change of its own; delete it later with `tag_delete` if it was only needed to make the block editable. Natively checked on 7 November 2026 (`local.unresolved-symbols.20261107`).
+
+### Broken references after a DB restructuring
+
+When a global DB or PLC data type is restructured, the blocks that use it keep the old paths: `"DB9900_GLOBAL".BASIC.Formatwheel.xJogMode` no longer resolves once `Formatwheel` was flattened into `BASIC`. `plc_tag_references` collects these paths in one report instead of one compiler message at a time, and plans the repair as ordinary `source_upsert` changes. Its `request` object:
+
+1. **Report.** `{"mode": "report", "plcPath": "…"}`, optionally `blockPaths` (scan these too), `compileChangeId` (the `changeId` of an applied `plc_compile`; its error rows add the blocks they name and are matched to the paths they quote), `maxBlocks` (default 64, at most 256), `dataBlocks` (up to 64 further DB names a rename will target; the case-only and renumbered candidates of a root that names no block are read anyway) and `limit` (rows in the response, 1 to 500, default 50). The worker reads, without changing the project: the generated source of each inconsistent SCL/STL program block (the temporary external source is deleted again, as for `block_read format=generatedSource`; the project must be offline and writable), the XML of each LAD/FBD one, then the interfaces of the data blocks the code names and the PLC data types their members use, and the PLC's tag, constant, block, type and technology-object names. Everything is written into a hashed capture (`capture {path, sha256}`).
+2. **Read the report.** `unresolved` lists each path that does not resolve, with `reason` (`UnknownMember`, `UnknownRoot`, `CaseMismatch`), the `resolvedPrefix` and `missing` member, `count`, `compileMessages` and the occurrences (block, line, column and the path text; LAD/FBD occurrences with their network and `noApplyRoute`). `candidates` are suggestions, never applied: `segmentRemoved` (`"DB9900_GLOBAL".BASIC.xJogMode` for the example above), `segmentInserted`, `sameLeaf`, `caseOnly`, `renumberedRoot` and `identicalMemberPath`; `status` is `suggested`, `ambiguous` or `missing` (the member is gone and needs a decision). `unverifiable` lists paths that reach a member whose type was not read (a system type such as `DTL`, an IEC timer instance, an array DB, a technology object, a protected or unread type): nothing below it is judged. Comments, strings, `REGION` names and network titles are never scanned. Repeat the report offline with `{"mode": "report", "capture": {…}}`.
+3. **Plan the rename.** `{"mode": "rename", "capture": {…}, "renames": {"\"DB9900_GLOBAL\".BASIC.Formatwheel.xJogMode": "\"DB9900_GLOBAL\".BASIC.xJogMode"}}`. Write paths as in SCL without indices. A key may be a prefix: `"\"DB9900_GLOBAL\".BASIC.Formatwheel"` → `"\"DB9900_GLOBAL\".BASIC"` renames every member below it, the longest key wins. An entry is refused when its old path still resolves (a rename repairs only what is broken) or its new path does not resolve. Only occurrences whose current path does not resolve are rewritten, index expressions kept (`arr[#i].Position` → `arr[#i].Pos`); a path with whitespace inside, an indexed segment that would move, or a result that would not resolve is listed under `skipped`. Each planned block returns `edits` (line, column, old and new text), `lineEdits`, a `diff`, the `patchedSource` artifact and `change`, a `source_upsert` payload with `sourceRef` and the block's own name. The patched text is checked by lexing it again and by its block declaration.
+4. **Apply.** A planned change replaces the whole block with the captured text, so capture right before planning and do not edit those blocks in the TIA editor in between; each planned block lists its `capturedModifiedDate`. Review each diff, then `change_prepare` the block's `change` and `change_apply` it with `compile: true`. One block per change: `source_upsert` replaces an inconsistent SCL/STL block from its generated source backup ([unresolved symbols](#unresolved-symbols)). Run the report again afterwards. LAD/FBD occurrences stay to change by hand or with `graphical_operand_set`.
+
+Broken paths through locals or parameters (`#axis.OldMember` after a PLC data type change) are not global references and are not found; the compiler messages still name them. Offline tests only: the generated-source text of an inconsistent block, the compiler's wording of a broken member path and the DB exports of a restructured PLC are not natively checked yet ([TODO](../TODO.md)).
 
 ## Compile an existing PLC without importing or editing
 
@@ -503,7 +649,9 @@ The journal records `compile_only_requested`, then `compiler_dispatching`,
 `compile_finished`, and (when requested after successful compilation)
 `changed_project_saved`; it does not claim `mutation_applied`. Complete compiler
 findings, including errors, report `compilerSucceeded=false` without creating a
-recovery lock. Incomplete diagnostics, infrastructure failures, changed target
+recovery lock. The warnings are those of the objects this compile recompiled
+(`compile.warningsComplete: false`, [compile verification](#compile-verification)),
+not a complete warning list. Incomplete diagnostics, infrastructure failures, changed target
 identities and uncertain outcomes retain recovery state. Inspect `change_status`
 and use explicit recovery; never replay
 an uncertain compiler call. Compile-only fingerprints cover exact compiler target
@@ -533,23 +681,23 @@ Block/type/tag-table changes also accept an exact `scopePath` for a standard PLC
 | Kind | Payload | Current scope |
 |---|---|---|
 | `plc_compile` | Empty `{}`; exact top-level `plcPath` | Checkpointed PLC-software compilation, `compile=true`; no parameter writes/imports. Generated native state may change. |
-| `device_compile` | `devicePath` (exact device path of the device compiler inventory, `/projects/<project>/devices/<device>`) | Checkpointed compilation of one device's hardware and software, `compile=true`; no other mutation. |
+| `device_compile` | `devicePath` (exact device path of the device compiler inventory, `/projects/<project>/devices/<device>`) | Checkpointed compilation of one device's hardware and software, `compile=true`; no other mutation. Findings carry `location`, `hardwarePath` and `parameters`, grouped per module in `messageGroups` ([compile warnings per axis](drives.md#compile-warnings-per-axis)). |
 | `project_compile` | Empty `{}` | Checkpointed compilation of every device of the project in inventory order, `compile=true`; the target list must equal the preview at dispatch. |
 | `hmi_compile` | `target: { family, hmiPath }` from `library_query` `hmi_targets` | Checkpointed compilation of one HMI target, `compile=true`: Classic HMI software, or the owning device for Unified. |
 | `project_simulation_enable` | `enabled: true` or `false` | Sets only `IsSimulationDuringBlockCompilationEnabled`, with checkpoint and a compile of every device: the setting changes how every PLC compiles, so no `plcPath` is needed in a project with several PLCs. Does not start or download to a simulator. |
 | `project_attributes_set` | `attributes: {...}` with any of `Author`, `Copyright`, `Family`, `Version` | Project-scoped string attributes that native attribute info reports readable and writable; preview shows before/requested values and apply records verified readback. `Comment` is multilingual and not writable here. |
 | `project_languages_set` | Any of `addActive: [...]`, `removeActive: [...]`, `referenceLanguage`, `editingLanguage` (culture names such as `"en-US"`) | Languages must be supported by the project. Removing the current or requested reference/editing language is refused, and both must be active afterwards. Apply adds, sets, then removes, and verifies the full active/reference/editing readback. Removing a language can discard its texts; the checkpoint archive is the way back. |
-| `source_upsert` | `language: "SCL"` or `"STL"`/`"AWL"`, `source`, `expectedBlockNames: [...]` | Creates or updates the explicitly declared FB/FC/OB/DB set through an external source. Existing block languages must be preserved. Absolute references overlapping owned F-I/O refuse before generation because TIA may create implicit safety tags; the lexical scan conservatively includes comments and quoted text. |
-| `block_import_xml` | `xml`, `expectedBlockNames: [...]` | Native SimaticML import for standard FB/FC/OB/DBs; also supports exported LAD/FBD XML round trips. Absolute I/O operands are checked against owned F-I/O before import, including graphical edits and project-ward VCI block imports; an unqualified XML I/O type or offset refuses on a PLC with F-I/O. |
+| `source_upsert` | `language: "SCL"` or `"STL"`/`"AWL"`, `source`, `expectedBlockNames: [...]`; or `blockPath`, `patch: {baseSha256, edits}`; or `items: [...]` of either | Creates or updates the explicitly declared FB/FC/OB/DB set through an external source. Existing block languages must be preserved. Absolute references overlapping owned F-I/O refuse before generation because TIA may create implicit safety tags; the lexical scan conservatively includes comments and quoted text. A `patch` edits one SCL/STL code block's generated source by line ([patch a block's source](#patch-a-blocks-source)); `items` carries several sources of one software scope, each generated into its own group, under one checkpoint, compile and rollback ([several sources in one change](#several-sources-in-one-change)). |
+| `block_import_xml` | `xml`, `expectedBlockNames: [...]`; F-blocks: `safetyAcknowledged: true`, optional `safetyCredential` | Native SimaticML import for standard FB/FC/OB/DBs; also supports exported LAD/FBD XML round trips. With `safetyAcknowledged` it imports F-LAD/F-FBD/F-DB blocks through the safety route ([editing the safety program](#editing-the-safety-program)). Absolute I/O operands are checked against owned F-I/O before import, including graphical edits and project-ward VCI block imports; an unqualified XML I/O type or offset refuses on a PLC with F-I/O. |
 | `graph_import` | `graphRef` (retained GRAPH document) or `path` (inside the Host artifact directory), `expectedBlockNames: [one name]` | Imports one GRAPH v6 block document through the `block_import_xml` route. The Host refuses documents with reader errors, unsupported grammar or empty Interlock/Supervision modules (`EmptyNativeCondition`) first. Requires `compile=true`; the compiled block must re-export unchanged beyond `DocumentInfo` before saving. See the [GRAPH workflow](../reference/graph-host-workflow.md#native-export-and-import). To add, remove or rename steps and transitions, set comments/titles or set contact-series conditions, first run the Host-only `graph_edit` tool on a retained document and import its result handle ([typed edits](../reference/graph-host-workflow.md#typed-edits)); added steps/transitions can fail the exact readback. Verified (`local.graph_changes.20261028`). |
-| `graphical_operand_set` | `blockName` or `blockPath`, `networkId`, `accessUid`, `components: [...]` | Changes selected existing symbolic operand components in a standard LAD/FBD network. See the narrow scope below. |
+| `graphical_operand_set` | `blockName` or `blockPath`, `networkId`, `accessUid`, `components: [...]`; F-blocks: `safetyAcknowledged: true`, optional `safetyCredential` | Changes selected existing symbolic operand components in a standard LAD/FBD network, or with `safetyAcknowledged` in an F-LAD/F-FBD network ([editing the safety program](#editing-the-safety-program)). See the narrow scope below. |
 | `graphical_typed_edit` | Wrapper `model` plus exact `blockPath` or new-block scope/namespace; optional explicit `instances` | Versioned LAD power flow or FBD dataflow, exact declarations and hash-bound native profiles. Boolean/comparison/call/timer/counter families (MOVE, arithmetic, TONR and edge detectors are accepted but have no captured profile yet), supported edits/insertion/creation and coordinated instance effects use mandatory compile and complete native readback. See [typed builders](typed-lad-fbd-builders.md) for the supported target matrix and separate qualification gates. |
-| `graphical_network_patch` | `blockName` or `blockPath`, `networkId`, optional `upsertXml: [...]`, optional `removeUids: [...]` | Inserts/replaces explicitly identified native `Access`, `Part`, `Call` or `Wire` fragments; removes explicitly identified supported nodes. The resulting network must retain valid unique UIds and connector references. |
-| `graphical_network_insert` | `blockName` or `blockPath`, `afterNetworkId`, `compileUnitXml` | Inserts one complete native `SW.Blocks.CompileUnit` after an existing same-language LAD/FBD network. All incoming object IDs must be explicit and unused. |
-| `call_parameter_set` | `blockName` or `blockPath`, `networkId`, `callUid`, `parameterName`, `components: [...]` | Changes a single simple symbolic call argument in standard SCL/LAD/FBD. Graphical shared Access nodes and compound expressions are rejected. |
+| `graphical_network_patch` | `blockName` or `blockPath`, `networkId`, optional `upsertXml: [...]`, optional `removeUids: [...]`; F-blocks: `safetyAcknowledged: true` | With `safetyAcknowledged` also F-LAD/F-FBD. Inserts/replaces explicitly identified native `Access`, `Part`, `Call` or `Wire` fragments; removes explicitly identified supported nodes. The resulting network must retain valid unique UIds and connector references. |
+| `graphical_network_insert` | `blockName` or `blockPath`, `afterNetworkId`, `compileUnitXml`; F-blocks: `safetyAcknowledged: true` | With `safetyAcknowledged` also F-LAD/F-FBD. Inserts one complete native `SW.Blocks.CompileUnit` after an existing same-language LAD/FBD network. All incoming object IDs must be explicit and unused. |
+| `call_parameter_set` | `blockName` or `blockPath`, `networkId`, `callUid`, `parameterName`, `components: [...]`; F-blocks: `safetyAcknowledged: true` | With `safetyAcknowledged` also F-LAD/F-FBD calls. Changes a single simple symbolic call argument in standard SCL/LAD/FBD. Graphical shared Access nodes and compound expressions are rejected. |
 | `call_connection_set` | `blockName` or `blockPath`, `networkId`, `callUid`, `parameterName`, `targetAccessUid` | Reconnects one isolated LAD/FBD call parameter to an existing simple symbolic Access in the same network. Unavailable on V21: TIA imports a network only when every Access is wired exactly once, so prepare refuses every move between existing Accesses with `AccessWiringUnsupported`. |
 | `block_rename` | `blockName` or `blockPath`, `newName` | Renames one standard, unprotected block and verifies old/new names in the selected namespace. Compile checks affected references. |
-| `block_delete` | `blockName` or `blockPath`, optional `dependencyPolicy: "rejectReferenced"` | Deletes one standard, unprotected block only after conservative dependency checks at prepare and apply. The policy defaults to `rejectReferenced`; no cascade deletion is available. |
+| `block_delete` | `blockName` or `blockPath`, optional `dependencyPolicy: "rejectReferenced"`; F-blocks: `safetyAcknowledged: true`, optional `safetyCredential` | Deletes one standard, unprotected block only after conservative dependency checks at prepare and apply; with `safetyAcknowledged` one unused user F-block ([editing the safety program](#editing-the-safety-program)). The policy defaults to `rejectReferenced`; no cascade deletion is available. |
 | `block_number_set` | `blockName` or `blockPath`, `number` (1-65535) | Sets `AutoNumber=false` and `Number` on one standard, unprotected block and reads both back. A number used by another block of the same kind (FB, FC, OB or DB) in the PLC is rejected. |
 | `instance_db_create` | `name`, `instanceOfName`, optional `number` (1-65535, else auto-numbered), optional `groupPath` | `PlcBlockComposition.CreateInstanceDB` of one new instance DB in the standard PLC program scope. `instanceOfName` names exactly one unprotected standard FB of that scope; `R_TRIG`/`F_TRIG` are refused because TIA deletes an unreferenced instance DB of them when it compiles; timer/counter storage (`IEC_TIMER`/`IEC_COUNTER`) keeps the `source_upsert` route. Name and DB-number collisions in the PLC, software units and namespaces refuse. Requires `compile=true`; name, number and `InstanceOfName` are read back after creation and again after compile and save. Natively qualified for a user FB instance DB (`local.plc_object_mutations.rerun.20261028`). |
 | `block_attributes_set` | `blockName` or `blockPath`, `attributes: {...}` | Writes `HeaderAuthor`, `HeaderFamily`, `HeaderName`, `HeaderVersion` on one standard, unprotected block; OBs also accept `PriorityNumber`, `CyclicTime`, `PhaseOffset` and `ProcessImagePartNumber`. Native attribute metadata must also report each one as writable. |
@@ -563,7 +711,7 @@ Block/type/tag-table changes also accept an exact `scopePath` for a standard PLC
 | `tag_table_create` | `tagTableName`, optional `scopePath`, `groupPath` | Creates one empty tag table; the name must be free in the software scope across all tag-table groups (case-insensitive). |
 | `tag_table_rename` | `tagTableName` or `tagTablePath`, `newName` | Renames one tag table; its members stay, and `newName` must be free in the software scope. |
 | `tag_table_delete` | `tagTableName` or `tagTablePath` | Deletes one empty user tag table (no tags, no user constants); the default tag table is refused with `DefaultTagTable`, a non-empty table with `TagTableNotEmpty`. |
-| `tag_set` | `tagTableName` or `tagTablePath`, `memberName`, `attributes: {...}`; or `items: [{tagTableName or tagTablePath, memberName, attributes}]` ([many edits in one change](#many-tag-edits-in-one-change)) | Edits an existing tag's exposed writable `Name`, `DataTypeName` and/or `LogicalAddress`. A new `LogicalAddress` inside the address range of an F-I/O the PLC owns refuses at prepare with `SafetyBoundary`; nothing is written. With `items`, 1 to 500 such edits in one software scope share one fingerprint check, checkpoint archive, compile and save; a refusal on any item refuses the whole change before a write. A safety tag is refused (`SafetyBoundary`) with one exception: a single `tag_set` with `safetyAcknowledged: true` and `attributes` holding only `Name` [renames it](#renaming-a-safety-tag). |
+| `tag_set` | `tagTableName` or `tagTablePath`, `memberName`, `attributes: {...}`; or `items: [{tagTableName or tagTablePath, memberName, attributes}]` ([many edits in one change](#many-tag-edits-in-one-change)) | Edits an existing tag's exposed writable `Name`, `DataTypeName` and/or `LogicalAddress`. A new `LogicalAddress` inside the address range of an F-I/O the PLC owns refuses at prepare with `SafetyBoundary`; nothing is written. With `items`, 1 to 500 such edits in one software scope share one fingerprint check, checkpoint archive, compile and save; a refusal on any item refuses the whole change before a write. A safety tag is refused (`SafetyBoundary`) with two exceptions, each a single `tag_set` with `safetyAcknowledged: true`: `attributes` holding only `Name` [renames it](#renaming-a-safety-tag), and `attributes` holding only `LogicalAddress` moves a tag the safety program uses into F-I/O user data ([F-I/O addresses](#editing-the-safety-program)). |
 | `constant_set` | `tagTableName` or `tagTablePath`, `memberName`, `attributes: {...}` | Edits an existing user constant's exposed writable `Name`, `DataTypeName` and/or `Value`. System constants are excluded. |
 | `tag_delete` / `constant_delete` | `tagTableName` or `tagTablePath`, `memberName`, `dependencyPolicy: "rejectReferenced"` | Deletes exactly one existing tag or user constant after dependency checks. |
 | `tag_create` | `tagTableName` or `tagTablePath`, `name`, `dataTypeName`, `logicalAddress` | Creates one tag in an existing table. Names already used by a tag or constant in the software scope are rejected. An absolute I/O address inside the address range of an F-I/O the PLC owns refuses at prepare with `SafetyBoundary` (TIA would make it a safety tag), before anything is created; a created tag TIA still reports as a safety tag fails verification. Readback is exact, so use native spelling such as `%M0.0`. The F-I/O refusal of `tag_create`, `tag_set`, `tag_table_import_xml`, project-ward `vci_synchronize` and tag-table `library_instantiate` was rechecked natively on an F-CPU with ET 200SP F-DI (`local.safety.fio-routes.20261101`). |
@@ -580,12 +728,12 @@ Block/type/tag-table changes also accept an exact `scopePath` for a standard PLC
 | `hardware_add` | `typeIdentifier`, `itemName`, `deviceName`, optional `configureScratchSecurity: true`, optional `failsafeRuntimeAccess: true` | Creates a device with the exact installed catalog identifier. The security option is restricted to newly created CPUs in the current worker-owned scratch project. `failsafeRuntimeAccess` (only with `configureScratchSecurity`) gives the generated runtime user "Full access including fail-safe" instead of "Full access", which an F-CPU compile requires. |
 | `hardware_plug` | `hardwarePath`, `typeIdentifier`, `name`, `positionNumber` | Uses `CanPlugNew` and `PlugNew` for a selected parent/slot. |
 | `hardware_delete` | `hardwarePath` | Deletes a non-built-in pluggable item. CPUs, HMIs and containers holding software are excluded. |
-| `hardware_attributes` | `hardwarePath`, `attributes: {...}` | Writes only the bridge's reviewed attribute subset when native metadata also permits read/write, and the item type's [capability profile](network-inspection.md#module-capability-profiles) declares it writable when one exists. |
+| `hardware_attributes` | `hardwarePath`, `attributes: {...}` | Writes only the bridge's reviewed attribute subset when native metadata also permits read/write, and the item type's [capability profile](network-inspection.md#module-capability-profiles) declares it writable when one exists. On an IO controller's PROFINET interface the subset includes `DeviceReplacementWithoutExchangeableMedium` and `OverwriteDeviceNames` (booleans; overwriting needs device replacement on), not yet written natively ([device replacement](network-inspection.md#profinet-topology-review-and-device-replacement)). |
 | `hardware_cpu_parameters` | `hardwarePath`, `attributes: {...}` with any of `CycleMaximumCycleTime`, `CycleMinimumCycleTime`, `CycleEnableMinimumCycleTime`, `CycleCommunicationLoad`, `StartupActionAfterPowerOn`, `StartupComparisonPresetToActualModule`, `StartupConfigurationTimeout`, `TimeSynchronizationNtpV2`, `TimeOfDayLocalTimeZone`, `TimeOfDayActivateDaylightSavingTime`, `PlcAccessControlConfiguration`; optional `protectionLevel` (`ReadAccess`, `HMIAccess` or `NoAccess`) with `credential` (the full-access password's `protected-credential-reference.v1`, [binding](../reference/protected-credentials.md#change-apply-credential-route)) and optional `vaultName`; `attributes` may be empty when `protectionLevel` is given | Writes only reviewed CPU parameters the item declares, with before/after preview, typed readback, device compile and configured-hardware preservation; unchanged requests refuse. `CycleMinimumCycleTime` exists only while `CycleEnableMinimumCycleTime` is true (enabling needs a value). Request the daylight-saving flag together with a zone that changes it. `PlcAccessControlConfiguration` takes only an enabled mode's exact name. Entering an access-level mode needs `protectionLevel` and `credential` in the same change, because V21 compiles those modes only with the full-access password; the Host routes it to that one apply. Full access (with or without fail-safe), a level outside an access-level mode, a missing credential and any other payload field refuse at prepare. V21 refuses the level while UMAC runtime access is enabled on the device, as on every owned scratch CPU, so the protection level is not natively qualified ([record](../verification/cpu-protection-20261030.md)). The other parameters are natively qualified on CPU 1511-1 PN V4.1 ([record](../verification/plcsim-openness-gaps-20261029.md)). |
-| `hardware_address_set` | `hardwarePath`, `ioType`, `oldStartAddress`, `startAddress` | Changes the start byte of exactly one configured I/O range; `ioType` must match the native inventory value. Length is preserved. Ownership and overlaps are checked again at apply time. |
+| `hardware_address_set` | `hardwarePath`, `ioType`, `oldStartAddress`, `startAddress`, optional `safetyAcknowledged` | Changes the start byte of exactly one configured I/O range; `ioType` must match the native inventory value. Length is preserved. Ownership and overlaps are checked again at apply time. Safety hardware is refused unless `safetyAcknowledged: true` selects an F-module of the selected F-PLC ([F-I/O addresses](#editing-the-safety-program)). |
 | `hardware_replace` | `hardwarePath`, `typeIdentifier`, optional `acceptLoss: true`, optional `acceptAddressChange: true` with `acknowledgedTags: [...]` | Changes one pluggable module's type with `DeviceItem.ChangeType` to an exact installed catalog identifier. Built-in and software-bearing items are excluded. The preview lists the subtree's addresses and child items; lost ones fail after the write (checkpoint restore) unless `acceptLoss` is true. Lost port interconnections always fail. With `acceptAddressChange`, addresses may move or resize: tags on the module's addresses must be named exactly in `acknowledgedTags` (else `AddressReferenced`), and the readback maps old to new ranges. See [network inspection](network-inspection.md#address-changing-replacement). |
 | `hardware_shared_device_access` | `hardwarePath` (a module or submodule of an assigned IO device), `accessType` (`PLC` with `assignmentTargetPath`, or `OutsideOfProject`), optional `externalIoControllers` (with `OutsideOfProject`) | Sets `SharedDeviceAccessConfigured` and `SharedDeviceAssignmentTarget`, from which V21 derives the read-only `SharedDeviceAccessType`. A direct PLC-to-PLC move is refused (set `OutsideOfProject` first). Address ranges keep their type, start and length with at most one owner among the station's I/O-system PLCs, except that `OutsideOfProject` releases the subtree's addresses and `PLC` brings them back owned by the target. See [shared devices](network-inspection.md#shared-devices). |
-| `hardware_port_connect` / `hardware_port_disconnect` | `hardwarePath`, `partnerHardwarePath` (both exact port device items) | Connects two free ports or disconnects two linked ports with `NetworkPort.ConnectToPort`/`DisconnectFromPort`; forward and reverse `ConnectedPorts` readback and configured-hardware preservation including all port links. |
+| `hardware_port_connect` / `hardware_port_disconnect` | `hardwarePath`, `partnerHardwarePath` (both exact port device items); connect also takes a cabling list `items`, each item with `hardwarePath` or `device` + `port`, and `partnerHardwarePath` or `partnerDevice` + `partnerPort` | Connects two free ports or disconnects two linked ports with `NetworkPort.ConnectToPort`/`DisconnectFromPort`; forward and reverse `ConnectedPorts` readback and configured-hardware preservation including all port links. A cabling list connects up to 100 links in one change after refusing self-loops, a port used twice and ports that already have a partner. See [topology review](network-inspection.md#profinet-topology-review-and-device-replacement). |
 | `hardware_transfer_area_create` / `hardware_transfer_area_delete` | `hardwarePath` (a PROFINET interface in I-device mode), `name` | Creates one controller-device (`CD`) transfer area with `TransferAreaComposition.Create`, or deletes the area with that exact name. A new I-device compiles only with a transfer area. Name readback and configured-hardware preservation including every I-device interface's transfer areas. See [transfer areas](network-inspection.md#port-topology-module-replacement-and-gsd-export). |
 | `network_configure` | `hardwarePath`, optional `nodeName`, optional `subnetName` or `disconnect: true`, optional `attributes: {...}` | Configures an offline network node, connects it to an existing/new subnet, or disconnects it. Apply verifies configured-hardware preservation: only the selected node's requested attributes and subnet may change; `compile` stays optional. |
 | `network_mrp_set` | `hardwarePath` (a PROFINET interface), `role` (`NotInRing`, `Manager`, `Client`, `ManagerAuto`), optional `domainName`, optional `createDomain: true` | Sets the `MediaRedundancyRole` of the interface's one MRP instance and optionally moves it into a named MRP domain of its subnet (created first with `createDomain`). A ring role needs both ring ports, and a role that would link a ring port to a non-ring port is refused (`NetworkPrerequisite`). Ring ports stay; close the ring with `hardware_port_connect`. See [media redundancy](network-inspection.md#media-redundancy-mrp). |
@@ -611,6 +759,7 @@ Block/type/tag-table changes also accept an exact `scopePath` for a standard PLC
 | `to_disconnect` | `technologyPath` or unique `name`, `role` (+ `sensorIndex`) | Disconnects one connected slot and verifies `IsConnected=false`. Requires `compile=true`; a TO that is invalid unconnected fails compilation and needs recovery. Verified (`local.technology_changes.20261028`, `local.composite_rebind.20261028`). |
 | `to_child_create` | `ownerPath`, `composition` (`OutputCams` or `MeasuringInputs`), `name`, `typeIdentifier`, `version` | Creates one output cam/cam track or measuring input under an existing owner and verifies it at its child path. Verified (`local.technology_changes.20261028`). |
 | `drive_parameter_set` | `hardwarePath`, `driveObjectNumber`, `parameters: [{ name, expected, value }]` | Requires Startdrive. Writes 1..200 scalar parameters on one offline drive object; each `expected` must equal the value object `drive_observe` reports. BICO, Safety Integrated and commissioning/reset/identification parameters are refused; listed parameters are read back, dependent recalculation is not. See [drives](drives.md). |
+| `drive_parameter_copy` | `source` and each of `targets` (`hardwarePath` plus `driveObjectNumber` or `driveObjectIndex`), `parameters` (exact p-parameter names such as `p0305[0]`) | Requires Startdrive. Copies 1..64 p-parameters from the source drive object to 1..32 targets in one change; rows already equal are not written. Every row of every target is preflighted (scalar, one native type, protected numbers, declared limits) before the first write; written rows are read back and side effects recorded per target. No motor identification or controller calculation ([G-014](../reference/openness-gaps.md#g-014-calculate-motor-and-controller-data-of-a-drive-offline)). Not natively qualified. See [drives](drives.md#copy-motor-data-between-axes-drive_parameter_copy). |
 | `drive_telegram_set` | `hardwarePath`, `driveObjectNumber`, `operation` (`change`, `insert`, `erase`), `telegramType`, `expectedTelegrams` (that drive object's `snapshot.telegrams` from `drive_observe`); plus `telegramNumber` (change, insert `SupplementaryTelegram`) or `inputSize` and `outputSize` (insert `AdditionalTelegram`, in `Telegram.GetSize` units) | Requires Startdrive and `compile=true` (device project). Changes the number of the only main or supplementary telegram, or inserts/erases the only supplementary or additional telegram, after Startdrive's `CanChangeTelegram`/`CanInsert*` check. Safety telegrams are refused; torque/edge telegrams, size changes and PKW are not supported. Startdrive assigns addresses during the write, so the preview shows the current rows; apply reads back every telegram row, reports the I/O address shift and fails into checkpoint recovery on a collateral telegram change or an address overlap. Existing overlaps refuse at prepare. TO connections and tags are not rebound. Not natively qualified. |
 | `db_snapshot_create` | `blockPath` (standard GlobalDB/InstanceDB/ArrayDB), `downloadTicket` | Owned PLCSIM only: goes online on the `plc_online_compare` route, `ValueService.CreateSnapshot()` stores the instance's actual values as the DB snapshot in the project, then offline. The previous snapshot export is backed up and the readback export must differ. No ticket refuses with `PhysicalPlcRefused`. Verified on one global DB in PLCSIM (`local.online.snapshots.20261029`). |
 | `db_snapshot_load_actual` | `snapshotRecordId` from `db_snapshot_capture`, `acknowledgeActualValueWrite: true`, `downloadTicket` | Owned PLCSIM only: `ValueService.LoadSnapshotAsActualValues()` writes the stored snapshot into the instance. The Host binds the DB path, project path and snapshot hash from the reopened review; the stored snapshot must still hash equal at prepare and apply (`DbSnapshotChanged`). Apply requires `compile=false` and `save=false`. CPU values are not read back and the checkpoint cannot undo them. Verified on one global DB in PLCSIM (`local.online.snapshots.20261029`). |
@@ -621,9 +770,10 @@ Block/type/tag-table changes also accept an exact `scopePath` for a standard PLC
 | `vci_mapping_remove` | `workspacePath`, `objectPath` | `MappedObject.Delete()`; the object stays. Package files are backed up first. Verified (`local.vci_mappings.20261028`). |
 | `vci_synchronize` | `workspacePath`, `direction: "ProjectToWorkspace"` or `"WorkspaceToProject"`, `objectPath` or `allMappedObjects: true` (project-to-workspace only, 1..200) | `MappedObject.Synchronize`; status before and after, each mapping must read back `Equal`. Two-sided changes refuse (`VciConflict`). Workspace-ward: only the previewed package files may change (backed up first). Project-ward: workspace files must stay identical, direct-mutation guards apply, `compile=true` required; for a tag table, a package tag on an absolute I/O address inside the address range of an F-I/O the PLC owns refuses at prepare (`SafetyBoundary`), as for `tag_table_import_xml`. Verified (`local.vci_mappings.20261028`). |
 | `vci_conflict_resolve` | `workspacePath`, `objectPath`, `comparisonRef` (a `vci_package_compare` record), `packageId`, `take: "native"`, `"remote"` or `"merged"`; `mergedRecordRef` for `merged` | Resolves one reviewed `divergentChange` row (project side = native, workspace side = remote). The Host binds the exact remote package hashes and the bytes to write; the workspace package must equal the reviewed remote side and a fresh export of the object must hash to the reviewed native side (`contentSha256` from `vci_workspace_inspect`). `native`: `Synchronize(ProjectToWorkspace)`. `remote`/`merged`: writes the bound document, then `Synchronize(WorkspaceToProject)` with `compile=true`; a tag-table document with a tag on an F-I/O address refuses at prepare (`SafetyBoundary`). Reads back `Equal`. See [two-sided conflicts](../reference/vci-package-workflow.md#two-sided-conflict-resolution). Verified (`local.vci_git.20261031`). |
-| `safety_import_xml` | `xml`, `expectedBlockNames: [...]`, `safetyAcknowledged: true` | Dedicated import for consistent, exportable user F-blocks on a safety-enabled PLC with the required existing login state. |
+| `safety_import_xml` | `xml`, `expectedBlockNames: [...]`, `safetyAcknowledged: true`, optional `safetyCredential` | Dedicated import for consistent, exportable user F-blocks on a safety-enabled PLC. A password-protected safety program needs a TIA login or a `safetyCredential` reference; apply needs `compile: true` and writes a review record ([editing the safety program](#editing-the-safety-program)). |
 | `safety_fparameter_set` | `safetyAcknowledged: true`, `parameters: [{ hardwarePath, name, expected, value }]` (1..64) | Writes the F-parameters the [F-parameter allowlist](#f-parameter-allowlist) qualifies for the F-I/O's module type, on F-I/O owned by the selected safety PLC (its central F-source address and solely owned I/O addresses). `expected` must equal the current value; an F-destination address used or planned by another F-I/O refuses (`AddressConflict`). The safety program must already be logged in if protected. The preview shows before/after and the F-I/O `Failsafe_*Signature*` attributes; apply reads back the values and signatures, needs `compile=true` (whole-project device compile) and verifies configured-hardware preservation. It changes the safety signatures and does not validate, approve, assign PROFIsafe addresses or download. Verified for `Failsafe_FDestinationAddress` (`local.safety_changes.20261028`). |
 | `safety_drive_tags` | `safetyAcknowledged: true`, `hardwarePath`, `driveObjectNumber` or `driveObjectIndex`, `tagTableName` (root group), `bits: [{ word: "status" or "control", bit: 0..15, name }]` (1..32) | Creates one Bool safety tag per named bit of one drive object's PROFIsafe telegram 30 status word (S_ZSW1, input) or control word (S_STW1, output) on the owning F-PLC, at the addresses Startdrive reports (see `drive_inventory`). Word bit 0..7 is byte n+1, bit 8..15 byte n of the word at `%IW`/`%QW` n (S7 words are big-endian), so status bit 0 of a telegram at `%IW0` is `%I1.0`; the preview lists each address. The route gives no bit a meaning: take the bit assignment from the drive's Safety Integrated documentation. Word tags are not offered (`tags` is refused with `InvalidRequest`): the F-compiler refuses a Word access to a drive's F-I/O. Refuses other telegrams, a name in use, a bit an existing tag already covers (`AddressInUse`, also a Word tag an earlier version created; delete it in TIA first) and addresses outside an F-I/O range of this drive the PLC owns; reads each tag back as a safety tag and compiles the device. Generic tag routes refuse these addresses with `SafetyBoundary`. Verified (`local.safety.drive-tags-bool.20261112`): an F-FBD network of the main safety block reads a created status bit and writes a created control bit and compiles. |
+| `safety_fio_status_block_generate` | `safetyAcknowledged: true`, `runtimeGroupName`, optional `safetyCredential` and `vaultName` | Creates or overwrites the global F-I/O status block of one F-runtime group (`RuntimeGroup.GenerateGlobalFIOStatusBlock`), lists every block the call created or changed, compiles every device and writes the safety review record ([F-I/O addresses](#editing-the-safety-program)). Not natively qualified. |
 | `testsuite_application_import` | `sourcePath` (absolute `.tat` or `.ttst`), `expectedTestCaseNames: [...]` (optional for `.ttst`), `expectedTestSetNames: [...]` (`.ttst` only) | Strict Test Suite application import (`ImportOptions.None`, no `IgnoreInvalidObject`): existing names refuse, the file is copied byte-exact and the native return plus `Find` readback must match the reviewed names. Sets nothing as scope and runs nothing. See [Test Suite application tests](../reference/testsuite-production-jobs.md#ts-05-application-tests). |
 | `testsuite_system_import` | `sourcePath` (absolute `.tst`), `expectedTestCaseNames: [...]` | Strict Test Suite system-test import (`SystemTestCaseComposition.LoadFromFile`, `ImportOptions.None`, no `IgnoreInvalidObject`): existing names refuse, the file is copied byte-exact and the native return plus `Find` readback must match the reviewed names. Sets no OPC UA scope and runs nothing. See [Test Suite system tests](../reference/testsuite-production-jobs.md#ts-06-system-tests). |
 | `plc_alarm_text_list_import` | `artifactPath` (.xlsx), `expectedSha256`, `importOption: "None"` or `"Override"`, `expectedTextListNames: [...]`, optional `scopePath` | Native PLC alarm user text-list import into one PLC or software unit. See [PLC alarm and ProDiag imports](#plc-alarm-and-prodiag-imports). |
@@ -760,9 +910,9 @@ To check the I/O of a program:
 2. `block_export` writes the blocks to files and returns an `index`.
 3. `plc_tag_usage` with that `index` reports `readers` and `writers` per I/Q tag as block and network number, and `absoluteAccesses` for direct `%I`/`%Q` operands. `unusedOnly: true` keeps only tags that no scanned block references. This is static evidence over the exported blocks: protected or skipped blocks, technology objects, HMI, hardware-identifier access and `PEEK`/`POKE` are not seen, so read "unused" as "unused in the scanned code".
 
-For large stations use the compact reads: `project_inventory` with `compact: true` (and `includeBlocks: false` for hardware only) and `hardware_inspect` with `compact: true` return identity and address ranges without repeating full paths and attribute sets.
+For large stations use the compact reads: `project_inventory` with `compact: true` (and `includeBlocks: false` for hardware only) and `hardware_inspect` with `compact: true` return identity and address ranges without repeating full paths and attribute sets. `hardware_inspect` takes a device-item path or a device path (`.../devices/<device>`), which reads every item of that device; an unknown path is refused with `HardwareNotFound` naming both forms.
 
-For tag and I/O lists, `software_inspect` with `include: "tags"` and `compact: true` returns every tag as name, data type and address without spending `maxItems` on blocks and constants. Check `truncation` and each table's `tagsTruncated`: a table that reports fewer tags than its `tagCount` was cut by `maxItems`.
+For tag and I/O lists, `software_inspect` with `include: "tags"` and `compact: true` returns every tag as name, data type and address without spending `maxItems` on blocks and constants. Check `truncation` and each table's `tagsTruncated`: a table that reports fewer tags than its `tagCount` was cut by `maxItems`. `namePrefix` matches tags and constants themselves as well: a table whose own name does not match lists only its matching tags and constants (`namePrefixMatches: "members"`), so `include: "constants"` with a constant prefix finds those constants in any table; a table named by the prefix is listed whole.
 
 `block_read` returns inline `xml` only up to 64 KiB and never together with `render: "text"`, unless `includeXml: true` (up to the worker's 512 KiB). `xmlOmitted` says why, and `artifact.path` always holds the full export for `artifact_read` or as `xmlRef`.
 
@@ -840,9 +990,250 @@ Every export is kept in the artifact directory with its SHA-256, native result s
 
 ## Safety boundary
 
-Safety inspection returns offline login status, signatures and runtime-group names/timing; `safety_validation_inspect` adds F-parameters and activation tests (below). It does not return passwords. The dedicated import checks existing safety access and retains the safety-language boundary. It does not log in, remove protection, convert F-blocks to standard blocks, disable safety mode, or import generated F-system blocks through an unrestricted route.
+Safety inspection returns offline login status, signatures, runtime-group names/timing and the reserved F-block number ranges; `safety_validation_inspect` adds F-parameters and activation tests (below). It does not return passwords. The dedicated import and the F-block route of the block kinds ([editing the safety program](#editing-the-safety-program)) check safety access and retain the safety-language boundary. They log on to a password-protected safety program only with a credential reference the user stored locally, and never remove protection, convert F-blocks to standard blocks, disable safety mode, or import generated F-system blocks through an unrestricted route.
 
 Successful import/compilation is engineering evidence. It does not establish acceptance of a safety application or machine commissioning. Safety runtime groups, F-I/O configuration and their complete combinations still require dedicated native integration fixtures before broader mutations are claimed.
+
+### Editing the safety program
+
+The tool can edit F-blocks offline for a person who then reviews the change and
+accepts it in TIA. It never accepts, approves, validates or signs a safety program,
+never downloads it, never disables safety mode, never writes a safety setting (the
+block number ranges included) and never sets, changes or revokes the safety
+password. A Host started without `--enable-safety-changes` refuses every request
+below with `SafetyChangesDisabled` before the worker sees it. None of this is
+natively qualified yet; the checks still to run on an owned F-CPU are listed in
+[TODO.md](../TODO.md#safety-program-editing-1-december).
+
+**Find what to change.** `safety_inspect` always reports `blockNumberAssignment`:
+`managementMode` and the FB, FC and DB ranges of
+`SafetySettings.AssignmentOfBlockNumbers`. Two options add more:
+
+- `includeBlocks: true` adds `standardBlocksInSafetyRanges`, the standard FBs, FCs
+  and DBs whose number lies in the range of their kind (the compiler's warning that
+  standard blocks lie in the number range reserved for the safety program;
+  renumber them with `block_number_set`), and `fBlocks`, every block in an F
+  language with type, number, language, consistency, protection, `generated` and
+  `runtimeGroupRoles`.
+- `fBlockUsage: true` also reads the native cross-references of each F-block and
+  sets its `usage`: `runtimeGroup` (a runtime group's main safety block or its
+  instance DB), `calledFromSafetyProgram` (reached from those through calls,
+  instance DBs or other references), `referencedOutsideSafetyProgram` (referenced
+  only by blocks that are not reached, or by standard blocks), `notReferenced`, or
+  `unknown` (its cross-references could not be read). `fBlockUsage.unusedUserFBlocks`
+  lists the user F-blocks of the two middle classes: candidates for the compiler's
+  "F-block is not used in the safety program" warning, not proof. Cross-references
+  reflect the last compile, and the generated F-runtime-group OB names none
+  ([G-009](../reference/openness-gaps.md#g-009-export-or-cross-reference-the-generated-f-runtime-group-blocks-of-an-f-cpu)).
+
+**Read.** `block_read render=text` renders F-LAD and F-FBD networks like LAD and FBD
+([reading networks as text](#reading-networks-as-text)). Safety instructions such as
+`ESTOP1` or `ACK_GL` appear as boxes with their instance and wired pins, for example
+`ESTOP1 #EStop1_Inst(E_STOP := "EStop_Channel", ACK := #Ack, Q => #Release)`; their
+semantics are not interpreted. An F-DB renders as its declared interface.
+
+**Change.** Add `safetyAcknowledged: true` to the payload of one of these kinds:
+
+| Kind | F-block target |
+| --- | --- |
+| `graphical_operand_set`, `graphical_network_patch`, `graphical_network_insert`, `call_parameter_set` | one F-LAD or F-FBD block |
+| `block_import_xml` | F-LAD, F-FBD and F-DB blocks only, never mixed with standard blocks (as `safety_import_xml`) |
+| `block_delete` | one unused user F-block (below) |
+
+```json
+{
+  "kind": "graphical_operand_set",
+  "payload": { "blockName": "F_Guard", "networkId": "3", "accessUid": "21",
+               "components": ["EStop_Channel_2"], "safetyAcknowledged": true }
+}
+```
+
+The flag must match the target. An F-block without it refuses with `SafetyBoundary`
+and says how to ask for the route; a standard block with it refuses with
+`InvalidRequest`. Only user F-LAD, F-FBD and F-DB blocks are changed (F-STL, F-CALL,
+library and generated blocks refuse with `UnsupportedSafetyBlock`), and graphical
+edits need F-LAD or F-FBD. A batch never changes an F-block: the flag beside or
+inside `items` refuses, so every F-block change has its own signatures and review.
+`call_connection_set` does not take the flag.
+
+Each F-block change keeps the guards of `safety_import_xml`:
+
+- **Login.** If the safety program has a password and TIA is not logged on to it,
+  prepare refuses with `SafetyLoginRequired`, whose details carry `expectedBinding`
+  and the steps to store the password. Either log on in TIA yourself (Safety
+  Administration) and prepare again, or store the password with the local
+  credential CLI under that binding and pass the printed reference as
+  `safetyCredential` (optional `vaultName`). The binding names the PLC and its CPU
+  item ([credential route](../reference/protected-credentials.md#change-apply-credential-route)).
+  The password never enters the chat, a tool argument or the journal. At apply the
+  worker logs on once with `LoginToSafetyOfflineProgram`, before the checkpoint, and
+  logs off again before it reads the safety state and the outcome fingerprint; it
+  logs off only a login it made. A refused login ends as `SafetyLoginFailed` with
+  nothing saved and is not retried.
+- **F-I/O.** As for `safety_import_xml`, an F-block may access F-I/O, so the F-I/O
+  address check of standard blocks does not apply; the F-compile checks it.
+- **Compile.** Apply needs `compile: true` and compiles every device of the project,
+  which compiles the safety program with the PLC software (there is no separate
+  public F-compile, [G-015](../reference/openness-gaps.md#g-015-compile-the-safety-program-on-its-own)).
+  The compile baseline rules of every change apply.
+- **Signatures and review.** The preview holds `safetyBefore` (the offline
+  signatures, login state and runtime groups), `safetyEdit` (the blocks, the action
+  and the acceptance statement) and `safetyLogin`. The result holds `safetyAfter`
+  and `safetyReview`, which names the review record `safety-review.json` and its
+  readable form `safety-review.txt` in the change directory: per F-block the action
+  (changed, created, deleted), each changed, added or removed network with its text
+  before and after (matched by content, since TIA renumbers network IDs), whether the
+  interface changed, every signature before and after with a `changed` flag, and
+  `acceptanceRequired: true`. Summary results keep all of these.
+
+`safety_import_xml` now takes `safetyCredential` too, needs `compile: true` and
+writes the same review, as do the [F-I/O address changes](#editing-the-safety-program) below. Every change that shows safety signatures (also
+`safety_fparameter_set`, `safety_drive_tags` and a safety tag rename) carries
+`safetyAcceptance` with the acceptance statement in its preview and result; those
+three kinds take no `safetyCredential` and need a TIA login to a protected safety
+program.
+
+**F-I/O addresses.** Three more changes take `safetyAcknowledged: true`, each with the
+login route, `safetyBefore`, `compile: true` (every device), `safetyAfter`, the
+acceptance statement and the review record of the F-block changes (its `details`
+name what moved):
+
+- `tag_set` with `attributes` holding only `LogicalAddress` moves a tag the safety
+  program uses (a safety tag, or a standard tag a readable user F-block reads or
+  writes, as in the case above) into the user data of an F-module or PROFIsafe
+  telegram the F-PLC owns, in the same direction. Prepare exports the user F-blocks to
+  find the users and refuses a target that `fIoCheck` would not call `fUserData`
+  (`SafetyBoundary`), a standard tag no readable F-block uses (`InvalidRequest`) and a
+  data type or name beside the address. `preview.safetyAddressChange` holds the
+  current and target verdicts, the F-blocks that use the tag and other tags on the
+  target. Apply checks the target again, writes and requires the tag to read back on
+  the new address as a safety tag with its data type (`SafetyVerificationFailed`).
+- `hardware_address_set` changes the start address of an F-module on the selected
+  F-PLC's F-source (on the item with `Failsafe_FDestinationAddress` or below it); a
+  drive's PROFIsafe telegram stays refused. `preview.safetyAddressChange` lists the
+  safety-program operands left on the old range and those on the new one, the F-I/O DB
+  and `Failsafe_*Signature*` attributes; apply reads the signatures and the F-I/O DB
+  back. `Failsafe_FParameterSignatureWithAddresses` changes with the address.
+- `safety_fio_status_block_generate` (`runtimeGroupName`) calls
+  `RuntimeGroup.GenerateGlobalFIOStatusBlock`, which creates the runtime group's
+  global F-I/O status block or overwrites it: TIA's answer to "the hardware
+  configuration of the F-I/O has changed". The readback lists every block the call
+  created or changed; an overwritten block's previous version is in the checkpoint
+  archive.
+
+**Delete an unused F-block.** `block_delete` with `safetyAcknowledged: true`
+deletes one user F-block only when no runtime group names it (main safety block, its
+instance DB, F-OB, info DB, pre- or post-processing), it is not generated or
+know-how protected, its own cross-references name no other block (a reference whose
+direction TIA does not state counts as a use), and the export scan of every other
+block, type and tag table finds no mention of it. Any user counts, also a tag, an HMI
+or a technology object that the cross-references name. TIA refuses to export the
+generated F-runtime-group OB and the blocks of the system block groups; for this
+delete only, they are listed in `dependencies.skippedGeneratedSafetyBlocks` instead of
+refusing the scan, and the compile of every device after the delete regenerates them
+and fails the change if anything still needs the block. Prepare and apply both run
+these checks. A standard block delete on an F-CPU keeps the stricter
+`DependencyCoverageIncomplete` rule ([dependency scan](#items-on-other-kinds)).
+Delete an F-FB's instance DB before the FB, since the instance DB references it.
+
+**Accept in TIA.** Every safety change states: compare the collective and software
+offline signatures before and after, review every changed F-block in TIA Portal, and
+accept the change there yourself, repeating your acceptance procedure (safety
+printout, signature record and the function tests your safety plan requires) before
+the program runs on a machine. A compiled and saved change is engineering evidence,
+not an acceptance.
+
+### Reviewing the safety program
+
+`safety_review` is a read-only review of one safety program for the person who
+checks it before accepting it in TIA. It never logs on, compiles, changes, accepts or
+signs anything. Arguments: `projectName`, `plcPath`, `maxItems` (findings inline,
+default 50) and `includeChannels` (default `true`). The summary is inline; the full
+record (`safety-program-review.v1`) is `safety-review.json` with a readable
+`safety-review.txt` in the export directory. The record holds:
+
+- `runtimeGroups` and `signatures` (offline values as TIA reports them).
+- `fBlocks`: every user F-LAD/F-FBD block with its `usage` (as `fBlockUsage`), its
+  networks as text and `fIoOperands`, the I/O operands it reads or writes with their
+  verdict. A know-how protected, inconsistent or unexportable F-block is listed in
+  `unreadBlocks` and as a `FBlockNotRead` finding.
+- `fIoCheck`: every absolute I/O operand of the F-blocks, directly or through a PLC
+  tag, matched with the configured address ranges of the hardware the PLC owns or may
+  own. `verdict` is `fUserData` (in the user data of an F-module or of a drive's
+  PROFIsafe telegram), `fProfisafeFrame` (in the status/control byte or CRC behind the
+  user data), `standardModule` (in a standard module or GSD submodule; critical, the
+  item is named), `unassigned` (in no configured range), `straddles` (across two items,
+  or user data and frame) or `fModuleSplitUndetermined`. The user data of an F-module
+  is derived, not read: the range length minus the PROFIsafe trailer of its
+  `Failsafe_F_CRC_Length` (1 status/control byte plus a 3- or 4-byte CRC); without a
+  readable CRC length the verdict is `fModuleSplitUndetermined`. A drive's PROFIsafe
+  telegram 30 holds its user data in the first word (S_STW1/S_ZSW1). A member of a
+  structured tag (`"Tag".member`) is classified at the tag's start address and
+  flagged `memberOffsetUnresolved` (a warning). `unusedFIo` lists F-modules and
+  telegrams whose user data no operand touches; it is `null` while any user F-block
+  is unread or any global operand resolves to no tag, block or F-I/O DB
+  (`unresolvedOperands`).
+- `acknowledgments`: each acknowledgment input (`ACK`, `ACK_GLOB`, `ACK_REI` and
+  inputs starting with `ack`, such as a user F-FB's `ackSafetyFaults`; not `ACK_NEC`
+  or `ACK_REQ`) and each coil writing an `ACK_REI` or `ACK_GLOB` member, with the
+  class of every operand behind it (through contacts and gates): `fIo`, `fData` (an
+  F-DB), `fIoDb`, `standardData` (a standard DB such as a DataFromStandard DB, bit
+  memory or a standard tag), `standardIo`, `blockInput` (traced no further) or
+  `local`, and an `origin` summary (`standardIo` is critical; an input in a PROFIsafe
+  frame, an undetermined split or no module is `ioUnverified`, a warning).
+- `diagnosticOutputs`: the outputs `ERROR` and `ACK_REQ` of `FDBACK`, `ACK_REQ` of
+  `ESTOP1` and `SFDOOR`, `DISCF` and `ACK_REQ` of `EV1oo2DI` and `DISCF` of
+  `TWO_H_EN` (and any wired output of those names): `reported` when a global operand
+  or the block's own output receives it, `usedInBlock` when logic or a local that is
+  read again does, and `unreported` when it is connected to nothing or written only to
+  locals nothing reads (an `UnreportedOutput` finding).
+- `driveTelegrams`: each drive's PROFIsafe telegram with the operands on it.
+- `unusedFBlocks` (as `fBlockUsage`), `fChannelParameters` (below) and `findings`,
+  ordered critical, warning, info.
+
+`safety_inspect` with `fioTagCheck: true` returns the F-I/O part of the same review
+(`fioTagCheck.check`, `driveTelegrams`, `unreadBlocks` and the F-I/O findings).
+
+The motivating case: every safety output tag of the main F-block pointed into the
+16-bit control word of a standard GSD IO device, while the F-DQ had been moved to
+another address. The F-compile did not report it. `fIoCheck` reports each such tag
+as `standardModule`, naming the device and its range, and lists the moved F-DQ in
+`unusedFIo`.
+
+**Failsafe channel parameters.** `fChannelParameters` lists per F-module the
+`Failsafe_*` attributes of the module and, per channel number, those each `Channel`
+object of the module and its subitems declares and the module attributes with a
+channel suffix (such as `Failsafe_ShortCircuitTest_3`). The V21 public API declares
+the value types (`Failsafe_SensorEvaluation` with 1oo1, 1oo2 equivalent and
+non-equivalent, `Failsafe_DiscrepancyBehavior`, `Failsafe_DiscrepancyTimeUnlimited`,
+`Failsafe_Activated`), but not which object carries them; the review shows what TIA
+returns. A native read on 1 December 2026 found them on the `Channel` objects of the
+module's submodule item (ET 200SP F-DI 8x24VDC HF: `Failsafe_Activated`,
+`Failsafe_SensorEvaluation` as 1 on paired and 0 on single channels,
+`Failsafe_DiscrepancyTime`, `Failsafe_DiscrepancyBehavior`, `Failsafe_SensorSupply` and
+more; ET 200SP F-DQ 8x24VDC PP HF: `Failsafe_Activated` and
+`Failsafe_ActivatedLightTest`, both read-only).
+
+`fChannels` turns that into a channel view per F-module: `pairs1oo2` (channel n with
+n plus half the channel count, the ET 200SP F-DI layout; derived, not read),
+`channels1oo1`, `deactivated`, per channel the evaluation, discrepancy time and
+behavior, sensor supply, the derived bit in the module's user data (channel n is bit n)
+and whether a safety-program operand uses it (in a 1oo2 pair the lower channel's bit).
+An activated channel that no operand uses is an `UnusedActiveFChannel` finding, only
+when every user F-block was read. A channel whose `Failsafe_Activated` is read-only is
+always activated on that module (the editor greys the option out), so it is listed under
+`unusedAlwaysActiveChannels` for information and is not a finding
+([G-016](../reference/openness-gaps.md#g-016-activate-or-deactivate-a-channel-of-an-f-io-module), withdrawn).
+
+**PROFIsafe addresses.** `profisafeAddresses` lists the PROFIsafe destination address
+of every F-module on the PLC's ranges (`Failsafe_FDestinationAddress`) and of every
+drive object with a PROFIsafe telegram (`p9610`, from `Parameters` or
+`ReadParameters`); a shared address is a critical `ProfisafeAddressDuplicate` finding,
+an unreadable one a `ProfisafeAddressUnread` warning. Native check in [TODO.md](../TODO.md#safety-program-review-and-f-io-addresses-1-december).
+
+Acknowledgment sources and diagnostic outputs are followed inside one block; the
+review names a block input or output and does not trace the caller. It is a reading
+aid, not a validation. None of it is natively qualified yet.
 
 ### Safety validation and F-I/O inspection
 

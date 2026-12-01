@@ -17,18 +17,33 @@ Attach to the intended open project, then call `device_inventory` with
 `snapshotId` and `nextOffset` as `offset`, with an optional `count` (1–200). Omit project selectors on
 continuation. For larger projects, an exact `devicePath` from a `kind: device`
 row narrows a new capture to that device. Canonical paths distinguish duplicate
-names in separate groups.
+names in separate groups. Sibling device items with one name share a canonical path
+(a PC station's IE CP and its WinCC RT Advanced application both carry the station
+name); their rows, and the rows below them, get `[n]` path suffixes in native order
+and carry the shared `canonicalPath`, which is the path `hardware_inspect` takes, and
+`coverage.sameNamedSiblings` lists each such group. Before 30 November 2026 such a
+project most likely failed the whole capture with `InventoryFailure`; a path the worker
+still repeats is refused as `InventoryDuplicateIdentity` naming it.
 
 The collector traverses project devices, ungrouped devices, nested groups and
 device items. Bounds: 50,000 visited objects, depth 64, 48 MiB native spool,
 96 KiB per native row. Group/device visits count toward the traversal bound.
 `coverage` identifies truncated or failed traversal. Missing fields are separate
-from traversal completeness. Capture is not a TIA transaction and cannot detect
+from traversal completeness. Each device and item is read on its own: an item whose
+name, classification or subitems cannot be read is named in `coverage.warnings` (its
+row reports kind `unknown`, or its subtree is missing) and its siblings are still
+captured; before 1 December 2026 such an item ended its whole sibling loop with one
+warning. A row above 96 KiB keeps its identity with every field `readError` instead of
+ending the capture. Capture is not a TIA transaction and cannot detect
 every concurrent external edit.
 
 The host retains four immutable snapshots at most, with 128 MiB per snapshot and
 256 MiB total serialized string storage. Pages have at most 200 rows and 256 KiB
-of row JSON; byte limits can shorten a page. Export before eviction or host
+of row JSON; byte limits can shorten a page. Rows of a deep station are about
+3.3 KB each, so a page of 100 can end near 80 rows. Every page says why it ended:
+`pageEnd` is `count` (the requested count), `byteLimit` (the 256 KiB bound) or `end`
+(no row follows), beside `returnedRows`, `remainingRows`, `nextOffset` and `totalItems`.
+A page that does not end with `end` is never the whole snapshot. Export before eviction or host
 restart. Cursors bind to the snapshot and host, permit replay, and never re-read
 a changing project. Returned metadata and warning arrays cannot mutate retained
 capture coverage.
@@ -48,7 +63,7 @@ populate actual fields.
 | Configured hardware revision | Exposed `HardwareRevision` only; commonly unavailable |
 | Slot / position | `PositionNumber`, not an inferred rack/subslot mapping |
 | Configured IP | Native node addresses, or aggregated descendant interfaces with source paths; no peer-module inference |
-| Object / project path | Canonical path and exact `.ap21` path, not permanent vendor GUIDs |
+| Object / project path | Canonical path (with a `[n]` suffix for same-named siblings, `canonicalPath` without) and exact `.ap21` path, not permanent vendor GUIDs |
 | Actual identity | I&M0 MLFB, serial number, hardware revision and software revision |
 
 Field names follow Siemens' [Openness device-item attributes](https://docs.tia.siemens.cloud/r/en-us/v20/tia-portal-openness-api-for-automation-of-engineering-workflows/tia-portal-openness-api/functions-on-device-items/mandatory-attributes-of-device-items).

@@ -1,6 +1,6 @@
 # Configured network inspection
 
-`hardware_inspect` retains its bounded hardware/address/channel inspection and adds native offline network associations:
+`hardware_inspect` retains its bounded hardware/address/channel inspection and adds native offline network associations. Its `hardwarePath` is a device-item path (same-named sibling items share one and are both returned) or a device path for all items of that device (`selection.kind` says which):
 
 - `network.nodes`: native node name/type, exposed attributes and connected subnet reference. Global subnet paths require native equality with the observed project collection. Internal or unobserved subnets remain unresolved.
 - `network.ioControllers`: native I/O system name/number/subnet, resolved controller owner hardware path and assigned connector owners.
@@ -158,7 +158,7 @@ native qualification is recorded per feature in the catalog.
 
 | Kind / tool | Payload and boundary |
 |---|---|
-| `hardware_port_connect` | `hardwarePath`, `partnerHardwarePath`: two exact port device items from `network.ports`. Both ports must be free; `NetworkPort.ConnectToPort`, then forward and reverse `ConnectedPorts` must show the link. Alternative partners (tool changers) are not supported. |
+| `hardware_port_connect` | `hardwarePath`, `partnerHardwarePath`: two exact port device items from `network.ports`. Both ports must be free; `NetworkPort.ConnectToPort`, then forward and reverse `ConnectedPorts` must show the link. Alternative partners (tool changers) are not supported. A whole cabling list goes in `items` ([below](#profinet-topology-review-and-device-replacement)). |
 | `hardware_port_disconnect` | Same payload; the two ports must be linked. `NetworkPort.DisconnectFromPort`, then neither side may list the other. |
 | `hardware_replace` | `hardwarePath`, exact installed catalog `typeIdentifier`, optional `acceptLoss: true`, optional `acceptAddressChange: true` with `acknowledgedTags` ([below](#address-changing-replacement)). `DeviceItem.ChangeType` on one pluggable module in a rack; built-in and software-bearing items are refused. |
 | `hardware_transfer_area_create` | `hardwarePath` (an I-device interface), `name`. `TransferAreaComposition.Create(name, TransferAreaType.CD)`: one controller-device transfer area; TIA chooses its direction, lengths and local addresses, which the readback and `network.transferAreas` report. A name already used on the interface (ignoring case) is refused as `ObjectExists`, a non-I-device item as `UnsupportedCapability`. |
@@ -192,6 +192,96 @@ byte in each direction, the next free output byte as local address and position 
 interface back to `IoController` with `hardware_attributes` removes its transfer areas and these
 constants; that kind has no transfer-area preservation check. The interface's
 `CalculatedBandwidthForCyclicIoData` is computed at the device compile and not saved.
+
+## PROFINET topology review and device replacement
+
+With "Support device replacement without exchangeable medium" switched on at an IO
+controller's PROFINET interface, the hardware compile warns, per IO device, that the
+function "cannot be used for device '...' without configuring the topology". There are
+two ways out: configure the port interconnections of those devices, or switch the option
+off. Three routes cover the review and both fixes; the decisions are in
+[`PnTopologyRules.cs`](../../src/TiaMcp.Openness.V21/PnTopologyRules.cs) with offline
+checks in `tests/TiaMcp.HardwareEngineering.Tests/PnTopologyChecks.cs`.
+
+**Review: `hardware_inspect` with `topology: true`.** `hardwarePath` selects the IO
+controller: its PROFINET interface, its CPU item or its device; exactly one interface with
+an IO system must lie there (`AmbiguousTarget` lists them otherwise). The result's
+`topologyReview` holds:
+
+- `controller`: interface path, IO systems, its ports with partners, and for
+  `DeviceReplacementWithoutExchangeableMedium` and `OverwriteDeviceNames` whether the
+  interface declares them, whether they are writable and their value; `deviceReplacement`
+  is `enabled`, `disabled`, `notDeclared` or `unreadable`.
+- `devices`: every IO device interface of those IO systems with its ports, configured
+  partner ports (native `ConnectedPorts`), `freePorts`, `hasConfiguredPartner`,
+  `reachableFromController` (a chain of configured links, through the ports of each
+  interface, joins it to the controller interface) and a `verdict`.
+- `otherInterfaces`: interfaces outside the IO systems that the links reach (switches,
+  other controllers), `summary` counts, and `remedies` when a device would warn.
+
+| Verdict | Meaning |
+|---|---|
+| `wouldWarn` | Device replacement is enabled and no port of the device has a configured partner. This is the field finding the compile warning reports. |
+| `unverified` | The device has partners, but no chain of links reaches the controller. Whether the compile accepts this is not known offline. |
+| `configured` | A chain of configured links joins the device to the controller. |
+| `notApplicable` | Device replacement is disabled; the topology is listed for review only. |
+| `unknown` | The controller interface does not declare the attribute, or it did not read. |
+| `incomplete` | A partner port did not resolve to a project item, or the bounded walk (1024 interfaces) stopped first. `summary.complete` is then false. |
+| `noPortsListed` | The device's interface lists no ports (`NetworkInterface.Ports`), for example if its ports sit on a bus adapter the interface does not list. No prediction; counted as incomplete. |
+
+The verdict mirrors the compile warning from configured data; it does not read whether an
+IO device's GSD supports device replacement (such a device may not warn), and the device
+compile stays the authority. `maxItems` does not apply in this mode, and `compact: true`
+with `topology: true` is refused (`InvalidRequest`).
+
+**Cabling list: `hardware_port_connect` with `items`.** One change connects a reviewed
+list of links under one checkpoint, one device compile and one save:
+
+```json
+{
+  "kind": "hardware_port_connect",
+  "payload": { "items": [
+    { "device": "Plc_1", "port": "PROFINET interface_1/Port_2", "partnerDevice": "Valves_1", "partnerPort": "Port_1" },
+    { "device": "Valves_1", "port": "Port_2", "partnerDevice": "Encoder_1", "partnerPort": "Port_1" },
+    { "hardwarePath": ".../items/Port_2", "partnerHardwarePath": ".../items/Port_1" }
+  ] }
+}
+```
+
+Each end is an exact port path or a `device` plus `port`. `device` is the device (station)
+name or the name of an item above the port's interface, such as the IO device's head module
+that the editor shows; `port` is the port item's name or `interface/port`. Exactly one port
+must match (`ObjectNotFound` lists the device's ports, `AmbiguousTarget` asks for the
+interface). The worker records each resolved path in its item, and apply refuses with
+`PreviewStale` when a name resolves elsewhere by then. Before anything is written, the list
+is refused when a link joins a port to itself, a port appears in two links (as either end,
+so A–B listed again as B–A is caught), a port already has a partner (disconnect it first with
+`hardware_port_disconnect`), an item is not a port (`UnsupportedCapability`) or a path is
+unknown. Apply repeats these checks against the project as it is then, connects the links in
+order with forward and reverse `ConnectedPorts` readback each, and reads every link back once
+more after the last (readback role `port-links`). The configured-hardware preservation allows
+exactly the listed links to appear. At most 100 links; `hardware_port_disconnect` takes no
+`items`. Port options, cable data and alternative partners stay unchanged.
+
+**Switch the option: `hardware_attributes`.** `DeviceReplacementWithoutExchangeableMedium`
+and `OverwriteDeviceNames` ("Permit overwriting of PROFINET device names") are writable on
+the IO controller's PROFINET interface item:
+
+```json
+{ "kind": "hardware_attributes",
+  "payload": { "hardwarePath": ".../items/PROFINET interface_1", "attributes": { "DeviceReplacementWithoutExchangeableMedium": false } } }
+```
+
+Both are V21 dynamic attributes, `System.Boolean` and ReadWrite on the CPU 1511-1 PN and
+CPU 1214C interfaces in the captured [capability profiles](#module-capability-profiles)
+(`contracts/hardware-catalog-profiles.v1.json`); the public XML documentation does not list
+dynamic attribute names. The request is refused on an item without an IO controller
+(`UnsupportedCapability`), for a non-boolean value, and for `OverwriteDeviceNames: true`
+while device replacement is or becomes off (the editor offers it only beneath that option).
+Native write access, the profile and the typed readback still apply, and the change compiles
+every device. Other names, F-parameters among them, stay outside the allowlist. Neither
+attribute has been written natively yet; the preview says so, and
+[TODO](../TODO.md) lists the native checks.
 
 ## Shared devices
 
@@ -334,6 +424,16 @@ verification; recovery still uses the existing exact manifest comparison.
 includes the retained native V21 server fixture, but does not qualify a newly built
 native worker. Broader communication connection engineering is tracked separately
 in the [D08 plan](../plans/expansion-plans/communication-connections.md).
+
+### Same-named sibling items in the preservation manifest
+
+Sibling device items may share a name (several identical submodules of a PROFINET GSD device, a PC station's CP and its application), and so a canonical hardware path. The preservation manifest gives each such sibling a unique row path with `[n]` (1-based, native order), as `device_inventory` does; its descendants follow that path, and the row keeps `canonicalPath`. Owner references in the manifest use the row path. The manifest is checked at prepare, before anything is written:
+
+- a manifest without unique, nonempty, control-free row paths refuses with `HardwarePreservationUnavailable`;
+- a payload path that names same-named siblings, or an item below one of them, refuses with `AmbiguousTarget` and lists the `[n]` rows: change routes select hardware by canonical path and cannot tell them apart, so rename the siblings in TIA Portal first;
+- `hardware_plug` under a name the container already holds refuses with `ObjectExists` (best effort: whether V21 lets a plugged module take a sibling's name is not verified natively).
+
+A same-named sibling that a change adds or removes renumbers its group, so the comparison after the write reports the renumbered rows and fails closed.
 
 ## Configured communication connections
 

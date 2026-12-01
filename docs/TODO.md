@@ -136,6 +136,410 @@ with evidence from an owned fixture.
   it cannot be curated as it is (checked 25 November): it has no completion flag or tool-call list, so
   `scripts/curate_evidence.py` would record it as failed, the Debug binaries that ran are gone, it holds user-profile
   paths, and it does not cover the global user. Binding needs a rerun. The matrix was not changed.
+- [ ] **UMAC-protected retrieve and copy, native run:** `project_retrieve` of an archive of a UMAC-protected
+  project failed with `ArchiveRetrieveFailed` after TIA extracted it ("the project is protected"), and a user then
+  typed the password into the chat. Done offline on 30 November: `project_retrieve` and `project_copy` take the UMAC
+  login (bound to the archive path or the copied project's path), every UMAC refusal carries `credentialGuidance` with
+  the binding and the local CLI command, and a call without a login is detected by TIA's callback
+  ([route](reference/protected-credentials.md#retrieve-and-copy-umac-route)). Not yet run natively on an owned
+  protected scratch: first, that leaving TIA's login request unanswered ends the open or retrieve with an exception
+  and keeps the Portal usable (a thrown callback disposed it on the download route), then `project_retrieve` without a login (does TIA call the callback after extracting, how does it
+  report a callback that answers nothing, is `extractedProjectPath` set), with the right and a wrong stored login,
+  `project_copy` of a project opened with a login (secondary retrieve), `project_open_copy` refusing it, and
+  `project_open` without a login now passing a callback (`UmacCredentialRequired` instead of TIA's message; an
+  unprotected project must still open unchanged).
+
+## Field findings from a Classic RT Advanced HMI repair (30 November)
+
+An `hmi_compile` on a customer PC station with WinCC RT Advanced and 1,000 pre-existing HMI errors showed two defects,
+fixed the same day and covered by offline tests only: compile-only changes listed 500 messages, so the change ended
+`recovery_required` and blocked further edits, and the exact HMI resolver refused the station because its IE CP and
+its RT application share the station name (CHANGELOG, Fixed).
+
+- [x] **Native check of both fixes:** on the same project after a package update, `hmi_inspect section=tags` resolved
+  the target and an `hmi_compile` ended `applied` with all 1,714 rows (`messagesTruncated` false). Owned-fixture
+  regression evidence is still missing.
+- [x] **Capped Classic HMI compile:** V21 stops an HMI compile at 1,000 errors ("Compiling aborted (errors: 1000;
+  warnings: 0)" and an Information row "The number of compiler messages (3345) is greater than the maximum number of
+  messages that can be displayed (1000)"). `hmi_classic_screen_edit` now judges such a baseline on counts and reports
+  `compile.cappedVerification` (CHANGELOG). Checked natively on a UMAC-protected copy of the field project: two
+  unchanged compiles gave identical 1,716-row listings, a forced import failure rolled back verified, and 51 screens
+  were edited in batches with the total falling from 3,345 to 1,211. The same edits on the live project ended at
+  1,248 (identical through the eighth screen, diverging after), so the total is not a pure function of content.
+  Owned-fixture regression evidence is missing.
+- [x] **Classic templates and pop-ups:** `hmi_classic_screen_edit` imports them since 30 November 2026 (scope policy v2).
+  Checked natively on the UMAC-protected copy: a forced template import failure rolled back verified by content, and 24
+  templates and pop-ups (865 references) were edited, taking the HMI from a cut listing to 59 errors. Owned-fixture
+  qualification of templates and pop-ups is still missing.
+- [ ] **Complete compile warnings (G-012):** change compile results say `warningsComplete: false` because the public
+  API compiles changes only. Whether compiling each block through its own `ICompilable` service reports that block's
+  warnings is untested; check it on an owned fixture (a block with a known warning, compiled, then compiled again
+  unchanged) before offering a per-block warning review. The HMI side of the gap (cached answers, no rebuild-all) is
+  not yet part of the G-012 entry.
+- [ ] **Compile reporting and the post-import retry, natively:** `compile.listingCut`/`messageTotal`, `cachedAnswer`,
+  `compile.baseline` and `compile.findingDelta` and the one retry of a post-import compile that hit "Cannot compile.
+  Cannot access the project path." are covered by offline tests only (CHANGELOG). Check on a real Classic HMI that the
+  delta's owners name the screens, templates and pop-ups of a real message tree, that a cached `hmi_compile` answer is
+  flagged, and the retry path (the path failure cannot be provoked on demand; record it when it recurs).
+- [x] **Screen batches over the 4 MiB bridge request:** eight large Classic screens exceeded it ("The bridge request
+  exceeds 4 MiB."). Done on 30 November (offline tests only): requests no longer escape `<`, `>`, `"` and non-ASCII
+  characters as `\uXXXX` (1.40 to 1.05 times the XML on the field screens), and a batch that still does not fit is
+  refused with `ScreenBatchTooLarge` and an ordered split (CHANGELOG, Fixed). Passing members to the worker by file
+  reference would lift the limit; not needed while one screen is at most 2 MiB.
+- [ ] **Screen apply time, native check:** one field screen change took 150–250 s, about 60 % of it in five full
+  captures of 22–35 s each. Since 30 November the admission capture is deferred to the pre-import capture when the
+  project has no unsaved edits at its prepared save time (CHANGELOG, Changed). Prove it on an owned Classic RT Advanced
+  fixture: an applied change's journal shows `hmiEvidence.admissionContentProof: "deferred-to-pre-import"`, no
+  `capture-fingerprint` phase between `prepare-fingerprint` and `checkpoint-save`, and an apply time one capture shorter;
+  with unsaved edits at apply it shows `captured-at-admission`; a screen edited and saved in the TIA editor between
+  prepare and apply refuses with `StaleRevision` at the stale check (new save time), and one edited without saving
+  refuses there too (full capture). The pre-import refusal itself needs an edit TIA does not flag in `IsModified`, which
+  an ordinary editor edit cannot produce; it stays covered by unit tests only. Also measure whether `after` and
+  `after-save` ever differ: in 40 field applies they never did, which would be the evidence for dropping one of them.
+- [x] **`device_inventory` without `devicePath` failed with `InventoryFailure`** ("Inventory input or artifact could not
+  be processed") on the same project; `hardware_inspect` with the device path (not its item) answered `HardwareNotFound`.
+  Most likely cause, found by reading the code on 30 November (not yet confirmed natively): the IE CP and the RT
+  application have one path, and the Host's address aggregation (`ToDictionary` over row paths) threw an
+  `ArgumentException` that the tool reports only as `InventoryFailure`. Fixed the same day, offline tests only (CHANGELOG, Fixed and Added): `[n]` suffixes with
+  `canonicalPath` for same-named siblings, and device paths in `hardware_inspect`. The native check is the box below.
+- [ ] **Native check of the 30 November read fixes** on the field project after a package update, then on an owned
+  fixture (a PC station with an IE CP and a WinCC RT Advanced application named after the station, a Classic tag bound
+  to a PLC UDT instance, a user constant in a table of another name): `device_inventory` without `devicePath` (rows
+  with `[n]` and `coverage.sameNamedSiblings`), `hardware_inspect` with the device path, `software_inspect`
+  `include=constants namePrefix=<constant prefix>` (and how much slower a block `namePrefix` without `include` gets, now
+  that it reads the tag and constant names of every other table), and `hmi_inspect section=tags` (does `classicTag` carry connection,
+  PLC tag, data type, acquisition cycle and the member tree, under the export names `Connection`, `ControllerTag`,
+  `DataType`, `AcquisitionCycle`, `AcquisitionTriggerMode` and `AddressAccessMode`? How long do the tag-table exports
+  take on a large HMI, given that every page call exports again? Do a few thousand tags stay under the 8 MiB retained
+  bound?). Record the owned-fixture reproduction in Openness gap G-011.
+- [ ] **Unsaved edits of the user saved by the checkpoint:** the user edited library blocks and constants in the TIA
+  editor while changes were applied, and only asking them showed that `checkpointSave` would save those edits too.
+  Change results now carry `projectSave.unsavedEditsNotByThisTool`, judged on `IsModified`/`LastModified` against the
+  save state this worker session last left ([engineering workflows](guides/engineering-workflows.md#unsaved-edits-that-are-not-this-tools);
+  offline tests only). Check natively on an owned fixture: an editor edit (a block, a constant, a library type and a
+  screen) sets `IsModified` and gives `true` at prepare and at the checkpoint; an apply with `save: false` gives `null`;
+  a save in the editor followed by an edit gives `true`.
+- [ ] **Developer worker route, native check:** `New-McpConfiguration.ps1 -CheckoutPath` starts the checkout's Debug
+  Host and workers ([developer checkout route](guides/deployment.md#developer-checkout-route); offline tests only).
+  Run it once from a client with a granted AllowList: attach, a read and `host_build_identity` before and after a worker
+  rebuild.
+
+## Source patches and multi-source changes (30 November)
+
+Two pains from a field repair: changing ten lines of an SCL FC meant exporting its generated source by hand, patching
+it in a script and sending the whole text (a stale export could be patched), and related repairs in different block
+groups became separate changes, each with its own checkpoint and compile. `source_upsert` now takes a line `patch`
+against the block's generated source and `items` of several sources under one checkpoint, compile and rollback
+([guide](guides/engineering-workflows.md#patch-a-blocks-source), CHANGELOG). Offline tests only; the worker compiles
+natively.
+
+- [ ] **Native check of the patch route** on an owned scratch, in this order:
+  1. `block_read format=generatedSource` of an SCL FC and of an STL FC returns `source.sha256` equal to the artifact hash.
+  2. Two reads in a row, and a `source_upsert` patch prepared right after a read, give the same hash. This proves that generation is byte-stable, which the base check relies on.
+  3. A patch with a wrong hash refuses with `SourcePatchBaseMismatch`, and one with a wrong line with `SourcePatchLineMismatch`, both with the project unchanged.
+  4. A ten-line patch applies with compile and save. The `source-refresh-comparison` shows the number and interface unchanged and the body changed.
+  5. A patch of an inconsistent SCL FC (an unresolved tag) applies, and its preview reports `backupMatchesBase: true`.
+  6. The encoding TIA writes is UTF-8 with or without BOM; a code-page file would refuse with `UnsupportedSourceEncoding`.
+  7. A block of a software unit with a namespace regenerates as the same block (`SourceScopeMismatch` otherwise).
+- [ ] **Native check of multi-source changes:** in an owned scratch with FCs in two block groups, run one `source_upsert` whose two `items` sit in different groups (one source, one patch), with compile and save.
+  - Each item's external source is created (named `TiaMcp_<changeId>_000`, `_001`) and generated into its own group.
+  - The `source-refresh-comparison` rows carry each item's index.
+  - The post-save check passes.
+  - `change_restore` restores both blocks.
+  - Also check a batch whose item 1 calls an FB that item 0 creates, applied in that order.
+- [ ] **Cross-scope source batches** (not built): items in different software units refuse with `ScopeMismatch`. Each unit has its own external-source group and namespace, and the batch shares one scope selector. Lift this only with per-item scope selection and a native run.
+
+## Missing library blocks after a compile (30 November)
+
+A PLC compile on a field project reported blocks calling a block that was neither in the project nor in
+its project library; it belongs to a vendor global library. `library_locate` (added 30 November,
+catalog row `library_locate`, X02/L02) connects such names to the libraries that hold them, read-only.
+Offline tests only.
+
+- [ ] **Native check of `library_locate`** on an owned fixture: a PLC whose FB calls a block and declares
+  a multi-instance of an FB that exist only in an owned global library (one type with two committed
+  versions and an in-work default, one master copy), the same type name in a second library, and one
+  HMI faceplate of the same name. Record:
+  - the exact English and German UI compiler texts for a missing callee (FC, FB call) and a missing
+    multi-instance or PLC data type, and whether `UnresolvedSymbolRules` reads them (`Block` / `Data type`);
+  - whether each `unresolvedSymbols[].location` names the calling block (the result's `referencedBy`);
+  - that `_portal.GlobalLibraries` lists a library opened in the TIA UI, and that a closed catalog library
+    appears under `notSearchedLibraries` without being opened;
+  - status, recommended version and ambiguity as the offline rules predict, and that the `nextStep`
+    payload prepares (`change_prepare library_instantiate`) with the returned `revision`;
+  - the walk time on a large vendor library (thousands of types), against the 50000-entry budget.
+- [ ] **Compiler message identity ([G-013](reference/openness-gaps.md#g-013-identify-compiler-messages-and-the-symbol-they-report-without-parsing-ui-text)):**
+  check natively whether `CompilerResultMessage.GetAttributeInfos()` exposes a message number or operand
+  beyond the public properties; if it does, read names from it instead of the English text.
+- [ ] **Namespaces in `library_locate`:** names are compared without namespaces. Compare
+  `LibraryType.Namespace` (public in V21) with qualified compiler names once a native compile shows how
+  a missing namespaced callee is reported.
+
+## F-block number ranges (30 November)
+
+A rebuild of a field PLC warned that 105 standard blocks (a vendor library's FBs/FCs and some instance
+DBs) lie in the number range reserved for the safety program. The tools could list every block number
+(`software_inspect include=blocks`) but not the reserved range itself.
+
+- [x] **Read the reserved F-block ranges:** `safety_inspect` lists the scalar `SafetySettings` attributes
+  only. V21's public API also has `SafetySettings.AssignmentOfBlockNumbers` with `FromFB`/`ToFB`,
+  `FromFC`/`ToFC`, `FromDB`/`ToDB` and `ManagementMode` (installed `PublicAPI/V21/net48/Siemens.Engineering.Safety.xml`),
+  so this is not an Openness gap. Read it, and report the standard blocks whose numbers fall inside
+  (the compiler's "reserved for the safety program" warning). Writing the range stays out of scope: it is a
+  safety setting. Done on 1 December, offline only: `safety_inspect` always reports `blockNumberAssignment`,
+  and `includeBlocks: true` lists `standardBlocksInSafetyRanges` ([guide](guides/engineering-workflows.md#editing-the-safety-program));
+  the native check is in [safety program editing](#safety-program-editing-1-december).
+
+## Safety program editing (1 December)
+
+A rebuild of a field F-CPU warned that an F-block was not used in the safety program, that a global F-I/O
+status block might no longer match the changed F-I/O configuration, and that standard blocks lay in the
+safety number range. The F-block route of the ordinary block kinds, the safety program login through a
+credential reference, the delete of an unused F-block, the F-block listing of `safety_inspect` and the
+review record were built offline on 1 December
+([guide](guides/engineering-workflows.md#editing-the-safety-program)); the worker never sets or revokes a
+safety password or writes a safety setting (`WorkerSafetyGuard.VerifyNoSafetyWeakening`). None of it has run
+natively. Native checks on an owned F-CPU fixture (for example CPU 1511F-1 PN with ET 200SP F-DI, a main
+safety block with two F-FBD networks, one F-FB with an instance F-DB called from it, one F-FC called by nothing,
+and a standard FB numbered inside the FB range):
+
+- [ ] **Reserved ranges:** `safety_inspect includeBlocks` reads `ManagementMode` and the six bounds in both
+  `FixedRange` and `FSystemManaged` mode, and lists the standard FB inside the range; record what the bounds
+  hold in `FSystemManaged` mode.
+- [ ] **F-block usage:** `fBlockUsage` classifies the main safety block and its instance DB as `runtimeGroup`,
+  the called F-FB and its instance F-DB as `calledFromSafetyProgram`, and the uncalled F-FC as `notReferenced`;
+  check that each F-block's own cross-references name its callers (UsedBy) as the code assumes, before and after
+  a compile.
+- [ ] **Text of F-blocks:** export a real F-FBD and F-LAD network with `ESTOP1`, `ACK_GL` and an F-FB call and
+  compare `block_read render=text` with the synthetic fixture of `tests/TiaMcp.Tests/SafetyReviewTests.cs`;
+  keep the export as a fixture.
+- [ ] **Graphical edits of an F-block:** `graphical_operand_set`, `graphical_network_patch`,
+  `graphical_network_insert` and `call_parameter_set` with `safetyAcknowledged` on the main safety block:
+  import, native-preservation readback, compile of every device, signatures changed in `safetyAfter`,
+  `safety-review.json` naming the changed network, and `change_restore` back to the old signatures.
+- [ ] **block_import_xml of F-blocks:** the same with `safetyAcknowledged`, and refusals of mixed and unflagged
+  documents.
+- [ ] **Safety program login:** with a safety program password set, prepare without a credential refuses with
+  `SafetyLoginRequired` and guidance; with a stored `safetyCredential` the apply logs on, changes, compiles,
+  saves and logs off (`safety_program_logged_on`/`_logged_off`, `safetyAfter.isLoggedOn` false); a wrong
+  stored password ends `not_applied` with `SafetyLoginFailed` and nothing saved. Check whether TIA marks the
+  project modified on a login alone, and whether the compile needs the login.
+- [ ] **Delete an unused F-block:** `block_delete` with `safetyAcknowledged` deletes the uncalled F-FC (check that
+  `PlcBlock.Delete` is accepted for an F-block and which generated blocks the scan lists as skipped), and refuses
+  the called F-FB (`DependencyExists`), the main safety block and its instance DB (`SafetyBoundary`).
+- [ ] **Safety login for the other safety kinds:** `safety_fparameter_set`, `safety_drive_tags` and the safety
+  tag rename still refuse a password-protected safety program that TIA is not logged on to; give them the
+  `safetyCredential` route of the F-block changes (`safety_fparameter_set` refuses every extra payload field today).
+- [ ] **Global F-I/O status block:** built offline on request on 1 December as the change kind
+  `safety_fio_status_block_generate` (the worker guard now admits `GenerateGlobalFIOStatusBlock`); a maintainer
+  still has to confirm that this call belongs in the tool. Its native checks are under
+  [safety program review and F-I/O addresses](#safety-program-review-and-f-io-addresses-1-december).
+
+## Safety program review and F-I/O addresses (1 December)
+
+- [ ] **Diagnostic outputs reported through the instance DB:** in the field project the FDBACK `ERROR` outputs of two
+  contactors and the 25 drives' `safetyFaultActive` were written to statics of the main F-block, and a standard
+  post-processing FC copied those instance-DB members into the DataFromSafety DB for the HMI. `safety_review`
+  follows outputs inside one block only, so it would call them `unreported`. Before reporting `UnreportedOutput`,
+  check whether a standard block reads the F-block's instance-DB member (cross references of the instance DB, or the
+  exported post-processing block named by the runtime group) and report `reportedViaInstanceDb` instead.
+
+A read-only review of a field F-CPU found every safety output tag of the main F-block on the 16-bit control word
+of a standard GSD IO device, while the F-DQ had been moved to another address; the F-compile reported only that
+the F-I/O hardware configuration had changed. `safety_review`, `safety_inspect fioTagCheck`, the address change of
+a safety-program tag (`tag_set`), of an F-module (`hardware_address_set`) and `safety_fio_status_block_generate`
+were built offline on 1 December ([guide](guides/engineering-workflows.md#reviewing-the-safety-program); rules in
+`SafetyIoRules` and `SafetyProgramRules`, tests on hand-written fixtures). The worker guard now admits
+`RuntimeGroup.GenerateGlobalFIOStatusBlock` beside the reads, login, logoff and printout. None of it has run
+natively. Native checks on an owned F-CPU fixture: a CPU 1511F-1 PN with an ET 200SP F-DI 8x24VDC HF and
+F-DQ 4x24VDC/2A PM HF, a standard IO device (a GSD submodule with a 16-bit output word is enough), a G120C with
+PROFIsafe telegram 30, and a main safety block with `ESTOP1`, `FDBACK` (its `ERROR` on a temp only), `ACK_GL`
+fed from a standard DB and a coil writing a tag on the standard device's output word:
+
+- [ ] **F-module address ranges:** `hardware_inspect` of the F-DI and F-DQ: does `Address.Length` include the
+  PROFIsafe status/control byte and CRC (the review assumes user data first, then 1 + CRC bytes, from
+  `Failsafe_F_CRC_Length`)? Record input and output lengths, `Failsafe_F_CRC_Length`, `Failsafe_FIODBName` and on
+  which item (module or subitem) the addresses sit; check that the CPU itself does not expose
+  `Failsafe_FDestinationAddress` (its integrated I/O would then count as F-module).
+- [ ] **Channel addresses (candidate Openness gap):** the typed V21 API has no address on `Channel` (members
+  `Number`, `IoType`, `Type`) and only start and length on `Address` (`Siemens.Engineering.Base.xml`), so the
+  user-data length of an F-module is derived. Read `GetAttributeInfos` of a `Channel` of the F-DI: if no attribute
+  gives the channel's or value status's bit address, add a gap entry to the register (the editor shows them in the module's
+  "IO tags" tab); if one does, use it instead of the derivation.
+- [ ] **F-channel activation (G-016, withdrawn 1 December):** the F-DQ 8x24VDC PP HF always activates its channels
+  (editor tooltip), so its read-only `Failsafe_Activated` is no gap. On an owned F-DI 8x24VDC HF, whose channels can be
+  deactivated, read the access mode of `Failsafe_Activated` and try `SetAttribute` once on the scratch; reopen G-016
+  only if that write is refused. Record the enum names behind `Failsafe_SensorEvaluation` 0/1 and `Failsafe_SensorSupply` 0..8
+  (8 is probably the external sensor supply) and whether `p9610` of a G120C reads through `Parameters` or only
+  `ReadParameters`; compare `safety_review` `fChannels` (pairs, unused active channels) and `profisafeAddresses`
+  with the editor.
+- [ ] **Failsafe channel parameters:** which object declares `Failsafe_SensorEvaluation`,
+  `Failsafe_DiscrepancyBehavior`, `Failsafe_DiscrepancyTimeUnlimited`, the discrepancy time and `Failsafe_Activated`
+  on the F-DI (module with `_n` suffix, `Channel`, or a subitem); `safety_review` `fChannelParameters` should show
+  them per channel. The value types are public enums in V21, so no gap is recorded for the evaluation mode.
+- [ ] **safety_review on the fixture:** the tag on the standard output word is `standardModule` (critical, naming
+  the device), the F-DQ is in `unusedFIo`, the drive's S_STW1 bit tag is `fUserData` under `driveTelegrams`,
+  `FDBACK.ERROR` is `unreported`, `ACK_GL.ACK_GLOB` is `standardData`. Export the F-blocks as fixtures and compare
+  the FlgNet parse (coil operands, box outputs, instance members) with the hand-written fixture.
+- [ ] **Tag address change:** `tag_set` with `safetyAcknowledged` and `LogicalAddress` alone moves the standard
+  tag into the F-DQ's user data: it reads back as a safety tag, the compile passes, `safetyAfter` shows changed
+  signatures and the review record names the move; refusals for the frame, the standard device, the other
+  direction and a tag no F-block uses; `change_restore` returns the old address.
+- [ ] **F-module address change:** `hardware_address_set` with `safetyAcknowledged` moves the F-DQ: check whether
+  TIA couples its input and output start (the preservation check would then refuse the coupled change and
+  leave `recovery_required`), whether the F-I/O DB is renamed after the compile, and that
+  `Failsafe_FParameterSignatureWithAddresses` changes in the readback; the drive's telegram stays refused.
+- [ ] **Regenerate the global F-I/O status block:** `safety_fio_status_block_generate` on the fixture's runtime
+  group, first without and then with an existing status block: the returned block's name, language and number,
+  the `blockChanges` list, the export, the compile of every device and the signatures; with a safety program
+  password, the `safetyCredential` route. Check whether the call needs the safety program login at all.
+
+## Slow batch changes (30 November)
+
+A `block_number_set` batch of 95 items on a field PLC of about 650 blocks took about 14 s per item to
+prepare and about as long per item to apply. By code reading, every item repeated the PLC selection, the
+scope listing and about six walks of all blocks; the items now share one walk per preparation and per apply
+(`OpennessSession.BatchLookups.cs`, [guide](guides/engineering-workflows.md#items-on-other-kinds)). Offline tests only.
+
+- [ ] **Time a large batch natively:** on an owned copy of a PLC with about 600 blocks, prepare and apply a
+  `block_number_set` batch of 95 items (and a 95-item `block_rename` and `block_attributes_set` batch), compare
+  `phaseTimings` (`batch-items-prepare`, `batch-items-preflight`, `batch-items-write`, `blockIndexBuilds`,
+  `plcSelections`) with a worker built from `claude/integration-20261130` before this change, and check that
+  the refusals (`BlockNumberCollision` against a bystander and between two items, `ObjectExists`, `AmbiguousTarget`)
+  and the readbacks are unchanged. Record where the remaining per-item time goes (backup export, attribute reads):
+  the root cause above comes from reading the code and counting native calls, not from a profile. At about 0.25 ms per
+  property read ([measured](verification/batched-capture-reads-20261112.md)) the block walks explain about 3–4 s of the
+  14 s per item; the hardware walk of each `SelectPlc` was not measured. While it runs, poll `change_status
+  progressOnly=true` and check that `batchProgress` advances item by item in all three stages.
+- [x] **Share the remaining per-item scans:** a `block_delete` batch exported every other block, type and tag
+  table once per item and phase for its dependency scan (`CheckDeleteDependencies`, also `tag_delete` and
+  `constant_delete`); `tag_create`, `constant_create` and `constant_set` read every tag name of the scope per item
+  and phase (`RejectTagNameCollision`); `tag_create`, `source_upsert` and the call and graphical edits walked all
+  project hardware once or twice per item and phase for the F-I/O ranges (`FIoAddressRanges`); `type_rename`
+  walked every type about four times per item and phase. Done 30 November, offline tests only: one export, one name
+  set, one F-I/O read and one type walk per preparation and per apply, checked per item (`BatchDependencyScan`,
+  `BatchSymbolIndex`, [guide](guides/engineering-workflows.md#items-on-other-kinds)); the writes keep them exact
+  (a deleted block's row removed, a changed table exported again, a created or renamed name taken in).
+- [ ] **Time the shared scans natively:** on an owned fixture PLC with a few hundred blocks, prepare and apply a
+  20-item `block_delete` batch of unreferenced blocks, a 20-item `tag_delete` batch spread over two tables, a
+  50-item `tag_create` batch with I/O addresses on a PLC with F-I/O, a `constant_set` batch with renames, a
+  `type_rename` batch and a `call_parameter_set` batch. Compare `phaseTimings` (`dependencyScanBuilds`,
+  `dependencyExports`, `symbolIndexBuilds`, `fIoRangeReads`, `typeIndexBuilds`) and the elapsed time per item with a
+  worker built before this change. Check the refusals are unchanged: `DependencyExists` with the same `references`
+  and `exportedObjects` (a referenced block, a tag used in a block, a constant used in another table),
+  `DependencyCoverageIncomplete` on a PLC with a safety program, `ObjectExists` for a tag name taken in another
+  table, `SafetyBoundary` for an F-I/O address.
+- [ ] **Check the dependency scan across deletes natively:** that removing a deleted block's row leaves every other
+  row equal to a fresh export is an argument (no object mentions a block the preflight let through), not a
+  measurement. On an owned fixture, after each of k deletes of a batch, export every remaining block, type and tag
+  table and compare with the shared scan's values; include a block that refers to a deleted DB by number only
+  (absolute address), and record whether it turns inconsistent (and is then exported again and refused, as the
+  per-item scan would) or stays consistent with an unchanged export.
+- [ ] **Remaining per-item costs:** each item still exports its own backup (the tag kinds export the same table once
+  per item when several items share it; one export per table copied to each item would keep every artifact), and a
+  `block_rename` or `block_delete` write walks the PLC's blocks once for its readback and the next item. The tag
+  kinds' member lookup (`MutationTagMember`) enumerates the table's tags or constants up to the member, and
+  `tag_table_*`, `group_*` read table and group names per item; none of these walks the whole PLC.
+
+## PROFINET topology and device replacement (1 December)
+
+A full hardware compile of a field IO system warned for nine IO devices that device replacement without
+exchangeable medium "cannot be used ... without configuring the topology". Added 1 December, offline tests only
+([guide](guides/network-inspection.md#profinet-topology-review-and-device-replacement)): `hardware_inspect`
+`topology: true` reviews one IO system and predicts the warning per device, `hardware_port_connect` takes a
+cabling list in `items`, and `hardware_attributes` writes `DeviceReplacementWithoutExchangeableMedium` and
+`OverwriteDeviceNames` on an IO controller's PROFINET interface. Both attributes are public (captured capability
+profiles), so no Openness gap was filed. Nothing of this ran natively yet.
+
+- [ ] **Review natively:** on an owned fixture with an S7-1500 controller (and, where available, an ET 200SP Open
+  Controller, whose interface is not profiled) and an IO system of four IO devices of which two have no port
+  links, one is linked only through another device and one is linked to a switch that nothing joins to the
+  controller: run `hardware_inspect topology: true` and compare the verdicts (`wouldWarn`, `configured`,
+  `unverified`) with the warnings of a device compile, with device replacement on and off. Record whether a
+  device linked only to a switch outside the chain warns (the `unverified` verdict is a guess), whether a GSD
+  device that does not support device replacement warns at all, and the warning's exact text and device name
+  (head module or station). Include an ET 200SP station with a bus adapter: check whether its interface's
+  `NetworkInterface.Ports` lists the adapter's ports (otherwise the review reports `noPortsListed`) and whether
+  `NetworkPort.Interface` of such a port names the interface, which the cabling list's `interface/port` names use.
+- [ ] **Cabling list natively:** connect a 3-link cabling list by device and port names (one end given as
+  `interface/port`), check the `port-links` readback, the preservation and that the device compile no longer warns
+  for those devices; then the refusals: a port used twice, A–B and B–A, a port that already has a partner, a
+  non-port item (`UnsupportedCapability`), an ambiguous port name on a CPU with two interfaces (`AmbiguousTarget`).
+  Time a 20-link list (one hardware walk per prepare and per apply).
+- [ ] **Device replacement attributes natively:** with `hardware_attributes`, switch
+  `DeviceReplacementWithoutExchangeableMedium` off and on again on an S7-1500 interface and on an ET 200SP Open
+  Controller interface; record whether V21 declares `OverwriteDeviceNames` while replacement is off (the request
+  rule assumes the editor's dependency), whether setting replacement off resets `OverwriteDeviceNames`, the typed
+  readback, and that the compile then drops the warning. Note whether a CPU in I-device mode or without an IO system
+  declares both attributes.
+
+## Hardware preservation with same-named items (1 December)
+
+A `hardware_address_set` on a GSD submodule of a field project (PROFINET GSD devices with several same-named submodules under one parent, devices in the ungrouped devices folder) wrote, compiled and then ended `recovery_required`: same-named siblings gave two manifest rows one path. Fixed 1 December, offline tests only: manifest rows use `[n]` row paths with `canonicalPath`, and the manifest and the payload paths are checked at prepare ([guide](guides/network-inspection.md#same-named-sibling-items-in-the-preservation-manifest)).
+
+- [ ] **Native check:** on an owned copy of a project with same-named GSD submodules (never the customer's open project), rerun `hardware_address_set` on a uniquely named submodule; check that it applies with `configured_hardware_preservation_verified`, that `hardware-before.json` and `hardware-after.json` carry the `[n]` rows with `canonicalPath` in the same order, and that the native order of the same-named submodules is stable between the two captures. Then the refusals: a `hardwarePath` naming the same-named submodules (`AmbiguousTarget`), and record whether V21 lets `hardware_plug` give a GSD submodule the name of an existing sibling.
+- [ ] **Same-named targets in change routes:** `ChangeHardware` (`OpennessSession.ChangeTargets.cs`) takes the first item of a canonical path, so a hardware kind without a preservation manifest (`hardware_attributes`, the drive kinds) writes the first of several same-named siblings without refusing. Decide between refusing such a path with `AmbiguousTarget` (one full walk per resolution) and accepting `[n]` row paths as targets.
+
+## Field findings from ET 200SP-hosted drives (1 December)
+
+A read-only look at a project with an ET 200SP Open Controller station whose central rack also hosts several
+drive axes. A hardware compile warned per axis about p0611, p0318/p0305, p0323 and unset controller data;
+`drive_observe` returned only the separate SINAMICS devices of the project (with r0305 rather than p0305, value 0)
+and no axis of the rack; `device_inventory` seemed to stop at a module in the middle of the rack. Found by reading
+the code, offline tests only; the causes below are hypotheses until the native checks confirm them:
+
+- `device_inventory` (hypothesis): a page ends at 256 KiB, and rows of a deep station are estimated at about
+  3.3 KB, about 77 rows per page, close to the 81 rows seen; so page one probably ended with `nextOffset` set and
+  the remaining modules and devices were on the next pages. Not confirmed: the field read did not record
+  `nextOffset` or `totalItems`. Pages now report
+  `returnedRows`, `remainingRows` and `pageEnd` (`count`, `byteLimit`, `end`). Separately, one item whose name,
+  classification or children could not be read ended the whole sibling loop with one vague warning; each item is
+  now guarded and named, and an oversized row no longer ends the capture.
+- `drive_observe`: the row budget (`maxItems`, default 500) also ended the hardware walk, so later drives were
+  missing with only `completeness.truncated` (code-proven). This does not explain the missing rack axes: the
+  station is walked before the separate devices, so a budget cut would drop those devices, not the axes. The axes
+  probably expose no `DriveObjectContainer` on the items walked; the fix may not surface them. Discovery is now separate and complete (`discovery`,
+  `driveOffset`), visits items a device lists only through `Items`, lists drive components without drive objects,
+  reports p/r and the source composition per parameter (`ReadParameters` for numbers `Parameters` lacks), and the
+  nearest order number and firmware. Whether the rack's axes expose `DriveObjectContainer` at all is not known.
+- New: the reference comparison of `drive_observe`, the change kind `drive_parameter_copy`, and `location`,
+  `hardwarePath`, `parameters` and `messageGroups` on compile findings ([drives](guides/drives.md)).
+
+- [ ] **Native check on a project with ET 200SP-hosted drives:** on an owned copy (never the customer's open project),
+  run `drive_observe` without arguments and record for each rack module of a drive axis whether it appears under
+  `drives` (with which `reachedBy` and `hardwarePath`), only under `discovery.components` (with which services), or
+  nowhere; and how the separate SINAMICS devices relate to the axes (device, `driveObjectsListedAt`). If the axes
+  appear only as components, find the item that holds their drive objects and record the route; if they appear
+  nowhere, check `Device.Items`, `DeviceItem.Items` and `Device.UnpluggedItems` by hand and record an Openness gap
+  when no public route reaches them.
+- [ ] **Native check of the inventory paging hypothesis:** on the same copy, `device_inventory` without
+  `devicePath`: record `pageEnd`, `returnedRows`, `remainingRows` and `totalItems` of page one, and that the following
+  pages hold the remaining rack modules (the drive axes included) and the separate SINAMICS devices. Before that, a
+  read-only `hardware_inspect` or `target_capabilities` on one axis module of the rack shows whether it exposes
+  `DriveObjectContainer` at all.
+- [ ] **Native check of p and r parameters:** on the same copy, `drive_observe parameterNumbers=[300,301,305,311,318,323,611]`
+  on an axis and on a separate SINAMICS device; record which names come from `Parameters` and which from
+  `ReadParameters`, whether `ReadParameters.Find(number, index)` returns null or throws for a missing number, and
+  whether the r0305 seen in the field is the drive's real parameter or a display twin of a p0305 that `Parameters`
+  hides.
+- [ ] **Native run of `drive_parameter_copy`:** on an owned scratch with two drive objects of one type, copy p0305,
+  p0318, p0323, p0611 and p1460 from one to the other with checkpoint, device compile and save; check the preview's
+  `unchanged` rows, the readback, the side-effect diff (Startdrive may recalculate dependent parameters), that the
+  compile warnings for p0611 and p0318 disappear for the target axis, and `change_restore`. Then a refusal each:
+  an r-parameter (`ReadOnlyParameter`), a name the target lacks (`ParameterNotFound`), p0340 (`SafetyBoundary`) and a
+  stale target (`StaleRevision`).
+- [ ] **Try the two untried routes of G-014:** on an owned scratch, `Commissioning.SetMotorCode(motorCode, motorDataSet)`
+  for a catalogued Siemens servo motor (does it fill p0305, p0311, p0318, p0323, p0611 and the controller data?), and,
+  outside the protected list for that run only, a write of p0340 = 4 or 1 in the offline project (does Startdrive
+  recalculate the controller data offline?). Record both; offer a change kind for what works and narrow
+  [G-014](reference/openness-gaps.md#g-014-calculate-motor-and-controller-data-of-a-drive-offline).
+- [ ] **Native check of compile locations:** compile the station of the owned copy with `device_compile` and record
+  whether each per-axis warning's `location` resolves to the axis's `hardwarePath`, how the message tree names
+  modules (name, `Path` text of parent rows) and whether `parameters` lists p0611, p0318, p0305 and p0323. A
+  German and an English UI both.
+- [ ] **Time discovery on a large project:** `drive_observe` now asks every item for three Startdrive services
+  (`includeComponents=false` asks for one). Time it on a project with several thousand device items and record
+  whether `includeComponents` should default to false.
 
 ## Audit follow-ups (25 November)
 
@@ -293,23 +697,28 @@ scripts/CI clean-up). Nothing here was qualified natively: the changes are cover
 
 ### Open matrix rows by owner
 
-Catalog `0.5.5` (the matrix's `frozenFrom.catalogVersion`, read on 26 November): 60 open cells in 20 `unqualified` rows, each row under its first owner (the matrix summary counts a shared row once per owner, so it also lists X08 with 9 and L06 with 3); the matrix has 2,105 bound, 72 blocked and 3 descoped cells (the descoped cells were deferred until 25 November). Blocked rows are not listed, the descoped row is under [deferred rows](#deferred-rows). The blocker named is the one the catalog records (availability and limitations). The 29 October runs are in the [verification record](verification/native-reruns-20261029.md). Counted from `docs/plans/release-matrix.v1.json` by script on 26 November, after the [native runs of 26 November](verification/native-runs-20261126.md) bound 25 cells (the rows added from 14 to 20 November had none before); the 10 November reconciliation (catalog `0.4.180`, 28 open cells in 6 rows) is superseded by the rows added since, none of them with catalog evidence.
+Catalog `0.5.5` (the matrix's `frozenFrom.catalogVersion`, read on 26 November): 84 open cells in 26 `unqualified` rows, each row under its first owner (the matrix summary counts a shared row once per owner, so it also lists X08 with 9, L02 with 3 and L06 with 3); the matrix has 2,105 bound, 72 blocked and 3 descoped cells (the descoped cells were deferred until 25 November). Blocked rows are not listed, the descoped row is under [deferred rows](#deferred-rows). The blocker named is the one the catalog records (availability and limitations). The 29 October runs are in the [verification record](verification/native-reruns-20261029.md). Counted from `docs/plans/release-matrix.v1.json` by script on 26 November, after the [native runs of 26 November](verification/native-runs-20261126.md) bound 25 cells (the rows added from 14 to 20 November had none before); the 10 November reconciliation (catalog `0.4.180`, 28 open cells in 6 rows) is superseded by the rows added since, none of them with catalog evidence.
 
 | Owner | Open cells | Rows | Blocker |
 | --- | --- | --- | --- |
-| X07 HMI | 13 | `change.hmi_classic_screen_edit`, `hmi_classic_screen_capture`, `hmi_classic_screen_compose` | Profile-wide, visual and runtime acceptance of the Classic screen workflow |
+| X07 HMI | 16 | `change.hmi_classic_screen_edit`, `hmi_classic_screen_capture`, `hmi_classic_screen_compose`, `hmi_classic_tag_references` | Profile-wide, visual and runtime acceptance of the Classic screen workflow |
 | X13 SDK feasibility | 12 | `runtime_unified_credential_binding`, `_connect`, `_alarms`, `_alarm_acknowledge`, `_status`, `_disconnect` | A running WinCC Unified PC Runtime; not natively run yet |
 | D12 Security and web | 10 | `runtime_web_download`, `runtime_web_backup`, `runtime_web_alarm_acknowledge` | A connected session whose firmware advertises the method; backup and acknowledgement also need a bound owned PLCSIM endpoint (backup in STOP); the 26 November native run was blocked by the PLCSIM adapter's network setup |
 | D06 Test Suite | 9 | `testsuite_system_plan_prepare` | Operator setup (TS-Q03) |
 | D09 Online diagnostics | 8 | `plc_physical_targets`, `plc_physical_online_compare`, `plc_physical_station_upload`, `plc_physical_download` | Not qualified on a physical PLC (B05) |
 | D16 Physical runtime | 3 | `runtime.physical_plc` | Owned physical PLC |
+| L04 Explorer and integration | 3 | `plc_tag_references` | Not natively run yet: generated-source text, compiler message wording and the DB and type exports of a restructured PLC (see the entry below) |
 | L05 Qualification and libraries | 3 | `deployment.vm_qualification` | VMware guest |
+| D10 Drives | 6 | `change.drive_parameter_copy` | Not natively run yet: needs two drive objects of one type (see [ET 200SP-hosted drives](#field-findings-from-et-200sp-hosted-drives-1-december)) |
+| X02 Libraries | 3 | `library_locate` | Not natively run yet |
+| D14 Safety | 9 | `safety_review`, `change.safety_fio_status_block_generate` | Not natively run yet: needs an owned F-CPU fixture with F-modules, a standard module and a drive with PROFIsafe telegram 30 (see [safety program review](#safety-program-review-and-f-io-addresses-1-december)) |
 | X01 Platform | 2 | `project_open.umac_login` | No catalog evidence; the 20 November check is not curated, and the global (UMC) user needs a UMC endpoint |
 
 - **Compile-only kinds:** closed on 7 November. `fed08202` had demoted `change.plc_compile`, `change.device_compile`, `change.project_compile` and `change.hmi_compile` pending a native regression of its compile-only completion and identity/save-state fingerprint changes; all four passed it on current main (`local.compile-only.requalify.20261107`: engineering gaps 78/78, both desk HMI fixtures 31/31, X11 374/374).
 
 - **D06 Test Suite (9 cells, 1 row):** `testsuite_system_plan_prepare`. TS-Q01 passed natively on 1 November with the operator's scope and license observations (`local.testsuite.style-q01.20261101`, [record](verification/testsuite-style-q01-20261101.md)) and verifies `testsuite_style_job_status`, `_results` and `_stop_request`. Production style execution is a V21 boundary (decision of 1 November): V21 Update 3 cannot re-check a style rule's scope at execution time, so `_execute_next`, `_recover`, `_reconcile`, `testsuite_style_plan_prepare` and `_mark_interrupted` are `unavailable_target` (35 cells, blocked; [record](verification/testsuite-style-q01-20261101.md#v21-boundary)). `testsuite_style_job_prepare`, which also queues application reviews, is verified: on 1 November two TS-Q02 cases queued the fixture case with it from a `testsuite_application_plan_prepare` review and dispatched that job through `qualification_testsuite_execute` (passed; failed, recovered and reconciled; `local.testsuite.job-prepare.20261101`, [record](verification/testsuite-job-prepare-20261101.md)). Application execution passed natively in the TS-Q02 qualification mode (`local.testsuite.application.20261030`). System execution has no qualified result profile; the historical TS-Q03 design of 1 November could not run on its workstation ([record](verification/testsuite-system-blocker-20261101.md)): a system test is an OPC UA client, which reaches a PLCSIM instance only in PLCSIM's TCP/IP mode (this PC is on Softbus); V21's `SystemTestCaseExecutor.Run` and `SetScope` take no credential, so the scratch CPU's UMAC-protected server needs guest access, which V21 Openness cannot set (an operator-made seed); and Test Suite's trust of the server certificate is unobserved. It needs a desk session. Update on 2 November: the operator authorized temporary TCP/IP mode and UI fixture creation; an owned system-test seed is saved. Anonymous server access and certificate trust still need operator setup. Update on 3 November: TS-Q03 has an exploratory qualification-only runner and Host/worker admission ([implementation and setup](verification/testsuite-system-q03-20261103.md)); native fixture import, scope, results and lifecycle remain unqualified. [Current boundary](verification/local-completion-20261102.md#test-suite-operator-seed).
 - **D16 physical runtime (3 cells, 1 row):** `runtime.physical_plc` needs an owned physical PLC. The PLCSIM runtime rows passed against the real servers on 29 October ([record](verification/runtime-real-server-20261029.md)).
+- **X02 libraries (3 cells, 1 row):** `library_locate` (added 30 November) is tracked by **Native check of `library_locate`** under [missing library blocks](#missing-library-blocks-after-a-compile-30-november).
 - **L05 deployment (3 cells, 1 row):** `deployment.vm_qualification` needs the VMware guest. The typed TODO's guest boxes (deploy and run both languages remotely) are tracked here (decision of 30 October).
 - **X07 HMI (13 cells, 3 rows):** the Classic screen rows are described below the list; `hmi_content_fingerprint` was bound on 26 November (box below).
 - **X01 Platform (2 cells, 1 row):** `project_open.umac_login` is tracked by **Rest of the 20 November native runs** under the [20 November field findings](#field-findings-from-a-physical-download-20-november). `project_save`, `project_close`, `project_archive` and `project_open_copy` were bound on 26 November (`local.platform.lifecycle.20261126`, [record](verification/native-runs-20261126.md)).
@@ -354,14 +763,40 @@ the catalog. The matrix was not changed.
   profile and for both Unified kinds: it does not separate HMI targets. Not covered: desk-configured fixtures and the
   other HMI kinds.
 
-Classic HMI screen work is **unqualified**, not deferred: X07 owns 13 open cells in
-`change.hmi_classic_screen_edit`, `hmi_classic_screen_capture` and
-`hmi_classic_screen_compose` (the two tools also list X08). Native two-screen batch
+Classic HMI screen work is **unqualified**, not deferred: X07 owns 16 open cells in
+`change.hmi_classic_screen_edit`, `hmi_classic_screen_capture`,
+`hmi_classic_screen_compose` and `hmi_classic_tag_references` (the three tools also list X08). Native two-screen batch
 success, later-member failure, reverse-order rollback, lost-response reconciliation,
 fresh reopen and measured timing now pass on an owned RT Advanced fixture. The
 [3 November continuation](verification/classic-screen-workflow-draft-20261103.md)
 records that bounded evidence. Profile-wide acceptance, visual behavior, runtime
 behavior and wider component/target coverage remain unqualified.
+
+- [ ] **Classic broken tag references (`hmi_classic_tag_references`, added 30 November, X07/X08, 3 cells):**
+  offline tests only. Qualify on an owned RT Advanced fixture with seeded broken references in screens, a
+  template and a pop-up: the report finds each one (Tag and function-list Value links, structure and array
+  members, quoted roots) and no faceplate interface property name; a rename batch prepared from the plan
+  imports, compiles without the "tag does not exist" findings it fixed, and reads back equal; a two-batch
+  rename with a recapture in between. Check natively whether a function-list `Value` open link can name a
+  non-tag object (text list, graphic list, script), which the report would list as unresolved.
+- [x] **Templates and pop-ups in a tag rename:** since the screen edit took them into scope policy v2 on
+  30 November 2026, the rename plan rewrites and batches them too. Slide-ins remain `noApplyRoute`.
+
+- [ ] **Broken PLC references (`plc_tag_references`, added 30 November, L04/X11, 3 cells):** offline tests only.
+  Qualify on an owned scratch PLC: restructure a global DB (flatten a struct, remove a member, rename a UDT
+  member) with SCL, STL and LAD users, compile with `plc_compile`, then check natively that (1) the generated
+  source of an inconsistent SCL/STL block keeps the broken paths as written, leaves no external source behind
+  and does not change the project's save state; (2) the compiler message text of a broken member path names
+  the quoted path the report matches (`compileMessages` > 0), in an English and a German UI; (3) instance DB,
+  type-derived DB and array DB exports give the members (or the opaque reasons) the model expects, and IEC
+  timer instances stay unverifiable instead of unresolved; (4) an inconsistent LAD block's XML export either
+  succeeds with its Access symbols or is listed as unscanned; (5) a rename plan's `source_upsert` change
+  (payload `sourceRef`) prepares, applies with compile and leaves the block consistent; (6) whether TIA treats a
+  case-only difference as an error at all (`CaseMismatch`).
+- [ ] **PLC reference rename for LAD/FBD and multi-block apply:** occurrences in LAD/FBD blocks are reported as
+  `noApplyRoute`; `graphical_operand_set` could rewrite them per operand. The plan's per-line `edits` and
+  `baseSourceSha256` fit `source_upsert`'s `patch` mode and `items` batch (both merged 30 November), but the plan
+  still emits one whole-source `source_upsert` change per block; emitting patch items in one batch is open.
 
 ### Deferred rows
 

@@ -104,17 +104,30 @@ namespace TiaMcp.Openness.V21
                 foreach (var table in TagTables(scope.Tags, scope.Path + "/tags", walk))
                 {
                     if (!wants("tags") && !wants("constants")) break;
-                    if (!filter.Matches(table.Path, table.Item.Name)) continue;
+                    string tableSelection = filter.TagTableSelection(table.Path, table.Item.Name);
+                    if (tableSelection == "excluded") continue;
+                    IEnumerable<PlcTag> tableTags = table.Item.Tags;
+                    IEnumerable<PlcUserConstant> userConstants = table.Item.UserConstants;
+                    IEnumerable<PlcSystemConstant> systemConstants = table.Item.SystemConstants;
+                    if (tableSelection == "members")
+                    {
+                        // Name reads only; each counts against the filter's own walk bound, not maxItems.
+                        tableTags = wants("tags") ? table.Item.Tags.TakeWhile(_ => walk.Take()).Where(t => filter.MatchesName(t.Name)).ToList() : new List<PlcTag>();
+                        userConstants = wants("constants") ? table.Item.UserConstants.TakeWhile(_ => walk.Take()).Where(c => filter.MatchesName(c.Name)).ToList() : new List<PlcUserConstant>();
+                        systemConstants = wants("constants") ? table.Item.SystemConstants.TakeWhile(_ => walk.Take()).Where(c => filter.MatchesName(c.Name)).ToList() : new List<PlcSystemConstant>();
+                        if (!tableTags.Any() && !userConstants.Any() && !systemConstants.Any()) continue;
+                    }
                     if (!take()) { cut("tagTables", "Tag tables after " + tables.Count + " are not listed."); break; }
                     var row = new JObject { ["path"] = table.Path, ["name"] = table.Item.Name, ["scopePath"] = scope.Path,
                         ["tagCount"] = table.Item.Tags.Count, ["constantCount"] = table.Item.UserConstants.Count + table.Item.SystemConstants.Count,
                         ["tagsTruncated"] = false, ["constantsTruncated"] = false };
+                    if (tableSelection == "members") row["namePrefixMatches"] = "members";
                     var tags = new JArray();
                     var constants = new JArray();
                     row["tags"] = tags;
                     row["constants"] = constants;
                     tables.Add(row);
-                    foreach (var tag in table.Item.Tags)
+                    foreach (var tag in tableTags)
                     {
                         if (!wants("tags")) break;
                         if (!budget.Take())
@@ -137,14 +150,14 @@ namespace TiaMcp.Openness.V21
                             ["externalAccessible"] = values.ExternalAccessible, ["externalVisible"] = values.ExternalVisible,
                             ["externalWritable"] = values.ExternalWritable });
                     }
-                    foreach (var constant in table.Item.UserConstants)
+                    foreach (var constant in userConstants)
                     {
                         if (!wants("constants")) break;
                         if (!budget.Take()) { row["constantsTruncated"] = true; cut("tagTables", "Constants of tag table " + table.Item.Name + " are incomplete; later tables are not listed."); break; }
                         constants.Add(new JObject { ["path"] = table.Path + "/constants/" + Segment(constant.Name),
                             ["name"] = constant.Name, ["dataType"] = constant.DataTypeName, ["value"] = InspectionValue(constant.Value), ["kind"] = "user" });
                     }
-                    foreach (var constant in table.Item.SystemConstants)
+                    foreach (var constant in systemConstants)
                     {
                         if (!wants("constants")) break;
                         if (!budget.Take()) { row["constantsTruncated"] = true; cut("tagTables", "Constants of tag table " + table.Item.Name + " are incomplete; later tables are not listed."); break; }
@@ -183,7 +196,8 @@ namespace TiaMcp.Openness.V21
             if (filter.Active)
             {
                 result["filter"] = new JObject { ["groupPath"] = filter.GroupPath, ["namePrefix"] = filter.NamePrefix, ["walkLimit"] = MemberWalkLimit, ["walkTruncated"] = walk.Truncated,
-                    ["note"] = "Blocks, tag tables, types, technology objects and group paths outside the filter are omitted; software scopes and unit relations are listed in full." };
+                    ["note"] = "Blocks, tag tables, types, technology objects and group paths outside the filter are omitted; software scopes and unit relations are listed in full. " +
+                        "namePrefix lists a tag table whole when its name matches; otherwise the table lists only its tags and constants whose names match (namePrefixMatches: members), with tagCount and constantCount still the table totals." };
                 if (walk.Truncated) budget.Truncated = true;
             }
             result["completeness"] = InspectionCoverage(budget, warnings, "Program and generated system blocks, software/safety-unit contents, tag tables, constants, PLC types and technology-object identities.",
@@ -252,6 +266,7 @@ namespace TiaMcp.Openness.V21
 
         private JObject HardwareInspect(JObject args)
         {
+            if (args.Value<bool?>("topology") == true) return HardwareTopologyReview(args);
             var project = SelectProject(args);
             string wanted = args.Value<string>("hardwarePath");
             var lookup = new ScanBudget(50000);
@@ -261,9 +276,11 @@ namespace TiaMcp.Openness.V21
             var hardware = DeviceItems(project, lookup).ToArray();
             bool compact = args.Value<bool?>("compact") == true;
             int omitted = 0;
+            // A device path selects all items below that device; an item path selects that item (and same-named siblings).
+            string selection = HardwarePathRules.SelectionMode(wanted, hardware.Select(entry => entry.Path));
             foreach (var entry in hardware)
             {
-                if (!string.IsNullOrWhiteSpace(wanted) && !string.Equals(entry.Path, wanted, StringComparison.Ordinal)) continue;
+                if (!HardwarePathRules.Selected(selection, wanted, entry.Path)) continue;
                 if (compact)
                 {
                     // Identity, address ranges and channels only: the attribute, network and GSD reads are what exhaust maxItems on a large station.
@@ -322,10 +339,13 @@ namespace TiaMcp.Openness.V21
                 if (budget.Truncated) break;
             }
             if (lookup.Truncated) warnings.Add("Hardware lookup reached its 50000-item traversal bound.");
-            if (items.Count == 0 && !string.IsNullOrWhiteSpace(wanted) && !lookup.Truncated)
-                throw new BridgeException("HardwareNotFound", "No hardware item matches hardwarePath.");
+            if (items.Count == 0 && selection == "none" && !lookup.Truncated)
+                throw new BridgeException("HardwareNotFound", HardwarePathRules.NotFoundMessage);
             var result = Envelope();
             result["project"] = ProjectInfo(project);
+            if (selection == "item" || selection == "device")
+                result["selection"] = new JObject { ["hardwarePath"] = wanted, ["kind"] = selection,
+                    ["matchedItems"] = hardware.Count(entry => HardwarePathRules.Selected(selection, wanted, entry.Path)) };
             result["items"] = items;
             if (compact) result["compact"] = new JObject { ["omittedRows"] = omitted,
                 ["note"] = "Identity, I/O address ranges and channels only; attributes, network and GSD details need a read without compact. Items without a type identifier, I/O addresses and channels are counted, not listed." };
@@ -419,6 +439,10 @@ namespace TiaMcp.Openness.V21
                 signatures.Add(new JObject { ["type"] = signature.Type.ToString(), ["value"] = InspectionValue(signature.Value) });
             }
             result["settings"] = InspectionAttributes(administration.Settings, budget, warnings, plc.Path + "/safety/settings");
+            // Reserved F-block number ranges always; standard blocks inside them and the F-blocks with includeBlocks/fBlockUsage.
+            InspectSafetyBlocks(plc, administration, args, warnings, result);
+            // The F-I/O check of the safety program's operands against the hardware (SafetyIoRules), from the exported user F-blocks.
+            if (args.Value<bool?>("fioTagCheck") == true) InspectSafetyIo(plc, administration, args, warnings, result);
             if (!string.IsNullOrWhiteSpace(args.Value<string>("blockName")) || !string.IsNullOrWhiteSpace(args.Value<string>("blockPath")))
             {
                 var block = SelectBlock(args);
@@ -440,8 +464,9 @@ namespace TiaMcp.Openness.V21
                 ? InspectionCoverage(budget, warnings, "Offline native safety runtime-group configuration, settings, program/block signatures, Failsafe_* parameters of the PLC and its F-I/O, and Safety Validation Assistant activation tests.",
                     "Reading signatures, F-parameters or test validity does not validate or approve a safety program", "Activation tests are project-level; evaluation-device correlation is by name only",
                     "No safety login, compile, download, activation-test execution, result reset, acceptance or runtime operation performed")
-                : InspectionCoverage(budget, warnings, "Offline native safety runtime-group configuration, settings and program/block signatures.",
-                    "Reading signatures does not validate or approve a safety program", "No safety login, compile, download, acceptance or runtime operation performed");
+                : InspectionCoverage(budget, warnings, "Offline native safety runtime-group configuration, settings, reserved F-block number ranges and program/block signatures; with includeBlocks the standard blocks in those ranges and the F-blocks with runtime-group roles; with fBlockUsage whether each F-block is reached from a runtime group's main safety block through native cross-references.",
+                    "Reading signatures does not validate or approve a safety program", "F-block usage rests on cross-references of the last compile; the generated F-runtime-group OB names none (G-009)",
+                    "No safety login, compile, download, acceptance or runtime operation performed");
             return result;
         }
 
@@ -463,6 +488,22 @@ namespace TiaMcp.Openness.V21
         }
 
         private static List<SoftwareScope> SoftwareScopes(PlcSelection plc, ScanBudget budget, JArray warnings = null)
+        {
+            // Inside a batch change the scopes are listed once (OpennessSession.BatchLookups.cs); the budget is charged as below.
+            if (warnings == null && CachedSoftwareScopes(plc) is List<SoftwareScope> cached)
+            {
+                var listed = new List<SoftwareScope>();
+                foreach (var scope in cached)
+                {
+                    if (scope.Unit != null && !budget.Take()) break;
+                    listed.Add(scope);
+                }
+                return listed;
+            }
+            return NativeSoftwareScopes(plc, budget, warnings);
+        }
+
+        private static List<SoftwareScope> NativeSoftwareScopes(PlcSelection plc, ScanBudget budget, JArray warnings)
         {
             var scopes = new List<SoftwareScope> { new SoftwareScope { Name = plc.Software.Name, Kind = "plc", Path = plc.Path,
                 Blocks = plc.Software.BlockGroup, Tags = plc.Software.TagTableGroup, Types = plc.Software.TypeGroup } };

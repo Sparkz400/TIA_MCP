@@ -272,6 +272,15 @@ records; they were not re-run on those days.
 - **Benefit if added:** Safe automated deletes and renames on F-CPUs, and complete
   impact analysis for safety projects.
 - **Workaround:** The person deletes in the editor, which shows the references itself.
+- **Also affects (2026-12-01):** Finding F-blocks that the safety program no longer
+  calls (the compiler's "F-block is not used in the safety program" warning). Because
+  the F-runtime-group OB names no references, `safety_inspect fBlockUsage` starts from
+  each runtime group's main safety block (named by `RuntimeGroup.MainSafetyBlockName`)
+  and reads the cross-references of every F-block itself. The delete of a user F-block
+  (`block_delete` with `safetyAcknowledged`) lists the generated blocks whose export TIA
+  refuses instead of scanning them, and relies on the compile of every device after the
+  delete. Code: `src/TiaMcp.Openness.V21/OpennessSession.SafetyEditing.cs`; not natively
+  qualified.
 - **Note:** The protection of generated safety blocks is intentional. The request is a
   read-only way to query which symbols those blocks use (a reliable cross-reference or
   a name-usage query), not for exporting protected code.
@@ -310,6 +319,290 @@ records; they were not re-run on those days.
   not for an unguarded one.
 - **Suggested API:** A force job on the online PLC (activate and deactivate a
   `PlcForceTable` online) and `Force`/`Unforce` in the PLCSIM Runtime API.
+
+### G-011: Read the connection, PLC tag and data type of a Classic HMI tag
+
+- **Status:** open
+- **Area:** HMI Classic
+- **Found:** 2026-11-30, TIA Portal V21, `Siemens.Engineering.WinCC`
+- **Missing:** Typed read access to a Classic HMI tag's configuration. The public
+  `Siemens.Engineering.Hmi.Tag.Tag` has the properties `Name` and `Parent` only; its
+  connection, PLC tag, data type, acquisition cycle and mode, access mode and its
+  structure/array members are not exposed, and no member composition exists. Unified
+  `HmiTag` has `Connection`, `PlcTag`, `DataType`, `AcquisitionCycle` and `Members`.
+- **Editor equivalent:** HMI tags editor of a Classic device: columns Connection, PLC tag,
+  Data type, Acquisition cycle, Access mode; the structure members below a UDT tag.
+- **Evidence:** Public metadata of the installed `PublicAPI/V21/net48/Siemens.Engineering.WinCC.xml`
+  (2026-11-30): the only `P:` members of `Siemens.Engineering.Hmi.Tag.Tag` are `Name` and
+  `Parent` (the Unified `HmiTag` in `Siemens.Engineering.WinCCUnified.xml` has, among
+  others, `AccessMode`, `AcquisitionCycle`, `AcquisitionMode`, `Connection`, `DataType`,
+  `Members` and `PlcTag`). A native `hmi_inspect section=tags` on a Classic RT Advanced HMI
+  the same day returned `properties: {Name}` for every tag; that reader combines the public
+  properties with the readable `GetAttributeInfos` attributes (whether an attribute read
+  failed was not recorded). Reproduction on an owned fixture (a Classic HMI with one tag
+  bound to a PLC UDT instance) is still to be recorded.
+- **Impact here:** Reading which PLC variable an HMI tag shows needs a native export of
+  the whole tag table per call (the export also records its creation time, so it cannot
+  serve as a stable fingerprint) and an XML parse.
+- **Benefit if added:** HMI-to-PLC binding reviews, tag cleanup after PLC refactoring and
+  documentation of Classic HMIs without exporting and parsing XML.
+- **Workaround:** `TagTable.Export` and parsing `Hmi.Tag.Tag` (`AttributeList`, `LinkList`,
+  `Hmi.Tag.TagStructureMember` / `Hmi.Tag.TagArrayMember`), as `hmi_inspect` does since
+  2026-11-30. Public API, but slower and bound to the export format.
+- **Suggested API:** Read-only `Connection`, `PlcTag`, `DataType`, `AcquisitionCycle`,
+  `AcquisitionMode`, `AccessMode` and a `Members` composition on the Classic `Tag`, as the
+  Unified `HmiTag` offers.
+
+### G-012: Compile PLC software completely ("rebuild all")
+
+- **Status:** open
+- **Area:** PLC compile
+- **Found:** 2026-11-30, TIA Portal V21, `Siemens.Engineering.Base`
+- **Missing:** A complete compile of PLC software. `ICompilable.Compile()` is the only
+  public compile entry point and takes no options; on `PlcSoftware` it compiles changed
+  objects only, like the editor's "Software (only changes)". The editor's "Software
+  (rebuild all)" has no public counterpart.
+- **Editor equivalent:** Shortcut menu of the PLC > Compile > Software (rebuild all).
+- **Evidence:** Public metadata of the installed `PublicAPI/V21/net48/Siemens.Engineering.Base.xml`
+  (2026-11-30): `Siemens.Engineering.Compiler.ICompilable` has the single member
+  `ICompilable.Compile`, documented as "Compiles the item", with no parameters; no member
+  of any public assembly's documentation contains "Rebuild". Natively the same day, an
+  `ICompilable.Compile()` of a field PLC returned 14 errors and 0 warnings, while the
+  editor's rebuild of the same software listed warnings (reported by the user; the warning
+  count was not recorded). Reproduction on an owned fixture (a block with a known warning,
+  compiled, then compiled again unchanged) is still to be recorded.
+- **Also affects:** HMI and device compiles through the same `ICompilable.Compile()`. A
+  Classic HMI compile with nothing changed returns the cached answer "No HMI
+  runtime-relevant changes…" and lists no warnings at all; the editor's rebuild of the HMI
+  software has no public counterpart either.
+- **Impact here:** `plc_compile` and every change compile report warnings only for objects
+  TIA happens to recompile. A clean-looking result can hide warnings, so a warning review
+  through the tool is incomplete (`CompileBaselineRules` already treats warnings of other
+  objects as "revealed", not introduced, for this reason).
+- **Benefit if added:** Complete warning reports for reviews and release checks, and
+  baseline comparisons that do not depend on which objects were recompiled.
+- **Workaround:** None in the public API that is known to force recompilation of unchanged
+  blocks. Compiling each block through its own `ICompilable` service is untested as a way
+  to get its warnings. The user runs "Software (rebuild all)" in the editor.
+- **Suggested API:** `ICompilable.Compile(CompileOptions)` with a rebuild-all option, or a
+  `PlcSoftware.RebuildAll()` returning a `CompilerResult`.
+
+### G-013: Identify compiler messages and the symbol they report without parsing UI text
+
+- **Status:** open
+- **Area:** PLC
+- **Found:** 2026-11-30, TIA Portal V21, `Siemens.Engineering.Base`
+- **Missing:** A language-independent identity for compiler findings. A
+  `CompilerResultMessage` carries the message only as UI text: an undefined block, PLC
+  data type, tag or constant is reported as `Block "name" not defined` in an English UI
+  and in other words in other UI languages. There is no message number, no category, no
+  structured operand (the undefined name and its kind) and no reference to the object
+  that contains the finding, only the `Path` text of the message tree.
+- **Editor equivalent:** Inspector window > Info > Compile: each finding has "Go to",
+  which opens the block at the faulty network or line, and the editor underlines the
+  undefined operand there.
+- **Evidence:** Public metadata of the installed `PublicAPI/V21/net48/Siemens.Engineering.Base.xml`
+  (2026-11-30): the only `P:` members of `Siemens.Engineering.Compiler.CompilerResultMessage`
+  are `DateTime`, `Description`, `ErrorCount`, `Messages`, `Parent`, `Path`, `State` and
+  `WarningCount`; `CompilerResult` adds nothing per message. No public member name in
+  the V21 assemblies contains `Unresolved`. This repository parses the English text
+  (`UnresolvedSymbolRules`, evidence `local.unresolved-symbols.20261107`); with another
+  UI language the list is empty. Whether `GetAttributeInfos()` of a message exposes more
+  at runtime was not checked natively. Reproduction on an owned fixture (a PLC whose FB
+  calls a block that is not in the project, compiled with the English and the German UI)
+  is still to be recorded.
+- **Impact here:** `plc_compile` results list undefined symbols only on an English UI,
+  and `library_locate` can derive the names it looks up from a compile only there; on
+  other UI languages the caller has to type the names. The calling block is known only
+  from the message `Path` texts.
+- **Benefit if added:** Tools that repair or explain compile errors (missing library
+  types after a copy or an upgrade, renamed tags, deleted blocks) without depending on
+  the UI language, and a direct link from each finding to the object that contains it.
+- **Workaround:** Parse the English message text and keep the message tree's `Path`
+  texts as the location. Public API, but bound to one UI language and to wording that
+  may change between versions.
+- **Suggested API:** On `CompilerResultMessage`: a stable `MessageId`, a typed
+  `Operand` (name and kind: block, data type, tag, constant) for "not defined" findings,
+  and an `IEngineeringObject Source` (the containing block or type), as "Go to" uses.
+
+### G-014: Calculate motor and controller data of a drive offline
+
+- **Status:** open
+- **Area:** Drives
+- **Found:** 2026-12-01, TIA Portal V21 with SINAMICS Startdrive V21, `Siemens.Engineering.Startdrive`
+- **Missing:** A call that runs Startdrive's offline "calculate controller data"
+  (the automatic calculation of motor, closed-loop control and controller
+  parameters from the entered motor data) on one drive object, and a call that
+  starts or prepares the motor data identification. A hardware compile of a
+  project with several servo axes warns per axis that the thermal time constant
+  p0611 is not set, that the standstill current p0318 is far from the rated
+  current p0305, that the maximum current p0323 is unfavourable, and that the
+  controller parameters are not set and should be calculated offline or
+  identified. Through Openness the motor data can only be written parameter by
+  parameter; the controller settings that depend on them cannot be recalculated.
+- **Editor equivalent:** the offline calculation of the controller settings that the
+  compiler warning itself recommends ("let the speed/current controller settings be
+  calculated offline", or run the plant identification), and the commissioning panel's
+  motor data identification. The exact menu path in Startdrive V21 is not confirmed here
+  and is to be recorded with the reproduction.
+- **Evidence:** Public metadata of the installed
+  `PublicAPI/V21/net48/Siemens.Engineering.Startdrive.xml` (2026-12-01): the only public
+  types of `Siemens.Engineering.MC.Drives.DFI` are `Commissioning`, `ConfigurationEntry`,
+  `ConfigurationEntryComposition`, `DriveDomainFunctions`, `DriveFunctionInterface`,
+  `DriveObjectActivation`, `DriveObjectFunctions`, `DriveObjectType`,
+  `DriveObjectTypeComposition`, `DriveObjectTypeHandler`, `EncoderConfiguration`,
+  `FunctionInUse`, `HardwareProjection`, `MotorConfiguration`, `OnlineDriveFunctionInterface`
+  and `SafetyCommissioning`. `Commissioning` has only `SetMotorCode(Int32, Int32)` and
+  `SetSimoGearMlfb(String)`; `DriveDomainFunctions` only `PerformFactoryReset(ResetMode)`
+  and `PerformRAMtoROMCopyAllDriveObject()`; `HardwareProjection` sets motor and encoder
+  types and configurations. A case-insensitive search of the file for "Calculat",
+  "Optimiz", "Optimis" and "Identif" finds only the Safety Integrated CRC calculation of
+  `SafetyCommissioning` and "Identifier" members (technology extensions, hardware
+  identifiers of telegrams and module access points, telegram numbers); none calculates
+  motor or controller data or identifies a motor. No native call was made. The
+  reproduction on an owned fixture is still to be recorded: a CPU with a Startdrive servo
+  drive whose motor data set has p0611 = 0, compiled; the compiler is expected to warn as
+  above, with no public member that starts the calculation.
+- **Impact here:** `drive_parameter_copy` can copy motor data and controller gains from a
+  correctly configured axis to the others, but a project whose axes have no correct
+  reference still needs the engineer to run the calculation in the editor per axis.
+  The writes do not recalculate anything Startdrive would recalculate in its wizard.
+- **Benefit if added:** Commissioning many identical axes (machine series, modular
+  machines) from a script: enter or copy the motor data, calculate the controller data,
+  compile and compare, without opening every drive's wizard.
+- **Workaround:** Copy the motor data and the controller parameters (p1460, p1462, p1715,
+  p1717 and the like) from an axis configured in the editor (`drive_parameter_copy`). Two
+  public routes are untried and may cover part of it: `Commissioning.SetMotorCode`, which
+  may let Startdrive fill the motor data of a catalogued Siemens motor; and a write of the
+  drive parameter p0340 (automatic calculation of motor/control parameters), whose offline
+  effect in Startdrive is unknown and which this project deliberately refuses as a
+  commissioning parameter. If either works natively, this entry narrows to what is left.
+- **Suggested API:** On `DriveFunctionInterface.Commissioning`:
+  `CalculateControllerData(UInt16 motorDataSet)` returning the changed parameters, and an
+  offline `PrepareMotorIdentification(...)` matching the editor's wizard step.
+
+### G-015: Compile the safety program on its own
+
+- **Status:** open
+- **Area:** Safety
+- **Found:** 2026-12-01, TIA Portal V21, `Siemens.Engineering.Safety`, `Siemens.Engineering.Base`
+- **Missing:** A way to compile only the safety program of an F-CPU and to read its
+  compile state (consistent, compile required) without compiling the standard program.
+  `SafetyAdministration` has no compile member and no state member besides the offline
+  signatures and the login state. The only public compile entry point is
+  `ICompilable.Compile()` (`CompileProvider.Compile`) on the PLC software or device,
+  which compiles the standard and the safety program together.
+- **Editor equivalent:** The Safety Administration editor of the F-CPU (General area)
+  shows the state of the safety program; the F-CPU's shortcut menu Compile > Software
+  compiles it with the standard program. Whether the editor also offers a compile of
+  the safety program alone is to be confirmed on the owned fixture below.
+- **Evidence:** Public metadata of the installed `PublicAPI/V21/net48/Siemens.Engineering.Safety.xml`
+  (2026-12-01): the members of `Siemens.Engineering.Safety.SafetyAdministration` are
+  `ProgramSignatures`, `RuntimeGroups`, `Settings`, `IsLoggedOnToSafetyOfflineProgram`,
+  `IsSafetyOfflineProgramPasswordSet`, `LoginToSafetyOfflineProgram`,
+  `LogoffFromSafetyOfflineProgram`, `RevokeSafetyOfflineProgramPassword` and
+  `SetSafetyOfflineProgramPassword`; no member of that assembly's documentation contains
+  "Compil". `Siemens.Engineering.Base.xml` documents `CompileProvider.Compile` as
+  "Compiles the item", without options. `Siemens.Engineering.AddIn.Safety.xml` has
+  `SafetyCompileAddInProvider` and `SafetyCompileWorkflowAddIn`, an extension point for
+  add-ins that run during a safety compile, not a way to start one. Reproduction on an
+  owned fixture: an F-CPU (for example CPU 1511F-1 PN) with one changed F-FBD network
+  and one changed standard block; compile through the API and compare with the editor.
+- **Impact here:** Every F-block change compiles every device of the project, so a
+  change of one F-block waits for the whole project compile, and standard-program
+  findings appear in a safety change's compile result. The safety program state is
+  inferred from the compile result and the signatures.
+- **Benefit if added:** Faster, focused safety edits and a clear "safety program
+  consistent" state for review tools, without touching unrelated software.
+- **Workaround:** Compile the PLC software or every device through `ICompilable` and
+  judge the result against a baseline compile (this repository's compile baseline).
+  Public API; slower and broader than needed.
+- **Suggested API:** `SafetyAdministration.Compile()` returning a `CompilerResult`, and
+  a read-only `SafetyAdministration.ProgramState`.
+
+### G-016: Activate or deactivate a channel of an F-I/O module
+
+- **Status:** withdrawn (2026-12-01): not a gap. On the ET 200SP F-DQ 8x24VDC PP HF the TIA Portal
+  editor itself greys out "Activated" with the tooltip that the channel is always activated on this
+  F-module, so the read-only access mode reflects a fixed module property, not a withheld write.
+  `safety_review` therefore lists such channels as `unusedAlwaysActiveChannels` instead of reporting
+  `UnusedActiveFChannel`. Whether F-modules with a switchable activation (e.g. the F-DI) expose it as
+  `ReadWrite` is still to be recorded; reopen only if such a module refuses the write.
+- **Area:** Safety
+- **Found:** 2026-12-01, TIA Portal V21, `Siemens.Engineering.Base` (`Siemens.Engineering.HW.Channel`)
+- **Missing:** Writing the activation of an F-I/O channel. The channel objects of an
+  ET 200SP F-DQ 8x24VDC PP HF (6ES7 136-6DC00-0CA0, V1.0) declare `Failsafe_Activated`
+  and `Failsafe_ActivatedLightTest` with access mode `Read` only in
+  `Channel.GetAttributeInfos()`, although the same channels declare
+  `Failsafe_MaxReadbackTimeLightTestAndDarkTest` as `ReadWrite`. The public enum types
+  `Siemens.Engineering.HW.Failsafe_Activated` and `Failsafe_ActivatedLightTest` exist,
+  so the value is modelled; only the write is withheld. Standard modules offer the
+  writable `ChannelActivation` instead.
+- **Editor equivalent:** Device view > the F-module > Properties > General > Channel
+  parameters > Channel n > "Activated" (and "Activated light test").
+- **Evidence:** Native attribute infos read on 2026-12-01 through this repository's
+  read-only `hardware_inspect` (channels of the module's submodule item) on a project
+  with that module; no write was attempted. Type metadata:
+  `PublicAPI/V21/net48/Siemens.Engineering.Base.xml` documents `Failsafe_Activated`
+  ("Possible values for property Failsafe_Activated": `Active`, `Deactivated`) and
+  `Channel.GetAttribute`/`SetAttribute`, with access decided per attribute info.
+  Reproduction on an owned fixture: plug the F-DQ in an owned scratch, read
+  `GetAttributeInfos()` of its channels and try `SetAttribute("Failsafe_Activated", ...)`
+  (expected: refused as not writable); repeat on an F-DI 8x24VDC HF, whose access mode
+  is not recorded yet ([TODO](../TODO.md#safety-program-review-and-f-io-addresses-1-december)).
+- **Impact here:** An F-channel that is activated but unused by the safety program
+  (reported by `safety_review` as `UnusedActiveFChannel`, for example an F-DQ channel with
+  light test active and no load wired) can only be deactivated by hand in the editor;
+  the tool cannot offer that fix as a reviewed change.
+- **Benefit if added:** Scripted F-I/O configuration (channel activation and test
+  options) for projects generated from a plant model, and automated correction of review
+  findings, each still accepted in TIA.
+- **Workaround:** None through the public API; the user changes the channel in the
+  editor and the tool reviews the result.
+- **Suggested API:** `Failsafe_Activated` (and `Failsafe_ActivatedLightTest`) as
+  `ReadWrite` on F-I/O channels where the editor allows the change, with the usual
+  F-parameter signature update.
+### G-017: Read and write the drive parameters of a SIMATIC MICRO-DRIVE F-TM ServoDrive
+
+- **Status:** open
+- **Area:** Drives (ET 200SP technology module)
+- **Found:** 2026-12-01, TIA Portal V21 with Startdrive, `Siemens.Engineering.Base`, `Siemens.Engineering.Startdrive`
+- **Missing:** Any public access to the drive parameters of the ET 200SP SIMATIC MICRO-DRIVE
+  F-TM ServoDrive ST (6BK1 136-6AB01-0CU0, V2.1): motor data (rated current p0305, standstill
+  current p0318, maximum current p0323, thermal time constant p0611), controller data and the
+  offline controller calculation. A hardware compile of a station with such modules reports
+  per axis that p0611 is not set, that p0318 differs strongly from p0305, that p0323 is
+  unfavourable and that the controller parameters were not set, but none of these values can
+  be read or written through Openness.
+- **Editor equivalent:** Device view > the F-TM ServoDrive module > Properties > drive
+  parameters (motor, controller), and the offline calculation of the speed/current controller.
+- **Evidence:** (1) On a project with eleven such modules, a walk of all 846 hardware items that
+  asks every item for `Siemens.Engineering.MC.Drives.DriveObjectContainer` (and for
+  `DriveItemHardwareModule`/`ModuleAccessPoint`) returned no drive object and no drive
+  component for these modules; the same walk returned all 25 SINAMICS drives of the project.
+  (2) The module item exposes 19 and its only submodule 13 generic attributes (identity,
+  addresses, comment, subslot) through `GetAttributeInfos()`, no drive parameter, no
+  `Channel` objects and no further subitems. Not yet tried: a CAx (AutomationML) export of the
+  station and probing the module with every other public `GetService<T>()` type. (3) The installed
+  `PublicAPI/V21/HW Parameter description/TIA Portal Openness Hardware parameters.pdf`
+  has no section for 6BK1 136-6AB01 (it documents ET 200SP motor starters and head modules,
+  not the MICRO-DRIVE). (4) No public type in `PublicAPI/V21/net48/*.xml` mentions MICRO-DRIVE
+  or TM ServoDrive. All reads were offline and read-only; no write was attempted. Reproduction
+  on an owned fixture: plug one F-TM ServoDrive in an owned ET 200SP scratch station, run
+  `drive_observe` with `includeComponents:true` and `hardware_inspect` on the module.
+- **Impact here:** The motor-data and controller warnings of these axes cannot be fixed or
+  even compared through the tool; the technology objects that use them (for example a
+  positioning axis whose `Actor.DriveParameter.ReferenceSpeed` should match the drive's
+  reference speed) can be edited (`to_parameters`), but the drive side cannot be read to
+  check the value.
+- **Benefit if added:** Scripted commissioning and review of MICRO-DRIVE axes: copy motor data
+  from a reference axis, check TO drive parameters against the drive, calculate controller
+  data offline, the same as for SINAMICS drives through Startdrive's `DriveObject.Parameters`.
+- **Workaround:** None through the public API; the user sets the motor and controller data per
+  module in the editor.
+- **Suggested API:** Expose the MICRO-DRIVE's drive object through `DriveObjectContainer` (as
+  for SINAMICS), or its drive parameters as module attributes, plus the offline controller
+  calculation.
 
 ## Submissions
 

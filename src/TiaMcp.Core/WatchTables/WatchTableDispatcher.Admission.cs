@@ -73,8 +73,11 @@ public sealed partial class WatchTableDispatcher
                         // A simulation download the worker refused before its claim (ticketState reusable, retrySafe) wrote nothing,
                         // so there is no storage to reconcile; holding it left every later download and project_save on the project
                         // refused with ResourceBusy (natively, 26 November 2026).
+                        // A retrieve or copy that TIA stopped at its UMAC login only read the archive or saved source and wrote its
+                        // new owned destination, which the failure reports; holding it would refuse the retry with the credential.
                         bool returned = error is BridgeOperationException && (operation is ("change_apply" or "change_restore" or "plc_station_upload" or "project_upgrade")
-                            || operation == "simulation_download" && SimulationDownloadWroteNothing(nativeDetails));
+                            || operation == "simulation_download" && SimulationDownloadWroteNothing(nativeDetails)
+                            || UmacLoginRefused(operation, ((BridgeException)error).Code));
                         // Bind a later independent report check without persisting raw diagnostic text or credentials.
                         string? nativeDetailsHash = nativeDetails is null ? null : CanonicalJson.Sha256(new JsonObject
                         {
@@ -117,6 +120,10 @@ public sealed partial class WatchTableDispatcher
                 catch { /* Native connection failure cannot release durable unknown ownership. */ }
         }
     }
+
+    // A project_retrieve or project_copy refused at TIA's UMAC login (none given, or the stored one not accepted).
+    public static bool UmacLoginRefused(string operation, string code) =>
+        operation is "project_retrieve" or "project_copy" && code is "UmacCredentialRequired" or "UmacLoginFailed" or "UmacLoginRejected";
 
     // The worker's own verdict that a failed download never reached its claim: ticketState reusable with retrySafe true.
     internal static bool SimulationDownloadWroteNothing(JsonElement? details) =>

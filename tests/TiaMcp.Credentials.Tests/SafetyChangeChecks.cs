@@ -28,7 +28,7 @@ internal static class SafetyChangeChecks
             return (code, bridge.Calls);
         }
         var off = Options(); var on = Options("--enable-safety-changes");
-        foreach (var kind in new[] { "safety_import_xml", "safety_fparameter_set", "safety_drive_tags" })
+        foreach (var kind in new[] { "safety_import_xml", "safety_fparameter_set", "safety_drive_tags", "safety_fio_status_block_generate" })
         {
             var refused = await Prepare(off, kind, """{"safetyAcknowledged":true}""");
             check(refused == ("SafetyChangesDisabled", 0), kind + " is refused without the launch option and never reaches the worker (" + refused + ")");
@@ -37,6 +37,22 @@ internal static class SafetyChangeChecks
         }
         var rename = await Prepare(off, "tag_set", """{"memberName":"A","safetyAcknowledged":true}""");
         check(rename == ("SafetyChangesDisabled", 0), "A safety tag rename is refused without the launch option");
+        var moduleAddress = await Prepare(off, "hardware_address_set", """{"hardwarePath":"/p/FDQ","ioType":"Output","oldStartAddress":0,"startAddress":340,"safetyAcknowledged":true}""");
+        check(moduleAddress == ("SafetyChangesDisabled", 0), "An F-module address change is refused without the launch option");
+        var statusBlock = await Prepare(off, "safety_fio_status_block_generate", """{"runtimeGroupName":"RTG1"}""");
+        check(statusBlock == ("SafetyChangesDisabled", 0), "safety_fio_status_block_generate is refused without the launch option even without the flag");
+        // F-block changes through the ordinary block kinds are asked for with safetyAcknowledged and gated the same way.
+        foreach (var kind in new[] { "graphical_operand_set", "graphical_network_patch", "graphical_network_insert", "call_parameter_set", "block_import_xml", "block_delete" })
+        {
+            var refused = await Prepare(off, kind, """{"blockName":"F_Main","safetyAcknowledged":true}""");
+            check(refused == ("SafetyChangesDisabled", 0), "An F-block " + kind + " is refused without the launch option and never reaches the worker (" + refused + ")");
+            var admitted = await Prepare(on, kind, """{"blockName":"F_Main","safetyAcknowledged":true}""");
+            check(admitted.Code != "SafetyChangesDisabled" && admitted.Calls == 1, "An F-block " + kind + " is prepared with --enable-safety-changes");
+            var standard = await Prepare(off, kind, """{"blockName":"FB_Std"}""");
+            check(standard.Calls == 1 && standard.Code != "SafetyChangesDisabled", "A standard " + kind + " is not a safety write");
+        }
+        // A false or misplaced flag is still a safety write here; the worker refuses what does not apply (SafetyEditRules.Requested).
+        check(await Prepare(off, "block_rename", """{"blockName":"A","newName":"B","safetyAcknowledged":false}""") == ("SafetyChangesDisabled", 0), "Any payload with safetyAcknowledged is gated, whatever its value or kind");
         var plain = await Prepare(off, "tag_set", """{"memberName":"A"}""");
         check(plain.Calls == 1 && plain.Code != "SafetyChangesDisabled", "An ordinary tag_set is not a safety write");
     }

@@ -43,18 +43,20 @@ namespace TiaMcp.Openness.V21
             if (change.Kind == "hmi_engineering" || HmiEngineeringRules.IsAdmittedKind(change.Kind)) return CompileHmiEngineeringChange(change, project);
             if (change.Kind == "hmi_text_list_import") return CompileHmiTextListTarget(project, (JObject)change.Payload["target"]);
             if (IsCompileOnlyKind(change.Kind) && change.Kind != "plc_compile") return CompileOnly(change, project);
-            if (CompileOnlyRules.CompilesEveryDevice(change.Kind) || PlcAlarmProjectKinds.Contains(change.Kind))
-                return CompileDeviceProject(project);
+            // An F-block change compiles every device like safety_import_xml, so generated F-blocks such as the F-compiler DB stay consistent.
+            if (CompileOnlyRules.CompilesEveryDevice(change.Kind) || PlcAlarmProjectKinds.Contains(change.Kind) || IsSafetyBlockChange(change))
+                return CompileDeviceProject(project, null, DeviceCompilation.ComparisonMessageBudget);
             var plc = SelectPlc(change.Selector);
+            // Change compiles are compared or judged complete, so they list every finding (see DeviceCompilation.ComparisonMessageBudget).
             return PlcCompilation.Compile(plc.Software.GetService<ICompilable>(), plc.Path, stage => {
                 change.Stages.Add(stage);
                 WriteChangeJournal(change);
-            });
+            }, DeviceCompilation.ComparisonMessageBudget);
         }
 
         private static JObject ChangeCompilation(CompilerResult result, string target, int budget = DeviceCompilation.DefaultMessageBudget) => DeviceCompilation.Describe(result, target, budget);
 
-        private void PrepareBlockTargets(EngineeringChange change, PlcSelection plc, bool safety, bool mustExist, JArray effects)
+        private void PrepareBlockTargets(EngineeringChange change, PlcSelection plc, bool safety, bool mustExist, JArray effects, bool allowGeneratedSource = false)
         {
             var find = CreateBlockFinder(plc, change);
             foreach (var name in change.BlockNames)
@@ -65,8 +67,23 @@ namespace TiaMcp.Openness.V21
                     EnsureEditableBlock(block.Item, safety);
                     // TIA cannot export an inconsistent block, and a target needs its native backup and full fingerprint.
                     if (!block.Item.IsConsistent)
-                        throw new BridgeException("FingerprintUnavailable", "The target block " + name + " is inconsistent; its native backup and fingerprint cannot be established. Compile it first (plc_compile) or read its generated source. Nothing was changed.",
-                            new JObject { ["blockPath"] = block.Path, ["fallback"] = new JObject { ["tool"] = "block_read", ["format"] = "generatedSource" } });
+                    {
+                        // A block that does not compile because of what it references (a renamed tag, a changed type) stays
+                        // inconsistent until its source is fixed. source_upsert may replace an SCL/STL one: its generated
+                        // source is the backup and its metadata the fingerprint (EngineeringFingerprintRules.ReadBlockContent).
+                        string language = block.Item.ProgrammingLanguage.ToString();
+                        if (!allowGeneratedSource || safety || (language != "SCL" && language != "STL"))
+                            throw new BridgeException("FingerprintUnavailable", "The target block " + name + " is inconsistent; its native backup and fingerprint cannot be established. Compile it first (plc_compile) or read its generated source. Only source_upsert replaces an inconsistent standard SCL/STL block. Nothing was changed.",
+                                new JObject { ["blockPath"] = block.Path, ["programmingLanguage"] = language, ["fallback"] = new JObject { ["tool"] = "block_read", ["format"] = "generatedSource" } });
+                        string generated = GenerateInconsistentBlockBackup(plc, block, change.Directory);
+                        change.Backups.Add(new JObject { ["blockName"] = name, ["blockPath"] = block.Path, ["role"] = "generated-source", ["artifact"] = ChangeArtifact(generated) });
+                        if (change.GeneratedSourceTargets == null) change.GeneratedSourceTargets = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                        change.GeneratedSourceTargets.Add(name);
+                        effects.Add(new JObject { ["action"] = change.Kind, ["existingBlock"] = BlockInfo(block, plc.Path), ["inconsistentTarget"] = new JObject {
+                            ["backup"] = "generatedSource", ["programmingLanguage"] = language,
+                            ["note"] = "TIA does not export an inconsistent block as XML. Its generated source is retained as the backup; its identity, language and modification time are fingerprinted, its content is not. The recovery archive restores the whole project." } });
+                        continue;
+                    }
                     if (!change.PreflightOnly || ChangeBatchRules.IsStructured(change.Kind))
                     {
                         string backup = Path.Combine(change.Directory, "before-" + Guid.NewGuid().ToString("N") + ".xml");
@@ -136,18 +153,27 @@ namespace TiaMcp.Openness.V21
         // One walk of the change's software scope; each lookup then refuses an ambiguous or (if required) missing name as a single walk would.
         private Func<string, bool, BlockEntry> CreateBlockFinder(PlcSelection plc, EngineeringChange change, bool exactGroup = true)
         {
+            var scope = ResolveSoftwareScope(plc, change.ScopePath);
+            // Inside a batch change: the batch's one walk of the PLC's blocks (OpennessSession.BatchLookups.cs), same filters.
+            if (CachedBlocks(plc) is BatchBlockIndex<BlockEntry> index)
+            {
+                // A null namespace matches no block natively ((Namespace ?? "") is never null), so it finds none here either.
+                if (change.Namespace == null) return (name, required) => FoundBlock(new BlockEntry[0], name, required);
+                return (name, required) => FoundBlock(index.Find(scope.Path, change.Namespace, exactGroup ? change.GroupPath : null, name).Select(row => row.Item).ToArray(), name, required);
+            }
             var budget = new ScanBudget(50000);
-            var byName = ScopeBlocks(ResolveSoftwareScope(plc, change.ScopePath), budget)
+            var byName = ScopeBlocks(scope, budget)
                 .Where(b => (b.Item.Namespace ?? "") == change.Namespace && (!exactGroup || ObjectIdentity.ParentPath(b.Path) == change.GroupPath))
                 .ToLookup(b => b.Item.Name, StringComparer.OrdinalIgnoreCase);
             if (budget.Truncated) throw new BridgeException("TraversalLimit", "Block lookup was incomplete.");
-            return (name, required) =>
-            {
-                var blocks = byName[name].ToArray();
-                if (blocks.Length > 1) throw new BridgeException("AmbiguousTarget", "Multiple blocks have name: " + name);
-                if (blocks.Length == 0 && required) throw new BridgeException("BlockNotFound", "Block not found: " + name);
-                return blocks.FirstOrDefault();
-            };
+            return (name, required) => FoundBlock(byName[name].ToArray(), name, required);
+        }
+
+        private static BlockEntry FoundBlock(BlockEntry[] blocks, string name, bool required)
+        {
+            if (blocks.Length > 1) throw new BridgeException("AmbiguousTarget", "Multiple blocks have name: " + name);
+            if (blocks.Length == 0 && required) throw new BridgeException("BlockNotFound", "Block not found: " + name);
+            return blocks.FirstOrDefault();
         }
 
         // Every engineering mutation route calls this; read-only callers pass write: false.

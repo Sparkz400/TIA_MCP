@@ -35,7 +35,7 @@ namespace TiaMcp.Openness.V21
             PreflightClassicScreenBatch(change, project);
             return new JObject { ["operation"] = "classic_xml_import", ["inputSha256"] = change.InputHash, ["screenCount"] = effects.Count, ["screens"] = effects,
                 ["checkpointCount"] = 1, ["baselineCompileCount"] = 1, ["finalCompileCount"] = 1,
-                ["recoveryPolicy"] = "Restore every attempted screen and verify the full regular-screen scope; unknown outcomes retain ownership." };
+                ["recoveryPolicy"] = "Restore every attempted screen and verify the full screen, template and pop-up scope; unknown outcomes retain ownership." };
         }
 
         private void ApplyClassicScreenBatch(EngineeringChange change, Project project)

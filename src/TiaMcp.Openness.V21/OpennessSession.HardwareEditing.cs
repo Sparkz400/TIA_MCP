@@ -18,7 +18,10 @@ namespace TiaMcp.Openness.V21
             int oldStart = RequiredIoByteAddress(payload, "oldStartAddress");
             int start = RequiredIoByteAddress(payload, "startAddress");
             var item = ChangeHardware(project, payload);
-            EnsureNoSafetyHardware(item.Item);
+            // safetyAcknowledged=true admits an F-module of the selected F-PLC (RequireSafetyAddressModule); everything else keeps refusing safety hardware.
+            bool safety = SafetyAddressRequested(payload);
+            var fModule = safety ? RequireSafetyAddressModule(item, SelectPlc(change.Selector)) : null;
+            if (!safety) EnsureNoSafetyHardware(item.Item);
             var ranges = item.Item.Addresses.Where(address => address.IoType.ToString() == ioType && address.StartAddress == oldStart).ToArray();
             if (ranges.Length != 1) throw new BridgeException("AmbiguousTarget", "ioType and oldStartAddress must identify exactly one configured address range on hardwarePath.");
             var selected = ranges[0];
@@ -56,6 +59,7 @@ namespace TiaMcp.Openness.V21
                     ["lengthBits"] = selected.Length, ["lengthBytes"] = selectedLengthBytes, ["attributes"] = prepared });
                 ((JArray)preview["warnings"]).Add("Only the configured offline address range changes. Symbolic tags retaining old absolute addresses must be reviewed separately; native hardware compile validates the configuration.");
                 ((JArray)preview["warnings"]).Add("Siemens may couple input/output addresses on some modules. Any collateral type, length or start-address change is rejected after write and requires checkpoint recovery.");
+                if (fModule != null) PrepareSafetyModuleAddress(change, plc, item, fModule, ioType, oldStart, start, selected.Length, preview);
             }
             return selected;
         }
@@ -83,6 +87,11 @@ namespace TiaMcp.Openness.V21
                 RequiredIoByteAddress(change.Payload, "oldStartAddress"), requested))
                 throw new BridgeException("MutationVerificationFailed", "Hardware address write changed a different address, type or length, or failed requested read-back. Restore the checkpoint before further changes.",
                     new JObject { ["before"] = HardwareAddressRows(before), ["after"] = HardwareAddressRows(after) });
+            if (SafetyAddressRequested(change.Payload))
+            {
+                var entry = ChangeHardware(project, change.Payload);
+                ReadBackSafetyModuleAddress(change, entry, RequireSafetyAddressModule(entry, SelectPlc(change.Selector)), change.Payload.Value<string>("ioType"), requested);
+            }
         }
 
         private static JArray HardwareAddressRows(OfflineEvidence.IoRangeSnapshot[] rows) => new JArray(rows.Select(row => new JObject
