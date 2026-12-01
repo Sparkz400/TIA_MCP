@@ -21,6 +21,8 @@
     <Compile Include="../../src/TiaMcp.Openness.V21/LibraryDocumentNames.cs" Link="LibraryDocumentNames.cs" />
     <Compile Include="../../src/TiaMcp.Openness.V21/EngineeringSources.cs" Link="EngineeringSources.cs" />
     <Compile Include="../../src/TiaMcp.Openness.V21/GraphicalNetworkText.cs" Link="GraphicalNetworkText.cs" />
+    <Compile Include="../../src/TiaMcp.Openness.V21/SafetyEditRules.cs" Link="SafetyEditRules.cs" />
+    <Compile Include="../../src/TiaMcp.Openness.V21/SafetyReviewRules.cs" Link="SafetyReviewRules.cs" />
     <Compile Include="../../src/TiaMcp.Openness.V21/ExportedXml.cs" Link="ExportedXml.cs" />
     <Compile Include="../../src/TiaMcp.Openness.V21/CrossReferenceMemberFilter.cs" Link="CrossReferenceMemberFilter.cs" />
     <Compile Include="../../src/TiaMcp.Openness.V21/SoftwareObjectFilter.cs" Link="SoftwareObjectFilter.cs" />
@@ -31,6 +33,7 @@
     <Compile Include="../../src/TiaMcp.Openness.V21/OpennessSession.InspectionValues.cs" Link="OpennessSession.InspectionValues.cs" />
     <Compile Include="../../src/TiaMcp.Openness.V21/OpennessSession.ScanBudget.cs" Link="OpennessSession.ScanBudget.cs" />
     <Compile Include="../../src/TiaMcp.Openness.V21/DeviceCompilation.cs" Link="DeviceCompilation.cs" />
+    <Compile Include="../../src/TiaMcp.Openness.V21/CompileMessageRules.cs" Link="CompileMessageRules.cs" />
     <Compile Include="../../src/TiaMcp.Openness.V21/PlcCompilation.cs" Link="PlcCompilation.cs" />
     <Compile Include="../../src/TiaMcp.Openness.V21/TechnologyBlockMembership.cs" Link="TechnologyBlockMembership.cs" />
     <Compile Include="../../src/TiaMcp.Openness.V21/OpennessSession.DeviceCompilation.cs" Link="OpennessSession.DeviceCompilation.cs" />
@@ -49,10 +52,15 @@
     <Compile Include="../../src/TiaMcp.Openness.V21/TypedGraphicalMultiInstanceTemplate.cs" Link="TypedGraphicalMultiInstanceTemplate.cs" />
     <Compile Include="../../src/TiaMcp.Openness.V21/EngineeringFingerprintRules.cs" Link="EngineeringFingerprintRules.cs" />
     <Compile Include="../../src/TiaMcp.Openness.V21/FingerprintContentCache.cs" Link="FingerprintContentCache.cs" />
+    <Compile Include="../../src/TiaMcp.Openness.V21/UnsavedEditRules.cs" Link="UnsavedEditRules.cs" />
     <Compile Include="../../src/TiaMcp.Openness.V21/TagTableImportRules.cs" Link="TagTableImportRules.cs" />
     <Compile Include="../../src/TiaMcp.Openness.V21/CompileBaselineRules.cs" Link="CompileBaselineRules.cs" />
     <Compile Include="../../src/TiaMcp.Openness.V21/SourceRefreshRules.cs" Link="SourceRefreshRules.cs" />
     <Compile Include="../../src/TiaMcp.Openness.V21/UnresolvedSymbolRules.cs" Link="UnresolvedSymbolRules.cs" />
+    <Compile Include="../../src/TiaMcp.Openness.V21/LibraryLocateRules.cs" Link="LibraryLocateRules.cs" />
+    <Compile Include="../../src/TiaMcp.Openness.V21/PlcSourceScanner.cs" Link="PlcSourceScanner.cs" />
+    <Compile Include="../../src/TiaMcp.Openness.V21/PlcSymbolModel.cs" Link="PlcSymbolModel.cs" />
+    <Compile Include="../../src/TiaMcp.Openness.V21/PlcTagReferenceRules.cs" Link="PlcTagReferenceRules.cs" />
     <Compile Include="../../src/TiaMcp.Openness.V21/IntentRules.cs" Link="IntentRules.cs" />
     <Compile Include="../../src/TiaMcp.Openness.V21/ChangeMilestoneRules.cs" Link="ChangeMilestoneRules.cs" />
     <Compile Include="../../src/TiaMcp.Openness.V21/PhysicalDownloadRules.cs" Link="PhysicalDownloadRules.cs" />

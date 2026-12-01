@@ -9,7 +9,9 @@ param(
     [switch]$StrictBundle,
     [switch]$InteractiveSession,
     [switch]$Diagnose,
-    [switch]$CheckOpennessRegistration
+    [switch]$CheckOpennessRegistration,
+    # Opt in to safety-program writes (Host --enable-safety-changes); off by default.
+    [switch]$EnableSafetyChanges
 )
 $ErrorActionPreference = 'Stop'
 if ($PSBoundParameters.ContainsKey('UaClientIdentity') -and $UaClientIdentity -cnotmatch '^(default|[0-9a-f]{32})$') { throw 'UaClientIdentity must be default or 32 lowercase hexadecimal characters.' }
@@ -18,7 +20,8 @@ $hostExecutable = Join-Path $bundleRoot 'host/TiaMcp.Host.exe'
 $engineeringWorker = Join-Path $bundleRoot 'workers/openness/TiaMcp.Openness.V21.exe'
 $simulatorWorker = Join-Path $bundleRoot 'workers/simulator/TiaMcp.Simulator.V8.exe'
 if (-not (Test-Path -LiteralPath $hostExecutable -PathType Leaf)) { throw 'Run Package.ps1 first and use this script from the resulting bundle.' }
-# The launcher is bundle-only; the developer checkout uses Run.ps1. Suppress the
+# The launcher is bundle-only; a developer checkout starts its Debug Host directly
+# (New-McpConfiguration.ps1 -CheckoutPath). Suppress the
 # verifier result because stdout belongs exclusively to the MCP protocol.
 $verification = & (Join-Path $PSScriptRoot 'Verify-TiaMcpBundle.ps1') -BundlePath $bundleRoot -Strict:$StrictBundle
 if (-not $verification.verified) { throw 'Bundle verification did not complete.' }
@@ -53,6 +56,7 @@ if ($verification.bundleKind -eq 'offline') { $launchArguments += '--no-native-w
 if ($GitExecutable) { $launchArguments += @('--git-executable', $GitExecutable) }
 if ($UaClientIdentity) { $launchArguments += @('--ua-client-identity', $UaClientIdentity) }
 if ($Toolsets) { $launchArguments += @('--toolsets', $Toolsets) }
+if ($EnableSafetyChanges) { $launchArguments += '--enable-safety-changes' }
 if ($Diagnose) { $launchArguments += '--diagnose' }
 if ($CheckOpennessRegistration) { $launchArguments += '--check-openness-registration' }
 if ($TiaApiDirectory) { $launchArguments += @('--api-dir', $TiaApiDirectory) }

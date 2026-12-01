@@ -61,6 +61,7 @@ namespace TiaMcp.Openness.V21
                 ["readOnly"] = true, ["nativeImportExecuted"] = false
             };
             TranslationWrite(Path.Combine(directory, "export.json"), result);
+            RecordIfThisReadModified(project, modifiedBefore, "project_text_export");
             return result;
         }
 

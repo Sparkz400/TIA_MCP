@@ -151,6 +151,22 @@ Check("provisioning refuses missing failed truncated and contradictory diagnosti
     var failedReport = Download(); failedReport["failure"] = JValue.CreateNull();
     Assert(!SimulationDownloadEvidenceRules.IsSuccessfulForInstance(failedReport, marker));
 });
+Check("every compile result says its warnings cover only recompiled objects (G-012), without changing a verdict", () => {
+    var target = Target(); target["state"] = "Warning";
+    var result = new JObject { ["errorCount"] = 0, ["warningCount"] = 0, ["targets"] = new JArray(target) };
+    bool completed = CompilationEvidenceRules.IsCompleted(result), successful = CompilationEvidenceRules.IsSuccessful(result);
+    Assert(ReferenceEquals(CompilationEvidenceRules.MarkWarningCoverage(result), result));
+    Assert(result["warningsComplete"].Type == JTokenType.Boolean && !result.Value<bool>("warningsComplete"));
+    string note = result.Value<string>("warningsNote");
+    Assert(note == CompilationEvidenceRules.WarningsNote && note.Contains("G-012") && note.Contains("Software (rebuild all)") && note.Contains("cachedAnswer"));
+    Assert(CompilationEvidenceRules.IsCompleted(result) == completed && CompilationEvidenceRules.IsSuccessful(result) == successful && completed && successful);
+    Assert(target["warningsComplete"] == null);
+    var twice = (JObject)result.DeepClone(); CompilationEvidenceRules.MarkWarningCoverage(twice); Assert(JToken.DeepEquals(result, twice));
+    // A failed compile carries the mark too; a missing compile stays missing.
+    var failedCompile = new JObject { ["errorCount"] = 3, ["warningCount"] = 0, ["error"] = "CompileFailed" };
+    Assert(!CompilationEvidenceRules.MarkWarningCoverage(failedCompile).Value<bool>("warningsComplete"));
+    Assert(CompilationEvidenceRules.MarkWarningCoverage(null) == null);
+});
 if (args.Length == 1 && failed == 0)
 {
     var flat = Target(); flat.Remove("target");

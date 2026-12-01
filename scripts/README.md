@@ -23,7 +23,7 @@ Documented user commands; run them from the repository root, for example `./scri
 
 | Script | Synopsis |
 | --- | --- |
-| [`New-McpConfiguration.ps1`](New-McpConfiguration.ps1) |  |
+| [`New-McpConfiguration.ps1`](New-McpConfiguration.ps1) | Writes the MCP client configuration (JSON on stdout) that starts a release bundle or a developer checkout's Debug build. |
 | [`OpennessRegistration.Helpers.ps1`](OpennessRegistration.Helpers.ps1) |  |
 | [`Register-DevOpennessWorker.ps1`](Register-DevOpennessWorker.ps1) | Keep Debug-built V21 and V19 workers in Siemens' Openness AllowList so TIA stops prompting after every build. |
 | [`Register-TiaOpennessApplication.ps1`](Register-TiaOpennessApplication.ps1) | Register one verified TIA MCP V21 worker in Siemens' application AllowList. |

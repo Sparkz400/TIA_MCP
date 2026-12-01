@@ -16,6 +16,10 @@ records the available CFC/DCC prerequisites and the native qualification still n
 
 No. Use it only with offline projects, copies, scratch projects and simulators you own. The simulation workflow operates on adapter-owned PLCSIM instances. Online compare, station upload and download to a real PLC exist only behind the off-by-default `--physical-plc-online` Host option, are not qualified on physical hardware and are meant for a commissioning bench or test rig you own, not a running plant ([real PLCs](https://github.com/Sparkz400/TIA_MCP/blob/main/docs/reference/physical-plc-online.md)). Force and CPU mode control are not exposed. WinCC Unified PC Runtime alarms can be read, and acknowledged only on a runtime on the same PC after an explicit acknowledgement ([Unified alarms](https://github.com/Sparkz400/TIA_MCP/blob/main/docs/reference/unified-runtime-alarms.md)).
 
+## Can it change the safety program?
+
+Only offline, only for a Host started with `--enable-safety-changes`, and only as a draft that you accept yourself. It can edit, import or delete user F-blocks and change F-parameters with explicit acknowledgement; each change shows the safety signatures before and after and writes a review record. It never accepts, approves, validates or signs a safety program, never downloads it, never disables safety mode or changes safety settings, and never asks for the safety password in the chat: a password-protected safety program is logged on with a credential the user stores locally. Review every change in TIA Portal and repeat your acceptance procedure ([editing the safety program](https://github.com/Sparkz400/TIA_MCP/blob/main/docs/guides/engineering-workflows.md#editing-the-safety-program)).
+
 ## Is it production-ready?
 
 No, it is pre-1.0. Offline tooling is validated in CI; live TIA Portal and PLCSIM runtime qualification is incomplete. [Current status](https://github.com/Sparkz400/TIA_MCP/blob/main/docs/STATUS.md) records what is verified and with which evidence. Only the latest `main` revision and the newest release are supported ([security policy](https://github.com/Sparkz400/TIA_MCP/blob/main/SECURITY.md#supported-versions)); changes are listed in the [changelog](https://github.com/Sparkz400/TIA_MCP/blob/main/CHANGELOG.md).
@@ -30,6 +34,8 @@ Typed LAD/FBD support is tied to exact CPU, firmware and route profiles. The sec
 
 Changes are not transactions across Siemens calls. Each applied change has a checkpoint and journal for recovery; see the [engineering workflow](https://github.com/Sparkz400/TIA_MCP/blob/main/docs/guides/engineering-workflows.md).
 
+The checkpoint saves the whole project first, including unsaved edits someone made in the TIA editor. Change results warn about such edits (`projectSave.unsavedEditsNotByThisTool`); see [unsaved edits](https://github.com/Sparkz400/TIA_MCP/blob/main/docs/guides/engineering-workflows.md#unsaved-edits-that-are-not-this-tools).
+
 For bounded Classic screen imports, a verified restoration can keep the same
 project open. A completed edit with a lost response also has an evidence-based
 lock reconciliation path. Unverified recovery still holds the lock. See
@@ -37,7 +43,7 @@ lock reconciliation path. Unverified recovery still holds the lock. See
 
 ## Why does every change take minutes on a large project?
 
-Each applied change fingerprints the project, saves it, writes a full recovery archive and compiles before and after the edit. The checks are never skipped. A Host started with `--enable-fingerprint-reuse` reuses the project-wide fingerprint read while TIA reports the project in the same saved state; that is off by default. Several other kinds (creating, editing and deleting tags and constants, creating and renaming tag tables and groups, renaming and renumbering blocks, renaming data types) take `items` the same way. To rename or readdress many PLC tags, send them as one `tag_set` change with `items`, so the sequence runs once for all of them; see [many tag edits in one change](https://github.com/Sparkz400/TIA_MCP/blob/main/docs/guides/engineering-workflows.md#many-tag-edits-in-one-change).
+Each applied change fingerprints the project, saves it, writes a full recovery archive and compiles before and after the edit. The checks are never skipped. A Host started with `--enable-fingerprint-reuse` reuses the project-wide fingerprint read while TIA reports the project in the same saved state; that is off by default. Several other kinds (creating, editing and deleting tags and constants, creating and renaming tag tables and groups, renaming and renumbering blocks, renaming data types) take `items` the same way. So does `source_upsert`, so related SCL/STL repairs in different block groups share one checkpoint and compile, and a few changed lines can be sent as a line patch instead of the whole source; see [several sources in one change](https://github.com/Sparkz400/TIA_MCP/blob/main/docs/guides/engineering-workflows.md#several-sources-in-one-change). To rename or readdress many PLC tags, send them as one `tag_set` change with `items`, so the sequence runs once for all of them; see [many tag edits in one change](https://github.com/Sparkz400/TIA_MCP/blob/main/docs/guides/engineering-workflows.md#many-tag-edits-in-one-change). A Classic screen edit also exports every screen, template and pop-up several times; [where its time goes](https://github.com/Sparkz400/TIA_MCP/blob/main/docs/guides/hmi-engineering.md#where-a-screen-change-spends-its-time) explains which of those exports a project without unsaved edits skips.
 
 ## Why is Classic graphic-list export blocked?
 

@@ -38,6 +38,10 @@ namespace TiaMcp.Openness.V21
             // A PROFINET interface's InterfaceOperatingModes flags: "IoController, IoDevice" makes an S7-1500 CPU an I-device.
             "InterfaceOperatingMode"
         }, StringComparer.Ordinal);
+        // What hardware_attributes writes: the reviewed subset plus the device-replacement options of an IO-controller PROFINET
+        // interface (PnTopologyRules.ReplacementAttributes). Preservation manifests of the other hardware kinds keep capturing
+        // HardwareWriteAttributes only. Declared after HardwareWriteAttributes: static fields of one file initialize in order.
+        private static readonly HashSet<string> HardwareAttributeKindWrites = new HashSet<string>(HardwareWriteAttributes.Concat(PnTopologyRules.ReplacementAttributes), StringComparer.Ordinal);
         private static readonly HashSet<string> NetworkWriteAttributes = new HashSet<string>(new[]
         {
             "Address", "SubnetMask", "RouterAddress", "UseRouter", "UseIpProtocol", "IpProtocolSelection",
@@ -81,6 +85,8 @@ namespace TiaMcp.Openness.V21
                 using (SharedMutationExclusive("TIA MCP: prepare offline change preview"))
                 {
                     change.Preview = PrepareEngineeringMutation(change, project);
+                    // Every change that shows safety signatures states that the person reviews and accepts it in TIA.
+                    MarkSafetyAcceptance(change.Preview);
                     if (change.Kind == TagTableImportRules.Kind) PrepareScopedTagImport(change);
                     change.BaseFingerprint = MeasureChange(change, "prepare-fingerprint", () => EngineeringFingerprint(change, project));
                 }
@@ -88,6 +94,8 @@ namespace TiaMcp.Openness.V21
                 change.Preview["kind"] = kind;
                 change.Preview["project"] = ProjectInfo(project);
                 change.Preview["isModified"] = project.IsModified;
+                // Kept beside the hash-bound preview: it depends on this session's history, not on the requested change.
+                change.UnsavedEditsAtPrepare = AssessUnsavedEdits(project, "prepare");
                 change.Preview["payload"] = PreviewPayload(change);
                 change.Preview["baseFingerprint"] = change.BaseFingerprint;
                 change.Preview["fingerprintScope"] = "Project save state; hardware identities and network configuration; exposed software scopes, user-block identities/native fingerprints, type/tag-table metadata and selected mutation attributes. Protected blocks reached through native generated system groups use identity/modified/protection/consistency metadata instead of generated payload checksums; owning PLC safety signatures and runtime-group metadata are included. Unexposed vendor data and generated payload bytes are not covered.";
@@ -101,7 +109,7 @@ namespace TiaMcp.Openness.V21
                 if (IsPlcAlarmKind(change.Kind)) change.Preview["fingerprintScope"] += " PLC alarm imports additionally hash a fresh native export of their artifact type for every PLC/software-unit owner, or the project; XLSX document properties are excluded and a nondeterministic export fails closed as StaleRevision.";
                 if (change.Kind == "opcua_server_settings_set") change.Preview["fingerprintScope"] += " OPC UA server settings additionally cover every device item's pinned OPC UA server attribute values (server, port, automatic certificate acceptance, purchased license, alarms and conditions).";
                 if (change.Kind == "webserver_page_set") change.Preview["fingerprintScope"] += " Web page settings additionally cover every web-capable CPU's WebserverActivate value, system web page flag and web application names, types and default flags.";
-                if (change.Kind == "drive_parameter_set" || change.Kind == "drive_telegram_set" || change.Kind == "drive_motor_configure") change.Preview["fingerprintScope"] += " Drive kinds additionally cover the selected drive object's identity (hardware path, driveId, drive object count of its container, order number, firmware and parameter count) and the listed parameter values, the drive object's telegram rows or the data set's motor configuration entries.";
+                if (change.Kind == "drive_parameter_set" || change.Kind == "drive_telegram_set" || change.Kind == "drive_motor_configure" || change.Kind == "drive_parameter_copy") change.Preview["fingerprintScope"] += " Drive kinds additionally cover the selected drive object's identity (hardware path, driveId, drive object count of its container, order number, firmware and parameter count) and the listed parameter values, the drive object's telegram rows or the data set's motor configuration entries; drive_parameter_copy covers the source and every target drive object.";
                 if (change.Kind == "umac_role_set") change.Preview["fingerprintScope"] += " UMAC role changes additionally cover all custom and system roles with engineering and device function rights, and the role assignments and activation state of project, anonymous and UMC principals.";
                 change.Preview["fingerprintCoverage"] = change.FingerprintCoverage?.DeepClone();
                 change.Preview["targetScopePath"] = change.ScopePath;
@@ -183,6 +191,8 @@ namespace TiaMcp.Openness.V21
             if (!compile && ((HardwareEngineeringRules.Applies(change.Kind) && change.Kind != "network_configure") || IsPlcAlarmKind(change.Kind) || new[] { "block_rename", "block_delete", "to_delete", "hardware_delete", "type_rename", "type_delete", "tag_set", "tag_delete", "constant_set", "constant_delete", "tag_create", "constant_create", "block_number_set", "block_attributes_set", "instance_db_create", "group_create", "group_rename", "group_delete", "tag_table_create", "tag_table_rename", "tag_table_delete", "graphical_network_patch", "graphical_network_insert", "call_parameter_set", "call_connection_set", "hardware_address_set", "drive_telegram_set", "connection_create", "connection_delete", "connection_set", "graph_import", "to_connect", "to_disconnect",
                 "software_unit_create", "software_unit_relation_set", "software_unit_publication_set", "software_unit_delete", "software_unit_rename", "software_unit_create_from", "webserver_page_set", "webserver_user_pages_generate", "umac_role_set" }.Concat(BlockProtectionKinds).Contains(change.Kind) || change.Kind.StartsWith("opcua_", StringComparison.Ordinal)))
                 throw new BridgeException("InvalidRequest", "This engineering operation requires compile=true.");
+            // An F-block change compiles every device, so the safety program is compiled and the signatures after are current.
+            if (!compile && IsSafetyBlockChange(change)) throw new BridgeException("InvalidRequest", "F-block changes require compile=true: the safety program is compiled with the change, so the safety signatures after the change are current.");
             if (change.Kind == "cax_import") RequireCaxImportRoute();
             var project = ProjectForChange(change);
             EnsureProjectOffline(project);
@@ -210,11 +220,16 @@ namespace TiaMcp.Openness.V21
                 change.State = "checkpointing";
                 // From here the worker saves and changes the project itself; the kept project content is dropped first.
                 _projectContent.Clear();
+                // True only while this apply holds a safety program login it made itself (SafetyLogin/SafetyLogoff).
+                bool safetyLoggedOn = false;
                 try
                 {
                     // Inside the try: a failed journal write must still end in a resolvable state.
                     WriteChangeJournal(change);
+                    // Before the checkpoint save: a refused login leaves the change not_applied, with nothing saved.
+                    safetyLoggedOn = SafetyLogin(change);
                     InvalidateHmiObservations();
+                    change.UnsavedEditsAtCheckpoint = AssessUnsavedEdits(project, "checkpoint");
                     MeasureChange(change, "checkpoint-save", () => { project.Save(); return true; });
                     change.Stages.Add("prechange_project_saved");
                     change.ArchivePath = Path.Combine(change.Directory, "before.zap21");
@@ -249,6 +264,12 @@ namespace TiaMcp.Openness.V21
                     if (compile)
                     {
                         change.Compilation = CompileEngineeringChange(change, project);
+                        // A screen edit's compile after the import that hit the exact path failure gets one retry (ClassicScreenCompileRules.RetriesFinalCompile).
+                        if (change.Kind == "hmi_classic_screen_edit" && ClassicScreenCompileRules.RetriesFinalCompile(change.Compilation, change.Stages.Values<string>()))
+                            change.Compilation = RetryClassicScreenFinalCompile(change, project);
+                        // Every change compile is incremental (G-012): its warnings are never the complete list. Marked before any
+                        // check below can fail the change, so a failed outcome carries the mark too.
+                        CompilationEvidenceRules.MarkWarningCoverage(change.Compilation);
                         change.Stages.Add("compile_finished");
                         if (compileOnlyPlc != null)
                         {
@@ -262,15 +283,26 @@ namespace TiaMcp.Openness.V21
                             change.Compilation["compilerSucceeded"] = CompilationEvidenceRules.IsSuccessful(change.Compilation);
                             change.Compilation["unresolvedSymbols"] = UnresolvedSymbolRules.From(change.Compilation);
                             if (change.CompileBaseline != null) change.Compilation["baselineComparison"] = CompileBaselineRules.Compare(change.CompileBaseline, change.Compilation, change.BlockNames.Concat(change.ObjectNames));
+                            // Report-only: a cut listing's real total, a cached answer, and for HMI kinds the baseline and the findings by owner.
+                            ClassicScreenCompileRules.Annotate(change.Compilation);
+                            if (change.HmiEvidence?["baselineCompile"] is JObject hmiBaseline)
+                            {
+                                change.Compilation["baseline"] = ClassicScreenCompileRules.BaselineSummary(hmiBaseline, change.HmiEvidence["baselineCompileFirstAttempt"] != null);
+                                var findingDelta = ClassicScreenCompileRules.FindingDelta(hmiBaseline, change.Compilation, ClassicScreenCompileRules.ScopeOwnerNames(
+                                    change.HmiEvidence["preImport"] as JObject ?? change.HmiBeforeManifest, change.Kind == "hmi_classic_screen_edit" ? ClassicScreenCompileRules.EditedScreenNames(change.Payload) : null));
+                                if (findingDelta != null) change.Compilation["findingDelta"] = findingDelta;
+                            }
                         }
                         // A text-list import or an admitted HMI kind must leave the compiler problems as the compile before the write found them;
                         // a Classic screen edit or tag-table import may also resolve some (HmiEngineeringRules.AllowsResolvedCompileProblems),
                         // and a screen edit that removes the last error may reveal warnings outside its screens (ClassicScreenCompileRules.NoNewProblems).
                         bool resolvedAllowed = HmiEngineeringRules.AllowsResolvedCompileProblems(change.Kind, change.HmiBeforeManifest);
-                        JArray unmaskedWarnings = null;
+                        JArray unmaskedWarnings = null, cappedTargets = null;
                         bool noNewHmiProblems = resolvedAllowed && ClassicScreenCompileRules.NoNewProblems(change.HmiEvidence["baselineCompile"] as JObject, change.Compilation,
-                            change.Kind == "hmi_classic_screen_edit" ? ClassicScreenCompileRules.EditedScreenNames(change.Payload) : null, out unmaskedWarnings);
+                            change.Kind == "hmi_classic_screen_edit" ? ClassicScreenCompileRules.EditedScreenNames(change.Payload) : null, out unmaskedWarnings, out cappedTargets);
                         if (noNewHmiProblems && unmaskedWarnings.Count > 0) change.Compilation["unmaskedWarnings"] = unmaskedWarnings;
+                        // A baseline cut at the compiler's display maximum was judged on counts, not rows; the result must say so.
+                        if (noNewHmiProblems && cappedTargets.Count > 0) change.Compilation["cappedVerification"] = cappedTargets;
                         if (resolvedAllowed ? !noNewHmiProblems
                             : change.Kind == "hmi_text_list_import" || HmiEngineeringRules.IsAdmittedKind(change.Kind) ? !HmiTextListImportRules.CompileProblemsUnchanged(change.HmiEvidence["baselineCompile"] as JObject, change.Compilation)
                             : change.Kind == TagTableImportRules.Kind ? change.Compilation?["baselineComparison"]?.Value<bool>("verified") != true
@@ -313,20 +345,32 @@ namespace TiaMcp.Openness.V21
                     if (change.Kind == "hmi_classic_screen_edit") VerifyHmiEngineeringPreservation(change, project, "after-save");
                     if (change.Kind == TagTableImportRules.Kind && save) VerifyScopedTagImport(change);
                     // A generated block can be present right after generation and gone after compile/save (R_TRIG/F_TRIG instance DBs, native probe w9p).
-                    if (change.Kind == "source_upsert") { VerifyExpectedBlocksExist(change, SelectPlc(change.Selector)); change.Stages.Add("source_blocks_verified_after_save"); }
+                    // A batch verifies each item in its own group.
+                    if (change.Kind == "source_upsert")
+                    {
+                        foreach (var target in change.BatchMembers ?? new List<EngineeringChange> { change })
+                            try { VerifyExpectedBlocksExist(target, SelectPlc(change.Selector)); }
+                            catch (BridgeException error) when (target.BatchIndex is int index) { throw new BridgeException(error.Code, "items[" + index + "]: " + error.Message, error.Details); }
+                        change.Stages.Add("source_blocks_verified_after_save");
+                    }
                     if (change.Kind == "certificate_create") { VerifyCreatedCertificateAfterSave(change, project); change.Stages.Add("certificate_verified_after_save"); }
                     if (change.Kind == "instance_db_create") { VerifyInstanceDb(change, SelectPlc(change.Selector)); change.Stages.Add("instance_db_verified_after_save"); }
                     // A batch is read back item by item again after compile and save.
                     if (change.TagBatchTablePaths != null) { VerifyTagBatch(change, save ? "after-save" : "after-compile"); change.Stages.Add("tag_batch_verified_after_" + (save ? "save" : "compile")); }
-                    if (change.Kind == "safety_import_xml" || change.Kind == "plc_compile" || change.Kind == "safety_fparameter_set" || change.Kind == "safety_drive_tags" || change.Preview?["safetyTagRename"] != null) change.SafetyAfter = ReadSafety(SelectPlc(change.Selector).Software);
+                    // The login state is part of the safety state and the fingerprint, so a login this apply made ends before both are read.
+                    SafetyLogoff(change, ref safetyLoggedOn);
+                    if (IsSafetyBlockChange(change) || change.Kind == "plc_compile" || change.Kind == "safety_fparameter_set" || change.Kind == "safety_drive_tags" || change.Preview?["safetyTagRename"] != null) change.SafetyAfter = ReadSafety(SelectPlc(change.Selector).Software);
+                    if (IsSafetyBlockChange(change)) WriteSafetyReview(change);
                     change.AfterFingerprint = change.Kind == "hmi_classic_screen_edit"
                         ? ClassicScreenCapturedFingerprint(change, project, change.HmiEvidence["after-save"] as JObject)
                         : MeasureChange(change, "after-fingerprint", () => EngineeringFingerprint(change, project));
                     change.State = "applied";
+                    RecordToolLeftSaveState(project, "change_apply", change.Id, change.Kind);
                     WriteChangeJournal(change);
                 }
                 catch (Exception ex)
                 {
+                    SafetyLogoff(change, ref safetyLoggedOn);
                     // Until the state leaves checkpointing only the project save and the archive ran; nothing was mutated.
                     bool mutationReached = change.State != "checkpointing";
                     change.State = mutationReached ? "recovery_required" : "not_applied";
@@ -343,6 +387,8 @@ namespace TiaMcp.Openness.V21
                         catch (Exception fingerprint) { change.Readbacks.Add(new JObject { ["role"] = "after-fingerprint-failure", ["chain"] = NativeFailureText.Chain(fingerprint) }); }
                     else { change.AttributeTarget = null; change.TagBatchTargets = null; change.BatchMembers = null; }
                     change.Stages.Add("change_finished_with_failure");
+                    // Once the checkpoint saved, the project's unsaved state is what this change and its rollback left.
+                    if (change.Stages.Any(stage => (string)stage == "prechange_project_saved")) RecordToolLeftSaveState(project, "change_apply", change.Id, change.Kind);
                     WriteChangeJournal(change);
                     throw new BridgeException((ex as BridgeException)?.Code ?? "EngineeringError", ex.Message, ChangeView(change));
                 }
@@ -449,8 +495,17 @@ namespace TiaMcp.Openness.V21
         private static JObject PreviewPayload(EngineeringChange change)
         {
             var payload = (JObject)change.Payload.DeepClone();
+            // A source batch's items carry their own sources, each persisted as that item's prepared input: by length and hash too.
+            if (change.Kind == "source_upsert" && change.BatchMembers != null && payload["items"] is JArray items)
+                foreach (var item in items.OfType<JObject>()) HashPersistedText(item);
             // A Classic screen reconciliation re-reads its exact request from the journal preview.
             if (change.InputPath == null || change.Kind == "hmi_classic_screen_edit") return payload;
+            HashPersistedText(payload);
+            return payload;
+        }
+
+        private static void HashPersistedText(JObject payload)
+        {
             foreach (var name in PersistedTextFields)
                 if (payload[name]?.Type == JTokenType.String)
                 {
@@ -458,7 +513,6 @@ namespace TiaMcp.Openness.V21
                     using (var sha = SHA256.Create())
                         payload[name] = new JObject { ["bytes"] = bytes.Length, ["sha256"] = BitConverter.ToString(sha.ComputeHash(bytes)).Replace("-", "").ToLowerInvariant() };
                 }
-            return payload;
         }
 
         // A prepared change nobody applied would otherwise live until detach. Past the TTL or the count the worker drops it; its journal stays
@@ -541,6 +595,8 @@ namespace TiaMcp.Openness.V21
             view["previousStateArchive"] = change.RecoveryPreviousArchive;
             view["recoveredProject"] = change.RecoveredProject?.DeepClone();
             view["safetyAfter"] = change.SafetyAfter?.DeepClone();
+            if (IsSafetyBlockChange(change)) view["safetyReview"] = SafetyReviewView(change);
+            if (change.Preview?["safetyAcceptance"] != null) view["safetyAcceptance"] = change.Preview["safetyAcceptance"].DeepClone();
             view["technologyAfter"] = change.TechnologyAfter?.DeepClone();
             view["readbacks"] = change.Readbacks.DeepClone();
             view["hmiEvidence"] = change.HmiEvidence?.DeepClone();
@@ -550,6 +606,7 @@ namespace TiaMcp.Openness.V21
             view["scratchSecurity"] = change.ScratchSecurity?.DeepClone();
             view["automaticRetryAllowed"] = false;
             view["phaseTimings"] = change.PhaseTimings.DeepClone();
+            if (change.BatchProgress != null) view["batchProgress"] = change.BatchProgress.DeepClone();
             view["fingerprintContent"] = FingerprintContentView(change);
             view["progressPath"] = Path.Combine(change.Directory, "progress.json");
             view["progress"] = ChangeMilestoneRules.From(change.State, change.Stages, change.Compilation);
@@ -559,6 +616,7 @@ namespace TiaMcp.Openness.V21
 
         // preview.isModified is fixed at change_prepare (the preview is hash-bound); this says what apply saved since.
         // Read from the progress milestones (checkpointSaved, saved), so every kind's save stages count the same way there and here.
+        // unsavedEditsNotByThisTool is the latest UnsavedEditRules assessment: right before the checkpoint save once apply reached it, else at prepare.
         private static JObject ProjectSaveView(EngineeringChange change, JObject progress)
         {
             string Milestone(string name) => (progress?["milestones"] as JArray)?.OfType<JObject>().FirstOrDefault(m => m.Value<string>("milestone") == name)?.Value<string>("status");
@@ -566,8 +624,13 @@ namespace TiaMcp.Openness.V21
                 ["isModifiedAtPrepare"] = change.Preview?["isModified"]?.DeepClone(),
                 ["savedBeforeApply"] = Milestone("checkpointSaved") == "done",
                 ["savedAfterApply"] = Milestone("saved") == "done",
-                ["note"] = "preview.isModified is the state at change_prepare. savedBeforeApply is the checkpointSave of change_apply, which writes the in-memory edits before its recovery archive; savedAfterApply is its final save." };
+                ["unsavedEditsNotByThisTool"] = (change.UnsavedEditsAtCheckpoint ?? change.UnsavedEditsAtPrepare)?["unsavedEditsNotByThisTool"]?.DeepClone(),
+                ["unsavedEdits"] = UnsavedEditsView(change),
+                ["note"] = "preview.isModified is the state at change_prepare. savedBeforeApply is the checkpointSave of change_apply, which writes the in-memory edits before its recovery archive; savedAfterApply is its final save. unsavedEditsNotByThisTool true: that checkpoint saves (or saved) edits this tool did not make; null: undetermined, see unsavedEdits." };
         }
+
+        private static JObject UnsavedEditsView(EngineeringChange change) => change.UnsavedEditsAtPrepare == null && change.UnsavedEditsAtCheckpoint == null ? null
+            : new JObject { ["signal"] = UnsavedEditRules.Signal, ["atPrepare"] = change.UnsavedEditsAtPrepare?.DeepClone(), ["atCheckpoint"] = change.UnsavedEditsAtCheckpoint?.DeepClone() };
 
         // How often this change's fingerprints read the whole project and how often they reused the last read of the same saved state.
         private static JObject FingerprintContentView(EngineeringChange change) => new JObject { ["fullReads"] = change.ProjectContentReads, ["reusedForSavedState"] = change.ProjectContentReuses };
@@ -593,6 +656,7 @@ namespace TiaMcp.Openness.V21
             var data = new JObject { ["changeId"] = change.Id, ["kind"] = change.Kind, ["state"] = change.State,
                 ["updatedAtUtc"] = DateTime.UtcNow.ToString("O"), ["projectPath"] = change.ProjectPath,
                 ["previewHash"] = change.PreviewHash, ["baseFingerprint"] = change.BaseFingerprint, ["afterFingerprint"] = change.AfterFingerprint,
+                ["unsavedEdits"] = UnsavedEditsView(change),
                 ["fingerprintCoverage"] = change.FingerprintCoverage?.DeepClone(),
                 ["preview"] = change.Preview?.DeepClone(), ["idempotencyKey"] = change.IdempotencyKey,
                 ["recoveryArchive"] = change.ArchivePath, ["recoveryArchiveSha256"] = change.ArchiveHash,
@@ -632,9 +696,13 @@ namespace TiaMcp.Openness.V21
             internal DateTime PreparedUtc = DateTime.UtcNow;
             internal JObject Selector, Payload, Preview, Compilation, RecoveredProject, SafetyAfter, ScratchSecurity, TechnologyAfter, FingerprintCoverage;
             internal JObject HmiEvidence, HmiBeforeManifest, TagTableEvidence, CompileBaseline;
+            // UnsavedEditRules assessments at change_prepare and right before the checkpoint save; outside the hash-bound preview.
+            internal JObject UnsavedEditsAtPrepare, UnsavedEditsAtCheckpoint;
             internal JArray HardwareBeforeManifest;
             internal string[] BlockNames = Array.Empty<string>();
             internal string[] ObjectNames = Array.Empty<string>();
+            // source_upsert targets that were inconsistent at preparation: backed up as generated source, fingerprinted by metadata.
+            internal HashSet<string> GeneratedSourceTargets;
             internal readonly JArray Backups = new JArray();
             internal readonly JArray Stages = new JArray();
             internal IEngineeringObject AttributeTarget;
@@ -648,8 +716,15 @@ namespace TiaMcp.Openness.V21
             internal List<EngineeringChange> BatchMembers;
             // A batch item prepared again at apply, only for its checks: it writes no backup export.
             internal bool PreflightOnly;
+            // A batch member's index in payload.items; null for a change that is not a batch member.
+            internal int? BatchIndex;
+            // source_upsert with payload.patch: the ordinary source_upsert payload the patch resolved to (source, language,
+            // expectedBlockNames). The preview keeps the patch; the apply-time batch preflight reuses this.
+            internal JObject EffectivePayload;
             // block_number_set: the block kind and number the change takes, which no other item of a batch may take.
             internal string BlockNumberKey;
+            // A batch change: the item progress of the phase running now or finished last (ChangeBatchRules.ItemProgress).
+            internal JObject BatchProgress;
         }
     }
 }

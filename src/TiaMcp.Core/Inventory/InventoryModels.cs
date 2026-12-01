@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
 
 namespace TiaMcp.Core.Inventory;
@@ -19,6 +20,10 @@ public sealed record InventoryRow(string RowId, string Name, string DeviceName, 
     public Dictionary<string, InventoryField> Actual { get; init; } = ActualUnavailable("notRead", "Online identification has not been requested.");
     public InventoryOnline Online { get; init; } = new("notRead");
     public Dictionary<string, string> Comparisons { get; init; } = new();
+    /// <summary>Set only when Path carries a [n] suffix for same-named siblings (or lies below one): the canonical path the
+    /// other hardware tools use, which those siblings share.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? CanonicalPath { get; init; }
     public static readonly string[] ConfiguredKeys = ["plantDesignation", "locationIdentifier", "productDesignation", "mlfb", "firmware", "hardwareRevision", "slot", "ip", "typeIdentifier"];
     public static readonly string[] ActualKeys = ["mlfb", "firmware", "serialNumber", "hardwareRevision"];
     public static Dictionary<string, InventoryField> ActualUnavailable(string state, string reason) =>
@@ -58,13 +63,19 @@ public sealed record InventoryRow(string RowId, string Name, string DeviceName, 
 
 public sealed record InventoryCoverage(bool ScopeComplete, bool Truncated, int VisitedItems, int MaxVisited,
     string[] Warnings, string Scope = "Configured devices and device items; snapshot capture is not a TIA transaction.",
-    string? DevicePath = null, bool? ProjectModifiedBefore = null, bool? ProjectModifiedAfter = null);
+    string? DevicePath = null, bool? ProjectModifiedBefore = null, bool? ProjectModifiedAfter = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] InventorySiblingGroup[]? SameNamedSiblings = null);
+
+/// <summary>Sibling device items with one name share CanonicalPath; their inventory rows are Paths (with [n] suffixes).</summary>
+public sealed record InventorySiblingGroup(string CanonicalPath, string[] Paths);
 
 public sealed record InventoryMetadata(string SnapshotId, DateTimeOffset CapturedAtUtc, string ProjectPath,
     int TotalRows, InventoryCoverage Coverage, string? ParentSnapshotId = null,
     string Freshness = "snapshotOnly", string HardwareQualification = "unverified", int SchemaVersion = 1);
 
 /// <summary>TotalItems repeats Snapshot.TotalRows and PageCount counts pages at the requested count; both are null when the
-/// capture stopped at maxVisited (Coverage.Truncated), whose row total is partial.</summary>
+/// capture stopped at maxVisited (Coverage.Truncated), whose row total is partial. ReturnedRows, RemainingRows and PageEnd
+/// say why a page holds fewer rows than requested: "count" (the requested count), "byteLimit" (the 256 KiB page bound,
+/// often near 80 rows of a deep station) or "end" (no row follows). A page that ends early is never the whole snapshot.</summary>
 public sealed record InventoryPage(InventoryMetadata Snapshot, InventoryRow[] Rows, int Offset, int? NextOffset,
-    long? TotalItems = null, long? PageCount = null);
+    long? TotalItems = null, long? PageCount = null, int ReturnedRows = 0, int RemainingRows = 0, string PageEnd = "end");

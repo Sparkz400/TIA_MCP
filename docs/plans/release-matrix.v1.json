@@ -4,7 +4,7 @@
   "frozenFrom": {
     "catalog": "contracts/feature-catalog.v1.json",
     "catalogVersion": "0.5.5",
-    "catalogSha256": "eaabd6d0163e41a4bf43791099ae7cff89f579dab7535fb32dd2f990a63ed6e4",
+    "catalogSha256": "1c3481f8958e7aae4eeb5b3691869e94578588a0c25176c2f4d9735b968a1fca",
     "ledger": "docs/plans/release-obligations-20261015.json",
     "ledgerSha256": "5ad6d7bbf56bafce83a0016aaa5e48d0fda369dce536f7e1d1c7ec696ba1146d"
   },
@@ -12,19 +12,19 @@
     21
   ],
   "summary": {
-    "features": 496,
+    "features": 500,
     "support": {
       "descoped": 1,
       "limited": 347,
       "shipped": 116,
       "unavailable_target": 12,
-      "unqualified": 20
+      "unqualified": 24
     },
     "cells": {
       "blocked": 72,
       "bound": 2105,
       "descoped": 3,
-      "open": 60
+      "open": 75
     },
     "openCellsByOwner": {
       "D06": {
@@ -35,12 +35,24 @@
         "role": "Online diagnostics",
         "open": 8
       },
+      "D10": {
+        "role": "Drives",
+        "open": 6
+      },
       "D12": {
         "role": "Security and web",
         "open": 10
       },
       "D16": {
         "role": "Physical runtime",
+        "open": 3
+      },
+      "L02": {
+        "role": "Libraries and components",
+        "open": 3
+      },
+      "L04": {
+        "role": "Explorer and integration",
         "open": 3
       },
       "L05": {
@@ -55,13 +67,21 @@
         "role": "Platform",
         "open": 2
       },
+      "X02": {
+        "role": "Libraries",
+        "open": 3
+      },
       "X07": {
         "role": "HMI",
-        "open": 13
+        "open": 16
       },
       "X08": {
         "role": "HMI",
-        "open": 6
+        "open": 9
+      },
+      "X11": {
+        "role": "PLC and typed",
+        "open": 3
       },
       "X13": {
         "role": "SDK feasibility",
@@ -26005,6 +26025,54 @@
       ]
     },
     {
+      "featureId": "change.drive_parameter_copy",
+      "domain": "drives",
+      "mcpTools": [
+        "change_prepare",
+        "change_apply",
+        "change_status",
+        "change_restore"
+      ],
+      "changeKind": "drive_parameter_copy",
+      "support": "unqualified",
+      "owners": [
+        "D10"
+      ],
+      "evidenceIds": [],
+      "cells": [
+        {
+          "gate": "AC-identity",
+          "status": "open",
+          "evidenceIds": []
+        },
+        {
+          "gate": "AC-preserve",
+          "status": "open",
+          "evidenceIds": []
+        },
+        {
+          "gate": "AC-preview",
+          "status": "open",
+          "evidenceIds": []
+        },
+        {
+          "gate": "AC-native",
+          "status": "open",
+          "evidenceIds": []
+        },
+        {
+          "gate": "AC-recovery",
+          "status": "open",
+          "evidenceIds": []
+        },
+        {
+          "gate": "AC-evidence",
+          "status": "open",
+          "evidenceIds": []
+        }
+      ]
+    },
+    {
       "featureId": "change.drive_telegram_set",
       "domain": "drives",
       "mcpTools": [
@@ -28176,6 +28244,99 @@
       "evidenceIds": [
         "local.hmi.classic-screen.batch.20261103"
       ],
+      "cells": [
+        {
+          "gate": "AC-identity",
+          "status": "open",
+          "evidenceIds": []
+        },
+        {
+          "gate": "AC-completeness",
+          "status": "open",
+          "evidenceIds": []
+        },
+        {
+          "gate": "AC-evidence",
+          "status": "open",
+          "evidenceIds": []
+        }
+      ]
+    },
+    {
+      "featureId": "hmi_classic_tag_references",
+      "domain": "hmi",
+      "mcpTools": [
+        "hmi_classic_tag_references"
+      ],
+      "changeKind": null,
+      "support": "unqualified",
+      "owners": [
+        "X07",
+        "X08"
+      ],
+      "evidenceIds": [],
+      "cells": [
+        {
+          "gate": "AC-identity",
+          "status": "open",
+          "evidenceIds": []
+        },
+        {
+          "gate": "AC-completeness",
+          "status": "open",
+          "evidenceIds": []
+        },
+        {
+          "gate": "AC-evidence",
+          "status": "open",
+          "evidenceIds": []
+        }
+      ]
+    },
+    {
+      "featureId": "library_locate",
+      "domain": "libraries",
+      "mcpTools": [
+        "library_locate"
+      ],
+      "changeKind": null,
+      "support": "unqualified",
+      "owners": [
+        "X02",
+        "L02"
+      ],
+      "evidenceIds": [],
+      "cells": [
+        {
+          "gate": "AC-identity",
+          "status": "open",
+          "evidenceIds": []
+        },
+        {
+          "gate": "AC-completeness",
+          "status": "open",
+          "evidenceIds": []
+        },
+        {
+          "gate": "AC-evidence",
+          "status": "open",
+          "evidenceIds": []
+        }
+      ]
+    },
+    {
+      "featureId": "plc_tag_references",
+      "domain": "inspection",
+      "mcpTools": [
+        "plc_tag_references"
+      ],
+      "changeKind": null,
+      "support": "unqualified",
+      "owners": [
+        "L04",
+        "X11"
+      ],
+      "evidenceIds": [],
       "cells": [
         {
           "gate": "AC-identity",

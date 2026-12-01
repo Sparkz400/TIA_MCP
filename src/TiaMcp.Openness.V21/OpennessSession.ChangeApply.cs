@@ -187,7 +187,7 @@ namespace TiaMcp.Openness.V21
                     ApplyHardwarePlug(project, payload);
                     break;
                 case "hardware_attributes":
-                    ApplyAttributes(change.AttributeTarget, ChangeObject(payload, "attributes"), HardwareWriteAttributes);
+                    ApplyAttributes(change.AttributeTarget, ChangeObject(payload, "attributes"), HardwareAttributeKindWrites);
                     break;
                 case "hardware_address_set":
                 {
@@ -275,6 +275,9 @@ namespace TiaMcp.Openness.V21
                 case "drive_parameter_set":
                     change.Readbacks.Add(new JObject { ["role"] = "drive-parameter-readback", ["parameters"] = Startdrive(() => DriveParameterSet(change, project, true)) });
                     break;
+                case "drive_parameter_copy":
+                    change.Readbacks.Add(new JObject { ["role"] = "drive-parameter-copy-readback", ["copy"] = Startdrive(() => DriveParameterCopy(change, project, true)) });
+                    break;
                 case "drive_telegram_set":
                     Startdrive(() => DriveTelegramSet(change, project, true));
                     break;
@@ -317,7 +320,9 @@ namespace TiaMcp.Openness.V21
                 VerifyExpectedBlocksExist(change, plc);
                 return;
             }
-            var source = MutationSources(change, plc).ExternalSources.CreateFromFile("TiaMcp_" + change.Id, change.InputPath);
+            // Batch members share the change id; each item's external source gets its own name.
+            string sourceName = "TiaMcp_" + change.Id + (change.BatchIndex is int index ? "_" + index.ToString("000") : "");
+            var source = MutationSources(change, plc).ExternalSources.CreateFromFile(sourceName, change.InputPath);
             change.Stages.Add("external_source_imported");
             var group = MutationBlockGroup(change, plc);
             if (group is PlcBlockUserGroup userGroup) source.GenerateBlocksFromSource(userGroup, GenerateBlockOption.None);
@@ -328,7 +333,7 @@ namespace TiaMcp.Openness.V21
         private void ApplyBlockXmlImport(EngineeringChange change)
         {
             var plc = SelectPlc(change.Selector);
-            bool safety = change.Kind == "safety_import_xml";
+            bool safety = IsSafetyBlockChange(change);
             VerifyBlockTargets(change, plc, safety);
             if (safety) EnsureSafetyWritable(plc.Software);
             else RejectFIoBlockContent(plc, File.ReadAllText(change.InputPath), true);
@@ -390,11 +395,18 @@ namespace TiaMcp.Openness.V21
         private void ApplyBlockDelete(EngineeringChange change)
         {
             var plc = SelectPlc(change.Selector);
-            VerifyBlockTargets(change, plc, false);
+            bool safety = IsSafetyBlockChange(change);
+            VerifyBlockTargets(change, plc, safety);
             var target = FindBlockByName(plc, change.BlockNames[0], true, change);
-            CheckDeleteDependencies(change, plc, target.Item, target.Item.Name);
+            // An F-block delete repeats its own checks (runtime groups, cross-references, the scan) against the current project.
+            if (safety) { EnsureSafetyWritable(plc.Software); CheckSafetyBlockDelete(change, plc, target); }
+            else CheckDeleteDependencies(change, plc, target.Item, target.Item.Name);
             target.Item.Delete();
+            // A batch's block index no longer matches the project; the readback and the next item walk again.
+            DropBlockIndex(plc);
             if (FindBlockByName(plc, change.BlockNames[0], false, change) != null) throw new BridgeException("MutationVerificationFailed", "Deleted block still exists.");
+            // The readback found it gone: a batch's shared dependency scan drops its row (OpennessSession.BatchLookups.cs).
+            NoteDependencyObjectDeleted(plc, target.Path);
         }
 
         private void ApplyBlockRename(EngineeringChange change, JObject payload)
@@ -402,6 +414,8 @@ namespace TiaMcp.Openness.V21
             var plc = SelectPlc(change.Selector);
             VerifyBlockTargets(change, plc, false);
             FindBlockByName(plc, change.BlockNames[0], true, change).Item.Name = payload.Value<string>("newName");
+            // A batch's block index no longer matches the project; the readback and the next item walk again.
+            DropBlockIndex(plc);
             if (FindBlockByName(plc, change.BlockNames[0], false, change) != null || FindBlockByName(plc, payload.Value<string>("newName"), false, change) == null)
                 throw new BridgeException("MutationVerificationFailed", "Block rename did not produce the expected names.");
         }

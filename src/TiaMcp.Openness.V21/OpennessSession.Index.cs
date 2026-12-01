@@ -23,16 +23,16 @@ namespace TiaMcp.Openness.V21
             if (new[] { "attach", "start", "detach", "project_open", "project_close", "project_open_copy", "project_retrieve", "project_copy", "project_upgrade", "scratch_create", "change_restore", "plc_station_upload" }.Contains(operation)) InvalidateHmiSession();
             switch (operation)
             {
-                case "hmi_inspect": case "hmi_references": case "hmi_capabilities": case "hmi_content_fingerprint": return;
+                case "hmi_inspect": case "hmi_references": case "hmi_capabilities": case "hmi_content_fingerprint": case "hmi_classic_tag_references": return;
                 case "project_index": case "project_model": case "bridge_info": case "discover": case "session_status": case "addin_owner_context":
                 case "project_inventory": case "project_properties": case "project_archive": case "device_inventory_capture": case "block_read": case "xref_query": case "catalog_query":
                 case "software_inspect": case "type_read": case "tag_table_read": case "block_interface":
                 case "hardware_inspect": case "connection_inspect": case "cax_export": case "technology_read": case "safety_inspect": case "call_graph": case "plc_alarm_inspect": case "hardware_gsd_export":
                 case "access_inspect": case "certificate_inspect": case "web_inspect": case "vci_workspace_inspect": case "opcua_engineering_inspect": case "opcua_engineering_export": case "safety_validation_inspect": case "safety_printout": case "drive_observe":
                 case "symbol_trace": case "change_impact": case "instance_lookup": case "engineering_read": case "fixture_sources":
-                case "plc_document_inventory": case "plc_loadable_generate":
+                case "plc_document_inventory": case "plc_loadable_generate": case "plc_tag_references":
                 case "change_status": case "object_resolve": case "target_capabilities": case "plc_compare": case "plc_online_compare": case "db_snapshot_export": case "testsuite_application_inventory": case "testsuite_system_inventory": case "project_text_export":
-                case "library_list": case "library_query": case "library_compare": case "library_export": case "library_capabilities": case "library_update_check": return;
+                case "library_list": case "library_query": case "library_compare": case "library_export": case "library_capabilities": case "library_update_check": case "library_locate": return;
                 default: _projectIndexes.Invalidate(operation); _indexRequests.Clear(); InvalidateProjectModels(operation); return;
             }
         }

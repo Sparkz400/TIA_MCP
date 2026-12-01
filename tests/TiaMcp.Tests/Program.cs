@@ -21,7 +21,7 @@ internal static partial class Program
             try
             {
                 WorkerSafetyGuard.Verify(args[1]);
-                Console.WriteLine("PASS Compiled worker keeps discovery/attachment descriptors disposal-free, isolates closure of its own qualification Portal and contains no Classic GraphicList.Export call. No Siemens assembly was loaded.");
+                Console.WriteLine("PASS Compiled worker keeps discovery/attachment descriptors disposal-free, isolates closure of its own qualification Portal and contains no Classic GraphicList.Export call and no call that sets or revokes a safety password or writes a safety setting. No Siemens assembly was loaded.");
                 return 0;
             }
             catch (Exception exception)
@@ -369,6 +369,9 @@ internal static partial class Program
             ("Kept fingerprint content needs the same saved project state", EngineeringFingerprintTests.KeptProjectContentNeedsTheSameSavedState),
             ("Fingerprint content read during a change is not kept", EngineeringFingerprintTests.ProjectContentReadDuringAChangeIsNotKept),
             ("Only prepared-change steps keep fingerprint content", EngineeringFingerprintTests.OnlyPreparedChangeStepsKeepProjectContent),
+            ("Unsaved edits are judged on the save state this session left", UnsavedEditTests.UnsavedEditsAreJudgedOnTheSaveStateThisSessionLeft),
+            ("Unsaved-edit assessments name their signal and moment", UnsavedEditTests.UnsavedEditAssessmentNamesItsSignalAndMoment),
+            ("Change summaries keep the unsaved-edit verdict", UnsavedEditTests.ChangeSummaryKeepsTheUnsavedEditVerdict),
             ("Tag imports verify supplied values and preserve untouched members", TagTableImportTests.ReadbackAndPreservation),
             ("Tag import fingerprints ignore serialization but retain declaration changes", TagTableImportTests.ContentFingerprint),
             ("Tag import compilation tolerates only existing complete diagnostics", TagTableImportTests.CompileDelta),
@@ -377,6 +380,22 @@ internal static partial class Program
             ("Intent log write failures never fail an applied change", TagTableImportTests.IntentLogWriteFailuresNeverFailAnAppliedChange),
             ("Source refresh separates number, interface and body, ignoring serialization IDs", TagTableImportTests.SourceRefreshParts),
             ("Unresolved symbols are listed from compiler messages without guessing", TagTableImportTests.UnresolvedSymbols),
+            ("Library locate merges names and compiler symbols case-insensitively", LibraryLocateTests.RequestsMergeNamesAndCompilerSymbols),
+            ("Library locate refuses invalid names", LibraryLocateTests.RequestsRefuseInvalidNames),
+            ("Library locate recommends a committed default version from a global library", LibraryLocateTests.GlobalTypeRecommendsCommittedDefault),
+            ("Library locate falls back to released versions and refuses unusable types", LibraryLocateTests.VersionSelectionFallsBackToReleasedVersions),
+            ("Library locate prefers an exact spelling over a case-only match", LibraryLocateTests.CaseHandlingPrefersExactSpelling),
+            ("Library locate reports the same name in several libraries as ambiguous", LibraryLocateTests.SameNameInSeveralLibrariesIsAmbiguous),
+            ("Library locate prefers the PLC and the project library", LibraryLocateTests.ProjectLibraryAndPlcTakePrecedence),
+            ("Library locate matches type families to the compiler kind", LibraryLocateTests.TypeFamiliesFollowTheCompilerKind),
+            ("Library locate finds master copies by content name", LibraryLocateTests.MasterCopiesMatchOnContentNames),
+            ("Library locate reports an incomplete search as unknown", LibraryLocateTests.IncompleteSearchIsUnknownNotMissing),
+            ("Library locate hints closed libraries by name prefix only", LibraryLocateTests.ClosedLibraryHintsAreNamePrefixesOnly),
+            ("PLC reference scan skips comments, strings, free text and locals and keeps indices", PlcTagReferenceTests.Scanner),
+            ("PLC reference paths parse and format without indices", PlcTagReferenceTests.Paths),
+            ("PLC symbol model resolves DB, type, tag and opaque members", PlcTagReferenceTests.Model_),
+            ("PLC reference report groups unresolved paths with candidates", PlcTagReferenceTests.Report),
+            ("PLC reference rename rewrites only reviewed broken paths in code", PlcTagReferenceTests.Rename),
             ("Confirmed intent is recorded, compared and never evaluated", TagTableImportTests.ConfirmedIntent),
             ("Change milestones say whether the project edit is complete", TagTableImportTests.ChangeMilestones),
             ("Resolved change outcomes replay and unresolved ones block preparation", TagTableImportTests.ChangeLifecycleRules),
@@ -384,6 +403,7 @@ internal static partial class Program
             ("Intent decision log skips a half-written line", TagTableImportTests.DecisionLogSkipsTornLines),
             ("Worker errors map only the exact Siemens security and license types", WorkerLoopTests.ErrorCodesMatchExactSiemensTypes),
             ("Worker request lines refuse a partial frame at EOF", WorkerLoopTests.BoundedLineRefusesPartialFrames),
+            ("Unescaped XML and non-ASCII request text crosses the UTF-8 pipe exactly, one frame per line", WorkerLoopTests.UnescapedRequestTextCrossesThePipe),
             ("Exact block paths yield their group chain for a direct lookup", BlockPathChainTests.GroupChainIsReadFromExactBlockPaths),
             ("Worker answers an oversize write with a summary and refuses an oversize read", WorkerLoopTests.OversizeWriteIsSummarizedAndOversizeReadIsRefused),
             ("Worker skips the full collect only for a short run of status calls", WorkerLoopTests.LightOperationsCollectOnlyEveryTenth),
@@ -412,19 +432,28 @@ internal static partial class Program
             ("Project upgrade evidence collection records its own failure and never replaces TIA's outcome", ProjectUpgradeRulesTests.EvidenceNeverReplacesTheOutcome),
             ("Project upgrade reconciliation trusts only a completed receipt of the admitted source at the observed layout", ProjectUpgradeRulesTests.ReceiptProvesOnlyACompletedUpgradeAtTheLayout),
             ("Change input sourceRef inlines an artifact-directory file and records its SHA-256", ChangeInputAndCompactionTests.SourceRefInlinesArtifactFileWithHash),
+            ("Change input sourceRef inlines every source_upsert batch item", ChangeInputAndCompactionTests.SourceRefInlinesEveryBatchItem),
+            ("A source_upsert patch keeps its unified diff in change summaries", ChangeInputAndCompactionTests.SourcePatchDiffStaysInSummaries),
             ("Change input xmlRef inlines a committed upload", ChangeInputAndCompactionTests.XmlRefInlinesCommittedUpload),
             ("Change input xmlRef inlines a Classic HMI export for hmi_classic_import and hmi_classic_screen_edit", ChangeInputAndCompactionTests.ClassicHmiXmlRefInlinesTheExportDocument),
             ("Change input references stay inside the artifact directory, bounded, UTF-8 and exclusive of inline text", ChangeInputAndCompactionTests.InputReferencesAreBoundedAndExclusive),
             ("Change results are summarized with compile counts, introduced findings and artifact paths", ChangeInputAndCompactionTests.ChangeViewsAreSummarized),
             ("Change status journals are summarized", ChangeInputAndCompactionTests.ChangeStatusJournalsAreSummarized),
+            ("HMI compile summaries carry a cut listing's total, a cached answer and a bounded finding delta by owner", ChangeInputAndCompactionTests.HmiCompileSummariesCarryTotalsCacheFlagsAndFindingDelta),
+            ("Compile summaries at every detail level say the warnings are incomplete (G-012)", ChangeInputAndCompactionTests.CompileSummariesSayWarningsAreIncomplete),
             ("A tag_set batch summary lists every item", ChangeInputAndCompactionTests.TagBatchSummariesListEveryItem),
             ("detail=standard reduces HMI artifact maps; summaries carry stage timings", ChangeInputAndCompactionTests.DetailLevelsReduceHmiArtifactMaps),
+            ("Classic screen batches above the bridge request are refused with an ordered split that fits", ChangeInputAndCompactionTests.ScreenBatchesAreSizedAgainstTheBridgeRequest),
             ("A project's lock owners are the other Portals that have it open", ProjectLockRulesTests.HoldersAreOtherPortalsWithTheSameProject),
             ("Other Openness clients exclude this worker; only clients in a call are busy", OpennessClientRulesTests.OtherClientsAndBusyClients),
             ("A busy-Portal refusal names the client, marks exited ones and never disconnects", OpennessClientRulesTests.BusyRefusalNamesTheClientAndNeverEvicts),
             ("waitForIdleSeconds is absent or an integer from 0 to 60", OpennessClientRulesTests.WaitSecondsAreBounded),
             ("Only old preparations no worker holds are pruned", StaleChangeDirectoriesTests.OnlyOldUnheldPreparationsArePruned),
             ("Graphical text renders LAD/FBD logic as Boolean statements", GraphicalNetworkTextTests.LadderLogicBecomesBooleanStatements),
+            ("Graphical text renders F-FBD Safety instructions by name, instance and pins", SafetyReviewTests.SafetyInstructionsRenderByNameAndPins),
+            ("Safety change review matches networks by content, not by renumbered ID", SafetyReviewTests.ReviewMatchesNetworksByContent),
+            ("Safety change review shows signatures before and after and requires acceptance", SafetyReviewTests.ReviewShowsSignaturesAndAcceptance),
+            ("Worker guard admits only reads, login, logoff and printout of the safety program", SafetyReviewTests.WorkerGuardAllowsOnlyReviewedSafetyCalls),
             ("Graphical text renders boxes and calls with pin bindings", GraphicalNetworkTextTests.BoxesAndCallsShowPinBindings),
             ("Graphical text renders SCL networks as source text", GraphicalNetworkTextTests.StructuredTextBecomesSclSource),
             ("Typed graphical exports render as text or are refused under seeded mutations", GraphicalNetworkTextRobustnessTests.SeededMutationsAreRenderedOrRefused),
@@ -439,6 +468,7 @@ internal static partial class Program
             ("Software object filter matches group chains from the top of each area", SoftwareObjectFilterTests.GroupChainsMatchFromTheTopOfEachArea),
             ("Software object filter matches full group paths and name prefixes", SoftwareObjectFilterTests.FullGroupPathsAndNamePrefixes),
             ("Software group paths have their own bound and are omitted with include", SoftwareObjectFilterTests.GroupPathsHaveTheirOwnBound),
+            ("Software namePrefix reaches tags and constants, not only tag-table names", SoftwareObjectFilterTests.NamePrefixReachesTagsAndConstants),
             ("Graphical UId renumbering prediction is a fixed point of every native corpus export", GraphicalUidRenumberingTests.NativeExportsAreFixedPointsOfThePrediction),
             ("Graphical UId renumbering orders an inserted series contact like V21", GraphicalUidRenumberingTests.SeriesContactInsertionIsRenumberedInNativeOrder),
             ("Graphical UId renumbering refuses orders it cannot derive and leaves the document unchanged", GraphicalUidRenumberingTests.UnderivableOrdersAreRefused)
@@ -540,6 +570,13 @@ internal static partial class Program
         Check.Equal("inspect", root.GetProperty("operation").GetString());
         Check.Equal("Überlauf", root.GetProperty("arguments").GetProperty("name").GetString());
         Check.Equal(3, root.GetProperty("arguments").GetProperty("nested").GetProperty("count").GetInt32());
+        // XML and non-ASCII text travel unescaped (only JSON's own escapes), so native XML keeps about its size in the 4 MiB request.
+        const string xml = "<Document a=\"1\">Über & 'x'\n</Document>";
+        string frame = BridgeProtocol.EncodeRequest("3", "change_prepare", new { payload = new { xml } });
+        Check.Equal(true, frame.Contains("<Document a=\\\"1\\\">Über & 'x'\\n</Document>", StringComparison.Ordinal));
+        Check.Equal(false, frame.Contains('\n'));
+        using (var xmlDocument = JsonDocument.Parse(frame)) Check.Equal(xml, xmlDocument.RootElement.GetProperty("arguments").GetProperty("payload").GetProperty("xml").GetString());
+        Check.Equal((long)Encoding.UTF8.GetByteCount("\"" + "<a>Ü</a>" + "\""), BridgeProtocol.RequestBytes("<a>Ü</a>"));
         using var defaultArgs = JsonDocument.Parse(BridgeProtocol.EncodeRequest("2", "list", null));
         Check.Equal(JsonValueKind.Object, defaultArgs.RootElement.GetProperty("arguments").ValueKind);
         Check.Equal(0, defaultArgs.RootElement.GetProperty("arguments").EnumerateObject().Count());

@@ -70,6 +70,22 @@ namespace TiaMcp.Openness.V21
                 // then still captured and compared, so the journal says whether the open project holds the original screens.
                 bool compilerUnavailable = ClassicScreenCompileRules.IsTransientPathFailure(compilation);
                 string compileFailure = ClassicScreenCompileRules.RollbackCompileFailure(change.HmiEvidence["baselineCompile"] as JObject, compilation, false);
+                // A cut baseline listing cannot prove the rollback by rows; the full scope comparison below proves it by content.
+                if (compileFailure != null && !compilerUnavailable && ClassicScreenCompileRules.CappedRollbackComparable(change.HmiEvidence["baselineCompile"] as JObject, compilation))
+                {
+                    change.HmiEvidence["rollbackCompileCapped"] = new JObject { ["rowComparison"] = compileFailure,
+                        ["note"] = "The baseline listing was cut at the compiler's display maximum, so its rows were not compared with the rollback compile. The rollback is verified by content: every regular screen, template and pop-up exported after the rollback equals the pre-import capture." };
+                    compileFailure = null;
+                }
+                // Warnings V21 reported only because it recompiled other objects do not make a content-identical rollback unverified.
+                var revealed = compileFailure != null && !compilerUnavailable
+                    ? ClassicScreenCompileRules.RollbackRevealedWarnings(change.HmiEvidence["baselineCompile"] as JObject, compilation, ClassicScreenCompileRules.EditedScreenNames(change.Payload)) : null;
+                if (revealed != null)
+                {
+                    change.HmiEvidence["rollbackRevealedWarnings"] = new JObject { ["rowComparison"] = compileFailure, ["warnings"] = revealed,
+                        ["note"] = "Errors equal the baseline; the rollback compile added only warnings outside the attempted screens, which V21 reports for objects it recompiles. The rollback is verified by content: every regular screen, template and pop-up exported after the rollback equals the pre-import capture." };
+                    compileFailure = null;
+                }
                 if (compileFailure != null && !compilerUnavailable) throw new BridgeException("RecoveryRequired", compileFailure);
                 if (!compilerUnavailable) change.Stages.Add("hmi_rollback_compiled");
                 var after = CaptureHmiEngineeringScope(change, project, "rollback");
