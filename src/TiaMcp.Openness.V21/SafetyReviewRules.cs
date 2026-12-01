@@ -124,6 +124,9 @@ namespace TiaMcp.Openness.V21
                 if (block["unchangedNetworks"] != null) text.AppendLine("  Unchanged networks: " + block.Value<int>("unchangedNetworks"));
                 text.AppendLine();
             }
+            foreach (var detail in (review["details"] as JArray ?? new JArray()).OfType<JObject>())
+                text.AppendLine("Detail " + detail.Value<string>("role") + ": " + detail.ToString(Newtonsoft.Json.Formatting.None));
+            if (review["details"] is JArray { Count: > 0 }) text.AppendLine();
             text.AppendLine("ACCEPTANCE REQUIRED: " + review.Value<string>("acceptance"));
             return text.ToString();
         }

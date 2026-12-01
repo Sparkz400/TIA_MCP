@@ -152,6 +152,29 @@ namespace TiaMcp.Openness.V21
             }
         }
 
+        /// <summary>One block of a PLC before or after a call that generates blocks (safety_fio_status_block_generate).</summary>
+        internal sealed class BlockRow
+        {
+            internal string Path, Name, Language, Modified;
+            internal int Number;
+        }
+
+        /// <summary>The blocks a call created, removed or changed (another modification time, language or number), by path.</summary>
+        internal static JObject BlockListChanges(IEnumerable<BlockRow> before, IEnumerable<BlockRow> after)
+        {
+            var old = before.GroupBy(row => row.Path, StringComparer.Ordinal).ToDictionary(group => group.Key, group => group.First(), StringComparer.Ordinal);
+            var now = after.GroupBy(row => row.Path, StringComparer.Ordinal).ToDictionary(group => group.Key, group => group.First(), StringComparer.Ordinal);
+            JObject Row(BlockRow row) => new JObject { ["path"] = row.Path, ["name"] = row.Name, ["programmingLanguage"] = row.Language, ["number"] = row.Number };
+            var changed = now.Values.Where(row => old.TryGetValue(row.Path, out var was) && (was.Modified != row.Modified || was.Language != row.Language || was.Number != row.Number))
+                .OrderBy(row => row.Path, StringComparer.Ordinal).Select(row => { var item = Row(row); item["modifiedBefore"] = old[row.Path].Modified; item["modifiedAfter"] = row.Modified; return item; });
+            return new JObject
+            {
+                ["created"] = new JArray(now.Values.Where(row => !old.ContainsKey(row.Path)).OrderBy(row => row.Path, StringComparer.Ordinal).Select(Row)),
+                ["changed"] = new JArray(changed),
+                ["removed"] = new JArray(old.Values.Where(row => !now.ContainsKey(row.Path)).OrderBy(row => row.Path, StringComparer.Ordinal).Select(Row)),
+            };
+        }
+
         // Block number ranges of SafetySettings.AssignmentOfBlockNumbers: FB, FC and DB, each from..to.
         internal sealed class NumberRange
         {

@@ -425,6 +425,16 @@ includes the retained native V21 server fixture, but does not qualify a newly bu
 native worker. Broader communication connection engineering is tracked separately
 in the [D08 plan](../plans/expansion-plans/communication-connections.md).
 
+### Same-named sibling items in the preservation manifest
+
+Sibling device items may share a name (several identical submodules of a PROFINET GSD device, a PC station's CP and its application), and so a canonical hardware path. The preservation manifest gives each such sibling a unique row path with `[n]` (1-based, native order), as `device_inventory` does; its descendants follow that path, and the row keeps `canonicalPath`. Owner references in the manifest use the row path. The manifest is checked at prepare, before anything is written:
+
+- a manifest without unique, nonempty, control-free row paths refuses with `HardwarePreservationUnavailable`;
+- a payload path that names same-named siblings, or an item below one of them, refuses with `AmbiguousTarget` and lists the `[n]` rows: change routes select hardware by canonical path and cannot tell them apart, so rename the siblings in TIA Portal first;
+- `hardware_plug` under a name the container already holds refuses with `ObjectExists` (best effort: whether V21 lets a plugged module take a sibling's name is not verified natively).
+
+A same-named sibling that a change adds or removes renumbers its group, so the comparison after the write reports the renumbered rows and fails closed.
+
 ## Configured communication connections
 
 `connection_inspect` reads `CommunicationManagement.Connections` of every hardware

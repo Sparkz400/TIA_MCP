@@ -8194,7 +8194,8 @@
           "2026-10-28: natively qualified on a CPU 1511F-1 PN with an ET 200SP station and two F-DI in an owned scratch under TIA Portal V21 Update 3 (local.safety_changes.20261028); the scratch's generated user holds Full access including fail-safe (failsafeRuntimeAccess). Exact F-PLC, runtime group Main_Safety_RTG1 and program signatures, explicit gaps, truncation at maxItems 1; a standard PLC is refused (UnsupportedCapability).",
           "Bounded public-API coverage; see target_capabilities and operation documentation.",
           "The 17 October shared inspection-value repair bounds recursive display, excludes sensitive attribute getters, rejects duplicate metadata identities and distinguishes incomplete values/projections. It also changes software-unit relation display in the shared engineering fingerprint; that fingerprint remains incomplete metadata evidence. Linked synthetic-routine tests do not compile the native worker or qualify this source. Retained historical evidence is unchanged; repeat SDK/native qualification.",
-          "Reserved F-block ranges and F-block usage (added 1 December, offline tests only): blockNumberAssignment reads SafetySettings.AssignmentOfBlockNumbers (ManagementMode, FB/FC/DB from..to); includeBlocks lists standard blocks numbered inside those ranges and every F-block with runtime-group roles; fBlockUsage classifies each F-block from its own native cross-references (calledFromSafetyProgram, referencedOutsideSafetyProgram, notReferenced, unknown). Cross-references reflect the last compile; the generated F-runtime-group OB names none (G-009). Not natively exercised."
+          "Reserved F-block ranges and F-block usage (added 1 December, offline tests only): blockNumberAssignment reads SafetySettings.AssignmentOfBlockNumbers (ManagementMode, FB/FC/DB from..to); includeBlocks lists standard blocks numbered inside those ranges and every F-block with runtime-group roles; fBlockUsage classifies each F-block from its own native cross-references (calledFromSafetyProgram, referencedOutsideSafetyProgram, notReferenced, unknown). Cross-references reflect the last compile; the generated F-runtime-group OB names none (G-009). Not natively exercised.",
+          "fioTagCheck (added 1 December, offline tests only): the F-I/O section of safety_review, every I/O operand of the user F-blocks matched with F-module user data, PROFIsafe frame, standard module or unassigned, plus unused F-I/O. Not natively exercised."
         ]
       },
       "qualification": {
@@ -8211,6 +8212,51 @@
       },
       "prerequisites": [
         "TIA V21 and authorized Windows user for native operations",
+        "Applicable native services and project protection state"
+      ],
+      "acceptanceCriteria": [
+        "AC-identity",
+        "AC-completeness",
+        "AC-evidence"
+      ]
+    },
+    {
+      "featureId": "safety_review",
+      "domain": "safety",
+      "title": "Review the safety program offline: F-I/O operands, acknowledgments, unreported outputs and unused objects",
+      "mcpTools": [
+        "safety_review"
+      ],
+      "changeKind": null,
+      "api": {
+        "status": "available",
+        "reasons": [
+          "V21 SafetyAdministration (RuntimeGroups, ProgramSignatures), PlcBlock.Export of user F-LAD/F-FBD blocks, PlcTag LogicalAddress/IsSafety, DeviceItem.Addresses with Failsafe_FDestinationAddress, Failsafe_F_CRC_Length and Failsafe_FIODBName, DeviceItem.Channels with Channel.GetAttributeInfos, and Startdrive DriveObject.Telegrams (SafetyTelegram)."
+        ]
+      },
+      "implementation": {
+        "status": "partial",
+        "limitations": [
+          "Added 1 December 2026, offline tests only (SafetyIoRules, SafetyProgramRules on hand-written F-FBD fixtures); not natively exercised.",
+          "Each I/O operand of the user F-blocks (absolute or through a PLC tag) is matched with the configured address ranges the PLC owns or may own: F-module user data, PROFIsafe frame, standard module (critical), unassigned or straddling two items. F-module user data is derived from the range length minus the PROFIsafe trailer of Failsafe_F_CRC_Length (status/control byte and CRC behind the user data); a drive's PROFIsafe telegram 30 holds its user data in the first word. Without a readable CRC length the verdict is fModuleSplitUndetermined.",
+          "Acknowledgment inputs (ACK, ACK_GLOB, ACK_REI and inputs starting with ack, never ACK_NEC or ACK_REQ) and diagnostic outputs of FDBACK, ESTOP1, SFDOOR, EV1oo2DI and TWO_H_EN are followed inside one block; a block input or output is named, not traced to the caller.",
+          "Unused F-I/O is reported only when every user F-block was read; F-block usage rests on cross-references of the last compile (G-009). Failsafe channel attributes are listed as TIA names them, per Channel object and per module attribute with a channel suffix; which object carries the sensor evaluation is not natively verified.",
+          "safety_inspect fioTagCheck returns the F-I/O section of the same review.",
+          "Channel view (fChannels: 1oo2 pairs derived as n and n + half, 1oo1 and deactivated channels, discrepancy and sensor supply, derived channel bits and UnusedActiveFChannel when every F-block was read) and PROFIsafe address uniqueness (Failsafe_FDestinationAddress of F-modules, p9610 of drives with a PROFIsafe telegram). Channel attributes as read natively on 1 December 2026 on ET 200SP F-DI/F-DQ channel objects; F-channel activation is read-only (G-016)."
+        ]
+      },
+      "qualification": {
+        "status": "unverified",
+        "evidenceIds": []
+      },
+      "availability": {
+        "status": "conditional",
+        "reasons": [
+          "Catalog entry is not a current-target authorization or availability result."
+        ]
+      },
+      "prerequisites": [
+        "TIA V21 with STEP 7 Safety and an authorized Windows user for native operations",
         "Applicable native services and project protection state"
       ],
       "acceptanceCriteria": [
@@ -11831,6 +11877,54 @@
       ]
     },
     {
+      "featureId": "change.safety_fio_status_block_generate",
+      "domain": "safety",
+      "title": "Regenerate a runtime group's global F-I/O status block",
+      "mcpTools": [
+        "change_prepare",
+        "change_apply",
+        "change_status",
+        "change_restore"
+      ],
+      "changeKind": "safety_fio_status_block_generate",
+      "api": {
+        "status": "available",
+        "reasons": [
+          "V21 Siemens.Engineering.Safety RuntimeGroup.GenerateGlobalFIOStatusBlock() returning a PlcBlock (\"Creates a global F-I/O status block or overrides it if it already exists\", Siemens.Engineering.Safety.xml)."
+        ]
+      },
+      "implementation": {
+        "status": "partial",
+        "limitations": [
+          "Added 1 December 2026, offline tests only; not natively exercised. Payload: safetyAcknowledged: true and runtimeGroupName (one F-runtime group of the PLC by exact name), optionally safetyCredential with vaultName for a password-protected safety program.",
+          "Apply logs on with the credential reference when TIA is not logged on, calls the method, lists every block the call created or changed (by path and modification time), exports the returned block, compiles every device, reads the signatures after and writes the safety-change-review.v1 record. An overwritten block's previous version stays in the checkpoint archive. Nothing accepts, validates or signs the safety program.",
+          "The worker safety guard admits GenerateGlobalFIOStatusBlock beside the reads, login, logoff and printout; every other Siemens.Engineering.Safety method stays refused."
+        ]
+      },
+      "qualification": {
+        "status": "unverified",
+        "evidenceIds": []
+      },
+      "availability": {
+        "status": "conditional",
+        "reasons": [
+          "Catalog entry is not a current-target authorization or availability result."
+        ]
+      },
+      "prerequisites": [
+        "TIA V21 with STEP 7 Safety and an authorized Windows user for native operations",
+        "Applicable native services and project protection state"
+      ],
+      "acceptanceCriteria": [
+        "AC-identity",
+        "AC-preserve",
+        "AC-preview",
+        "AC-native",
+        "AC-recovery",
+        "AC-evidence"
+      ]
+    },
+    {
       "featureId": "change.project_simulation_enable",
       "domain": "simulation",
       "title": "Change project simulation compilation settings",
@@ -13198,7 +13292,8 @@
           "The 17 October shared inspection-value repair bounds recursive display, excludes sensitive attribute getters, rejects duplicate metadata identities and distinguishes incomplete values/projections. It also changes software-unit relation display in the shared engineering fingerprint; that fingerprint remains incomplete metadata evidence. Linked synthetic-routine tests do not compile the native worker or qualify this source. Retained historical evidence is unchanged; repeat SDK/native qualification.",
           "A LogicalAddress change to an absolute input or output address inside the address range of an F-I/O the PLC owns, or may own, refuses at prepare and again before the native write with SafetyBoundary (TIA would make the tag a safety tag); nothing is written (1 November 2026; rechecked natively in local.safety.fio-routes.20261101).",
           "Compile verification (since 7 November 2026, #221): with compile=true the change's compile scope is compiled after the checkpoint and before the mutation, and apply fails only on an introduced or worsened error, a changed compile scope or incomplete diagnostics; unchanged findings elsewhere in that scope are listed in compile.baselineComparison (existing, resolved, introduced) and compilerSucceeded reports the compiler result separately (local.compile-baseline.unrelated-errors.20261107).",
-          "Safety tags are refused, with one exception: a single tag_set with safetyAcknowledged=true and attributes holding only Name renames one (never inside items; safety offline program writable; safetyBefore, safetyTagRename and a warning in the preview; safetyAfter on the applied change). Qualified natively on an owned F-CPU for a PROFIsafe telegram tag no safety block uses (local.safety.tag-rename.20261111) and for a Bool telegram tag that one F-FBD network of the main safety block reads (local.safety.tag-rename-used.20261111): the block followed the rename and the offline signatures were unchanged in both runs. Other uses of a safety tag are not qualified, and nothing validates or accepts the safety program."
+          "Safety tags are refused, with one exception: a single tag_set with safetyAcknowledged=true and attributes holding only Name renames one (never inside items; safety offline program writable; safetyBefore, safetyTagRename and a warning in the preview; safetyAfter on the applied change). Qualified natively on an owned F-CPU for a PROFIsafe telegram tag no safety block uses (local.safety.tag-rename.20261111) and for a Bool telegram tag that one F-FBD network of the main safety block reads (local.safety.tag-rename-used.20261111): the block followed the rename and the offline signatures were unchanged in both runs. Other uses of a safety tag are not qualified, and nothing validates or accepts the safety program.",
+          "A single tag_set with safetyAcknowledged and LogicalAddress alone (added 1 December, offline tests only) moves a tag the safety program uses (a safety tag, or a standard tag a readable user F-block uses) into the user data of an F-module or PROFIsafe telegram the F-PLC owns, in the same direction; the moved tag must read back as a safety tag. Safety login route, signatures before and after and the review record as for F-block changes. Not natively exercised."
         ]
       },
       "qualification": {
@@ -13932,7 +14027,8 @@
           "Hardware preservation manifests now require unique nonempty string paths and object rows before comparison; malformed rows cannot be filtered away. This guard has portable linked-source regression evidence only; the changed native worker still needs SDK build and native qualification.",
           "Changed scalar-write guards require unique access metadata, known scalar types, complete batch preflight, fresh per-setter checks and exact typed readback. Null values require one explicit SupportedTypes entry. Linked-production synthetic tests do not qualify the real SDK or native preservation/recovery; historical evidence references are retained.",
           "The 17 October shared inspection-value repair bounds recursive display, excludes sensitive attribute getters, rejects duplicate metadata identities and distinguishes incomplete values/projections. It also changes software-unit relation display in the shared engineering fingerprint; that fingerprint remains incomplete metadata evidence. Linked synthetic-routine tests do not compile the native worker or qualify this source. Retained historical evidence is unchanged; repeat SDK/native qualification.",
-          "Project-wide device compilation now uses exact device-path-v1 identities with complete service preflight and post-compile scope checks; changed native routes require SDK and product qualification. Independent device-inventory qualification is implemented for safety scratch and encoder hardware only."
+          "Project-wide device compilation now uses exact device-path-v1 identities with complete service preflight and post-compile scope checks; changed native routes require SDK and product qualification. Independent device-inventory qualification is implemented for safety scratch and encoder hardware only.",
+          "With safetyAcknowledged (added 1 December, offline tests only) the start address of an F-module on the selected F-PLC's F-source may change; drives' PROFIsafe telegrams stay refused. The preview lists safety-program operands left on the old range and the F-parameter signatures; apply reads them back, compiles every device and writes the review record. Not natively exercised."
         ]
       },
       "qualification": {
