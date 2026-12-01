@@ -359,9 +359,10 @@ fed from a standard DB and a coil writing a tag on the standard device's output 
   user-data length of an F-module is derived. Read `GetAttributeInfos` of a `Channel` of the F-DI: if no attribute
   gives the channel's or value status's bit address, add a gap entry to the register (the editor shows them in the module's
   "IO tags" tab); if one does, use it instead of the derivation.
-- [ ] **F-channel activation write (G-016):** on an owned F-DQ 8x24VDC PP HF and F-DI 8x24VDC HF, read the
-  access mode of `Failsafe_Activated` per channel and try `SetAttribute` once on the scratch; withdraw G-016 if it
-  is writable. Record the enum names behind `Failsafe_SensorEvaluation` 0/1 and `Failsafe_SensorSupply` 0..8
+- [ ] **F-channel activation (G-016, withdrawn 1 December):** the F-DQ 8x24VDC PP HF always activates its channels
+  (editor tooltip), so its read-only `Failsafe_Activated` is no gap. On an owned F-DI 8x24VDC HF, whose channels can be
+  deactivated, read the access mode of `Failsafe_Activated` and try `SetAttribute` once on the scratch; reopen G-016
+  only if that write is refused. Record the enum names behind `Failsafe_SensorEvaluation` 0/1 and `Failsafe_SensorSupply` 0..8
   (8 is probably the external sensor supply) and whether `p9610` of a G120C reads through `Parameters` or only
   `ReadParameters`; compare `safety_review` `fChannels` (pairs, unused active channels) and `profisafeAddresses`
   with the editor.

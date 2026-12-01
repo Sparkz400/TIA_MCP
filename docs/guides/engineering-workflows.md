@@ -1220,9 +1220,10 @@ n plus half the channel count, the ET 200SP F-DI layout; derived, not read),
 behavior, sensor supply, the derived bit in the module's user data (channel n is bit n)
 and whether a safety-program operand uses it (in a 1oo2 pair the lower channel's bit).
 An activated channel that no operand uses is an `UnusedActiveFChannel` finding, only
-when every user F-block was read. The tool cannot deactivate such a channel: the
-public API declares `Failsafe_Activated` read-only on F-channels
-([G-016](../reference/openness-gaps.md#g-016-activate-or-deactivate-a-channel-of-an-f-io-module)).
+when every user F-block was read. A channel whose `Failsafe_Activated` is read-only is
+always activated on that module (the editor greys the option out), so it is listed under
+`unusedAlwaysActiveChannels` for information and is not a finding
+([G-016](../reference/openness-gaps.md#g-016-activate-or-deactivate-a-channel-of-an-f-io-module), withdrawn).
 
 **PROFIsafe addresses.** `profisafeAddresses` lists the PROFIsafe destination address
 of every F-module on the PLC's ranges (`Failsafe_FDestinationAddress`) and of every
