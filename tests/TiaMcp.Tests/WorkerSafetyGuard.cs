@@ -32,6 +32,55 @@ internal static class WorkerSafetyGuard
     {
         Verify(path, Boundary, ProcessType, inspectOutsideBoundary: true, OwnedBoundary, PortalType);
         VerifyNoExportCall(path, "Siemens.Engineering.Hmi.TextGraphicList.GraphicList");
+        VerifyNoSafetyWeakening(path);
+    }
+
+    // The safety policy, in metadata: the worker may log on to and off from the safety offline program (an F-block change), but
+    // never sets, changes or revokes the safety password, allows disabling safety mode, writes the safety access protection, the
+    // block number ranges or any safety setting, or cleans up the F-compile result. Any such call anywhere in the worker fails.
+    internal static readonly (string Type, string Method)[] SafetyWeakening =
+    [
+        ("Siemens.Engineering.Safety.SafetyAdministration", "SetSafetyOfflineProgramPassword"),
+        ("Siemens.Engineering.Safety.SafetyAdministration", "RevokeSafetyOfflineProgramPassword"),
+        ("Siemens.Engineering.Safety.SafetyAdministration", "SetAttribute"),
+        ("Siemens.Engineering.Safety.SafetyAdministration", "SetAttributes"),
+        ("Siemens.Engineering.Safety.SafetySettings", "set_SafetyModeCanBeDisabled"),
+        ("Siemens.Engineering.Safety.SafetySettings", "set_ActivationOfFChangeHistory"),
+        ("Siemens.Engineering.Safety.SafetySettings", "set_SafetySystemVersion"),
+        ("Siemens.Engineering.Safety.SafetySettings", "CleanSystemGeneratedObjects"),
+        ("Siemens.Engineering.Safety.SafetySettings", "SetAttribute"),
+        ("Siemens.Engineering.Safety.SafetySettings", "SetAttributes"),
+        ("Siemens.Engineering.Safety.GlobalSettings", "SafetyModificationsPossible(Boolean)"),
+        ("Siemens.Engineering.Safety.GlobalSettings", "SetAttribute"),
+        ("Siemens.Engineering.Safety.GlobalSettings", "SetAttributes"),
+        ("Siemens.Engineering.Safety.AssignmentOfBlockNumbers", "set_"),
+        ("Siemens.Engineering.Safety.AssignmentOfBlockNumbers", "SetAttribute"),
+        ("Siemens.Engineering.Safety.RuntimeGroup", "set_"),
+        ("Siemens.Engineering.Safety.RuntimeGroup", "Delete"),
+        ("Siemens.Engineering.Safety.RuntimeGroup", "SetAttribute"),
+    ];
+
+    internal static void VerifyNoSafetyWeakening(string path)
+    {
+        using var stream = File.OpenRead(path);
+        using var pe = new PEReader(stream);
+        var metadata = pe.GetMetadataReader();
+        var names = new TypeNames(metadata);
+        var violations = new List<string>();
+        foreach (var methodHandle in metadata.MethodDefinitions)
+        {
+            var method = metadata.GetMethodDefinition(methodHandle);
+            if (method.RelativeVirtualAddress == 0) continue;
+            foreach (var instruction in TokenInstructions(pe.GetMethodBody(method.RelativeVirtualAddress).GetILBytes() ?? []))
+            {
+                var target = names.Describe(instruction.Handle);
+                if (target.MethodName is null) continue;
+                foreach (var (type, member) in SafetyWeakening)
+                    if (target.Description.StartsWith(type + "." + member, StringComparison.Ordinal))
+                        violations.Add(names.Name(method.GetDeclaringType()) + "." + metadata.GetString(method.Name) + " -> " + target.Description);
+            }
+        }
+        if (violations.Count > 0) throw new InvalidOperationException("The worker weakens safety protection:" + Environment.NewLine + string.Join(Environment.NewLine, violations));
     }
 
     // Metadata only: cover every compiled helper/lambda, including inspection exports.

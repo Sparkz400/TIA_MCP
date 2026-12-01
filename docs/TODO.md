@@ -281,12 +281,55 @@ A rebuild of a field PLC warned that 105 standard blocks (a vendor library's FBs
 DBs) lie in the number range reserved for the safety program. The tools could list every block number
 (`software_inspect include=blocks`) but not the reserved range itself.
 
-- [ ] **Read the reserved F-block ranges:** `safety_inspect` lists the scalar `SafetySettings` attributes
+- [x] **Read the reserved F-block ranges:** `safety_inspect` lists the scalar `SafetySettings` attributes
   only. V21's public API also has `SafetySettings.AssignmentOfBlockNumbers` with `FromFB`/`ToFB`,
   `FromFC`/`ToFC`, `FromDB`/`ToDB` and `ManagementMode` (installed `PublicAPI/V21/net48/Siemens.Engineering.Safety.xml`),
   so this is not an Openness gap. Read it, and report the standard blocks whose numbers fall inside
   (the compiler's "reserved for the safety program" warning). Writing the range stays out of scope: it is a
-  safety setting.
+  safety setting. Done on 1 December, offline only: `safety_inspect` always reports `blockNumberAssignment`,
+  and `includeBlocks: true` lists `standardBlocksInSafetyRanges` ([guide](guides/engineering-workflows.md#editing-the-safety-program));
+  the native check is in [safety program editing](#safety-program-editing-1-december).
+
+## Safety program editing (1 December)
+
+A rebuild of a field F-CPU warned that an F-block was not used in the safety program, that a global F-I/O
+status block might no longer match the changed F-I/O configuration, and that standard blocks lay in the
+safety number range. The F-block route of the ordinary block kinds, the safety program login through a
+credential reference, the delete of an unused F-block, the F-block listing of `safety_inspect` and the
+review record were built offline on 1 December
+([guide](guides/engineering-workflows.md#editing-the-safety-program)); the worker never sets or revokes a
+safety password or writes a safety setting (`WorkerSafetyGuard.VerifyNoSafetyWeakening`). None of it has run
+natively. Native checks on an owned F-CPU fixture (for example CPU 1511F-1 PN with ET 200SP F-DI, a main
+safety block with two F-FBD networks, one F-FB with an instance F-DB called from it, one F-FC called by nothing,
+and a standard FB numbered inside the FB range):
+
+- [ ] **Reserved ranges:** `safety_inspect includeBlocks` reads `ManagementMode` and the six bounds in both
+  `FixedRange` and `FSystemManaged` mode, and lists the standard FB inside the range; record what the bounds
+  hold in `FSystemManaged` mode.
+- [ ] **F-block usage:** `fBlockUsage` classifies the main safety block and its instance DB as `runtimeGroup`,
+  the called F-FB and its instance F-DB as `calledFromSafetyProgram`, and the uncalled F-FC as `notReferenced`;
+  check that each F-block's own cross-references name its callers (UsedBy) as the code assumes, before and after
+  a compile.
+- [ ] **Text of F-blocks:** export a real F-FBD and F-LAD network with `ESTOP1`, `ACK_GL` and an F-FB call and
+  compare `block_read render=text` with the synthetic fixture of `tests/TiaMcp.Tests/SafetyReviewTests.cs`;
+  keep the export as a fixture.
+- [ ] **Graphical edits of an F-block:** `graphical_operand_set`, `graphical_network_patch`,
+  `graphical_network_insert` and `call_parameter_set` with `safetyAcknowledged` on the main safety block:
+  import, native-preservation readback, compile of every device, signatures changed in `safetyAfter`,
+  `safety-review.json` naming the changed network, and `change_restore` back to the old signatures.
+- [ ] **block_import_xml of F-blocks:** the same with `safetyAcknowledged`, and refusals of mixed and unflagged
+  documents.
+- [ ] **Safety program login:** with a safety program password set, prepare without a credential refuses with
+  `SafetyLoginRequired` and guidance; with a stored `safetyCredential` the apply logs on, changes, compiles,
+  saves and logs off (`safety_program_logged_on`/`_logged_off`, `safetyAfter.isLoggedOn` false); a wrong
+  stored password ends `not_applied` with `SafetyLoginFailed` and nothing saved. Check whether TIA marks the
+  project modified on a login alone, and whether the compile needs the login.
+- [ ] **Delete an unused F-block:** `block_delete` with `safetyAcknowledged` deletes the uncalled F-FC (check that
+  `PlcBlock.Delete` is accepted for an F-block and which generated blocks the scan lists as skipped), and refuses
+  the called F-FB (`DependencyExists`), the main safety block and its instance DB (`SafetyBoundary`).
+- [ ] **Global F-I/O status block:** `RuntimeGroup.GenerateGlobalFIOStatusBlock()` is public in V21 ("creates a
+  global F-I/O status block or overrides it if it already exists"). Decide whether a change kind should
+  regenerate it after an F-I/O change (the second field warning), and qualify it with signatures before and after.
 
 ## Slow batch changes (30 November)
 

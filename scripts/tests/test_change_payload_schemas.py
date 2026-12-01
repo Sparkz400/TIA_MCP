@@ -93,6 +93,19 @@ CASES = [
     ("testsuite_application_import", {"sourcePath": "C:/a.tat", "expectedTestSetNames": ["x"]}, False),
     ("plc_compile", {}, True),
     ("plc_compile", {"a": 1}, False),
+    # F-block route (SafetyEditRules.cs): safetyAcknowledged true on a single edit, never beside items; safetyCredential only with it.
+    ("graphical_operand_set", {"blockName": "F_Main", "networkId": "3", "accessUid": "21", "components": ["Ack"], "safetyAcknowledged": True}, True),
+    ("graphical_operand_set", {"blockName": "F_Main", "networkId": "3", "accessUid": "21", "components": ["Ack"], "safetyAcknowledged": False}, False),
+    ("graphical_network_patch", {"items": [{"blockName": "F_Main", "networkId": "3", "removeUids": ["21"]}], "safetyAcknowledged": True}, False),
+    ("block_delete", {"blockName": "F_Old", "safetyAcknowledged": True, "dependencyPolicy": "rejectReferenced"}, True),
+    ("block_delete", {"blockName": "F_Old", "safetyAcknowledged": True, "safetyCredential": {
+        "schemaVersion": "protected-credential-reference.v1", "vaultId": "0" * 31 + "1", "credentialId": "0" * 31 + "2",
+        "bindingSha256": "a" * 64, "cipherSha256": "b" * 64}}, True),
+    ("block_delete", {"blockName": "F_Old", "safetyCredential": {
+        "schemaVersion": "protected-credential-reference.v1", "vaultId": "0" * 31 + "1", "credentialId": "0" * 31 + "2",
+        "bindingSha256": "a" * 64, "cipherSha256": "b" * 64}}, False),
+    ("block_delete", {"blockName": "F_Old", "safetyAcknowledged": True, "safetyCredential": "plaintext"}, False),
+    ("block_import_xml", {"xml": "<Document />", "expectedBlockNames": ["F_Main"], "safetyAcknowledged": True}, True),
 ]
 
 # Inline kinds without an example yet, each with the reason. A kind leaves this list by getting an example.

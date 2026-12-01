@@ -43,7 +43,8 @@ namespace TiaMcp.Openness.V21
             if (change.Kind == "hmi_engineering" || HmiEngineeringRules.IsAdmittedKind(change.Kind)) return CompileHmiEngineeringChange(change, project);
             if (change.Kind == "hmi_text_list_import") return CompileHmiTextListTarget(project, (JObject)change.Payload["target"]);
             if (IsCompileOnlyKind(change.Kind) && change.Kind != "plc_compile") return CompileOnly(change, project);
-            if (CompileOnlyRules.CompilesEveryDevice(change.Kind) || PlcAlarmProjectKinds.Contains(change.Kind))
+            // An F-block change compiles every device like safety_import_xml, so generated F-blocks such as the F-compiler DB stay consistent.
+            if (CompileOnlyRules.CompilesEveryDevice(change.Kind) || PlcAlarmProjectKinds.Contains(change.Kind) || IsSafetyBlockChange(change))
                 return CompileDeviceProject(project, null, DeviceCompilation.ComparisonMessageBudget);
             var plc = SelectPlc(change.Selector);
             // Change compiles are compared or judged complete, so they list every finding (see DeviceCompilation.ComparisonMessageBudget).

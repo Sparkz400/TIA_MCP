@@ -680,6 +680,7 @@ count += BatchBlockIndexChecks.Run();
 count += BatchSharedScanChecks.Run();
 count += SourcePatchChecks.Run();
 count += SafetyTagRenameChecks.Run();
+count += SafetyEditChecks.Run();
 count += DriveObjectChecks.Run();
 count += SafetyDriveGuardChecks.Run();
 count += ChangeArgumentsChecks.Run();
