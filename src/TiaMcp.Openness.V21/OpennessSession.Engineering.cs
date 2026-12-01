@@ -92,7 +92,7 @@ namespace TiaMcp.Openness.V21
                     foreach (var info in entry.Item.GetAttributeInfos().Where(info => !IsSensitiveAttribute(info.Name)).Take(max))
                     {
                         var attribute = new JObject { ["name"] = info.Name, ["access"] = info.AccessMode.ToString(),
-                            ["supportedTypes"] = new JArray(info.SupportedTypes.Select(type => type.FullName)), ["writeSupportedByBridge"] = HardwareWriteAttributes.Contains(info.Name) };
+                            ["supportedTypes"] = new JArray(info.SupportedTypes.Select(type => type.FullName)), ["writeSupportedByBridge"] = HardwareAttributeKindWrites.Contains(info.Name) };
                         if ((info.AccessMode & EngineeringAttributeAccessMode.Read) != 0)
                         {
                             try { attribute["value"] = ChangeScalar(entry.Item.GetAttribute(info.Name)); }
@@ -109,7 +109,7 @@ namespace TiaMcp.Openness.V21
             result["subnets"] = new JArray(project.Subnets.Take(max).Select(subnet => new JObject { ["name"] = subnet.Name, ["typeIdentifier"] = subnet.TypeIdentifier }));
             result["truncated"] = budget.Truncated || items.Length > max;
             result["sensitiveAttributesExcluded"] = true;
-            result["hardwareWriteAllowlist"] = new JArray(HardwareWriteAttributes.OrderBy(v => v, StringComparer.Ordinal));
+            result["hardwareWriteAllowlist"] = new JArray(HardwareAttributeKindWrites.OrderBy(v => v, StringComparer.Ordinal));
             result["networkWriteAllowlist"] = new JArray(NetworkWriteAttributes.OrderBy(v => v, StringComparer.Ordinal));
             return result;
         }

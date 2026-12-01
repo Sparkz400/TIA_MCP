@@ -40,7 +40,10 @@ namespace TiaMcp.Openness.V21
             if (change.Kind == "hmi_dynamization_create") return PrepareHmiEngineeringMutation(change, project);
             if (change.Kind == "hmi_event_handler_create") return PrepareHmiEngineeringMutation(change, project);
             if (change.Kind == "hmi_text_list_import") return PrepareHmiTextListImportMutation(change, project);
-            if (ChangeBatchRules.IsBatch(change.Kind, change.Payload)) return PrepareChangeBatch(change, project);
+            // An F-block is never changed by a batch: safetyAcknowledged beside items (or inside an item, BatchIndex) refuses here.
+            if (Array.IndexOf(SafetyEditRules.Kinds, change.Kind) >= 0) SafetyEditRules.Requested(change.Kind, change.Payload, change.BatchIndex != null);
+            // hardware_port_connect handles its own items (a cabling list, PnTopologyRules): the shared batch takes one software scope.
+            if (change.Kind != "hardware_port_connect" && ChangeBatchRules.IsBatch(change.Kind, change.Payload)) return PrepareChangeBatch(change, project);
             var payload = change.Payload;
             var preview = new JObject { ["effects"] = new JArray(), ["warnings"] = new JArray() };
             var effects = (JArray)preview["effects"];
@@ -257,8 +260,18 @@ namespace TiaMcp.Openness.V21
                 {
                     var item = ChangeHardware(project, payload);
                     change.AttributeTarget = item.Item;
-                    HardwareEngineeringRules.RequireProfileWritable(ReadItemProfile(item.Item, out string profilePath), profilePath, null, ChangeObject(payload, "attributes").Properties().Select(property => property.Name));
-                    preview["attributeChanges"] = PrepareAttributes(item.Item, ChangeObject(payload, "attributes"), HardwareWriteAttributes);
+                    var requested = ChangeObject(payload, "attributes");
+                    if (PnTopologyRules.ReplacementAttributes.Any(name => requested[name] != null))
+                    {
+                        var network = item.Item.GetService<NetworkInterface>();
+                        bool controller = network != null && network.IoControllers.Count != 0;
+                        bool? replacement = controller && Declares(item.Item, PnTopologyRules.DeviceReplacement) && item.Item.GetAttribute(PnTopologyRules.DeviceReplacement) is bool value ? value : (bool?)null;
+                        PnTopologyRules.RequireReplacementRequest(requested, controller, replacement);
+                        ((JArray)preview["warnings"]).Add("Device replacement without exchangeable medium needs the topology (port interconnections) of every IO device that supports it; hardware_inspect topology: true lists the devices the compile would warn about. " +
+                            "These two interface attributes are written natively but were not exercised natively yet; the readback and the device compile decide.");
+                    }
+                    HardwareEngineeringRules.RequireProfileWritable(ReadItemProfile(item.Item, out string profilePath), profilePath, null, requested.Properties().Select(property => property.Name));
+                    preview["attributeChanges"] = PrepareAttributes(item.Item, requested, HardwareAttributeKindWrites);
                     effects.Add(new JObject { ["hardwarePath"] = item.Path });
                     break;
                 }
@@ -305,6 +318,12 @@ namespace TiaMcp.Openness.V21
                     effects.Add(new JObject { ["hardwarePath"] = payload["hardwarePath"].DeepClone(), [DriveObjectRules.Handle(payload)] = payload[DriveObjectRules.Handle(payload)].DeepClone(), ["action"] = change.Kind });
                     ((JArray)preview["warnings"]).Add("Startdrive may recalculate dependent parameters. Apply reads the listed parameters back and records every other parameter whose value changed (readbacks role drive-parameter-side-effects). A value outside the parameter's declared limits refuses before anything is written. Offline project only: no online write, download or RAM-to-ROM.");
                     break;
+                case "drive_parameter_copy":
+                    preview["parameterCopy"] = Startdrive(() => DriveParameterCopy(change, project, false));
+                    foreach (var target in ((JArray)preview["parameterCopy"]["targets"]).OfType<JObject>().Where(target => target.Value<int>("writeCount") > 0))
+                        effects.Add(new JObject { ["hardwarePath"] = target["hardwarePath"].DeepClone(), [DriveObjectRules.Handle(target)] = target[DriveObjectRules.Handle(target)].DeepClone(), ["action"] = change.Kind });
+                    ((JArray)preview["warnings"]).Add("Copies the listed p-parameters from the source drive object to every target whose value differs (rows with status write). Startdrive may recalculate dependent parameters; apply reads every written row back and records, per target, every other parameter whose value changed (readbacks role drive-parameter-copy-side-effects). It does not run the motor identification or the controller calculation (Openness gap G-014). Offline project only: no online write, download or RAM-to-ROM.");
+                    break;
                 case "drive_motor_configure":
                     preview["motorChange"] = Startdrive(() => DriveMotorConfigure(change, project, false));
                     effects.Add(new JObject { ["hardwarePath"] = payload["hardwarePath"].DeepClone(), [DriveObjectRules.Handle(payload)] = payload[DriveObjectRules.Handle(payload)].DeepClone(),
@@ -332,6 +351,14 @@ namespace TiaMcp.Openness.V21
         private void PrepareSourceUpsert(EngineeringChange change, JObject payload, JObject preview, JArray effects)
         {
             var plc = SelectPlc(change.Selector);
+            // payload.patch: the worker generates the block's source, checks and applies the line edits, and prepares the
+            // result below exactly like a supplied source (OpennessSession.SourcePatch.cs).
+            BlockEntry patched = null;
+            if (payload["patch"] != null && payload["patch"].Type != JTokenType.Null)
+            {
+                payload = PrepareSourcePatch(change, plc, payload, preview, out patched);
+                change.EffectivePayload = payload;
+            }
             string language = ChangeText(payload, "language", 16).ToUpperInvariant();
             if (language != "SCL" && language != "STL" && language != "AWL" && language != "SIMATIC_SD") throw new BridgeException("UnsupportedLanguage", "Source writes accept SCL, STL/AWL or explicit new-block SIMATIC_SD documents.");
             string source = ChangeText(payload, "source", 2 * 1024 * 1024);
@@ -346,7 +373,7 @@ namespace TiaMcp.Openness.V21
             change.BlockNames = expected;
             change.Namespace = EngineeringSources.DeclaredNamespace(declarationSource, false);
             PrepareMutationScope(change, plc, "block", change.BlockNames);
-            PrepareBlockTargets(change, plc, false, false, effects);
+            PrepareBlockTargets(change, plc, false, false, effects, allowGeneratedSource: language != "SIMATIC_SD");
             string nativeLanguage = language == "AWL" ? "STL" : language;
             var findOld = CreateBlockFinder(plc, change);
             foreach (var name in expected)
@@ -357,10 +384,14 @@ namespace TiaMcp.Openness.V21
                 if (old != null && !(old.Item is DataBlock) && old.Item.ProgrammingLanguage.ToString() != nativeLanguage)
                     throw new BridgeException("LanguageConversionNotSupported", "Source update must preserve the existing language of " + name + ". Use a dedicated conversion workflow if conversion is intended.");
             }
+            // The patched source must regenerate exactly the block it was generated from: same group, namespace and name.
+            if (patched != null && findOld(expected[0], false)?.Path != patched.Path)
+                throw new BridgeException("SourceScopeMismatch", "The patched source of " + patched.Path + " resolves to another target block in this scope, group or namespace; the patch would not update the block it was generated from. Nothing was changed.");
             change.InputPath = Path.Combine(change.Directory, language == "SIMATIC_SD" ? "requested.s7dcl" : language == "SCL" ? "requested.scl" : "requested.awl");
             File.WriteAllText(change.InputPath, source, new UTF8Encoding(true));
             change.InputHash = ChangeFileHash(change.InputPath);
             preview["language"] = language;
+            if (patched != null) CompleteSourcePatchPreview(change, patched, preview);
         }
 
         private void PrepareBlockXmlImport(EngineeringChange change, JObject payload, JObject preview, JArray effects)
@@ -372,16 +403,17 @@ namespace TiaMcp.Openness.V21
             var expected = ChangeNames(payload, "expectedBlockNames");
             if (!new HashSet<string>(targets.Select(t => t.Name), StringComparer.Ordinal).SetEquals(expected)) throw new BridgeException("XmlScopeMismatch", "Top-level XML blocks must exactly match expectedBlockNames.");
             if (change.Kind == "graph_import" && (targets.Length != 1 || targets[0].Language != "GRAPH")) throw new BridgeException("UnsupportedLanguage", "graph_import accepts exactly one GRAPH block per document.");
-            bool safety = change.Kind == "safety_import_xml";
-            if (targets.Any(target => target.IsSafety != safety)) throw new BridgeException("SafetyBoundary", "Standard and safety imports use separate workflows, and cannot be mixed or converted.");
+            // safety_import_xml, or block_import_xml of F-blocks with safetyAcknowledged=true: one safety route, never mixed with standard blocks.
+            bool requested = change.Kind == "block_import_xml" && SafetyEditRules.Requested(change.Kind, payload, change.BatchIndex != null);
+            bool safety = SafetyEditRules.ImportRoute(change.Kind, requested, targets.Select(target => target.IsSafety).ToArray());
             if (!safety) RejectFIoBlockContent(plc, xml, true);
-            if (safety && targets.Any(target => target.Language != "F_LAD" && target.Language != "F_FBD" && target.Language != "F_DB"))
+            if (safety && targets.Any(target => !SafetyEditRules.IsUserLanguage(target.Language)))
                 throw new BridgeException("UnsupportedSafetyBlock", "Only user F-LAD, F-FBD and F-DB XML is accepted; F-system and generated call languages are excluded.");
-            if (safety) { RequireChangeBool(payload, "safetyAcknowledged"); EnsureSafetyWritable(plc.Software); preview["safetyBefore"] = ReadSafety(plc.Software); }
             change.BlockNames = expected;
             change.Namespace = ImportNamespace(document);
             PrepareMutationScope(change, plc, "block", change.BlockNames);
             PrepareBlockTargets(change, plc, safety, false, effects);
+            if (safety) PrepareSafetyEdit(change, plc, preview, "import");
             var findOld = CreateBlockFinder(plc, change);
             foreach (var target in targets)
             {
@@ -398,30 +430,34 @@ namespace TiaMcp.Openness.V21
         private void PrepareGraphicalXmlEdit(EngineeringChange change, JObject payload, JObject preview, JArray effects)
         {
             var plc = SelectPlc(change.Selector);
+            // safetyAcknowledged=true routes an F-LAD/F-FBD block through the safety guards (SafetyEditRules); call_connection_set never takes it.
+            bool safety = SafetyEditRules.Requested(change.Kind, payload, change.BatchIndex != null);
             string name = MutationBlockName(payload, plc);
             change.BlockNames = new[] { name };
             PrepareMutationScope(change, plc, "block", change.BlockNames);
             var block = FindBlockByName(plc, name, true, change);
             string language = block.Item.ProgrammingLanguage.ToString();
-            if (language != "LAD" && language != "FBD" && !(change.Kind == "call_parameter_set" && language == "SCL")) throw new BridgeException("UnsupportedLanguage", "Graphical editing requires standard LAD/FBD; call_parameter_set also supports exported SCL calls.");
+            SafetyEditRules.RequireRoute(change.Kind, name, language, safety);
+            if (!safety && language != "LAD" && language != "FBD" && !(change.Kind == "call_parameter_set" && language == "SCL")) throw new BridgeException("UnsupportedLanguage", "Graphical editing requires standard LAD/FBD (or F-LAD/F-FBD with safetyAcknowledged); call_parameter_set also supports exported SCL calls.");
             change.BlockNames = new[] { name };
-            PrepareBlockTargets(change, plc, false, true, effects);
+            PrepareBlockTargets(change, plc, safety, true, effects);
+            if (safety) PrepareSafetyEdit(change, plc, preview, change.Kind);
             string backup = change.Backups[0]["artifact"].Value<string>("path");
             var document = EngineeringSources.ReadXml(File.ReadAllText(backup));
             try
             {
                 if (change.Kind == "graphical_network_insert")
-                    preview["insertedNetworkId"] = EngineeringSources.InsertGraphicalNetwork(document, payload.Value<string>("afterNetworkId"), ChangeText(payload, "compileUnitXml", 1024 * 1024));
+                    preview["insertedNetworkId"] = EngineeringSources.InsertGraphicalNetwork(document, payload.Value<string>("afterNetworkId"), ChangeText(payload, "compileUnitXml", 1024 * 1024), safety);
                 else
                 {
                     string networkId = ChangeText(payload, "networkId", 32);
                     if (change.Kind == "graphical_operand_set")
-                        EngineeringSources.SetGraphicalOperand(document, networkId, ChangeText(payload, "accessUid", 32), ChangeStringArray(payload, "components", 128, 128));
+                        EngineeringSources.SetGraphicalOperand(document, networkId, ChangeText(payload, "accessUid", 32), ChangeStringArray(payload, "components", 128, 128), safety);
                     else if (change.Kind == "graphical_network_patch")
                     {
                         var originalUids = new HashSet<string>(document.Descendants("SW.Blocks.CompileUnit").Where(e => (string)e.Attribute("ID") == networkId)
                             .Descendants().Where(e => e.Name.LocalName != "IdentCon" && e.Name.LocalName != "NameCon").Attributes("UId").Select(a => a.Value), StringComparer.Ordinal);
-                        EngineeringSources.PatchGraphicalNetwork(document, networkId, ChangeStringArray(payload, "upsertXml", 500, 1024 * 1024, true), ChangeStringArray(payload, "removeUids", 500, 32, true));
+                        EngineeringSources.PatchGraphicalNetwork(document, networkId, ChangeStringArray(payload, "upsertXml", 500, 1024 * 1024, true), ChangeStringArray(payload, "removeUids", 500, 32, true), safety);
                         // Opt-in: predict V21's renumbering so added/removed nodes can read back exactly; the readback check is unchanged.
                         if (payload.Value<bool?>("renumberUids") == true)
                         {
@@ -430,7 +466,7 @@ namespace TiaMcp.Openness.V21
                         }
                     }
                     else if (change.Kind == "call_parameter_set")
-                        EngineeringSources.SetCallParameterOperand(document, networkId, ChangeText(payload, "callUid", 32), ChangeText(payload, "parameterName", 128), ChangeStringArray(payload, "components", 128, 128));
+                        EngineeringSources.SetCallParameterOperand(document, networkId, ChangeText(payload, "callUid", 32), ChangeText(payload, "parameterName", 128), ChangeStringArray(payload, "components", 128, 128), safety);
                     else EngineeringSources.SetGraphicalCallConnection(document, networkId, ChangeText(payload, "callUid", 32), ChangeText(payload, "parameterName", 128), ChangeText(payload, "targetAccessUid", 32));
                 }
             }
@@ -438,7 +474,8 @@ namespace TiaMcp.Openness.V21
             catch (InvalidOperationException ex) { throw new BridgeException("UnsupportedGraphicalEdit", ex.Message); }
             preview["edit"] = payload.DeepClone();
             EngineeringSources.BlockDeclarations(document);
-            RejectFIoBlockContent(plc, document.ToString(SaveOptions.DisableFormatting), true);
+            // As safety_import_xml: an F-block may access F-I/O; the F-compile of every device checks it.
+            if (!safety) RejectFIoBlockContent(plc, document.ToString(SaveOptions.DisableFormatting), true);
             change.InputPath = Path.Combine(change.Directory, "requested.xml");
             File.WriteAllText(change.InputPath, document.ToString(SaveOptions.DisableFormatting), new UTF8Encoding(true));
             change.InputHash = ChangeFileHash(change.InputPath);
@@ -523,9 +560,13 @@ namespace TiaMcp.Openness.V21
         private void PrepareBlockDeleteOrRename(EngineeringChange change, JObject payload, JObject preview, JArray effects)
         {
             var plc = SelectPlc(change.Selector);
+            // block_delete of an unused user F-block with safetyAcknowledged=true (CheckSafetyBlockDelete); a rename never takes an F-block.
+            bool safety = change.Kind == "block_delete" && SafetyEditRules.Requested(change.Kind, payload, change.BatchIndex != null);
             change.BlockNames = new[] { MutationBlockName(payload, plc) };
             PrepareMutationScope(change, plc, "block", change.BlockNames);
-            PrepareBlockTargets(change, plc, false, true, effects);
+            if (change.Kind == "block_delete")
+                SafetyEditRules.RequireRoute(change.Kind, change.BlockNames[0], FindBlockByName(plc, change.BlockNames[0], true, change).Item.ProgrammingLanguage.ToString(), safety);
+            PrepareBlockTargets(change, plc, safety, true, effects);
             if (change.Kind == "block_rename")
             {
                 string name = ChangeText(payload, "newName", 128);
@@ -537,7 +578,13 @@ namespace TiaMcp.Openness.V21
             {
                 if (payload["dependencyPolicy"] == null) payload["dependencyPolicy"] = "rejectReferenced";
                 var target = FindBlockByName(plc, change.BlockNames[0], true, change);
-                preview["dependencies"] = CheckDeleteDependencies(change, plc, target.Item, target.Item.Name);
+                if (safety)
+                {
+                    // The login route first: a refused login costs no dependency scan.
+                    PrepareSafetyEdit(change, plc, preview, "delete");
+                    preview["dependencies"] = CheckSafetyBlockDelete(change, plc, target);
+                }
+                else preview["dependencies"] = CheckDeleteDependencies(change, plc, target.Item, target.Item.Name);
             }
             ((JArray)preview["warnings"]).Add("Callers, instance references and interfaces may be affected. Compile the complete PLC after applying.");
         }

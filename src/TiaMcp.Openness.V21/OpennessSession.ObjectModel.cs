@@ -158,15 +158,29 @@ namespace TiaMcp.Openness.V21
                 throw new BridgeException("InvalidRequest", "An exact object path can only select a single-object change.");
             var budget = new ScanBudget(50000);
             var matches = new List<Tuple<string, string, string>>();
+            // Inside a batch change the block names come from the batch's one walk (OpennessSession.BatchLookups.cs).
+            var index = objectKind == "block" ? CachedBlocks(plc) : null;
+            // Types likewise from the batch's one walk of the PLC's types.
+            var types = objectKind == "type" ? CachedTypes(plc) : null;
             foreach (var scope in SoftwareScopes(plc, budget))
             {
                 if (!string.IsNullOrWhiteSpace(explicitScope) && scope.Path != explicitScope) continue;
-                if (objectKind == "block")
+                if (index != null)
+                    foreach (var block in index.InScope(scope.Path))
+                        if (names.Contains(block.Name, StringComparer.OrdinalIgnoreCase) && (string.IsNullOrWhiteSpace(exactPath) || block.Path == exactPath) &&
+                            (change.Namespace == null || block.Namespace == change.Namespace))
+                            matches.Add(Tuple.Create(scope.Path, block.Path, block.Name));
+                if (objectKind == "block" && index == null)
                     foreach (var block in ScopeBlocks(scope, budget))
                         if (names.Contains(block.Item.Name, StringComparer.OrdinalIgnoreCase) && (string.IsNullOrWhiteSpace(exactPath) || block.Path == exactPath) &&
                             (change.Namespace == null || (block.Item.Namespace ?? "") == change.Namespace))
                             matches.Add(Tuple.Create(scope.Path, block.Path, block.Item.Name));
-                if (objectKind == "type")
+                if (types != null)
+                    foreach (var type in types.InScope(scope.Path))
+                        if (names.Contains(type.Name, StringComparer.OrdinalIgnoreCase) && (string.IsNullOrWhiteSpace(exactPath) || type.Path == exactPath) &&
+                            (change.Namespace == null || type.Namespace == change.Namespace))
+                            matches.Add(Tuple.Create(scope.Path, type.Path, type.Name));
+                if (objectKind == "type" && types == null)
                     foreach (var type in ScopeTypes(scope, budget))
                         if (names.Contains(type.Item.Name, StringComparer.OrdinalIgnoreCase) && (string.IsNullOrWhiteSpace(exactPath) || type.Path == exactPath) &&
                             (change.Namespace == null || (type.Item.Namespace ?? "") == change.Namespace))
@@ -193,7 +207,8 @@ namespace TiaMcp.Openness.V21
                 throw new BridgeException("UnsupportedNamespace", "Tag tables have no namespace-qualified identity in this API; namespace selectors apply only to blocks and types.");
             if (selected.Unit == null && change.Namespace.Length != 0)
                 throw new BridgeException("UnsupportedNamespace", "Named block/type namespaces require an explicitly selected software-unit scope.");
-            if (selected.Kind == "safetyUnit" && change.Kind != "safety_import_xml")
+            // F-blocks of a safety unit: safety_import_xml, or an ordinary block kind asked for with safetyAcknowledged (SafetyEditRules).
+            if (selected.Kind == "safetyUnit" && change.Kind != "safety_import_xml" && !(Array.IndexOf(SafetyEditRules.Kinds, change.Kind) >= 0 && change.Payload?["safetyAcknowledged"]?.Type == JTokenType.Boolean && change.Payload.Value<bool>("safetyAcknowledged")))
                 throw new BridgeException("SafetyBoundary", "Safety-unit mutations require the explicit safety import workflow.");
             if (matches.Any(match => ObjectIdentity.IsGeneratedPath(match.Item2)))
                 throw new BridgeException("GeneratedObject", "Generated system-group objects are not eligible for direct mutation.");
@@ -215,9 +230,15 @@ namespace TiaMcp.Openness.V21
         private static void ValidateNamespaceOwnership(EngineeringChange change, PlcSelection plc, string kind, string[] names)
         {
             var budget = new ScanBudget(50000);
+            var index = kind == "block" ? CachedBlocks(plc) : null;
+            var types = kind == "block" ? null : CachedTypes(plc);
             foreach (var scope in SoftwareScopes(plc, budget))
             {
-                var candidates = kind == "block"
+                var candidates = index != null
+                    ? index.InScope(scope.Path).Where(block => names.Contains(block.Name, StringComparer.OrdinalIgnoreCase)).Select(block => block.Namespace)
+                    : types != null
+                    ? types.InScope(scope.Path).Where(type => names.Contains(type.Name, StringComparer.OrdinalIgnoreCase)).Select(type => type.Namespace)
+                    : kind == "block"
                     ? ScopeBlocks(scope, budget).Where(block => names.Contains(block.Item.Name, StringComparer.OrdinalIgnoreCase)).Select(block => block.Item.Namespace ?? "")
                     : ScopeTypes(scope, budget).Where(type => names.Contains(type.Item.Name, StringComparer.OrdinalIgnoreCase)).Select(type => type.Item.Namespace ?? "");
                 foreach (string candidate in candidates)
@@ -243,6 +264,15 @@ namespace TiaMcp.Openness.V21
         {
             string name = payload.Value<string>("blockName");
             if (string.IsNullOrWhiteSpace(payload.Value<string>("blockPath"))) return ChangeText(payload, "blockName", 128);
+            // Inside a batch change: the candidates ResolveObjectTarget would collect for kind block, from the batch's one walk
+            // (OpennessSession.BatchLookups.cs). Anything but exactly one candidate goes the native way, which refuses as before.
+            if (CachedBlocks(plc) is BatchBlockIndex<BlockEntry> index)
+            {
+                string wantedPath = payload.Value<string>("blockPath"), wantedScope = payload.Value<string>("scopePath"), wantedNamespace = payload.Value<string>("namespace");
+                var candidates = index.All.Where(block => ObjectIdentity.Matches(block.Path, block.Name, block.ScopePath, wantedPath, name, wantedScope)
+                    && (wantedNamespace == null || ObjectIdentity.NamespaceFromPath(block.Path) == wantedNamespace)).Take(2).ToArray();
+                if (candidates.Length == 1) return candidates[0].Name;
+            }
             var target = ResolveObjectTarget(new JObject { ["projectName"] = plc.Project.Name, ["plcPath"] = plc.Path, ["kind"] = "block",
                 ["objectPath"] = payload["blockPath"], ["name"] = name, ["scopePath"] = payload["scopePath"], ["namespace"] = payload["namespace"] });
             return target.Block.Item.Name;

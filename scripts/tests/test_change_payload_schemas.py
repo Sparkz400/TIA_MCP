@@ -41,6 +41,16 @@ CASES = [
     ("network_configure", {"hardwarePath": "x", "subnetName": "PN", "disconnect": False}, True),
     ("network_configure", {"hardwarePath": "x", "subnetName": "PN", "disconnect": True}, False),
     ("network_mrp_set", {"hardwarePath": "x", "role": "Client", "createDomain": False}, True),
+    # Cabling list (PnTopologyRules.ParseLinks): items only, each end a path or device+port, no unknown field.
+    ("hardware_port_connect", {"items": [{"device": "D", "port": "Port_1", "partnerHardwarePath": "p"}, {"hardwarePath": "a", "partnerDevice": "B", "partnerPort": "PN/Port_2"}]}, True),
+    ("hardware_port_connect", {"items": [{"device": "D", "partnerDevice": "B", "partnerPort": "Port_1"}]}, False),
+    ("hardware_port_connect", {"items": [{"hardwarePath": "a"}]}, False),
+    ("hardware_port_connect", {"items": [{"hardwarePath": "a", "partnerHardwarePath": "b", "cableLength": 5}]}, False),
+    ("hardware_port_connect", {"items": [{"hardwarePath": "a", "partnerHardwarePath": "b"}], "hardwarePath": "c"}, False),
+    ("hardware_port_connect", {"items": []}, False),
+    ("hardware_port_disconnect", {"items": [{"hardwarePath": "a", "partnerHardwarePath": "b"}]}, False),
+    ("hardware_attributes", {"hardwarePath": "x", "attributes": {"DeviceReplacementWithoutExchangeableMedium": False, "OverwriteDeviceNames": False}}, True),
+    ("hardware_attributes", {"hardwarePath": "x", "attributes": {"Failsafe_FSourceAddress": 1}}, False),
     # Graphical edits (EngineeringSources.cs).
     ("graphical_network_insert", {"blockName": "A", "compileUnitXml": "<x/>"}, False),
     ("graphical_network_patch", {"blockName": "A", "networkId": "1"}, False),
@@ -53,6 +63,26 @@ CASES = [
     # Sources, VCI, OPC UA, HMI and Test Suite.
     ("source_upsert", {"language": "scl", "source": "x", "expectedBlockNames": ["A"]}, True),
     ("source_upsert", {"language": "SIMATIC_SD", "source": "x", "expectedBlockNames": ["A", "B"]}, False),
+    # Patch mode (SourcePatchRules.cs, OpennessSession.SourcePatch.cs): the worker generates the block's source itself.
+    ("source_upsert", {"blockPath": "/b", "patch": {"baseSha256": "a" * 64, "edits": [{"line": 1, "expected": "x", "text": None}]}}, True),
+    ("source_upsert", {"blockName": "A", "language": "awl", "expectedBlockNames": ["A"], "patch": {"baseSha256": "a" * 64, "edits": [{"line": 2, "expected": "", "insertAfter": ["y"]}]}}, True),
+    ("source_upsert", {"blockPath": "/b", "source": "x", "patch": {"baseSha256": "a" * 64, "edits": [{"line": 1, "expected": "x", "text": "y"}]}}, False),
+    ("source_upsert", {"patch": {"baseSha256": "a" * 64, "edits": [{"line": 1, "expected": "x", "text": "y"}]}}, False),
+    ("source_upsert", {"blockPath": "/b", "language": "SIMATIC_SD", "patch": {"baseSha256": "a" * 64, "edits": [{"line": 1, "expected": "x", "text": "y"}]}}, False),
+    ("source_upsert", {"blockPath": "/b", "expectedBlockNames": ["A", "B"], "patch": {"baseSha256": "a" * 64, "edits": [{"line": 1, "expected": "x", "text": "y"}]}}, False),
+    ("source_upsert", {"blockPath": "/b", "patch": {"baseSha256": "a" * 63, "edits": [{"line": 1, "expected": "x", "text": "y"}]}}, False),
+    ("source_upsert", {"blockPath": "/b", "patch": {"baseSha256": "a" * 64, "edits": []}}, False),
+    ("source_upsert", {"blockPath": "/b", "patch": {"baseSha256": "a" * 64, "edits": [{"line": 0, "expected": "x", "text": "y"}]}}, False),
+    ("source_upsert", {"blockPath": "/b", "patch": {"baseSha256": "a" * 64, "edits": [{"line": 1, "expected": "x"}]}}, False),
+    ("source_upsert", {"blockPath": "/b", "patch": {"baseSha256": "a" * 64, "edits": [{"line": 1, "expected": "x", "text": "y\nz"}]}}, False),
+    ("source_upsert", {"blockPath": "/b", "patch": {"baseSha256": "a" * 64, "edits": [{"line": 1, "expected": "x", "text": "y"}], "source": "x"}}, False),
+    # Batches (ChangeBatchRules.RequireDistinctBlocks): one source or patch per item, never SIMATIC_SD, never nested.
+    ("source_upsert", {"scopePath": "/s", "items": [{"language": "SCL", "source": "x", "expectedBlockNames": ["A"]},
+                                                     {"blockPath": "/b", "patch": {"baseSha256": "a" * 64, "edits": [{"line": 1, "expected": "x", "text": "y"}]}}]}, True),
+    ("source_upsert", {"items": [{"language": "SIMATIC_SD", "source": "x", "expectedBlockNames": ["A"]}]}, False),
+    ("source_upsert", {"items": [{"language": "SCL", "source": "x", "expectedBlockNames": ["A"], "items": []}]}, False),
+    ("source_upsert", {"language": "SCL", "items": [{"language": "SCL", "source": "x", "expectedBlockNames": ["A"]}]}, False),
+    ("source_upsert", {"items": []}, False),
     ("vci_synchronize", {"workspacePath": "w", "direction": "ProjectToWorkspace", "objectPath": "o", "allMappedObjects": False}, True),
     ("vci_synchronize", {"workspacePath": "w", "direction": "ProjectToWorkspace"}, False),
     ("opcua_server_settings_set", {"guestAccess": {"expected": False, "value": True}}, False),
@@ -63,6 +93,19 @@ CASES = [
     ("testsuite_application_import", {"sourcePath": "C:/a.tat", "expectedTestSetNames": ["x"]}, False),
     ("plc_compile", {}, True),
     ("plc_compile", {"a": 1}, False),
+    # F-block route (SafetyEditRules.cs): safetyAcknowledged true on a single edit, never beside items; safetyCredential only with it.
+    ("graphical_operand_set", {"blockName": "F_Main", "networkId": "3", "accessUid": "21", "components": ["Ack"], "safetyAcknowledged": True}, True),
+    ("graphical_operand_set", {"blockName": "F_Main", "networkId": "3", "accessUid": "21", "components": ["Ack"], "safetyAcknowledged": False}, False),
+    ("graphical_network_patch", {"items": [{"blockName": "F_Main", "networkId": "3", "removeUids": ["21"]}], "safetyAcknowledged": True}, False),
+    ("block_delete", {"blockName": "F_Old", "safetyAcknowledged": True, "dependencyPolicy": "rejectReferenced"}, True),
+    ("block_delete", {"blockName": "F_Old", "safetyAcknowledged": True, "safetyCredential": {
+        "schemaVersion": "protected-credential-reference.v1", "vaultId": "0" * 31 + "1", "credentialId": "0" * 31 + "2",
+        "bindingSha256": "a" * 64, "cipherSha256": "b" * 64}}, True),
+    ("block_delete", {"blockName": "F_Old", "safetyCredential": {
+        "schemaVersion": "protected-credential-reference.v1", "vaultId": "0" * 31 + "1", "credentialId": "0" * 31 + "2",
+        "bindingSha256": "a" * 64, "cipherSha256": "b" * 64}}, False),
+    ("block_delete", {"blockName": "F_Old", "safetyAcknowledged": True, "safetyCredential": "plaintext"}, False),
+    ("block_import_xml", {"xml": "<Document />", "expectedBlockNames": ["F_Main"], "safetyAcknowledged": True}, True),
 ]
 
 # Inline kinds without an example yet, each with the reason. A kind leaves this list by getting an example.

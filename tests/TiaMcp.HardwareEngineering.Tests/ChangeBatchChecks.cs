@@ -19,8 +19,22 @@ internal static class ChangeBatchChecks
         Check(!ChangeBatchRules.IsBatch("tag_set", Batch(Create("A"))), "tag_set keeps its own batch route");
         Check(!ChangeBatchRules.IsBatch("source_upsert", new JObject { ["source"] = "x" }) && !ChangeBatchRules.IsBatch("block_delete", new JObject { ["items"] = JValue.CreateNull() }),
               "a payload without items is never a batch");
-        foreach (string kind in new[] { "graphical_typed_edit", "type_delete", "group_delete", "source_upsert", "tag_table_import_xml", "hardware_attributes", "plc_compile" })
+        foreach (string kind in new[] { "graphical_typed_edit", "type_delete", "group_delete", "type_source_upsert", "block_import_xml", "tag_table_import_xml", "hardware_attributes", "plc_compile" })
             Check(Refused(() => ChangeBatchRules.IsBatch(kind, Batch(Create("A")))) == "InvalidRequest", kind + " refuses items");
+
+        // source_upsert: one source per item (one generation target group each), so blocks of different groups share one change.
+        Check(ChangeBatchRules.IsBatch("source_upsert", Batch(new JObject { ["language"] = "SCL", ["source"] = "x", ["expectedBlockNames"] = new JArray("A") })),
+              "source_upsert batches one source per item");
+        Check(ChangeBatchRules.PreflightsApart("source_upsert") && ChangeBatchRules.PreflightsApart("graphical_network_patch") && !ChangeBatchRules.PreflightsApart("block_rename") && !ChangeBatchRules.IsStructured("source_upsert"),
+              "a source item preflights in its own directory without exporting backups as a structured edit does");
+        Check(Refused(() => ChangeBatchRules.RequireDistinctBlocks(new[] { ("SCL", "", new[] { "A", "B" }), ("STL", "", new[] { "C" }), ((string)null, "", new[] { "D" }), ("SCL", "Unit", new[] { "A" }) })) == null,
+              "distinct blocks pass, and one name in two namespaces is two blocks");
+        Check(Refused(() => ChangeBatchRules.RequireDistinctBlocks(new[] { ("SCL", "", new[] { "A", "B" }), ("SCL", "", new[] { "b" }) })) == "InvalidRequest"
+              && Message(() => ChangeBatchRules.RequireDistinctBlocks(new[] { ("SCL", "", new[] { "A" }), ("SCL", "", new[] { "X" }), ("SCL", "", new[] { "a" }) })).StartsWith("items[0] and items[2] both declare block a", StringComparison.Ordinal),
+              "a block declared by two items refuses, case-insensitively, naming both items");
+        Check(Refused(() => ChangeBatchRules.RequireDistinctBlocks(new[] { ("SCL", "", new[] { "A" }), ("simatic_sd", "", new[] { "B" }) })) == "InvalidRequest"
+              && Message(() => ChangeBatchRules.RequireDistinctBlocks(new[] { ("SCL", "", new[] { "A" }), ("SIMATIC_SD", "", new[] { "B" }) })).StartsWith("items[1] uses the SIMATIC_SD route", StringComparison.Ordinal),
+              "the SIMATIC SD route stays a change of its own");
 
         // Shape.
         var members = ChangeBatchRules.Members(new JObject { ["scopePath"] = "/plc", ["items"] = new JArray(Create("A"), Create("B")) });

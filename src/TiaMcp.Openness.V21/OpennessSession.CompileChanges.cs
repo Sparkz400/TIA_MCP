@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Newtonsoft.Json.Linq;
 using Siemens.Engineering;
@@ -64,11 +65,19 @@ namespace TiaMcp.Openness.V21
                 throw new BridgeException("CompileScopeChanged", "The compile targets differ from the reviewed preview.");
             change.Stages.Add("compiler_dispatching");
             WriteChangeJournal(change);
-            if (change.Kind == "project_compile") return DeviceCompilation.Compile(project, null, change.ObjectNames);
-            CompilerResult result;
-            if (change.Kind == "device_compile") result = DeviceCompilation.Entries(project).Single(entry => entry.Path == change.ObjectNames[0]).Item.GetService<ICompilable>().Compile();
+            // A compile-only change is applied only with complete diagnostics, so pre-existing findings are listed in full.
+            int budget = DeviceCompilation.ComparisonMessageBudget;
+            if (change.Kind == "project_compile") return DeviceCompilation.Compile(project, null, change.ObjectNames, budget);
+            CompilerResult result; Func<string, IReadOnlyList<string>> paths = null;
+            if (change.Kind == "device_compile")
+            {
+                var entries = DeviceCompilation.Entries(project);
+                result = entries.Single(entry => entry.Path == change.ObjectNames[0]).Item.GetService<ICompilable>().Compile();
+                // Findings name modules by their display names; the index maps them to hardware paths (messageGroups per module).
+                if (result.ErrorCount > 0 || result.WarningCount > 0) paths = DeviceCompilation.HardwareNames(entries);
+            }
             else result = LibraryHmiCompiler(ResolveHmiTarget(project, ChangeObject(change.Payload, "target"))).Compile();
-            return new JObject { ["errorCount"] = result.ErrorCount, ["warningCount"] = result.WarningCount, ["targets"] = new JArray(DeviceCompilation.Describe(result, change.ObjectNames[0])),
+            return new JObject { ["errorCount"] = result.ErrorCount, ["warningCount"] = result.WarningCount, ["targets"] = new JArray(DeviceCompilation.Describe(result, change.ObjectNames[0], budget, paths)),
                 ["scope"] = effect["coverage"].DeepClone(), ["runtimeVerified"] = false };
         }
     }

@@ -8,7 +8,7 @@ notifications and its version. The tools themselves are listed by `feature_catal
 ## Tool groups (`--toolsets`)
 
 Every tool belongs to one group. Without `--toolsets` the Host advertises the `base` and `core`
-groups only. All groups, 306 tools on a default Host (the catalog has 333; the rest need a Host option such as `--physical-plc-online`), make the `tools/list` reply about 250 KB
+groups only. All groups, 308 tools on a default Host (the catalog has 335; the rest need a Host option such as `--physical-plc-online`), make the `tools/list` reply about 250 KB
 (about 700 KB before the 0.9.0 redesign, when large [output schemas](#titles-and-output-schemas) were inline), and
 every advertised tool costs model context (many MCP clients also limit the number of tools per server or
 per request). Start the Host with `--toolsets`
@@ -54,7 +54,8 @@ These groups still contain a few native tools, such as `opcua_engineering_export
 `testsuite_style_job_execute_next`, `testsuite_style_job_recover` and `testsuite_style_job_reconcile`
 are in no selectable group: they refuse every call until a Test Suite style profile is qualified, so no
 `--toolsets` value advertises them. A Host started with `--enable-safety-changes` admits the safety writes
-(`change_prepare` kinds `safety_import_xml`, `safety_fparameter_set`, `safety_drive_tags` and a safety tag rename);
+(`change_prepare` kinds `safety_import_xml`, `safety_fparameter_set`, `safety_drive_tags`, and any payload that carries
+`safetyAcknowledged`: a safety tag rename and the F-block changes of the block kinds);
 without it they are refused with `SafetyChangesDisabled`.
 
 Every registered tool must belong to exactly one group and have a title; the Host refuses to start

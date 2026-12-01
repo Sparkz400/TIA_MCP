@@ -68,6 +68,8 @@ namespace TiaMcp.Model
         internal static readonly string[] QualificationProfiles = Kinds.Values.SelectMany(k => k.QualificationProfiles).Distinct().ToArray();
         // hmi_classic_import imports only these whole objects; templates, popups, slide-ins, global elements and the rest stay closed.
         internal static readonly string[] ClassicImportTypes = { "Siemens.Engineering.Hmi.Screen.Screen", "Siemens.Engineering.Hmi.Tag.TagTable" };
+        // hmi_classic_screen_edit imports these through their owning composition (V21 user folders derive from the root folders).
+        internal static readonly string[] ClassicScreenEditTypes = { "Siemens.Engineering.Hmi.Screen.Screen", "Siemens.Engineering.Hmi.Screen.ScreenTemplate", "Siemens.Engineering.Hmi.Screen.ScreenPopup" };
 
         /// <summary>The target kinds each operation's native prepare accepts (its HmiTargetMismatch checks), so a wrong kind is refused
         /// before the minutes-long preservation capture. Only an explicit target.kind is checked here; a missing one keeps resolving natively.</summary>
@@ -325,8 +327,8 @@ namespace TiaMcp.Model
             if (!Kinds.TryGetValue(kind ?? "", out var admitted)) throw new ArgumentException("Unknown HMI change kind.");
             var gate = Gate(family, profile, operation);
             bool scope = family == admitted.Family && admitted.Operations.Contains(operation, StringComparer.Ordinal)
-                && (operation != "classic_xml_import" || ClassicImportTypes.Contains(nativeType, StringComparer.Ordinal))
-                && (kind != "hmi_classic_screen_edit" || nativeType == "Siemens.Engineering.Hmi.Screen.Screen");
+                && (operation != "classic_xml_import" || (kind == "hmi_classic_screen_edit" ? ClassicScreenEditTypes : ClassicImportTypes).Contains(nativeType, StringComparer.Ordinal))
+                && (kind != "hmi_classic_screen_edit" || ClassicScreenEditTypes.Contains(nativeType, StringComparer.Ordinal));
             bool production = scope && admitted.Profiles.Contains(profile, StringComparer.Ordinal);
             bool qualification = !production && scope && profile != null && profile == qualificationProfile && admitted.QualificationProfiles.Contains(profile, StringComparer.Ordinal);
             bool available = production || qualification;
@@ -345,8 +347,8 @@ namespace TiaMcp.Model
                 gate["nativeQualification"] = "unverified";
                 gate["preservationScope"] = HmiPreservationRules.ClassicScreenPolicy;
                 gate["reason"] = available
-                    ? "Bounded Classic RT Advanced regular-screen editing. Every regular screen of the selected HMI is compared; shared resources and other HMIs are not compared. Native test evidence is separate from profile-wide qualification."
-                    : "hmi_classic_screen_edit admits only classic_xml_import of an existing regular screen on classic-rt-advanced.";
+                    ? "Bounded Classic RT Advanced screen editing. Every regular screen, screen template and pop-up screen of the selected HMI is compared; shared resources and other HMIs are not compared. Native test evidence is separate from profile-wide qualification."
+                    : "hmi_classic_screen_edit admits only classic_xml_import of an existing regular screen, screen template or pop-up screen on classic-rt-advanced.";
             }
             return gate;
         }
@@ -423,7 +425,7 @@ namespace TiaMcp.Model
                 && targets[0].Value<string>("hmiPath") == hmiPath
                 && (manifest["missingCoverage"] as JArray)?.Count == 1
                 && artifacts != null && artifacts.Count > 0
-                && artifacts.Properties().All(p => p.Name.StartsWith(hmiPath + "/screens/", StringComparison.Ordinal));
+                && artifacts.Properties().All(p => HmiPreservationRules.ClassicScreenEditSegments.Any(s => p.Name.StartsWith(hmiPath + s, StringComparison.Ordinal)));
         }
 
         internal static string ClassicScreenFingerprint(string projectPath, string lastModified, bool isModified, string contentHash, bool locationIndependent)

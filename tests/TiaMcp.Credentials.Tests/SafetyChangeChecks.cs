@@ -37,6 +37,18 @@ internal static class SafetyChangeChecks
         }
         var rename = await Prepare(off, "tag_set", """{"memberName":"A","safetyAcknowledged":true}""");
         check(rename == ("SafetyChangesDisabled", 0), "A safety tag rename is refused without the launch option");
+        // F-block changes through the ordinary block kinds are asked for with safetyAcknowledged and gated the same way.
+        foreach (var kind in new[] { "graphical_operand_set", "graphical_network_patch", "graphical_network_insert", "call_parameter_set", "block_import_xml", "block_delete" })
+        {
+            var refused = await Prepare(off, kind, """{"blockName":"F_Main","safetyAcknowledged":true}""");
+            check(refused == ("SafetyChangesDisabled", 0), "An F-block " + kind + " is refused without the launch option and never reaches the worker (" + refused + ")");
+            var admitted = await Prepare(on, kind, """{"blockName":"F_Main","safetyAcknowledged":true}""");
+            check(admitted.Code != "SafetyChangesDisabled" && admitted.Calls == 1, "An F-block " + kind + " is prepared with --enable-safety-changes");
+            var standard = await Prepare(off, kind, """{"blockName":"FB_Std"}""");
+            check(standard.Calls == 1 && standard.Code != "SafetyChangesDisabled", "A standard " + kind + " is not a safety write");
+        }
+        // A false or misplaced flag is still a safety write here; the worker refuses what does not apply (SafetyEditRules.Requested).
+        check(await Prepare(off, "block_rename", """{"blockName":"A","newName":"B","safetyAcknowledged":false}""") == ("SafetyChangesDisabled", 0), "Any payload with safetyAcknowledged is gated, whatever its value or kind");
         var plain = await Prepare(off, "tag_set", """{"memberName":"A"}""");
         check(plain.Calls == 1 && plain.Code != "SafetyChangesDisabled", "An ordinary tag_set is not a safety write");
     }

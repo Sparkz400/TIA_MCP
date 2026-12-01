@@ -25,7 +25,9 @@
             "visitedItems": {"type": "integer", "minimum": 0}, "maxVisited": {"type": "integer", "minimum": 100, "maximum": 50000},
             "warnings": {"type": "array", "items": {"type": "string"}}, "scope": {"type": "string"},
             "devicePath": {"type": ["string", "null"]},
-            "projectModifiedBefore": {"type": ["boolean", "null"]}, "projectModifiedAfter": {"type": ["boolean", "null"]}
+            "projectModifiedBefore": {"type": ["boolean", "null"]}, "projectModifiedAfter": {"type": ["boolean", "null"]},
+            "sameNamedSiblings": {"type": "array", "maxItems": 64, "description": "Sibling device items sharing one name and so one canonical path; their rows carry [n] path suffixes.",
+              "items": {"type": "object", "required": ["canonicalPath", "paths"], "properties": {"canonicalPath": {"type": "string"}, "paths": {"type": "array", "minItems": 2, "items": {"type": "string"}}}}}
           }
         }
       }
@@ -52,6 +54,7 @@
         "rowId": {"type": "string", "minLength": 1}, "name": {"type": "string"}, "deviceName": {"type": "string"},
         "kind": {"enum": ["device", "cpu", "headModule", "module", "builtIn"]},
         "path": {"type": "string", "minLength": 1}, "parentPath": {"type": ["string", "null"]}, "projectPath": {"type": "string", "minLength": 1},
+        "canonicalPath": {"type": "string", "minLength": 1, "description": "Present only when path carries a [n] same-named-sibling suffix (or lies below one): the canonical path other hardware tools take."},
         "configured": {"type": "object", "required": ["plantDesignation", "locationIdentifier", "productDesignation", "mlfb", "firmware", "hardwareRevision", "slot", "ip", "typeIdentifier"], "additionalProperties": {"$ref": "#/$defs/field"}},
         "actual": {"type": "object", "required": ["mlfb", "firmware", "serialNumber", "hardwareRevision"], "additionalProperties": {"$ref": "#/$defs/field"}},
         "online": {

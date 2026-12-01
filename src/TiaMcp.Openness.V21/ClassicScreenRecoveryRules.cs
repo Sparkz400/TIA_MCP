@@ -22,7 +22,7 @@ namespace TiaMcp.Model
         {
             if (journal?.Value<string>("kind") != "hmi_classic_screen_edit"
                 || journal["preview"]?["payload"]?.Value<string>("operation") != "classic_xml_import")
-                throw new ArgumentException("Only the bounded Classic regular-screen import has in-place terminal reconciliation.");
+                throw new ArgumentException("Only the bounded Classic screen import has in-place terminal reconciliation.");
             string state = journal.Value<string>("state");
             var stages = new HashSet<string>((journal["stages"] as JArray)?.Values<string>() ?? Enumerable.Empty<string>(), StringComparer.Ordinal);
             string[] required = state == "applied"
@@ -68,7 +68,10 @@ namespace TiaMcp.Model
             if (!ClassicScreenCompileRules.Completed(compilation)
                 || !(state == "applied" ? ClassicScreenCompileRules.NoNewProblems(evidence?["baselineCompile"] as JObject, compilation,
                         journal["preview"]?["payload"]?["target"] is JObject ? ClassicScreenCompileRules.EditedScreenNames((JObject)journal["preview"]["payload"]) : null, out _)
-                    : ClassicScreenCompileRules.ProblemsUnchanged(evidence?["baselineCompile"] as JObject, compilation)))
+                    : ClassicScreenCompileRules.ProblemsUnchanged(evidence?["baselineCompile"] as JObject, compilation)
+                        || evidence?["rollbackCompileCapped"] is JObject && ClassicScreenCompileRules.CappedRollbackComparable(evidence["baselineCompile"] as JObject, compilation)
+                        || evidence?["rollbackRevealedWarnings"] is JObject && journal["preview"]?["payload"]?["target"] is JObject
+                            && ClassicScreenCompileRules.RollbackRevealedWarnings(evidence["baselineCompile"] as JObject, compilation, ClassicScreenCompileRules.EditedScreenNames((JObject)journal["preview"]["payload"])) != null))
                 throw new ArgumentException("The terminal outcome lacks complete, unchanged successful compiler diagnostics.");
             var manifest = evidence?[state == "applied" ? "after-save" : "rollback-after-save"] as JObject;
             RequireManifest(manifest);
