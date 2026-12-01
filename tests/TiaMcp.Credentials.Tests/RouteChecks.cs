@@ -70,6 +70,13 @@ internal static class RouteChecks
         var fullAccess = vault.Create(Cpu(), Encoding.UTF8.GetBytes(password));
         var cpu = Apply(Slot("credential", fullAccess)).GetAwaiter().GetResult();
         check(cpu.Error is null && Opened(cpu.Native.Dispatched!, "credential", fullAccess) == password, "The CPU full-access password routes under the cpuProtection purpose");
+        // The safety program password of an F-block change: bound to the PLC and its CPU item, used only to log on to the safety program.
+        CredentialBinding Safety(string purpose = "safetyProgram", string kind = "safetyProgram") => new(new("siemensTiaPortalV21", Plc, Plc.Split("/plc/")[0], kind, "offlineProgram"), purpose, "safetyProgramPassword");
+        var safetyProgram = vault.Create(Safety(), Encoding.UTF8.GetBytes(password));
+        var safety = Apply(Slot("safetyCredential", safetyProgram)).GetAwaiter().GetResult();
+        check(safety.Error is null && Opened(safety.Native.Dispatched!, "safetyCredential", safetyProgram) == password, "The safety program password routes under the safetyProgram purpose and its own slot");
+        Refused(Apply(Slot("safetyCredential", fullAccess, Safety())).GetAwaiter().GetResult(), "CredentialContextMismatch", "A CPU full-access credential cannot serve the safety program login");
+        Refused(Apply(Slot("credential", safetyProgram, Cpu())).GetAwaiter().GetResult(), "CredentialContextMismatch", "A safety program credential cannot serve the CPU protection level");
 
         var changed = Apply(Slot("credential", write), Slot("newCredential", next)).GetAwaiter().GetResult();
         check(changed.Error is null && Opened(changed.Native.Dispatched!, "credential", write) == password && Opened(changed.Native.Dispatched!, "newCredential", next) == other,

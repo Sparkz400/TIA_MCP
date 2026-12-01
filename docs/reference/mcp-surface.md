@@ -54,7 +54,8 @@ These groups still contain a few native tools, such as `opcua_engineering_export
 `testsuite_style_job_execute_next`, `testsuite_style_job_recover` and `testsuite_style_job_reconcile`
 are in no selectable group: they refuse every call until a Test Suite style profile is qualified, so no
 `--toolsets` value advertises them. A Host started with `--enable-safety-changes` admits the safety writes
-(`change_prepare` kinds `safety_import_xml`, `safety_fparameter_set`, `safety_drive_tags` and a safety tag rename);
+(`change_prepare` kinds `safety_import_xml`, `safety_fparameter_set`, `safety_drive_tags`, and any payload that carries
+`safetyAcknowledged`: a safety tag rename and the F-block changes of the block kinds);
 without it they are refused with `SafetyChangesDisabled`.
 
 Every registered tool must belong to exactly one group and have a title; the Host refuses to start

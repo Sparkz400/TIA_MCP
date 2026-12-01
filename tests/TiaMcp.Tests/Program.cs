@@ -21,7 +21,7 @@ internal static partial class Program
             try
             {
                 WorkerSafetyGuard.Verify(args[1]);
-                Console.WriteLine("PASS Compiled worker keeps discovery/attachment descriptors disposal-free, isolates closure of its own qualification Portal and contains no Classic GraphicList.Export call. No Siemens assembly was loaded.");
+                Console.WriteLine("PASS Compiled worker keeps discovery/attachment descriptors disposal-free, isolates closure of its own qualification Portal and contains no Classic GraphicList.Export call and no call that sets or revokes a safety password or writes a safety setting. No Siemens assembly was loaded.");
                 return 0;
             }
             catch (Exception exception)
@@ -450,6 +450,10 @@ internal static partial class Program
             ("waitForIdleSeconds is absent or an integer from 0 to 60", OpennessClientRulesTests.WaitSecondsAreBounded),
             ("Only old preparations no worker holds are pruned", StaleChangeDirectoriesTests.OnlyOldUnheldPreparationsArePruned),
             ("Graphical text renders LAD/FBD logic as Boolean statements", GraphicalNetworkTextTests.LadderLogicBecomesBooleanStatements),
+            ("Graphical text renders F-FBD Safety instructions by name, instance and pins", SafetyReviewTests.SafetyInstructionsRenderByNameAndPins),
+            ("Safety change review matches networks by content, not by renumbered ID", SafetyReviewTests.ReviewMatchesNetworksByContent),
+            ("Safety change review shows signatures before and after and requires acceptance", SafetyReviewTests.ReviewShowsSignaturesAndAcceptance),
+            ("Worker guard admits only reads, login, logoff and printout of the safety program", SafetyReviewTests.WorkerGuardAllowsOnlyReviewedSafetyCalls),
             ("Graphical text renders boxes and calls with pin bindings", GraphicalNetworkTextTests.BoxesAndCallsShowPinBindings),
             ("Graphical text renders SCL networks as source text", GraphicalNetworkTextTests.StructuredTextBecomesSclSource),
             ("Typed graphical exports render as text or are refused under seeded mutations", GraphicalNetworkTextRobustnessTests.SeededMutationsAreRenderedOrRefused),

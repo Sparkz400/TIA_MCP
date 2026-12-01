@@ -23,13 +23,15 @@
       "title": "Delete one exact standard block",
       "qualification": "verified",
       "documented": true,
-      "payload": "`blockName` or `blockPath`, optional `dependencyPolicy: \"rejectReferenced\"`",
+      "payload": "`blockName` or `blockPath`, optional `dependencyPolicy: \"rejectReferenced\"`; F-blocks: `safetyAcknowledged: true`, optional `safetyCredential`",
       "fields": [
         "blockName",
         "blockPath",
-        "dependencyPolicy"
+        "dependencyPolicy",
+        "safetyAcknowledged",
+        "safetyCredential"
       ],
-      "description": "Deletes one standard, unprotected block only after conservative dependency checks at prepare and apply. The policy defaults to `rejectReferenced`; no cascade deletion is available.",
+      "description": "Deletes one standard, unprotected block only after conservative dependency checks at prepare and apply; with `safetyAcknowledged` one unused user F-block ([editing the safety program](#editing-the-safety-program)). The policy defaults to `rejectReferenced`; no cascade deletion is available.",
       "source": "docs/guides/engineering-workflows.md#supported-payloads"
     },
     "block_import_xml": {
@@ -37,12 +39,14 @@
       "title": "Import explicit native standard blocks",
       "qualification": "verified",
       "documented": true,
-      "payload": "`xml`, `expectedBlockNames: [...]`",
+      "payload": "`xml`, `expectedBlockNames: [...]`; F-blocks: `safetyAcknowledged: true`, optional `safetyCredential`",
       "fields": [
         "xml",
-        "expectedBlockNames"
+        "expectedBlockNames",
+        "safetyAcknowledged",
+        "safetyCredential"
       ],
-      "description": "Native SimaticML import for standard FB/FC/OB/DBs; also supports exported LAD/FBD XML round trips. Absolute I/O operands are checked against owned F-I/O before import, including graphical edits and project-ward VCI block imports; an unqualified XML I/O type or offset refuses on a PLC with F-I/O.",
+      "description": "Native SimaticML import for standard FB/FC/OB/DBs; also supports exported LAD/FBD XML round trips. With `safetyAcknowledged` it imports F-LAD/F-FBD/F-DB blocks through the safety route ([editing the safety program](#editing-the-safety-program)). Absolute I/O operands are checked against owned F-I/O before import, including graphical edits and project-ward VCI block imports; an unqualified XML I/O type or offset refuses on a PLC with F-I/O.",
       "source": "docs/guides/engineering-workflows.md#supported-payloads"
     },
     "block_number_set": {
@@ -125,16 +129,17 @@
       "title": "Edit one native FC or FB symbolic argument",
       "qualification": "verified",
       "documented": true,
-      "payload": "`blockName` or `blockPath`, `networkId`, `callUid`, `parameterName`, `components: [...]`",
+      "payload": "`blockName` or `blockPath`, `networkId`, `callUid`, `parameterName`, `components: [...]`; F-blocks: `safetyAcknowledged: true`",
       "fields": [
         "blockName",
         "blockPath",
         "networkId",
         "callUid",
         "parameterName",
-        "components"
+        "components",
+        "safetyAcknowledged"
       ],
-      "description": "Changes a single simple symbolic call argument in standard SCL/LAD/FBD. Graphical shared Access nodes and compound expressions are rejected.",
+      "description": "With `safetyAcknowledged` also F-LAD/F-FBD calls. Changes a single simple symbolic call argument in standard SCL/LAD/FBD. Graphical shared Access nodes and compound expressions are rejected.",
       "source": "docs/guides/engineering-workflows.md#supported-payloads"
     },
     "cax_import": {
@@ -425,14 +430,15 @@
       "title": "Insert a native LAD/FBD compile unit while preserving peer networks",
       "qualification": "verified",
       "documented": true,
-      "payload": "`blockName` or `blockPath`, `afterNetworkId`, `compileUnitXml`",
+      "payload": "`blockName` or `blockPath`, `afterNetworkId`, `compileUnitXml`; F-blocks: `safetyAcknowledged: true`",
       "fields": [
         "blockName",
         "blockPath",
         "afterNetworkId",
-        "compileUnitXml"
+        "compileUnitXml",
+        "safetyAcknowledged"
       ],
-      "description": "Inserts one complete native `SW.Blocks.CompileUnit` after an existing same-language LAD/FBD network. All incoming object IDs must be explicit and unused.",
+      "description": "With `safetyAcknowledged` also F-LAD/F-FBD. Inserts one complete native `SW.Blocks.CompileUnit` after an existing same-language LAD/FBD network. All incoming object IDs must be explicit and unused.",
       "source": "docs/guides/engineering-workflows.md#supported-payloads"
     },
     "graphical_network_patch": {
@@ -440,15 +446,16 @@
       "title": "Patch explicit native LAD/FBD instruction and wire fragments",
       "qualification": "verified",
       "documented": true,
-      "payload": "`blockName` or `blockPath`, `networkId`, optional `upsertXml: [...]`, optional `removeUids: [...]`",
+      "payload": "`blockName` or `blockPath`, `networkId`, optional `upsertXml: [...]`, optional `removeUids: [...]`; F-blocks: `safetyAcknowledged: true`",
       "fields": [
         "blockName",
         "blockPath",
         "networkId",
         "upsertXml",
-        "removeUids"
+        "removeUids",
+        "safetyAcknowledged"
       ],
-      "description": "Inserts/replaces explicitly identified native `Access`, `Part`, `Call` or `Wire` fragments; removes explicitly identified supported nodes. The resulting network must retain valid unique UIds and connector references.",
+      "description": "With `safetyAcknowledged` also F-LAD/F-FBD. Inserts/replaces explicitly identified native `Access`, `Part`, `Call` or `Wire` fragments; removes explicitly identified supported nodes. The resulting network must retain valid unique UIds and connector references.",
       "source": "docs/guides/engineering-workflows.md#supported-payloads"
     },
     "graphical_operand_set": {
@@ -456,15 +463,17 @@
       "title": "Replace a supported existing LAD/FBD scalar operand",
       "qualification": "verified",
       "documented": true,
-      "payload": "`blockName` or `blockPath`, `networkId`, `accessUid`, `components: [...]`",
+      "payload": "`blockName` or `blockPath`, `networkId`, `accessUid`, `components: [...]`; F-blocks: `safetyAcknowledged: true`, optional `safetyCredential`",
       "fields": [
         "blockName",
         "blockPath",
         "networkId",
         "accessUid",
-        "components"
+        "components",
+        "safetyAcknowledged",
+        "safetyCredential"
       ],
-      "description": "Changes selected existing symbolic operand components in a standard LAD/FBD network. See the narrow scope below.",
+      "description": "Changes selected existing symbolic operand components in a standard LAD/FBD network, or with `safetyAcknowledged` in an F-LAD/F-FBD network ([editing the safety program](#editing-the-safety-program)). See the narrow scope below.",
       "source": "docs/guides/engineering-workflows.md#supported-payloads"
     },
     "graphical_typed_edit": {
@@ -1309,13 +1318,14 @@
       "title": "Import eligible user F-block XML with native protection",
       "qualification": "verified",
       "documented": true,
-      "payload": "`xml`, `expectedBlockNames: [...]`, `safetyAcknowledged: true`",
+      "payload": "`xml`, `expectedBlockNames: [...]`, `safetyAcknowledged: true`, optional `safetyCredential`",
       "fields": [
         "xml",
         "expectedBlockNames",
-        "safetyAcknowledged"
+        "safetyAcknowledged",
+        "safetyCredential"
       ],
-      "description": "Dedicated import for consistent, exportable user F-blocks on a safety-enabled PLC with the required existing login state.",
+      "description": "Dedicated import for consistent, exportable user F-blocks on a safety-enabled PLC. A password-protected safety program needs a TIA login or a `safetyCredential` reference; apply needs `compile: true` and writes a review record ([editing the safety program](#editing-the-safety-program)).",
       "source": "docs/guides/engineering-workflows.md#supported-payloads"
     },
     "simulation_download_online": {

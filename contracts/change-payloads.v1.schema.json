@@ -848,7 +848,23 @@
       },
       "items": {
        "type": "null"
+      },
+      "safetyAcknowledged": {
+       "const": true,
+       "description": "Selects an F-block target (F-LAD/F-FBD; F-DB for block_import_xml and block_delete). Needs a Host started with --enable-safety-changes. Refused beside or inside items."
+      },
+      "safetyCredential": {
+       "$ref": "#/$defs/common.credential",
+       "description": "Reference to the safety program password (purpose safetyProgram), only when the safety program is password protected and TIA is not logged on. Requires safetyAcknowledged."
+      },
+      "vaultName": {
+       "$ref": "#/$defs/common.vaultName"
       }
+     },
+     "dependentRequired": {
+      "safetyCredential": [
+       "safetyAcknowledged"
+      ]
      }
     },
     {
@@ -936,6 +952,17 @@
      "type": "string",
      "minLength": 1,
      "maxLength": 4096
+    },
+    "safetyAcknowledged": {
+     "const": true,
+     "description": "Selects an F-block target (F-LAD/F-FBD; F-DB for block_import_xml and block_delete). Needs a Host started with --enable-safety-changes. Refused beside or inside items."
+    },
+    "safetyCredential": {
+     "$ref": "#/$defs/common.credential",
+     "description": "Reference to the safety program password (purpose safetyProgram), only when the safety program is password protected and TIA is not logged on. Requires safetyAcknowledged."
+    },
+    "vaultName": {
+     "$ref": "#/$defs/common.vaultName"
     }
    },
    "required": [
@@ -972,6 +999,11 @@
        "items"
       ]
      }
+    ]
+   },
+   "dependentRequired": {
+    "safetyCredential": [
+     "safetyAcknowledged"
     ]
    }
   },
@@ -1482,6 +1514,17 @@
       },
       "items": {
        "type": "null"
+      },
+      "safetyAcknowledged": {
+       "const": true,
+       "description": "Selects an F-block target (F-LAD/F-FBD; F-DB for block_import_xml and block_delete). Needs a Host started with --enable-safety-changes. Refused beside or inside items."
+      },
+      "safetyCredential": {
+       "$ref": "#/$defs/common.credential",
+       "description": "Reference to the safety program password (purpose safetyProgram), only when the safety program is password protected and TIA is not logged on. Requires safetyAcknowledged."
+      },
+      "vaultName": {
+       "$ref": "#/$defs/common.vaultName"
       }
      },
      "required": [
@@ -1489,7 +1532,12 @@
       "callUid",
       "parameterName",
       "components"
-     ]
+     ],
+     "dependentRequired": {
+      "safetyCredential": [
+       "safetyAcknowledged"
+      ]
+     }
     },
     {
      "type": "object",
@@ -3102,12 +3150,28 @@
       },
       "items": {
        "type": "null"
+      },
+      "safetyAcknowledged": {
+       "const": true,
+       "description": "Selects an F-block target (F-LAD/F-FBD; F-DB for block_import_xml and block_delete). Needs a Host started with --enable-safety-changes. Refused beside or inside items."
+      },
+      "safetyCredential": {
+       "$ref": "#/$defs/common.credential",
+       "description": "Reference to the safety program password (purpose safetyProgram), only when the safety program is password protected and TIA is not logged on. Requires safetyAcknowledged."
+      },
+      "vaultName": {
+       "$ref": "#/$defs/common.vaultName"
       }
      },
      "required": [
       "compileUnitXml",
       "afterNetworkId"
-     ]
+     ],
+     "dependentRequired": {
+      "safetyCredential": [
+       "safetyAcknowledged"
+      ]
+     }
     },
     {
      "type": "object",
@@ -3196,6 +3260,17 @@
       },
       "items": {
        "type": "null"
+      },
+      "safetyAcknowledged": {
+       "const": true,
+       "description": "Selects an F-block target (F-LAD/F-FBD; F-DB for block_import_xml and block_delete). Needs a Host started with --enable-safety-changes. Refused beside or inside items."
+      },
+      "safetyCredential": {
+       "$ref": "#/$defs/common.credential",
+       "description": "Reference to the safety program password (purpose safetyProgram), only when the safety program is password protected and TIA is not logged on. Requires safetyAcknowledged."
+      },
+      "vaultName": {
+       "$ref": "#/$defs/common.vaultName"
       }
      },
      "required": [
@@ -3223,7 +3298,12 @@
        }
       }
      ],
-     "description": "upsertXml and removeUids together hold 1..100 entries."
+     "description": "upsertXml and removeUids together hold 1..100 entries.",
+     "dependentRequired": {
+      "safetyCredential": [
+       "safetyAcknowledged"
+      ]
+     }
     },
     {
      "type": "object",
@@ -3354,13 +3434,29 @@
       },
       "items": {
        "type": "null"
+      },
+      "safetyAcknowledged": {
+       "const": true,
+       "description": "Selects an F-block target (F-LAD/F-FBD; F-DB for block_import_xml and block_delete). Needs a Host started with --enable-safety-changes. Refused beside or inside items."
+      },
+      "safetyCredential": {
+       "$ref": "#/$defs/common.credential",
+       "description": "Reference to the safety program password (purpose safetyProgram), only when the safety program is password protected and TIA is not logged on. Requires safetyAcknowledged."
+      },
+      "vaultName": {
+       "$ref": "#/$defs/common.vaultName"
       }
      },
      "required": [
       "networkId",
       "accessUid",
       "components"
-     ]
+     ],
+     "dependentRequired": {
+      "safetyCredential": [
+       "safetyAcknowledged"
+      ]
+     }
     },
     {
      "type": "object",
@@ -6246,6 +6342,13 @@
      "type": "string",
      "minLength": 1,
      "maxLength": 4096
+    },
+    "safetyCredential": {
+     "$ref": "#/$defs/common.credential",
+     "description": "Reference to the safety program password (purpose safetyProgram), only when the safety program is password protected and TIA is not logged on."
+    },
+    "vaultName": {
+     "$ref": "#/$defs/common.vaultName"
     }
    },
    "required": [
