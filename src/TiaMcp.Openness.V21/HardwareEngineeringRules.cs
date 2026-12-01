@@ -214,7 +214,9 @@ namespace TiaMcp.Openness.V21
             if (payload == null) Fail("Hardware preservation payload is absent.");
             var expected = (JArray)before.DeepClone();
             string path = payload.Value<string>("hardwarePath");
-            var selected = kind == "cax_import" || kind == "safety_fparameter_set" ? null : TargetRow(expected, path);
+            // hardware_port_connect with items (a cabling list): every item's two ports, with the paths recorded at preparation.
+            bool linkItems = kind == "hardware_port_connect" && payload["items"] != null;
+            var selected = kind == "cax_import" || kind == "safety_fparameter_set" || linkItems ? null : TargetRow(expected, path);
             if (kind == "cax_import")
             {
                 // Siemens keeps every name-conflicting device for MoveToParkingLot and RetainTiaDevice, so existing rows
@@ -252,6 +254,15 @@ namespace TiaMcp.Openness.V21
             }
             else if (kind == "network_io_assign") ExpectNetworkIoAssign(payload, before, after, expected, selected, path);
             else if (kind == "network_configure") ExpectNetworkConfigured(payload, after, selected, path);
+            else if (linkItems)
+            {
+                if (!(payload["items"] is JArray items) || items.Count == 0) Fail("A cabling list without items cannot prove its links.");
+                foreach (var item in ((JArray)payload["items"]).Select(item => item as JObject ?? throw new BridgeException("MutationVerificationFailed", "A cabling list item is not an object.")))
+                {
+                    string port = item.Value<string>("hardwarePath");
+                    ExpectPortLink(kind, item, expected, TargetRow(expected, port), port);
+                }
+            }
             else if (kind == "hardware_port_connect" || kind == "hardware_port_disconnect") ExpectPortLink(kind, payload, expected, selected, path);
             else if (kind == "hardware_replace") ExpectReplaced(payload, before, after, expected, selected, path);
             else if (kind == "hardware_transfer_area_create" || kind == "hardware_transfer_area_delete") ExpectTransferArea(kind, payload, after, selected, path);

@@ -187,7 +187,7 @@ namespace TiaMcp.Openness.V21
                     ApplyHardwarePlug(project, payload);
                     break;
                 case "hardware_attributes":
-                    ApplyAttributes(change.AttributeTarget, ChangeObject(payload, "attributes"), HardwareWriteAttributes);
+                    ApplyAttributes(change.AttributeTarget, ChangeObject(payload, "attributes"), HardwareAttributeKindWrites);
                     break;
                 case "hardware_address_set":
                 {

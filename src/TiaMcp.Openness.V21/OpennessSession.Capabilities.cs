@@ -308,7 +308,7 @@ namespace TiaMcp.Openness.V21
             AddTargetFeature(features, "change.drive_motor_configure", drive, "partial", "Projects a motor without a Siemens code number into one drive data set through HardwareProjection (third-generation drives): optional motor type, exact expected nameplate entries, readback.");
             AddTargetFeature(features, "change.drive_telegram_set", drive, "partial", "Changes the number of the one main or supplementary telegram, resizes one channel of the main, supplementary or additional telegram (ChangeSize, optionally keeping its start addresses), or inserts/erases the one supplementary, additional or torque telegram, after Startdrive's own feasibility check. Exact expected telegram rows, readback, address-shift report and overlap refusal; safety telegrams are refused; device compile required.");
             metadata["channelWriteAllowlist"] = new JArray(ChannelWriteAttributes.OrderBy(value => value, StringComparer.Ordinal));
-            metadata["hardwareWriteAllowlist"] = new JArray(HardwareWriteAttributes.OrderBy(value => value, StringComparer.Ordinal));
+            metadata["hardwareWriteAllowlist"] = new JArray(HardwareAttributeKindWrites.OrderBy(value => value, StringComparer.Ordinal));
             metadata["networkWriteAllowlist"] = new JArray(NetworkWriteAttributes.OrderBy(value => value, StringComparer.Ordinal));
             metadata["cpuMemoryByteAllowlist"] = new JArray(CpuMemoryByteAttributes.OrderBy(value => value, StringComparer.Ordinal));
         }
