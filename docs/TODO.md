@@ -305,11 +305,35 @@ scope listing and about six walks of all blocks; the items now share one walk pe
   property read ([measured](verification/batched-capture-reads-20261112.md)) the block walks explain about 3–4 s of the
   14 s per item; the hardware walk of each `SelectPlc` was not measured. While it runs, poll `change_status
   progressOnly=true` and check that `batchProgress` advances item by item in all three stages.
-- [ ] **Share the remaining per-item scans:** a `block_delete` batch still exports every other block, type and tag
-  table once per item for its dependency scan (`CheckDeleteDependencies`), and `tag_create`, `constant_create` and
-  `constant_set` batches walk every tag table per item (`RejectTagNameCollision`). One export or one name set per
-  batch, checked per item, would remove both; the write loop of those kinds must then rebuild or update it after
-  each write.
+- [x] **Share the remaining per-item scans:** a `block_delete` batch exported every other block, type and tag
+  table once per item and phase for its dependency scan (`CheckDeleteDependencies`, also `tag_delete` and
+  `constant_delete`); `tag_create`, `constant_create` and `constant_set` read every tag name of the scope per item
+  and phase (`RejectTagNameCollision`); `tag_create`, `source_upsert` and the call and graphical edits walked all
+  project hardware once or twice per item and phase for the F-I/O ranges (`FIoAddressRanges`); `type_rename`
+  walked every type about four times per item and phase. Done 30 November, offline tests only: one export, one name
+  set, one F-I/O read and one type walk per preparation and per apply, checked per item (`BatchDependencyScan`,
+  `BatchSymbolIndex`, [guide](guides/engineering-workflows.md#items-on-other-kinds)); the writes keep them exact
+  (a deleted block's row removed, a changed table exported again, a created or renamed name taken in).
+- [ ] **Time the shared scans natively:** on an owned fixture PLC with a few hundred blocks, prepare and apply a
+  20-item `block_delete` batch of unreferenced blocks, a 20-item `tag_delete` batch spread over two tables, a
+  50-item `tag_create` batch with I/O addresses on a PLC with F-I/O, a `constant_set` batch with renames, a
+  `type_rename` batch and a `call_parameter_set` batch. Compare `phaseTimings` (`dependencyScanBuilds`,
+  `dependencyExports`, `symbolIndexBuilds`, `fIoRangeReads`, `typeIndexBuilds`) and the elapsed time per item with a
+  worker built before this change. Check the refusals are unchanged: `DependencyExists` with the same `references`
+  and `exportedObjects` (a referenced block, a tag used in a block, a constant used in another table),
+  `DependencyCoverageIncomplete` on a PLC with a safety program, `ObjectExists` for a tag name taken in another
+  table, `SafetyBoundary` for an F-I/O address.
+- [ ] **Check the dependency scan across deletes natively:** that removing a deleted block's row leaves every other
+  row equal to a fresh export is an argument (no object mentions a block the preflight let through), not a
+  measurement. On an owned fixture, after each of k deletes of a batch, export every remaining block, type and tag
+  table and compare with the shared scan's values; include a block that refers to a deleted DB by number only
+  (absolute address), and record whether it turns inconsistent (and is then exported again and refused, as the
+  per-item scan would) or stays consistent with an unchanged export.
+- [ ] **Remaining per-item costs:** each item still exports its own backup (the tag kinds export the same table once
+  per item when several items share it; one export per table copied to each item would keep every artifact), and a
+  `block_rename` or `block_delete` write walks the PLC's blocks once for its readback and the next item. The tag
+  kinds' member lookup (`MutationTagMember`) enumerates the table's tags or constants up to the member, and
+  `tag_table_*`, `group_*` read table and group names per item; none of these walks the whole PLC.
 
 ## Audit follow-ups (25 November)
 

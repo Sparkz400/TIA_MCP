@@ -367,7 +367,7 @@ inherits: `constant_set`, `tag_create`, `constant_create`, `tag_delete`,
 `constant_delete`, `tag_table_create`, `tag_table_rename`, `block_rename`,
 `block_attributes_set`, `type_rename`, `block_number_set`, `group_create`,
 `group_rename`, `block_delete`, `call_parameter_set`, `graphical_operand_set`, `graphical_network_patch`,
-`graphical_network_insert` and `source_upsert` ([several sources in one change](#several-sources-in-one-change)). A `block_delete` batch scans dependencies per item against the unchanged project, so a
+`graphical_network_insert` and `source_upsert` ([several sources in one change](#several-sources-in-one-change)). A `block_delete` batch checks each item's dependencies against the unchanged project, so a
 block that another block of the same batch references is still refused: delete the referencing block in an earlier
 change. The call and graphical edits take one item per block (two items naming one block are refused); each item's
 block is read back against its own requested XML after the shared compile. `graphical_typed_edit`, `graph_import` and
@@ -433,14 +433,47 @@ only for `block_number_set` (each verified new number is taken into it),
 `block_attributes_set` (which writes nothing it holds) and `block_rename` and
 `block_delete` (which drop it right after their write, so their readback and the
 next item walk again); every other kind writes with native lookups as before. The
-fingerprints, checkpoint, compiles and recovery do not use it. `phaseTimings` records
-`batch-items-prepare`, `batch-items-preflight` and `batch-items-write` with the item
-count, `blockIndexBuilds` and `plcSelections`. Before this, a batch of 95
-`block_number_set` items on a PLC of about 650 blocks spent about 14 s per item
-while preparing. `block_delete` still exports every other object once per item for
-its dependency scan, and the tag kinds still walk every tag table per item.
+fingerprints, checkpoint, compiles and recovery do not use it. Before this, a batch
+of 95 `block_number_set` items on a PLC of about 650 blocks spent about 14 s per item
+while preparing.
 
-Deleting blocks, data types or groups and the import kinds do not batch: their
+Other reads are shared the same way, each built when an item first needs it:
+
+- The F-I/O address ranges of the PLC, which `tag_create` (an I/O address),
+  `source_upsert` and the call and graphical edits check, are read once instead of
+  walking all project hardware once or twice per item. They stay for the writes of
+  every kind, since no batch kind writes hardware.
+- The tag and constant names of the software scope, which `tag_create`,
+  `constant_create` and a renaming `constant_set` check for collisions, are read once
+  instead of reading every name of every tag table per item. During the writes they
+  stay only for those three kinds, which add each created or renamed name after its
+  readback. A rename that changes only the case of the constant's own name keeps the
+  native check.
+- The dependency scan of `block_delete`, `tag_delete` and `constant_delete` exports
+  every block, type and tag table once instead of once per item. Each item is
+  checked against that export as the per-item scan would check it: its own block is
+  skipped, its own declaration is removed from its table, the count, references and
+  refusals are the same. Items are still checked against the unchanged project, so a
+  block another item of the batch references is still refused. During the writes the
+  export stays: a deleted block's row is removed after its readback, a table that
+  lost a tag or constant is exported again before it is next read, and a block that
+  has turned inconsistent since its export is exported again too, so its export
+  refusal surfaces as it would natively. A PLC with more than 2000 such objects, or a
+  walk that hits the traversal limit, is scanned per item natively as before.
+- The PLC's data types, which `type_rename` walked about four times per item (target,
+  scope, namespace ownership, new-name collision), are walked once.
+
+`phaseTimings` records `batch-items-prepare`, `batch-items-preflight` and
+`batch-items-write` with the item count and the shared reads made in that phase:
+`plcSelections`, `blockIndexBuilds`, `typeIndexBuilds`, `symbolIndexBuilds`,
+`dependencyScanBuilds`, `dependencyExports` (exports of the dependency scan,
+including tables exported again) and `fIoRangeReads`. The write entry also carries
+`sharedDuringWrites`, which of them stayed on during the writes. Still per item:
+the backup export of the item's block, type or tag table, a structured edit's own
+export, the native readbacks, and after a `block_rename` or `block_delete` write one
+walk of the PLC's blocks.
+
+Deleting data types or groups and the import kinds do not batch: their
 dependency scans and nesting make items depend on each other, and the import kinds
 already take several objects.
 
