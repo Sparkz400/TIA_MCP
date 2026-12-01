@@ -580,8 +580,10 @@ records; they were not re-run on those days.
   asks every item for `Siemens.Engineering.MC.Drives.DriveObjectContainer` (and for
   `DriveItemHardwareModule`/`ModuleAccessPoint`) returned no drive object and no drive
   component for these modules; the same walk returned all 25 SINAMICS drives of the project.
-  (2) The module item and its submodule expose 19 generic attributes (identity, addresses,
-  comment) and no drive parameter through `GetAttributeInfos()`. (3) The installed
+  (2) The module item exposes 19 and its only submodule 13 generic attributes (identity,
+  addresses, comment, subslot) through `GetAttributeInfos()`, no drive parameter, no
+  `Channel` objects and no further subitems. Not yet tried: a CAx (AutomationML) export of the
+  station and probing the module with every other public `GetService<T>()` type. (3) The installed
   `PublicAPI/V21/HW Parameter description/TIA Portal Openness Hardware parameters.pdf`
   has no section for 6BK1 136-6AB01 (it documents ET 200SP motor starters and head modules,
   not the MICRO-DRIVE). (4) No public type in `PublicAPI/V21/net48/*.xml` mentions MICRO-DRIVE
