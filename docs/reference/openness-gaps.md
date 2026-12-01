@@ -520,6 +520,43 @@ records; they were not re-run on those days.
 - **Suggested API:** `SafetyAdministration.Compile()` returning a `CompilerResult`, and
   a read-only `SafetyAdministration.ProgramState`.
 
+### G-016: Activate or deactivate a channel of an F-I/O module
+
+- **Status:** open
+- **Area:** Safety
+- **Found:** 2026-12-01, TIA Portal V21, `Siemens.Engineering.Base` (`Siemens.Engineering.HW.Channel`)
+- **Missing:** Writing the activation of an F-I/O channel. The channel objects of an
+  ET 200SP F-DQ 8x24VDC PP HF (6ES7 136-6DC00-0CA0, V1.0) declare `Failsafe_Activated`
+  and `Failsafe_ActivatedLightTest` with access mode `Read` only in
+  `Channel.GetAttributeInfos()`, although the same channels declare
+  `Failsafe_MaxReadbackTimeLightTestAndDarkTest` as `ReadWrite`. The public enum types
+  `Siemens.Engineering.HW.Failsafe_Activated` and `Failsafe_ActivatedLightTest` exist,
+  so the value is modelled; only the write is withheld. Standard modules offer the
+  writable `ChannelActivation` instead.
+- **Editor equivalent:** Device view > the F-module > Properties > General > Channel
+  parameters > Channel n > "Activated" (and "Activated light test").
+- **Evidence:** Native attribute infos read on 2026-12-01 through this repository's
+  read-only `hardware_inspect` (channels of the module's submodule item) on a project
+  with that module; no write was attempted. Type metadata:
+  `PublicAPI/V21/net48/Siemens.Engineering.Base.xml` documents `Failsafe_Activated`
+  ("Possible values for property Failsafe_Activated": `Active`, `Deactivated`) and
+  `Channel.GetAttribute`/`SetAttribute`, with access decided per attribute info.
+  Reproduction on an owned fixture: plug the F-DQ in an owned scratch, read
+  `GetAttributeInfos()` of its channels and try `SetAttribute("Failsafe_Activated", ...)`
+  (expected: refused as not writable); repeat on an F-DI 8x24VDC HF, whose access mode
+  is not recorded yet ([TODO](../TODO.md#safety-program-review-and-f-io-addresses-1-december)).
+- **Impact here:** An F-channel that is activated but unused by the safety program
+  (reported by `safety_review` as `UnusedActiveFChannel`, for example an F-DQ channel with
+  light test active and no load wired) can only be deactivated by hand in the editor;
+  the tool cannot offer that fix as a reviewed change.
+- **Benefit if added:** Scripted F-I/O configuration (channel activation and test
+  options) for projects generated from a plant model, and automated correction of review
+  findings, each still accepted in TIA.
+- **Workaround:** None through the public API; the user changes the channel in the
+  editor and the tool reviews the result.
+- **Suggested API:** `Failsafe_Activated` (and `Failsafe_ActivatedLightTest`) as
+  `ReadWrite` on F-I/O channels where the editor allows the change, with the usual
+  F-parameter signature update.
 ## Submissions
 
 | Date | Sent to | Entries | Reference / reply |

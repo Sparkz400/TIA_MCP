@@ -441,6 +441,8 @@ namespace TiaMcp.Openness.V21
             result["settings"] = InspectionAttributes(administration.Settings, budget, warnings, plc.Path + "/safety/settings");
             // Reserved F-block number ranges always; standard blocks inside them and the F-blocks with includeBlocks/fBlockUsage.
             InspectSafetyBlocks(plc, administration, args, warnings, result);
+            // The F-I/O check of the safety program's operands against the hardware (SafetyIoRules), from the exported user F-blocks.
+            if (args.Value<bool?>("fioTagCheck") == true) InspectSafetyIo(plc, administration, args, warnings, result);
             if (!string.IsNullOrWhiteSpace(args.Value<string>("blockName")) || !string.IsNullOrWhiteSpace(args.Value<string>("blockPath")))
             {
                 var block = SelectBlock(args);

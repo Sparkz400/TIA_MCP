@@ -23,6 +23,9 @@
     <Compile Include="../../src/TiaMcp.Openness.V21/GraphicalNetworkText.cs" Link="GraphicalNetworkText.cs" />
     <Compile Include="../../src/TiaMcp.Openness.V21/SafetyEditRules.cs" Link="SafetyEditRules.cs" />
     <Compile Include="../../src/TiaMcp.Openness.V21/SafetyReviewRules.cs" Link="SafetyReviewRules.cs" />
+    <Compile Include="../../src/TiaMcp.Openness.V21/SafetyProgramRules.cs" Link="SafetyProgramRules.cs" />
+    <Compile Include="../../src/TiaMcp.Openness.V21/SafetyIoRules.cs" Link="SafetyIoRules.cs" />
+    <Compile Include="../../src/TiaMcp.Openness.V21/TagAddressRules.cs" Link="TagAddressRules.cs" />
     <Compile Include="../../src/TiaMcp.Openness.V21/ExportedXml.cs" Link="ExportedXml.cs" />
     <Compile Include="../../src/TiaMcp.Openness.V21/CrossReferenceMemberFilter.cs" Link="CrossReferenceMemberFilter.cs" />
     <Compile Include="../../src/TiaMcp.Openness.V21/SoftwareObjectFilter.cs" Link="SoftwareObjectFilter.cs" />
