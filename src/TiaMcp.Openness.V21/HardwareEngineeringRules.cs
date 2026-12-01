@@ -706,18 +706,60 @@ namespace TiaMcp.Openness.V21
                 ["changed"] = Paths(old.Keys.Where(path => now.ContainsKey(path) && !JToken.DeepEquals(old[path], now[path]))) };
         }
 
+        // Checks the prechange manifest before anything is written, so a manifest the comparison after the write could not use
+        // refuses the change at prepare instead of ending it recovery_required (field failure of 1 December 2026: same-named
+        // GSD submodules shared one row path). Rows of same-named siblings and their descendants carry [n] paths and their
+        // canonicalPath; a payload string that names such a canonical path, or a path below it, cannot be told apart by the
+        // change routes (they resolve canonical paths) and refuses with AmbiguousTarget.
+        internal static void RequirePreparable(string kind, JObject payload, JArray before)
+        {
+            if (IdentityFault(before) is string fault)
+                throw new BridgeException("HardwarePreservationUnavailable", fault + " Nothing was written; the change cannot prove preservation of the configured hardware.");
+            var renamed = new Dictionary<string, List<string>>(StringComparer.Ordinal);
+            foreach (var row in before.OfType<JObject>().Where(row => row["canonicalPath"]?.Type == JTokenType.String))
+            {
+                string canonical = row.Value<string>("canonicalPath");
+                if (!renamed.TryGetValue(canonical, out var paths)) renamed[canonical] = paths = new List<string>();
+                paths.Add(row.Value<string>("path"));
+            }
+            foreach (var text in (payload ?? new JObject()).DescendantsAndSelf().OfType<JValue>().Where(value => value.Type == JTokenType.String).Select(value => (string)value.Value))
+            {
+                if (renamed.Count == 0 || text == null || !text.StartsWith("/projects/", StringComparison.Ordinal)) continue;
+                for (int end = text.Length; end > 0; end = text.LastIndexOf('/', end - 1))
+                {
+                    if (!renamed.TryGetValue(text.Substring(0, end), out var candidates)) continue;
+                    var ordered = candidates.OrderBy(path => path, StringComparer.Ordinal).ToArray();
+                    throw new BridgeException("AmbiguousTarget", text + (end == text.Length ? " names" : " lies below") + " hardware whose path same-named sibling items share; its " +
+                        ordered.Length + " manifest rows are " + string.Join(", ", ordered.Take(8)) + (ordered.Length > 8 ? ", ..." : "") +
+                        ". Change routes select hardware by its canonical path and cannot tell them apart; rename the siblings in TIA Portal first.");
+                }
+            }
+            // A plugged module named like an existing child of its container would renumber that sibling group, so no row of the
+            // container's children would keep its path and the comparison after the write would fail.
+            if (kind == "hardware_plug" && payload?["hardwarePath"]?.Type == JTokenType.String && payload["name"]?.Type == JTokenType.String &&
+                before.OfType<JObject>().Any(row => row.Value<string>("containerPath") == payload.Value<string>("hardwarePath") && row.Value<string>("name") == payload.Value<string>("name")))
+                throw new BridgeException("ObjectExists", "The container already holds an item named " + payload.Value<string>("name") + "; plug the module under a name no sibling has.");
+        }
+
         private static void RequireIdentities(JArray rows)
         {
-            if (rows == null) Fail("Hardware preservation manifest is absent.");
+            if (IdentityFault(rows) is string fault) Fail(fault);
+        }
+
+        // Why rows cannot serve as a preservation manifest, or null.
+        private static string IdentityFault(JArray rows)
+        {
+            if (rows == null) return "Hardware preservation manifest is absent.";
             var paths = new HashSet<string>(StringComparer.Ordinal);
             foreach (var token in rows)
             {
                 if (!(token is JObject row) || row["path"]?.Type != JTokenType.String)
-                    Fail("Every hardware preservation row must be an object with an exact string path.");
+                    return "Every hardware preservation row must be an object with an exact string path.";
                 string path = token.Value<string>("path");
-                if (string.IsNullOrWhiteSpace(path) || path.Any(char.IsControl) || !paths.Add(path))
-                    Fail("Hardware preservation paths must be nonempty, control-free and unique.");
+                if (string.IsNullOrWhiteSpace(path) || path.Any(char.IsControl)) return "Hardware preservation paths must be nonempty, control-free and unique.";
+                if (!paths.Add(path)) return "Hardware preservation paths must be nonempty, control-free and unique; " + path + " occurs twice.";
             }
+            return null;
         }
 
         private static void Fail(string reason) => throw new BridgeException("MutationVerificationFailed", reason);
