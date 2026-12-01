@@ -127,5 +127,6 @@ Check(Json(store.List()).GetProperty("rows").EnumerateArray().Any(r=>Text(r,"sta
 File.AppendAllText(Path.Combine(output,"automationml-workflow",beforeRef.Split(':')[1],"report.json")," ");
 Check(Json(store.List()).GetProperty("rows").EnumerateArray().Any(r=>Text(r,"state")=="integrity-failed"),"tampered report discoverable");
 Check(true, RobustnessChecks.Run());
+checks += CaxItemAttributesChecks.Run();
 File.WriteAllText(Path.Combine(output,"verification.json"),JsonSerializer.Serialize(new {passed=true,checks,nativeExecuted=false,inputs},BridgeProtocol.Json));
 Console.WriteLine($"{checks} AutomationML parser/comparison/workflow checks passed; no Siemens execution.");

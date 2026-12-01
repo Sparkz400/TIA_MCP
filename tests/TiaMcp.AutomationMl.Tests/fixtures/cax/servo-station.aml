@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Hand-written CAx export shape for CaxItemAttributes: an ET 200SP station with a servo technology module whose
+     submodule carries the module's name, a second module whose name only contains it, and a class library that
+     declares the same names (never searched). Values are invented. -->
+<CAEXFile xmlns="http://www.dke.de/CAEX" SchemaVersion="3.0" FileName="servo-station.aml">
+  <InstanceHierarchy Name="Project">
+    <InternalElement Name="Station" ID="station">
+      <Attribute Name="Comment"><Value>station comment</Value></Attribute>
+      <InternalElement Name="Rail" ID="rail">
+        <InternalElement Name="TM ServoDrive_1" ID="m1" RefBaseSystemUnitPath="Lib/Module">
+          <Attribute Name="OrderNumber" AttributeDataType="xs:string"><Value>6BK1 136-6AB01-0CU0</Value></Attribute>
+          <Attribute Name="MotorData">
+            <Attribute Name="p0305" AttributeDataType="xs:double" Unit="A">
+              <Value>1.5</Value>
+              <RefSemantic CorrespondingAttributePath="Drive.Motor.RatedCurrent"/>
+            </Attribute>
+            <Attribute Name="p0318" AttributeDataType="xs:double" Unit="A"><DefaultValue>0</DefaultValue><Value>1.4</Value></Attribute>
+          </Attribute>
+          <Attribute Name="Vendor"><Value><vendor>opaque</vendor></Value></Attribute>
+          <ExternalInterface Name="Port" ID="m1-port">
+            <Attribute Name="p0323" AttributeDataType="xs:double" Unit="A"><Value>4.5</Value></Attribute>
+          </ExternalInterface>
+          <InternalElement Name="TM ServoDrive_1" ID="m1-sub">
+            <Attribute Name="p0611" AttributeDataType="xs:double" Unit="s"><Value>120</Value></Attribute>
+            <Attribute Name="LongText"><Value>LONGVALUE</Value></Attribute>
+          </InternalElement>
+        </InternalElement>
+        <InternalElement Name="TM ServoDrive_10" ID="m10">
+          <Attribute Name="p0305" AttributeDataType="xs:double" Unit="A"><Value>2.0</Value></Attribute>
+        </InternalElement>
+        <InternalElement Name="DI 8x24VDC/HF" ID="di">
+          <Attribute Name="Comment"><Description>Motor feedback</Description><Value>input card</Value></Attribute>
+        </InternalElement>
+      </InternalElement>
+    </InternalElement>
+  </InstanceHierarchy>
+  <SystemUnitClassLib Name="Lib">
+    <SystemUnitClass Name="Module">
+      <InternalElement Name="TM ServoDrive_1" ID="class-m1">
+        <Attribute Name="p0305" Unit="A"><Value>9.9</Value></Attribute>
+      </InternalElement>
+      <InternalElement Name="ClassOnly" ID="class-only"/>
+    </SystemUnitClass>
+  </SystemUnitClassLib>
+</CAEXFile>
