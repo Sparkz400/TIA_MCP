@@ -85,6 +85,8 @@ namespace TiaMcp.Openness.V21
                 using (SharedMutationExclusive("TIA MCP: prepare offline change preview"))
                 {
                     change.Preview = PrepareEngineeringMutation(change, project);
+                    // Every change that shows safety signatures states that the person reviews and accepts it in TIA.
+                    MarkSafetyAcceptance(change.Preview);
                     if (change.Kind == TagTableImportRules.Kind) PrepareScopedTagImport(change);
                     change.BaseFingerprint = MeasureChange(change, "prepare-fingerprint", () => EngineeringFingerprint(change, project));
                 }
@@ -189,6 +191,8 @@ namespace TiaMcp.Openness.V21
             if (!compile && ((HardwareEngineeringRules.Applies(change.Kind) && change.Kind != "network_configure") || IsPlcAlarmKind(change.Kind) || new[] { "block_rename", "block_delete", "to_delete", "hardware_delete", "type_rename", "type_delete", "tag_set", "tag_delete", "constant_set", "constant_delete", "tag_create", "constant_create", "block_number_set", "block_attributes_set", "instance_db_create", "group_create", "group_rename", "group_delete", "tag_table_create", "tag_table_rename", "tag_table_delete", "graphical_network_patch", "graphical_network_insert", "call_parameter_set", "call_connection_set", "hardware_address_set", "drive_telegram_set", "connection_create", "connection_delete", "connection_set", "graph_import", "to_connect", "to_disconnect",
                 "software_unit_create", "software_unit_relation_set", "software_unit_publication_set", "software_unit_delete", "software_unit_rename", "software_unit_create_from", "webserver_page_set", "webserver_user_pages_generate", "umac_role_set" }.Concat(BlockProtectionKinds).Contains(change.Kind) || change.Kind.StartsWith("opcua_", StringComparison.Ordinal)))
                 throw new BridgeException("InvalidRequest", "This engineering operation requires compile=true.");
+            // An F-block change compiles every device, so the safety program is compiled and the signatures after are current.
+            if (!compile && IsSafetyBlockChange(change)) throw new BridgeException("InvalidRequest", "F-block changes require compile=true: the safety program is compiled with the change, so the safety signatures after the change are current.");
             if (change.Kind == "cax_import") RequireCaxImportRoute();
             var project = ProjectForChange(change);
             EnsureProjectOffline(project);
@@ -216,10 +220,14 @@ namespace TiaMcp.Openness.V21
                 change.State = "checkpointing";
                 // From here the worker saves and changes the project itself; the kept project content is dropped first.
                 _projectContent.Clear();
+                // True only while this apply holds a safety program login it made itself (SafetyLogin/SafetyLogoff).
+                bool safetyLoggedOn = false;
                 try
                 {
                     // Inside the try: a failed journal write must still end in a resolvable state.
                     WriteChangeJournal(change);
+                    // Before the checkpoint save: a refused login leaves the change not_applied, with nothing saved.
+                    safetyLoggedOn = SafetyLogin(change);
                     InvalidateHmiObservations();
                     change.UnsavedEditsAtCheckpoint = AssessUnsavedEdits(project, "checkpoint");
                     MeasureChange(change, "checkpoint-save", () => { project.Save(); return true; });
@@ -349,7 +357,10 @@ namespace TiaMcp.Openness.V21
                     if (change.Kind == "instance_db_create") { VerifyInstanceDb(change, SelectPlc(change.Selector)); change.Stages.Add("instance_db_verified_after_save"); }
                     // A batch is read back item by item again after compile and save.
                     if (change.TagBatchTablePaths != null) { VerifyTagBatch(change, save ? "after-save" : "after-compile"); change.Stages.Add("tag_batch_verified_after_" + (save ? "save" : "compile")); }
-                    if (change.Kind == "safety_import_xml" || change.Kind == "plc_compile" || change.Kind == "safety_fparameter_set" || change.Kind == "safety_drive_tags" || change.Preview?["safetyTagRename"] != null) change.SafetyAfter = ReadSafety(SelectPlc(change.Selector).Software);
+                    // The login state is part of the safety state and the fingerprint, so a login this apply made ends before both are read.
+                    SafetyLogoff(change, ref safetyLoggedOn);
+                    if (IsSafetyBlockChange(change) || change.Kind == "plc_compile" || change.Kind == "safety_fparameter_set" || change.Kind == "safety_drive_tags" || change.Preview?["safetyTagRename"] != null) change.SafetyAfter = ReadSafety(SelectPlc(change.Selector).Software);
+                    if (IsSafetyBlockChange(change)) WriteSafetyReview(change);
                     change.AfterFingerprint = change.Kind == "hmi_classic_screen_edit"
                         ? ClassicScreenCapturedFingerprint(change, project, change.HmiEvidence["after-save"] as JObject)
                         : MeasureChange(change, "after-fingerprint", () => EngineeringFingerprint(change, project));
@@ -359,6 +370,7 @@ namespace TiaMcp.Openness.V21
                 }
                 catch (Exception ex)
                 {
+                    SafetyLogoff(change, ref safetyLoggedOn);
                     // Until the state leaves checkpointing only the project save and the archive ran; nothing was mutated.
                     bool mutationReached = change.State != "checkpointing";
                     change.State = mutationReached ? "recovery_required" : "not_applied";
@@ -583,6 +595,8 @@ namespace TiaMcp.Openness.V21
             view["previousStateArchive"] = change.RecoveryPreviousArchive;
             view["recoveredProject"] = change.RecoveredProject?.DeepClone();
             view["safetyAfter"] = change.SafetyAfter?.DeepClone();
+            if (IsSafetyBlockChange(change)) view["safetyReview"] = SafetyReviewView(change);
+            if (change.Preview?["safetyAcceptance"] != null) view["safetyAcceptance"] = change.Preview["safetyAcceptance"].DeepClone();
             view["technologyAfter"] = change.TechnologyAfter?.DeepClone();
             view["readbacks"] = change.Readbacks.DeepClone();
             view["hmiEvidence"] = change.HmiEvidence?.DeepClone();

@@ -329,7 +329,8 @@ explicitly:
   `constant_set` or `constant_delete`, or with any value but `true`, the flag is
   refused with `InvalidRequest`. Kinds that do not edit an existing tag ignore it.
 - The safety offline program must be writable. If it has a password and TIA is not
-  logged on, the change is refused with `SafetyLoginRequired`; the tool never takes
+  logged on, the change is refused with `SafetyLoginRequired`; this kind takes no
+  `safetyCredential` (only the [F-block changes](#editing-the-safety-program) do), and the tool never takes
   a safety password.
 - The preview holds `safetyTagRename` (old and new name, data type, address),
   `safetyBefore` (signatures and runtime groups) and a warning. After the write the
@@ -687,16 +688,16 @@ Block/type/tag-table changes also accept an exact `scopePath` for a standard PLC
 | `project_attributes_set` | `attributes: {...}` with any of `Author`, `Copyright`, `Family`, `Version` | Project-scoped string attributes that native attribute info reports readable and writable; preview shows before/requested values and apply records verified readback. `Comment` is multilingual and not writable here. |
 | `project_languages_set` | Any of `addActive: [...]`, `removeActive: [...]`, `referenceLanguage`, `editingLanguage` (culture names such as `"en-US"`) | Languages must be supported by the project. Removing the current or requested reference/editing language is refused, and both must be active afterwards. Apply adds, sets, then removes, and verifies the full active/reference/editing readback. Removing a language can discard its texts; the checkpoint archive is the way back. |
 | `source_upsert` | `language: "SCL"` or `"STL"`/`"AWL"`, `source`, `expectedBlockNames: [...]`; or `blockPath`, `patch: {baseSha256, edits}`; or `items: [...]` of either | Creates or updates the explicitly declared FB/FC/OB/DB set through an external source. Existing block languages must be preserved. Absolute references overlapping owned F-I/O refuse before generation because TIA may create implicit safety tags; the lexical scan conservatively includes comments and quoted text. A `patch` edits one SCL/STL code block's generated source by line ([patch a block's source](#patch-a-blocks-source)); `items` carries several sources of one software scope, each generated into its own group, under one checkpoint, compile and rollback ([several sources in one change](#several-sources-in-one-change)). |
-| `block_import_xml` | `xml`, `expectedBlockNames: [...]` | Native SimaticML import for standard FB/FC/OB/DBs; also supports exported LAD/FBD XML round trips. Absolute I/O operands are checked against owned F-I/O before import, including graphical edits and project-ward VCI block imports; an unqualified XML I/O type or offset refuses on a PLC with F-I/O. |
+| `block_import_xml` | `xml`, `expectedBlockNames: [...]`; F-blocks: `safetyAcknowledged: true`, optional `safetyCredential` | Native SimaticML import for standard FB/FC/OB/DBs; also supports exported LAD/FBD XML round trips. With `safetyAcknowledged` it imports F-LAD/F-FBD/F-DB blocks through the safety route ([editing the safety program](#editing-the-safety-program)). Absolute I/O operands are checked against owned F-I/O before import, including graphical edits and project-ward VCI block imports; an unqualified XML I/O type or offset refuses on a PLC with F-I/O. |
 | `graph_import` | `graphRef` (retained GRAPH document) or `path` (inside the Host artifact directory), `expectedBlockNames: [one name]` | Imports one GRAPH v6 block document through the `block_import_xml` route. The Host refuses documents with reader errors, unsupported grammar or empty Interlock/Supervision modules (`EmptyNativeCondition`) first. Requires `compile=true`; the compiled block must re-export unchanged beyond `DocumentInfo` before saving. See the [GRAPH workflow](../reference/graph-host-workflow.md#native-export-and-import). To add, remove or rename steps and transitions, set comments/titles or set contact-series conditions, first run the Host-only `graph_edit` tool on a retained document and import its result handle ([typed edits](../reference/graph-host-workflow.md#typed-edits)); added steps/transitions can fail the exact readback. Verified (`local.graph_changes.20261028`). |
-| `graphical_operand_set` | `blockName` or `blockPath`, `networkId`, `accessUid`, `components: [...]` | Changes selected existing symbolic operand components in a standard LAD/FBD network. See the narrow scope below. |
+| `graphical_operand_set` | `blockName` or `blockPath`, `networkId`, `accessUid`, `components: [...]`; F-blocks: `safetyAcknowledged: true`, optional `safetyCredential` | Changes selected existing symbolic operand components in a standard LAD/FBD network, or with `safetyAcknowledged` in an F-LAD/F-FBD network ([editing the safety program](#editing-the-safety-program)). See the narrow scope below. |
 | `graphical_typed_edit` | Wrapper `model` plus exact `blockPath` or new-block scope/namespace; optional explicit `instances` | Versioned LAD power flow or FBD dataflow, exact declarations and hash-bound native profiles. Boolean/comparison/call/timer/counter families (MOVE, arithmetic, TONR and edge detectors are accepted but have no captured profile yet), supported edits/insertion/creation and coordinated instance effects use mandatory compile and complete native readback. See [typed builders](typed-lad-fbd-builders.md) for the supported target matrix and separate qualification gates. |
-| `graphical_network_patch` | `blockName` or `blockPath`, `networkId`, optional `upsertXml: [...]`, optional `removeUids: [...]` | Inserts/replaces explicitly identified native `Access`, `Part`, `Call` or `Wire` fragments; removes explicitly identified supported nodes. The resulting network must retain valid unique UIds and connector references. |
-| `graphical_network_insert` | `blockName` or `blockPath`, `afterNetworkId`, `compileUnitXml` | Inserts one complete native `SW.Blocks.CompileUnit` after an existing same-language LAD/FBD network. All incoming object IDs must be explicit and unused. |
-| `call_parameter_set` | `blockName` or `blockPath`, `networkId`, `callUid`, `parameterName`, `components: [...]` | Changes a single simple symbolic call argument in standard SCL/LAD/FBD. Graphical shared Access nodes and compound expressions are rejected. |
+| `graphical_network_patch` | `blockName` or `blockPath`, `networkId`, optional `upsertXml: [...]`, optional `removeUids: [...]`; F-blocks: `safetyAcknowledged: true` | With `safetyAcknowledged` also F-LAD/F-FBD. Inserts/replaces explicitly identified native `Access`, `Part`, `Call` or `Wire` fragments; removes explicitly identified supported nodes. The resulting network must retain valid unique UIds and connector references. |
+| `graphical_network_insert` | `blockName` or `blockPath`, `afterNetworkId`, `compileUnitXml`; F-blocks: `safetyAcknowledged: true` | With `safetyAcknowledged` also F-LAD/F-FBD. Inserts one complete native `SW.Blocks.CompileUnit` after an existing same-language LAD/FBD network. All incoming object IDs must be explicit and unused. |
+| `call_parameter_set` | `blockName` or `blockPath`, `networkId`, `callUid`, `parameterName`, `components: [...]`; F-blocks: `safetyAcknowledged: true` | With `safetyAcknowledged` also F-LAD/F-FBD calls. Changes a single simple symbolic call argument in standard SCL/LAD/FBD. Graphical shared Access nodes and compound expressions are rejected. |
 | `call_connection_set` | `blockName` or `blockPath`, `networkId`, `callUid`, `parameterName`, `targetAccessUid` | Reconnects one isolated LAD/FBD call parameter to an existing simple symbolic Access in the same network. Unavailable on V21: TIA imports a network only when every Access is wired exactly once, so prepare refuses every move between existing Accesses with `AccessWiringUnsupported`. |
 | `block_rename` | `blockName` or `blockPath`, `newName` | Renames one standard, unprotected block and verifies old/new names in the selected namespace. Compile checks affected references. |
-| `block_delete` | `blockName` or `blockPath`, optional `dependencyPolicy: "rejectReferenced"` | Deletes one standard, unprotected block only after conservative dependency checks at prepare and apply. The policy defaults to `rejectReferenced`; no cascade deletion is available. |
+| `block_delete` | `blockName` or `blockPath`, optional `dependencyPolicy: "rejectReferenced"`; F-blocks: `safetyAcknowledged: true`, optional `safetyCredential` | Deletes one standard, unprotected block only after conservative dependency checks at prepare and apply; with `safetyAcknowledged` one unused user F-block ([editing the safety program](#editing-the-safety-program)). The policy defaults to `rejectReferenced`; no cascade deletion is available. |
 | `block_number_set` | `blockName` or `blockPath`, `number` (1-65535) | Sets `AutoNumber=false` and `Number` on one standard, unprotected block and reads both back. A number used by another block of the same kind (FB, FC, OB or DB) in the PLC is rejected. |
 | `instance_db_create` | `name`, `instanceOfName`, optional `number` (1-65535, else auto-numbered), optional `groupPath` | `PlcBlockComposition.CreateInstanceDB` of one new instance DB in the standard PLC program scope. `instanceOfName` names exactly one unprotected standard FB of that scope; `R_TRIG`/`F_TRIG` are refused because TIA deletes an unreferenced instance DB of them when it compiles; timer/counter storage (`IEC_TIMER`/`IEC_COUNTER`) keeps the `source_upsert` route. Name and DB-number collisions in the PLC, software units and namespaces refuse. Requires `compile=true`; name, number and `InstanceOfName` are read back after creation and again after compile and save. Natively qualified for a user FB instance DB (`local.plc_object_mutations.rerun.20261028`). |
 | `block_attributes_set` | `blockName` or `blockPath`, `attributes: {...}` | Writes `HeaderAuthor`, `HeaderFamily`, `HeaderName`, `HeaderVersion` on one standard, unprotected block; OBs also accept `PriorityNumber`, `CyclicTime`, `PhaseOffset` and `ProcessImagePartNumber`. Native attribute metadata must also report each one as writable. |
@@ -769,7 +770,7 @@ Block/type/tag-table changes also accept an exact `scopePath` for a standard PLC
 | `vci_mapping_remove` | `workspacePath`, `objectPath` | `MappedObject.Delete()`; the object stays. Package files are backed up first. Verified (`local.vci_mappings.20261028`). |
 | `vci_synchronize` | `workspacePath`, `direction: "ProjectToWorkspace"` or `"WorkspaceToProject"`, `objectPath` or `allMappedObjects: true` (project-to-workspace only, 1..200) | `MappedObject.Synchronize`; status before and after, each mapping must read back `Equal`. Two-sided changes refuse (`VciConflict`). Workspace-ward: only the previewed package files may change (backed up first). Project-ward: workspace files must stay identical, direct-mutation guards apply, `compile=true` required; for a tag table, a package tag on an absolute I/O address inside the address range of an F-I/O the PLC owns refuses at prepare (`SafetyBoundary`), as for `tag_table_import_xml`. Verified (`local.vci_mappings.20261028`). |
 | `vci_conflict_resolve` | `workspacePath`, `objectPath`, `comparisonRef` (a `vci_package_compare` record), `packageId`, `take: "native"`, `"remote"` or `"merged"`; `mergedRecordRef` for `merged` | Resolves one reviewed `divergentChange` row (project side = native, workspace side = remote). The Host binds the exact remote package hashes and the bytes to write; the workspace package must equal the reviewed remote side and a fresh export of the object must hash to the reviewed native side (`contentSha256` from `vci_workspace_inspect`). `native`: `Synchronize(ProjectToWorkspace)`. `remote`/`merged`: writes the bound document, then `Synchronize(WorkspaceToProject)` with `compile=true`; a tag-table document with a tag on an F-I/O address refuses at prepare (`SafetyBoundary`). Reads back `Equal`. See [two-sided conflicts](../reference/vci-package-workflow.md#two-sided-conflict-resolution). Verified (`local.vci_git.20261031`). |
-| `safety_import_xml` | `xml`, `expectedBlockNames: [...]`, `safetyAcknowledged: true` | Dedicated import for consistent, exportable user F-blocks on a safety-enabled PLC with the required existing login state. |
+| `safety_import_xml` | `xml`, `expectedBlockNames: [...]`, `safetyAcknowledged: true`, optional `safetyCredential` | Dedicated import for consistent, exportable user F-blocks on a safety-enabled PLC. A password-protected safety program needs a TIA login or a `safetyCredential` reference; apply needs `compile: true` and writes a review record ([editing the safety program](#editing-the-safety-program)). |
 | `safety_fparameter_set` | `safetyAcknowledged: true`, `parameters: [{ hardwarePath, name, expected, value }]` (1..64) | Writes the F-parameters the [F-parameter allowlist](#f-parameter-allowlist) qualifies for the F-I/O's module type, on F-I/O owned by the selected safety PLC (its central F-source address and solely owned I/O addresses). `expected` must equal the current value; an F-destination address used or planned by another F-I/O refuses (`AddressConflict`). The safety program must already be logged in if protected. The preview shows before/after and the F-I/O `Failsafe_*Signature*` attributes; apply reads back the values and signatures, needs `compile=true` (whole-project device compile) and verifies configured-hardware preservation. It changes the safety signatures and does not validate, approve, assign PROFIsafe addresses or download. Verified for `Failsafe_FDestinationAddress` (`local.safety_changes.20261028`). |
 | `safety_drive_tags` | `safetyAcknowledged: true`, `hardwarePath`, `driveObjectNumber` or `driveObjectIndex`, `tagTableName` (root group), `bits: [{ word: "status" or "control", bit: 0..15, name }]` (1..32) | Creates one Bool safety tag per named bit of one drive object's PROFIsafe telegram 30 status word (S_ZSW1, input) or control word (S_STW1, output) on the owning F-PLC, at the addresses Startdrive reports (see `drive_inventory`). Word bit 0..7 is byte n+1, bit 8..15 byte n of the word at `%IW`/`%QW` n (S7 words are big-endian), so status bit 0 of a telegram at `%IW0` is `%I1.0`; the preview lists each address. The route gives no bit a meaning: take the bit assignment from the drive's Safety Integrated documentation. Word tags are not offered (`tags` is refused with `InvalidRequest`): the F-compiler refuses a Word access to a drive's F-I/O. Refuses other telegrams, a name in use, a bit an existing tag already covers (`AddressInUse`, also a Word tag an earlier version created; delete it in TIA first) and addresses outside an F-I/O range of this drive the PLC owns; reads each tag back as a safety tag and compiles the device. Generic tag routes refuse these addresses with `SafetyBoundary`. Verified (`local.safety.drive-tags-bool.20261112`): an F-FBD network of the main safety block reads a created status bit and writes a created control bit and compiles. |
 | `testsuite_application_import` | `sourcePath` (absolute `.tat` or `.ttst`), `expectedTestCaseNames: [...]` (optional for `.ttst`), `expectedTestSetNames: [...]` (`.ttst` only) | Strict Test Suite application import (`ImportOptions.None`, no `IgnoreInvalidObject`): existing names refuse, the file is copied byte-exact and the native return plus `Find` readback must match the reviewed names. Sets nothing as scope and runs nothing. See [Test Suite application tests](../reference/testsuite-production-jobs.md#ts-05-application-tests). |
@@ -988,9 +989,130 @@ Every export is kept in the artifact directory with its SHA-256, native result s
 
 ## Safety boundary
 
-Safety inspection returns offline login status, signatures and runtime-group names/timing; `safety_validation_inspect` adds F-parameters and activation tests (below). It does not return passwords. The dedicated import checks existing safety access and retains the safety-language boundary. It does not log in, remove protection, convert F-blocks to standard blocks, disable safety mode, or import generated F-system blocks through an unrestricted route.
+Safety inspection returns offline login status, signatures, runtime-group names/timing and the reserved F-block number ranges; `safety_validation_inspect` adds F-parameters and activation tests (below). It does not return passwords. The dedicated import and the F-block route of the block kinds ([editing the safety program](#editing-the-safety-program)) check safety access and retain the safety-language boundary. They log on to a password-protected safety program only with a credential reference the user stored locally, and never remove protection, convert F-blocks to standard blocks, disable safety mode, or import generated F-system blocks through an unrestricted route.
 
 Successful import/compilation is engineering evidence. It does not establish acceptance of a safety application or machine commissioning. Safety runtime groups, F-I/O configuration and their complete combinations still require dedicated native integration fixtures before broader mutations are claimed.
+
+### Editing the safety program
+
+The tool can edit F-blocks offline for a person who then reviews the change and
+accepts it in TIA. It never accepts, approves, validates or signs a safety program,
+never downloads it, never disables safety mode, never writes a safety setting (the
+block number ranges included) and never sets, changes or revokes the safety
+password. A Host started without `--enable-safety-changes` refuses every request
+below with `SafetyChangesDisabled` before the worker sees it. None of this is
+natively qualified yet; the checks still to run on an owned F-CPU are listed in
+[TODO.md](../TODO.md#safety-program-editing-1-december).
+
+**Find what to change.** `safety_inspect` always reports `blockNumberAssignment`:
+`managementMode` and the FB, FC and DB ranges of
+`SafetySettings.AssignmentOfBlockNumbers`. Two options add more:
+
+- `includeBlocks: true` adds `standardBlocksInSafetyRanges`, the standard FBs, FCs
+  and DBs whose number lies in the range of their kind (the compiler's warning that
+  standard blocks lie in the number range reserved for the safety program;
+  renumber them with `block_number_set`), and `fBlocks`, every block in an F
+  language with type, number, language, consistency, protection, `generated` and
+  `runtimeGroupRoles`.
+- `fBlockUsage: true` also reads the native cross-references of each F-block and
+  sets its `usage`: `runtimeGroup` (a runtime group's main safety block or its
+  instance DB), `calledFromSafetyProgram` (reached from those through calls,
+  instance DBs or other references), `referencedOutsideSafetyProgram` (referenced
+  only by blocks that are not reached, or by standard blocks), `notReferenced`, or
+  `unknown` (its cross-references could not be read). `fBlockUsage.unusedUserFBlocks`
+  lists the user F-blocks of the two middle classes: candidates for the compiler's
+  "F-block is not used in the safety program" warning, not proof. Cross-references
+  reflect the last compile, and the generated F-runtime-group OB names none
+  ([G-009](../reference/openness-gaps.md#g-009-export-or-cross-reference-the-generated-f-runtime-group-blocks-of-an-f-cpu)).
+
+**Read.** `block_read render=text` renders F-LAD and F-FBD networks like LAD and FBD
+([reading networks as text](#reading-networks-as-text)). Safety instructions such as
+`ESTOP1` or `ACK_GL` appear as boxes with their instance and wired pins, for example
+`ESTOP1 #EStop1_Inst(E_STOP := "EStop_Channel", ACK := #Ack, Q => #Release)`; their
+semantics are not interpreted. An F-DB renders as its declared interface.
+
+**Change.** Add `safetyAcknowledged: true` to the payload of one of these kinds:
+
+| Kind | F-block target |
+| --- | --- |
+| `graphical_operand_set`, `graphical_network_patch`, `graphical_network_insert`, `call_parameter_set` | one F-LAD or F-FBD block |
+| `block_import_xml` | F-LAD, F-FBD and F-DB blocks only, never mixed with standard blocks (as `safety_import_xml`) |
+| `block_delete` | one unused user F-block (below) |
+
+```json
+{
+  "kind": "graphical_operand_set",
+  "payload": { "blockName": "F_Guard", "networkId": "3", "accessUid": "21",
+               "components": ["EStop_Channel_2"], "safetyAcknowledged": true }
+}
+```
+
+The flag must match the target. An F-block without it refuses with `SafetyBoundary`
+and says how to ask for the route; a standard block with it refuses with
+`InvalidRequest`. Only user F-LAD, F-FBD and F-DB blocks are changed (F-STL, F-CALL,
+library and generated blocks refuse with `UnsupportedSafetyBlock`), and graphical
+edits need F-LAD or F-FBD. A batch never changes an F-block: the flag beside or
+inside `items` refuses, so every F-block change has its own signatures and review.
+`call_connection_set` does not take the flag.
+
+Each F-block change keeps the guards of `safety_import_xml`:
+
+- **Login.** If the safety program has a password and TIA is not logged on to it,
+  prepare refuses with `SafetyLoginRequired`, whose details carry `expectedBinding`
+  and the steps to store the password. Either log on in TIA yourself (Safety
+  Administration) and prepare again, or store the password with the local
+  credential CLI under that binding and pass the printed reference as
+  `safetyCredential` (optional `vaultName`). The binding names the PLC and its CPU
+  item ([credential route](../reference/protected-credentials.md#change-apply-credential-route)).
+  The password never enters the chat, a tool argument or the journal. At apply the
+  worker logs on once with `LoginToSafetyOfflineProgram`, before the checkpoint, and
+  logs off again before it reads the safety state and the outcome fingerprint; it
+  logs off only a login it made. A refused login ends as `SafetyLoginFailed` with
+  nothing saved and is not retried.
+- **F-I/O.** As for `safety_import_xml`, an F-block may access F-I/O, so the F-I/O
+  address check of standard blocks does not apply; the F-compile checks it.
+- **Compile.** Apply needs `compile: true` and compiles every device of the project,
+  which compiles the safety program with the PLC software (there is no separate
+  public F-compile, [G-015](../reference/openness-gaps.md#g-015-compile-the-safety-program-on-its-own)).
+  The compile baseline rules of every change apply.
+- **Signatures and review.** The preview holds `safetyBefore` (the offline
+  signatures, login state and runtime groups), `safetyEdit` (the blocks, the action
+  and the acceptance statement) and `safetyLogin`. The result holds `safetyAfter`
+  and `safetyReview`, which names the review record `safety-review.json` and its
+  readable form `safety-review.txt` in the change directory: per F-block the action
+  (changed, created, deleted), each changed, added or removed network with its text
+  before and after (matched by content, since TIA renumbers network IDs), whether the
+  interface changed, every signature before and after with a `changed` flag, and
+  `acceptanceRequired: true`. Summary results keep all of these.
+
+`safety_import_xml` now takes `safetyCredential` too, needs `compile: true` and
+writes the same review. Every change that shows safety signatures (also
+`safety_fparameter_set`, `safety_drive_tags` and a safety tag rename) carries
+`safetyAcceptance` with the acceptance statement in its preview and result; those
+three kinds take no `safetyCredential` and need a TIA login to a protected safety
+program.
+
+**Delete an unused F-block.** `block_delete` with `safetyAcknowledged: true`
+deletes one user F-block only when no runtime group names it (main safety block, its
+instance DB, F-OB, info DB, pre- or post-processing), it is not generated or
+know-how protected, its own cross-references name no other block (a reference whose
+direction TIA does not state counts as a use), and the export scan of every other
+block, type and tag table finds no mention of it. Any user counts, also a tag, an HMI
+or a technology object that the cross-references name. TIA refuses to export the
+generated F-runtime-group OB and the blocks of the system block groups; for this
+delete only, they are listed in `dependencies.skippedGeneratedSafetyBlocks` instead of
+refusing the scan, and the compile of every device after the delete regenerates them
+and fails the change if anything still needs the block. Prepare and apply both run
+these checks. A standard block delete on an F-CPU keeps the stricter
+`DependencyCoverageIncomplete` rule ([dependency scan](#items-on-other-kinds)).
+Delete an F-FB's instance DB before the FB, since the instance DB references it.
+
+**Accept in TIA.** Every safety change states: compare the collective and software
+offline signatures before and after, review every changed F-block in TIA Portal, and
+accept the change there yourself, repeating your acceptance procedure (safety
+printout, signature record and the function tests your safety plan requires) before
+the program runs on a machine. A compiled and saved change is engineering evidence,
+not an acceptance.
 
 ### Safety validation and F-I/O inspection
 

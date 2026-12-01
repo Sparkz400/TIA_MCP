@@ -320,7 +320,7 @@ global users.
 ## Credential guidance
 
 A user once typed a UMAC password into the chat because the refusal said only that the project was protected.
-Every refusal that names a binding to store now carries `credentialGuidance`: `UmacCredentialRequired`,
+Every refusal that names a binding to store now carries `credentialGuidance`: `UmacCredentialRequired`, `SafetyLoginRequired`,
 `CredentialContextMismatch`, `CredentialUnavailable` and `CredentialRetired` of the UMAC routes and of the change
 apply route. It holds:
 
@@ -338,8 +338,10 @@ apply route. It holds:
 ## Change apply credential route
 
 Block protection changes (`block_protect`, `block_unprotect` and
-`block_write_protection_set`) and the CPU protection level (`hardware_cpu_parameters`
+`block_write_protection_set`), the CPU protection level (`hardware_cpu_parameters`
 with `protectionLevel`, see [engineering workflows](../guides/engineering-workflows.md))
+and the safety program login of an F-block change
+([editing the safety program](../guides/engineering-workflows.md#editing-the-safety-program))
 take a vault secret through this route. The only other paths that hand a vault secret to a worker are
 the [project open UMAC route](#project-open-umac-route) and the [retrieve and copy UMAC route](#retrieve-and-copy-umac-route).
 
@@ -395,12 +397,38 @@ CPU has runtime access enabled (its generated runtime user), so the CPU level is
 natively qualified: its typed refusals passed natively, setting the level did not
 ([record](../verification/cpu-protection-20261030.md)).
 
+**The safety program password** is used only to log on to the safety offline
+program of one F-CPU for one F-block change (`LoginToSafetyOfflineProgram`); no route
+sets, changes or revokes it. It is bound like the CPU protection level, with its own
+purpose and resource:
+
+```json
+{
+  "resource": {
+    "provider": "siemensTiaPortalV21",
+    "authority": "/projects/P/devices/PLC_1/items/PLC_1/plc/PLC_1",
+    "ownerId": "/projects/P/devices/PLC_1/items/PLC_1",
+    "resourceKind": "safetyProgram",
+    "resourceId": "offlineProgram"
+  },
+  "purpose": "safetyProgram",
+  "subjectId": "safetyProgramPassword"
+}
+```
+
+The change payload names it as `safetyCredential` (slot `safetyCredential`). A
+change that needs it and names none refuses at prepare with `SafetyLoginRequired`,
+whose details carry `expectedBinding` and the credential guidance. The worker logs on
+once, after admission and before the checkpoint, and logs off before it reads the
+safety state and the outcome fingerprint. A wrong stored password ends as
+`SafetyLoginFailed` with nothing saved and is never retried. Not natively qualified.
+
 **Prepare** names the slots. The preview lists each slot with its `vaultName`,
 reference and expected binding; no secret is read.
 
 **Apply.** The worker returns the same public slots when it opens the shared mutation
 lease. Before admission, the Host checks each slot: the purpose is one it routes
-(`blockProtection`, `cpuProtection`) and the binding names a TIA V21 resource of that
+(`blockProtection`, `cpuProtection`, `safetyProgram`) and the binding names a TIA V21 resource of that
 purpose, the reference's `bindingSha256` matches the binding, the record exists, is
 active and not pinned to an engineering operation, the store is free, and the secret
 is UTF-8. Under the vault lock it decrypts the secret and immediately seals it again

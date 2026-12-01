@@ -18,8 +18,9 @@ internal sealed record CredentialRouteSlot(string Slot, string VaultName, Creden
 /// </summary>
 internal sealed class CredentialRoute(IBridgeClient inner, Func<string, CredentialVault>? vaults = null) : IBridgeClient
 {
-    // Purposes a worker may request: block know-how/write passwords and the CPU protection level's full-access password.
-    private static readonly string[] Purposes = ["blockProtection", "cpuProtection"];
+    // Purposes a worker may request: block know-how/write passwords, the CPU protection level's full-access password and the safety
+    // program password, which an F-block change uses only to log on to the safety offline program (never to set or revoke it).
+    private static readonly string[] Purposes = ["blockProtection", "cpuProtection", "safetyProgram"];
     private readonly Func<string, CredentialVault> open = vaults ?? (name => CredentialVault.Existing(CredentialVault.UserRoot(name)));
     private string? lease;
     private List<(string Slot, byte[] Envelope)>? envelopes;

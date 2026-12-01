@@ -520,8 +520,12 @@ namespace TiaMcp.Openness.V21
             return (int)number;
         }
 
-        private JObject CheckDeleteDependencies(EngineeringChange change, PlcSelection plc, IEngineeringObject target, string name)
+        // generatedSafetyBlocks: only for the delete of a user F-block (CheckSafetyBlockDelete), the generated F-runtime-group OB and
+        // system-group blocks whose export TIA refuses (G-009). They are listed in the result instead of refusing the scan; every other
+        // refused export still refuses, as for every standard delete.
+        private JObject CheckDeleteDependencies(EngineeringChange change, PlcSelection plc, IEngineeringObject target, string name, ISet<string> generatedSafetyBlocks = null)
         {
+            var skipped = new JArray();
             try { DependencyRules.RequirePolicy(change.Payload.Value<string>("dependencyPolicy")); }
             catch (ArgumentException ex) { throw new BridgeException("DependencyPolicyRequired", ex.Message); }
             var budget = new ScanBudget(50000);
@@ -533,7 +537,8 @@ namespace TiaMcp.Openness.V21
                 ObjectIdentity.ObjectPath(change.GroupPath, change.ObjectNames[0], "");
             // Inside a batch change: one export of every object for all items (OpennessSession.BatchLookups.cs), checked here as
             // the walk below would check it; null when only the native walk can answer.
-            if (CachedDependencyScan(plc, change.Directory) is BatchDependencyScan<IEngineeringObject> scan)
+            // An F-block delete is never a batch item (SafetyEditRules.Requested), so it always takes the native walk.
+            if (generatedSafetyBlocks == null && CachedDependencyScan(plc, change.Directory) is BatchDependencyScan<IEngineeringObject> scan)
             {
                 var outcome = scan.Check(selectedOwnerPath, target is PlcType || target is PlcBlock, name,
                     target is PlcTag ? "SW.Tags.PlcTag" : target is PlcUserConstant ? "SW.Tags.PlcUserConstant" : null,
@@ -549,6 +554,11 @@ namespace TiaMcp.Openness.V21
                     if (item is PlcBlock block)
                     {
                         try { block.Export(new FileInfo(path), ExportOptions.WithDefaults, DocumentInfoOptions.None); }
+                        catch (Exception refused) when (!(refused is BridgeException) && generatedSafetyBlocks != null && generatedSafetyBlocks.Contains(identity))
+                        {
+                            skipped.Add(new JObject { ["objectPath"] = identity, ["reason"] = refused.Message + " " + BlockTraits(block) });
+                            return;
+                        }
                         catch (Exception refused) when (!(refused is BridgeException))
                         {
                             // TIA refuses to export some blocks, among them those it generates for a safety program (FOB_RTG1). Their native
@@ -576,16 +586,22 @@ namespace TiaMcp.Openness.V21
                 foreach (var table in TagTables(scope.Tags, scope.Path + "/tags", budget)) inspect(table.Item, table.Path);
             }
             if (budget.Truncated) throw new BridgeException("DependencyCoverageIncomplete", "The exported dependency index is truncated.");
-            return DependencyScanResult(exported, references);
+            return DependencyScanResult(exported, references, generatedSafetyBlocks == null ? null : skipped);
         }
 
         private static JObject DependencyReference(string identity) => new JObject { ["objectPath"] = identity,
             ["evidence"] = "Exported XML contains the symbol as a token; unresolved expressions and comments conservatively count as dependencies." };
 
-        private static JObject DependencyScanResult(int exported, JArray references)
+        // skippedGeneratedSafetyBlocks: only for an F-block delete (CheckDeleteDependencies with generatedSafetyBlocks).
+        private static JObject DependencyScanResult(int exported, JArray references, JArray skippedGeneratedSafetyBlocks = null)
         {
             var result = new JObject { ["policy"] = "rejectReferenced", ["exportedObjects"] = exported, ["references"] = references,
                 ["scope"] = "Exposed offline PLC scopes, blocks, types and tag tables. Conservative token matching; runtime pointer aliases and external consumers cannot be proven absent.", ["cascade"] = false };
+            if (skippedGeneratedSafetyBlocks != null)
+            {
+                result["skippedGeneratedSafetyBlocks"] = skippedGeneratedSafetyBlocks;
+                result["skippedNote"] = "TIA refuses to export the generated F-runtime-group OB and the blocks of the system block groups (G-009), so they are not scanned. The F-system generates them; the compile of every device after the delete regenerates them and fails the change if anything still needs the deleted block.";
+            }
             if (references.Count != 0) throw new BridgeException("DependencyExists", "Remove explicit dependencies before deleting this object; no cascade is performed.", result);
             return result;
         }
