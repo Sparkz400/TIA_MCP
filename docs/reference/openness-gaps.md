@@ -582,8 +582,12 @@ records; they were not re-run on those days.
   component for these modules; the same walk returned all 25 SINAMICS drives of the project.
   (2) The module item exposes 19 and its only submodule 13 generic attributes (identity,
   addresses, comment, subslot) through `GetAttributeInfos()`, no drive parameter, no
-  `Channel` objects and no further subitems. Not yet tried: a CAx (AutomationML) export of the
-  station and probing the module with every other public `GetService<T>()` type. (3) The installed
+  `Channel` objects and no further subitems. Not yet tried natively: a CAx (AutomationML) export of
+  the station and probing the module with every other public `GetService<T>()` type. Both are read-only
+  tools since 1 December: `cax_export` with `itemName`/`attributeQuery` searches the exported AML, and
+  `hardware_service_probe` asks the module for each of the 124 public service types of the V21 assemblies
+  (Add-In API excluded) and lists its native service, composition and action infos; their result
+  belongs here ([TODO](../TODO.md#field-findings-from-et-200sp-hosted-drives-1-december)). (3) The installed
   `PublicAPI/V21/HW Parameter description/TIA Portal Openness Hardware parameters.pdf`
   has no section for 6BK1 136-6AB01 (it documents ET 200SP motor starters and head modules,
   not the MICRO-DRIVE). (4) No public type in `PublicAPI/V21/net48/*.xml` mentions MICRO-DRIVE
