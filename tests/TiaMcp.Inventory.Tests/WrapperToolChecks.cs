@@ -47,5 +47,44 @@ internal static class WrapperToolChecks
         calls.Clear();
         await tools.DriveInventoryRead(CancellationToken.None);
         check(calls.Count == 2 && calls.All(call => call.Arguments.ContainsKey("projectName") && call.Arguments["projectName"] is null), "drive_inventory leaves the project unset by default");
+
+        await CaxSearch(check, options, artifacts);
+    }
+
+    // cax_export itemName/attributeQuery: the Host searches the AML the worker wrote, also beside a CaxExportFailed refusal.
+    private static async Task CaxSearch(Action<bool, string> check, HostOptions options, string artifacts)
+    {
+        string exports = Path.Combine(artifacts, "exports"); Directory.CreateDirectory(exports);
+        string aml = Path.Combine(exports, "cax-search.aml");
+        File.WriteAllText(aml, """
+            <CAEXFile xmlns="http://www.dke.de/CAEX" SchemaVersion="3.0" FileName="s.aml"><InstanceHierarchy Name="P">
+            <InternalElement Name="Station" ID="s"><InternalElement Name="TM ServoDrive_1" ID="m">
+            <Attribute Name="p0305" Unit="A"><Value>1.5</Value></Attribute></InternalElement></InternalElement></InstanceHierarchy></CAEXFile>
+            """);
+        string sha = Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(aml)));
+        var artifact = new JsonObject { ["path"] = aml, ["sha256"] = sha };
+        int calls = 0; bool fail = false;
+        var tools = new TiaTools(new FakeBridge((operation, arguments) =>
+        {
+            calls++;
+            var payload = new JsonObject { ["artifact"] = artifact.DeepClone(), ["transferResult"] = new JsonObject { ["state"] = fail ? "Error" : "Success" } };
+            if (fail) throw new BridgeOperationException("CaxExportFailed", "CAx export reported errors.", JsonSerializer.SerializeToElement(payload));
+            return JsonSerializer.SerializeToElement(payload);
+        }), options);
+        var found = await tools.CaxExport(CancellationToken.None, "/projects/P/ungrouped/Station", itemName: "tm servodrive_1");
+        var rows = found.StructuredContent!.Value.GetProperty("itemAttributes");
+        check(found.IsError != true && rows.GetProperty("matchKind").GetString() == "exact"
+            && rows.GetProperty("elements")[0].GetProperty("attributes")[0].GetProperty("value").GetString() == "1.5", "cax_export returns the attributes of the item it searched for");
+        fail = true;
+        var refused = await tools.CaxExport(CancellationToken.None, "/projects/P/ungrouped/Station", attributeQuery: "p0305");
+        check(refused.IsError == true && Code(refused) == "CaxExportFailed"
+            && refused.StructuredContent!.Value.GetProperty("error").GetProperty("details").GetProperty("itemAttributes").GetProperty("attributesMatched").GetInt32() == 1,
+            "a CaxExportFailed export that wrote the AML keeps its refusal and is searched too");
+        int before = calls;
+        check(Code(await tools.CaxExport(CancellationToken.None, itemName: " ")) == "InvalidRequest" && Code(await tools.CaxExport(CancellationToken.None, itemName: "x", maxAttributes: 0)) == "InvalidRequest"
+            && calls == before, "a malformed search is refused before the native export");
+        fail = false;
+        var plain = await tools.CaxExport(CancellationToken.None);
+        check(plain.IsError != true && !plain.StructuredContent!.Value.TryGetProperty("itemAttributes", out _), "an export without search terms is unchanged");
     }
 }

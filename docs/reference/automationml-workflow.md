@@ -57,6 +57,15 @@ unsaved edits. An error state or a missing AML file refuses with the retained
 transfer result. Siemens excludes drives, most HMI devices and listed
 Scalance/system device types from CAx exchange.
 
+`itemName` and `attributeQuery` (since 1 December 2026, offline tests only) search the
+exported AML on the Host after the unchanged native export and return `itemAttributes`:
+the attributes (flattened path, value, default, unit, data type, RefSemantic, description)
+of the instance elements whose name matches `itemName` and of their children, optionally
+narrowed by `attributeQuery`, or every instance attribute matching `attributeQuery` alone.
+The search streams files up to 512 MiB, independently of the 8 MiB record bound, and
+`maxAttributes` (1..5000) bounds the rows with explicit truncation. Details:
+[tool notes](tool-notes.md#cax_export).
+
 `cax_import` is a prepared change kind (`change_prepare`, then `change_apply`).
 Its payload names `importOption`, spelled as Siemens names `CaxImportOptions`,
 and either `amlRef` or a `path` inside the Host artifact directory plus

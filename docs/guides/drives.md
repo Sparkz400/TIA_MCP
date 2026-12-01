@@ -238,3 +238,41 @@ language. `messageGroups` per compile target collects the findings per location 
 and warning counts and the parameter numbers, so the warnings of many axes ("p0611 not
 set", "p0318 differs from p0305") read per axis. The location is a name match, not a native
 identity ([G-013](../reference/openness-gaps.md#g-013-identify-compiler-messages-and-the-symbol-they-report-without-parsing-ui-text)).
+
+## Find a route to hardware no typed read reaches
+
+Some drive hardware is not a Startdrive drive: the SIMATIC MICRO-DRIVE F-TM ServoDrive
+modules of an ET 200SP station expose no `DriveObjectContainer`, and `hardware_inspect`
+shows only identity and address attributes
+([G-017](../reference/openness-gaps.md#g-017-read-and-write-the-drive-parameters-of-a-simatic-micro-drive-f-tm-servodrive)).
+Two read-only discovery aids look for another route. Neither changes, saves or compiles
+the project; both report `projectModifiedBefore`/`projectModifiedAfter`. Not natively
+qualified; offline tests only.
+
+- `hardware_service_probe` asks one exact item (or a device) for every public Openness
+  service type with `GetService<T>()`: the 124 public `IEngineeringService` types of the V21
+  assemblies outside the Add-In API and the interface itself (125 `candidateTypes`), after
+  loading those assemblies, Startdrive included. It
+  also lists what the object says about itself: `GetServiceInfos()`, its composition names
+  and its action names, as metadata. For each service that comes back it reads the simple
+  property values and the attributes, and lists the method signatures without calling them.
+  `includeSubitems` adds the items below the path. A null service means the object does not
+  provide that type.
+- `cax_export` with `itemName` exports the station's device through Siemens `CaxProvider`
+  and returns, under `itemAttributes`, every attribute of the matching AML elements and
+  their children (path, value, unit, RefSemantic). `attributeQuery` searches those attributes,
+  or the whole instance hierarchy on its own, for a text such as `p0305` or `Motor`.
+  The AML holds only what Siemens exports, and Siemens excludes drives from CAx exchange.
+  The tool is in the `cax` toolset, so the Host must run with it (for example
+  `--toolsets core,cax`).
+
+```text
+hardware_service_probe  hardwarePath=/projects/<P>/ungrouped/<Station>/items/<Module>  includeSubitems=true
+hardware_service_probe  hardwarePath=/projects/<P>/ungrouped/<Station>
+cax_export              hardwarePath=/projects/<P>/ungrouped/<Station>  itemName=<Module>
+cax_export              hardwarePath=/projects/<P>/ungrouped/<Station>  attributeQuery=p0305
+```
+
+Take the paths from `device_inventory` or `hardware_inspect`: a device path names the
+station (`/projects/<P>/ungrouped/<Station>` for an ungrouped device), an item path continues
+with `/items/<name>` per level. Path segments are URL-escaped names. [Tool notes](../reference/tool-notes.md#hardware_service_probe).
