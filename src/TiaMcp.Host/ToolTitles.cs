@@ -229,6 +229,7 @@ internal static class ToolTitles
         ["safety_evidence_review_page"] = "Report safety evidence",
         ["safety_evidence_review"] = "Review safety evidence",
         ["safety_inspect"] = "Inspect safety configuration",
+        ["safety_review"] = "Review the safety program",
         ["safety_printout"] = "Print a safety printout to file",
         ["safety_validation_inspect"] = "Inspect safety F-parameters",
         ["sim_area_read"] = "Read PLCSIM I/Q/M bytes or bits",

@@ -335,8 +335,9 @@ public sealed partial class TiaTools
         return await Call("change_prepare", new { kind, payload = request, projectName, plcPath, scopePath, intent = intentArgument, artifactDirectory = Path.Combine(options.ArtifactsDirectory, "changes"), pruneStalePreparations = true }, cancellationToken);
     }
 
-    private static bool IsSafetyWrite(string kind, JsonElement payload) => kind is "safety_import_xml" or "safety_fparameter_set" or "safety_drive_tags"
-        // Every generic safety edit is asked for with safetyAcknowledged: a tag_set that renames a safety tag, and an F-block change through
+    private static bool IsSafetyWrite(string kind, JsonElement payload) => kind is "safety_import_xml" or "safety_fparameter_set" or "safety_drive_tags" or "safety_fio_status_block_generate"
+        // Every generic safety edit is asked for with safetyAcknowledged: a tag_set that renames or moves a safety-program tag, an F-module
+        // address change through hardware_address_set, and an F-block change through
         // graphical_operand_set, graphical_network_patch, graphical_network_insert, call_parameter_set, block_import_xml or block_delete.
         // Any kind that carries the field counts, so a new route can never slip past this gate; the worker refuses it where it does not apply.
         || payload.ValueKind == JsonValueKind.Object && payload.TryGetProperty("safetyAcknowledged", out _);
@@ -458,10 +459,15 @@ public sealed partial class TiaTools
     private string ExportDirectory => Path.Combine(options.ArtifactsDirectory, "exports");
 
     [McpServerTool(Name = "safety_inspect", ReadOnly = true, Destructive = false, OpenWorld = false)]
-    [Description("Inspect exposed offline safety administration, runtime groups, signatures and the reserved F-block number ranges (blockNumberAssignment). Optional block selector requests a per-block signature. includeBlocks lists standard blocks whose numbers lie in those ranges and the F-blocks with language and runtime-group role; fBlockUsage adds, from native cross-references, whether each F-block is called from the safety program (unused F-blocks are candidates, not proof). Does not log in, unlock, accept or change a safety program.")]
+    [Description("Inspect offline safety administration, runtime groups, signatures and reserved F-block number ranges. Optional block selector adds its signature. includeBlocks lists standard blocks in those ranges and F-blocks with runtime-group role; fBlockUsage adds whether each F-block is called from the safety program (candidates, not proof). fioTagCheck matches each I/O operand of the user F-blocks with the hardware (F user data, PROFIsafe frame, standard module, unassigned) and lists unused F-I/O. Never logs in, accepts or changes a safety program.")]
     public Task<CallToolResult> SafetyInspect(CancellationToken cancellationToken, string? projectName = null, string? plcPath = null, string? blockName = null, string? blockPath = null, int maxItems = 500, string? scopePath = null,
-        bool includeBlocks = false, bool fBlockUsage = false)
-        => Call("safety_inspect", new { projectName, plcPath, blockName, blockPath, scopePath, maxItems = Limit(maxItems), includeBlocks, fBlockUsage }, cancellationToken);
+        bool includeBlocks = false, bool fBlockUsage = false, bool fioTagCheck = false)
+        => Call("safety_inspect", new { projectName, plcPath, blockName, blockPath, scopePath, maxItems = Limit(maxItems), includeBlocks, fBlockUsage, fioTagCheck, artifactDirectory = ExportDirectory }, cancellationToken);
+
+    [McpServerTool(Name = "safety_review", ReadOnly = true, Destructive = false, OpenWorld = false)]
+    [Description("Review one safety program offline: runtime groups, signatures, each user F-block's networks as text with its F-I/O operands (F user data, PROFIsafe frame, standard module, unassigned), acknowledgment sources (F-I/O, F-data, standard data), Safety-instruction outputs such as FDBACK ERROR that reach nothing outside the block, drive PROFIsafe telegram operands, unused F-blocks and F-I/O, and failsafe channel parameters. Summary inline; full record as JSON and text artifacts. Never logs in, compiles, accepts or changes the safety program.")]
+    public Task<CallToolResult> SafetyReview(CancellationToken cancellationToken, string? projectName = null, string? plcPath = null, int maxItems = 50, bool includeChannels = true)
+        => Call("safety_review", new { projectName, plcPath, maxItems = Limit(maxItems), includeChannels, artifactDirectory = ExportDirectory }, cancellationToken);
 
     [McpServerTool(Name = "access_inspect", ReadOnly = true, Destructive = false, OpenWorld = false)]
     [Description("Read offline project UMAC users, UMC users/groups and roles with assigned engineering/device function rights, plus each CPU's access level, access-control/UMC settings, confidential-configuration state and legacy web users with permissions. Never reads passwords, hashes, secrets or private keys. Each observation's identity and snapshot can be passed to access_review. Optional exact hardwarePath narrows CPU rows; bounded by maxItems.")]

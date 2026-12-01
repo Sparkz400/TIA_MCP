@@ -92,6 +92,7 @@ internal static class SafetyReviewTests
             ("Siemens.Engineering.Safety.SafetyAdministration.LogoffFromSafetyOfflineProgram():Void", "LogoffFromSafetyOfflineProgram"),
             ("Siemens.Engineering.Safety.RuntimeGroupComposition.GetEnumerator():X", "GetEnumerator"),
             ("Siemens.Engineering.Safety.SafetyPrintout.Print(A,B,C,D):Void", "Print"),
+            ("Siemens.Engineering.Safety.RuntimeGroup.GenerateGlobalFIOStatusBlock():Siemens.Engineering.SW.Blocks.PlcBlock", "GenerateGlobalFIOStatusBlock"),
             ("Siemens.Engineering.SafetyValidation.TestValidity.CheckValidity():X", "CheckValidity"),
             ("Siemens.Engineering.SW.Blocks.PlcBlock.Delete():Void", "Delete") })
             Check.Equal<string?>(null, WorkerSafetyGuard.SafetyCallRefusal(description, method));
@@ -103,7 +104,6 @@ internal static class SafetyReviewTests
             ("Siemens.Engineering.Safety.GlobalSettings.SafetyModificationsPossible(Boolean):Void", "SafetyModificationsPossible"),
             ("Siemens.Engineering.Safety.AssignmentOfBlockNumbers.set_FromFB(Int32):Void", "set_FromFB"),
             ("Siemens.Engineering.Safety.RuntimeGroupComposition.Create(System.String):X", "Create"),
-            ("Siemens.Engineering.Safety.RuntimeGroup.GenerateGlobalFIOStatusBlock():X", "GenerateGlobalFIOStatusBlock"),
             ("Siemens.Engineering.Safety.RuntimeGroup.Delete():Void", "Delete"),
             ("Siemens.Engineering.Safety.SafetySettings.SetAttribute(System.String,System.Object):Void", "SetAttribute"),
             ("Siemens.Engineering.Safety.Download.Configurations.SafetyProgram.set_CurrentSelection(X):Void", "set_CurrentSelection") })
@@ -134,6 +134,10 @@ internal static class SafetyReviewTests
         Check.Equal(true, text.Contains("F-block F_Guard (changed, F_FBD)", StringComparison.Ordinal));
         Check.Equal(true, text.Contains("    - ESTOP1 #EStop1_Inst(E_STOP := \"A\"", StringComparison.Ordinal) && text.Contains("    + ESTOP1 #EStop1_Inst(E_STOP := \"B\"", StringComparison.Ordinal));
         Check.Equal(true, text.Contains("ACCEPTANCE REQUIRED:", StringComparison.Ordinal));
+        // A non-block safety change (an F-module address, a tag address, the F-I/O status block) prints its details.
+        var detailed = SafetyReviewRules.Review("c3", "hardware_address_set", "/p", new JArray(), Safety(1, 2), Safety(1, 7), "2026-12-01T00:00:00Z");
+        detailed["details"] = new JArray(new JObject { ["role"] = "safety-address-change", ["kind"] = "fModule", ["after"] = 2049 });
+        Check.Equal(true, SafetyReviewRules.Text(detailed).Contains("Detail safety-address-change: {\"role\":\"safety-address-change\",\"kind\":\"fModule\",\"after\":2049}", StringComparison.Ordinal));
         var unchanged = SafetyReviewRules.Review("c2", "block_delete", "/p", new JArray(), Safety(1, 2), Safety(1, 2), "2026-12-01T00:00:00Z");
         Check.Equal(false, unchanged.Value<bool>("signaturesChanged")); Check.Equal(true, unchanged.Value<bool>("acceptanceRequired"));
         return Task.CompletedTask;

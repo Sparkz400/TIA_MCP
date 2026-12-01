@@ -19,7 +19,7 @@ public static class ToolGroups
         // testsuite_style_job_* always refuse through RequireQualification until a style profile is qualified.
         ("testsuite_style_job_execute_next", "hidden"), ("testsuite_style_job_recover", "hidden"), ("testsuite_style_job_reconcile", "hidden"),
         // Native reads whose prefix would otherwise file them under reviews; the review tools they feed stay there.
-        ("safety_inspect", "core"), ("access_inspect", "core"), ("connection_inspect", "core"), ("web_inspect", "core"),
+        ("safety_inspect", "core"), ("safety_review", "core"), ("access_inspect", "core"), ("connection_inspect", "core"), ("web_inspect", "core"),
         ("certificate_inspect", "core"), ("drive_observe", "core"),
         ("feature_catalog", Base), ("host_build_identity", Base), ("artifact_", Base), ("review_", Base),
         ("project_model", "explorer"), ("project_snapshot_", "explorer"),

@@ -29,8 +29,8 @@ public static class ChangeResultCompaction
     [
         "changeId", "kind", "project", "isModified", "warnings", "effects", "language", "insertedNetworkId", "uidRenumbering",
         "targetScopePath", "targetGroupPath", "targetNamespace", "baseFingerprint", "checkpoint", "compileAndSave", "hardwareCrossCheck",
-        // The safety signatures before the change, the F-block change and its login route.
-        "safetyBefore", "safetyEdit", "safetyLogin", "safetyAcceptance",
+        // The safety signatures before the change, the F-block change, an F-I/O address change or status block, and the login route.
+        "safetyBefore", "safetyEdit", "safetyLogin", "safetyAcceptance", "safetyAddressChange", "safetyFioStatusBlock", "safetyTagRename",
     ];
 
     /// <summary>A change view (or a change_status journal envelope) as a bounded summary. Results that are already summaries,
