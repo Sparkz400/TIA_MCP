@@ -273,17 +273,19 @@ namespace TiaMcp.Openness.V21
         }
         // Edits deliberately operate on a native XML tree, never regenerate a block.
         // Siemens import/compile is still required to validate language semantics.
-        internal static void SetGraphicalOperand(XDocument document, string networkId, string accessUid, string[] components)
+        // safety: the caller took the F-block route (SafetyEditRules, safetyAcknowledged), so the network must be F-LAD/F-FBD in an
+        // F-block; without it every F network and every network of an F-block stays refused with SafetyBoundary.
+        internal static void SetGraphicalOperand(XDocument document, string networkId, string accessUid, string[] components, bool safety = false)
         {
-            var network = GraphicalNetwork(CompileUnit(document, networkId));
+            var network = GraphicalNetwork(CompileUnit(document, networkId, safety), safety);
             var access = ExactlyOne(network.Element(network.Name.Namespace + "Parts").Elements(network.Name.Namespace + "Access")
                 .Where(e => e.Attribute("UId")?.Value == accessUid), "AccessNotFound", "accessUid must identify exactly one native Access.");
             SetSymbolComponents(access, components);
         }
 
-        internal static void PatchGraphicalNetwork(XDocument document, string networkId, string[] upsertXml, string[] removeUids)
+        internal static void PatchGraphicalNetwork(XDocument document, string networkId, string[] upsertXml, string[] removeUids, bool safety = false)
         {
-            var original = GraphicalNetwork(CompileUnit(document, networkId));
+            var original = GraphicalNetwork(CompileUnit(document, networkId, safety), safety);
             var candidate = new XElement(original);
             XNamespace ns = candidate.Name.Namespace;
             var parts = candidate.Element(ns + "Parts");
@@ -323,10 +325,10 @@ namespace TiaMcp.Openness.V21
             original.ReplaceWith(candidate);
         }
 
-        internal static string InsertGraphicalNetwork(XDocument document, string afterNetworkId, string compileUnitXml)
+        internal static string InsertGraphicalNetwork(XDocument document, string afterNetworkId, string compileUnitXml, bool safety = false)
         {
-            var anchor = CompileUnit(document, afterNetworkId);
-            GraphicalNetwork(anchor);
+            var anchor = CompileUnit(document, afterNetworkId, safety);
+            GraphicalNetwork(anchor, safety);
             var incoming = ReadXml(compileUnitXml).Root;
             if (incoming == null || incoming.Name != "SW.Blocks.CompileUnit" || incoming.Attribute("CompositionName")?.Value != "CompileUnits"
                 || string.IsNullOrWhiteSpace(incoming.Attribute("ID")?.Value))
@@ -335,7 +337,7 @@ namespace TiaMcp.Openness.V21
                 throw new BridgeException("XmlScopeMismatch", "A network fragment cannot contain software objects, a Document envelope or nested compile units.");
             if (incoming.Element("AttributeList")?.Element("ProgrammingLanguage")?.Value != anchor.Element("AttributeList")?.Element("ProgrammingLanguage")?.Value)
                 throw new BridgeException("LanguageConversionNotSupported", "Inserted network language must match the selected network.");
-            var network = GraphicalNetwork(incoming);
+            var network = GraphicalNetwork(incoming, safety);
             ValidateGraphicalReferences(network);
             NormalizeGraphicalFragmentPrefixes(incoming, network.Name.Namespace);
             var ids = incoming.DescendantsAndSelf().Attributes("ID").Select(a => a.Value).ToArray();
@@ -497,9 +499,9 @@ namespace TiaMcp.Openness.V21
             return result.ToArray();
         }
 
-        internal static void SetCallParameterOperand(XDocument document, string networkId, string callUid, string parameterName, string[] components)
+        internal static void SetCallParameterOperand(XDocument document, string networkId, string callUid, string parameterName, string[] components, bool safety = false)
         {
-            var unit = CompileUnit(document, networkId);
+            var unit = CompileUnit(document, networkId, safety);
             var info = SelectCall(unit, callUid);
             var parameter = ExactlyOne(info.Elements(info.Name.Namespace + "Parameter").Where(e => e.Attribute("Name")?.Value == parameterName),
                 "ParameterNotFound", "parameterName must identify exactly one declared call argument.");
@@ -507,7 +509,7 @@ namespace TiaMcp.Openness.V21
             XElement access;
             if (graphical)
             {
-                var network = GraphicalNetwork(unit);
+                var network = GraphicalNetwork(unit, safety);
                 var wire = IsolatedCallWire(network, callUid, parameterName);
                 string uid = wire.Element(network.Name.Namespace + "IdentCon").Attribute("UId")?.Value;
                 if (network.Element(network.Name.Namespace + "Wires").Descendants(network.Name.Namespace + "IdentCon").Count(e => e.Attribute("UId")?.Value == uid) != 1)
@@ -546,24 +548,34 @@ namespace TiaMcp.Openness.V21
             wire.Element(network.Name.Namespace + "IdentCon").SetAttributeValue("UId", targetAccessUid);
         }
 
-        private static XElement CompileUnit(XDocument document, string networkId)
+        private static XElement CompileUnit(XDocument document, string networkId, bool safety = false)
         {
             var unit = ExactlyOne(document.Descendants("SW.Blocks.CompileUnit").Where(e => e.Attribute("ID")?.Value == networkId),
                 "NetworkNotFound", "networkId must identify exactly one compile unit.");
             var language = unit.Element("AttributeList")?.Element("ProgrammingLanguage")?.Value;
+            bool inSafetyBlock = unit.Ancestors().Any(e => e.Name.NamespaceName.Length == 0 && e.Name.LocalName.StartsWith("SW.Blocks.", StringComparison.Ordinal)
+                && (e.Element("AttributeList")?.Element("ProgrammingLanguage")?.Value ?? "").StartsWith("F_", StringComparison.Ordinal));
+            if (safety)
+            {
+                // The F-block route edits F-LAD/F-FBD networks of an F-block only.
+                if (!inSafetyBlock || (language != "F_LAD" && language != "F_FBD"))
+                    throw new BridgeException("SafetyBoundary", "The F-block route edits F-LAD/F-FBD networks of an F-block only.");
+                return unit;
+            }
             if (language != "LAD" && language != "FBD" && language != "SCL")
-                throw new BridgeException("UnsupportedLanguage", "Structured edits require a standard LAD, FBD or SCL compile unit.");
+                throw new BridgeException(language != null && language.StartsWith("F_", StringComparison.Ordinal) ? "SafetyBoundary" : "UnsupportedLanguage",
+                    "Structured edits require a standard LAD, FBD or SCL compile unit; an F network needs safetyAcknowledged.");
             // A standard-looking network inside an F-block is still a safety change.
-            if (unit.Ancestors().Any(e => e.Name.NamespaceName.Length == 0 && e.Name.LocalName.StartsWith("SW.Blocks.", StringComparison.Ordinal)
-                && (e.Element("AttributeList")?.Element("ProgrammingLanguage")?.Value ?? "").StartsWith("F_", StringComparison.Ordinal)))
-                throw new BridgeException("SafetyBoundary", "Safety blocks require their dedicated import workflow.");
+            if (inSafetyBlock)
+                throw new BridgeException("SafetyBoundary", "Safety blocks require their dedicated import workflow or safetyAcknowledged.");
             return unit;
         }
 
-        private static XElement GraphicalNetwork(XElement unit)
+        private static XElement GraphicalNetwork(XElement unit, bool safety = false)
         {
             string language = unit.Element("AttributeList")?.Element("ProgrammingLanguage")?.Value;
-            if (language != "LAD" && language != "FBD") throw new BridgeException("UnsupportedLanguage", "This edit requires a standard LAD or FBD network.");
+            if (safety ? language != "F_LAD" && language != "F_FBD" : language != "LAD" && language != "FBD")
+                throw new BridgeException("UnsupportedLanguage", safety ? "This edit requires an F-LAD or F-FBD network." : "This edit requires a standard LAD or FBD network.");
             var source = unit.Element("AttributeList")?.Element("NetworkSource");
             var network = ExactlyOne(source == null ? Enumerable.Empty<XElement>() : source.Elements().Where(e => e.Name.LocalName == "FlgNet"),
                 "UnsupportedNetwork", "The selected compile unit must contain one native FlgNet.");

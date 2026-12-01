@@ -32,6 +32,21 @@ do
 Check(seen.Count == 30000 && pages > 170, "Large inventory was not silently truncated");
 var lastPage = store.Page(snapshot.Metadata.SnapshotId, 29900, 173);
 Check(lastPage.NextOffset is null && lastPage.TotalItems == 30000 && lastPage.PageCount == 174, "The last page repeats totalRows as totalItems and counts ceil(30000/173) pages");
+Check(lastPage.ReturnedRows == 100 && lastPage.RemainingRows == 0 && lastPage.PageEnd == "end", "The last page ends at the end of the snapshot");
+Check(store.Page(snapshot.Metadata.SnapshotId, 0, 50) is { PageEnd: "count", ReturnedRows: 50, RemainingRows: 29950 }, "A full page ends at the requested count");
+// Field report of 1 December 2026 (hypothesis): rows of a deep ET 200SP station are about 3.3 KB, so the 256 KiB page bound can end page one
+// after about 80 of several hundred rows, which reads like a complete capture of one device. The page now says why it ended.
+InventoryRow DeepRow(int i)
+{
+    string path = "/projects/Fixture_Project/devices/Station/items/Rack_0/items/Module_" + i + "/items/Module_" + i + "_Submodule";
+    var fields = InventoryRow.ConfiguredKeys.ToDictionary(k => k, k => InventoryField.Missing("notExposed", "This engineering object does not expose this attribute.", path + "@" + k + new string('x', 140)));
+    return new InventoryRow(path, "Module_" + i, "Station", "module", path, path[..path.LastIndexOf("/items/", StringComparison.Ordinal)], "project.ap21", fields);
+}
+var deepStore = new InventoryStore();
+var deep = deepStore.Capture(Enumerable.Range(0, 300).Select(DeepRow), "project.ap21", coverage, DateTimeOffset.UtcNow);
+var deepPage = deepStore.Page(deep.Metadata.SnapshotId, 0, 100);
+Check(deepPage.PageEnd == "byteLimit" && deepPage.ReturnedRows == deepPage.Rows.Length && deepPage.ReturnedRows < 100 && deepPage.NextOffset == deepPage.ReturnedRows
+    && deepPage.RemainingRows == 300 - deepPage.ReturnedRows && deepPage.TotalItems == 300, "A page cut by the byte bound says so, with the rows that remain");
 var emptyStore = new InventoryStore(); // its own store: an extra capture here must not evict the snapshots the checks below use
 var emptyPage = emptyStore.Page(emptyStore.Capture([], "project.ap21", coverage, DateTimeOffset.UtcNow).Metadata.SnapshotId);
 Check(emptyPage.Rows.Length == 0 && emptyPage.NextOffset is null && emptyPage.TotalItems == 0 && emptyPage.PageCount == 0, "An empty snapshot has zero items and zero pages");
@@ -47,6 +62,30 @@ Fails(() => store.Page(other.Metadata.SnapshotId, 2, 1), "InvalidCursor");
 first.Rows[0].Configured["mlfb"] = InventoryField.Read("tampered", "test");
 Check(store.Page(snapshot.Metadata.SnapshotId, count: 1).Rows[0].Configured["mlfb"].State == "notExposed", "Page cannot mutate snapshot");
 Fails(() => store.Capture([Row(1), Row(1)], "project.ap21", coverage, DateTimeOffset.UtcNow), "InventoryDuplicateIdentity");
+// A PC station's IE CP and WinCC RT Advanced application share the station name, so their canonical paths coincide. A repeated
+// path used to escape AggregateNetworkAddresses as an ArgumentException, reported only as InventoryFailure; it now names the path.
+InventoryRow Sibling(string path, string? canonical = null) => new(path, "PC", "PC", "module", path, "/devices/PC", "project.ap21",
+    InventoryRow.ConfiguredKeys.ToDictionary(k => k, k => InventoryField.Missing("notExposed", "Not supported by this fixture.", k))) { CanonicalPath = canonical };
+try { DeviceInventoryTools.AggregateNetworkAddresses([Sibling("/devices/PC/items/PC"), Sibling("/devices/PC/items/PC")]).ToList(); throw new Exception("A repeated native path was accepted"); }
+catch (BridgeException e) when (e.Code == "InventoryDuplicateIdentity" && e.Message.Contains("/devices/PC/items/PC")) { checks++; }
+var siblingRows = new List<InventoryRow> { Sibling("/devices/PC/items/PC[1]", "/devices/PC/items/PC"), Sibling("/devices/PC/items/PC[2]", "/devices/PC/items/PC"),
+    Sibling("/devices/PC/items/PC[2]/items/IE", "/devices/PC/items/PC/items/IE") with { ParentPath = "/devices/PC/items/PC[2]" } };
+siblingRows[2].Configured["ip"] = InventoryField.Read("192.0.2.20", "native interface");
+var siblingCoverage = coverage with { SameNamedSiblings = [new("/devices/PC/items/PC", ["/devices/PC/items/PC[1]", "/devices/PC/items/PC[2]"])] };
+var siblingStore = new InventoryStore();
+var siblingSnapshot = siblingStore.Capture(DeviceInventoryTools.AggregateNetworkAddresses(siblingRows), "project.ap21", siblingCoverage, DateTimeOffset.UtcNow);
+var siblingPage = siblingStore.Page(siblingSnapshot.Metadata.SnapshotId);
+Check(siblingPage.Rows.Length == 3 && siblingPage.Rows[0].CanonicalPath == "/devices/PC/items/PC" && siblingPage.Rows[1].Configured["ip"].Value == "192.0.2.20"
+    && siblingPage.Rows[0].Configured["ip"].State == "notExposed", "Same-named siblings keep distinct rows, their canonical path, and only their own descendants' addresses");
+var siblingJson = JsonSerializer.SerializeToElement(siblingPage, InventoryStore.Json);
+Check(siblingJson.GetProperty("rows")[0].GetProperty("canonicalPath").GetString() == "/devices/PC/items/PC"
+    && !JsonSerializer.SerializeToElement(Row(1), InventoryStore.Json).TryGetProperty("canonicalPath", out _), "canonicalPath is written only for suffixed rows");
+Check(siblingJson.GetProperty("snapshot").GetProperty("coverage").GetProperty("sameNamedSiblings")[0].GetProperty("paths").GetArrayLength() == 2
+    && !JsonSerializer.SerializeToElement(coverage, InventoryStore.Json).TryGetProperty("sameNamedSiblings", out _), "Coverage names the same-named sibling groups, and only when there are any");
+siblingPage.Snapshot.Coverage.SameNamedSiblings![0].Paths[0] = "changed";
+Check(siblingStore.Get(siblingSnapshot.Metadata.SnapshotId).Metadata.Coverage.SameNamedSiblings![0].Paths[0] == "/devices/PC/items/PC[1]", "A page cannot rewrite the retained sibling groups");
+var nativeCoverage = JsonSerializer.Deserialize<InventoryCoverage>("{\"scopeComplete\":true,\"truncated\":false,\"visitedItems\":3,\"maxVisited\":50000,\"warnings\":[],\"scope\":\"s\",\"sameNamedSiblings\":[{\"canonicalPath\":\"/a\",\"paths\":[\"/a[1]\",\"/a[2]\"]}]}", InventoryStore.Json)!;
+Check(nativeCoverage.SameNamedSiblings!.Single().Paths.SequenceEqual(["/a[1]", "/a[2]"]), "The worker's sameNamedSiblings coverage deserializes");
 var row1 = Row(1); row1.Configured["mlfb"] = InventoryField.Read("6ES7 151-1AA00", "project"); row1.Configured["firmware"] = InventoryField.Read("V4.1", "project");
 row1 = row1 with { Actual = new() { ["mlfb"] = InventoryField.Read("6ES7151-1AA00", "online"), ["firmware"] = InventoryField.Read("V4.1.0", "online"),
     ["serialNumber"] = InventoryField.Read("001234567890123456", "online"), ["hardwareRevision"] = InventoryField.Read("1", "online") } };

@@ -24,12 +24,26 @@ public static class ChangeInputReference
     };
 
     /// <summary>Returns the payload unchanged unless it names a reference for its kind; a reference for another kind is refused.</summary>
+    /// <remarks>A source_upsert batch resolves each item's sourceRef the same way, recording inputReference in that item; the
+    /// whole request stays bounded by <see cref="BridgeProtocol.MaxRequestBytes"/> (RequestTooLarge), so split larger batches.</remarks>
     public static JsonElement Resolve(string kind, JsonElement payload, string artifactsRoot, Func<string, (string Path, string FileName, string Sha256)> resolveUpload)
     {
         if (payload.ValueKind != JsonValueKind.Object) return payload;
         var args = JsonNode.Parse(payload.GetRawText())!.AsObject();
+        bool changed = false;
+        if (kind == "source_upsert" && args["items"] is JsonArray items)
+            for (int index = 0; index < items.Count; index++)
+                if (items[index] is JsonObject item)
+                    try { changed |= ResolveObject(kind, item, artifactsRoot, resolveUpload); }
+                    catch (BridgeException error) { throw new BridgeException(error.Code, $"items[{index}]: {error.Message}"); }
+        changed |= ResolveObject(kind, args, artifactsRoot, resolveUpload);
+        return changed ? JsonSerializer.SerializeToElement(args, BridgeProtocol.Json) : payload;
+    }
+
+    private static bool ResolveObject(string kind, JsonObject args, string artifactsRoot, Func<string, (string Path, string FileName, string Sha256)> resolveUpload)
+    {
         var supplied = Kinds.Values.Where(k => args.ContainsKey(k.Reference)).ToArray();
-        if (supplied.Length == 0) return payload;
+        if (supplied.Length == 0) return false;
         if (!Kinds.TryGetValue(kind, out var names) || supplied.Any(k => k.Reference != names.Reference))
             throw new BridgeException("InvalidRequest", "sourceRef is accepted only by source_upsert, and xmlRef only by block_import_xml, hmi_classic_import and hmi_classic_screen_edit.");
         if (args.ContainsKey(names.Inline) || args.ContainsKey("xmlArtifact")) throw new BridgeException("InvalidRequest", $"Use {names.Inline}, xmlArtifact or {names.Reference}, only one of them.");
@@ -47,7 +61,7 @@ public static class ChangeInputReference
             ["bytes"] = bytes.Length,
             ["sha256"] = Convert.ToHexStringLower(SHA256.HashData(bytes)),
         };
-        return JsonSerializer.SerializeToElement(args, BridgeProtocol.Json);
+        return true;
     }
 
     private static (byte[] Bytes, string Origin) Read(string reference, string artifactsRoot, Func<string, (string Path, string FileName, string Sha256)> resolveUpload)

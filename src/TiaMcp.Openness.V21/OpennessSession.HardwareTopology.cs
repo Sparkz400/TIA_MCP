@@ -14,9 +14,11 @@ namespace TiaMcp.Openness.V21
     internal sealed partial class OpennessSession
     {
         // Both ends are exact port device items exposing NetworkPort; hardware_inspect lists them under network.ports.
+        // hardware_port_connect with items connects a whole cabling list (OpennessSession.PnTopology.cs).
         private NetworkPort[] PreparePortLink(EngineeringChange change, Project project, JObject preview)
         {
             bool connect = change.Kind == "hardware_port_connect";
+            if (connect && ChangeBatchRules.HasItems(change.Payload)) { PreparePortLinks(change, project, preview); return null; }
             var ends = new[] { ChangeHardware(project, change.Payload), ChangeHardware(project, new JObject { ["hardwarePath"] = ChangeText(change.Payload, "partnerHardwarePath", 4096) }) };
             if (ends[0].Path == ends[1].Path) throw new BridgeException("InvalidRequest", "hardwarePath and partnerHardwarePath must select two different ports.");
             var ports = ends.Select(end => end.Item.GetService<NetworkPort>() ?? throw new BridgeException("UnsupportedCapability", "Selected hardware item exposes no native NetworkPort: " + end.Path)).ToArray();
@@ -29,6 +31,7 @@ namespace TiaMcp.Openness.V21
 
         private void ApplyPortLink(EngineeringChange change, Project project)
         {
+            if (change.Kind == "hardware_port_connect" && ChangeBatchRules.HasItems(change.Payload)) { ApplyPortLinks(change, project); return; }
             var ports = PreparePortLink(change, project, null);
             bool connect = change.Kind == "hardware_port_connect";
             if (connect) ports[0].ConnectToPort(ports[1]); else ports[0].DisconnectFromPort(ports[1]);

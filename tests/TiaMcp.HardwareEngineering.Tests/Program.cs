@@ -289,6 +289,19 @@ Check("port connect without captured port rejected", "hardware_port_connect", ne
 Check("self port link rejected", "hardware_port_connect", new JObject { ["hardwarePath"] = portA, ["partnerHardwarePath"] = portA }, _ => { }, false, FreePorts);
 Check("port disconnect unlinks both ends", "hardware_port_disconnect", portLink, rows => SetLinks(rows, false), true, LinkedPorts);
 Check("partial port disconnect rejected", "hardware_port_disconnect", portLink, rows => rows[4]["port"]["connectedPorts"] = new JArray(), false, LinkedPorts);
+// hardware_port_connect with items (a cabling list): every item links its two recorded ports, and nothing else changes.
+const string portC = controller + "/items/P2", portD = remote + "/items/P2";
+void FourFreePorts(JArray rows) { FreePorts(rows); rows.Add(PortRow(portC)); rows.Add(PortRow(portD)); }
+var cabling = new JObject { ["items"] = new JArray(new JObject { ["device"] = "CPU", ["port"] = "P1", ["partnerDevice"] = "Remote", ["partnerPort"] = "P1", ["hardwarePath"] = portA, ["partnerHardwarePath"] = portB },
+    new JObject { ["hardwarePath"] = portC, ["partnerHardwarePath"] = portD }) };
+void LinkAll(JArray rows) { SetLinks(rows, true); rows[6]["port"]["connectedPorts"] = new JArray(portD); rows[7]["port"]["connectedPorts"] = new JArray(portC); }
+Check("cabling list links every item's ports", "hardware_port_connect", cabling, LinkAll, true, FourFreePorts);
+Check("cabling list with one link missing rejected", "hardware_port_connect", cabling, rows => SetLinks(rows, true), false, FourFreePorts);
+Check("cabling list linking a port elsewhere rejected", "hardware_port_connect", cabling, rows => { SetLinks(rows, true); rows[6]["port"]["connectedPorts"] = new JArray(portB); rows[7]["port"]["connectedPorts"] = new JArray(portC); }, false, FourFreePorts);
+Check("cabling list collateral rejected", "hardware_port_connect", cabling, rows => { LinkAll(rows); rows[1]["attributes"]["Comment"] = "lost"; }, false, FourFreePorts);
+Check("cabling list item without a recorded path rejected", "hardware_port_connect", new JObject { ["items"] = new JArray(new JObject { ["device"] = "CPU", ["port"] = "P1", ["partnerHardwarePath"] = portB }) }, rows => SetLinks(rows, true), false, FourFreePorts);
+Check("single link with items: null is a single link", "hardware_port_connect", new JObject { ["hardwarePath"] = portA, ["partnerHardwarePath"] = portB, ["items"] = null }, rows => SetLinks(rows, true), true, FourFreePorts);
+Check("empty cabling list rejected","hardware_port_connect", new JObject { ["items"] = new JArray() }, _ => { }, false, FourFreePorts);
 JObject Area(string name, int start) => new JObject { ["name"] = name, ["type"] = "CD", ["direction"] = "PartnerToLocal", ["positionNumber"] = start, ["localToPartnerLength"] = 0, ["partnerToLocalLength"] = 1,
     ["localAddresses"] = new JArray(new JObject { ["ioType"] = "Input", ["startAddress"] = start, ["lengthBits"] = 8 }), ["partnerAddresses"] = new JArray() };
 void Areas(JArray rows, params JObject[] areas) => rows[2]["network"]["transferAreas"] = new JArray(areas);
@@ -663,11 +676,18 @@ count += TagAddressChecks.Run();
 count += TagTableRowChecks.Run();
 count += TagBatchChecks.Run();
 count += ChangeBatchChecks.Run();
+count += BatchBlockIndexChecks.Run();
+count += BatchSharedScanChecks.Run();
+count += SourcePatchChecks.Run();
 count += SafetyTagRenameChecks.Run();
+count += SafetyEditChecks.Run();
 count += DriveObjectChecks.Run();
+count += DriveMotorDataChecks.Run();
 count += SafetyDriveGuardChecks.Run();
 count += ChangeArgumentsChecks.Run();
 count += ProfileRowPathChecks.Run();
+count += HardwarePathChecks.Run();
+count += PnTopologyChecks.Run();
 // A project-wide setting compiles every device: one PLC's compile left the other PLC inconsistent and its fingerprint unavailable (sl2).
 foreach (var kind in new[] { "project_simulation_enable", "safety_import_xml", "safety_fparameter_set", "hardware_plug", "connection_create", "certificate_create", "opcua_server_settings_set", "network_mrp_set", "hardware_shared_device_access" })
     if (!CompileOnlyRules.CompilesEveryDevice(kind)) throw new InvalidOperationException("Device-compiled kind compiles one PLC: " + kind); else count++;

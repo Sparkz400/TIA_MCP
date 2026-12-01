@@ -69,7 +69,7 @@ External Git delivery (`vci_push`, `vci_fetch`) needs `--git-executable` and one
 
 Fingerprint reuse: `--enable-fingerprint-reuse` lets consecutive changes reuse the project-wide fingerprint read while TIA reports the project in the same saved state. It is off by default; see [fingerprint reuse](https://github.com/Sparkz400/TIA_MCP/blob/main/docs/guides/engineering-workflows.md#fingerprint-reuse-between-changes) for what it relies on.
 
-The launcher scripts do not pass `--addin-handoff`, `--addin-enrollment`, `--enable-library-integrate-apply`, `--disable-library-integrate-apply`, `--enable-fingerprint-reuse`, `--library-limits-file`, `--git-remote`, `--git-allow-network-remote` or `--physical-plc-online` (online access to real PLCs, off by default and unqualified; see [real PLCs](https://github.com/Sparkz400/TIA_MCP/blob/main/docs/reference/physical-plc-online.md)); start the Host directly for those. `Start-TiaMcp.ps1` adds `--no-native-workers` itself, but only for offline bundles. Every option, its default and its range is listed under [Host options](https://github.com/Sparkz400/TIA_MCP/blob/main/docs/guides/deployment.md#host-options). Safety writes (`safety_import_xml`, `safety_fparameter_set`, `safety_drive_tags`, a safety tag rename) are refused by the Host unless it is started with `--enable-safety-changes`; the `safetyAcknowledged` flag a client sends is not an authorization. If the connection to a worker breaks, the next call starts a fresh worker once the old one has exited (it has to attach and open its project again). Qualification-only options such as `--hmi-change-qualification`, `--hmi-text-list-qualification` and `--safety-fparameter-discovery` exist for the native qualification runners, not for normal use.
+The launcher scripts do not pass `--addin-handoff`, `--addin-enrollment`, `--enable-library-integrate-apply`, `--disable-library-integrate-apply`, `--enable-fingerprint-reuse`, `--library-limits-file`, `--git-remote`, `--git-allow-network-remote` or `--physical-plc-online` (online access to real PLCs, off by default and unqualified; see [real PLCs](https://github.com/Sparkz400/TIA_MCP/blob/main/docs/reference/physical-plc-online.md)); start the Host directly for those. `Start-TiaMcp.ps1` adds `--no-native-workers` itself, but only for offline bundles. Every option, its default and its range is listed under [Host options](https://github.com/Sparkz400/TIA_MCP/blob/main/docs/guides/deployment.md#host-options). Safety writes (`safety_import_xml`, `safety_fparameter_set`, `safety_drive_tags`, and any change payload with `safetyAcknowledged`: a safety tag rename or an F-block edit) are refused by the Host unless it is started with `--enable-safety-changes` (`Setup-TiaMcp.ps1`, `New-McpConfiguration.ps1` and `Start-TiaMcp.ps1` pass it with `-EnableSafetyChanges`); the `safetyAcknowledged` flag a client sends is not an authorization. If the connection to a worker breaks, the next call starts a fresh worker once the old one has exited (it has to attach and open its project again). Qualification-only options such as `--hmi-change-qualification`, `--hmi-text-list-qualification` and `--safety-fparameter-discovery` exist for the native qualification runners, not for normal use.
 
 Vendor libraries can have additional CPU, tag-table and product requirements.
 Check the [PAL/DMC intake and prerequisite review](https://github.com/Sparkz400/TIA_MCP/blob/main/docs/verification/vendor-intake-review-20261025.md)
@@ -77,18 +77,28 @@ before using the retained packages; receipt verification does not qualify native
 
 ## Connect an MCP client
 
-Configure a stdio server with your actual checkout path:
+A release bundle writes its own client configuration (see the engineering release step above). To run a checkout's Debug build as the MCP server, for example while trying a fix, let the generator write the entry:
+
+```powershell
+.\scripts\New-McpConfiguration.ps1 -CheckoutPath 'C:\path\to\TIA_MCP' -Toolsets 'core,explorer,simulation'
+```
+
+It prints a stdio server that runs the checkout's Debug Host with explicit `--worker`, `--sim-worker`, `--artifacts`, `--timeout-seconds` and `--toolsets` arguments:
 
 ```json
 {
   "mcpServers": {
     "tia-v21": {
       "command": "C:\\path\\to\\TIA_MCP\\src\\TiaMcp.Host\\bin\\Debug\\net10.0-windows\\TiaMcp.Host.exe",
-      "args": ["--timeout-seconds", "300", "--toolsets", "core,explorer,simulation"]
+      "args": ["--worker", "C:\\path\\to\\TIA_MCP\\src\\TiaMcp.Openness.V21\\bin\\Debug\\net48\\TiaMcp.Openness.V21.exe",
+               "--sim-worker", "C:\\path\\to\\TIA_MCP\\src\\TiaMcp.Simulator.V8\\bin\\Debug\\net48\\TiaMcp.Simulator.V8.exe",
+               "--artifacts", "C:\\path\\to\\TIA_MCP\\artifacts", "--timeout-seconds", "300", "--toolsets", "core,explorer,simulation"]
     }
   }
 }
 ```
+
+Run `scripts\Register-DevOpennessWorker.ps1 -Grant` once, elevated: every Debug worker build then registers itself, so a rebuild needs no new bundle, no `Setup-TiaMcp.ps1` and no new client configuration. Stop the server before rebuilding (it locks its executables), then reconnect and check `host_build_identity`. This route is unpackaged and for development only. Steps and limits are in the [developer checkout route](https://github.com/Sparkz400/TIA_MCP/blob/main/docs/guides/deployment.md#developer-checkout-route).
 
 `--toolsets` chooses which tool [groups](https://github.com/Sparkz400/TIA_MCP/blob/main/docs/reference/mcp-surface.md#tool-groups---toolsets) the Host advertises: name the groups you use (for example add `hmi`, `runtime`, `library`, `watch` or `diagnostics`). Without it the Host advertises only the `base` and `core` groups (sessions, projects, changes and the native reads), which keeps the tool list small (70 tools); `--toolsets all` advertises every tool of a default Host, 306 and roughly 250 KB of tool definitions per session. Tool names changed in 0.9.0; see the [migration table](https://github.com/Sparkz400/TIA_MCP/blob/main/docs/reference/mcp-surface.md#migration-to-090).
 

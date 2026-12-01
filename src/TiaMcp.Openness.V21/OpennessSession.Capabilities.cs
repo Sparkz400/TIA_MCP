@@ -283,7 +283,9 @@ namespace TiaMcp.Openness.V21
                 blocked: hardware.IsBuiltIn, blocker: "Built-in hardware items cannot be replaced by this workflow.");
             var port = ProbeCapabilityService<NetworkPort>(hardware, "hardware", probes);
             foreach (string feature in new[] { "change.hardware_port_connect", "change.hardware_port_disconnect" })
-                AddTargetFeature(features, feature, port, "partial", "One exact port device item and one exact partner port; connect requires both free. Forward/reverse ConnectedPorts readback, compiled preservation and checkpoint required.");
+                AddTargetFeature(features, feature, port, "partial", "One exact port device item and one exact partner port; connect requires both free" +
+                    (feature == "change.hardware_port_connect" ? " and also takes a cabling list of up to 100 links in items (paths or device and port names; no port twice, no self-loop)" : "") +
+                    ". Forward/reverse ConnectedPorts readback, compiled preservation and checkpoint required.");
             AddTargetFeature(features, "hardware_gsd_export", ProbeCapabilityService<GsdExportProvider>(hardware, "hardware", probes), "partial", "I-device GSD export through the native GsdExportProvider into the artifact directory with SHA-256; content is not validated.");
             var network = ProbeCapabilityService<NetworkInterface>(hardware, "hardware", probes);
             AddTargetFeature(features, "change.network_configure", network, "partial", "Offline node attributes and subnet links only; each field is checked against native access and the bridge allowlist.");
@@ -305,10 +307,11 @@ namespace TiaMcp.Openness.V21
             catch (Exception error) when (StartdriveMissing(error)) { drive = ApiObservation.Unavailable("SINAMICS Startdrive Openness is not installed or cannot be loaded."); }
             AddTargetFeature(features, "drive_observe", drive, "partial", "Offline drive objects, parameters, BICO references and telegrams; parameter access is reported unknown.");
             AddTargetFeature(features, "change.drive_parameter_set", drive, "partial", "Scalar offline parameter writes on one drive object with exact expected values and readback. BICO, Safety Integrated and commissioning/reset/identification parameters are refused; dependent recalculation is not read back.");
+            AddTargetFeature(features, "change.drive_parameter_copy", drive, "partial", "Copies 1..64 p-parameters from one reference drive object to 1..32 target drive objects in one checkpointed change: every row preflighted (exact names, scalar values of one native type, protected numbers, declared limits), unchanged rows skipped, readback and side-effect diff per target. No motor identification or controller calculation.");
             AddTargetFeature(features, "change.drive_motor_configure", drive, "partial", "Projects a motor without a Siemens code number into one drive data set through HardwareProjection (third-generation drives): optional motor type, exact expected nameplate entries, readback.");
             AddTargetFeature(features, "change.drive_telegram_set", drive, "partial", "Changes the number of the one main or supplementary telegram, resizes one channel of the main, supplementary or additional telegram (ChangeSize, optionally keeping its start addresses), or inserts/erases the one supplementary, additional or torque telegram, after Startdrive's own feasibility check. Exact expected telegram rows, readback, address-shift report and overlap refusal; safety telegrams are refused; device compile required.");
             metadata["channelWriteAllowlist"] = new JArray(ChannelWriteAttributes.OrderBy(value => value, StringComparer.Ordinal));
-            metadata["hardwareWriteAllowlist"] = new JArray(HardwareWriteAttributes.OrderBy(value => value, StringComparer.Ordinal));
+            metadata["hardwareWriteAllowlist"] = new JArray(HardwareAttributeKindWrites.OrderBy(value => value, StringComparer.Ordinal));
             metadata["networkWriteAllowlist"] = new JArray(NetworkWriteAttributes.OrderBy(value => value, StringComparer.Ordinal));
             metadata["cpuMemoryByteAllowlist"] = new JArray(CpuMemoryByteAttributes.OrderBy(value => value, StringComparer.Ordinal));
         }
@@ -499,9 +502,9 @@ namespace TiaMcp.Openness.V21
             AddTargetFeature(features, "safety_printout", api, "partial", "Native safety printout through a Windows file printer only, optionally with activation-test XLSX reports; no validation or approval.");
             AddTargetFeature(features, "change.safety_fparameter_set", api, "partial", "Acknowledged writes of the F-parameters the embedded safety-fparameter-allowlist.v1 contract qualifies for the F-I/O module type and the module declares writable, on F-I/O owned by this safety PLC, with expected values, F-destination collision refusal, device compile, preservation and checkpoint. F-source addresses, signatures, SIL/CRC/version and F-I/O DB assignment are never written.",
                 blocked: blocked, blocker: "The safety program requires login through the authorized TIA workflow; discovery does not log in or collect credentials.");
-            AddTargetFeature(features, "change.safety_import_xml", api, "partial", "Dedicated acknowledged F-LAD/F-FBD/F-DB import only; explicit group/scope, protection, native consistency and signature checks apply. Apply compiles every device, so generated F-blocks such as the F-compiler DB stay consistent.",
+            AddTargetFeature(features, "change.safety_import_xml", api, "partial", "Dedicated acknowledged F-LAD/F-FBD/F-DB import only; explicit group/scope, protection, native consistency and signature checks apply. Apply compiles every device, so generated F-blocks such as the F-compiler DB stay consistent. The same safety route serves block_import_xml, the graphical edit kinds and block_delete of an unused F-block when the payload carries safetyAcknowledged; a password-protected safety program is logged on with a safetyCredential reference. Every F-block change records a review with signatures before and after; acceptance stays in TIA.",
                 applicable: importApplicable, blocked: blocked || generated || targetBlocker != null,
-                blocker: generated ? "Generated system-group objects are excluded from direct mutations." : targetBlocker ?? "The safety program requires login through the authorized TIA workflow; discovery does not log in or collect credentials.");
+                blocker: generated ? "Generated system-group objects are excluded from direct mutations." : targetBlocker ?? "The safety program is password protected and not logged on: log on in TIA, or name a safetyCredential reference in the change payload; discovery does not log in or collect credentials.");
         }
 
         private static void AddTargetFeature(JArray rows, string id, ApiObservation api, string implementation, string limitation,

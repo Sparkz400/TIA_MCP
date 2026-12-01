@@ -38,6 +38,12 @@ internal static class WorkerRouteChecks
         check(status.Reference.BindingSha256 == ProtectedCredentialGuard.BindingHash(status.Binding) &&
               (string?)binding["resource"]!["provider"] == "siemensTiaPortalV21" && (string?)binding["resource"]!["resourceKind"] == (string?)binding["purpose"],
             "The worker-derived CPU binding names TIA V21, the PLC path, the CPU item and its own purpose");
+        // The safety program binding of an F-block change: the same PLC and CPU item, its own purpose and resource.
+        var safety = RoutedCredentials.SafetyProgramBinding(Plc);
+        check((string?)safety["purpose"] == "safetyProgram" && (string?)safety["resource"]!["resourceKind"] == "safetyProgram" && (string?)safety["resource"]!["authority"] == Plc &&
+              (string?)safety["resource"]!["ownerId"] == Cpu && (string?)safety["resource"]!["resourceId"] == "offlineProgram" && (string?)safety["subjectId"] == "safetyProgramPassword" &&
+              ProtectedCredentialGuard.BindingHash(JsonSerializer.Deserialize<CredentialBinding>(safety.ToString(), BridgeProtocol.Json)!) != status.Reference.BindingSha256,
+            "The worker-derived safety program binding names the PLC, its CPU item and the safetyProgram purpose, apart from the CPU protection binding");
         var payload = new JObject { ["hardwarePath"] = Cpu, ["credential"] = JObject.Parse(JsonSerializer.Serialize(status.Reference, BridgeProtocol.Json)) };
         RoutedCredentials.RequireVaultName(payload); RoutedCredentials.RequireReference(payload, "credential");
         var slots = RoutedCredentials.Slots(payload, binding, "credential", "newCredential");

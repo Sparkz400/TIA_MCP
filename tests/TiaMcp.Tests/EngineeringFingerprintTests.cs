@@ -39,6 +39,13 @@ internal static class EngineeringFingerprintTests
         // Missing owning-PLC safety signatures cannot authorize reduced payload coverage.
         await Check.ThrowsAsync<FingerprintException>(() => Task.FromResult(
             EngineeringFingerprintRules.ReadBlockContent<string>(true, true, false, false, Generated, () => "unexpected")));
+        // Only a source_upsert target named as generated-source backed may be inconsistent; a consistent one keeps its native fingerprints.
+        var replaced = EngineeringFingerprintRules.ReadBlockContent<string>(false, false, false, true, Plc + "/blocks/FC_1", () => throw new InvalidOperationException("not read"), true, true);
+        Check.Equal("inconsistentTargetGeneratedSource", replaced.Mode);
+        Check.Equal<string?>(null, replaced.Payload);
+        Check.Equal("nativeFingerprints", EngineeringFingerprintRules.ReadBlockContent<string>(false, false, true, true, Plc + "/blocks/FC_1", () => "native", true, true).Mode);
+        await Check.ThrowsAsync<FingerprintException>(() => Task.FromResult(
+            EngineeringFingerprintRules.ReadBlockContent<string>(false, false, false, true, Plc + "/blocks/FC_1", () => null!, true, false)));
         // A contradictory canonical path must fail rather than broaden the exclusion.
         await Check.ThrowsAsync<InvalidOperationException>(() => Task.FromResult(
             EngineeringFingerprintRules.ReadBlockContent<string>(true, true, true, true, Plc + "/blocks/DB1_C", () => "unexpected")));

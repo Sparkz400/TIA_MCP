@@ -3687,6 +3687,12 @@
       ]
     },
     {
+      "featureId": "change.drive_parameter_copy",
+      "obligations": [
+        "D10"
+      ]
+    },
+    {
       "featureId": "change.drive_motor_configure",
       "obligations": [
         "D10"
@@ -3934,6 +3940,27 @@
       "obligations": [
         "X07",
         "X08"
+      ]
+    },
+    {
+      "featureId": "hmi_classic_tag_references",
+      "obligations": [
+        "X07",
+        "X08"
+      ]
+    },
+    {
+      "featureId": "library_locate",
+      "obligations": [
+        "X02",
+        "L02"
+      ]
+    },
+    {
+      "featureId": "plc_tag_references",
+      "obligations": [
+        "L04",
+        "X11"
       ]
     }
   ],

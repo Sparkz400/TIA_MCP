@@ -26,8 +26,10 @@ namespace TiaMcp.Openness.V21
         private static void SaveChangeProgress(EngineeringChange change)
         {
             string path = Path.Combine(change.Directory, "progress.json"), temporary = path + ".new";
-            File.WriteAllText(temporary, new JObject { ["changeId"] = change.Id, ["state"] = change.State,
-                ["phases"] = change.PhaseTimings.DeepClone(), ["automaticRetryAllowed"] = false }.ToString());
+            var receipt = new JObject { ["changeId"] = change.Id, ["state"] = change.State,
+                ["phases"] = change.PhaseTimings.DeepClone(), ["automaticRetryAllowed"] = false };
+            if (change.BatchProgress != null) receipt["batchProgress"] = change.BatchProgress.DeepClone();
+            File.WriteAllText(temporary, receipt.ToString());
             if (File.Exists(path)) TiaMcp.Core.JournalFileReplacement.Replace(temporary, path); else File.Move(temporary, path);
         }
     }

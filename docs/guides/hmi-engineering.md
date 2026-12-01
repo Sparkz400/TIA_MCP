@@ -3,16 +3,24 @@
 ## Bounded Classic screen editing
 
 `change_prepare` kind `hmi_classic_screen_edit` accepts `classic_xml_import` of one
-existing, unlinked regular screen on `classic-rt-advanced`. It uses the existing
-change lifecycle and the same payload schema as `hmi_classic_import`. It does not
-create screens, edit templates, import tag tables or modify graphic lists.
+existing, unlinked regular screen, screen template or pop-up screen on
+`classic-rt-advanced`. It uses the existing change lifecycle and the same payload
+schema as `hmi_classic_import`. It does not create screens, edit slide-ins, global
+elements or the overview, import tag tables or modify graphic lists. Templates and
+pop-ups use the same owning-composition import as screens (`ScreenTemplates.Import`,
+`ScreenPopups.Import`; V21's user folders derive from the root folders); this was
+added on 30 November 2026 and is checked natively on one project, not qualified.
+[Broken tag references and renames](#broken-tag-references-and-renames) plans
+batches of this kind.
 
-This is an explicit narrower contract: every regular screen of the selected HMI
-is exported before preparation, immediately before applying, after compile/save,
-and during recovery. Only the selected screen may differ. Its native readback
-must match the prepared XML under the existing Classic import comparison.
-A separate `scopePolicy` (`classic-regular-screens-selected-hmi-v1`) participates
-in the content hash, so a screen-only hash cannot stand in for a whole-HMI hash.
+This is an explicit narrower contract: every regular screen, template and pop-up of
+the selected HMI is exported before preparation, immediately before applying, after
+compile/save, and during recovery. Only the selected screens may differ. Each native
+readback must match the prepared XML under the existing Classic import comparison.
+A separate `scopePolicy` (`classic-screens-templates-popups-selected-hmi-v2`; v1
+covered regular screens only) participates in the content hash, so a screen-only
+hash cannot stand in for a whole-HMI hash. Journals written under v1 cannot be
+reconciled in place by a v2 worker; `change_restore` still applies to them.
 A failed export or a changed/added/removed peer screen refuses verification.
 The stale-change fingerprint binds project path, last save time, unsaved-state flag
 and the declared screen hash. It does not fingerprint PLC or hardware payloads,
@@ -90,6 +98,35 @@ fingerprint reuses the just-verified saved capture under the same exclusive leas
 it does not repeat another full export with no intervening write. Longer waiting
 does not authorize a retry or weaken verification.
 
+### Where a screen change spends its time
+
+Each full capture exports every regular screen, template and pop-up of the HMI. On a
+field HMI with 139 of them (28.5 MB of XML) one capture took 22–35 s, about as long as
+the checkpoint archive; hashing and parsing take about 1 s of it, the native exports the
+rest. Until 30 November 2026 every applied change made five: at preparation, at the
+admission before the checkpoint, after the baseline compile (pre-import), after the
+final compile and after the save; a rollback adds three more. Stage timings are in the
+journal's `phaseTimings` (`capture-<stage>`).
+
+The admission capture is now skipped when it cannot find anything the pre-import
+capture would not find too. When the project has no unsaved edits (`IsModified` false)
+and still has the path and save time it had at preparation, which also had no unsaved
+edits, the admission fingerprint (mutation admission, dispatch and the stale-revision
+check) takes the prepared content hash, and `hmiEvidence.admissionContentProof` is
+`deferred-to-pre-import`. The pre-import capture after the checkpoint and the baseline
+compile must then equal the prepared capture exactly; otherwise the change stops with
+`StaleRevision` before any screen is imported and ends `not_applied`. An edit made since
+preparation and a change by the baseline compile cannot be told apart at that point, so
+both refuse; in 44 field applies on 30 November the baseline compile never changed the
+capture. With unsaved edits, another save time or another path the admission exports
+the scope as before (`captured-at-admission`), and a later difference is recorded in
+`baselineCompileChangedCapture` as before. Every capture after a compile, import or save
+remains, and so does the rule that every screen, template and pop-up other than the
+edited ones must be unchanged. What changes is the order: on the deferred path the
+checkpoint save runs before the content proof, so an edit TIA did not report through
+`IsModified` would be saved into the checkpoint before the change refuses. Nothing is
+imported either way.
+
 The [recovery verification record](../verification/classic-screen-recovery-20261103.md)
 separates managed failure checks from the native still-open-project lock-release
 test and records remaining evidence limits.
@@ -124,14 +161,22 @@ evidence; profile-wide, visual and runtime qualification remain unverified.
    see the area authoring options below. Unsupported formatting/annotations refuse.
 3. Prepare `hmi_classic_screen_edit` with the capture hash and the usual first
    `target`/`xml`, optionally adding one to seven `additionalScreens` entries.
-   Every member must be an existing regular screen of the same HMI, project copy
-   and session. Each `xml` may instead be `xmlArtifact: {path, sha256, bytes?}`,
+   Every member must be an existing regular screen, template or pop-up of the same
+   HMI, project copy and session, and its XML the native export of that kind. Each `xml` may instead be `xmlArtifact: {path, sha256, bytes?}`,
    including the complete artifact reference returned by composition. The optional
    integer byte count must match the retained file. The path
    must be absolute and inside the Host artifact root. Changed bytes, malformed
    references, symbolic links and junctions refuse before native preparation.
    The first member also accepts `xmlRef`, as described under
    [large Classic exports](#large-classic-exports-by-reference).
+   The Host inlines every member's XML into one bridge request, which is limited to
+   4 MiB. Requests carry XML as it is apart from JSON's own escapes (since 30 November
+   2026; before, each `<`, `>`, `"` and non-ASCII character took six bytes, about 1.4
+   times the XML), so roughly 3.7 MiB of screen XML fits one batch. A larger batch is
+   refused before anything is sent with `ScreenBatchTooLarge`; its details list each
+   member's request bytes and `suggestedBatches`, an ordered split into batches that fit
+   (member 1 is `target`, then `additionalScreens` in order). Each batch is then its own
+   change with its own checkpoint, compile pair and recovery.
 4. Review and apply the single prepared change. One project checkpoint and one
    baseline/final compile pair cover the batch. Each attempted member has a
    durable dispatch and readback receipt. Failure restores the attempted prefix
@@ -202,10 +247,64 @@ reproduced. Preview is bounded to 512 items and declares truncation explicitly.
 
 The parser cache holds only hash-revalidated immutable files, returns independent
 document copies, and is bounded. Native observations never survive their lease
-or a compile/import/save boundary. All existing full regular-screen captures
-remain: removing a boundary requires separate native evidence. Per-export,
+or a compile/import/save boundary. Every full capture after such a boundary
+remains: removing one requires separate native evidence. The admission export
+before the checkpoint is deferred to the pre-import capture only as described
+under [where a screen change spends its time](#where-a-screen-change-spends-its-time). Per-export,
 tag-preflight, checkpoint-save/archive and final-save timings identify the next
 measured optimization opportunity.
+
+### Broken tag references and renames
+
+The Classic compiler reports a missing tag as "The tag does not exist" without its
+name. `hmi_classic_tag_references` names them, offline, from one capture:
+
+1. Call `hmi_classic_screen_capture` with `includeTemplates: true` and without
+   `includeTags: false` or `tagReferences`: the report needs every tag table.
+   The capture already holds regular screens, templates and pop-ups;
+   `includeTemplates` also exports the slide-ins into `templates`. They stay
+   outside `contentHash`, which keeps authorizing `hmi_classic_screen_edit`.
+2. Call `hmi_classic_tag_references` with `mode: "report"` and the capture
+   receipt. A reference is the `Name` of a `LinkList` `Tag` or `Value` open link
+   (`TargetID="@OpenLink"`): item properties, animations, faceplate interface
+   bindings and function-list parameters. Names under `AttributeList`, such as a
+   faceplate interface property name, are never references. A name resolves when
+   the exported tag tables contain it as a tag, a structure member
+   (`Hmi.Tag.TagStructureMember`), an array member (`Hmi.Tag.TagArrayMember`,
+   for example `db0900_HMI.Status.IO.Inputs[6]`) or with a quoted root
+   (`"db3100_Infeed.HMI".Status.x`). A `Value` link that names a captured screen,
+   template or pop-up counts as resolved; other unresolved `Value`-only names
+   carry a note, because a function-list parameter can name a text list, graphic
+   list or script. Each unresolved name lists its count, `reason`
+   (`UnknownRoot` or `UnknownMember`), every screen, item and link context, and
+   candidates: `renumberedSibling` (a resolvable name that differs in exactly one
+   number, such as `02_MaFuDrives` and `03_MaFuDrives`) and `identicalMemberPath`
+   (the same member path under another root), each `high`, `medium` or
+   `ambiguous`. Candidates are never applied. The response carries the first
+   `limit` names; `reportArtifact` holds all of them.
+3. Review a map of exact names and call `mode: "rename"` with
+   `renames: {"oldName": "newName"}`, optionally `screenPaths` and
+   `maxScreensPerBatch`. An entry whose new name is not in the tag export is
+   refused as a whole. In each regular screen only the `Name` text of matching
+   open links changes; a line diff (every changed line equals the original with
+   `Name` texts blanked) and a structural comparison of the two documents verify
+   that nothing else did, and each screen passes the same preflight as
+   preparation. A screen that fails either is listed as `refused`, not batched.
+4. The plan returns per-document counts, `remainingOccurrences`, `notFound`,
+   the rewritten `xmlArtifact`s and `batches`. Each batch's `payload` is a
+   complete `change_prepare` payload of kind `hmi_classic_screen_edit` with the
+   capture's `expectedContentHash`. Batches hold at most 8 screens and 3.75 MiB of
+   JSON-encoded request: the Host inlines every screen's XML into the bridge
+   request, whose JSON escaping turns `<`, `>` and `"` into six bytes each, so the
+   4 MiB bridge limit is reached well before 4 MiB of XML.
+5. Prepare and apply batch 1 as usual (capture hash, preflight, baseline and final
+   compile, verified rollback, journal). Applying it changes the content hash:
+   capture and plan again with the same map before the next batch. Renamed screens
+   no longer contain the old names and drop out.
+
+Templates and pop-ups are rewritten and batched like regular screens. Slide-ins
+are reported as `noApplyRoute`: this kind does not import them, so their
+occurrences stay to change by hand.
 
 ### Compiler diagnostics and completion
 
@@ -219,10 +318,27 @@ compile that finds errors (`Compiling aborted (…)`) before some later checks. 
 edit removes the last error, those checks run and report findings that were there all
 along. On 10 November 2026 a 3024–3027 batch took 110 errors to 0 and revealed 18
 warnings in other screens and project graphics. So when the baseline aborted with
-errors and the final compile has none, a new **warning** is accepted if its owner
-hierarchy names none of the edited screens. The warning count may then rise. The change
+errors and the final compile has no more errors than it, a new **warning** is accepted if
+its owner hierarchy names none of the edited screens (until 30 November 2026 only when the
+final compile had no errors at all; that day 29 errors to 8 revealed 20 "No graphics list
+assigned" warnings in library faceplate types). The warning count may then rise. A rollback
+compile may likewise add warnings outside the attempted screens when its errors equal the
+baseline's; the rollback is then proven by content and records `rollbackRevealedWarnings`. The change
 result lists each accepted warning in `compile.unmaskedWarnings`. A new error, or any
 new finding inside an edited screen, still refuses.
+
+A second exception covers a baseline whose listing the compiler cut. V21 stops listing an
+HMI compile at 1,000 errors and adds an Information row with the real total, for example
+`The number of compiler messages (3345) is greater than the maximum number of messages
+that can be displayed (1000).` The listed rows are then a window: a repair reveals rows the
+window hid, and a row comparison would call them new. For `hmi_classic_screen_edit` only,
+such a target is judged on counts instead: the listed error count must not rise, and the
+compiler's total must not rise (while still cut) or the complete after-listing must hold
+no more errors and warnings than the baseline total. The result lists each such target in
+`compile.cappedVerification` with both totals. This is weaker than the row comparison:
+an error introduced in an edited screen cannot be told apart from one the cut listing hid,
+so review the edited screens yourself. Tag-table imports and uncut baselines keep the row
+comparison, and the rollback still requires the exact baseline rows.
 Currently recognized screen completion summaries are the observed English
 `Compiling finished (errors: …; warnings: …)` and `Compilation completed: … errors,
 … warnings.` shapes; unknown/localized summaries refuse without importing.
@@ -239,11 +355,20 @@ Such a baseline is a valid diagnostics reference, but it generated nothing, so i
 not show that the compiler can run in this TIA session; the journal records it as
 `hmiEvidence.baselineCompileSkippedGeneration: true`. The path failure can therefore
 first appear in the compile after the import. On 11 November 2026 it did, and again in
-the rollback compile two minutes later; its cause is not identified and it is not
-detected before the import. The change then reports `CompileFailed` with
-`compile.compilerUnavailable: true` and a message naming the compiler, and rollback
-proceeds as described under
-[screen failure recovery](#screen-failure-recovery-without-closing-tia). See the
+the rollback compile two minutes later; on 30 November 2026 it hit the compile after a
+successful 4-screen import. Its cause is not identified and it is not detected before
+the import. The compile after the import is therefore retried once, for this exact
+result only: a fresh capture must first show every edited screen equal to its candidate
+and every other screen, template and pop-up equal to the pre-import capture (otherwise
+`PreservationMismatch`). The journal keeps the first attempt as
+`hmiEvidence.finalCompileFirstAttempt` and the capture as
+`hmiEvidence.finalCompileRetryScope`, adds the stage `hmi_final_compile_retry`, and the
+retried result carries `compile.retriedAfterPathFailure: true` with `compile.retryNote`.
+The retried compile is judged by the ordinary rules. When it fails the same way, the
+change reports `CompileFailed` with `compile.compilerUnavailable: true` and a message
+naming the compiler and the retry, and rollback proceeds as described under
+[screen failure recovery](#screen-failure-recovery-without-closing-tia). Ordinary
+errors, any other compiler text, and the rollback compile are never retried. See the
 [11 November record](../verification/classic-screen-compile-path-failure-20261111.md).
 
 For inconsistent PLC source use `change_prepare(kind="plc_compile", payload={},
@@ -260,6 +385,46 @@ not reported finished merely because its intermediate state is `recovery_require
 
 See the [4 November verification record](../verification/classic-screen-smoothing-20261104.md)
 for test coverage and current native qualification limits.
+
+#### What the change result reports about compiles
+
+The summary of every change result (`change_apply`, `change_status`) carries these
+report-only fields; none of them changes a verdict:
+
+- `compile.listingCut: true` and `compile.messageTotal` when V21 cut a listing at its display
+  maximum, from its `The number of compiler messages (N) is greater than …` row; each
+  cut target carries the same pair. `messageTotal` sums the compiler's own total of each
+  cut target and the listed errors plus warnings of the others. A caller no longer has to
+  open the journal to see that 1,000 listed errors stand for 3,345 messages.
+- `compile.cachedAnswer: true` with `compile.cachedAnswerNote` when V21 answered from its
+  last compile (`No HMI runtime-relevant changes …`), for example on `hmi_compile`. Such a
+  result generated nothing, and its rows may not match a real compile of the same content:
+  on 30 November 2026, under a cut listing, a cached baseline listed 1,211 messages and a
+  real compile of identical content 1,243. The journal's baseline, final and rollback
+  compiles of `hmi_classic_screen_edit` and the admitted HMI kinds carry the same flags;
+  the baseline of `hmi_text_list_import` does not, but its `compile.baseline` does.
+- `compile.warningsComplete: false` with `compile.warningsNote` on every compile result,
+  for every change kind: TIA compiles changes only and the public API has no rebuild-all
+  (Openness gap G-012), so the warnings cover only what this compile recompiled, and a
+  cached answer recompiled nothing. Zero warnings is not "no warnings"; "Software (rebuild
+  all)" in the TIA Portal editor lists them all. See
+  [compile verification](engineering-workflows.md#compile-verification).
+- `compile.baseline` for HMI change kinds with a compile before the write: its error and
+  warning counts, `listingCut`/`messageTotal`, `cachedAnswer` and
+  `retriedAfterPathFailure` (the retry before the import). The rows stay in
+  `hmiEvidence.baselineCompile`.
+- `compile.findingDelta` for the same kinds: the errors and warnings the change removed
+  and added, compared like the verification compares them, grouped by owner. The owner is
+  the shallowest name in the message's owner hierarchy that is a captured regular screen,
+  template or pop-up (or an edited screen); otherwise the shallowest owner below the
+  compile root, or `null`. Counts are exact; the worker lists at most 50 owners (largest
+  change first) with 10 findings per side, the summary 15 owners with 2 findings per side
+  and texts cut at 160 characters (`detail=full` has the worker's list, the journal every
+  row). `rowsComparable: false` means a listing was cut, so the rows are windows: an added
+  row may be one the baseline window hid. `baselineCachedAnswer: true` names a cached
+  baseline. `hmi_compile` has no compile before it and therefore no delta. The owner
+  derivation follows the observed trees (screen, then item, then message) and has not been
+  checked natively against every owner kind.
 
 ## Temporary Classic graphic-list export containment
 

@@ -132,6 +132,8 @@ namespace TiaMcp.Openness.V21
                 case "hmi_classic_screen_capture": return CaptureClassicScreen(arguments);
                 case "hmi_content_fingerprint": return HmiContentFingerprint(arguments);
                 case "hmi_classic_screen_compose": return ClassicScreenCompose(arguments);
+                case "hmi_classic_tag_references": return ClassicTagReferences(arguments);
+                case "plc_tag_references": return PlcTagReferences(arguments);
                 case "hmi_references": return HmiReferences(arguments);
                 case "hmi_capabilities": return HmiCapabilities(arguments);
                 case "project_index": return ProjectIndex(arguments);
@@ -185,6 +187,7 @@ namespace TiaMcp.Openness.V21
                 case "library_open": return LibraryOpen(arguments);
                 case "library_list": return LibraryList(arguments);
                 case "library_query": return LibraryQuery(arguments);
+                case "library_locate": return LibraryLocate(arguments);
                 case "library_compare": return LibraryCompare(arguments);
                 case "library_update_check": return LibraryUpdateCheck(arguments);
                 case "library_export": return LibraryExport(arguments);
@@ -849,7 +852,8 @@ namespace TiaMcp.Openness.V21
             return SelectProject(_portal, args);
         }
 
-        private PlcSelection SelectPlc(JObject args) => SelectPlc(SelectProject(args), args);
+        // Inside a batch change the PLC is selected once per plcPath (OpennessSession.BatchLookups.cs).
+        private PlcSelection SelectPlc(JObject args) => CachedPlcSelection(SelectProject(args), args);
 
         private BlockSelection SelectBlock(JObject args)
         {

@@ -35,6 +35,74 @@ internal static class ChangeInputAndCompactionTests
         finally { Directory.Delete(root, true); }
     }
 
+    // A source_upsert batch: each item's sourceRef is inlined into that item with its own inputReference.
+    internal static Task SourceRefInlinesEveryBatchItem()
+    {
+        var root = Directory.CreateTempSubdirectory("tiamcp-ref-").FullName;
+        try
+        {
+            Directory.CreateDirectory(Path.Combine(root, "exports"));
+            File.WriteAllText(Path.Combine(root, "exports", "gate.scl"), Scl);
+            var payload = Payload(new
+            {
+                scopePath = "/p/plc/CPU",
+                items = new object[]
+                {
+                    new { language = "SCL", sourceRef = "exports/gate.scl", expectedBlockNames = new[] { "Gate" } },
+                    new { language = "SCL", source = "FUNCTION \"Other\" : Void\nBEGIN\nEND_FUNCTION\n", expectedBlockNames = new[] { "Other" } },
+                },
+            });
+            var resolved = JsonNode.Parse(ChangeInputReference.Resolve("source_upsert", payload, root, NoUploads).GetRawText())!;
+            Check.Equal(Scl, resolved["items"]![0]!["source"]!.GetValue<string>());
+            Check.Equal(null, resolved["items"]![0]!["sourceRef"]);
+            Check.Equal("exports/gate.scl", resolved["items"]![0]!["inputReference"]!["reference"]!.GetValue<string>());
+            Check.Equal(null, resolved["items"]![1]!["inputReference"]);
+            Check.Equal(null, resolved["inputReference"]);
+            Check.Equal("/p/plc/CPU", resolved["scopePath"]!.GetValue<string>());
+            // A refused item names its index; items of other kinds are not resolved.
+            var bad = Payload(new { items = new object[] { new { source = Scl }, new { sourceRef = "../outside.scl" } } });
+            var error = Assert(() => ChangeInputReference.Resolve("source_upsert", bad, root, NoUploads));
+            Check.Equal("ArtifactPathDenied", error.Code);
+            Check.Equal(true, error.Message.StartsWith("items[1]: ", StringComparison.Ordinal));
+            var other = Payload(new { items = new object[] { new { blockName = "A", newName = "B", sourceRef = "exports/gate.scl" } } });
+            Check.Equal(other.GetRawText(), ChangeInputReference.Resolve("block_rename", other, root, NoUploads).GetRawText());
+            return Task.CompletedTask;
+        }
+        finally { Directory.Delete(root, true); }
+    }
+
+    private static BridgeException Assert(Action action)
+    {
+        try { action(); }
+        catch (BridgeException error) { return error; }
+        throw new InvalidOperationException("Expected a BridgeException.");
+    }
+
+    // A source_upsert patch keeps its reviewed unified diff in the summary up to MaxDiff, in a single change and in batch items.
+    internal static Task SourcePatchDiffStaysInSummaries()
+    {
+        string diff = "--- a/Scale.scl\n+++ b/Scale.scl\n@@ -9 +9 @@\n" + string.Concat(Enumerable.Range(0, 60).Select(i => "-old line " + i + "\n+new line " + i + "\n"));
+        var patch = new JsonObject { ["blockPath"] = "/p/plc/CPU/blocks/Scale", ["baseSha256"] = new string('a', 64), ["diff"] = diff, ["editCount"] = 60 };
+        var view = new JsonObject
+        {
+            ["changeId"] = "c5", ["state"] = "prepared", ["previewHash"] = "h5",
+            ["preview"] = new JsonObject
+            {
+                ["kind"] = "source_upsert", ["sourcePatch"] = patch.DeepClone(),
+                ["items"] = new JsonArray(new JsonObject { ["index"] = 0, ["sourcePatch"] = patch.DeepClone() }),
+            },
+        };
+        Check.Equal(true, diff.Length > ChangeResultCompaction.MaxString && diff.Length <= ChangeResultCompaction.MaxDiff);
+        var summary = ChangeResultCompaction.Compact(view)!["preview"]!;
+        Check.Equal(diff, summary["sourcePatch"]!["diff"]!.GetValue<string>());
+        Check.Equal(60, summary["sourcePatch"]!["editCount"]!.GetValue<int>());
+        Check.Equal(diff, summary["items"]![0]!["sourcePatch"]!["diff"]!.GetValue<string>());
+        var huge = (JsonObject)view.DeepClone();
+        huge["preview"]!["sourcePatch"]!["diff"] = new string('x', ChangeResultCompaction.MaxDiff + 1);
+        Check.Equal(true, ChangeResultCompaction.Compact(huge)!["preview"]!["sourcePatch"]!["diff"]!["omitted"]!.GetValue<bool>());
+        return Task.CompletedTask;
+    }
+
     internal static Task XmlRefInlinesCommittedUpload()
     {
         var root = Directory.CreateTempSubdirectory("tiamcp-ref-").FullName;
@@ -152,6 +220,19 @@ internal static class ChangeInputAndCompactionTests
         Check.Equal(1, summary["readbackCount"]!.GetValue<int>());
         Check.Equal(true, summary["omitted"]!.AsArray().Any(n => n!.GetValue<string>() == "compileBaseline"));
         if (summary.ToJsonString().Length > 8 * 1024) throw new InvalidOperationException("Summary is not bounded: " + summary.ToJsonString().Length);
+        // Device compile findings per module reach the summary bounded, without the indexes into the full listing.
+        var grouped = view.DeepClone().AsObject();
+        grouped["compile"]!["targets"]![0]!["messageGroups"] = new JsonArray(Enumerable.Range(0, 25).Select(i => (JsonNode)new JsonObject
+        {
+            ["location"] = new JsonArray("Station", "Axis_" + i), ["hardwarePath"] = "/projects/P/devices/Station/items/Rack_0/items/Axis_" + i,
+            ["errorCount"] = 0, ["warningCount"] = 4, ["parameterNumbers"] = new JsonArray(305, 318, 323, 611), ["messageIndexes"] = new JsonArray(1, 2, 3, 4),
+        }).ToArray());
+        var groupedTarget = ChangeResultCompaction.Compact(grouped)!["compile"]!["targets"]![0]!;
+        Check.Equal(ChangeResultCompaction.MaxCompileErrors, groupedTarget["messageGroups"]!.AsArray().Count);
+        Check.Equal(true, groupedTarget["messageGroupsTruncated"]!.GetValue<bool>());
+        Check.Equal("/projects/P/devices/Station/items/Rack_0/items/Axis_0", groupedTarget["messageGroups"]![0]!["hardwarePath"]!.GetValue<string>());
+        Check.Equal(611, groupedTarget["messageGroups"]![0]!["parameterNumbers"]![3]!.GetValue<int>());
+        Check.Equal(null, groupedTarget["messageGroups"]![0]!["messageIndexes"]);
         // Summaries and non-change results are returned unchanged.
         Check.Equal(summary.ToJsonString(), ChangeResultCompaction.Compact(summary)!.ToJsonString());
         var other = new JsonObject { ["items"] = new JsonArray(1, 2) };
@@ -240,6 +321,142 @@ internal static class ChangeInputAndCompactionTests
         Check.Equal(5000, summary["preview"]!["payload"]!["xml"]!["characters"]!.GetValue<int>());
         Check.Equal(1, summary["compile"]!["warningCount"]!.GetValue<int>());
         return Task.CompletedTask;
+    }
+
+    internal static Task CompileSummariesSayWarningsAreIncomplete()
+    {
+        // The worker marks every change compile (G-012: TIA compiles changes only); the summary, the standard view and change_status keep the mark.
+        var worker = new Newtonsoft.Json.Linq.JObject
+        {
+            ["errorCount"] = 0, ["warningCount"] = 0, ["compilerSucceeded"] = true,
+            ["targets"] = new Newtonsoft.Json.Linq.JArray(new Newtonsoft.Json.Linq.JObject { ["target"] = "/plc/PLC_1", ["state"] = "Success", ["errorCount"] = 0, ["warningCount"] = 0, ["messagesTruncated"] = false, ["messages"] = new Newtonsoft.Json.Linq.JArray() }),
+        };
+        TiaMcp.Openness.V21.CompilationEvidenceRules.MarkWarningCoverage(worker);
+        var view = new JsonObject { ["changeId"] = "c5", ["state"] = "applied", ["journalPath"] = "j", ["preview"] = new JsonObject { ["kind"] = "plc_compile" }, ["compile"] = JsonNode.Parse(worker.ToString()) };
+        foreach (var level in ChangeResultCompaction.DetailLevels)
+        {
+            var compile = ChangeResultCompaction.AtLevel(view.DeepClone(), level)!["compile"]!;
+            Check.Equal(false, compile["warningsComplete"]!.GetValue<bool>());
+            Check.Equal(TiaMcp.Openness.V21.CompilationEvidenceRules.WarningsNote, compile["warningsNote"]!.GetValue<string>());
+            Check.Equal(0, compile["warningCount"]!.GetValue<int>());
+        }
+        var status = new JsonObject { ["changeId"] = "c5", ["journal"] = new JsonObject { ["state"] = "applied", ["compile"] = JsonNode.Parse(worker.ToString()) } };
+        Check.Equal(false, ChangeResultCompaction.Compact(status)!["compile"]!["warningsComplete"]!.GetValue<bool>());
+        return Task.CompletedTask;
+    }
+
+    internal static Task HmiCompileSummariesCarryTotalsCacheFlagsAndFindingDelta()
+    {
+        // Worst case the worker can return: 50 owners with 10 long rows per side (ClassicScreenCompileRules.MaxDeltaOwners/MaxDeltaExamples).
+        JsonArray Rows(string owner, string side) => new(Enumerable.Range(0, 10).Select(i => (JsonNode)new JsonObject
+        {
+            ["state"] = "Error", ["description"] = side + " " + i + " " + new string('d', 2000), ["owners"] = new JsonArray(owner, "Item_" + i),
+        }).ToArray());
+        var owners = new JsonArray(Enumerable.Range(0, 50).Select(i => (JsonNode)new JsonObject
+        {
+            ["owner"] = i == 49 ? null : "Screen_" + i + new string('n', 500), ["removed"] = 40, ["added"] = 12,
+            ["removedFindings"] = Rows("Screen_" + i, "removed"), ["addedFindings"] = Rows("Screen_" + i, "added"),
+        }).ToArray());
+        var view = new JsonObject
+        {
+            ["changeId"] = "c3", ["state"] = "failed", ["journalPath"] = "j",
+            ["preview"] = new JsonObject { ["kind"] = "hmi_classic_screen_edit" },
+            ["compile"] = new JsonObject
+            {
+                ["errorCount"] = 1000, ["warningCount"] = 0, ["listingCut"] = true, ["messageTotal"] = 3345, ["listingCutNote"] = "window",
+                ["retriedAfterPathFailure"] = true, ["retryNote"] = "retried once",
+                ["targets"] = new JsonArray(new JsonObject { ["target"] = "/hmi/Runtime", ["errorCount"] = 1000, ["warningCount"] = 0, ["listingCut"] = true, ["messageTotal"] = 3345, ["messages"] = new JsonArray() }),
+                ["baseline"] = new JsonObject { ["errorCount"] = 1000, ["warningCount"] = 0, ["cachedAnswer"] = true, ["cachedAnswerNote"] = "may not match a real compile", ["listingCut"] = true, ["messageTotal"] = 3300 },
+                ["findingDelta"] = new JsonObject { ["removed"] = 2000, ["added"] = 600, ["ownerCount"] = 75, ["ownersOmitted"] = 25, ["rowsComparable"] = false, ["note"] = "windows", ["owners"] = owners },
+            },
+        };
+        var full = view.ToJsonString();
+        var compile = ChangeResultCompaction.Compact(view)!["compile"]!;
+        Check.Equal(full, view.ToJsonString());
+        Check.Equal(true, compile["listingCut"]!.GetValue<bool>());
+        Check.Equal(3345, compile["messageTotal"]!.GetValue<int>());
+        Check.Equal(true, compile["retriedAfterPathFailure"]!.GetValue<bool>());
+        Check.Equal(3345, compile["targets"]![0]!["messageTotal"]!.GetValue<int>());
+        Check.Equal(true, compile["baseline"]!["cachedAnswer"]!.GetValue<bool>());
+        Check.Equal(3300, compile["baseline"]!["messageTotal"]!.GetValue<int>());
+        var delta = compile["findingDelta"]!;
+        Check.Equal(2000, delta["removed"]!.GetValue<int>());
+        Check.Equal(false, delta["rowsComparable"]!.GetValue<bool>());
+        Check.Equal(ChangeResultCompaction.MaxDeltaOwners, delta["owners"]!.AsArray().Count);
+        Check.Equal(75 - ChangeResultCompaction.MaxDeltaOwners, delta["ownersOmitted"]!.GetValue<int>());
+        var first = delta["owners"]![0]!;
+        Check.Equal(40, first["removed"]!.GetValue<int>());
+        Check.Equal(ChangeResultCompaction.MaxDeltaExamples, first["addedFindings"]!.AsArray().Count);
+        Check.Equal(ChangeResultCompaction.MaxDeltaText + 3, first["owner"]!.GetValue<string>().Length);
+        var row = first["removedFindings"]![0]!;
+        Check.Equal(true, row["description"]!.GetValue<string>().StartsWith("removed 0 ddd", StringComparison.Ordinal) && row["description"]!.GetValue<string>().EndsWith("...", StringComparison.Ordinal));
+        Check.Equal("Item_0", row["owners"]![1]!.GetValue<string>());
+        if (delta.ToJsonString().Length > 20 * 1024) throw new InvalidOperationException("Finding delta is not bounded: " + delta.ToJsonString().Length);
+        // A short owner stays a string; an owner-less row stays null.
+        var small = ChangeResultCompaction.Compact(new JsonObject { ["changeId"] = "c4", ["compile"] = new JsonObject { ["findingDelta"] = new JsonObject {
+            ["removed"] = 1, ["added"] = 0, ["owners"] = new JsonArray(new JsonObject { ["owner"] = "3024_A", ["removed"] = 1, ["added"] = 0 }, new JsonObject { ["owner"] = null }) } } })!;
+        Check.Equal("3024_A", small["compile"]!["findingDelta"]!["owners"]![0]!["owner"]!.GetValue<string>());
+        Check.Equal(null, small["compile"]!["findingDelta"]!["owners"]![1]!["owner"]);
+        Check.Equal(null, small["compile"]!["findingDelta"]!["ownersOmitted"]);
+        return Task.CompletedTask;
+    }
+
+    internal static Task ScreenBatchesAreSizedAgainstTheBridgeRequest()
+    {
+        static string Ids(IReadOnlyList<IReadOnlyList<int>> groups) => string.Join("|", groups.Select(g => string.Join(",", g)));
+        // Ordered, consecutive groups within the budget; at most eight members; an oversized member stands alone.
+        Check.Equal("0,1|2,3|4", Ids(ClassicScreenBatchBudget.Split([4, 5, 6, 3, 9], 10)));
+        Check.Equal("0,1,2,3,4,5,6,7|8", Ids(ClassicScreenBatchBudget.Split(Enumerable.Repeat(1L, 9).ToArray(), 100)));
+        Check.Equal("0|1|2", Ids(ClassicScreenBatchBudget.Split([3, 20, 3], 10)));
+        Check.Equal("", Ids(ClassicScreenBatchBudget.Split([], 10)));
+        Check.Equal(true, Throws(() => ClassicScreenBatchBudget.Split([1], 0)));
+        Check.Equal(true, Throws(() => ClassicScreenBatchBudget.Split([-1], 10)));
+
+        JsonObject Member(int index, int characters) => new()
+        {
+            ["target"] = new JsonObject { ["family"] = "classic", ["objectPath"] = "/hmi/screens/S" + index },
+            ["xml"] = "<Document>" + new string('x', characters) + "</Document>",
+        };
+        JsonObject Payload(int count, int characters)
+        {
+            var first = Member(1, characters);
+            first["operation"] = "classic_xml_import";
+            first["expectedContentHash"] = new string('a', 64);
+            if (count > 1) first["additionalScreens"] = new JsonArray(Enumerable.Range(2, count - 1).Select(i => (JsonNode)Member(i, characters)).ToArray());
+            return first;
+        }
+        // Eight 600 KB screens (about 4.6 MiB) are refused with sizes and an ordered split; nothing reaches the worker.
+        var refused = Check.ThrowsAsync<BridgeOperationException>(() => { ClassicScreenBatchBudget.Require(Payload(8, 600_000)); return Task.CompletedTask; }).GetAwaiter().GetResult();
+        Check.Equal("ScreenBatchTooLarge", refused.Code);
+        var details = JsonNode.Parse(refused.Details!.Value.GetRawText())!;
+        Check.Equal(8, details["memberRequestBytes"]!.AsArray().Count);
+        var batches = details["suggestedBatches"]!.AsArray().Select(b => b!.AsArray().Select(n => n!.GetValue<int>()).ToArray()).ToArray();
+        Check.Equal("1,2,3,4,5,6,7,8", string.Join(",", batches.SelectMany(b => b)));
+        Check.Equal(true, batches.Length >= 2);
+        foreach (var batch in batches)
+        {
+            // Every suggested batch fits the bridge request as a payload of its own.
+            var members = batch.Select(i => Member(i, 600_000)).ToArray();
+            var payload = members[0];
+            payload["operation"] = "classic_xml_import";
+            payload["expectedContentHash"] = new string('a', 64);
+            if (members.Length > 1) payload["additionalScreens"] = new JsonArray(members.Skip(1).Select(m => (JsonNode)m).ToArray());
+            ClassicScreenBatchBudget.Require(payload);
+            BridgeProtocol.EncodeRequest("fits", "change_prepare", new { kind = "hmi_classic_screen_edit", payload });
+        }
+        Check.Equal(true, refused.Message.Contains("screens 1-", StringComparison.Ordinal) && refused.Message.Contains("Nothing was prepared", StringComparison.Ordinal));
+        // A batch within the budget passes unchanged.
+        ClassicScreenBatchBudget.Require(Payload(3, 600_000));
+        // One screen above the request on its own is named as such, with no split to follow.
+        var lone = Check.ThrowsAsync<BridgeOperationException>(() => { ClassicScreenBatchBudget.Require(Payload(1, 4_200_000)); return Task.CompletedTask; }).GetAwaiter().GetResult();
+        Check.Equal(true, lone.Message.Contains("does not fit the request on its own", StringComparison.Ordinal) && !lone.Message.Contains("changes, in this order", StringComparison.Ordinal));
+        return Task.CompletedTask;
+    }
+
+    private static bool Throws(Action action)
+    {
+        try { action(); return false; }
+        catch (ArgumentException) { return true; }
     }
 
     private static (string, string, string) NoUploads(string reference) => throw new BridgeException("InvalidRequest", "No uploads in this test.");

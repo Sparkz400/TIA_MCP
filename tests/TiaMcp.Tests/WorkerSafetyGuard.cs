@@ -32,6 +32,51 @@ internal static class WorkerSafetyGuard
     {
         Verify(path, Boundary, ProcessType, inspectOutsideBoundary: true, OwnedBoundary, PortalType);
         VerifyNoExportCall(path, "Siemens.Engineering.Hmi.TextGraphicList.GraphicList");
+        VerifyNoSafetyWeakening(path);
+    }
+
+    // The safety policy, in metadata: a call into Siemens.Engineering.Safety (the safety administration, settings, runtime groups,
+    // signatures and printout) must be a property getter or one of the members below. So the worker may read, enumerate, print and log
+    // on to and off from the safety offline program (an F-block change), but never sets, changes or revokes the safety password,
+    // allows disabling safety mode, writes a safety setting, the block number ranges or a runtime group, creates or deletes a runtime
+    // group, regenerates an F-I/O status block, cleans up the F-compile result or confirms a safety program download. A call through
+    // the generic IEngineeringObject interface names that interface, not the safety type, and is outside this check.
+    internal const string SafetyNamespace = "Siemens.Engineering.Safety.";
+
+    internal static readonly string[] SafetyCallsAllowed =
+    [
+        "GetEnumerator", "Find", "Contains", "IndexOf", "Equals", "GetHashCode", "ToString",
+        "LoginToSafetyOfflineProgram", "LogoffFromSafetyOfflineProgram", "Print",
+    ];
+
+    /// <summary>Null when a call target is allowed, else why not. description is TypeNames.Describe's "Type.Member(Parameters):Return".</summary>
+    internal static string? SafetyCallRefusal(string description, string methodName)
+    {
+        if (!description.StartsWith(SafetyNamespace, StringComparison.Ordinal)) return null;
+        if (methodName.StartsWith("get_", StringComparison.Ordinal) || SafetyCallsAllowed.Contains(methodName, StringComparer.Ordinal)) return null;
+        return "calls " + description + ", which is not a reviewed read, login, logoff or printout of the safety program";
+    }
+
+    internal static void VerifyNoSafetyWeakening(string path)
+    {
+        using var stream = File.OpenRead(path);
+        using var pe = new PEReader(stream);
+        var metadata = pe.GetMetadataReader();
+        var names = new TypeNames(metadata);
+        var violations = new List<string>();
+        foreach (var methodHandle in metadata.MethodDefinitions)
+        {
+            var method = metadata.GetMethodDefinition(methodHandle);
+            if (method.RelativeVirtualAddress == 0) continue;
+            foreach (var instruction in TokenInstructions(pe.GetMethodBody(method.RelativeVirtualAddress).GetILBytes() ?? []))
+            {
+                var target = names.Describe(instruction.Handle);
+                if (target.MethodName is null) continue;
+                if (SafetyCallRefusal(target.Description, target.MethodName) is string refusal)
+                    violations.Add(names.Name(method.GetDeclaringType()) + "." + metadata.GetString(method.Name) + " " + refusal);
+            }
+        }
+        if (violations.Count > 0) throw new InvalidOperationException("The worker weakens safety protection:" + Environment.NewLine + string.Join(Environment.NewLine, violations));
     }
 
     // Metadata only: cover every compiled helper/lambda, including inspection exports.

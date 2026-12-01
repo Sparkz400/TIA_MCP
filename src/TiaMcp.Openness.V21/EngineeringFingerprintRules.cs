@@ -10,7 +10,7 @@ namespace TiaMcp.Openness.V21
         // name or a caller-supplied path. Protected derived blocks have no editable
         // source here; their generated payload checksums may be unavailable after
         // a successful safety compile. Never apply this exclusion to user blocks.
-        internal static Content<T> ReadBlockContent<T>(bool nativeSystemGroup, bool knowHowProtected, bool consistent, bool hasSafetySignatureCoverage, string path, Func<T> readNativeFingerprints, bool target = true) where T : class
+        internal static Content<T> ReadBlockContent<T>(bool nativeSystemGroup, bool knowHowProtected, bool consistent, bool hasSafetySignatureCoverage, string path, Func<T> readNativeFingerprints, bool target = true, bool generatedSourceTarget = false) where T : class
         {
             if (nativeSystemGroup && knowHowProtected && hasSafetySignatureCoverage)
             {
@@ -25,6 +25,10 @@ namespace TiaMcp.Openness.V21
             // covered by its metadata only, which the change's coverage lists and which
             // refuses automatic whole-project restore of that change.
             if (!consistent && !target) return new Content<T> { Mode = "inconsistentMetadataOnly", Payload = null };
+            // An inconsistent SCL/STL target of source_upsert: TIA exports neither its XML nor native fingerprints, but the
+            // change replaces it from source, and its generated source was retained as the backup at preparation. Its
+            // identity, language, consistency and modification time stay in the fingerprint; the recovery archive restores it.
+            if (!consistent && generatedSourceTarget) return new Content<T> { Mode = "inconsistentTargetGeneratedSource", Payload = null };
             if (!consistent) throw new BridgeException("FingerprintUnavailable", "An editable/user block is inconsistent; a reliable native payload fingerprint cannot be established: " + path);
             T payload = readNativeFingerprints();
             return new Content<T> { Mode = payload == null ? "metadataNoNativeProvider" : "nativeFingerprints", Payload = payload };

@@ -86,6 +86,15 @@ public sealed partial class TiaTools
     [Description("Run the native Siemens update check of libraryId against an open project (projectName) and return its log messages depth-first with depth, description and message parts. mode outOfDateOnly (default) or outOfDateAndUpToDate; maxItems 1..1000 (default 200), truncation is reported in completeness. Performs no update; use change_prepare library_update_project or library_harmonize to change the project.")]
     public Task<CallToolResult> LibraryUpdateCheck(JsonElement request, CancellationToken cancellationToken) => Call("library_update_check", ObjectArguments(request), cancellationToken);
 
+    [McpServerTool(Name = "library_locate", ReadOnly = true, Destructive = false, OpenWorld = false)]
+    [Description("Locate blocks or PLC data types the compiler reports as undefined: is each in the PLC, the project library or an open global library, as which type or master copy, with versions, default, folder and a concrete next step (a library_instantiate payload to prepare). Request: names [up to 64], unresolvedSymbols (from a compile result), or changeId / plcPath of a compile already run (never compiles); optional projectName, plcPath to check the PLC. Same name in several libraries is ambiguous, with no recommendation. Closed catalog libraries are listed, never opened. Read-only.")]
+    public Task<CallToolResult> LibraryLocate(JsonElement request, CancellationToken cancellationToken)
+    {
+        var args = JsonNode.Parse(ObjectArguments(request).GetRawText())!.AsObject();
+        args["changeArtifactDirectory"] = Path.Combine(options.ArtifactsDirectory, "changes");
+        return Call("library_locate", args, cancellationToken);
+    }
+
     [McpServerTool(Name = "library_export", ReadOnly = true, Destructive = false, OpenWorld = false)]
     [Description("Export the exact project-library typeGuid/versionGuid as native documents into a unique managed directory, with SHA-256 manifest and version info. Requires libraryId, typeGuid, versionGuid and one supportedExportFormats value as format. No native library/project modification; global versions must first be copied to a project library. Returns documentDirectory and documentName for prepared authoring.")]
     public Task<CallToolResult> LibraryExport(JsonElement request, CancellationToken cancellationToken)
