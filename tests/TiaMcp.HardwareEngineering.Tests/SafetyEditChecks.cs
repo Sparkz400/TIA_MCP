@@ -18,6 +18,18 @@ internal static class SafetyEditChecks
             return payload;
         }
 
+        // The blocks a generating call (the global F-I/O status block) created, changed or removed.
+        var listBefore = new[] { new SafetyEditRules.BlockRow { Path = "/p/F_Main", Name = "F_Main", Language = "F_FBD", Number = 1, Modified = "t1" },
+            new SafetyEditRules.BlockRow { Path = "/p/F_Status", Name = "F_Status", Language = "F_FBD", Number = 5, Modified = "t1" },
+            new SafetyEditRules.BlockRow { Path = "/p/Old", Name = "Old", Language = "F_DB", Number = 9, Modified = "t1" } };
+        var listAfter = new[] { new SafetyEditRules.BlockRow { Path = "/p/F_Main", Name = "F_Main", Language = "F_FBD", Number = 1, Modified = "t1" },
+            new SafetyEditRules.BlockRow { Path = "/p/F_Status", Name = "F_Status", Language = "F_FBD", Number = 5, Modified = "t2" },
+            new SafetyEditRules.BlockRow { Path = "/p/F_StatusDB", Name = "F_StatusDB", Language = "F_DB", Number = 6, Modified = "t2" } };
+        var listChanges = SafetyEditRules.BlockListChanges(listBefore, listAfter);
+        Check(string.Join(",", listChanges["created"].Select(row => (string)row["name"])) == "F_StatusDB" && string.Join(",", listChanges["changed"].Select(row => (string)row["name"])) == "F_Status"
+            && string.Join(",", listChanges["removed"].Select(row => (string)row["name"])) == "Old", "a generating call's created, changed and removed blocks are listed by path");
+        Check(SafetyEditRules.BlockListChanges(listBefore, listBefore).Properties().All(property => !property.Value.HasValues), "an unchanged block list lists nothing");
+
         // Asking for the route.
         foreach (string kind in SafetyEditRules.Kinds)
         {

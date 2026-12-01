@@ -330,8 +330,18 @@ namespace TiaMcp.Openness.V21
                 : kind == "hardware_shared_device_access" ? new HashSet<string>(HardwareWriteAttributes.Concat(SharedAccessAttributes).Concat(ExternalControllerAttributes), StringComparer.Ordinal)
                 : HardwareEngineeringRules.CapturesSharedAccess(kind, payload) ? new HashSet<string>(HardwareWriteAttributes.Concat(SharedAccessAttributes), StringComparer.Ordinal) : HardwareWriteAttributes;
             var budget = new ScanBudget(50000);
-            var hardware = DeviceItems(project, budget).ToArray();
+            var traversed = DeviceItems(project, budget).ToArray();
             if (budget.Truncated) throw new BridgeException("TraversalLimit", "Complete hardware preservation capture exceeds 50000 items.");
+            // Same-named siblings (GSD submodules, a PC station's CP and application) share a canonical path; manifest rows and
+            // every owner reference use the unique row path, and such rows keep their canonical path beside it.
+            var rowPaths = HardwarePathRules.UniqueManifestPaths(traversed.Select(entry => entry.Path).ToArray());
+            var canonicalPaths = new Dictionary<string, string>(StringComparer.Ordinal);
+            var hardware = new HardwareEntry[traversed.Length];
+            for (int i = 0; i < traversed.Length; i++)
+            {
+                hardware[i] = new HardwareEntry { Item = traversed[i].Item, Path = rowPaths[i] };
+                if (rowPaths[i] != traversed[i].Path) canonicalPaths[rowPaths[i]] = traversed[i].Path;
+            }
             string Owner(IEngineeringInstance value)
             {
                 for (int depth = 0; value != null && depth < 64; depth++, value = value.Parent)
@@ -376,6 +386,7 @@ namespace TiaMcp.Openness.V21
                     ["channels"] = new JArray(item.Channels.OrderBy(channel => channel.Type).ThenBy(channel => channel.IoType).ThenBy(channel => channel.Number).Select(channel => new JObject { ["number"] = channel.Number, ["type"] = channel.Type.ToString(), ["ioType"] = channel.IoType.ToString(), ["attributes"] = Attributes(channel, ChannelWriteAttributes) })),
                     ["addresses"] = new JArray(item.Addresses.Select(address => new JObject { ["ioType"] = address.IoType.ToString(), ["startAddress"] = address.StartAddress, ["lengthBits"] = address.Length,
                         ["owners"] = new JArray(address.AddressControllers.Select(owner => Owner(owner)).OrderBy(value => value, StringComparer.Ordinal)) })) };
+                if (canonicalPaths.TryGetValue(entry.Path, out string canonical)) row["canonicalPath"] = canonical;
                 var network = item.GetService<NetworkInterface>();
                 if (network != null) row["network"] = new JObject { ["nodes"] = new JArray(network.Nodes.Select(CaptureNodeSnapshot)),
                     ["controllers"] = new JArray(network.IoControllers.Select((controller, index) => new JObject { ["index"] = index, ["system"] = System(controller.IoSystem) })),
@@ -394,6 +405,8 @@ namespace TiaMcp.Openness.V21
         {
             if (!HardwareEngineeringRules.Applies(change.Kind)) return;
             change.HardwareBeforeManifest = CaptureHardwareEngineering(project, change.Kind, change.Payload, FParameterNames(change));
+            // Refuse here, before any write, what the comparison after the write could not use.
+            HardwareEngineeringRules.RequirePreparable(change.Kind, change.Payload, change.HardwareBeforeManifest);
             string path = Path.Combine(change.Directory, "hardware-before.json");
             File.WriteAllText(path, change.HardwareBeforeManifest.ToString(Formatting.Indented));
             change.Backups.Add(new JObject { ["role"] = "configured-hardware-preservation", ["artifact"] = ChangeArtifact(path) });

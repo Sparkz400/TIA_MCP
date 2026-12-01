@@ -520,6 +520,90 @@ records; they were not re-run on those days.
 - **Suggested API:** `SafetyAdministration.Compile()` returning a `CompilerResult`, and
   a read-only `SafetyAdministration.ProgramState`.
 
+### G-016: Activate or deactivate a channel of an F-I/O module
+
+- **Status:** withdrawn (2026-12-01): not a gap. On the ET 200SP F-DQ 8x24VDC PP HF the TIA Portal
+  editor itself greys out "Activated" with the tooltip that the channel is always activated on this
+  F-module, so the read-only access mode reflects a fixed module property, not a withheld write.
+  `safety_review` therefore lists such channels as `unusedAlwaysActiveChannels` instead of reporting
+  `UnusedActiveFChannel`. Whether F-modules with a switchable activation (e.g. the F-DI) expose it as
+  `ReadWrite` is still to be recorded; reopen only if such a module refuses the write.
+- **Area:** Safety
+- **Found:** 2026-12-01, TIA Portal V21, `Siemens.Engineering.Base` (`Siemens.Engineering.HW.Channel`)
+- **Missing:** Writing the activation of an F-I/O channel. The channel objects of an
+  ET 200SP F-DQ 8x24VDC PP HF (6ES7 136-6DC00-0CA0, V1.0) declare `Failsafe_Activated`
+  and `Failsafe_ActivatedLightTest` with access mode `Read` only in
+  `Channel.GetAttributeInfos()`, although the same channels declare
+  `Failsafe_MaxReadbackTimeLightTestAndDarkTest` as `ReadWrite`. The public enum types
+  `Siemens.Engineering.HW.Failsafe_Activated` and `Failsafe_ActivatedLightTest` exist,
+  so the value is modelled; only the write is withheld. Standard modules offer the
+  writable `ChannelActivation` instead.
+- **Editor equivalent:** Device view > the F-module > Properties > General > Channel
+  parameters > Channel n > "Activated" (and "Activated light test").
+- **Evidence:** Native attribute infos read on 2026-12-01 through this repository's
+  read-only `hardware_inspect` (channels of the module's submodule item) on a project
+  with that module; no write was attempted. Type metadata:
+  `PublicAPI/V21/net48/Siemens.Engineering.Base.xml` documents `Failsafe_Activated`
+  ("Possible values for property Failsafe_Activated": `Active`, `Deactivated`) and
+  `Channel.GetAttribute`/`SetAttribute`, with access decided per attribute info.
+  Reproduction on an owned fixture: plug the F-DQ in an owned scratch, read
+  `GetAttributeInfos()` of its channels and try `SetAttribute("Failsafe_Activated", ...)`
+  (expected: refused as not writable); repeat on an F-DI 8x24VDC HF, whose access mode
+  is not recorded yet ([TODO](../TODO.md#safety-program-review-and-f-io-addresses-1-december)).
+- **Impact here:** An F-channel that is activated but unused by the safety program
+  (reported by `safety_review` as `UnusedActiveFChannel`, for example an F-DQ channel with
+  light test active and no load wired) can only be deactivated by hand in the editor;
+  the tool cannot offer that fix as a reviewed change.
+- **Benefit if added:** Scripted F-I/O configuration (channel activation and test
+  options) for projects generated from a plant model, and automated correction of review
+  findings, each still accepted in TIA.
+- **Workaround:** None through the public API; the user changes the channel in the
+  editor and the tool reviews the result.
+- **Suggested API:** `Failsafe_Activated` (and `Failsafe_ActivatedLightTest`) as
+  `ReadWrite` on F-I/O channels where the editor allows the change, with the usual
+  F-parameter signature update.
+### G-017: Read and write the drive parameters of a SIMATIC MICRO-DRIVE F-TM ServoDrive
+
+- **Status:** open
+- **Area:** Drives (ET 200SP technology module)
+- **Found:** 2026-12-01, TIA Portal V21 with Startdrive, `Siemens.Engineering.Base`, `Siemens.Engineering.Startdrive`
+- **Missing:** Any public access to the drive parameters of the ET 200SP SIMATIC MICRO-DRIVE
+  F-TM ServoDrive ST (6BK1 136-6AB01-0CU0, V2.1): motor data (rated current p0305, standstill
+  current p0318, maximum current p0323, thermal time constant p0611), controller data and the
+  offline controller calculation. A hardware compile of a station with such modules reports
+  per axis that p0611 is not set, that p0318 differs strongly from p0305, that p0323 is
+  unfavourable and that the controller parameters were not set, but none of these values can
+  be read or written through Openness.
+- **Editor equivalent:** Device view > the F-TM ServoDrive module > Properties > drive
+  parameters (motor, controller), and the offline calculation of the speed/current controller.
+- **Evidence:** (1) On a project with eleven such modules, a walk of all 846 hardware items that
+  asks every item for `Siemens.Engineering.MC.Drives.DriveObjectContainer` (and for
+  `DriveItemHardwareModule`/`ModuleAccessPoint`) returned no drive object and no drive
+  component for these modules; the same walk returned all 25 SINAMICS drives of the project.
+  (2) The module item exposes 19 and its only submodule 13 generic attributes (identity,
+  addresses, comment, subslot) through `GetAttributeInfos()`, no drive parameter, no
+  `Channel` objects and no further subitems. Not yet tried: a CAx (AutomationML) export of the
+  station and probing the module with every other public `GetService<T>()` type. (3) The installed
+  `PublicAPI/V21/HW Parameter description/TIA Portal Openness Hardware parameters.pdf`
+  has no section for 6BK1 136-6AB01 (it documents ET 200SP motor starters and head modules,
+  not the MICRO-DRIVE). (4) No public type in `PublicAPI/V21/net48/*.xml` mentions MICRO-DRIVE
+  or TM ServoDrive. All reads were offline and read-only; no write was attempted. Reproduction
+  on an owned fixture: plug one F-TM ServoDrive in an owned ET 200SP scratch station, run
+  `drive_observe` with `includeComponents:true` and `hardware_inspect` on the module.
+- **Impact here:** The motor-data and controller warnings of these axes cannot be fixed or
+  even compared through the tool; the technology objects that use them (for example a
+  positioning axis whose `Actor.DriveParameter.ReferenceSpeed` should match the drive's
+  reference speed) can be edited (`to_parameters`), but the drive side cannot be read to
+  check the value.
+- **Benefit if added:** Scripted commissioning and review of MICRO-DRIVE axes: copy motor data
+  from a reference axis, check TO drive parameters against the drive, calculate controller
+  data offline, the same as for SINAMICS drives through Startdrive's `DriveObject.Parameters`.
+- **Workaround:** None through the public API; the user sets the motor and controller data per
+  module in the editor.
+- **Suggested API:** Expose the MICRO-DRIVE's drive object through `DriveObjectContainer` (as
+  for SINAMICS), or its drive parameters as module attributes, plus the offline controller
+  calculation.
+
 ## Submissions
 
 | Date | Sent to | Entries | Reference / reply |

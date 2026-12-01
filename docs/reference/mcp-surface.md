@@ -27,7 +27,7 @@ value with `New-McpConfiguration.ps1 -Toolsets core,simulation` (or `Start-TiaMc
 
 | Group | Tools |
 | --- | --- |
-| `core` | Sessions and projects (`tia_*`, `project_*` except the two groups below), `target_capabilities`, `object_resolve`, the `change_*` workflow, `engineering_*`, block, type, tag-table, hardware, technology-object and cross-reference reads, `plc_compare`, `plc_document_inventory`, `plc_loadable_generate`, `plc_alarm_inspect`, `fixture_sources`, and the native reads `safety_inspect`, `access_inspect`, `connection_inspect`, `web_inspect`, `certificate_inspect` and `drive_observe` |
+| `core` | Sessions and projects (`tia_*`, `project_*` except the two groups below), `target_capabilities`, `object_resolve`, the `change_*` workflow, `engineering_*`, block, type, tag-table, hardware, technology-object and cross-reference reads, `plc_compare`, `plc_document_inventory`, `plc_loadable_generate`, `plc_alarm_inspect`, `fixture_sources`, and the native reads `safety_inspect`, `safety_review`, `access_inspect`, `connection_inspect`, `web_inspect`, `certificate_inspect` and `drive_observe` |
 | `explorer` | `project_model*` explorer snapshots and `project_snapshot_*` saved reviews |
 | `simulation` | `sim_*`, `simulation_*`, `plc_online_compare`, `plc_station_upload`, `db_snapshot_*` |
 | `runtime` | `runtime_*` OPC UA, web and capture sessions, `device_*` network inventory |
@@ -54,8 +54,8 @@ These groups still contain a few native tools, such as `opcua_engineering_export
 `testsuite_style_job_execute_next`, `testsuite_style_job_recover` and `testsuite_style_job_reconcile`
 are in no selectable group: they refuse every call until a Test Suite style profile is qualified, so no
 `--toolsets` value advertises them. A Host started with `--enable-safety-changes` admits the safety writes
-(`change_prepare` kinds `safety_import_xml`, `safety_fparameter_set`, `safety_drive_tags`, and any payload that carries
-`safetyAcknowledged`: a safety tag rename and the F-block changes of the block kinds);
+(`change_prepare` kinds `safety_import_xml`, `safety_fparameter_set`, `safety_drive_tags`, `safety_fio_status_block_generate`, and any
+payload that carries `safetyAcknowledged`: a safety tag rename or address change, an F-module address change and the F-block changes of the block kinds);
 without it they are refused with `SafetyChangesDisabled`.
 
 Every registered tool must belong to exactly one group and have a title; the Host refuses to start
