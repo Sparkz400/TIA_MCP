@@ -4,7 +4,7 @@
   "frozenFrom": {
     "catalog": "contracts/feature-catalog.v1.json",
     "catalogVersion": "0.5.5",
-    "catalogSha256": "dddc3838a8a8734ee40324a6560ae86e580c9d34c65d0b332af829d04cfcdce9",
+    "catalogSha256": "6438f2fcbf5c269a39389f726024967b96c9d98bb3988a47753b8b549eb4f140",
     "ledger": "docs/plans/release-obligations-20261015.json",
     "ledgerSha256": "5ad6d7bbf56bafce83a0016aaa5e48d0fda369dce536f7e1d1c7ec696ba1146d"
   },

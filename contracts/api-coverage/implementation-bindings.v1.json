@@ -297,8 +297,8 @@
     },
     {
       "path": "contracts/feature-catalog.v1.json",
-      "sha256": "dddc3838a8a8734ee40324a6560ae86e580c9d34c65d0b332af829d04cfcdce9",
-      "bytes": 1998783
+      "sha256": "6438f2fcbf5c269a39389f726024967b96c9d98bb3988a47753b8b549eb4f140",
+      "bytes": 1998906
     },
     {
       "path": "contracts/fixture-manifest.schema.json",
@@ -1987,8 +1987,8 @@
     },
     {
       "path": "src/TiaMcp.Host/CaxTools.cs",
-      "sha256": "0afdb0285335f9623372683e3a5b0ea02b13022e2658a3f9d6c3b496eb24c726",
-      "bytes": 6682
+      "sha256": "57e170dd5723b75244ea2a44cc1ae00b18276561d42421855ad84be6b59f0ab4",
+      "bytes": 6744
     },
     {
       "path": "src/TiaMcp.Host/ClientLogging.cs",
@@ -3122,8 +3122,8 @@
     },
     {
       "path": "src/TiaMcp.Openness.V21/OpennessSession.HardwareServiceProbe.cs",
-      "sha256": "431c2a1624a1d3107eca1621a50086447f46b957ff69cc2bb460a36e3c0c8d5c",
-      "bytes": 17670
+      "sha256": "65da5f97e497338460c9ec8c177dba5f3d09a21f5fc1c9cbc928340eb595870b",
+      "bytes": 17550
     },
     {
       "path": "src/TiaMcp.Openness.V21/OpennessSession.HardwareTopology.cs",

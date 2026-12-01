@@ -120,6 +120,7 @@ internal static class HardwareServiceProbeChecks
         var forbidden = new[] { "SetAttribute", "SetValue(", "GetSetMethod", ".GetComposition(", ".Invoke(\"", "Export(", "Import(", ".Delete(", ".Create(", ".Save(", "Compile(", "GetMethod(\"Set", "Activator." };
         Check(forbidden.All(token => !code.Contains(token, StringComparison.Ordinal)), "the probe source calls no setter, Invoke, Create, Delete, GetComposition, Export, Import, compile or save");
         Check(System.Text.RegularExpressions.Regex.Matches(code, @"\.Invoke\(").Count == 2, "the only reflective invocations are GetService<T> and the admitted getters");
+        Check(!System.Text.RegularExpressions.Regex.IsMatch(code, @"(?<!string)\.Equals\("), "returned services are told apart by reference, never through Siemens Equals()");
         return count;
     }
 }

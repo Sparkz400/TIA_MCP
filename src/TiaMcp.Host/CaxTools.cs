@@ -12,7 +12,7 @@ namespace TiaMcp.Host;
 public sealed partial class TiaTools
 {
     [McpServerTool(Name = "cax_export", ReadOnly = true, Destructive = false, OpenWorld = false)]
-    [Description("Export the open project, or one exact device by hardwarePath (a device_inventory device path, e.g. /projects/P/ungrouped/Station), through Siemens CaxProvider into a new AML file with SHA-256, the native transfer messages (maxItems; all in the retained log) and an AutomationML record for review_page/cax_import. itemName and/or attributeQuery search the AML: attributes (value, unit, RefSemantic) of matching elements and their children, maxAttributes 1..5000. Never saves.")]
+    [Description("Export the open project, or one exact device by hardwarePath (a device_inventory device path, e.g. /projects/P/ungrouped/Station), through Siemens CaxProvider into a new AML file with SHA-256, the native transfer messages (maxItems; all in the retained log) and an AutomationML record for review_page/cax_import. itemName and/or attributeQuery search the AML: attributes (value, unit, RefSemantic) of matching elements and their children, maxAttributes 1..5000. Does not save or change the project; unsaved in-memory edits are exported.")]
     public async Task<CallToolResult> CaxExport(CancellationToken cancellationToken, string? hardwarePath = null, string? projectName = null, int maxItems = 500,
         string? itemName = null, string? attributeQuery = null, int maxAttributes = CaxItemAttributes.DefaultAttributes)
     {
