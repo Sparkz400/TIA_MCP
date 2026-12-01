@@ -549,7 +549,7 @@
         "hardwarePath",
         "attributes"
       ],
-      "description": "Writes only the bridge's reviewed attribute subset when native metadata also permits read/write, and the item type's [capability profile](network-inspection.md#module-capability-profiles) declares it writable when one exists.",
+      "description": "Writes only the bridge's reviewed attribute subset when native metadata also permits read/write, and the item type's [capability profile](network-inspection.md#module-capability-profiles) declares it writable when one exists. On an IO controller's PROFINET interface the subset includes `DeviceReplacementWithoutExchangeableMedium` and `OverwriteDeviceNames` (booleans; overwriting needs device replacement on), not yet written natively ([device replacement](network-inspection.md#profinet-topology-review-and-device-replacement)).",
       "source": "docs/guides/engineering-workflows.md#supported-payloads"
     },
     "hardware_channel_attributes": {

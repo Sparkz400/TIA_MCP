@@ -283,7 +283,9 @@ namespace TiaMcp.Openness.V21
                 blocked: hardware.IsBuiltIn, blocker: "Built-in hardware items cannot be replaced by this workflow.");
             var port = ProbeCapabilityService<NetworkPort>(hardware, "hardware", probes);
             foreach (string feature in new[] { "change.hardware_port_connect", "change.hardware_port_disconnect" })
-                AddTargetFeature(features, feature, port, "partial", "One exact port device item and one exact partner port; connect requires both free. Forward/reverse ConnectedPorts readback, compiled preservation and checkpoint required.");
+                AddTargetFeature(features, feature, port, "partial", "One exact port device item and one exact partner port; connect requires both free" +
+                    (feature == "change.hardware_port_connect" ? " and also takes a cabling list of up to 100 links in items (paths or device and port names; no port twice, no self-loop)" : "") +
+                    ". Forward/reverse ConnectedPorts readback, compiled preservation and checkpoint required.");
             AddTargetFeature(features, "hardware_gsd_export", ProbeCapabilityService<GsdExportProvider>(hardware, "hardware", probes), "partial", "I-device GSD export through the native GsdExportProvider into the artifact directory with SHA-256; content is not validated.");
             var network = ProbeCapabilityService<NetworkInterface>(hardware, "hardware", probes);
             AddTargetFeature(features, "change.network_configure", network, "partial", "Offline node attributes and subnet links only; each field is checked against native access and the bridge allowlist.");

@@ -335,6 +335,36 @@ scope listing and about six walks of all blocks; the items now share one walk pe
   kinds' member lookup (`MutationTagMember`) enumerates the table's tags or constants up to the member, and
   `tag_table_*`, `group_*` read table and group names per item; none of these walks the whole PLC.
 
+## PROFINET topology and device replacement (1 December)
+
+A full hardware compile of a field IO system warned for nine IO devices that device replacement without
+exchangeable medium "cannot be used ... without configuring the topology". Added 1 December, offline tests only
+([guide](guides/network-inspection.md#profinet-topology-review-and-device-replacement)): `hardware_inspect`
+`topology: true` reviews one IO system and predicts the warning per device, `hardware_port_connect` takes a
+cabling list in `items`, and `hardware_attributes` writes `DeviceReplacementWithoutExchangeableMedium` and
+`OverwriteDeviceNames` on an IO controller's PROFINET interface. Both attributes are public (captured capability
+profiles), so no Openness gap was filed. Nothing of this ran natively yet.
+
+- [ ] **Review natively:** on an owned fixture with an S7-1500 controller (and, where available, an ET 200SP Open
+  Controller, whose interface is not profiled) and an IO system of four IO devices of which two have no port
+  links, one is linked only through another device and one is linked to a switch that nothing joins to the
+  controller: run `hardware_inspect topology: true` and compare the verdicts (`wouldWarn`, `configured`,
+  `unverified`) with the warnings of a device compile, with device replacement on and off. Record whether a
+  device linked only to a switch outside the chain warns (the `unverified` verdict is a guess), whether a GSD
+  device that does not support device replacement warns at all, and the warning's exact text and device name
+  (head module or station).
+- [ ] **Cabling list natively:** connect a 3-link cabling list by device and port names (one end given as
+  `interface/port`), check the `port-links` readback, the preservation and that the device compile no longer warns
+  for those devices; then the refusals: a port used twice, A–B and B–A, a port that already has a partner, a
+  non-port item (`UnsupportedCapability`), an ambiguous port name on a CPU with two interfaces (`AmbiguousTarget`).
+  Time a 20-link list (one hardware walk per prepare and per apply).
+- [ ] **Device replacement attributes natively:** with `hardware_attributes`, switch
+  `DeviceReplacementWithoutExchangeableMedium` off and on again on an S7-1500 interface and on an ET 200SP Open
+  Controller interface; record whether V21 declares `OverwriteDeviceNames` while replacement is off (the request
+  rule assumes the editor's dependency), whether setting replacement off resets `OverwriteDeviceNames`, the typed
+  readback, and that the compile then drops the warning. Note whether a CPU in I-device mode or without an IO system
+  declares both attributes.
+
 ## Audit follow-ups (25 November)
 
 A check of the repository, the installed server and CI on 25 November. Fixed the same day, offline tests only: the
