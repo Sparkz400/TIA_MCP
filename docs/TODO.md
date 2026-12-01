@@ -337,6 +337,13 @@ and a standard FB numbered inside the FB range):
 
 ## Safety program review and F-I/O addresses (1 December)
 
+- [ ] **Diagnostic outputs reported through the instance DB:** in the field project the FDBACK `ERROR` outputs of two
+  contactors and the 25 drives' `safetyFaultActive` were written to statics of the main F-block, and a standard
+  post-processing FC copied those instance-DB members into the DataFromSafety DB for the HMI. `safety_review`
+  follows outputs inside one block only, so it would call them `unreported`. Before reporting `UnreportedOutput`,
+  check whether a standard block reads the F-block's instance-DB member (cross references of the instance DB, or the
+  exported post-processing block named by the runtime group) and report `reportedViaInstanceDb` instead.
+
 A read-only review of a field F-CPU found every safety output tag of the main F-block on the 16-bit control word
 of a standard GSD IO device, while the F-DQ had been moved to another address; the F-compile reported only that
 the F-I/O hardware configuration had changed. `safety_review`, `safety_inspect fioTagCheck`, the address change of
