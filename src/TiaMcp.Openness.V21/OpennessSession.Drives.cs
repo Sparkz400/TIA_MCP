@@ -61,8 +61,9 @@ namespace TiaMcp.Openness.V21
             var warnings = new JArray();
             var drives = new JArray();
             var components = includeComponents ? new JArray() : null;
+            var probeErrors = new JObject();
             // Discovery first, bounded on its own: the row budget below pages the detail, never the list of drives.
-            var hosts = DriveHosts(project, lookup, warnings, components);
+            var hosts = DriveHosts(project, lookup, warnings, components, probeErrors);
             if (!string.IsNullOrWhiteSpace(wanted))
             {
                 hosts = hosts.Where(host => string.Equals(host.Path, wanted, StringComparison.Ordinal)).ToList();
@@ -124,7 +125,8 @@ namespace TiaMcp.Openness.V21
             result["drives"] = drives;
             result["discovery"] = new JObject { ["drivesDiscovered"] = hosts.Count, ["driveOffset"] = driveOffset, ["drivesReturned"] = drives.Count,
                 ["nextDriveOffset"] = nextDriveOffset, ["unobservedDrives"] = unobserved, ["lookupVisited"] = lookup.Used, ["lookupTruncated"] = lookup.Truncated,
-                ["components"] = components, ["componentsChecked"] = includeComponents,
+                ["components"] = components, ["componentsChecked"] = includeComponents, ["componentsTruncated"] = components != null && components.Count >= 2000,
+                ["componentProbeErrors"] = probeErrors.Count == 0 ? null : probeErrors,
                 ["basis"] = "Every device item of every device (nested modules and submodules included, and items a device lists only in its Items association) asked for DriveObjectContainer. components lists items without drive objects that expose another Startdrive drive service (DriveItemHardwareModule, ModuleAccessPoint): drive hardware whose drive objects sit at another item. When maxItems ends a page, nextDriveOffset is the first drive not fully observed; pass it as driveOffset." };
             result["parameterOffset"] = offset;
             result["parameterNumbers"] = requested == null ? null : new JArray(requested.OrderBy(n => n));

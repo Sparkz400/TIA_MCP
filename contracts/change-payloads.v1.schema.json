@@ -29,6 +29,7 @@
   "db_snapshot_load_actual",
   "device_compile",
   "drive_motor_configure",
+  "drive_parameter_copy",
   "drive_parameter_set",
   "drive_telegram_set",
   "graph_import",
@@ -2526,6 +2527,110 @@
      "items"
     ]
    }
+  },
+  "drive_parameter_copy": {
+   "type": "object",
+   "description": "Copies exact p-parameters from the source drive object to every target whose value differs; drive_observe's comparison lists copyCandidates per target.",
+   "properties": {
+    "source": {
+     "allOf": [
+      {
+       "$ref": "#/$defs/common.driveObject"
+      }
+     ],
+     "type": "object",
+     "properties": {
+      "hardwarePath": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 4096,
+       "description": "hardwarePath from drive_observe."
+      },
+      "driveObjectNumber": {
+       "type": "integer"
+      },
+      "driveObjectIndex": {
+       "type": "integer"
+      }
+     },
+     "required": [
+      "hardwarePath"
+     ],
+     "additionalProperties": false
+    },
+    "parameters": {
+     "type": "array",
+     "minItems": 1,
+     "maxItems": 64,
+     "uniqueItems": true,
+     "items": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 256,
+      "pattern": "^p[0-9]"
+     }
+    },
+    "targets": {
+     "type": "array",
+     "minItems": 1,
+     "maxItems": 32,
+     "items": {
+      "allOf": [
+       {
+        "$ref": "#/$defs/common.driveObject"
+       }
+      ],
+      "type": "object",
+      "properties": {
+       "hardwarePath": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 4096,
+        "description": "hardwarePath from drive_observe."
+       },
+       "driveObjectNumber": {
+        "type": "integer"
+       },
+       "driveObjectIndex": {
+        "type": "integer"
+       }
+      },
+      "required": [
+       "hardwarePath"
+      ],
+      "additionalProperties": false
+     }
+    }
+   },
+   "required": [
+    "source",
+    "parameters",
+    "targets"
+   ],
+   "additionalProperties": false,
+   "examples": [
+    {
+     "source": {
+      "hardwarePath": "/projects/Fixture/devices/PC-System/items/Rack_0/items/X195.1.1",
+      "driveObjectNumber": 2
+     },
+     "parameters": [
+      "p0305[0]",
+      "p0318[0]",
+      "p0611[0]"
+     ],
+     "targets": [
+      {
+       "hardwarePath": "/projects/Fixture/devices/PC-System/items/Rack_0/items/X195.2.1",
+       "driveObjectNumber": 2
+      },
+      {
+       "hardwarePath": "/projects/Fixture/devices/PC-System/items/Rack_0/items/X196.1.1",
+       "driveObjectIndex": 0
+      }
+     ]
+    }
+   ]
   },
   "drive_telegram_set": {
    "allOf": [

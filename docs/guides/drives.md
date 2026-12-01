@@ -33,9 +33,46 @@ download, activation, security, safety).
 ## Observe drives: `drive_observe`
 
 `drive_observe(hardwarePath?, projectName?, maxItems, parameterOffset,
-parameterNumbers?, motorDataSets?, encoderNumbers?)` reads one exact drive
+parameterNumbers?, motorDataSets?, encoderNumbers?, driveOffset, referenceHardwarePath?,
+referenceDriveObjectNumber?, referenceDriveObjectIndex?, includeComponents)` reads one exact drive
 `hardwarePath` (from `project_inventory`/`hardware_inspect`) or every hardware
 item that exposes a `DriveObjectContainer`. It changes nothing.
+
+### Which drives it finds
+
+Discovery runs first and on its own bound (50,000 items): every device item of every
+device is asked for the `DriveObjectContainer` service, nested items included (modules
+in an ET 200SP or ET 200MP rack, submodules of a drive, items in device groups), and so
+are items a device lists only through its `Items` association (`reachedBy: "Device.Items"`,
+path built from the item's parents). One item that cannot be read is a warning and never
+hides its siblings. `discovery` reports `drivesDiscovered`, `drivesReturned`,
+`nextDriveOffset`, `unobservedDrives` and `lookupTruncated`.
+
+`maxItems` (1..2000) bounds the rows of one call (drive objects, parameters, telegrams,
+motor/encoder entries). Before 1 December 2026 the first drives used up that budget and
+the walk stopped there, so later drives were missing without an error except
+`completeness.truncated`. Now every discovered drive is listed: drives past the budget
+appear in `discovery.unobservedDrives`, and `discovery.nextDriveOffset` is the first drive
+not fully observed; pass it as `driveOffset` to continue. Each drive row has
+`complete`.
+
+Several items of one drive (for example its drive control, motor and encoder items) can
+expose containers that list the same drive objects. Each drive object is reported once, at
+the first item; the other items list no objects and name that item in
+`driveObjectsListedAt`.
+
+`discovery.components` (with `includeComponents`, the default) lists items without drive
+objects that expose another Startdrive drive service (`DriveItemHardwareModule`,
+`ModuleAccessPoint`), with name, type identifier, order number and Startdrive's component
+and type name (at most 2,000, `componentsTruncated`; probes Startdrive refuses on items
+without a drive service are tallied by exception type in `componentProbeErrors`). Such an
+item is drive hardware whose drive objects sit at another item or device; on a project where a module in a rack shows up there but in no `drives` row, its
+drive objects are reached elsewhere (see the native check in [TODO](../TODO.md)).
+
+Each drive row's `identity` names the order number and firmware of the nearest item that
+exposes them, the item itself, then its parent items, then the device, with the source
+path of each (`orderNumberSource`, `firmwareSource`). The snapshot `identity` carries the
+same values.
 
 Each `drives[].driveObjects[]` row has the `driveObjectNumber` and a `snapshot`
 in the exact v2 snapshot format of the
@@ -48,7 +85,7 @@ the two handles.
 
 - `identity`: `driveId` is the local handle `DO<driveObjectNumber>`, or
   `DO@<driveObjectIndex>` on a drive addressed by index; order number
-  and firmware come from the hosting hardware item's attributes; family and
+  and firmware come from the nearest item exposing them (see above); family and
   parameter set are null with a reason.
 - `parameters`: name, number, arrayIndex, unit, value and metadata (parameter
   text, array length, min/max, enum labels) from `DriveObject.Parameters`.
@@ -59,10 +96,40 @@ the two handles.
 - `telegrams`: type, number, input/output size in bytes and the telegram's
   `Address` ranges (start byte, length in bits). PLC ownership is not resolved.
 
-`maxItems` (1..2000) bounds all rows. Parameters page per drive object: pass the
+Parameters page per drive object: pass the
 reported `nextParameterOffset` as `parameterOffset`. `parameterNumbers` keeps
 only those exact numbers. `parametersComplete` is true only for an unfiltered,
 unpaged, untruncated capture.
+
+### p and r parameters
+
+A SINAMICS parameter number is either an adjustable p-parameter or a display r-parameter
+on a given drive; `parameterNumbers` filters by number, so one drive can answer 305 with
+`p0305[0]` and another with `r0305`. `parameterSources` (beside the snapshot, which keeps
+the review format) says for every returned name its `kind` (`p` or `r`), the composition it
+was read from (`Parameters` or `ReadParameters`), whether it is an `offlineWriteCandidate`
+(listed by `Parameters`, a p-parameter, a scalar value, not protected) and why not.
+A requested number that `DriveObject.Parameters` does not list is looked up in
+`DriveObject.ReadParameters` by number and array index (at most 64 elements);
+`parameterNumbersMissing` lists numbers found in neither, and `readParameterErrors` the
+lookups Startdrive refused. For array parameters indexed by motor or drive data set
+(p0305[0], p1460[1]) the array index is the data set number; Openness does not say which
+parameters are indexed that way.
+
+### Compare axes with a reference
+
+`referenceHardwarePath` with `referenceDriveObjectNumber` or `referenceDriveObjectIndex`
+names a correctly configured axis. Without `parameterNumbers` the comparison reads the
+motor data and controller settings: p0300, p0301, p0304, p0305, p0307, p0310, p0311,
+p0312, p0314, p0316, p0318, p0322, p0323, p0341, p0342, p0611, p1460, p1462, p1715 and
+p1717. `comparison.drives` has one row per other observed drive object: `status`
+(`matches`, `differs`, or `matchesObservedRows` when either side is paged),
+`differences` with both value objects, `missing` (names the reference has and this drive
+lacks; a drive with `r0305` where the reference has `p0305[0]` is never matched by
+number), `onlyOnThisDrive`, `notComparable` (BICO or unavailable values) and
+`copyCandidates`, the differing names `drive_parameter_copy` can write. Values compare by
+exact name, CLR type and invariant text. A reference that is not on the observed page
+gives `status: referenceNotObserved`.
 
 Motor and encoder configuration entries (`HardwareProjection.GetCurrentMotorConfiguration`
 / `GetCurrentEncoderConfiguration`) are read only for the dataset and encoder
@@ -119,3 +186,51 @@ offline project:
   read back; observe before and after and compare with `drive_profile_review`.
 - `compile=true` compiles all project devices. Nothing is written online,
   downloaded or copied RAM-to-ROM.
+
+## Copy motor data between axes: `drive_parameter_copy`
+
+A prepared change that copies selected p-parameters from one reference drive object to
+1..32 target drive objects, under one checkpoint, fingerprint, compile and save. It is
+the write half of the `drive_observe` comparison: take the reference's names from
+`comparison.drives[].copyCandidates`.
+
+```json
+{ "source": { "hardwarePath": "/projects/P/devices/PC-System/items/Rack_0/items/X195.1.1", "driveObjectNumber": 2 },
+  "parameters": ["p0305[0]", "p0318[0]", "p0323[0]", "p0611[0]"],
+  "targets": [
+    { "hardwarePath": "/projects/P/devices/PC-System/items/Rack_0/items/X195.2.1", "driveObjectNumber": 2 },
+    { "hardwarePath": "/projects/P/devices/PC-System/items/Rack_0/items/X196.1.1", "driveObjectIndex": 0 } ] }
+```
+
+- Names are exact `DriveObject.Parameters` names with their index; r-parameters refuse
+  with `ReadOnlyParameter`, a name a drive lacks with `ParameterNotFound`.
+- Every row of every target is checked before the first write: scalar values on both
+  sides, one native type, the protected numbers of `drive_parameter_set` (including p0340,
+  the automatic calculation) and the target's declared limits. A row whose target already
+  has the reference value is shown as `unchanged` and not written; a change that would
+  write nothing refuses.
+- The preview (`preview.parameterCopy`) lists per target every row with `before`, `after`
+  and `status`. The identities and listed values of the source and of every target are
+  part of the change fingerprint, so apply refuses with `StaleRevision` after any change.
+- Apply writes the rows, restores the earlier writes when a native setter fails (the change
+  then needs recovery), reads every written row back (role `drive-parameter-copy-readback`)
+  and records per target every other parameter whose value changed (role
+  `drive-parameter-copy-side-effects`).
+- It does not run the motor identification or Startdrive's "calculate controller data"; the
+  public V21 API has no member for that ([G-014](../reference/openness-gaps.md#g-014-calculate-motor-and-controller-data-of-a-drive-offline)).
+  For a catalogued Siemens motor, `Commissioning.SetMotorCode(motorCode, motorDataSet)` may
+  set the motor data itself; it is not offered yet and is listed in [TODO](../TODO.md).
+
+Not natively qualified; offline tests only.
+
+## Compile warnings per axis
+
+A hardware compile names each finding only as UI text. Every compile result row that is
+not Success or Information now carries `location` (the message tree's `path` texts down to
+that row), `hardwarePath` (the device or item of that name, narrowed by the location above
+it; null with `hardwarePathCandidates` and `hardwarePathReason` when the name is not unique),
+and `parameters`, the parameter references in the text (`p0611`, `r0305[1]`) in any UI
+language. `messageGroups` per compile target collects the findings per location with error
+and warning counts and the parameter numbers, so the warnings of many axes ("p0611 not
+set", "p0318 differs from p0305") read per axis. The location is a name match, not a native
+identity ([G-013](../reference/openness-gaps.md#g-013-identify-compiler-messages-and-the-symbol-they-report-without-parsing-ui-text)).
