@@ -216,6 +216,25 @@ namespace TiaMcp.Tests
             EngineeringSources.SetGraphicalOperand(safetyDocument, "1", "21", new[] { "Other" }, true);
             Check.Equal("Other", (string?)Network(safetyDocument).Descendants(Net + "Access").First(e => (string?)e.Attribute("UId") == "21").Descendants(Net + "Component").Single().Attribute("Name"));
             await SourceError("SafetyBoundary", () => EngineeringSources.SetGraphicalOperand(DecoratedGraphicalDocument("LAD"), "1", "21", new[] { "Other" }, true));
+            // Patch and insert on the F route keep every untouched node and the native layout.
+            var patched = new XDocument(safetyDocument);
+            string extraAccess = $"<Access xmlns='{Net}' Scope='LocalVariable' UId='130'><Symbol><Component Name='Spare'/></Symbol></Access>";
+            await SourceError("SafetyBoundary", () => EngineeringSources.PatchGraphicalNetwork(patched, "1", new[] { extraAccess }, Array.Empty<string>()));
+            EngineeringSources.PatchGraphicalNetwork(patched, "1", new[] { extraAccess }, Array.Empty<string>(), true);
+            Check.Equal(1, Network(patched).Descendants(Net + "Access").Count(e => (string?)e.Attribute("UId") == "130"));
+            Check.Equal(Network(safetyDocument).Descendants(Net + "Access").Count() + 1, Network(patched).Descendants(Net + "Access").Count());
+            var unit = new XElement(safetyDocument.Descendants("SW.Blocks.CompileUnit").Single());
+            foreach (var id in unit.DescendantsAndSelf().Attributes("ID")) id.Value = (int.Parse(id.Value, CultureInfo.InvariantCulture) + 200).ToString(CultureInfo.InvariantCulture);
+            var inserted = new XDocument(safetyDocument);
+            await SourceError("SafetyBoundary", () => EngineeringSources.InsertGraphicalNetwork(inserted, "1", unit.ToString(SaveOptions.DisableFormatting)));
+            string insertedId = EngineeringSources.InsertGraphicalNetwork(inserted, "1", unit.ToString(SaveOptions.DisableFormatting), true);
+            Check.Equal(2, inserted.Descendants("SW.Blocks.CompileUnit").Count());
+            EngineeringSources.RequireNativePreservation(inserted, new XDocument(inserted));
+            inserted.Descendants("SW.Blocks.CompileUnit").Single(e => e.Attribute("ID")?.Value == insertedId).Remove();
+            AssertSameXml(safetyDocument, inserted);
+            var standardUnit = new XElement(unit);
+            standardUnit.Element("AttributeList")!.Element("ProgrammingLanguage")!.Value = "LAD";
+            await SourceError("LanguageConversionNotSupported", () => EngineeringSources.InsertGraphicalNetwork(new XDocument(safetyDocument), "1", standardUnit.ToString(SaveOptions.DisableFormatting), true));
         }
 
         internal static async Task NativeNetworkInsertionPreservesExistingUnitsAndChecksIds()

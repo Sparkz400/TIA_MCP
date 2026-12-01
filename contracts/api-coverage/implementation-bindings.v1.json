@@ -82,8 +82,8 @@
     },
     {
       "path": "contracts/change-kinds.v1.json",
-      "sha256": "ef2e106ed8bcfb9464e847cb161a56797ccf7b263f99b3b91e8ed31844cfe3a3",
-      "bytes": 102051
+      "sha256": "2651f5c7fb0cb7032cac844d8657dcc156d84572a58baea880a65bef6982d122",
+      "bytes": 103365
     },
     {
       "path": "contracts/change-payloads.v1.schema.json",
@@ -297,8 +297,8 @@
     },
     {
       "path": "contracts/feature-catalog.v1.json",
-      "sha256": "69f0501be919c2d287e04ba9576002f058a2013b55655de452185b785784de25",
-      "bytes": 1982578
+      "sha256": "cb902d94ffbc6ae112204b11e6723349015359ff01147b77307dddddac992a82",
+      "bytes": 1985024
     },
     {
       "path": "contracts/fixture-manifest.schema.json",
@@ -1162,8 +1162,8 @@
     },
     {
       "path": "src/TiaMcp.Core/Engineering/ChangeResultCompaction.cs",
-      "sha256": "d0be311d640b0c9e0b327063f452f375c09d8df7a54754857435806247a49265",
-      "bytes": 15978
+      "sha256": "8f6d059731b09447556c7fbe4a31103c75f7eaeda3796bcb0ce0104c2308ff79",
+      "bytes": 16018
     },
     {
       "path": "src/TiaMcp.Core/Engineering/ClassicScreenBatchBudget.cs",
@@ -2977,8 +2977,8 @@
     },
     {
       "path": "src/TiaMcp.Openness.V21/OpennessSession.Changes.cs",
-      "sha256": "0a97900689a793f3211c821e1784c84d9fe4b4cfb709b6ea1251dd46befd19a4",
-      "bytes": 65575
+      "sha256": "64fd541094ce9ed39880d213a32aa58954f3cb77fd866b096d1502433897c94d",
+      "bytes": 65888
     },
     {
       "path": "src/TiaMcp.Openness.V21/OpennessSession.ClassicScreenArea.cs",
@@ -3322,8 +3322,8 @@
     },
     {
       "path": "src/TiaMcp.Openness.V21/OpennessSession.SafetyEditing.cs",
-      "sha256": "bb00ae227f41159b4f143954feaf2f2ac44a404bc27c3ffd8581f17fad512377",
-      "bytes": 28918
+      "sha256": "6a41595f7b10ccd9b9aa097a3ba50f8ab7203da6be0e5a3d14a04dc694b5075d",
+      "bytes": 30151
     },
     {
       "path": "src/TiaMcp.Openness.V21/OpennessSession.SafetyValidation.cs",
@@ -3707,8 +3707,8 @@
     },
     {
       "path": "src/TiaMcp.Openness.V21/SafetyEditRules.cs",
-      "sha256": "a12d4a33bfb92f39d5d6ba7a073d69694ca5f1ecf362679dd24d5d51adb081c1",
-      "bytes": 13825
+      "sha256": "507ab42e480fb7ebf03c76b0acd955981f400af1e391fab7520a2c90307fc83f",
+      "bytes": 14959
     },
     {
       "path": "src/TiaMcp.Openness.V21/SafetyReviewRules.cs",
@@ -90640,8 +90640,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.SafetyEditing.cs",
               "name": "CheckSafetyBlockDelete",
-              "line": 156,
-              "endLine": 181,
+              "line": 177,
+              "endLine": 202,
               "sha256": "a572d70a0401d463a1f330bffe8938ad20e2aa6adbaab6b065ba6f0147d946a4"
             },
             {
@@ -90675,8 +90675,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.SafetyEditing.cs",
               "name": "PrepareSafetyEdit",
-              "line": 27,
-              "endLine": 36,
+              "line": 37,
+              "endLine": 46,
               "sha256": "0c0ea9d71f3041ce61d8c707d5bf6110884873cc0cc6cb74f1561eae2078c369"
             },
             {
@@ -90723,8 +90723,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.SafetyEditing.cs",
               "name": "CheckSafetyBlockDelete",
-              "line": 156,
-              "endLine": 181,
+              "line": 177,
+              "endLine": 202,
               "sha256": "a572d70a0401d463a1f330bffe8938ad20e2aa6adbaab6b065ba6f0147d946a4"
             },
             {
@@ -90852,8 +90852,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.SafetyEditing.cs",
               "name": "PrepareSafetyEdit",
-              "line": 27,
-              "endLine": 36,
+              "line": 37,
+              "endLine": 46,
               "sha256": "0c0ea9d71f3041ce61d8c707d5bf6110884873cc0cc6cb74f1561eae2078c369"
             },
             {
@@ -91117,8 +91117,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.SafetyEditing.cs",
               "name": "CheckSafetyBlockDelete",
-              "line": 156,
-              "endLine": 181,
+              "line": 177,
+              "endLine": 202,
               "sha256": "a572d70a0401d463a1f330bffe8938ad20e2aa6adbaab6b065ba6f0147d946a4"
             },
             {
@@ -91152,8 +91152,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.SafetyEditing.cs",
               "name": "PrepareSafetyEdit",
-              "line": 27,
-              "endLine": 36,
+              "line": 37,
+              "endLine": 46,
               "sha256": "0c0ea9d71f3041ce61d8c707d5bf6110884873cc0cc6cb74f1561eae2078c369"
             },
             {
@@ -91417,8 +91417,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.SafetyEditing.cs",
               "name": "PrepareSafetyEdit",
-              "line": 27,
-              "endLine": 36,
+              "line": 37,
+              "endLine": 46,
               "sha256": "0c0ea9d71f3041ce61d8c707d5bf6110884873cc0cc6cb74f1561eae2078c369"
             },
             {
@@ -91608,8 +91608,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.SafetyEditing.cs",
               "name": "PrepareSafetyEdit",
-              "line": 27,
-              "endLine": 36,
+              "line": 37,
+              "endLine": 46,
               "sha256": "0c0ea9d71f3041ce61d8c707d5bf6110884873cc0cc6cb74f1561eae2078c369"
             },
             {
@@ -92737,8 +92737,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.SafetyEditing.cs",
               "name": "PrepareSafetyEdit",
-              "line": 27,
-              "endLine": 36,
+              "line": 37,
+              "endLine": 46,
               "sha256": "0c0ea9d71f3041ce61d8c707d5bf6110884873cc0cc6cb74f1561eae2078c369"
             },
             {
@@ -92935,8 +92935,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.SafetyEditing.cs",
               "name": "PrepareSafetyEdit",
-              "line": 27,
-              "endLine": 36,
+              "line": 37,
+              "endLine": 46,
               "sha256": "0c0ea9d71f3041ce61d8c707d5bf6110884873cc0cc6cb74f1561eae2078c369"
             },
             {
@@ -93126,8 +93126,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.SafetyEditing.cs",
               "name": "PrepareSafetyEdit",
-              "line": 27,
-              "endLine": 36,
+              "line": 37,
+              "endLine": 46,
               "sha256": "0c0ea9d71f3041ce61d8c707d5bf6110884873cc0cc6cb74f1561eae2078c369"
             },
             {
@@ -93317,8 +93317,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.SafetyEditing.cs",
               "name": "PrepareSafetyEdit",
-              "line": 27,
-              "endLine": 36,
+              "line": 37,
+              "endLine": 46,
               "sha256": "0c0ea9d71f3041ce61d8c707d5bf6110884873cc0cc6cb74f1561eae2078c369"
             },
             {
@@ -95224,8 +95224,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.SafetyEditing.cs",
               "name": "CheckSafetyBlockDelete",
-              "line": 156,
-              "endLine": 181,
+              "line": 177,
+              "endLine": 202,
               "sha256": "a572d70a0401d463a1f330bffe8938ad20e2aa6adbaab6b065ba6f0147d946a4"
             },
             {
@@ -95259,8 +95259,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.SafetyEditing.cs",
               "name": "PrepareSafetyEdit",
-              "line": 27,
-              "endLine": 36,
+              "line": 37,
+              "endLine": 46,
               "sha256": "0c0ea9d71f3041ce61d8c707d5bf6110884873cc0cc6cb74f1561eae2078c369"
             },
             {
@@ -95322,8 +95322,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.SafetyEditing.cs",
               "name": "PrepareSafetyEdit",
-              "line": 27,
-              "endLine": 36,
+              "line": 37,
+              "endLine": 46,
               "sha256": "0c0ea9d71f3041ce61d8c707d5bf6110884873cc0cc6cb74f1561eae2078c369"
             },
             {
@@ -95455,8 +95455,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.SafetyEditing.cs",
               "name": "PrepareSafetyEdit",
-              "line": 27,
-              "endLine": 36,
+              "line": 37,
+              "endLine": 46,
               "sha256": "0c0ea9d71f3041ce61d8c707d5bf6110884873cc0cc6cb74f1561eae2078c369"
             },
             {
@@ -96476,8 +96476,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.SafetyEditing.cs",
               "name": "CheckSafetyBlockDelete",
-              "line": 156,
-              "endLine": 181,
+              "line": 177,
+              "endLine": 202,
               "sha256": "a572d70a0401d463a1f330bffe8938ad20e2aa6adbaab6b065ba6f0147d946a4"
             },
             {
@@ -97438,8 +97438,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.SafetyEditing.cs",
               "name": "CheckSafetyBlockDelete",
-              "line": 156,
-              "endLine": 181,
+              "line": 177,
+              "endLine": 202,
               "sha256": "a572d70a0401d463a1f330bffe8938ad20e2aa6adbaab6b065ba6f0147d946a4"
             },
             {
@@ -97473,8 +97473,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.SafetyEditing.cs",
               "name": "PrepareSafetyEdit",
-              "line": 27,
-              "endLine": 36,
+              "line": 37,
+              "endLine": 46,
               "sha256": "0c0ea9d71f3041ce61d8c707d5bf6110884873cc0cc6cb74f1561eae2078c369"
             },
             {
@@ -97536,8 +97536,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.SafetyEditing.cs",
               "name": "PrepareSafetyEdit",
-              "line": 27,
-              "endLine": 36,
+              "line": 37,
+              "endLine": 46,
               "sha256": "0c0ea9d71f3041ce61d8c707d5bf6110884873cc0cc6cb74f1561eae2078c369"
             },
             {
@@ -97669,8 +97669,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.SafetyEditing.cs",
               "name": "PrepareSafetyEdit",
-              "line": 27,
-              "endLine": 36,
+              "line": 37,
+              "endLine": 46,
               "sha256": "0c0ea9d71f3041ce61d8c707d5bf6110884873cc0cc6cb74f1561eae2078c369"
             },
             {
@@ -98690,8 +98690,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.SafetyEditing.cs",
               "name": "CheckSafetyBlockDelete",
-              "line": 156,
-              "endLine": 181,
+              "line": 177,
+              "endLine": 202,
               "sha256": "a572d70a0401d463a1f330bffe8938ad20e2aa6adbaab6b065ba6f0147d946a4"
             },
             {
@@ -99683,8 +99683,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.SafetyEditing.cs",
               "name": "CheckSafetyBlockDelete",
-              "line": 156,
-              "endLine": 181,
+              "line": 177,
+              "endLine": 202,
               "sha256": "a572d70a0401d463a1f330bffe8938ad20e2aa6adbaab6b065ba6f0147d946a4"
             },
             {
@@ -99718,8 +99718,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.SafetyEditing.cs",
               "name": "PrepareSafetyEdit",
-              "line": 27,
-              "endLine": 36,
+              "line": 37,
+              "endLine": 46,
               "sha256": "0c0ea9d71f3041ce61d8c707d5bf6110884873cc0cc6cb74f1561eae2078c369"
             },
             {
@@ -99781,8 +99781,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.SafetyEditing.cs",
               "name": "PrepareSafetyEdit",
-              "line": 27,
-              "endLine": 36,
+              "line": 37,
+              "endLine": 46,
               "sha256": "0c0ea9d71f3041ce61d8c707d5bf6110884873cc0cc6cb74f1561eae2078c369"
             },
             {
@@ -99914,8 +99914,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.SafetyEditing.cs",
               "name": "PrepareSafetyEdit",
-              "line": 27,
-              "endLine": 36,
+              "line": 37,
+              "endLine": 46,
               "sha256": "0c0ea9d71f3041ce61d8c707d5bf6110884873cc0cc6cb74f1561eae2078c369"
             },
             {
@@ -100935,8 +100935,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.SafetyEditing.cs",
               "name": "CheckSafetyBlockDelete",
-              "line": 156,
-              "endLine": 181,
+              "line": 177,
+              "endLine": 202,
               "sha256": "a572d70a0401d463a1f330bffe8938ad20e2aa6adbaab6b065ba6f0147d946a4"
             },
             {
@@ -101897,8 +101897,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.SafetyEditing.cs",
               "name": "CheckSafetyBlockDelete",
-              "line": 156,
-              "endLine": 181,
+              "line": 177,
+              "endLine": 202,
               "sha256": "a572d70a0401d463a1f330bffe8938ad20e2aa6adbaab6b065ba6f0147d946a4"
             },
             {
@@ -101932,8 +101932,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.SafetyEditing.cs",
               "name": "PrepareSafetyEdit",
-              "line": 27,
-              "endLine": 36,
+              "line": 37,
+              "endLine": 46,
               "sha256": "0c0ea9d71f3041ce61d8c707d5bf6110884873cc0cc6cb74f1561eae2078c369"
             },
             {
@@ -101995,8 +101995,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.SafetyEditing.cs",
               "name": "PrepareSafetyEdit",
-              "line": 27,
-              "endLine": 36,
+              "line": 37,
+              "endLine": 46,
               "sha256": "0c0ea9d71f3041ce61d8c707d5bf6110884873cc0cc6cb74f1561eae2078c369"
             },
             {
@@ -102128,8 +102128,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.SafetyEditing.cs",
               "name": "PrepareSafetyEdit",
-              "line": 27,
-              "endLine": 36,
+              "line": 37,
+              "endLine": 46,
               "sha256": "0c0ea9d71f3041ce61d8c707d5bf6110884873cc0cc6cb74f1561eae2078c369"
             },
             {
@@ -103149,8 +103149,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.SafetyEditing.cs",
               "name": "CheckSafetyBlockDelete",
-              "line": 156,
-              "endLine": 181,
+              "line": 177,
+              "endLine": 202,
               "sha256": "a572d70a0401d463a1f330bffe8938ad20e2aa6adbaab6b065ba6f0147d946a4"
             },
             {
@@ -104111,8 +104111,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.SafetyEditing.cs",
               "name": "CheckSafetyBlockDelete",
-              "line": 156,
-              "endLine": 181,
+              "line": 177,
+              "endLine": 202,
               "sha256": "a572d70a0401d463a1f330bffe8938ad20e2aa6adbaab6b065ba6f0147d946a4"
             },
             {
@@ -104146,8 +104146,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.SafetyEditing.cs",
               "name": "PrepareSafetyEdit",
-              "line": 27,
-              "endLine": 36,
+              "line": 37,
+              "endLine": 46,
               "sha256": "0c0ea9d71f3041ce61d8c707d5bf6110884873cc0cc6cb74f1561eae2078c369"
             },
             {
@@ -104209,8 +104209,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.SafetyEditing.cs",
               "name": "PrepareSafetyEdit",
-              "line": 27,
-              "endLine": 36,
+              "line": 37,
+              "endLine": 46,
               "sha256": "0c0ea9d71f3041ce61d8c707d5bf6110884873cc0cc6cb74f1561eae2078c369"
             },
             {
@@ -104342,8 +104342,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.SafetyEditing.cs",
               "name": "PrepareSafetyEdit",
-              "line": 27,
-              "endLine": 36,
+              "line": 37,
+              "endLine": 46,
               "sha256": "0c0ea9d71f3041ce61d8c707d5bf6110884873cc0cc6cb74f1561eae2078c369"
             },
             {
@@ -105363,8 +105363,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.SafetyEditing.cs",
               "name": "CheckSafetyBlockDelete",
-              "line": 156,
-              "endLine": 181,
+              "line": 177,
+              "endLine": 202,
               "sha256": "a572d70a0401d463a1f330bffe8938ad20e2aa6adbaab6b065ba6f0147d946a4"
             },
             {
@@ -106325,8 +106325,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.SafetyEditing.cs",
               "name": "CheckSafetyBlockDelete",
-              "line": 156,
-              "endLine": 181,
+              "line": 177,
+              "endLine": 202,
               "sha256": "a572d70a0401d463a1f330bffe8938ad20e2aa6adbaab6b065ba6f0147d946a4"
             },
             {
@@ -106360,8 +106360,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.SafetyEditing.cs",
               "name": "PrepareSafetyEdit",
-              "line": 27,
-              "endLine": 36,
+              "line": 37,
+              "endLine": 46,
               "sha256": "0c0ea9d71f3041ce61d8c707d5bf6110884873cc0cc6cb74f1561eae2078c369"
             },
             {
@@ -106423,8 +106423,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.SafetyEditing.cs",
               "name": "PrepareSafetyEdit",
-              "line": 27,
-              "endLine": 36,
+              "line": 37,
+              "endLine": 46,
               "sha256": "0c0ea9d71f3041ce61d8c707d5bf6110884873cc0cc6cb74f1561eae2078c369"
             },
             {
@@ -106556,8 +106556,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.SafetyEditing.cs",
               "name": "PrepareSafetyEdit",
-              "line": 27,
-              "endLine": 36,
+              "line": 37,
+              "endLine": 46,
               "sha256": "0c0ea9d71f3041ce61d8c707d5bf6110884873cc0cc6cb74f1561eae2078c369"
             },
             {
@@ -107577,8 +107577,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.SafetyEditing.cs",
               "name": "CheckSafetyBlockDelete",
-              "line": 156,
-              "endLine": 181,
+              "line": 177,
+              "endLine": 202,
               "sha256": "a572d70a0401d463a1f330bffe8938ad20e2aa6adbaab6b065ba6f0147d946a4"
             },
             {
@@ -108539,8 +108539,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.SafetyEditing.cs",
               "name": "CheckSafetyBlockDelete",
-              "line": 156,
-              "endLine": 181,
+              "line": 177,
+              "endLine": 202,
               "sha256": "a572d70a0401d463a1f330bffe8938ad20e2aa6adbaab6b065ba6f0147d946a4"
             },
             {
@@ -108574,8 +108574,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.SafetyEditing.cs",
               "name": "PrepareSafetyEdit",
-              "line": 27,
-              "endLine": 36,
+              "line": 37,
+              "endLine": 46,
               "sha256": "0c0ea9d71f3041ce61d8c707d5bf6110884873cc0cc6cb74f1561eae2078c369"
             },
             {
@@ -108637,8 +108637,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.SafetyEditing.cs",
               "name": "PrepareSafetyEdit",
-              "line": 27,
-              "endLine": 36,
+              "line": 37,
+              "endLine": 46,
               "sha256": "0c0ea9d71f3041ce61d8c707d5bf6110884873cc0cc6cb74f1561eae2078c369"
             },
             {
@@ -108770,8 +108770,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.SafetyEditing.cs",
               "name": "PrepareSafetyEdit",
-              "line": 27,
-              "endLine": 36,
+              "line": 37,
+              "endLine": 46,
               "sha256": "0c0ea9d71f3041ce61d8c707d5bf6110884873cc0cc6cb74f1561eae2078c369"
             },
             {
@@ -109791,8 +109791,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.SafetyEditing.cs",
               "name": "CheckSafetyBlockDelete",
-              "line": 156,
-              "endLine": 181,
+              "line": 177,
+              "endLine": 202,
               "sha256": "a572d70a0401d463a1f330bffe8938ad20e2aa6adbaab6b065ba6f0147d946a4"
             },
             {
@@ -110753,8 +110753,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.SafetyEditing.cs",
               "name": "CheckSafetyBlockDelete",
-              "line": 156,
-              "endLine": 181,
+              "line": 177,
+              "endLine": 202,
               "sha256": "a572d70a0401d463a1f330bffe8938ad20e2aa6adbaab6b065ba6f0147d946a4"
             },
             {
@@ -110788,8 +110788,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.SafetyEditing.cs",
               "name": "PrepareSafetyEdit",
-              "line": 27,
-              "endLine": 36,
+              "line": 37,
+              "endLine": 46,
               "sha256": "0c0ea9d71f3041ce61d8c707d5bf6110884873cc0cc6cb74f1561eae2078c369"
             },
             {
@@ -110851,8 +110851,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.SafetyEditing.cs",
               "name": "PrepareSafetyEdit",
-              "line": 27,
-              "endLine": 36,
+              "line": 37,
+              "endLine": 46,
               "sha256": "0c0ea9d71f3041ce61d8c707d5bf6110884873cc0cc6cb74f1561eae2078c369"
             },
             {
@@ -110984,8 +110984,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.SafetyEditing.cs",
               "name": "PrepareSafetyEdit",
-              "line": 27,
-              "endLine": 36,
+              "line": 37,
+              "endLine": 46,
               "sha256": "0c0ea9d71f3041ce61d8c707d5bf6110884873cc0cc6cb74f1561eae2078c369"
             },
             {
@@ -112005,8 +112005,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.SafetyEditing.cs",
               "name": "CheckSafetyBlockDelete",
-              "line": 156,
-              "endLine": 181,
+              "line": 177,
+              "endLine": 202,
               "sha256": "a572d70a0401d463a1f330bffe8938ad20e2aa6adbaab6b065ba6f0147d946a4"
             },
             {
@@ -112991,8 +112991,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.SafetyEditing.cs",
               "name": "Read",
-              "line": 338,
-              "endLine": 342,
+              "line": 347,
+              "endLine": 351,
               "sha256": "be4c5589e83582580afc13316a5a35abb7f312fa6a4dd0331cc774acb23cc8b2"
             },
             {
@@ -114626,8 +114626,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.SafetyEditing.cs",
               "name": "Read",
-              "line": 338,
-              "endLine": 342,
+              "line": 347,
+              "endLine": 351,
               "sha256": "be4c5589e83582580afc13316a5a35abb7f312fa6a4dd0331cc774acb23cc8b2"
             },
             {
@@ -116525,8 +116525,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.SafetyEditing.cs",
               "name": "PrepareSafetyEdit",
-              "line": 27,
-              "endLine": 36,
+              "line": 37,
+              "endLine": 46,
               "sha256": "0c0ea9d71f3041ce61d8c707d5bf6110884873cc0cc6cb74f1561eae2078c369"
             },
             {

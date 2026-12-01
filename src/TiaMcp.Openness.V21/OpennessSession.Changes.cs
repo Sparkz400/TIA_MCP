@@ -85,6 +85,8 @@ namespace TiaMcp.Openness.V21
                 using (SharedMutationExclusive("TIA MCP: prepare offline change preview"))
                 {
                     change.Preview = PrepareEngineeringMutation(change, project);
+                    // Every change that shows safety signatures states that the person reviews and accepts it in TIA.
+                    MarkSafetyAcceptance(change.Preview);
                     if (change.Kind == TagTableImportRules.Kind) PrepareScopedTagImport(change);
                     change.BaseFingerprint = MeasureChange(change, "prepare-fingerprint", () => EngineeringFingerprint(change, project));
                 }
@@ -594,6 +596,7 @@ namespace TiaMcp.Openness.V21
             view["recoveredProject"] = change.RecoveredProject?.DeepClone();
             view["safetyAfter"] = change.SafetyAfter?.DeepClone();
             if (IsSafetyBlockChange(change)) view["safetyReview"] = SafetyReviewView(change);
+            if (change.Preview?["safetyAcceptance"] != null) view["safetyAcceptance"] = change.Preview["safetyAcceptance"].DeepClone();
             view["technologyAfter"] = change.TechnologyAfter?.DeepClone();
             view["readbacks"] = change.Readbacks.DeepClone();
             view["hmiEvidence"] = change.HmiEvidence?.DeepClone();

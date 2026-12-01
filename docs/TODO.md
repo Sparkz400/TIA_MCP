@@ -327,6 +327,9 @@ and a standard FB numbered inside the FB range):
 - [ ] **Delete an unused F-block:** `block_delete` with `safetyAcknowledged` deletes the uncalled F-FC (check that
   `PlcBlock.Delete` is accepted for an F-block and which generated blocks the scan lists as skipped), and refuses
   the called F-FB (`DependencyExists`), the main safety block and its instance DB (`SafetyBoundary`).
+- [ ] **Safety login for the other safety kinds:** `safety_fparameter_set`, `safety_drive_tags` and the safety
+  tag rename still refuse a password-protected safety program that TIA is not logged on to; give them the
+  `safetyCredential` route of the F-block changes (`safety_fparameter_set` refuses every extra payload field today).
 - [ ] **Global F-I/O status block:** `RuntimeGroup.GenerateGlobalFIOStatusBlock()` is public in V21 ("creates a
   global F-I/O status block or overrides it if it already exists"). Decide whether a change kind should
   regenerate it after an F-I/O change (the second field warning), and qualify it with signatures before and after.

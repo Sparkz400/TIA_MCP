@@ -35,30 +35,27 @@ internal static class WorkerSafetyGuard
         VerifyNoSafetyWeakening(path);
     }
 
-    // The safety policy, in metadata: the worker may log on to and off from the safety offline program (an F-block change), but
-    // never sets, changes or revokes the safety password, allows disabling safety mode, writes the safety access protection, the
-    // block number ranges or any safety setting, or cleans up the F-compile result. Any such call anywhere in the worker fails.
-    internal static readonly (string Type, string Method)[] SafetyWeakening =
+    // The safety policy, in metadata: a call into Siemens.Engineering.Safety (the safety administration, settings, runtime groups,
+    // signatures and printout) must be a property getter or one of the members below. So the worker may read, enumerate, print and log
+    // on to and off from the safety offline program (an F-block change), but never sets, changes or revokes the safety password,
+    // allows disabling safety mode, writes a safety setting, the block number ranges or a runtime group, creates or deletes a runtime
+    // group, regenerates an F-I/O status block, cleans up the F-compile result or confirms a safety program download. A call through
+    // the generic IEngineeringObject interface names that interface, not the safety type, and is outside this check.
+    internal const string SafetyNamespace = "Siemens.Engineering.Safety.";
+
+    internal static readonly string[] SafetyCallsAllowed =
     [
-        ("Siemens.Engineering.Safety.SafetyAdministration", "SetSafetyOfflineProgramPassword"),
-        ("Siemens.Engineering.Safety.SafetyAdministration", "RevokeSafetyOfflineProgramPassword"),
-        ("Siemens.Engineering.Safety.SafetyAdministration", "SetAttribute"),
-        ("Siemens.Engineering.Safety.SafetyAdministration", "SetAttributes"),
-        ("Siemens.Engineering.Safety.SafetySettings", "set_SafetyModeCanBeDisabled"),
-        ("Siemens.Engineering.Safety.SafetySettings", "set_ActivationOfFChangeHistory"),
-        ("Siemens.Engineering.Safety.SafetySettings", "set_SafetySystemVersion"),
-        ("Siemens.Engineering.Safety.SafetySettings", "CleanSystemGeneratedObjects"),
-        ("Siemens.Engineering.Safety.SafetySettings", "SetAttribute"),
-        ("Siemens.Engineering.Safety.SafetySettings", "SetAttributes"),
-        ("Siemens.Engineering.Safety.GlobalSettings", "SafetyModificationsPossible(Boolean)"),
-        ("Siemens.Engineering.Safety.GlobalSettings", "SetAttribute"),
-        ("Siemens.Engineering.Safety.GlobalSettings", "SetAttributes"),
-        ("Siemens.Engineering.Safety.AssignmentOfBlockNumbers", "set_"),
-        ("Siemens.Engineering.Safety.AssignmentOfBlockNumbers", "SetAttribute"),
-        ("Siemens.Engineering.Safety.RuntimeGroup", "set_"),
-        ("Siemens.Engineering.Safety.RuntimeGroup", "Delete"),
-        ("Siemens.Engineering.Safety.RuntimeGroup", "SetAttribute"),
+        "GetEnumerator", "Find", "Contains", "IndexOf", "Equals", "GetHashCode", "ToString",
+        "LoginToSafetyOfflineProgram", "LogoffFromSafetyOfflineProgram", "Print",
     ];
+
+    /// <summary>Null when a call target is allowed, else why not. description is TypeNames.Describe's "Type.Member(Parameters):Return".</summary>
+    internal static string? SafetyCallRefusal(string description, string methodName)
+    {
+        if (!description.StartsWith(SafetyNamespace, StringComparison.Ordinal)) return null;
+        if (methodName.StartsWith("get_", StringComparison.Ordinal) || SafetyCallsAllowed.Contains(methodName, StringComparer.Ordinal)) return null;
+        return "calls " + description + ", which is not a reviewed read, login, logoff or printout of the safety program";
+    }
 
     internal static void VerifyNoSafetyWeakening(string path)
     {
@@ -75,9 +72,8 @@ internal static class WorkerSafetyGuard
             {
                 var target = names.Describe(instruction.Handle);
                 if (target.MethodName is null) continue;
-                foreach (var (type, member) in SafetyWeakening)
-                    if (target.Description.StartsWith(type + "." + member, StringComparison.Ordinal))
-                        violations.Add(names.Name(method.GetDeclaringType()) + "." + metadata.GetString(method.Name) + " -> " + target.Description);
+                if (SafetyCallRefusal(target.Description, target.MethodName) is string refusal)
+                    violations.Add(names.Name(method.GetDeclaringType()) + "." + metadata.GetString(method.Name) + " " + refusal);
             }
         }
         if (violations.Count > 0) throw new InvalidOperationException("The worker weakens safety protection:" + Environment.NewLine + string.Join(Environment.NewLine, violations));

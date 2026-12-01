@@ -329,7 +329,8 @@ explicitly:
   `constant_set` or `constant_delete`, or with any value but `true`, the flag is
   refused with `InvalidRequest`. Kinds that do not edit an existing tag ignore it.
 - The safety offline program must be writable. If it has a password and TIA is not
-  logged on, the change is refused with `SafetyLoginRequired`; the tool never takes
+  logged on, the change is refused with `SafetyLoginRequired`; this kind takes no
+  `safetyCredential` (only the [F-block changes](#editing-the-safety-program) do), and the tool never takes
   a safety password.
 - The preview holds `safetyTagRename` (old and new name, data type, address),
   `safetyBefore` (signatures and runtime groups) and a warning. After the write the
@@ -1084,14 +1085,19 @@ Each F-block change keeps the guards of `safety_import_xml`:
   `acceptanceRequired: true`. Summary results keep all of these.
 
 `safety_import_xml` now takes `safetyCredential` too, needs `compile: true` and
-writes the same review.
+writes the same review. Every change that shows safety signatures (also
+`safety_fparameter_set`, `safety_drive_tags` and a safety tag rename) carries
+`safetyAcceptance` with the acceptance statement in its preview and result; those
+three kinds take no `safetyCredential` and need a TIA login to a protected safety
+program.
 
 **Delete an unused F-block.** `block_delete` with `safetyAcknowledged: true`
 deletes one user F-block only when no runtime group names it (main safety block, its
 instance DB, F-OB, info DB, pre- or post-processing), it is not generated or
 know-how protected, its own cross-references name no other block (a reference whose
 direction TIA does not state counts as a use), and the export scan of every other
-block, type and tag table finds no mention of it. TIA refuses to export the
+block, type and tag table finds no mention of it. Any user counts, also a tag, an HMI
+or a technology object that the cross-references name. TIA refuses to export the
 generated F-runtime-group OB and the blocks of the system block groups; for this
 delete only, they are listed in `dependencies.skippedGeneratedSafetyBlocks` instead of
 refusing the scan, and the compile of every device after the delete regenerates them
