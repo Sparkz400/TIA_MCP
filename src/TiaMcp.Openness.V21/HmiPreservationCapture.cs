@@ -74,7 +74,7 @@ namespace TiaMcp.Openness.V21
             {
                 manifest["scopePolicy"] = scopePolicy;
                 manifest["scope"] = scopePolicy == HmiPreservationRules.ClassicScreenPolicy
-                    ? "Every regular screen of the selected Classic HMI only; explicit excluded coverage below."
+                    ? "Every regular screen, screen template and pop-up screen of the selected Classic HMI only; explicit excluded coverage below."
                     : "All discovered project HMI targets; complete public Classic export surface except graphic lists; explicit excluded coverage below.";
             }
             manifest["observedArtifactsHash"] = hashes.Count == 0 ? null : HmiPreservationRules.ScopeHash(family, hashes, true, scopePolicy);

@@ -35,7 +35,10 @@ internal static class TraceNumber
     }
     private static string Canonical(string text)
     {
-        var m = Regex.Match(text, @"^([+-]?)([0-9]*)(?:\.([0-9]*))?(?:[eE]([+-]?[0-9]+))?$", RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(100));
+        // Linear-time engine: the pattern cannot backtrack catastrophically, and Parse bounds the input to 128 characters.
+        // The 100 ms timeout this had before tripped on a loaded CI runner (fuzz case of 300 records), not on the input.
+        var m = Regex.Match(text, @"^([+-]?)([0-9]*)(?:\.([0-9]*))?(?:[eE]([+-]?[0-9]+))?$",
+            RegexOptions.CultureInvariant | RegexOptions.NonBacktracking, TimeSpan.FromSeconds(2));
         if (!m.Success || m.Groups[2].Length + m.Groups[3].Length == 0
             || m.Groups[4].Success && !int.TryParse(m.Groups[4].Value, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out _)) return "invalid";
         long exponent = (m.Groups[4].Success ? int.Parse(m.Groups[4].Value, CultureInfo.InvariantCulture) : 0L) - m.Groups[3].Length;

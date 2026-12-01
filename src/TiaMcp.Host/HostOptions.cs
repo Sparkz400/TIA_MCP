@@ -24,7 +24,8 @@ public sealed record HostOptions(string WorkerPath, string ArtifactsDirectory, s
     public int LongTimeoutSeconds { get; init; } = 900;
     // How long a call waits behind a running one before QueueTimeout; null uses TimeoutSeconds.
     public int? QueueTimeoutSeconds { get; init; }
-    // Off by default: the safety writes (safety_import_xml, safety_fparameter_set, safety_drive_tags, a safety tag rename) are refused Host-side.
+    // Off by default: the safety writes (safety_import_xml, safety_fparameter_set, safety_drive_tags, safety_fio_status_block_generate, any
+    // payload with safetyAcknowledged: a safety tag rename or address change, an F-module address change or an F-block change) are refused Host-side.
     public bool EnableSafetyChanges { get; init; }
     public bool AddInHandoff { get; init; }
     // Combined PLC library_integrate apply of the verified shapes runs by default (decision of 29 October 2026); --disable-library-integrate-apply turns it off.

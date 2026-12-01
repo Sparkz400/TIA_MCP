@@ -34,12 +34,15 @@ namespace TiaMcp.Openness.V21
                 var requiredTags = args["tagReferences"] == null ? null : new HashSet<string>(ChangeStringArray(args, "tagReferences", 4096, 4096), StringComparer.Ordinal);
                 manifest["tagArtifacts"] = args.Value<bool?>("includeTags") == false ? new JArray() : MeasureChange(change, "capture-tags", () => CaptureClassicTagEvidence(project, identity, change.Directory, requiredTags));
                 manifest["tagCoverage"] = requiredTags == null ? (JToken)"all tables" : new JArray(requiredTags.OrderBy(x => x, StringComparer.Ordinal));
+                // Reference evidence for hmi_classic_tag_references; outside the regular-screen contentHash.
+                if (args.Value<bool?>("includeTemplates") == true)
+                    manifest["templateArtifacts"] = MeasureChange(change, "capture-templates", () => CaptureClassicTemplateEvidence(project, identity, Path.Combine(change.Directory, "templates")));
                 if (args["area"] != null) manifest["areaPreparation"] = MeasureChange(change, "capture-area", () => CaptureClassicArea(project, args, change.Directory, manifest));
                 string path = Path.Combine(change.Directory, "capture.json");
                 File.WriteAllText(path, manifest.ToString());
                 return new JObject { ["contentHash"] = manifest["contentHash"].DeepClone(), ["capture"] = ChangeArtifact(path),
                     ["identity"] = manifest["identity"].DeepClone(), ["screens"] = manifest["artifacts"].DeepClone(),
-                    ["areaPreparation"] = manifest["areaPreparation"]?.DeepClone(),
+                    ["areaPreparation"] = manifest["areaPreparation"]?.DeepClone(), ["templates"] = manifest["templateArtifacts"]?.DeepClone(),
                     ["scopePolicy"] = HmiPreservationRules.ClassicScreenPolicy, ["nativeMutationPerformed"] = false,
                     ["runtimeVerified"] = false };
             }

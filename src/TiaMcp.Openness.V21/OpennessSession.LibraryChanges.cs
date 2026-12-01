@@ -973,6 +973,7 @@ namespace TiaMcp.Openness.V21
                         var result = LibraryCompile(change);
                         result["compilerSucceeded"] = CompilationEvidenceRules.IsSuccessful(result);
                         result["baselineComparison"] = CompileBaselineRules.Compare(baseline, result);
+                        CompilationEvidenceRules.MarkWarningCoverage(result);
                         change.Journal["compile"] = result; LibraryJournal(change, "compile", "completed");
                         if (!CompileBaselineRules.Accepts(baseline, result, (JObject)result["baselineComparison"]))
                             throw new BridgeException("CompileFailed", "Applied library change introduced or worsened compiler errors, changed the compile scope or returned incomplete diagnostics. Checkpoint resources remain available.");
@@ -998,10 +999,13 @@ namespace TiaMcp.Openness.V21
                     change.State = "applied"; change.Journal["engineeringVerified"] = change.Project != null;
                     change.Journal["persistenceVerified"] = false; change.Journal["runtimeVerified"] = false;
                     LibraryJournal(change, "transaction", "completed");
+                    if (change.Project != null) RecordToolLeftSaveState(change.Project, "change_apply", change.Id, change.Kind);
                     return LibraryChangeView(change);
                 }
                 catch (Exception exception)
                 {
+                    // Past the checkpoint the project's unsaved state is this change's (UnsavedEditRules).
+                    if (change.State == "applying" && change.Project != null) RecordToolLeftSaveState(change.Project, "change_apply", change.Id, change.Kind);
                     change.State = "recovery_required"; change.Journal["failure"] = new JObject { ["code"] = (exception as BridgeException)?.Code ?? "NativeLibraryError", ["message"] = exception.Message, ["details"] = (exception as BridgeException)?.Details, ["nativeExceptionChain"] = NativeFailureText.Chain(exception) };
                     LibraryJournal(change, "transaction", "failed");
                     throw new BridgeException((exception as BridgeException)?.Code ?? "NativeLibraryError", exception.Message, LibraryChangeView(change));

@@ -130,7 +130,8 @@ namespace TiaMcp.Openness.V21
 
         // Address ranges of every F-I/O subtree whose addresses the PLC owns or may own (no or an unresolved controller counts),
         // for tag_create. Metadata that cannot be read leaves an item out; the created tag's IsSafety readback stays the backstop.
-        private static List<(string IoType, int StartByte, int LengthBits, string Path)> FIoAddressRanges(PlcSelection plc)
+        // Callers use FIoAddressRanges, which inside a batch change reads this once (OpennessSession.BatchLookups.cs).
+        private static List<(string IoType, int StartByte, int LengthBits, string Path)> NativeFIoAddressRanges(PlcSelection plc)
         {
             var budget = new ScanBudget(50000);
             var hardware = DeviceItems(plc.Project, budget).ToArray();

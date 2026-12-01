@@ -10,10 +10,19 @@ public static class BridgeProtocol
     public const int MaxResponseBytes = 16 * 1024 * 1024;
     public static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
+    // Requests go over a local pipe to a worker that reads UTF-8 JSON, never into HTML or script. The default encoder writes
+    // each <, >, &, ', " and non-ASCII character as a six-byte \uXXXX escape, which made native XML about 1.4 times its
+    // size in the 4 MiB request (eight large Classic screens exceeded it); this one escapes only what JSON requires,
+    // control characters (so the newline framing) included, about 1.05 times for the same XML.
+    private static readonly JsonSerializerOptions RequestJson = new(JsonSerializerDefaults.Web) { Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
+
+    /// <summary>The UTF-8 bytes a value takes in a bridge request, as <see cref="EncodeRequest"/> writes it.</summary>
+    public static long RequestBytes(object? value) => JsonSerializer.SerializeToUtf8Bytes(value, RequestJson).LongLength;
+
     public static string EncodeRequest(string id, string operation, object? arguments)
     {
         string json;
-        try { json = JsonSerializer.Serialize(new { protocolVersion = Version, id, operation, arguments = arguments ?? new { } }, Json); }
+        try { json = JsonSerializer.Serialize(new { protocolVersion = Version, id, operation, arguments = arguments ?? new { } }, RequestJson); }
         catch (JsonException ex) { throw new BridgeException("InvalidRequest", "The request arguments cannot be written as JSON (nested too deep?); nothing was sent.", ex); }
         if (Encoding.UTF8.GetByteCount(json) > MaxRequestBytes)
             throw new BridgeException("RequestTooLarge", "The bridge request exceeds 4 MiB.");

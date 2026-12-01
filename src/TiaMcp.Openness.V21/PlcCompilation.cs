@@ -16,14 +16,14 @@ namespace TiaMcp.Openness.V21
                 ["scope"] = "Selected PLC software; native generated state may change." };
         }
 
-        internal static JObject Compile(ICompilable compiler, string path, Action<string> journal = null)
+        internal static JObject Compile(ICompilable compiler, string path, Action<string> journal = null, int budget = DeviceCompilation.DefaultMessageBudget)
         {
             if (compiler == null) throw new BridgeException("UnsupportedCapability", "PLC compiler service unavailable.");
             if (string.IsNullOrWhiteSpace(path)) throw new BridgeException("TargetIdentityUnavailable", "An exact PLC compiler path is required.");
             journal?.Invoke("compiler_dispatching");
             var result = compiler.Compile();
             return new JObject { ["errorCount"] = result.ErrorCount, ["warningCount"] = result.WarningCount,
-                ["targets"] = new JArray(DeviceCompilation.Describe(result, path)) };
+                ["targets"] = new JArray(DeviceCompilation.Describe(result, path, budget)) };
         }
     }
 }

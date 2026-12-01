@@ -43,6 +43,7 @@ namespace TiaMcp.Openness.V21
             if (aml.Exists) result["artifact"] = FileArtifact(aml);
             result["projectModifiedBefore"] = modifiedBefore;
             result["projectModifiedAfter"] = project.IsModified;
+            RecordIfThisReadModified(project, modifiedBefore, "cax_export");
             if (native.State == TransferResultState.Error || native.ErrorCount > 0 || !aml.Exists)
                 throw new BridgeException("CaxExportFailed", "CAx export reported errors or wrote no AML file; the transfer result is retained for review.", result);
             return result;

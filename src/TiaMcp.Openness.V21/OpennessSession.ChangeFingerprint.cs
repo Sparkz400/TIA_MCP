@@ -35,7 +35,7 @@ namespace TiaMcp.Openness.V21
         private sealed class ProjectContent
         {
             internal JArray Hardware = new JArray(), Software = new JArray(), SafetyStates = new JArray();
-            internal JArray GeneratedExclusions = new JArray(), MissingProviders = new JArray(), InconsistentBystanders = new JArray();
+            internal JArray GeneratedExclusions = new JArray(), MissingProviders = new JArray(), InconsistentBystanders = new JArray(), GeneratedSourceTargets = new JArray();
             internal int NativeFingerprintBlocks;
             internal readonly List<Tuple<string, PlcSoftware>> Plcs = new List<Tuple<string, PlcSoftware>>();
             internal readonly List<bool> SafetyCoverage = new List<bool>();
@@ -45,7 +45,7 @@ namespace TiaMcp.Openness.V21
             {
                 var copy = new ProjectContent { Hardware = (JArray)Hardware.DeepClone(), Software = (JArray)Software.DeepClone(), SafetyStates = safetyStates ?? (JArray)SafetyStates.DeepClone(),
                     GeneratedExclusions = (JArray)GeneratedExclusions.DeepClone(), MissingProviders = (JArray)MissingProviders.DeepClone(),
-                    InconsistentBystanders = (JArray)InconsistentBystanders.DeepClone(), NativeFingerprintBlocks = NativeFingerprintBlocks };
+                    InconsistentBystanders = (JArray)InconsistentBystanders.DeepClone(), GeneratedSourceTargets = (JArray)GeneratedSourceTargets.DeepClone(), NativeFingerprintBlocks = NativeFingerprintBlocks };
                 copy.Plcs.AddRange(Plcs); copy.SafetyCoverage.AddRange(SafetyCoverage);
                 return copy;
             }
@@ -138,7 +138,7 @@ namespace TiaMcp.Openness.V21
                         {
                             var provider = block.Item.GetService<FingerprintProvider>();
                             return provider == null ? null : new JArray(provider.GetFingerprints().OrderBy(f => f.Id).Select(f => new JObject { ["id"] = f.Id.ToString(), ["value"] = ChangeScalar(f.Value) }));
-                        }, targets.Contains(block.Item.Name));
+                        }, targets.Contains(block.Item.Name), change.GeneratedSourceTargets != null && change.GeneratedSourceTargets.Contains(block.Item.Name));
                         info["fingerprintMode"] = content.Mode;
                         if (content.Payload != null) { info["fingerprints"] = content.Payload; read.NativeFingerprintBlocks++; }
                         else if (content.Mode == "protectedGeneratedMetadata")
@@ -146,6 +146,7 @@ namespace TiaMcp.Openness.V21
                                 ["mode"] = content.Mode, ["consistent"] = consistentBlock,
                                 ["reason"] = "Protected native system-group derived payload: checksum API can reject generated safety blocks after compilation; identity/modified/protection/consistency metadata remains covered." });
                         else if (content.Mode == "inconsistentMetadataOnly") inconsistentBystanders.Add(block.Path);
+                        else if (content.Mode == "inconsistentTargetGeneratedSource") read.GeneratedSourceTargets.Add(block.Path);
                         else missingProviders.Add(block.Path);
                         blockItems.Add(info);
                     }
@@ -179,11 +180,16 @@ namespace TiaMcp.Openness.V21
                     ChangeHash(scope.ToString(Formatting.None)), locationIndependent);
             }
             // This named kind promises screen-scope equality, not PLC payload or hardware equality.
-            // A regular-screen import cannot write PLC blocks, and an inconsistent unrelated block
+            // A screen, template or pop-up import cannot write PLC blocks, and an inconsistent unrelated block
             // must not force a PLC compile merely to edit a screen. Keep project-state stale guards.
             if (change.Kind == "hmi_classic_screen_edit")
             {
-                string contentHash = HmiEngineeringFingerprint(change, project);
+                // An unmodified project at its prepared save time defers the admission's content proof to the pre-import capture.
+                string contentHash = ClassicScreenAdmissionRules.DeferredContentHash(change.State, change.BaseFingerprint, change.HmiBeforeManifest?.Value<string>("contentHash"),
+                    project.Path.FullName, project.LastModified.ToString("O"), project.IsModified, locationIndependent);
+                if (change.State == "prepared" && change.HmiEvidence != null)
+                    change.HmiEvidence["admissionContentProof"] = contentHash != null ? ClassicScreenAdmissionRules.Deferred : ClassicScreenAdmissionRules.Captured;
+                contentHash = contentHash ?? HmiEngineeringFingerprint(change, project);
                 change.FingerprintCoverage = new JObject { ["policyVersion"] = 1, ["complete"] = false,
                     ["scopePolicy"] = HmiPreservationRules.ClassicScreenPolicy, ["nativeFingerprintBlocks"] = 0,
                     ["limitations"] = new JArray(HmiPreservationRules.ClassicScreenExportNote, "PLC and hardware content is not fingerprinted; project path, last save time and unsaved-state flag are checked.") };
@@ -250,6 +256,7 @@ namespace TiaMcp.Openness.V21
             if (change.Kind == "drive_motor_configure") snapshot["driveMotor"] = Startdrive(() => DriveMotorFingerprint(change, project));
             if (change.Kind == "drive_parameter_set" || change.Kind == "drive_telegram_set" || change.Kind == "drive_motor_configure" || change.Kind == "safety_drive_tags") snapshot["driveObject"] = Startdrive(() => DriveObjectFingerprint(change, project));
             if (change.Kind == "drive_parameter_set") snapshot["driveParameters"] = Startdrive(() => DriveParameterFingerprint(change, project));
+            if (change.Kind == "drive_parameter_copy") snapshot["driveParameterCopy"] = Startdrive(() => DriveParameterCopyFingerprint(change, project));
             if (change.Kind == "drive_telegram_set") snapshot["driveTelegrams"] = Startdrive(() => DriveTelegramFingerprint(change, project));
             // to_connect's telegram form connects to a drive's telegram, so the drive object and its telegrams join the fingerprint.
             if (change.Kind == "to_connect" && change.Payload["telegramType"] != null)
@@ -265,6 +272,7 @@ namespace TiaMcp.Openness.V21
             change.FingerprintCoverage = new JObject { ["policyVersion"] = 2, ["complete"] = false, ["nativeFingerprintBlocks"] = nativeFingerprintBlocks,
                 ["protectedGeneratedPayloadExclusions"] = generatedExclusions, ["blocksWithoutNativeProvider"] = missingProviders,
                 ["inconsistentBlocksMetadataOnly"] = inconsistentBystanders,
+                ["inconsistentTargetsGeneratedSourceBackup"] = content.GeneratedSourceTargets,
                 ["safetyCoverage"] = new JArray(safetyStates.Select(state => new JObject { ["plcPath"] = state["plcPath"].DeepClone(),
                     ["available"] = state["safety"]["available"].DeepClone(), ["signatureCount"] = (state["safety"]["signatures"] as JArray)?.Count ?? 0 })),
                 ["limitations"] = new JArray("Generated payload bytes and unexposed vendor data are not fingerprinted; explicit covered native metadata and available safety signatures are compared.",

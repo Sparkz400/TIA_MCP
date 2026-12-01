@@ -69,19 +69,26 @@ public sealed partial class TiaTools
         => Call("project_save", new { projectName }, cancellationToken);
 
     [McpServerTool(Name = "project_open", Destructive = false, OpenWorld = false)]
-    [Description("Open an exact existing .ap21 project in an empty worker-owned instance: tia_start first, project_close any open project. Does not upgrade, save or download; edit only copies or test projects. readOnly=true refuses exports and mutations. ProjectLocked: open readOnly, use project_open_copy or close it there. UMAC projects need umacUserName, umacUserType (project or global) and a stored umacCredential; no raw passwords, login never retried. Not qualified when protected.")]
+    [Description("Open an exact existing .ap21 project in an empty worker-owned instance: tia_start first, project_close any open project. Does not upgrade, save or download; edit only copies or test projects. readOnly=true refuses exports and mutations. ProjectLocked: open readOnly, use project_open_copy or close it there. UMAC projects need umacUserName, umacUserType and a stored umacCredential; umacUserName alone returns the binding to store locally. Never ask for the password; login never retried. Not qualified when protected.")]
     public Task<CallToolResult> ProjectOpen(string path, CancellationToken cancellationToken, bool readOnly = false,
-        [Description("UMAC user name for a protected project; requires umacCredential.")] string? umacUserName = null,
+        [Description("UMAC user name for a protected project. Without umacCredential the call only returns the exact binding to store.")] string? umacUserName = null,
         [Description("project (default) or global.")] string umacUserType = "project",
         [Description("protected-credential-reference.v1 object holding that user's password.")] JsonElement? umacCredential = null,
         [Description("Credential vault: default or a 32-character lowercase hex name.")] string? vaultName = null)
     {
-        bool login = umacCredential is { ValueKind: not JsonValueKind.Null and not JsonValueKind.Undefined };
-        if (login != (umacUserName is not null)) throw new McpException("umacUserName and umacCredential go together.");
-        if (!login) return Call("project_open", new { path, readOnly }, cancellationToken);
+        var umac = Umac(umacUserName, umacUserType, umacCredential, vaultName);
+        return Call("project_open", umac is null ? new { path, readOnly } : (object)new { path, readOnly, umac }, cancellationToken);
+    }
+
+    // The public UMAC login of project_open, project_retrieve and project_copy; null without one. A user without a credential
+    // asks for the exact binding: the call is refused with it (UmacCredentialRequired) before anything is opened or retrieved.
+    private object? Umac(string? userName, string userType, JsonElement? credential, string? vaultName)
+    {
+        bool reference = credential is { ValueKind: not JsonValueKind.Null and not JsonValueKind.Undefined };
+        if (userName is null) return reference ? throw new McpException("umacCredential needs umacUserName.") : null;
         if (options.TiaVersion == 19) throw new McpException("UMAC project login is V21-only; the V19 adapter opens unprotected projects only.");
-        if (umacUserType is not ("project" or "global")) throw new McpException("umacUserType must be project or global.");
-        return Call("project_open", new { path, readOnly, umac = new { userName = umacUserName, userType = umacUserType, vaultName, reference = umacCredential } }, cancellationToken);
+        if (userType is not ("project" or "global")) throw new McpException("umacUserType must be project or global.");
+        return new { userName, userType, vaultName, reference = reference ? credential : null };
     }
 
     [McpServerTool(Name = "project_archive", Destructive = false, OpenWorld = false)]
@@ -90,9 +97,17 @@ public sealed partial class TiaTools
         => Call("project_archive", new { projectName, mode, artifactDirectory = Path.Combine(options.ArtifactsDirectory, "archives") }, cancellationToken);
 
     [McpServerTool(Name = "project_copy", Destructive = false, OpenWorld = false)]
-    [Description("Copy the saved state of an open project into a new unique directory under the host's copies artifacts, in a worker-owned instance started with tia_start: archive, retrieve as a secondary project, verify name and location, close the copy. The source stays open and is never saved or changed; unsaved source edits are refused. Returns the copy's path and identity plus the archive hash; open it with project_open in a fresh instance.")]
-    public Task<CallToolResult> ProjectCopy(CancellationToken cancellationToken, string? projectName = null)
-        => Call("project_copy", new { projectName, artifactDirectory = Path.Combine(options.ArtifactsDirectory, "copies") }, cancellationToken);
+    [Description("Copy the saved state of an open project into a new unique directory under the host's copies artifacts, in a worker-owned instance started with tia_start: archive, retrieve as a secondary project, verify name and location, close the copy. The source stays open and is never saved or changed; unsaved source edits are refused. Returns the copy's path and identity plus the archive hash; open it with project_open in a fresh instance. A UMAC-protected source needs the umacUserName, umacUserType and umacCredential project_open used.")]
+    public Task<CallToolResult> ProjectCopy(CancellationToken cancellationToken, string? projectName = null,
+        [Description("UMAC user name for a protected source. Without umacCredential the call only returns the exact binding to store.")] string? umacUserName = null,
+        [Description("project (default) or global.")] string umacUserType = "project",
+        [Description("protected-credential-reference.v1 object bound to the source project's path, user and type.")] JsonElement? umacCredential = null,
+        [Description("Credential vault: default or a 32-character lowercase hex name.")] string? vaultName = null)
+    {
+        var umac = Umac(umacUserName, umacUserType, umacCredential, vaultName);
+        string artifactDirectory = Path.Combine(options.ArtifactsDirectory, "copies");
+        return Call("project_copy", umac is null ? new { projectName, artifactDirectory } : (object)new { projectName, artifactDirectory, umac }, cancellationToken);
+    }
 
     [McpServerTool(Name = "plc_compare", ReadOnly = true, Destructive = false, OpenWorld = false)]
     [Description("Offline compare of one PLC's software with exactly one target: another PLC in the same project (targetPlcPath) or a library (libraryId from library_list/library_open). Returns the bounded native compare tree (left/right names, state, detail, children) with explicit truncation. No online compare; states are not runtime equivalence.")]
@@ -106,12 +121,20 @@ public sealed partial class TiaTools
         => Call("project_upgrade", new { path, expectedSha256, artifactDirectory = Path.Combine(options.ArtifactsDirectory, "upgrades") }, cancellationToken);
 
     [McpServerTool(Name = "project_retrieve", Destructive = false, OpenWorld = false)]
-    [Description("Retrieve an exact .zap21 archive with a required SHA-256 into a new unique directory in an empty worker-owned TIA instance. Supports explicit checkpoint recovery after a restart. Never overwrites an existing project.")]
-    public Task<CallToolResult> ProjectRetrieve(string archivePath, string expectedSha256, CancellationToken cancellationToken)
-        => Call("project_retrieve", new { archivePath, expectedSha256, artifactDirectory = Path.Combine(options.ArtifactsDirectory, "recovery") }, cancellationToken);
+    [Description("Retrieve an exact .zap21 archive with a required SHA-256 into a new unique directory in an empty worker-owned TIA instance. Supports explicit checkpoint recovery after a restart. Never overwrites an existing project. A UMAC-protected archive needs umacUserName, umacUserType and a stored umacCredential bound to the archive path; umacUserName alone returns the binding to store locally. Never ask for the password.")]
+    public Task<CallToolResult> ProjectRetrieve(string archivePath, string expectedSha256, CancellationToken cancellationToken,
+        [Description("UMAC user name for a protected archive. Without umacCredential the call only returns the exact binding to store.")] string? umacUserName = null,
+        [Description("project (default) or global.")] string umacUserType = "project",
+        [Description("protected-credential-reference.v1 object bound to the archive path, user and type.")] JsonElement? umacCredential = null,
+        [Description("Credential vault: default or a 32-character lowercase hex name.")] string? vaultName = null)
+    {
+        var umac = Umac(umacUserName, umacUserType, umacCredential, vaultName);
+        string artifactDirectory = Path.Combine(options.ArtifactsDirectory, "recovery");
+        return Call("project_retrieve", umac is null ? new { archivePath, expectedSha256, artifactDirectory } : (object)new { archivePath, expectedSha256, artifactDirectory, umac }, cancellationToken);
+    }
 
     [McpServerTool(Name = "software_inspect", ReadOnly = true, Destructive = false, OpenWorld = false)]
-    [Description("Inspect PLC tag tables, tags/constants, PLC data types, software units and their blocks, bounded, reporting missing or unsupported scope. Filters: groupPath (group names from the top, or a path from groups[]) and namePrefix (case-insensitive); then only matches count against maxItems. include (comma-separated: blocks, tags, constants, types, technology) reads only those sections; compact=true returns tags as name, dataType, logicalAddress.")]
+    [Description("Inspect PLC tag tables, tags/constants, PLC data types, software units and their blocks, bounded, reporting missing or unsupported scope. Filters: groupPath (group names from the top, or a path from groups[]) and namePrefix (case-insensitive; a tag table whose own name does not match lists only its matching tags and constants); then only matches count against maxItems. include (comma-separated: blocks, tags, constants, types, technology) reads only those sections; compact=true returns tags as name, dataType, logicalAddress.")]
     public Task<CallToolResult> SoftwareInspect(CancellationToken cancellationToken, string? projectName = null, string? plcPath = null, int maxItems = 500, string? scopePath = null, string? groupPath = null, string? namePrefix = null,
         string? include = null, bool compact = false)
         => Call("software_inspect", new { projectName, plcPath, scopePath, maxItems = Limit(maxItems), groupPath, namePrefix, include, compact = compact ? true : (bool?)null }, cancellationToken);
@@ -125,6 +148,16 @@ public sealed partial class TiaTools
     [Description("List native PLC documents (PlcDocument below PLC data type groups) of a PLC or exact software scope, bounded by maxItems with explicit truncation. exportPaths exports those exact document paths as SIMATIC SD files with SHA-256 into the artifact directory. No project changes.")]
     public Task<CallToolResult> PlcDocumentInventory(CancellationToken cancellationToken, string? projectName = null, string? plcPath = null, string? scopePath = null, int maxItems = 500, string[]? exportPaths = null)
         => Call("plc_document_inventory", new { projectName, plcPath, scopePath, maxItems = Limit(maxItems), exportPaths, artifactDirectory = ExportDirectory }, cancellationToken);
+
+    [McpServerTool(Name = "plc_tag_references", ReadOnly = true, Destructive = false, OpenWorld = false)]
+    [Description("Find and plan repairs of broken global paths in PLC blocks. mode=report (plcPath; optional blockPaths, maxBlocks, compileChangeId of a plc_compile, limit) reads the inconsistent blocks and the interfaces they name into a capture and lists each unresolved path with block/line locations, counts and unapplied candidates; pass capture to repeat offline. mode=rename (capture, renames {oldPath: newPath}) rewrites only those paths in SCL/STL code, not comments or strings, and returns per block edits, diff and a source_upsert payload; LAD/FBD: noApplyRoute. No project change.")]
+    public Task<CallToolResult> PlcTagReferences(JsonElement request, CancellationToken cancellationToken)
+    {
+        var arguments = System.Text.Json.Nodes.JsonNode.Parse(ObjectArguments(request).GetRawText())!.AsObject();
+        arguments["artifactDirectory"] = ExportDirectory;
+        arguments["changesDirectory"] = Path.Combine(options.ArtifactsDirectory, "changes");
+        return Call("plc_tag_references", arguments, cancellationToken);
+    }
 
     [McpServerTool(Name = "plc_loadable_generate", ReadOnly = true, Destructive = false, OpenWorld = false)]
     [Description("Generate a native loadable file for exact non-unit blockPaths or exact software unitPaths with an explicit target (plc or plcSim) into the artifact directory with SHA-256. Siemens documents loadables only for CPU 1518 and its subtypes from firmware V2.8; other CPUs refuse with UnsupportedCapability, and target_capabilities reports the plc_loadable_generate service per PLC. Refuses inconsistent objects instead of compiling. Never downloads, connects to a PLC/PLCSIM or changes runtime state.")]
@@ -142,9 +175,9 @@ public sealed partial class TiaTools
         => Call("block_interface", new { blockName, blockPath, projectName, plcPath, scopePath, maxItems = Limit(maxItems), artifactDirectory = ExportDirectory }, cancellationToken);
 
     [McpServerTool(Name = "hardware_inspect", ReadOnly = true, Destructive = false, OpenWorld = false)]
-    [Description("Inspect configured hardware attributes, addresses, exposed channels, subnet memberships, native I/O-controller/connector associations, port interconnections and MRP instances (domain, role, ring ports) with exact hardware owners or explicit unresolved coverage, plus GSD identities. Bounded offline observations; no physical wiring inference, network scan or PLC connection. compact=true returns only identity, I/O address ranges and channels per item, without the attribute, network and GSD reads that use up maxItems on a large station.")]
-    public Task<CallToolResult> HardwareInspect(CancellationToken cancellationToken, string? hardwarePath = null, string? projectName = null, int maxItems = 500, bool compact = false)
-        => Call("hardware_inspect", new { hardwarePath, projectName, maxItems = Limit(maxItems), compact = compact ? true : (bool?)null }, cancellationToken);
+    [Description("Inspect configured hardware attributes, addresses, channels, subnets, I/O-controller/connector associations, port interconnections, MRP instances and GSD identities, with exact owners or explicit unresolved coverage. hardwarePath: an item or device path (all its items). Offline only; no wiring inference, scan or PLC connection. compact=true: identity, I/O ranges and channels only (saves maxItems). topology=true: review the IO system of the IO controller at hardwarePath: IO-device port partners, device-replacement options, and devices the compile would warn need a configured topology.")]
+    public Task<CallToolResult> HardwareInspect(CancellationToken cancellationToken, string? hardwarePath = null, string? projectName = null, int maxItems = 500, bool compact = false, bool topology = false)
+        => Call("hardware_inspect", new { hardwarePath, projectName, maxItems = Limit(maxItems), compact = compact ? true : (bool?)null, topology = topology ? true : (bool?)null }, cancellationToken);
 
     [McpServerTool(Name = "connection_inspect", ReadOnly = true, Destructive = false, OpenWorld = false)]
     [Description("List configured communication connections (S7, TCP, UDP, ISO, ISO-on-TCP, FDL, PtP, HMI) from native CommunicationManagement of all hardware or one exact hardwarePath. Each row has type, name, ID, typed properties and local/partner target and interface paths resolved by native object equality. reviewSnapshot is a connection_review before/after snapshot; maxItems bounds rows and truncation is explicit. Offline configuration only; no consumers, resource checks or communication.")]
@@ -167,10 +200,34 @@ public sealed partial class TiaTools
         => Call("plc_alarm_inspect", new { projectName, plcPath, scopePath, maxItems = Limit(maxItems), artifactDirectory = ExportDirectory }, cancellationToken);
 
     [McpServerTool(Name = "drive_observe", ReadOnly = true, Destructive = false, OpenWorld = false)]
-    [Description("Read offline SINAMICS drive objects through Startdrive Openness for one exact drive hardwarePath or all drives, as drive-profile-review v2 snapshots usable as before/after in drive_profile_review. maxItems bounds all rows; parameters page with parameterOffset/nextParameterOffset; parameterNumbers filters exact numbers. Motor/encoder entries only for listed motorDataSets/encoderNumbers. Without Startdrive: UnsupportedCapability. No online access, upload, download or write.")]
+    [Description("Read offline SINAMICS drive objects (Startdrive) of one hardwarePath or every nested item, as drive-profile-review v2 snapshots. maxItems bounds rows; drives page with driveOffset/discovery.nextDriveOffset, parameters with parameterOffset. parameterNumbers filters numbers (p or r; parameterSources names each source). referenceHardwarePath plus one handle compares every drive with that axis (default: motor data and controller settings). Motor/encoder entries only for listed motorDataSets/encoderNumbers. No online access or write.")]
     public Task<CallToolResult> DriveObserve(CancellationToken cancellationToken, string? hardwarePath = null, string? projectName = null, int maxItems = 500,
-        int parameterOffset = 0, int[]? parameterNumbers = null, int[]? motorDataSets = null, int[]? encoderNumbers = null)
-        => Call("drive_observe", new { hardwarePath, projectName, parameterOffset, parameterNumbers, motorDataSets, encoderNumbers, maxItems = Limit(maxItems) }, cancellationToken);
+        int parameterOffset = 0, int[]? parameterNumbers = null, int[]? motorDataSets = null, int[]? encoderNumbers = null, int driveOffset = 0,
+        string? referenceHardwarePath = null, int? referenceDriveObjectNumber = null, int? referenceDriveObjectIndex = null, bool includeComponents = true, bool includeReadParameters = true)
+        => Call("drive_observe", new
+        {
+            hardwarePath,
+            projectName,
+            parameterOffset,
+            parameterNumbers,
+            motorDataSets,
+            encoderNumbers,
+            maxItems = Limit(maxItems),
+            driveOffset,
+            includeComponents,
+            includeReadParameters,
+            reference = DriveReference(referenceHardwarePath, referenceDriveObjectNumber, referenceDriveObjectIndex)
+        }, cancellationToken);
+
+    // The worker checks the handle (exactly one of number and index); the Host only groups the three flat arguments.
+    internal static Dictionary<string, object>? DriveReference(string? hardwarePath, int? number, int? index)
+    {
+        if (hardwarePath == null && number == null && index == null) return null;
+        var reference = new Dictionary<string, object> { ["hardwarePath"] = hardwarePath ?? "" };
+        if (number != null) reference["driveObjectNumber"] = number.Value;
+        if (index != null) reference["driveObjectIndex"] = index.Value;
+        return reference;
+    }
 
     [McpServerTool(Name = "call_graph", ReadOnly = true, Destructive = false, OpenWorld = false)]
     [Description("Build a bounded offline call graph using native cross-references and optional exported call-site evidence. Unresolved, indirect and protected coverage is explicit. This is static evidence, not a running call stack.")]
@@ -211,7 +268,7 @@ public sealed partial class TiaTools
         => Call("fixture_sources", new { language, blockName, artifactDirectory = Path.Combine(options.ArtifactsDirectory, "fixtures") }, cancellationToken);
 
     [McpServerTool(Name = "change_prepare", ReadOnly = true, Destructive = false, OpenWorld = false)]
-    [Description("Prepare an offline engineering change (kind, payload, exact project/PLC targets); writes preview artifacts only, project unchanged. Schema: tia://change-payloads/{kind}. Returns changeId and previewHash for change_apply. Optional intent is recorded, never evaluated; machine safety not verified. RecoveryRequired while another change is unresolved: inspect change_status. Batch kinds take {items:[...]}; one refused item refuses all. Large inputs via sourceRef/xmlRef (2 MiB).")]
+    [Description("Prepare an offline engineering change (kind, payload, exact project/PLC targets); writes preview artifacts only, project unchanged. Schema: tia://change-payloads/{kind}. Returns changeId and previewHash for change_apply. Optional intent is recorded, never evaluated; machine safety not verified. RecoveryRequired while another change is unresolved: inspect change_status. Batch kinds (source_upsert too) take {items:[...]}; one refused item refuses all. hardware_port_connect: a cabling list. source_upsert patch: line edits on a block's generated source. Large inputs via sourceRef/xmlRef (2 MiB).")]
     public async Task<CallToolResult> ChangePrepare(string kind, JsonElement payload, CancellationToken cancellationToken, string? projectName = null, string? plcPath = null, string? scopePath = null, JsonElement? intent = null, bool includeDetails = false,
         [Description(DetailDescription)] string? detail = null)
         => Compacted(await ChangePrepareCore(kind, payload, cancellationToken, projectName, plcPath, scopePath, intent), Level(detail, includeDetails));
@@ -231,7 +288,13 @@ public sealed partial class TiaTools
             catch (Exception error) when (error is BridgeException or IOException or UnauthorizedAccessException)
             { return Failure(error as BridgeException ?? new BridgeException("ArtifactUnavailable", error.Message)); }
         if (kind == "hmi_classic_screen_edit")
-            try { request = ClassicScreenArtifactPayload(payload); }
+            try
+            {
+                var screens = ClassicScreenArtifactPayload(payload);
+                // Every member's XML is now inline; refuse a batch above the bridge request with an ordered split, before sending.
+                TiaMcp.Core.Engineering.ClassicScreenBatchBudget.Require(screens);
+                request = screens;
+            }
             catch (Exception error) when (error is BridgeException or IOException or UnauthorizedAccessException or JsonException or InvalidOperationException or ArgumentException)
             { return Failure(error as BridgeException ?? new BridgeException("HmiCandidateUnavailable", error.Message)); }
         // TiaMcp.Graph targets net10 and cannot load in the net48 worker, so GRAPH documents are validated here before native preparation.
@@ -272,12 +335,15 @@ public sealed partial class TiaTools
         return await Call("change_prepare", new { kind, payload = request, projectName, plcPath, scopePath, intent = intentArgument, artifactDirectory = Path.Combine(options.ArtifactsDirectory, "changes"), pruneStalePreparations = true }, cancellationToken);
     }
 
-    private static bool IsSafetyWrite(string kind, JsonElement payload) => kind is "safety_import_xml" or "safety_fparameter_set" or "safety_drive_tags"
-        // The one generic safety edit: a tag_set that renames a safety tag (it is asked for with safetyAcknowledged).
-        || kind == "tag_set" && payload.ValueKind == JsonValueKind.Object && payload.TryGetProperty("safetyAcknowledged", out _);
+    private static bool IsSafetyWrite(string kind, JsonElement payload) => kind is "safety_import_xml" or "safety_fparameter_set" or "safety_drive_tags" or "safety_fio_status_block_generate"
+        // Every generic safety edit is asked for with safetyAcknowledged: a tag_set that renames or moves a safety-program tag, an F-module
+        // address change through hardware_address_set, and an F-block change through
+        // graphical_operand_set, graphical_network_patch, graphical_network_insert, call_parameter_set, block_import_xml or block_delete.
+        // Any kind that carries the field counts, so a new route can never slip past this gate; the worker refuses it where it does not apply.
+        || payload.ValueKind == JsonValueKind.Object && payload.TryGetProperty("safetyAcknowledged", out _);
 
     [McpServerTool(Name = "change_apply", Destructive = true, OpenWorld = false)]
-    [Description("Apply a prepared offline change exactly once with its previewHash and a unique idempotencyKey. checkpointSave explicitly saves current edits before the recovery archive. A failed hmi_classic_screen_edit attempts one verified in-place restore (rolled_back, not_applied or recovery_required). Never retries the candidate, downloads or changes runtime values. After a lost response inspect change_status. Returns a summary unless includeDetails=true.")]
+    [Description("Apply a prepared offline change exactly once with its previewHash and a unique idempotencyKey. checkpointSave explicitly saves current edits before the recovery archive. A failed hmi_classic_screen_edit attempts one verified in-place restore (rolled_back, not_applied or recovery_required). Never retries the candidate, downloads or changes runtime values. After a lost response inspect change_status. Returns a summary unless includeDetails=true. compile.warningsComplete=false: TIA compiles changes only, so 0 warnings is not \"no warnings\"; editor rebuild all lists all (G-012).")]
     public async Task<CallToolResult> ChangeApply(string changeId, string previewHash, string idempotencyKey, bool checkpointSave, CancellationToken cancellationToken, bool compile = true, bool save = true, bool includeDetails = false,
         [Description(DetailDescription)] string? detail = null)
         => Compacted(await Call("change_apply", new { changeId, previewHash, idempotencyKey, checkpointSave, compile, save }, cancellationToken), Level(detail, includeDetails));
@@ -306,7 +372,7 @@ public sealed partial class TiaTools
     }
 
     [McpServerTool(Name = "change_status", ReadOnly = true, Destructive = false, OpenWorld = false)]
-    [Description("Inspect the journal and known outcome of a prepared/applied change. Do this after a partial failure; never automatically retry a write. Returns the same summary as change_prepare/change_apply; includeDetails=true (or detail=full) returns the full view with the complete preview, payload, compiler messages and readback evidence; detail=standard returns it with HMI preservation artifact maps reduced to a count and hash.")]
+    [Description("Inspect the journal and known outcome of a prepared/applied change. Do this after a partial failure; never automatically retry a write. Returns the same summary as change_prepare/change_apply; includeDetails=true (or detail=full) returns the full view with the complete preview, payload, compiler messages and readback evidence; detail=standard returns it with HMI preservation artifact maps reduced to a count and hash. compile.warningsComplete=false: warnings cover only recompiled objects (G-012).")]
     public async Task<CallToolResult> ChangeStatus(string changeId, CancellationToken cancellationToken, bool includeDetails = false, bool progressOnly = false,
         [Description(DetailDescription)] string? detail = null)
     {
@@ -364,8 +430,10 @@ public sealed partial class TiaTools
             data["progressAvailable"] = true; data["outcomeVerified"] = false; data["automaticRetryAllowed"] = false;
             // #219: equal fingerprints mean nothing new to report; elapsed time of the running phase is recomputed per poll.
             var phases = (data["phases"] as System.Text.Json.Nodes.JsonArray ?? []).OfType<System.Text.Json.Nodes.JsonObject>().ToArray();
+            // A batch change also reports each finished item (batchProgress), so the fingerprint moves with its item count.
+            string batch = data["batchProgress"] is System.Text.Json.Nodes.JsonObject items ? "|items:" + items["stage"] + ":" + items["completedItems"] : "";
             data["phaseFingerprint"] = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(
-                (data["state"]?.ToString() ?? "") + "|" + string.Join(",", phases.Select(p => p["phase"] + ":" + p["state"]))))).ToLowerInvariant()[..16];
+                (data["state"]?.ToString() ?? "") + "|" + string.Join(",", phases.Select(p => p["phase"] + ":" + p["state"])) + batch))).ToLowerInvariant()[..16];
             var running = phases.LastOrDefault(p => p["state"]?.ToString() == "running");
             data["currentPhase"] = running?["phase"]?.ToString();
             if (running?["startedAtUtc"]?.ToString() is string started && DateTimeOffset.TryParse(started, out var since))
@@ -391,9 +459,15 @@ public sealed partial class TiaTools
     private string ExportDirectory => Path.Combine(options.ArtifactsDirectory, "exports");
 
     [McpServerTool(Name = "safety_inspect", ReadOnly = true, Destructive = false, OpenWorld = false)]
-    [Description("Inspect exposed offline safety administration, runtime groups and signatures. Optional block selector requests a per-block signature. Does not unlock, accept or change a safety program.")]
-    public Task<CallToolResult> SafetyInspect(CancellationToken cancellationToken, string? projectName = null, string? plcPath = null, string? blockName = null, string? blockPath = null, int maxItems = 500, string? scopePath = null)
-        => Call("safety_inspect", new { projectName, plcPath, blockName, blockPath, scopePath, maxItems = Limit(maxItems) }, cancellationToken);
+    [Description("Inspect offline safety administration, runtime groups, signatures and reserved F-block number ranges. Optional block selector adds its signature. includeBlocks lists standard blocks in those ranges and F-blocks with runtime-group role; fBlockUsage adds whether each F-block is called from the safety program (candidates, not proof). fioTagCheck matches each I/O operand of the user F-blocks with the hardware (F user data, PROFIsafe frame, standard module, unassigned) and lists unused F-I/O. Never logs in, accepts or changes a safety program.")]
+    public Task<CallToolResult> SafetyInspect(CancellationToken cancellationToken, string? projectName = null, string? plcPath = null, string? blockName = null, string? blockPath = null, int maxItems = 500, string? scopePath = null,
+        bool includeBlocks = false, bool fBlockUsage = false, bool fioTagCheck = false)
+        => Call("safety_inspect", new { projectName, plcPath, blockName, blockPath, scopePath, maxItems = Limit(maxItems), includeBlocks, fBlockUsage, fioTagCheck, artifactDirectory = ExportDirectory }, cancellationToken);
+
+    [McpServerTool(Name = "safety_review", ReadOnly = true, Destructive = false, OpenWorld = false)]
+    [Description("Review one safety program offline: runtime groups, signatures, each user F-block's networks as text with its F-I/O operands (F user data, PROFIsafe frame, standard module, unassigned), acknowledgment sources (F-I/O, F-data, standard data), Safety-instruction outputs such as FDBACK ERROR that reach nothing outside the block, drive PROFIsafe telegram operands, unused F-blocks and F-I/O, and failsafe channel parameters. Summary inline; full record as JSON and text artifacts. Never logs in, compiles, accepts or changes the safety program.")]
+    public Task<CallToolResult> SafetyReview(CancellationToken cancellationToken, string? projectName = null, string? plcPath = null, int maxItems = 50, bool includeChannels = true)
+        => Call("safety_review", new { projectName, plcPath, maxItems = Limit(maxItems), includeChannels, artifactDirectory = ExportDirectory }, cancellationToken);
 
     [McpServerTool(Name = "access_inspect", ReadOnly = true, Destructive = false, OpenWorld = false)]
     [Description("Read offline project UMAC users, UMC users/groups and roles with assigned engineering/device function rights, plus each CPU's access level, access-control/UMC settings, confidential-configuration state and legacy web users with permissions. Never reads passwords, hashes, secrets or private keys. Each observation's identity and snapshot can be passed to access_review. Optional exact hardwarePath narrows CPU rows; bounded by maxItems.")]

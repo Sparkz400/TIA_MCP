@@ -40,7 +40,8 @@ internal static class WrapperToolChecks
         var refused = await tools.DriveInventoryRead(CancellationToken.None, "Project1");
         check(refused.IsError == true && Code(refused) == "NoProjectOpen", "drive_inventory returns a worker refusal as a coded error");
         check(calls.Count == 2 && calls[0].Operation == "drive_observe" && calls[0].Arguments["projectName"]!.GetValue<string>() == "Project1" && calls[0].Arguments["maxItems"]!.GetValue<int>() == 2000 &&
-            calls[0].Arguments["parameterNumbers"]!.ToJsonString() == "[1]" && calls[0].Arguments.Count == 3, "drive_inventory reads the drives of the named project with its fixed bounds");
+            calls[0].Arguments["parameterNumbers"]!.ToJsonString() == "[1]" && calls[0].Arguments["includeComponents"]!.GetValue<bool>() == false
+            && calls[0].Arguments["includeReadParameters"]!.GetValue<bool>() == false && calls[0].Arguments.Count == 5, "drive_inventory reads the drives of the named project with its fixed bounds, without component probes or a ReadParameters pass");
         check(calls[1].Operation == "project_inventory" && calls[1].Arguments["projectName"]!.GetValue<string>() == "Project1" && calls[1].Arguments["maxItems"]!.GetValue<int>() == 2000,
             "drive_inventory reads the inventory of the same project");
         calls.Clear();
