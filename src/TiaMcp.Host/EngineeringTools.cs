@@ -200,10 +200,34 @@ public sealed partial class TiaTools
         => Call("plc_alarm_inspect", new { projectName, plcPath, scopePath, maxItems = Limit(maxItems), artifactDirectory = ExportDirectory }, cancellationToken);
 
     [McpServerTool(Name = "drive_observe", ReadOnly = true, Destructive = false, OpenWorld = false)]
-    [Description("Read offline SINAMICS drive objects through Startdrive Openness for one exact drive hardwarePath or all drives, as drive-profile-review v2 snapshots usable as before/after in drive_profile_review. maxItems bounds all rows; parameters page with parameterOffset/nextParameterOffset; parameterNumbers filters exact numbers. Motor/encoder entries only for listed motorDataSets/encoderNumbers. Without Startdrive: UnsupportedCapability. No online access, upload, download or write.")]
+    [Description("Read offline SINAMICS drive objects (Startdrive) of one hardwarePath or every nested item, as drive-profile-review v2 snapshots. maxItems bounds rows; drives page with driveOffset/discovery.nextDriveOffset, parameters with parameterOffset. parameterNumbers filters numbers (p or r; parameterSources names each source). referenceHardwarePath plus one handle compares every drive with that axis (default: motor data and controller settings). Motor/encoder entries only for listed motorDataSets/encoderNumbers. No online access or write.")]
     public Task<CallToolResult> DriveObserve(CancellationToken cancellationToken, string? hardwarePath = null, string? projectName = null, int maxItems = 500,
-        int parameterOffset = 0, int[]? parameterNumbers = null, int[]? motorDataSets = null, int[]? encoderNumbers = null)
-        => Call("drive_observe", new { hardwarePath, projectName, parameterOffset, parameterNumbers, motorDataSets, encoderNumbers, maxItems = Limit(maxItems) }, cancellationToken);
+        int parameterOffset = 0, int[]? parameterNumbers = null, int[]? motorDataSets = null, int[]? encoderNumbers = null, int driveOffset = 0,
+        string? referenceHardwarePath = null, int? referenceDriveObjectNumber = null, int? referenceDriveObjectIndex = null, bool includeComponents = true, bool includeReadParameters = true)
+        => Call("drive_observe", new
+        {
+            hardwarePath,
+            projectName,
+            parameterOffset,
+            parameterNumbers,
+            motorDataSets,
+            encoderNumbers,
+            maxItems = Limit(maxItems),
+            driveOffset,
+            includeComponents,
+            includeReadParameters,
+            reference = DriveReference(referenceHardwarePath, referenceDriveObjectNumber, referenceDriveObjectIndex)
+        }, cancellationToken);
+
+    // The worker checks the handle (exactly one of number and index); the Host only groups the three flat arguments.
+    internal static Dictionary<string, object>? DriveReference(string? hardwarePath, int? number, int? index)
+    {
+        if (hardwarePath == null && number == null && index == null) return null;
+        var reference = new Dictionary<string, object> { ["hardwarePath"] = hardwarePath ?? "" };
+        if (number != null) reference["driveObjectNumber"] = number.Value;
+        if (index != null) reference["driveObjectIndex"] = index.Value;
+        return reference;
+    }
 
     [McpServerTool(Name = "call_graph", ReadOnly = true, Destructive = false, OpenWorld = false)]
     [Description("Build a bounded offline call graph using native cross-references and optional exported call-site evidence. Unresolved, indirect and protected coverage is explicit. This is static evidence, not a running call stack.")]

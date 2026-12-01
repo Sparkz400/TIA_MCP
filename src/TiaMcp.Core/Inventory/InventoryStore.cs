@@ -12,6 +12,8 @@ public sealed class InventoryStore
     private readonly Dictionary<string, Snapshot> snapshots = new(StringComparer.Ordinal);
     private const long MemoryLimit = 256L * 1024 * 1024;
     private const int RowLimit = 50000;
+    /// <summary>The serialized bytes one page may carry; a page always holds at least one row.</summary>
+    public const int PageByteLimit = 256 * 1024;
 
     public sealed class Snapshot
     {
@@ -70,16 +72,20 @@ public sealed class InventoryStore
         if (count is < 1 or > 200) throw new BridgeException("InvalidRequest", "count must be 1..200.");
         var snapshot = Get(id);
         if (offset < 0 || offset > snapshot.Lines.Length) throw new BridgeException("InvalidCursor", "offset must lie within the snapshot.");
-        var rows = new List<InventoryRow>(); int bytes = 0;
+        var rows = new List<InventoryRow>(); int bytes = 0; bool byteLimit = false;
         for (int i = offset; i < snapshot.Lines.Length && rows.Count < count; i++)
         {
             var size = Encoding.UTF8.GetByteCount(snapshot.Lines[i]);
-            if (rows.Count > 0 && bytes + size > 256 * 1024) break;
+            if (rows.Count > 0 && bytes + size > PageByteLimit) { byteLimit = true; break; }
             rows.Add(JsonSerializer.Deserialize<InventoryRow>(snapshot.Lines[i], Json)!); bytes += size;
         }
         int next = offset + rows.Count;
         long? total = snapshot.Metadata.Coverage.Truncated ? null : snapshot.Lines.Length;
-        return new(snapshot.Metadata, rows.ToArray(), offset, next < snapshot.Lines.Length ? next : null, total, PageTotals.PageCount(total, count));
+        // A page cut by the byte bound can look like a short, complete capture (most likely 81 of several hundred rows of one station,
+        // field report of 1 December 2026); the end reason and the remaining row count say so explicitly.
+        string end = next >= snapshot.Lines.Length ? "end" : byteLimit ? "byteLimit" : "count";
+        return new(snapshot.Metadata, rows.ToArray(), offset, next < snapshot.Lines.Length ? next : null, total, PageTotals.PageCount(total, count),
+            rows.Count, snapshot.Lines.Length - next, end);
     }
 
     private static void Validate(InventoryRow row, string projectPath)

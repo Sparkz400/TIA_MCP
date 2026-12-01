@@ -31,6 +31,7 @@
     <Compile Include="../../src/TiaMcp.Openness.V21/OpennessSession.InspectionValues.cs" Link="OpennessSession.InspectionValues.cs" />
     <Compile Include="../../src/TiaMcp.Openness.V21/OpennessSession.ScanBudget.cs" Link="OpennessSession.ScanBudget.cs" />
     <Compile Include="../../src/TiaMcp.Openness.V21/DeviceCompilation.cs" Link="DeviceCompilation.cs" />
+    <Compile Include="../../src/TiaMcp.Openness.V21/CompileMessageRules.cs" Link="CompileMessageRules.cs" />
     <Compile Include="../../src/TiaMcp.Openness.V21/PlcCompilation.cs" Link="PlcCompilation.cs" />
     <Compile Include="../../src/TiaMcp.Openness.V21/TechnologyBlockMembership.cs" Link="TechnologyBlockMembership.cs" />
     <Compile Include="../../src/TiaMcp.Openness.V21/OpennessSession.DeviceCompilation.cs" Link="OpennessSession.DeviceCompilation.cs" />

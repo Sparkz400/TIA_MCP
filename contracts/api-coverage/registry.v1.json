@@ -3687,6 +3687,12 @@
       ]
     },
     {
+      "featureId": "change.drive_parameter_copy",
+      "obligations": [
+        "D10"
+      ]
+    },
+    {
       "featureId": "change.drive_motor_configure",
       "obligations": [
         "D10"
