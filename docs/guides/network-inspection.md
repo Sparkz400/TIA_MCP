@@ -227,10 +227,12 @@ an IO system must lie there (`AmbiguousTarget` lists them otherwise). The result
 | `notApplicable` | Device replacement is disabled; the topology is listed for review only. |
 | `unknown` | The controller interface does not declare the attribute, or it did not read. |
 | `incomplete` | A partner port did not resolve to a project item, or the bounded walk (1024 interfaces) stopped first. `summary.complete` is then false. |
+| `noPortsListed` | The device's interface lists no ports (`NetworkInterface.Ports`), for example if its ports sit on a bus adapter the interface does not list. No prediction; counted as incomplete. |
 
 The verdict mirrors the compile warning from configured data; it does not read whether an
 IO device's GSD supports device replacement (such a device may not warn), and the device
-compile stays the authority. `maxItems` and `compact` do not apply in this mode.
+compile stays the authority. `maxItems` does not apply in this mode, and `compact: true`
+with `topology: true` is refused (`InvalidRequest`).
 
 **Cabling list: `hardware_port_connect` with `items`.** One change connects a reviewed
 list of links under one checkpoint, one device compile and one save:

@@ -64,6 +64,12 @@ internal static class PnTopologyChecks
         var withUnresolved = PnTopologyRules.Review(unresolved);
         Check(Verdict(withUnresolved, "A") == "incomplete" && !withUnresolved["summary"].Value<bool>("complete"), "A partner outside the resolved project makes the device incomplete and the review incomplete");
 
+        var portless = Input(true);
+        ((JArray)portless["interfaces"]).Add(Interface("G", "ioDevice"));
+        var withPortless = PnTopologyRules.Review(portless);
+        Check(Verdict(withPortless, "G") == "noPortsListed" && withPortless["summary"].Value<int>("wouldWarn") == 1 && !withPortless["summary"].Value<bool>("complete"),
+            "A device interface listing no ports predicts nothing and makes the review incomplete, never wouldWarn");
+
         // Cabling list parsing.
         JObject Items(params JObject[] items) => new JObject { ["items"] = new JArray(items) };
         var byName = new JObject { ["device"] = "D", ["port"] = "Port_1", ["partnerDevice"] = "B", ["partnerPort"] = "PN/Port_2" };

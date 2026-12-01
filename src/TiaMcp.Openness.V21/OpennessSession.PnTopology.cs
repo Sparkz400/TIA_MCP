@@ -129,10 +129,13 @@ namespace TiaMcp.Openness.V21
             var result = new List<PnTopologyRules.PortCandidate>();
             foreach (var entry in hardware)
             {
-                if (entry.Item.GetService<NetworkPort>() == null) continue;
+                var port = entry.Item.GetService<NetworkPort>();
+                if (port == null) continue;
                 var names = new List<string>();
-                string interfaceName = (entry.Item.Parent as DeviceItem)?.Name;
-                IEngineeringInstance cursor = (entry.Item.Parent as DeviceItem)?.Parent;
+                // The port's own interface (NetworkPort.Interface); a bus adapter's port sits under the adapter, not the interface.
+                var owner = port.Interface?.OwnedBy as DeviceItem ?? entry.Item.Parent as DeviceItem;
+                string interfaceName = owner?.Name;
+                IEngineeringInstance cursor = owner?.Parent;
                 for (int depth = 0; cursor != null && depth < 64; depth++, cursor = cursor.Parent)
                 {
                     if (cursor is DeviceItem ancestor) names.Add(ancestor.Name);

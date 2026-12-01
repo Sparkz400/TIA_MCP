@@ -177,12 +177,13 @@ namespace TiaMcp.Openness.V21
                 bool unresolved = ports.Any(port => port.Value<int?>("unresolvedPartners") > 0);
                 bool reachable = reached.Contains(row.Value<string>("path"));
                 string verdict =
-                    unresolved || (!walkComplete && linked && !reachable) ? "incomplete"
+                    ports.Length == 0 ? "noPortsListed"
+                    : unresolved || (!walkComplete && linked && !reachable) ? "incomplete"
                     : replacement == "disabled" ? "notApplicable"
                     : replacement != "enabled" ? "unknown"
                     : !linked ? "wouldWarn"
                     : reachable ? "configured" : "unverified";
-                if (verdict == "wouldWarn") wouldWarn++; else if (verdict == "unverified") unverified++; else if (verdict == "configured") configured++; else if (verdict == "incomplete") incomplete++;
+                if (verdict == "wouldWarn") wouldWarn++; else if (verdict == "unverified") unverified++; else if (verdict == "configured") configured++; else if (verdict == "incomplete" || verdict == "noPortsListed") incomplete++;
                 devices.Add(new JObject
                 {
                     ["deviceName"] = row["deviceName"]?.DeepClone(), ["interfacePath"] = row["path"]?.DeepClone(),
@@ -214,6 +215,7 @@ namespace TiaMcp.Openness.V21
                     ["notApplicable"] = "Device replacement without exchangeable medium is disabled on the controller interface; the topology is reported for review only.",
                     ["unknown"] = "The controller interface does not declare (or did not read) " + DeviceReplacement + "; no prediction is made.",
                     ["incomplete"] = "A partner port did not resolve to a project item, or the bounded walk stopped before it reached the controller; no prediction is made.",
+                    ["noPortsListed"] = "The device interface lists no ports (NetworkInterface.Ports), for example when its ports sit on a bus adapter the interface does not list; no prediction is made. Counted under incomplete.",
                 },
                 ["limitations"] = new JArray(
                     "The prediction mirrors the compile warning from configured data only; the exact compile rule is not published, so the device compile remains the authority.",
