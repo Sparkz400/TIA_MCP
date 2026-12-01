@@ -165,6 +165,20 @@ public static class ChangeResultCompaction
                     row["errors"] = new JsonArray(errors.Take(MaxCompileErrors).Select(m => (JsonNode)new JsonObject { ["path"] = m["path"]?.DeepClone(), ["description"] = Bound(m["description"]?.DeepClone()) }).ToArray());
                     if (errors.Length > MaxCompileErrors) row["errorsTruncated"] = true;
                 }
+                // Findings per module (device compiles): location, hardware path, counts and parameter numbers, without the
+                // message indexes, which point into the full listing of includeDetails.
+                if (t["messageGroups"] is JsonArray groups && groups.Count > 0)
+                {
+                    row["messageGroups"] = new JsonArray(groups.OfType<JsonObject>().Take(MaxCompileErrors).Select(g => (JsonNode)new JsonObject
+                    {
+                        ["location"] = Bound(g["location"]?.DeepClone()),
+                        ["hardwarePath"] = g["hardwarePath"]?.DeepClone(),
+                        ["errorCount"] = g["errorCount"]?.DeepClone(),
+                        ["warningCount"] = g["warningCount"]?.DeepClone(),
+                        ["parameterNumbers"] = Bound(g["parameterNumbers"]?.DeepClone())
+                    }).ToArray());
+                    if (groups.Count > MaxCompileErrors) row["messageGroupsTruncated"] = true;
+                }
                 return (JsonNode)row;
             }).ToArray());
         if (compile["baselineComparison"] is JsonObject baseline)

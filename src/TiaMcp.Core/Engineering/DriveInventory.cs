@@ -12,7 +12,8 @@ public static partial class DriveInventory
     public static async Task<JsonObject> Capture(IBridgeClient bridge, string? projectName, CancellationToken cancellationToken)
     {
         var coverage = new JsonObject(); var blockers = new JsonArray();
-        var (observed, driveError) = await Native("drive_observe", new() { ["projectName"] = projectName, ["maxItems"] = 2000, ["parameterNumbers"] = new JsonArray(1) });
+        // Drive objects and telegrams only: no component probe and no ReadParameters pass for the placeholder parameter number.
+        var (observed, driveError) = await Native("drive_observe", new() { ["projectName"] = projectName, ["maxItems"] = 2000, ["parameterNumbers"] = new JsonArray(1), ["includeComponents"] = false, ["includeReadParameters"] = false });
         var drives = new JsonArray(); bool drivesComplete = false;
         if (driveError is not null)
         {

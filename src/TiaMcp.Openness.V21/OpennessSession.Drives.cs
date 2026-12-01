@@ -41,64 +41,141 @@ namespace TiaMcp.Openness.V21
             int offset = offsetToken == null || offsetToken.Type == JTokenType.Null ? 0
                 : offsetToken.Type == JTokenType.Integer && offsetToken.Value<long>() >= 0 && offsetToken.Value<long>() <= int.MaxValue ? offsetToken.Value<int>()
                 : throw new BridgeException("InvalidRequest", "parameterOffset must be a nonnegative integer.");
+            var driveOffsetToken = args["driveOffset"];
+            int driveOffset = driveOffsetToken == null || driveOffsetToken.Type == JTokenType.Null ? 0
+                : driveOffsetToken.Type == JTokenType.Integer && driveOffsetToken.Value<long>() >= 0 && driveOffsetToken.Value<long>() <= int.MaxValue ? driveOffsetToken.Value<int>()
+                : throw new BridgeException("InvalidRequest", "driveOffset must be a nonnegative integer.");
+            var reference = args["reference"] == null || args["reference"].Type == JTokenType.Null ? null
+                : args["reference"] as JObject ?? throw new BridgeException("InvalidRequest", "reference must be an object with hardwarePath and driveObjectNumber or driveObjectIndex.");
+            string referenceKey = DriveMotorDataRules.ReferenceKey(reference);
             var requested = DriveIntegers(args, "parameterNumbers", int.MaxValue, 4096);
+            // A comparison without parameterNumbers compares the motor data and controller settings, not every parameter.
+            if (requested == null && reference != null) requested = DriveMotorDataRules.DefaultNumbers;
             var numbers = requested == null ? null : new HashSet<int>(requested);
             var motors = DriveIntegers(args, "motorDataSets", ushort.MaxValue, 16);
             var encoders = DriveIntegers(args, "encoderNumbers", ushort.MaxValue, 16);
+            bool includeComponents = DriveFlag(args, "includeComponents"), readParameters = DriveFlag(args, "includeReadParameters");
             var lookup = new ScanBudget(50000);
             var budget = new ScanBudget(Limit(args, 500));
             var warnings = new JArray();
             var drives = new JArray();
-            var seen = new HashSet<DriveObject>();
-            bool matched = false;
-            foreach (var entry in DeviceItems(project, lookup))
+            var components = includeComponents ? new JArray() : null;
+            var probeErrors = new JObject();
+            // Discovery first, bounded on its own: the row budget below pages the detail, never the list of drives.
+            var hosts = DriveHosts(project, lookup, warnings, components, probeErrors);
+            if (!string.IsNullOrWhiteSpace(wanted))
             {
-                if (!string.IsNullOrWhiteSpace(wanted) && !string.Equals(entry.Path, wanted, StringComparison.Ordinal)) continue;
-                matched = true;
-                DriveObjectContainer container;
-                try { container = entry.Item.GetService<DriveObjectContainer>(); }
-                catch (Exception exception) { warnings.Add(InspectionWarning(entry.Path, exception)); continue; }
-                if (container == null)
+                hosts = hosts.Where(host => string.Equals(host.Path, wanted, StringComparison.Ordinal)).ToList();
+                if (hosts.Count == 0)
                 {
-                    if (!string.IsNullOrWhiteSpace(wanted)) throw new BridgeException("UnsupportedCapability", "The selected hardware item exposes no Startdrive DriveObjectContainer service.");
-                    continue;
+                    if (lookup.Truncated) throw new BridgeException("TraversalLimit", "Drive lookup reached its traversal bound; hardwarePath could not be resolved.");
+                    if (components?.Any(component => component.Value<string>("hardwarePath") == wanted) == true || DeviceItems(project, new ScanBudget(50000)).Any(entry => entry.Path == wanted))
+                        throw new BridgeException("UnsupportedCapability", "The selected hardware item exposes no Startdrive DriveObjectContainer service.");
+                    throw new BridgeException("HardwareNotFound", "No hardware item matches hardwarePath.");
                 }
-                var objects = new JArray();
-                drives.Add(new JObject { ["hardwarePath"] = entry.Path, ["name"] = entry.Item.Name, ["typeIdentifier"] = entry.Item.TypeIdentifier, ["driveObjects"] = objects });
-                try
-                {
-                    var all = container.DriveObjects.ToList();
-                    var errors = new Exception[all.Count];
-                    var handles = DriveObjectNumbers(all, errors);
-                    bool byIndex = DriveObjectRules.ByIndex(handles);
-                    for (int i = 0; i < all.Count; i++)
-                    {
-                        if (!seen.Add(all[i])) continue;
-                        if (!budget.Take()) break;
-                        string driveId = DriveObjectRules.DriveId(byIndex, handles[i], i);
-                        if (errors[i] != null) warnings.Add(InspectionWarning(entry.Path + "#" + driveId + "/driveObjectNumber", errors[i]));
-                        objects.Add(ObserveDriveObject(all[i], entry, driveId, byIndex ? null : handles[i], byIndex ? i : (int?)null, numbers, offset, motors, encoders, budget, warnings));
-                    }
-                }
-                catch (Exception exception) { warnings.Add(InspectionWarning(entry.Path, exception)); }
-                if (budget.Truncated) break;
+                components = components == null ? null : new JArray(components.Where(component => component.Value<string>("hardwarePath") == wanted));
             }
-            if (lookup.Truncated) warnings.Add("Hardware lookup reached its 50000-item traversal bound.");
-            if (!matched && !string.IsNullOrWhiteSpace(wanted) && !lookup.Truncated)
-                throw new BridgeException("HardwareNotFound", "No hardware item matches hardwarePath.");
+            if (driveOffset > hosts.Count) throw new BridgeException("InvalidCursor", "driveOffset lies beyond the " + hosts.Count + " discovered drives.");
+            int? nextDriveOffset = null; var unobserved = new JArray(); var compared = new List<JObject>();
+            for (int h = driveOffset; h < hosts.Count; h++)
+            {
+                var host = hosts[h];
+                if (budget.Truncated) { nextDriveOffset = nextDriveOffset ?? h; unobserved.Add(host.Path); continue; }
+                var objects = new JArray();
+                var identity = DriveHostIdentity(host.Item, host.Path);
+                var row = new JObject { ["hardwarePath"] = host.Path, ["name"] = DriveRead(() => host.Item.Name), ["typeIdentifier"] = DriveRead(() => host.Item.TypeIdentifier),
+                    ["devicePath"] = host.DevicePath, ["reachedBy"] = host.ReachedBy, ["identity"] = identity, ["driveObjectsListedAt"] = host.SharedWith, ["driveObjects"] = objects };
+                drives.Add(row);
+                bool complete = true;
+                if (host.ObjectsError != null) { warnings.Add(InspectionWarning(host.Path, host.ObjectsError)); complete = false; }
+                else
+                {
+                    try
+                    {
+                        // Handles come from the whole container, so DO@<index> stays the container position even when objects are listed at another item.
+                        var all = host.Container.DriveObjects.ToList();
+                        var errors = new Exception[all.Count];
+                        var handles = DriveObjectNumbers(all, errors);
+                        bool byIndex = DriveObjectRules.ByIndex(handles);
+                        var entry = new HardwareEntry { Item = host.Item, Path = host.Path };
+                        for (int i = 0; i < all.Count; i++)
+                        {
+                            // Listing every drive, an object shared by several items is reported at the first; an exact
+                            // hardwarePath reports every object of its own container.
+                            if (string.IsNullOrWhiteSpace(wanted) && !host.Objects.Contains(all[i])) continue;
+                            if (!budget.Take()) { complete = false; break; }
+                            string driveId = DriveObjectRules.DriveId(byIndex, handles[i], i);
+                            if (errors[i] != null) warnings.Add(InspectionWarning(host.Path + "#" + driveId + "/driveObjectNumber", errors[i]));
+                            var observed = ObserveDriveObject(all[i], entry, identity, driveId, byIndex ? null : handles[i], byIndex ? i : (int?)null, numbers, offset, motors, encoders, budget, warnings, readParameters);
+                            objects.Add(observed);
+                            if (observed["nextParameterOffset"]?.Type == JTokenType.Integer || observed.Value<bool>("parameterScanTruncated")) complete = false;
+                            if (reference != null)
+                                compared.Add(new JObject { ["key"] = DriveMotorDataRules.Key(host.Path, driveId), ["hardwarePath"] = host.Path, ["driveId"] = driveId,
+                                    ["parameters"] = observed["snapshot"]["parameters"], ["sources"] = observed["parameterSources"],
+                                    ["complete"] = observed["nextParameterOffset"]?.Type != JTokenType.Integer && !observed.Value<bool>("parameterScanTruncated") });
+                        }
+                    }
+                    catch (Exception exception) { warnings.Add(InspectionWarning(host.Path, exception)); complete = false; }
+                }
+                // The budget ran out somewhere in this drive (a telegram or motor entry as well as a parameter): not complete.
+                if (budget.Truncated) complete = false;
+                row["complete"] = complete;
+                if (!complete && budget.Truncated) nextDriveOffset = nextDriveOffset ?? h;
+            }
+            if (lookup.Truncated) warnings.Add("Hardware lookup reached its 50000-item traversal bound; later drives are not discovered.");
             var result = Envelope();
             result["project"] = ProjectInfo(project);
             result["drives"] = drives;
+            result["discovery"] = new JObject { ["drivesDiscovered"] = hosts.Count, ["driveOffset"] = driveOffset, ["drivesReturned"] = drives.Count,
+                ["nextDriveOffset"] = nextDriveOffset, ["unobservedDrives"] = unobserved, ["lookupVisited"] = lookup.Used, ["lookupTruncated"] = lookup.Truncated,
+                ["components"] = components, ["componentsChecked"] = includeComponents, ["componentsTruncated"] = components != null && components.Count >= 2000,
+                ["probeErrors"] = probeErrors.Count == 0 ? null : probeErrors, ["readParametersChecked"] = readParameters,
+                ["basis"] = "Every device item of every device (nested modules and submodules included, and items a device lists only in its Items association) asked for DriveObjectContainer. components lists items without drive objects that expose another Startdrive drive service (DriveItemHardwareModule, ModuleAccessPoint): drive hardware whose drive objects sit at another item. When maxItems ends a page, nextDriveOffset is the first drive not fully observed; pass it as driveOffset." };
             result["parameterOffset"] = offset;
-            result["parameterNumbers"] = args["parameterNumbers"]?.DeepClone();
-            result["reviewFormat"] = "Each driveObjects[].snapshot is a drive-profile-review-request.v2 before/after snapshot for that drive's hardwarePath. driveId is the local handle DO<driveObjectNumber>; on a drive where any drive object number cannot be read, every object reports driveObjectNumber null and driveObjectIndex (its zero-based position in the drive's DriveObjects), and driveId is DO@<driveObjectIndex>.";
+            result["parameterNumbers"] = requested == null ? null : new JArray(requested.OrderBy(n => n));
+            if (reference != null)
+            {
+                // The reference is read on its own, outside the page and the row budget, so it compares on every page and
+                // with a hardwarePath filter; a wrong handle refuses like a change payload's.
+                var referenceRow = DriveReferenceRow(project, reference, numbers);
+                compared.RemoveAll(row => row.Value<string>("key") == referenceKey);
+                compared.Insert(0, referenceRow);
+                result["comparison"] = DriveMotorDataRules.Compare(compared, referenceKey, numbers);
+            }
+            result["reviewFormat"] = "Each driveObjects[].snapshot is a drive-profile-review-request.v2 before/after snapshot for that drive's hardwarePath. driveId is the local handle DO<driveObjectNumber>; on a drive where any drive object number cannot be read, every object reports driveObjectNumber null and driveObjectIndex (its zero-based position in the drive's DriveObjects), and driveId is DO@<driveObjectIndex>. parameterSources says per parameter name whether it is a p- or r-parameter, which composition it was read from and whether it is an offline write candidate.";
             result["warnings"] = warnings;
-            result["completeness"] = InspectionCoverage(budget, warnings, "Offline Startdrive drive objects, DriveObject.Parameters values/units/limits, BICO source references, telegrams with directional byte sizes and Address ranges, and explicitly requested motor/encoder configuration entries.",
-                "Parameter access is reported unknown; Openness does not expose per-parameter write access", "Bits sub-compositions and ReadParameters are not expanded",
+            var completeness = InspectionCoverage(budget, warnings, "Offline Startdrive drive objects, DriveObject.Parameters values/units/limits (requested numbers that Parameters lacks are read from DriveObject.ReadParameters), BICO source references, telegrams with directional byte sizes and Address ranges, and explicitly requested motor/encoder configuration entries.",
+                "Parameter access is reported unknown; Openness does not expose per-parameter write access", "Bits sub-compositions are not expanded; ReadParameters is read only for requested numbers that Parameters lacks",
                 "Telegram addresses use the hardware Address convention (start byte, length in bits); PLC ownership, PKW and hardware identifiers are not resolved",
-                "Drive family and parameter set are not exposed; order number and firmware come from the hosting hardware item's attributes",
-                "Parameters are paged per drive object with parameterOffset; nextParameterOffset marks the first omitted row", "No online values, upload, download or RAM-to-ROM");
+                "Drive family and parameter set are not exposed; order number and firmware come from the nearest item (self, parent items, device) that exposes them",
+                "Parameters are paged per drive object with parameterOffset; nextParameterOffset marks the first omitted row; drives are paged with driveOffset", "No online values, upload, download or RAM-to-ROM");
+            if (lookup.Truncated) { completeness["scopeComplete"] = false; completeness["truncated"] = true; }
+            result["completeness"] = completeness;
             return result;
+        }
+
+        private static bool DriveFlag(JObject args, string name)
+        {
+            var token = args[name];
+            if (token == null || token.Type == JTokenType.Null) return true;
+            return token.Type == JTokenType.Boolean ? token.Value<bool>() : throw new BridgeException("InvalidRequest", name + " must be true or false.");
+        }
+
+        // The reference drive object's rows for the comparison, resolved like a change payload's handle and read in full.
+        private JObject DriveReferenceRow(Project project, JObject reference, HashSet<int> numbers)
+        {
+            DriveObjectRules.Handle(reference);
+            var host = DriveHostAt(project, reference);
+            var objects = host.Container.DriveObjects.ToList();
+            var handles = DriveObjectNumbers(objects, new Exception[objects.Count]);
+            int index = DriveObjectRules.Resolve(reference, handles);
+            bool byIndex = DriveObjectRules.ByIndex(handles);
+            string driveId = DriveObjectRules.DriveId(byIndex, handles[index], index);
+            var observed = ObserveDriveObject(objects[index], new HardwareEntry { Item = host.Item, Path = host.Path }, DriveHostIdentity(host.Item, host.Path), driveId,
+                byIndex ? null : handles[index], byIndex ? index : (int?)null, numbers, 0, null, null, new ScanBudget(50000), new JArray(), true);
+            return new JObject { ["key"] = DriveMotorDataRules.Key(host.Path, driveId), ["hardwarePath"] = host.Path, ["driveId"] = driveId,
+                ["parameters"] = observed["snapshot"]["parameters"], ["sources"] = observed["parameterSources"],
+                ["complete"] = observed["nextParameterOffset"]?.Type != JTokenType.Integer && !observed.Value<bool>("parameterScanTruncated") };
         }
 
         private static int[] DriveIntegers(JObject args, string name, int max, int maxCount)
@@ -122,7 +199,7 @@ namespace TiaMcp.Openness.V21
             return numbers;
         }
 
-        private static JObject ObserveDriveObject(DriveObject driveObject, HardwareEntry entry, string driveId, int? number, int? index, HashSet<int> numbers, int offset, int[] motors, int[] encoders, ScanBudget budget, JArray warnings)
+        private static JObject ObserveDriveObject(DriveObject driveObject, HardwareEntry entry, JObject hostIdentity, string driveId, int? number, int? index, HashSet<int> numbers, int offset, int[] motors, int[] encoders, ScanBudget budget, JArray warnings, bool readParameters)
         {
             var telegrams = new JArray(); var ids = new HashSet<string>(StringComparer.Ordinal); bool telegramsComplete = true;
             try
@@ -135,25 +212,50 @@ namespace TiaMcp.Openness.V21
                 }
             }
             catch (Exception exception) { telegramsComplete = false; warnings.Add(InspectionWarning(entry.Path + "#" + driveId + "/telegrams", exception)); }
-            var parameters = new JArray(); int matched = 0, visited = 0; int? next = null; bool scanTruncated = false;
+            var parameters = new JArray(); var sources = new JObject(); int matched = 0, visited = 0; int? next = null; bool scanTruncated = false;
+            var found = new HashSet<int>();
             try
             {
                 foreach (var parameter in driveObject.Parameters)
                 {
                     if (++visited > 50000) { scanTruncated = true; break; }
                     if (numbers != null && !numbers.Contains(parameter.Number)) continue;
+                    found.Add(parameter.Number);
                     if (matched++ < offset) continue;
                     if (!budget.Take()) { next = matched - 1; break; }
-                    parameters.Add(DriveParameterRow(parameter));
+                    var parameterRow = DriveParameterRow(parameter);
+                    parameters.Add(parameterRow);
+                    sources[parameterRow.Value<string>("name")] = DriveParameterSource(parameterRow, DriveMotorDataRules.FromParameters);
                 }
             }
             catch (Exception exception) { scanTruncated = true; warnings.Add(InspectionWarning(entry.Path + "#" + driveId + "/parameters", exception)); }
+            // A requested number that Parameters does not list (a display parameter, or one Startdrive does not count as
+            // accessible) is read from ReadParameters, in one pass over it filtered like the Parameters scan (scalar and array
+            // parameters alike). A number found in neither is listed missing; a ReadParameters scan Startdrive refuses is
+            // reported with its exception type and never makes the drive coverage partial.
+            var missing = new JArray(); string readError = null; bool readTruncated = false;
+            var absent = numbers == null ? new HashSet<int>() : new HashSet<int>(numbers.Where(n => !found.Contains(n)));
+            if (readParameters && absent.Count > 0 && next == null && !scanTruncated)
+            {
+                var readRows = DriveReadParameterRows(driveObject, absent, out readError, out readTruncated);
+                foreach (var readRow in readRows)
+                {
+                    absent.Remove(readRow.Value<int>("number"));
+                    if (matched++ < offset || next != null) continue;
+                    if (!budget.Take()) { next = matched - 1; continue; }
+                    parameters.Add(readRow);
+                    sources[readRow.Value<string>("name")] = DriveParameterSource(readRow, DriveMotorDataRules.FromReadParameters);
+                }
+            }
+            foreach (int absentNumber in absent.OrderBy(n => n)) missing.Add(absentNumber);
             var row = new JObject
             {
                 ["driveObjectNumber"] = number,
-                ["snapshot"] = new JObject { ["identity"] = DriveIdentity(entry.Item, driveId), ["valueDomain"] = "offline",
+                ["snapshot"] = new JObject { ["identity"] = DriveIdentity(hostIdentity, driveId), ["valueDomain"] = "offline",
                     ["parametersComplete"] = numbers == null && offset == 0 && next == null && !scanTruncated, ["parameters"] = parameters,
                     ["telegramsComplete"] = telegramsComplete, ["telegrams"] = telegrams },
+                ["parameterSources"] = sources, ["parameterNumbersMissing"] = numbers == null ? null : missing,
+                ["readParametersError"] = readError, ["readParametersScanTruncated"] = readTruncated,
                 ["parameterOffset"] = offset, ["nextParameterOffset"] = next, ["parameterScanVisited"] = visited, ["parameterScanTruncated"] = scanTruncated,
                 ["motorConfigurations"] = DriveConfigurations(driveObject, motors, true, budget),
                 ["encoderConfigurations"] = DriveConfigurations(driveObject, encoders, false, budget)
@@ -162,11 +264,47 @@ namespace TiaMcp.Openness.V21
             return row;
         }
 
-        private static JObject DriveIdentity(DeviceItem item, string driveId)
+        // The snapshot identity keeps the drive-profile-review v2 fields; where order number and firmware came from is in the drive row's identity.
+        private static JObject DriveIdentity(JObject hostIdentity, string driveId)
         {
-            string order = DriveAttribute(item, "OrderNumber"), firmware = DriveAttribute(item, "FirmwareVersion");
+            string order = hostIdentity.Value<string>("orderNumber"), firmware = hostIdentity.Value<string>("firmware");
             return new JObject { ["driveId"] = driveId, ["family"] = null, ["orderNumber"] = order, ["firmware"] = firmware, ["parameterSet"] = null,
-                ["unknownReason"] = "Drive family and parameter set are not exposed by drive_observe" + (order == null || firmware == null ? "; the hosting hardware item did not expose OrderNumber/FirmwareVersion" : "") + "." };
+                ["unknownReason"] = "Drive family and parameter set are not exposed by drive_observe" + (order == null || firmware == null ? "; neither the hosting hardware item nor its parent items or device exposed OrderNumber/FirmwareVersion" : "") + "." };
+        }
+
+        private static JObject DriveParameterSource(JObject row, string source)
+        {
+            string name = row.Value<string>("name");
+            bool candidate = DriveMotorDataRules.WriteCandidate(name, source, row["value"]?.Value<string>("kind"), DriveParameterProtected(row.Value<int>("number")), out string reason);
+            return new JObject { ["kind"] = DriveMotorDataRules.Kind(name), ["source"] = source, ["offlineWriteCandidate"] = candidate, ["reason"] = reason };
+        }
+
+        // Every DriveObject.ReadParameters row (array elements included) whose number is wanted, shaped like a Parameters row,
+        // in one bounded pass; Find(number, index) is not used because the index of a scalar parameter is not documented.
+        private static List<JObject> DriveReadParameterRows(DriveObject driveObject, ISet<int> wanted, out string error, out bool truncated)
+        {
+            var rows = new List<JObject>(); error = null; truncated = false; int visited = 0;
+            try
+            {
+                foreach (var parameter in driveObject.ReadParameters)
+                {
+                    if (++visited > 50000) { truncated = true; break; }
+                    if (wanted.Contains(parameter.Number)) rows.Add(DriveReadParameterRow(parameter));
+                }
+            }
+            catch (Exception exception) { error = exception.GetType().Name; }
+            return rows;
+        }
+
+        private static JObject DriveReadParameterRow(ReadDriveParameter parameter)
+        {
+            string unit;
+            try { unit = parameter.Unit; } catch (Exception) { unit = null; }
+            return new JObject { ["name"] = parameter.Name, ["number"] = parameter.Number, ["arrayIndex"] = parameter.ArrayIndex, ["parentName"] = null,
+                ["unit"] = unit, ["access"] = "unknown", ["value"] = DriveValueOf(() => parameter.Value, out _),
+                ["metadata"] = new JObject { ["parameterText"] = DriveRead(() => parameter.ParameterText), ["arrayLength"] = DriveRead(() => parameter.ArrayLength),
+                    ["minValue"] = DriveRead(() => DriveText(parameter.MinValue)), ["maxValue"] = DriveRead(() => DriveText(parameter.MaxValue)),
+                    ["enumValues"] = DriveRead(() => parameter.EnumValueList == null ? null : new JObject(parameter.EnumValueList.Select(pair => new JProperty(pair.Key.ToString(CultureInfo.InvariantCulture), pair.Value)))) } };
         }
 
         private static string DriveAttribute(DeviceItem item, string name)
@@ -187,9 +325,11 @@ namespace TiaMcp.Openness.V21
         }
 
         // Shaped as a drive-profile-review value: scalar, BICO reference or unavailable.
-        private static JObject DriveValue(DriveParameter parameter, out object value)
+        private static JObject DriveValue(DriveParameter parameter, out object value) => DriveValueOf(() => parameter.Value, out value);
+
+        private static JObject DriveValueOf(Func<object> read, out object value)
         {
-            try { value = parameter.Value; }
+            try { value = read(); }
             catch (Exception) { value = null; return new JObject { ["kind"] = "unavailable", ["reason"] = "Native value could not be read." }; }
             if (value is DriveParameter source)
             {
@@ -318,15 +458,16 @@ namespace TiaMcp.Openness.V21
         // fingerprint, so apply refuses StaleRevision when the object's identity changed since prepare.
         private DriveObject ChangeDriveObject(Project project, JObject payload, out JObject identity)
         {
-            var entry = ChangeHardware(project, payload);
             DriveObjectRules.Handle(payload);
-            var container = entry.Item.GetService<DriveObjectContainer>()
-                ?? throw new BridgeException("UnsupportedCapability", "The selected hardware item exposes no Startdrive DriveObjectContainer service.");
-            var objects = container.DriveObjects.ToList();
+            // drive_observe's discovery: a drive reached only through a device's Items association resolves as well.
+            var host = DriveHostAt(project, payload);
+            var objects = host.Container.DriveObjects.ToList();
             var numbers = DriveObjectNumbers(objects, new Exception[objects.Count]);
             int index = DriveObjectRules.Resolve(payload, numbers);
             var driveObject = objects[index];
-            identity = DriveObjectRules.Identity(entry.Path, numbers, index, DriveAttribute(entry.Item, "OrderNumber"), DriveAttribute(entry.Item, "FirmwareVersion"),
+            // Order number and firmware as drive_observe reports them: the nearest item (self, parent items, device) exposing them.
+            var nearest = DriveHostIdentity(host.Item, host.Path);
+            identity = DriveObjectRules.Identity(host.Path, numbers, index, nearest.Value<string>("orderNumber"), nearest.Value<string>("firmware"),
                 DriveRead(() => driveObject.Parameters.Count));
             return driveObject;
         }

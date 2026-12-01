@@ -28630,6 +28630,58 @@
       ]
     },
     {
+      "featureId": "change.drive_parameter_copy",
+      "domain": "drives",
+      "title": "Copy motor data and controller parameters from a reference drive object to other drive objects",
+      "mcpTools": [
+        "change_prepare",
+        "change_apply",
+        "change_status",
+        "change_restore"
+      ],
+      "changeKind": "drive_parameter_copy",
+      "api": {
+        "status": "available",
+        "reasons": [
+          "V21 Startdrive Openness offline write, as drive_parameter_set: DriveObject.Parameters.Find(string), the DriveParameter.Value getter and setter and MinValue/MaxValue, on the source and every target drive object."
+        ]
+      },
+      "implementation": {
+        "status": "partial",
+        "limitations": [
+          "Not natively qualified: offline tests cover the payload rules, the copy status per row and the reference comparison of drive_observe only. The native run on a project with ET 200SP-hosted drives is listed in docs/TODO.md.",
+          "source and 1..32 targets each name hardwarePath and exactly one drive object handle as drive_observe reports it; 1..64 exact p-parameter names (r-parameters refuse with ReadOnlyParameter). Every name must exist in DriveObject.Parameters of the source and of every target.",
+          "Every row of every target is preflighted before the first write: scalar values on both sides (BICO and unavailable values refuse), one native CLR type, the protected numbers of drive_parameter_set (Safety Integrated, commissioning, reset, save, identification, telegram selection, p0340) and the target's declared limits. Rows whose target value already equals the source are not written; a change that would write nothing refuses.",
+          "The identities and listed values of the source and every target are part of the change fingerprint. Apply writes every row, restores the earlier writes when a native setter fails (recovery then required), reads every written row back and records per target every other parameter whose value changed.",
+          "It does not run the motor identification or Startdrive's controller calculation, for which the public V21 API has no member (docs/reference/openness-gaps.md G-014). compile=true compiles every project device that has a compiler service. No online write, download or RAM-to-ROM."
+        ]
+      },
+      "qualification": {
+        "status": "unverified",
+        "evidenceIds": []
+      },
+      "availability": {
+        "status": "conditional",
+        "reasons": [
+          "Requires SINAMICS Startdrive V21 Openness, an offline project and drive objects exposed through DriveObjectContainer."
+        ]
+      },
+      "prerequisites": [
+        "TIA V21 and authorized Windows user for native operations",
+        "SINAMICS Startdrive V21 installed with its Openness assembly",
+        "Applicable native services and project protection state",
+        "A verified recovery checkpoint; compile=true to save"
+      ],
+      "acceptanceCriteria": [
+        "AC-identity",
+        "AC-preserve",
+        "AC-preview",
+        "AC-native",
+        "AC-recovery",
+        "AC-evidence"
+      ]
+    },
+    {
       "featureId": "change.drive_telegram_set",
       "domain": "drives",
       "title": "Change, insert or erase one telegram of an offline drive object",

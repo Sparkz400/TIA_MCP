@@ -4,7 +4,7 @@
   "frozenFrom": {
     "catalog": "contracts/feature-catalog.v1.json",
     "catalogVersion": "0.5.5",
-    "catalogSha256": "69f0501be919c2d287e04ba9576002f058a2013b55655de452185b785784de25",
+    "catalogSha256": "3cef7457bc2df61d0d10ccbace43dfd37cc32ba09034bfabb29be2430454ce2d",
     "ledger": "docs/plans/release-obligations-20261015.json",
     "ledgerSha256": "5ad6d7bbf56bafce83a0016aaa5e48d0fda369dce536f7e1d1c7ec696ba1146d"
   },
@@ -12,19 +12,19 @@
     21
   ],
   "summary": {
-    "features": 499,
+    "features": 500,
     "support": {
       "descoped": 1,
       "limited": 347,
       "shipped": 116,
       "unavailable_target": 12,
-      "unqualified": 23
+      "unqualified": 24
     },
     "cells": {
       "blocked": 72,
       "bound": 2105,
       "descoped": 3,
-      "open": 69
+      "open": 75
     },
     "openCellsByOwner": {
       "D06": {
@@ -34,6 +34,10 @@
       "D09": {
         "role": "Online diagnostics",
         "open": 8
+      },
+      "D10": {
+        "role": "Drives",
+        "open": 6
       },
       "D12": {
         "role": "Security and web",
@@ -26017,6 +26021,54 @@
             "local.drives.index.20261101",
             "local.drives.index-status.20261101"
           ]
+        }
+      ]
+    },
+    {
+      "featureId": "change.drive_parameter_copy",
+      "domain": "drives",
+      "mcpTools": [
+        "change_prepare",
+        "change_apply",
+        "change_status",
+        "change_restore"
+      ],
+      "changeKind": "drive_parameter_copy",
+      "support": "unqualified",
+      "owners": [
+        "D10"
+      ],
+      "evidenceIds": [],
+      "cells": [
+        {
+          "gate": "AC-identity",
+          "status": "open",
+          "evidenceIds": []
+        },
+        {
+          "gate": "AC-preserve",
+          "status": "open",
+          "evidenceIds": []
+        },
+        {
+          "gate": "AC-preview",
+          "status": "open",
+          "evidenceIds": []
+        },
+        {
+          "gate": "AC-native",
+          "status": "open",
+          "evidenceIds": []
+        },
+        {
+          "gate": "AC-recovery",
+          "status": "open",
+          "evidenceIds": []
+        },
+        {
+          "gate": "AC-evidence",
+          "status": "open",
+          "evidenceIds": []
         }
       ]
     },

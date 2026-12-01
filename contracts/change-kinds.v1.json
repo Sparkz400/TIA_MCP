@@ -341,7 +341,7 @@
       "fields": [
         "devicePath"
       ],
-      "description": "Checkpointed compilation of one device's hardware and software, `compile=true`; no other mutation.",
+      "description": "Checkpointed compilation of one device's hardware and software, `compile=true`; no other mutation. Findings carry `location`, `hardwarePath` and `parameters`, grouped per module in `messageGroups` ([compile warnings per axis](drives.md#compile-warnings-per-axis)).",
       "source": "docs/guides/engineering-workflows.md#supported-payloads"
     },
     "drive_motor_configure": {
@@ -349,6 +349,24 @@
       "title": "Project a motor without a Siemens code number into one drive data set",
       "qualification": "verified",
       "documented": false
+    },
+    "drive_parameter_copy": {
+      "featureId": "change.drive_parameter_copy",
+      "title": "Copy motor data and controller parameters from a reference drive object to other drive objects",
+      "qualification": "unverified",
+      "documented": true,
+      "payload": "`source` and each of `targets` (`hardwarePath` plus `driveObjectNumber` or `driveObjectIndex`), `parameters` (exact p-parameter names such as `p0305[0]`)",
+      "fields": [
+        "source",
+        "targets",
+        "hardwarePath",
+        "driveObjectNumber",
+        "driveObjectIndex",
+        "parameters",
+        "p0305"
+      ],
+      "description": "Requires Startdrive. Copies 1..64 p-parameters from the source drive object to 1..32 targets in one change; rows already equal are not written. Every row of every target is preflighted (scalar, one native type, protected numbers, declared limits) before the first write; written rows are read back and side effects recorded per target. No motor identification or controller calculation ([G-014](../reference/openness-gaps.md#g-014-calculate-motor-and-controller-data-of-a-drive-offline)). Not natively qualified. See [drives](drives.md#copy-motor-data-between-axes-drive_parameter_copy).",
+      "source": "docs/guides/engineering-workflows.md#supported-payloads"
     },
     "drive_parameter_set": {
       "featureId": "change.drive_parameter_set",
