@@ -41,6 +41,16 @@ CASES = [
     ("network_configure", {"hardwarePath": "x", "subnetName": "PN", "disconnect": False}, True),
     ("network_configure", {"hardwarePath": "x", "subnetName": "PN", "disconnect": True}, False),
     ("network_mrp_set", {"hardwarePath": "x", "role": "Client", "createDomain": False}, True),
+    # Cabling list (PnTopologyRules.ParseLinks): items only, each end a path or device+port, no unknown field.
+    ("hardware_port_connect", {"items": [{"device": "D", "port": "Port_1", "partnerHardwarePath": "p"}, {"hardwarePath": "a", "partnerDevice": "B", "partnerPort": "PN/Port_2"}]}, True),
+    ("hardware_port_connect", {"items": [{"device": "D", "partnerDevice": "B", "partnerPort": "Port_1"}]}, False),
+    ("hardware_port_connect", {"items": [{"hardwarePath": "a"}]}, False),
+    ("hardware_port_connect", {"items": [{"hardwarePath": "a", "partnerHardwarePath": "b", "cableLength": 5}]}, False),
+    ("hardware_port_connect", {"items": [{"hardwarePath": "a", "partnerHardwarePath": "b"}], "hardwarePath": "c"}, False),
+    ("hardware_port_connect", {"items": []}, False),
+    ("hardware_port_disconnect", {"items": [{"hardwarePath": "a", "partnerHardwarePath": "b"}]}, False),
+    ("hardware_attributes", {"hardwarePath": "x", "attributes": {"DeviceReplacementWithoutExchangeableMedium": False, "OverwriteDeviceNames": False}}, True),
+    ("hardware_attributes", {"hardwarePath": "x", "attributes": {"Failsafe_FSourceAddress": 1}}, False),
     # Graphical edits (EngineeringSources.cs).
     ("graphical_network_insert", {"blockName": "A", "compileUnitXml": "<x/>"}, False),
     ("graphical_network_patch", {"blockName": "A", "networkId": "1"}, False),

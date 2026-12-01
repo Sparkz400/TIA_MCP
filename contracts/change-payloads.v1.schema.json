@@ -3719,7 +3719,9 @@
        "InputDelay",
        "SubstituteValue",
        "DigitalInputDelay",
-       "InterfaceOperatingMode"
+       "InterfaceOperatingMode",
+       "DeviceReplacementWithoutExchangeableMedium",
+       "OverwriteDeviceNames"
       ]
      }
     }
@@ -3740,6 +3742,12 @@
      "attributes": {
       "Comment": "HwComment",
       "Author": "HwAuthor"
+     }
+    },
+    {
+     "hardwarePath": "/projects/Fixture/devices/Station_1/items/PLC_1/items/PROFINET_1",
+     "attributes": {
+      "DeviceReplacementWithoutExchangeableMedium": false
      }
     }
    ]
@@ -4106,35 +4114,152 @@
    ]
   },
   "hardware_port_connect": {
-   "type": "object",
-   "properties": {
-    "hardwarePath": {
-     "type": "string",
-     "minLength": 1,
-     "maxLength": 4096,
-     "description": "hardwarePath from device_inventory."
+   "description": "One link of two exact free ports, or a cabling list in items (PnTopologyRules.cs): 1..100 links, each end an exact port path or a device plus port name; no port twice, no self-loop, every port free. The worker records each resolved path in its item.",
+   "oneOf": [
+    {
+     "type": "object",
+     "properties": {
+      "hardwarePath": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 4096,
+       "description": "hardwarePath from device_inventory."
+      },
+      "partnerHardwarePath": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 4096,
+       "description": "hardwarePath from device_inventory."
+      }
+     },
+     "required": [
+      "hardwarePath",
+      "partnerHardwarePath"
+     ],
+     "additionalProperties": true,
+     "not": {
+      "required": [
+       "items"
+      ]
+     }
     },
-    "partnerHardwarePath": {
-     "type": "string",
-     "minLength": 1,
-     "maxLength": 4096,
-     "description": "hardwarePath from device_inventory."
+    {
+     "type": "object",
+     "properties": {
+      "items": {
+       "type": "array",
+       "minItems": 1,
+       "maxItems": 100,
+       "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+         "hardwarePath": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096,
+          "description": "Exact port item path."
+         },
+         "partnerHardwarePath": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096,
+          "description": "Exact port item path."
+         },
+         "device": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "description": "Device (station) name or the name of an item above the port's interface, such as the IO device's head module."
+         },
+         "port": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512,
+          "description": "Port name (Port_1) or interface/port name (PROFINET interface_1/Port_1) on device."
+         },
+         "partnerDevice": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+         },
+         "partnerPort": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+         }
+        },
+        "allOf": [
+         {
+          "anyOf": [
+           {
+            "required": [
+             "hardwarePath"
+            ]
+           },
+           {
+            "required": [
+             "device",
+             "port"
+            ]
+           }
+          ]
+         },
+         {
+          "anyOf": [
+           {
+            "required": [
+             "partnerHardwarePath"
+            ]
+           },
+           {
+            "required": [
+             "partnerDevice",
+             "partnerPort"
+            ]
+           }
+          ]
+         }
+        ],
+        "dependentRequired": {
+         "device": [
+          "port"
+         ],
+         "port": [
+          "device"
+         ],
+         "partnerDevice": [
+          "partnerPort"
+         ],
+         "partnerPort": [
+          "partnerDevice"
+         ]
+        }
+       }
+      }
+     },
+     "required": [
+      "items"
+     ],
+     "additionalProperties": false
     }
-   },
-   "required": [
-    "hardwarePath",
-    "partnerHardwarePath"
    ],
-   "additionalProperties": true,
-   "not": {
-    "required": [
-     "items"
-    ]
-   },
    "examples": [
     {
      "hardwarePath": "/projects/Fixture/devices/Station_1/items/PLC_1/PROFINET_1/Port_1",
      "partnerHardwarePath": "/projects/Fixture/devices/Station_1/items/Module_1/PROFINET_1/Port_1"
+    },
+    {
+     "items": [
+      {
+       "hardwarePath": "/projects/Fixture/devices/Station_1/items/PLC_1/PROFINET_1/Port_2",
+       "partnerHardwarePath": "/projects/Fixture/devices/Station_2/items/Head_1/PROFINET_1/Port_1"
+      },
+      {
+       "hardwarePath": "/projects/Fixture/devices/Station_2/items/Head_1/PROFINET_1/Port_2",
+       "partnerHardwarePath": "/projects/Fixture/devices/Station_3/items/Head_1/PROFINET_1/Port_1"
+      }
+     ]
     }
    ]
   },
