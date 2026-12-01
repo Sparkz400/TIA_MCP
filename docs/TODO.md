@@ -540,7 +540,7 @@ the code, offline tests only; the causes below are hypotheses until the native c
 - [ ] **Time discovery on a large project:** `drive_observe` now asks every item for three Startdrive services
   (`includeComponents=false` asks for one). Time it on a project with several thousand device items and record
   whether `includeComponents` should default to false.
-- [ ] **Native check of the two routes G-017 has not tried** (added 1 December, offline tests only): the axes are
+- [x] **Native check of the two routes G-017 has not tried** (added 1 December, offline tests only): the axes are
   SIMATIC MICRO-DRIVE F-TM ServoDrive ST modules (6BK1 136-6AB01-0CU0). Read-only, on the module and its submodule:
   `hardware_service_probe` (catalog row `hardware_service_probe`, X10) with `hardwarePath` the module path and
   `includeSubitems:true`, then once with the station's device path; and `cax_export` (cax toolset) with the station's
@@ -551,6 +551,8 @@ the code, offline tests only; the causes below are hypotheses until the native c
   skip the module?), `itemAttributes.matchedItems` and whether any attribute holds motor or controller data. Update
   [G-017](reference/openness-gaps.md#g-017-read-and-write-the-drive-parameters-of-a-simatic-micro-drive-f-tm-servodrive)
   with the result (evidence, or a narrower gap), and add a typed read if a route turns up.
+  Done 1 December on the field project, read-only: no drive-related service and no drive parameter in the CAx
+  export; G-017 stays open with that evidence.
 
 ## Audit follow-ups (25 November)
 
