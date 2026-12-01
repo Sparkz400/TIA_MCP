@@ -203,10 +203,19 @@ public sealed partial class TiaTools
     [Description("Read offline SINAMICS drive objects (Startdrive) of one hardwarePath or every nested item, as drive-profile-review v2 snapshots. maxItems bounds rows; drives page with driveOffset/discovery.nextDriveOffset, parameters with parameterOffset. parameterNumbers filters numbers (p or r; parameterSources names each source). referenceHardwarePath plus one handle compares every drive with that axis (default: motor data and controller settings). Motor/encoder entries only for listed motorDataSets/encoderNumbers. No online access or write.")]
     public Task<CallToolResult> DriveObserve(CancellationToken cancellationToken, string? hardwarePath = null, string? projectName = null, int maxItems = 500,
         int parameterOffset = 0, int[]? parameterNumbers = null, int[]? motorDataSets = null, int[]? encoderNumbers = null, int driveOffset = 0,
-        string? referenceHardwarePath = null, int? referenceDriveObjectNumber = null, int? referenceDriveObjectIndex = null, bool includeComponents = true)
+        string? referenceHardwarePath = null, int? referenceDriveObjectNumber = null, int? referenceDriveObjectIndex = null, bool includeComponents = true, bool includeReadParameters = true)
         => Call("drive_observe", new
         {
-            hardwarePath, projectName, parameterOffset, parameterNumbers, motorDataSets, encoderNumbers, maxItems = Limit(maxItems), driveOffset, includeComponents,
+            hardwarePath,
+            projectName,
+            parameterOffset,
+            parameterNumbers,
+            motorDataSets,
+            encoderNumbers,
+            maxItems = Limit(maxItems),
+            driveOffset,
+            includeComponents,
+            includeReadParameters,
             reference = DriveReference(referenceHardwarePath, referenceDriveObjectNumber, referenceDriveObjectIndex)
         }, cancellationToken);
 

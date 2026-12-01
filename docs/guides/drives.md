@@ -65,7 +65,7 @@ the first item; the other items list no objects and name that item in
 objects that expose another Startdrive drive service (`DriveItemHardwareModule`,
 `ModuleAccessPoint`), with name, type identifier, order number and Startdrive's component
 and type name (at most 2,000, `componentsTruncated`; probes Startdrive refuses on items
-without a drive service are tallied by exception type in `componentProbeErrors`). Such an
+without a drive service and failures of the `Device.Items` association are tallied by exception type in `discovery.probeErrors`). Such an
 item is drive hardware whose drive objects sit at another item or device; on a project where a module in a rack shows up there but in no `drives` row, its
 drive objects are reached elsewhere (see the native check in [TODO](../TODO.md)).
 
@@ -109,10 +109,12 @@ on a given drive; `parameterNumbers` filters by number, so one drive can answer 
 the review format) says for every returned name its `kind` (`p` or `r`), the composition it
 was read from (`Parameters` or `ReadParameters`), whether it is an `offlineWriteCandidate`
 (listed by `Parameters`, a p-parameter, a scalar value, not protected) and why not.
-A requested number that `DriveObject.Parameters` does not list is looked up in
-`DriveObject.ReadParameters` by number and array index (at most 64 elements);
-`parameterNumbersMissing` lists numbers found in neither, and `readParameterErrors` the
-lookups Startdrive refused. For array parameters indexed by motor or drive data set
+The requested numbers that `DriveObject.Parameters` does not list are read in one pass over
+`DriveObject.ReadParameters` (every array element; `includeReadParameters=false` skips it);
+`parameterNumbersMissing` lists numbers found in neither, `readParametersError` names an
+exception Startdrive raised during that pass and `readParametersScanTruncated` a pass cut at
+50,000 rows. p0300 and p0301 (motor type and code) are never `copyCandidates`: changing them
+makes Startdrive recalculate the motor data. For array parameters indexed by motor or drive data set
 (p0305[0], p1460[1]) the array index is the data set number; Openness does not say which
 parameters are indexed that way.
 
@@ -128,8 +130,10 @@ p1717. `comparison.drives` has one row per other observed drive object: `status`
 lacks; a drive with `r0305` where the reference has `p0305[0]` is never matched by
 number), `onlyOnThisDrive`, `notComparable` (BICO or unavailable values) and
 `copyCandidates`, the differing names `drive_parameter_copy` can write. Values compare by
-exact name, CLR type and invariant text. A reference that is not on the observed page
-gives `status: referenceNotObserved`.
+exact name, CLR type and invariant text. The reference is resolved like a change payload's handle and
+read in full on its own, outside the page and `maxItems`, so it compares on every `driveOffset` page and with a
+`hardwarePath` filter; a wrong handle refuses (`DriveObjectNotFound`, `DriveObjectHandleMismatch`).
+With an exact `hardwarePath`, every drive object of that item's container is reported, also those another item lists first.
 
 Motor and encoder configuration entries (`HardwareProjection.GetCurrentMotorConfiguration`
 / `GetCurrentEncoderConfiguration`) are read only for the dataset and encoder
@@ -195,11 +199,11 @@ the write half of the `drive_observe` comparison: take the reference's names fro
 `comparison.drives[].copyCandidates`.
 
 ```json
-{ "source": { "hardwarePath": "/projects/P/devices/PC-System/items/Rack_0/items/X195.1.1", "driveObjectNumber": 2 },
+{ "source": { "hardwarePath": "/projects/P/devices/Station/items/Rack_0/items/Axis_1", "driveObjectNumber": 2 },
   "parameters": ["p0305[0]", "p0318[0]", "p0323[0]", "p0611[0]"],
   "targets": [
-    { "hardwarePath": "/projects/P/devices/PC-System/items/Rack_0/items/X195.2.1", "driveObjectNumber": 2 },
-    { "hardwarePath": "/projects/P/devices/PC-System/items/Rack_0/items/X196.1.1", "driveObjectIndex": 0 } ] }
+    { "hardwarePath": "/projects/P/devices/Station/items/Rack_0/items/Axis_3", "driveObjectNumber": 2 },
+    { "hardwarePath": "/projects/P/devices/Station/items/Rack_0/items/Axis_4", "driveObjectIndex": 0 } ] }
 ```
 
 - Names are exact `DriveObject.Parameters` names with their index; r-parameters refuse

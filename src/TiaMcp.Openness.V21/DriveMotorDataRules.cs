@@ -25,6 +25,20 @@ namespace TiaMcp.Openness.V21
         internal const string FromParameters = "Parameters", FromReadParameters = "ReadParameters";
         internal const int MaxCopyTargets = 32, MaxCopyParameters = 64;
 
+        /// <summary>
+        /// p0300 (motor type) and p0301 (motor code): writing either makes Startdrive recalculate the motor data set, so a copy
+        /// that also writes motor data would read back recalculated values and fail into recovery. They are compared, never
+        /// copy candidates, and drive_parameter_copy refuses them; set them alone with drive_parameter_set first.
+        /// </summary>
+        internal static readonly int[] RecalculatingNumbers = { 300, 301 };
+
+        /// <summary>The parameter number of a SINAMICS name (p0305[0] gives 305), or null.</summary>
+        internal static int? Number(string name)
+        {
+            var match = System.Text.RegularExpressions.Regex.Match(name ?? "", @"^[pr](\d{1,5})(?:\[\d+\])?$");
+            return match.Success ? int.Parse(match.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture) : (int?)null;
+        }
+
         /// <summary>"p" for an adjustable parameter, "r" for a display parameter, from the SINAMICS name (p0305[0], r0305); null otherwise.</summary>
         internal static string Kind(string name)
         {
@@ -104,7 +118,8 @@ namespace TiaMcp.Openness.V21
                     var expected = pair.Value["value"]; var value = row["value"];
                     if (expected?.Value<string>("kind") != "scalar" || value?.Value<string>("kind") != "scalar") { unavailable.Add(pair.Key); continue; }
                     if (JToken.DeepEquals(expected, value)) continue;
-                    bool candidate = drive["sources"]?[pair.Key]?.Value<bool?>("offlineWriteCandidate") == true;
+                    bool candidate = drive["sources"]?[pair.Key]?.Value<bool?>("offlineWriteCandidate") == true
+                        && Array.IndexOf(RecalculatingNumbers, Number(pair.Key) ?? -1) < 0;
                     differences.Add(new JObject { ["name"] = pair.Key, ["number"] = row["number"]?.DeepClone(), ["reference"] = expected.DeepClone(), ["value"] = value.DeepClone(),
                         ["offlineWriteCandidate"] = candidate });
                     if (candidate) copyable.Add(pair.Key);
@@ -161,6 +176,9 @@ namespace TiaMcp.Openness.V21
             if (duplicate != null) throw new BridgeException("InvalidRequest", "Duplicate drive parameter: " + duplicate.Key);
             var notP = list.FirstOrDefault(name => Kind(name) != "p");
             if (notP != null) throw new BridgeException("ReadOnlyParameter", "Only adjustable p-parameters can be copied; " + notP + " is not one.");
+            var recalculating = list.FirstOrDefault(name => Array.IndexOf(RecalculatingNumbers, Number(name) ?? -1) >= 0);
+            if (recalculating != null)
+                throw new BridgeException("InvalidRequest", recalculating + " (motor type or code) makes Startdrive recalculate the motor data; set it alone with drive_parameter_set first, then copy the remaining parameters.");
             var targets = payload["targets"] as JArray;
             if (targets == null || targets.Count == 0 || targets.Count > MaxCopyTargets) throw new BridgeException("InvalidRequest", "targets must list 1.." + MaxCopyTargets + " drive objects.");
             var handles = targets.Select((token, i) => CopyHandle(token, "targets[" + i + "]")).ToArray();

@@ -45,7 +45,11 @@ namespace TiaMcp.Openness.V21
                     foreach (var item in device.Value.Items.ToList())
                         if (!seen.Contains(item)) DriveVisit(item, DriveParentPath(item, device.Key), device.Key, "Device.Items", 0, seen, hosts, lookup, warnings, components, probeErrors);
                 }
-                catch (Exception error) { warnings.Add(InspectionWarning(device.Key + "/Items", error)); }
+                // An extra probe: its failure is tallied, not a warning, so it cannot make an otherwise complete drive read partial.
+                catch (Exception error)
+                {
+                    if (probeErrors != null) { string key = "Device.Items:" + error.GetType().Name; probeErrors[key] = (probeErrors.Value<int?>(key) ?? 0) + 1; }
+                }
             }
             // Several items of one drive can expose containers that list the same drive objects; each object is reported once,
             // at the first item, and the others point there.

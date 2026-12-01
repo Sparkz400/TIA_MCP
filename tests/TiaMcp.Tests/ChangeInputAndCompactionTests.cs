@@ -220,6 +220,19 @@ internal static class ChangeInputAndCompactionTests
         Check.Equal(1, summary["readbackCount"]!.GetValue<int>());
         Check.Equal(true, summary["omitted"]!.AsArray().Any(n => n!.GetValue<string>() == "compileBaseline"));
         if (summary.ToJsonString().Length > 8 * 1024) throw new InvalidOperationException("Summary is not bounded: " + summary.ToJsonString().Length);
+        // Device compile findings per module reach the summary bounded, without the indexes into the full listing.
+        var grouped = view.DeepClone().AsObject();
+        grouped["compile"]!["targets"]![0]!["messageGroups"] = new JsonArray(Enumerable.Range(0, 25).Select(i => (JsonNode)new JsonObject
+        {
+            ["location"] = new JsonArray("Station", "Axis_" + i), ["hardwarePath"] = "/projects/P/devices/Station/items/Rack_0/items/Axis_" + i,
+            ["errorCount"] = 0, ["warningCount"] = 4, ["parameterNumbers"] = new JsonArray(305, 318, 323, 611), ["messageIndexes"] = new JsonArray(1, 2, 3, 4),
+        }).ToArray());
+        var groupedTarget = ChangeResultCompaction.Compact(grouped)!["compile"]!["targets"]![0]!;
+        Check.Equal(ChangeResultCompaction.MaxCompileErrors, groupedTarget["messageGroups"]!.AsArray().Count);
+        Check.Equal(true, groupedTarget["messageGroupsTruncated"]!.GetValue<bool>());
+        Check.Equal("/projects/P/devices/Station/items/Rack_0/items/Axis_0", groupedTarget["messageGroups"]![0]!["hardwarePath"]!.GetValue<string>());
+        Check.Equal(611, groupedTarget["messageGroups"]![0]!["parameterNumbers"]![3]!.GetValue<int>());
+        Check.Equal(null, groupedTarget["messageGroups"]![0]!["messageIndexes"]);
         // Summaries and non-change results are returned unchanged.
         Check.Equal(summary.ToJsonString(), ChangeResultCompaction.Compact(summary)!.ToJsonString());
         var other = new JsonObject { ["items"] = new JsonArray(1, 2) };
