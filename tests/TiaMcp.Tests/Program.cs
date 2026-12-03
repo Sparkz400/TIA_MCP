@@ -312,6 +312,7 @@ internal static partial class Program
             ("Worker translation admission ledgers stay provisional until the default-mode packet", TranslationAdmissionLedgerTests.ProvisionalAndFinalRestrictedLedgers),
             ("Deletion policies and empty group checks fail closed", DependencyRulesTests.DeletionPolicyAndEmptyGroupsFailClosed),
             ("Dependency token scans preserve unresolved evidence", DependencyRulesTests.NativeDependencyTokensAreConservative),
+            ("Dependency scans read block exports above 4 Mi characters", DependencyRulesTests.LargeExportsReachTheDependencyScan),
             ("Dependency exclusion preserves same-name declarations in other owners", DependencyRulesTests.SelectedDeclarationExclusionPreservesOtherOwners),
             ("Graphical patches preserve untouched native content", EngineeringSourcesTests.GraphicalPatchesPreserveUntouchedNativeContent),
             ("Typed exact owners never fall back to names", TypedGraphicalResolutionTests.ExactOwnersNeverFallBackToNames),
