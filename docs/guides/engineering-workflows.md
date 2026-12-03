@@ -500,6 +500,12 @@ refused with `DependencyCoverageIncomplete`; the message names the block and its
 language, protection and consistency. This is deliberate (12 November 2026):
 nothing proves those blocks free of the name.
 
+Each export is read with a bound of 64 Mi characters, the same as `block_interface`
+and `instance_lookup` use for block exports. Until 3 December 2026 the bound was 4 Mi,
+so one large block, such as a language-init FC with thousands of text assignments,
+made every such delete in its PLC fail with `DependencyCoverageIncomplete`
+(`MaxCharactersInDocument`). An export above 64 Mi characters is still refused that way.
+
 ### Fingerprint reuse between changes
 
 A change fingerprint reads the whole project: every device item, software scope and
