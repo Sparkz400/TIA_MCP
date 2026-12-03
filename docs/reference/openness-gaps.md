@@ -66,7 +66,7 @@ records; they were not re-run on those days.
 
 ### G-001: Set the start screen of a Classic HMI
 
-- **Status:** open
+- **Status:** sent (by 2026-12-03, see [Submissions](#submissions))
 - **Area:** HMI Classic
 - **Found:** 2026-10 (recorded in this register 2026-11-11), TIA Portal V21, `Siemens.Engineering.WinCC`
 - **Missing:** A setter for the runtime setting "Start screen" of a Classic HMI
@@ -92,7 +92,7 @@ records; they were not re-run on those days.
 
 ### G-002: Export and import a Unified screen
 
-- **Status:** open
+- **Status:** sent (by 2026-12-03, see [Submissions](#submissions))
 - **Area:** HMI Unified
 - **Found:** 2026-10 (recorded in this register 2026-11-11), TIA Portal V21, `Siemens.Engineering.WinCC` (Unified)
 - **Missing:** `HmiScreen.Export` / an import counterpart. Unified tag tables have a
@@ -113,7 +113,7 @@ records; they were not re-run on those days.
 
 ### G-003: Read the alarms of a Classic HMI
 
-- **Status:** open
+- **Status:** sent (by 2026-12-03, see [Submissions](#submissions))
 - **Area:** HMI Classic
 - **Found:** 2026-10 (recorded in this register 2026-11-11), TIA Portal V21, `Siemens.Engineering.WinCC`
 - **Missing:** A public alarm composition on the Classic `HmiTarget` (discrete and
@@ -132,7 +132,7 @@ records; they were not re-run on those days.
 
 ### G-004: Provision the transfer password of a Unified panel created through Openness
 
-- **Status:** open
+- **Status:** sent (by 2026-12-03, see [Submissions](#submissions))
 - **Area:** HMI Unified
 - **Found:** 2026-10 (recorded in this register 2026-11-11), TIA Portal V21
 - **Missing:** A supported way to complete the encrypted-transfer setup of a Unified
@@ -151,7 +151,7 @@ records; they were not re-run on those days.
 
 ### G-005: Create a drive object in a drive control unit
 
-- **Status:** open
+- **Status:** sent (by 2026-12-03, see [Submissions](#submissions))
 - **Area:** Drives
 - **Found:** 2026-11 (recorded in this register 2026-11-20), TIA Portal V21, `Siemens.Engineering.Startdrive` (`Siemens.Engineering.MC.Drives`)
 - **Missing:** A member that adds or removes a drive object (DO) of a control unit.
@@ -177,7 +177,7 @@ records; they were not re-run on those days.
 
 ### G-006: Set the PKW parameter channel of a drive telegram
 
-- **Status:** open
+- **Status:** sent (by 2026-12-03, see [Submissions](#submissions))
 - **Area:** Drives
 - **Found:** 2026-11-07, TIA Portal V21, `Siemens.Engineering.Startdrive` (`Siemens.Engineering.MC.Drives.Telegram`)
 - **Missing:** A setter or method for the PKW (parameter channel) part of a telegram.
@@ -200,7 +200,7 @@ records; they were not re-run on those days.
 
 ### G-007: Project motor and encoder data on a SINAMICS G120C
 
-- **Status:** open
+- **Status:** sent (by 2026-12-03, see [Submissions](#submissions))
 - **Area:** Drives
 - **Found:** 2026-11-08, TIA Portal V21, `Siemens.Engineering.Startdrive` (`Siemens.Engineering.MC.Drives.DFI.HardwareProjection`)
 - **Missing:** Motor and encoder projection for a SINAMICS G120C PN (6SL3210-1KE21-3AF1,
@@ -225,7 +225,7 @@ records; they were not re-run on those days.
 
 ### G-008: Load a safety program into PLCSIM Advanced through the generated memory card
 
-- **Status:** open
+- **Status:** sent (by 2026-12-03, see [Submissions](#submissions))
 - **Area:** Safety
 - **Found:** 2026-11-01, TIA Portal V21, `Siemens.Engineering` (`Siemens.Engineering.Download.DownloadProvider`), PLCSIM Advanced V8
 - **Missing:** A route that loads an F-CPU's safety program into a simulated CPU.
@@ -253,7 +253,7 @@ records; they were not re-run on those days.
 
 ### G-009: Export or cross-reference the generated F-runtime-group blocks of an F-CPU
 
-- **Status:** open
+- **Status:** sent (by 2026-12-03, see [Submissions](#submissions))
 - **Area:** Safety
 - **Found:** 2026-10-08 (first seen), confirmed 2026-11-12, TIA Portal V21 Update 2, `Siemens.Engineering` (`PlcBlock.Export`, cross-references)
 - **Missing:** A supported way to read the generated F-runtime-group organization block
@@ -289,7 +289,7 @@ records; they were not re-run on those days.
 
 ### G-010: Force values on a PLC or a simulated PLC
 
-- **Status:** open
+- **Status:** sent (by 2026-12-03, see [Submissions](#submissions))
 - **Area:** PLC
 - **Found:** 2026-10-30, TIA Portal V21 Openness, PLCSIM Advanced V8 Runtime API, S7-1500 Web API, S7-1500 OPC UA server
 - **Missing:** Any member that starts or stops forcing of a PLC address. Writes are
@@ -322,7 +322,7 @@ records; they were not re-run on those days.
 
 ### G-011: Read the connection, PLC tag and data type of a Classic HMI tag
 
-- **Status:** open
+- **Status:** sent (by 2026-12-03, see [Submissions](#submissions))
 - **Area:** HMI Classic
 - **Found:** 2026-11-30, TIA Portal V21, `Siemens.Engineering.WinCC`
 - **Missing:** Typed read access to a Classic HMI tag's configuration. The public
@@ -355,7 +355,7 @@ records; they were not re-run on those days.
 
 ### G-012: Compile PLC software completely ("rebuild all")
 
-- **Status:** open
+- **Status:** sent (by 2026-12-03, see [Submissions](#submissions))
 - **Area:** PLC compile
 - **Found:** 2026-11-30, TIA Portal V21, `Siemens.Engineering.Base`
 - **Missing:** A complete compile of PLC software. `ICompilable.Compile()` is the only
@@ -389,7 +389,7 @@ records; they were not re-run on those days.
 
 ### G-013: Identify compiler messages and the symbol they report without parsing UI text
 
-- **Status:** open
+- **Status:** sent (by 2026-12-03, see [Submissions](#submissions))
 - **Area:** PLC
 - **Found:** 2026-11-30, TIA Portal V21, `Siemens.Engineering.Base`
 - **Missing:** A language-independent identity for compiler findings. A
@@ -427,7 +427,7 @@ records; they were not re-run on those days.
 
 ### G-014: Calculate motor and controller data of a drive offline
 
-- **Status:** open
+- **Status:** sent (by 2026-12-03, see [Submissions](#submissions))
 - **Area:** Drives
 - **Found:** 2026-12-01, TIA Portal V21 with SINAMICS Startdrive V21, `Siemens.Engineering.Startdrive`
 - **Missing:** A call that runs Startdrive's offline "calculate controller data"
@@ -483,7 +483,7 @@ records; they were not re-run on those days.
 
 ### G-015: Compile the safety program on its own
 
-- **Status:** open
+- **Status:** sent (by 2026-12-03, see [Submissions](#submissions))
 - **Area:** Safety
 - **Found:** 2026-12-01, TIA Portal V21, `Siemens.Engineering.Safety`, `Siemens.Engineering.Base`
 - **Missing:** A way to compile only the safety program of an F-CPU and to read its
@@ -564,7 +564,7 @@ records; they were not re-run on those days.
   F-parameter signature update.
 ### G-017: Read and write the drive parameters of a SIMATIC MICRO-DRIVE F-TM ServoDrive
 
-- **Status:** open
+- **Status:** sent (by 2026-12-03, see [Submissions](#submissions))
 - **Area:** Drives (ET 200SP technology module)
 - **Found:** 2026-12-01, TIA Portal V21 with Startdrive, `Siemens.Engineering.Base`, `Siemens.Engineering.Startdrive`
 - **Missing:** Any public access to the drive parameters of the ET 200SP SIMATIC MICRO-DRIVE
@@ -614,4 +614,4 @@ records; they were not re-run on those days.
 
 | Date | Sent to | Entries | Reference / reply |
 |---|---|---|---|
-| | | | |
+| by 2026-12-03 | Siemens support request (feature-request PDF) | G-001 to G-015, G-017 (16) | Submitted; no reference recorded |
