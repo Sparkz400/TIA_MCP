@@ -199,9 +199,15 @@ namespace TiaMcp.Openness.V21
         private sealed class SourceToken { internal SourceTokenKind Kind; internal string Text; }
         private sealed class SourceDeclarations { internal string[] Names; internal string Namespace; }
 
+        // The bound of every SimaticML document read here: native block, type and tag-table exports (dependency scans, backups,
+        // readbacks) and checked inputs. 64 Mi characters, as block_interface and instance_lookup read block exports; the former
+        // 4 Mi refused real language-init FCs and with them every delete in their PLC. Requested XML stays bounded upstream
+        // (ChangeText, the bridge request, content-artifact byte limits); a document above this bound is refused, never truncated.
+        internal const long MaxXmlCharacters = 64L * 1024 * 1024;
+
         internal static XDocument ReadXml(string xml)
         {
-            using (var reader = XmlReader.Create(new StringReader(xml), new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, MaxCharactersInDocument = 4 * 1024 * 1024 }))
+            using (var reader = XmlReader.Create(new StringReader(xml), new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, MaxCharactersInDocument = MaxXmlCharacters }))
                 return XDocument.Load(reader, LoadOptions.PreserveWhitespace | LoadOptions.SetLineInfo);
         }
 
