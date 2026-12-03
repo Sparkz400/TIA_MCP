@@ -554,6 +554,27 @@ the code, offline tests only; the causes below are hypotheses until the native c
   Done 1 December on the field project, read-only: no drive-related service and no drive parameter in the CAx
   export; G-017 stays open with that evidence.
 
+## TIA crash on a whole-DB cross-reference query (3 December)
+
+On a field project, `xref_query` with `blockName` set to a large global DB with nested UDT members and `maxItems:400` but no `memberPath` returned `EngineeringError` with
+`Siemens.Engineering.NonRecoverableException`, and the TIA Portal process ended. Nothing was lost: the project had
+been saved before. Six seconds earlier the same DB with `memberPath` had answered normally. Both routes make the same
+native `GetCrossReferences(CrossReferenceFilter.AllObjects)` call (`OpennessSession.cs`, the xref query), so the crash
+is either in the walk of `AddSources` (it reads `UnderlyingObject` and `ReferencedAs` on every source, reference and
+location; the `memberPath` walk does not read the same properties) or in a second native query on the same block
+shortly after the first. That is a hypothesis, not yet checked.
+
+- [ ] **Reproduce on an owned fixture:** a global DB with nested UDTs and a few hundred users; run `xref_query`
+  without `memberPath` twice, then with `memberPath`, with and without a pause in between. Record which call ends
+  TIA. If it is the walk, drop the `UnderlyingObject`/`ReferencedAs` reads from `AddSources` (or read them only on
+  request) and retest.
+- [ ] **Guard until then:** decide whether `xref_query` on a DB target without `memberPath` warns, refuses above a
+  member count, or keeps a smaller default `maxItems`. A crash ends the user's TIA session, so a refusal with a hint
+  to pass `memberPath` is cheaper than the crash.
+- [ ] **memberPath on nested UDT members:** in the same session `memberPath:"IN.Sensors"` on that DB returned no
+  match of any kind, although blocks of the project write members below it. Check `CrossReferenceMemberFilter`
+  against the referenced-as text of a member two or more UDT levels deep and add a test.
+
 ## Audit follow-ups (25 November)
 
 A check of the repository, the installed server and CI on 25 November. Fixed the same day, offline tests only: the
