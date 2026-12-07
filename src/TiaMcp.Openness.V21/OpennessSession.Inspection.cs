@@ -380,9 +380,23 @@ namespace TiaMcp.Openness.V21
             var selected = matches[0];
             var budget = new ScanBudget(Limit(args, 500));
             var warnings = new JArray();
-            var connections = TechnologyConnections(selected.Item, budget, warnings, selected.Path, out var connectionCoverage, new TechnologyReferenceReader(plc.Project, plc.Path));
             string prefix = args.Value<string>("parameterPrefix");
-            var parameters = CaptureTechnologyParameters(selected.Item.Parameters, prefix, budget.Take, InspectionValue, out bool scanTruncated, out int parameterScanVisited);
+            JArray connections, parameters;
+            JObject connectionCoverage;
+            bool scanTruncated;
+            int parameterScanVisited;
+            // A prefix asks for parameters, so they take the item budget first; otherwise the connection rows of an axis could
+            // use up a small maxItems and the requested parameters would come back empty (truncated, but easy to misread).
+            if (!string.IsNullOrEmpty(prefix))
+            {
+                parameters = CaptureTechnologyParameters(selected.Item.Parameters, prefix, budget.Take, InspectionValue, out scanTruncated, out parameterScanVisited);
+                connections = TechnologyConnections(selected.Item, budget, warnings, selected.Path, out connectionCoverage, new TechnologyReferenceReader(plc.Project, plc.Path));
+            }
+            else
+            {
+                connections = TechnologyConnections(selected.Item, budget, warnings, selected.Path, out connectionCoverage, new TechnologyReferenceReader(plc.Project, plc.Path));
+                parameters = CaptureTechnologyParameters(selected.Item.Parameters, prefix, budget.Take, InspectionValue, out scanTruncated, out parameterScanVisited);
+            }
             if (scanTruncated) budget.Truncated = true;
             foreach (var warning in TechnologyParameterWarnings(parameters)) warnings.Add(warning.DeepClone());
             var result = Envelope();

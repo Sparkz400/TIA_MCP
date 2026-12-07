@@ -680,6 +680,7 @@ count += TagAddressChecks.Run();
 count += TagTableRowChecks.Run();
 count += TagBatchChecks.Run();
 count += ChangeBatchChecks.Run();
+count += ChangeIdChecks.Run();
 count += BatchBlockIndexChecks.Run();
 count += BatchSharedScanChecks.Run();
 count += SourcePatchChecks.Run();
