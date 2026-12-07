@@ -67,6 +67,51 @@ namespace TiaMcp.Openness.V21
             return best;
         }
 
+        /// <summary>The text addressing a native source below its parent's text. V21 names a member source with its full
+        /// symbolic text ("DB".Bit, "DB".Bit[45], "DB".IN.Sensors), which is used as it is; a bare member name (Bit[45]) is
+        /// appended to the parent's text. parsed is false when the name is not a member path; it is then kept as one quoted name.</summary>
+        internal static string SourceText(string parentText, string name, out bool parsed)
+        {
+            string text = (name ?? "").Trim();
+            var segments = Parse(text);
+            parsed = segments != null && segments.Length > 0 && segments.All(s => s.Name.Length > 0);
+            if (!parsed) return Join(parentText, "\"" + text.Replace("\"", "") + "\"");
+            if (parentText == null) return text;
+            if (segments.Length == 1) return Join(parentText, text);
+            // Qualified when it starts with the same root as its parent (the queried block); otherwise a relative path.
+            var parent = Parse(parentText);
+            bool qualified = parent != null && parent.Length > 0 && string.Equals(parent[0].Name, segments[0].Name, StringComparison.OrdinalIgnoreCase);
+            return qualified ? text : Join(parentText, text);
+        }
+
+        private static string Join(string parentText, string text) => parentText == null ? text : parentText + "." + text;
+
+        /// <summary>True when the text names the requested member: its names in order, indices ignored. A walk that never meets
+        /// such a source cannot tell an unused member from a source shape it does not understand.</summary>
+        internal bool Addresses(string text)
+        {
+            var segments = string.IsNullOrWhiteSpace(text) ? null : Parse(text.Trim());
+            if (segments == null) return false;
+            for (int start = 0; start + _names.Length <= segments.Length; start++)
+            {
+                int i = 0;
+                while (i < _names.Length && string.Equals(segments[start + i].Name, _names[i], StringComparison.OrdinalIgnoreCase)) i++;
+                if (i == _names.Length) return true;
+            }
+            return false;
+        }
+
+        /// <summary>True when an unparseable native text contains one of the requested member names, so it may concern the member.</summary>
+        internal bool MayConcern(string text) => !string.IsNullOrEmpty(text) && _names.Any(n => text.IndexOf(n, StringComparison.OrdinalIgnoreCase) >= 0);
+
+        /// <summary>Match kind of one native location of a source. A non-empty referenced-as text is the most specific identity
+        /// (it may carry the index); the source text is used when it is empty.</summary>
+        internal string MatchLocation(string sourceText, string referencedAsName)
+        {
+            bool named = (Parse(referencedAsName ?? "")?.Length ?? 0) > 0;
+            return Match(new[] { named ? referencedAsName : sourceText });
+        }
+
         private static int Rank(string kind) => kind == "indirect" ? 1 : kind == "wholeArray" ? 2 : 3;
 
         private string MatchOne(string text)
