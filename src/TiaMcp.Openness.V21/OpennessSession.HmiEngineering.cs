@@ -1042,6 +1042,15 @@ namespace TiaMcp.Openness.V21
             change.Stages.Add(stage == "after-save" ? "hmi_saved_screen_content_verified" : "hmi_unrelated_content_preserved");
         }
 
+        // The after-save evidence of a screen edit taken from the verified "after" capture instead of a fresh read (one full capture
+        // less). Marked as such in the journal; terminal reconciliation accepts it only with this marker (ClassicScreenRecoveryRules).
+        private static void ReuseAfterCaptureAsSaved(EngineeringChange change, JObject verifiedAfter)
+        {
+            change.HmiEvidence["after-save"] = verifiedAfter.DeepClone();
+            change.HmiEvidence["afterSaveCapture"] = ClassicScreenRecoveryRules.ReusedAfterCapture;
+            change.Stages.Add(ClassicScreenRecoveryRules.SavedContentReusedStage);
+        }
+
         // The written-state check alone: a fresh capture in which the edited objects equal their candidates and everything else the
         // compiled pre-import capture. Records no stage or verdict; throws PreservationMismatch with the capture.
         private JObject RequireHmiEngineeringPreservation(EngineeringChange change, Project project, string stage)

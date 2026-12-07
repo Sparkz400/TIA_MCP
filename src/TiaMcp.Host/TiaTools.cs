@@ -287,7 +287,7 @@ public sealed partial class TiaTools(IBridgeClient bridge, HostOptions options)
     }
 
     [McpServerTool(Name = "xref_query", ReadOnly = true, Destructive = false, OpenWorld = false)]
-    [Description("Read native TIA cross-references for an offline block, including call/read/write locations where Siemens supplies them; unresolved coverage is reported. memberPath (relative to the block, e.g. Real[210], Real[200..220] or Station.Downholder.Enable) limits results to those members, each with memberMatch exact, indirect, wholeArray or container; only matches take maxItems. complete=true with no exact rows means no constant-index use.")]
+    [Description("Read native TIA cross-references for an offline block, including call/read/write locations where Siemens supplies them; unresolved coverage is reported. memberPath (relative to the block, e.g. Real[210], Real[200..220] or Station.Downholder.Enable) limits results to those members, each with memberMatch exact, indirect, wholeArray or container; only matches take maxItems. complete=true with no exact rows means no constant-index use; complete=false with incompleteReason memberNotSeen means no native source named the member, so the empty result proves nothing.")]
     public Task<CallToolResult> CrossReferences(CancellationToken cancellationToken, string? blockPath = null, string? blockName = null,
         string? plcPath = null, string? projectName = null, int maxItems = 200, string? scopePath = null, string? memberPath = null)
     {

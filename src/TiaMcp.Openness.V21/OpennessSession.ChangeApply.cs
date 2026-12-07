@@ -461,6 +461,18 @@ namespace TiaMcp.Openness.V21
         private void CaptureTechnologyEvidence(EngineeringChange change)
         {
             if (!new[] { "to_create", "to_parameters", "to_connect", "to_disconnect", "to_child_create" }.Contains(change.Kind)) return;
+            // A batch reads every item's object back; the parent's payload holds only items.
+            if (change.BatchMembers != null)
+            {
+                change.TechnologyAfter = new JObject { ["items"] = new JArray(change.BatchMembers.Select((member, index) =>
+                {
+                    CaptureTechnologyEvidence(member);
+                    var row = member.TechnologyAfter ?? new JObject { ["unresolved"] = true };
+                    row["index"] = index;
+                    return (object)row;
+                }).ToArray()) };
+                return;
+            }
             try
             {
                 var plc = SelectPlc(change.Selector);

@@ -28,15 +28,20 @@ namespace TiaMcp.Openness.V21
         // of one external source into one block group (GenerateBlocksFromSource takes one group, and GroupMismatch refuses a
         // source whose existing blocks sit in different groups), so blocks of different groups need one source each. The
         // items may sit in different groups of one software scope; no block may be declared by two items (RequireDistinctBlocks),
-        // and the native SIMATIC SD route stays a change of its own.
+        // and the native SIMATIC SD route stays a change of its own. to_parameters batches one technology object per item in
+        // the selected PLC (its software root is the batch scope); no object may be named by two items.
         internal static readonly string[] Kinds =
         {
             "constant_set", "tag_create", "constant_create", "tag_delete", "constant_delete",
             "tag_table_create", "tag_table_rename", "block_rename", "block_attributes_set", "type_rename",
             "block_number_set", "group_create", "group_rename", "block_delete",
             "call_parameter_set", "graphical_operand_set", "graphical_network_patch", "graphical_network_insert",
-            "source_upsert",
+            "source_upsert", "to_parameters",
         };
+
+        /// <summary>Kinds whose items edit technology objects: they have no software scope of their own, so the batch takes
+        /// the selected PLC's root as its scope, and two items may not name one object.</summary>
+        internal static bool IsTechnology(string kind) => kind == "to_parameters";
 
         // Structured block edits: each item rewrites one block's exported XML, so items must name different blocks, the
         // preflight re-edits in its own directory, and the native-preservation readback runs once per item.

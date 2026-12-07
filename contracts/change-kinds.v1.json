@@ -1698,7 +1698,7 @@
         "name",
         "parameters"
       ],
-      "description": "Up to 500 scalar TO parameters with known read/write access and explicit native types; see the scalar-write boundary below.",
+      "description": "Up to 500 scalar TO parameters with known read/write access and explicit native types; see the scalar-write boundary below. `items` (1..100, one technology object each, all in the selected PLC) writes several objects under one fingerprint check, checkpoint, compile and save.",
       "source": "docs/guides/engineering-workflows.md#supported-payloads"
     },
     "type_delete": {

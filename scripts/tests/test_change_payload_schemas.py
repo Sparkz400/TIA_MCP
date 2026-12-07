@@ -25,6 +25,13 @@ CASES = [
     ("block_rename", {"items": [{"blockName": "A", "newName": "B"}], "scopePath": None}, True),
     ("tag_table_create", {"tagTableName": "T"}, True),
     ("tag_table_create", {"items": [{"tagTableName": "T"}]}, True),
+    # Technology objects: one object, or items of one object each.
+    ("to_parameters", {"name": "Axis_1", "parameters": {"Modulo.Enable": True}}, True),
+    ("to_parameters", {"items": [{"name": "Axis_1", "parameters": {"Modulo.Enable": True}}, {"technologyPath": "/p/technology/Axis_2", "parameters": {"Modulo.Length": 500}}]}, True),
+    ("to_parameters", {"items": [{"name": "Axis_1"}]}, False),
+    ("to_parameters", {"items": [{"parameters": {"Modulo.Enable": True}}]}, False),
+    ("to_parameters", {"name": "Axis_1", "parameters": {"Modulo.Enable": True}, "items": [{"name": "Axis_2", "parameters": {}}]}, False),
+    ("to_parameters", {"items": [{"name": "Axis_1", "parameters": {}, "items": []}]}, False),
     # Namespaces (ObjectModel.cs): "" is the root namespace; tag tables have none.
     ("type_rename", {"typeName": "T", "newName": "U", "namespace": ""}, True),
     ("tag_delete", {"tagTableName": "T", "memberName": "a", "dependencyPolicy": "rejectReferenced"}, True),

@@ -36,6 +36,14 @@ internal static class ChangeBatchChecks
               && Message(() => ChangeBatchRules.RequireDistinctBlocks(new[] { ("SCL", "", new[] { "A" }), ("SIMATIC_SD", "", new[] { "B" }) })).StartsWith("items[1] uses the SIMATIC_SD route", StringComparison.Ordinal),
               "the SIMATIC SD route stays a change of its own");
 
+        // Technology objects: one object per item, the PLC root as the batch scope.
+        Check(ChangeBatchRules.IsBatch("to_parameters", Batch(new JObject { ["name"] = "Axis_1", ["parameters"] = new JObject { ["Modulo.Enable"] = true } }))
+              && !ChangeBatchRules.IsBatch("to_parameters", new JObject { ["name"] = "Axis_1", ["parameters"] = new JObject() }), "to_parameters batches one technology object per item");
+        Check(ChangeBatchRules.IsTechnology("to_parameters") && !ChangeBatchRules.IsTechnology("block_rename") && !ChangeBatchRules.IsTechnology("to_connect"),
+              "only to_parameters takes the PLC root as its batch scope");
+        foreach (string kind in new[] { "to_connect", "to_disconnect", "to_delete", "to_create" })
+            Check(Refused(() => ChangeBatchRules.IsBatch(kind, Batch(Create("A")))) == "InvalidRequest", kind + " refuses items");
+
         // Shape.
         var members = ChangeBatchRules.Members(new JObject { ["scopePath"] = "/plc", ["items"] = new JArray(Create("A"), Create("B")) });
         Check(members.Length == 2 && members[0].Value<string>("name") == "A" && members.All(m => m.Value<string>("scopePath") == "/plc") && members.All(m => m["items"] == null),
