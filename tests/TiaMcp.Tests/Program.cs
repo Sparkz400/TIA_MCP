@@ -474,6 +474,8 @@ internal static partial class Program
             ("Cross-reference member filter matches array elements by constant index and range", CrossReferenceMemberFilterTests.ArrayElementsMatchByConstantIndexAndRange),
             ("Cross-reference member filter reports indirect, whole-array and container uses separately", CrossReferenceMemberFilterTests.PossibleUsesAreReportedSeparately),
             ("Cross-reference member filter refuses invalid member paths", CrossReferenceMemberFilterTests.InvalidMemberPathsAreRefused),
+            ("Cross-reference member filter finds array elements under qualified native source names", CrossReferenceMemberFilterTests.QualifiedNativeSourceNamesFindArrayElements),
+            ("Cross-reference member filter needs a source of the member before an empty result is complete", CrossReferenceMemberFilterTests.EmptyResultsNeedTheMemberSeen),
             ("Software object filter matches group chains from the top of each area", SoftwareObjectFilterTests.GroupChainsMatchFromTheTopOfEachArea),
             ("Software object filter matches full group paths and name prefixes", SoftwareObjectFilterTests.FullGroupPathsAndNamePrefixes),
             ("Software group paths have their own bound and are omitted with include", SoftwareObjectFilterTests.GroupPathsHaveTheirOwnBound),

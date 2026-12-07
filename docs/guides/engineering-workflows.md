@@ -877,7 +877,9 @@ Only matching locations are returned and counted. Each carries `memberMatch`:
 | `wholeArray` | The array is used without an index, for example passed as a parameter. |
 | `container` | A containing structure, or the whole block, is used as a whole. |
 
-`matchCounts` sums them. Matching uses TIA's referenced-as text of each location and, when that is empty, the member chain of the nested native sources. No `exact` row together with `completeness.complete: true` means no constant-index use; `indirect`, `wholeArray` and `container` rows are possible uses that the offline cross reference cannot resolve. Pointer, ANY and VARIANT accesses are not visible to it at all.
+`matchCounts` sums them. Matching uses TIA's referenced-as text of each location and, when that is empty, the symbolic text of its native source. V21 names member sources with their full text, such as `"Alarms".Bit[45]` below `"Alarms".Bit` below the DB; a bare source name is joined to its parent's. No `exact` row together with `completeness.complete: true` means no constant-index use; `indirect`, `wholeArray` and `container` rows are possible uses that the offline cross reference cannot resolve. Pointer, ANY and VARIANT accesses are not visible to it at all.
+
+An empty result is complete only when the walk met at least one native source that names the member (`completeness.memberSources`) and could read every native text that contains a requested member name. Otherwise `complete` is `false` with `incompleteReason`: `memberNotSeen` (check the spelling against `block_interface`; a member that does not exist and a source shape the filter cannot read look alike), `unparsedNativeText` or `truncated`.
 
 ## Document formats, PLC documents and loadables
 

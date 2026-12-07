@@ -571,9 +571,23 @@ shortly after the first. That is a hypothesis, not yet checked.
 - [ ] **Guard until then:** decide whether `xref_query` on a DB target without `memberPath` warns, refuses above a
   member count, or keeps a smaller default `maxItems`. A crash ends the user's TIA session, so a refusal with a hint
   to pass `memberPath` is cheaper than the crash.
-- [ ] **memberPath on nested UDT members:** in the same session `memberPath:"IN.Sensors"` on that DB returned no
-  match of any kind, although blocks of the project write members below it. Check `CrossReferenceMemberFilter`
-  against the referenced-as text of a member two or more UDT levels deep and add a test.
+- [x] **memberPath on nested UDT members:** in the same session `memberPath:"IN.Sensors"` on that DB returned no
+  match of any kind, although blocks of the project write members below it. Fixed offline on 7 December with the
+  array-element false negative below (same cause: the walk quoted V21's qualified source names again);
+  `CrossReferenceMemberFilterTests` covers members two levels deep. Native confirmation is the item below.
+- [ ] **memberPath false negative on array elements (7 December), native confirmation:** on a field project,
+  `memberPath` `Bit[44..49]`, `Bit[50..53]` and `Bit` on a small global DB with `Bit : Array of Bool` returned 0 rows
+  with `complete: true`, although several FCs write those bits. A whole-DB query on the same small DB showed the
+  shape: member sources named with their full symbolic text (`"DB".Bit` below the DB source, `"DB".Bit[45]` below
+  the array source, path ending in the array) and an empty `referencedAsName`. Fixed offline: qualified source names
+  are used as they are, and an empty result is complete only when a native source names the member
+  (`incompleteReason` `memberNotSeen`, `unparsedNativeText`, `truncated`). Still to do on an owned scratch project
+  with the V21 worker built from this change: a global DB with a Bool array and a two-level UDT member, an SCL FC
+  writing `Bit[45]` and `Bit[46]` by constant index, one writing `Bit[#i]`, and one passing the whole array. Expect
+  `exact` for `Bit[45]`, `Bit[44..49]` and `Bit`, `indirect` and `wholeArray` rows, nothing for `Bit[50..53]` with
+  `complete: true`, and `memberNotSeen` for a misspelled member. Record what V21 puts in `referencedAsName`, which
+  this fix leaves deciding when it is not empty but which no native run has shown filled. Reaches the live Host only
+  after `Package.ps1` and the elevated `Setup-TiaMcp.ps1`.
 
 ## Change apply time on a field project (7 December)
 
