@@ -1162,8 +1162,8 @@
     },
     {
       "path": "src/TiaMcp.Core/Engineering/ChangeArchiveRetention.cs",
-      "sha256": "6ede37c9df38ebfba08088eb3857325aeb102883e08e4e05445889f4743ba144",
-      "bytes": 5149
+      "sha256": "6914c609e4324c33e914ac070286981800e6ee45211b68e73763afa28660a003",
+      "bytes": 5209
     },
     {
       "path": "src/TiaMcp.Core/Engineering/ChangeInputReference.cs",
@@ -10666,8 +10666,8 @@
           "path": "src/TiaMcp.Core/Engineering/ChangeArchiveRetention.cs",
           "name": "Prune",
           "line": 28,
-          "endLine": 63,
-          "sha256": "8e3eaf34a183535ebe25b042f74c172ab65f57beb9fdea60a5144f3bb6157ec0"
+          "endLine": 66,
+          "sha256": "7814cca16b78cd229304d9498aa232bde5b20fecdcc2070d9e972ef24af41fc2"
         },
         {
           "path": "src/TiaMcp.Core/ExportRetention.cs",
@@ -44096,8 +44096,8 @@
         {
           "path": "src/TiaMcp.Core/Engineering/ChangeArchiveRetention.cs",
           "name": "Candidate",
-          "line": 67,
-          "endLine": 84,
+          "line": 70,
+          "endLine": 87,
           "sha256": "4409946ac5c4c3b0a8c98ae34dd6e10de9f7f6653c2be54b78b5cfc2359f6d73"
         },
         {
@@ -80189,8 +80189,8 @@
         {
           "path": "src/TiaMcp.Core/Engineering/ChangeArchiveRetention.cs",
           "name": "Candidate",
-          "line": 67,
-          "endLine": 84,
+          "line": 70,
+          "endLine": 87,
           "sha256": "4409946ac5c4c3b0a8c98ae34dd6e10de9f7f6653c2be54b78b5cfc2359f6d73"
         },
         {

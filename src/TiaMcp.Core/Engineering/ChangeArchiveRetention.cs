@@ -45,7 +45,10 @@ public static class ChangeArchiveRetention
                 // The receipt first: if the delete then fails, the receipt says so and the archive is still there.
                 var receipt = new JsonObject
                 {
-                    ["changeId"] = id, ["archive"] = archive, ["bytes"] = bytes, ["retentionDays"] = retentionDays,
+                    ["changeId"] = id,
+                    ["archive"] = archive,
+                    ["bytes"] = bytes,
+                    ["retentionDays"] = retentionDays,
                     ["prunedAtUtc"] = nowUtc.ToUniversalTime().ToString("O", CultureInfo.InvariantCulture),
                     ["note"] = "The recovery archive of this applied change was deleted by --change-archive-retention-days; change_restore can no longer recover from it.",
                 };
