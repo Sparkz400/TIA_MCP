@@ -195,7 +195,7 @@ public sealed partial class TiaTools
         => Call("hardware_service_probe", new { hardwarePath, projectName, includeSubitems = includeSubitems ? true : (bool?)null, maxItems }, cancellationToken);
 
     [McpServerTool(Name = "technology_read", ReadOnly = true, Destructive = false, OpenWorld = false)]
-    [Description("Inspect offline technology objects and exposed parameters. Select technologyName or technologyPath to inspect a specific object; absent selectors enumerate the PLC's objects.")]
+    [Description("Inspect offline technology objects and exposed parameters. Select technologyName or technologyPath to inspect a specific object; absent selectors enumerate the PLC's objects. With parameterPrefix the matching parameters take maxItems first and the hardware connections get what is left.")]
     public Task<CallToolResult> TechnologyRead(CancellationToken cancellationToken, string? technologyName = null, string? technologyPath = null, string? projectName = null, string? plcPath = null, int maxItems = 500, string? parameterPrefix = null, bool exportXml = false)
         => Call("technology_read", new { technologyName, technologyPath, projectName, plcPath, parameterPrefix, exportXml, maxItems = Limit(maxItems), artifactDirectory = ExportDirectory }, cancellationToken);
 
@@ -377,7 +377,7 @@ public sealed partial class TiaTools
     }
 
     [McpServerTool(Name = "change_status", ReadOnly = true, Destructive = false, OpenWorld = false)]
-    [Description("Inspect the journal and known outcome of a prepared/applied change. Do this after a partial failure; never automatically retry a write. Returns the same summary as change_prepare/change_apply; includeDetails=true (or detail=full) returns the full view with the complete preview, payload, compiler messages and readback evidence; detail=standard returns it with HMI preservation artifact maps reduced to a count and hash. compile.warningsComplete=false: warnings cover only recompiled objects (G-012).")]
+    [Description("Inspect the journal and known outcome of a prepared/applied change after a partial failure; never retry a write automatically. Returns the change_prepare/change_apply summary; includeDetails=true (detail=full) adds the complete preview, payload, compiler messages and readback evidence; detail=standard reduces HMI preservation artifact maps to a count and hash. compile.warningsComplete=false: warnings cover only recompiled objects (G-012). changeId may be a unique prefix of at least 8 hex characters (AmbiguousChangeId lists matches); progressOnly and the other change tools need the full id.")]
     public async Task<CallToolResult> ChangeStatus(string changeId, CancellationToken cancellationToken, bool includeDetails = false, bool progressOnly = false,
         [Description(DetailDescription)] string? detail = null)
     {

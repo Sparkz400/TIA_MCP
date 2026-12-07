@@ -432,6 +432,8 @@ internal static partial class Program
             ("Project upgrade refuses a project folder holding another project or archive", ProjectUpgradeRulesTests.FolderHoldsOneProject),
             ("Project upgrade evidence collection records its own failure and never replaces TIA's outcome", ProjectUpgradeRulesTests.EvidenceNeverReplacesTheOutcome),
             ("Project upgrade reconciliation trusts only a completed receipt of the admitted source at the observed layout", ProjectUpgradeRulesTests.ReceiptProvesOnlyACompletedUpgradeAtTheLayout),
+            ("Change archive retention deletes only archives of applied changes older than the retention, with a receipt", ChangeArchiveRetentionTests.PrunesOnlyOldAppliedArchives),
+            ("Change archive retention refuses an out-of-range period and ignores a missing directory", ChangeArchiveRetentionTests.RefusesOutOfRangeRetentionAndMissingDirectory),
             ("Change input sourceRef inlines an artifact-directory file and records its SHA-256", ChangeInputAndCompactionTests.SourceRefInlinesArtifactFileWithHash),
             ("Change input sourceRef inlines every source_upsert batch item", ChangeInputAndCompactionTests.SourceRefInlinesEveryBatchItem),
             ("A source_upsert patch keeps its unified diff in change summaries", ChangeInputAndCompactionTests.SourcePatchDiffStaysInSummaries),

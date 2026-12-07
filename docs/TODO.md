@@ -195,7 +195,7 @@ its RT application share the station name (CHANGELOG, Fixed).
   prepare and apply refuses with `StaleRevision` at the stale check (new save time), and one edited without saving
   refuses there too (full capture). The pre-import refusal itself needs an edit TIA does not flag in `IsModified`, which
   an ordinary editor edit cannot produce; it stays covered by unit tests only. Also measure whether `after` and
-  `after-save` ever differ: in 40 field applies they never did, which would be the evidence for dropping one of them.
+  `after-save` ever differ: in 40 field applies they never did, nor in 6 more on 7 December; with fingerprint reuse on, `after-save` is now taken from `after` ([7 December](#change-apply-time-on-a-field-project-7-december)).
 - [x] **`device_inventory` without `devicePath` failed with `InventoryFailure`** ("Inventory input or artifact could not
   be processed") on the same project; `hardware_inspect` with the device path (not its item) answered `HardwareNotFound`.
   Most likely cause, found by reading the code on 30 November (not yet confirmed natively): the IE CP and the RT
@@ -588,6 +588,24 @@ shortly after the first. That is a hypothesis, not yet checked.
   `complete: true`, and `memberNotSeen` for a misspelled member. Record what V21 puts in `referencedAsName`, which
   this fix leaves deciding when it is not empty but which no native run has shown filled. Reaches the live Host only
   after `Package.ps1` and the elevated `Setup-TiaMcp.ps1`.
+
+## Change apply time on a field project (7 December)
+
+Six field changes took 4–5.5 minutes each (journal `phaseTimings`): three full project reads of about 33 s
+(prepare, stale revision, outcome), a 22 s checkpoint archive of about 99 MB, and the compiles. Four axes needed
+four `to_parameters` changes (about 16 minutes); one Classic screen binding took four full screen captures (about
+150 s) and two HMI compiles (about 117 s). The change directory held 41 archives, 3.8 GB. Done the same day,
+offline tests only (CHANGELOG): `to_parameters` batches, `--change-archive-retention-days`, the after-save screen
+capture taken from the verified pre-save capture under `--enable-fingerprint-reuse` (the HMI readback gate and the
+checkpoints listed under [14 November](#user-feedback-on-v090-14-november) stay as they are without the option),
+`technology_read` prefix budget, and `change_status` id prefixes. The maintainer chose to turn fingerprint reuse on for
+their own Host through `Start-TiaMcp.ps1 -EnableFingerprintReuse`; the default stays off.
+
+- [ ] **Native check on an owned fixture:** a `to_parameters` batch of two axes (one fingerprint, one archive,
+  `technologyAfter.items` with both, a duplicate object refused at prepare, `before-to.xml` per item not overwritten
+  by the preflight); a screen edit with reuse on shows `afterSaveCapture: "reused-after-capture"` and one capture
+  phase less; `--change-archive-retention-days` deletes only an old applied archive and writes the receipt.
+- [ ] **Measure the saving:** compare `phaseTimings` of the next field changes with reuse on against those above.
 
 ## Audit follow-ups (25 November)
 
