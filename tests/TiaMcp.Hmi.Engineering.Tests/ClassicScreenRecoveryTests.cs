@@ -103,6 +103,23 @@ static class ClassicScreenRecoveryTests
             other = Journal(); other["preview"]["payload"]["operation"] = "scalar_property_set"; Reject(() => ClassicScreenRecoveryRules.TerminalManifest(other));
             other = Journal(); other.Remove("afterFingerprint"); Reject(() => ClassicScreenRecoveryRules.TerminalManifest(other));
         });
+        check("Classic recovery accepts a saved capture reused from the verified after capture only with its marker", () => {
+            JObject Reused()
+            {
+                var journal = Journal();
+                var stages = (JArray)journal["stages"];
+                stages.Remove(stages.First(s => (string)s == "hmi_saved_screen_content_verified"));
+                stages.Add(ClassicScreenRecoveryRules.SavedContentReusedStage);
+                journal["hmiEvidence"]["after"] = Manifest();
+                journal["hmiEvidence"]["afterSaveCapture"] = ClassicScreenRecoveryRules.ReusedAfterCapture;
+                return journal;
+            }
+            ClassicScreenRecoveryRules.TerminalManifest(Reused());
+            var unmarked = Reused(); ((JObject)unmarked["hmiEvidence"]).Remove("afterSaveCapture"); Reject(() => ClassicScreenRecoveryRules.TerminalManifest(unmarked));
+            var noAfter = Reused(); ((JObject)noAfter["hmiEvidence"]).Remove("after"); Reject(() => ClassicScreenRecoveryRules.TerminalManifest(noAfter));
+            var noStage = Reused(); var list = (JArray)noStage["stages"]; list.Remove(list.First(s => (string)s == ClassicScreenRecoveryRules.SavedContentReusedStage));
+            Reject(() => ClassicScreenRecoveryRules.TerminalManifest(noStage));
+        });
         check("Classic recovery refuses new compiler errors, changed warnings and incomplete diagnostics", () => {
             foreach (string failure in new[] { "error", "warning", "truncated", "missingBaseline", "missingTarget" }) {
                 var journal = Journal(); var compile = (JObject)journal["compile"];

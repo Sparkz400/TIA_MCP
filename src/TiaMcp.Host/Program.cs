@@ -54,6 +54,21 @@ try
             builder.Logging.AddProvider(clientLogging);
             builder.Services.AddSingleton(options);
             BuildIdentity.Capture(options.WorkerPath, options.SimulatorWorkerPath);
+            if (options.ChangeArchiveRetentionDays is int retentionDays)
+            {
+                // Off the startup path: listing and deleting large archives must not delay the MCP handshake.
+                string changes = Path.Combine(options.ArtifactsDirectory, "changes");
+                _ = Task.Run(() =>
+                {
+                    try
+                    {
+                        var pruned = TiaMcp.Core.Engineering.ChangeArchiveRetention.Prune(changes, retentionDays, DateTime.UtcNow);
+                        Console.Error.WriteLine($"ChangeArchiveRetention: deleted {pruned.Pruned.Count} recovery archive(s), {pruned.PrunedBytes / (1024 * 1024)} MiB, of applied changes older than {retentionDays} days; kept {pruned.Kept}; errors {pruned.Errors.Count}.");
+                        foreach (var error in pruned.Errors) Console.Error.WriteLine("ChangeArchiveRetention: " + error);
+                    }
+                    catch (Exception error) { Console.Error.WriteLine("ChangeArchiveRetention failed: " + error.Message); }
+                });
+            }
             if (options.AddInHandoff) builder.Services.AddHostedService<AddInHandoffService>();
             builder.Services.AddSingleton<TiaMcp.Core.Inventory.InventoryStore>();
             builder.Services.AddSingleton<PhysicalRuntimeSessions>();

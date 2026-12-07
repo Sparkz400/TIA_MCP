@@ -8322,39 +8322,106 @@
    ]
   },
   "to_parameters": {
-   "allOf": [
+   "oneOf": [
     {
-     "$ref": "#/$defs/common.technologySelector"
-    }
-   ],
-   "type": "object",
-   "properties": {
-    "parameters": {
+     "allOf": [
+      {
+       "$ref": "#/$defs/common.technologySelector"
+      }
+     ],
      "type": "object",
-     "maxProperties": 500,
-     "additionalProperties": {
-      "type": [
-       "string",
-       "number",
-       "boolean"
-      ]
-     }
+     "properties": {
+      "parameters": {
+       "type": "object",
+       "maxProperties": 500,
+       "additionalProperties": {
+        "type": [
+         "string",
+         "number",
+         "boolean"
+        ]
+       }
+      },
+      "items": {
+       "type": "null"
+      }
+     },
+     "required": [
+      "parameters"
+     ]
+    },
+    {
+     "type": "object",
+     "properties": {
+      "items": {
+       "type": "array",
+       "minItems": 1,
+       "maxItems": 100,
+       "items": {
+        "allOf": [
+         {
+          "$ref": "#/$defs/common.technologySelector"
+         }
+        ],
+        "type": "object",
+        "properties": {
+         "parameters": {
+          "type": "object",
+          "maxProperties": 500,
+          "additionalProperties": {
+           "type": [
+            "string",
+            "number",
+            "boolean"
+           ]
+          }
+         },
+         "items": false
+        },
+        "required": [
+         "parameters"
+        ]
+       }
+      },
+      "scopePath": {
+       "type": [
+        "string",
+        "null"
+       ],
+       "maxLength": 4096
+      }
+     },
+     "required": [
+      "items"
+     ],
+     "additionalProperties": false
     }
-   },
-   "required": [
-    "parameters"
    ],
-   "not": {
-    "required": [
-     "items"
-    ]
-   },
+   "description": "One technology object, or a batch: items (1..100 payloads of this kind, each naming a different technology object of the selected PLC, no nesting) sharing one fingerprint check, checkpoint archive, compile and save.",
    "examples": [
     {
      "technologyPath": "/projects/Fixture/plc/CPU/technology/Pid_1",
      "parameters": {
       "Config.OutputUpperLimit": 70.0
      }
+    },
+    {
+     "items": [
+      {
+       "name": "Axis_1",
+       "parameters": {
+        "Modulo.Enable": true,
+        "Modulo.Length": 500.0
+       }
+      },
+      {
+       "name": "Axis_2",
+       "parameters": {
+        "Modulo.Enable": true,
+        "Modulo.Length": 500.0
+       }
+      }
+     ]
     }
    ]
   },

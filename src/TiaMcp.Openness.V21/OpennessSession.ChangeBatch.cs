@@ -64,6 +64,7 @@ namespace TiaMcp.Openness.V21
                 JObject row;
                 try { row = PrepareEngineeringMutation(member, project); }
                 catch (Exception error) { throw BatchItemFailure(error, index, "The whole change is refused; nothing was written."); }
+                TechnologyBatchScope(member);
                 row["index"] = index;
                 row["payload"] = PreviewPayload(member);
                 rows.Add(row);
@@ -121,6 +122,7 @@ namespace TiaMcp.Openness.V21
                 if (probe.Payload["scopePath"] == null) probe.Payload["scopePath"] = change.ScopePath;
                 try { PrepareEngineeringMutation(probe, project); }
                 catch (Exception error) { throw BatchItemFailure(error, index, "The preflight of all items refused the change before any item was written."); }
+                TechnologyBatchScope(probe);
                 if (probe.ScopePath != change.ScopePath)
                     throw new BridgeException("PreviewStale", "items[" + index + "] resolves to another software scope than at preparation. No item was written.");
                 probes.Add(probe);
@@ -184,6 +186,13 @@ namespace TiaMcp.Openness.V21
             }
         }
 
+        // A technology item has no software scope of its own; the selected PLC's software root is the batch's one scope, so
+        // items of one PLC batch and the scope check above holds. The PLC comes from the shared selector of the batch.
+        private void TechnologyBatchScope(EngineeringChange member)
+        {
+            if (ChangeBatchRules.IsTechnology(member.Kind) && member.ScopePath == null) member.ScopePath = SelectPlc(member.Selector).Path;
+        }
+
         private static BridgeException BatchItemFailure(Exception error, int index, string outcome)
         {
             var bridge = error as BridgeException;
@@ -215,6 +224,7 @@ namespace TiaMcp.Openness.V21
                 case "block_rename": case "block_attributes_set": case "block_number_set": case "block_delete": return "block\n" + member.Namespace + "\n" + member.BlockNames[0];
                 case "type_rename": return "type\n" + member.Namespace + "\n" + member.ObjectNames[0];
                 case "tag_table_rename": return "tagTable\n" + member.ObjectNames[0];
+                case "to_parameters": return "technology\n" + member.TechnologyPath;
                 case "group_rename": return ChangeBatchRules.GroupTarget(member.Kind, member.Payload);
                 default: return null;
             }

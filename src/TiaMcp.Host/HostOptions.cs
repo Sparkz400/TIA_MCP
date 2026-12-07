@@ -32,6 +32,8 @@ public sealed record HostOptions(string WorkerPath, string ArtifactsDirectory, s
     public bool LibraryIntegrateApply { get; init; } = true;
     // Off by default: reuse relies on TIA's save state, which is not verified for edits made by hand in the TIA user interface.
     public bool FingerprintReuse { get; init; }
+    // Off (null) by default: --change-archive-retention-days N deletes the recovery archive of applied changes older than N days at startup (ChangeArchiveRetention).
+    public int? ChangeArchiveRetentionDays { get; init; }
     internal TiaMcp.Core.AddIns.AddInEnrollment? AddInEnrollment { get; init; }
     // Deliberately excluded from normal feature/catalog advertisements.
     public bool ComponentQualification { get; init; }
@@ -71,6 +73,7 @@ public sealed record HostOptions(string WorkerPath, string ArtifactsDirectory, s
         var libraryIntegrateApply = true;
         var enableLibraryIntegrateApplyGiven = false;
         var fingerprintReuse = false;
+        int? changeArchiveRetentionDays = null;
         TiaMcp.Core.AddIns.AddInEnrollment? addInEnrollment = null;
 #if OFFLINE_PACKAGE
         var noNativeWorkers = true;
@@ -160,6 +163,11 @@ public sealed record HostOptions(string WorkerPath, string ArtifactsDirectory, s
                 case "--timeout-seconds": timeout = ParseSeconds(option, args[i]); break;
                 case "--long-timeout-seconds": longTimeout = ParseSeconds(option, args[i]); break;
                 case "--queue-timeout-seconds": queueTimeout = ParseSeconds(option, args[i]); break;
+                case "--change-archive-retention-days":
+                    if (changeArchiveRetentionDays is not null || !int.TryParse(args[i], System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var days)
+                        || days < TiaMcp.Core.Engineering.ChangeArchiveRetention.MinimumDays || days > TiaMcp.Core.Engineering.ChangeArchiveRetention.MaximumDays)
+                        throw new ArgumentException("--change-archive-retention-days takes " + TiaMcp.Core.Engineering.ChangeArchiveRetention.MinimumDays + ".." + TiaMcp.Core.Engineering.ChangeArchiveRetention.MaximumDays + " days, once.");
+                    changeArchiveRetentionDays = days; break;
                 default: throw new ArgumentException("Unknown option: " + option);
             }
         }
@@ -204,7 +212,7 @@ public sealed record HostOptions(string WorkerPath, string ArtifactsDirectory, s
             try { remote = TiaMcp.Core.VersionControl.GitRemote.Parse(gitRemote, gitAllowNetworkRemote); }
             catch (BridgeException error) { throw new ArgumentException("--git-remote: " + error.Message); }
         }
-        return new HostOptions(worker, artifacts, api, timeout, diagnose, simulator, simulatorApi) { PhysicalPlcOnline = physicalPlcOnline, CheckOpennessRegistration = checkOpennessRegistration, UaClientIdentity = uaClientIdentity, AddInHandoff = addInHandoff, LibraryIntegrateApply = libraryIntegrateApply, FingerprintReuse = fingerprintReuse, AddInEnrollment = addInEnrollment, NoNativeWorkers = noNativeWorkers, Toolsets = toolsets, GitExecutable = gitExecutable, GitRemote = remote, LibraryLimits = libraryLimits, ComponentQualification = componentQualification, TestSuiteScopeProbe = testSuiteScopeProbe, TestSuiteQualification = testSuiteQualification, TranslationQualification = translationQualification, SafetyFParameterDiscovery = safetyFParameterDiscovery, WatchQualificationPoint = watchQualificationPoint, RuntimeQualificationPoint = runtimeQualificationPoint, HmiTextListQualificationProfile = hmiTextListQualification, HmiChangeQualificationProfile = hmiChangeQualification, TiaVersion = tiaVersion, LongTimeoutSeconds = longTimeout, QueueTimeoutSeconds = queueTimeout, EnableSafetyChanges = enableSafetyChanges };
+        return new HostOptions(worker, artifacts, api, timeout, diagnose, simulator, simulatorApi) { PhysicalPlcOnline = physicalPlcOnline, CheckOpennessRegistration = checkOpennessRegistration, UaClientIdentity = uaClientIdentity, AddInHandoff = addInHandoff, LibraryIntegrateApply = libraryIntegrateApply, FingerprintReuse = fingerprintReuse, ChangeArchiveRetentionDays = changeArchiveRetentionDays, AddInEnrollment = addInEnrollment, NoNativeWorkers = noNativeWorkers, Toolsets = toolsets, GitExecutable = gitExecutable, GitRemote = remote, LibraryLimits = libraryLimits, ComponentQualification = componentQualification, TestSuiteScopeProbe = testSuiteScopeProbe, TestSuiteQualification = testSuiteQualification, TranslationQualification = translationQualification, SafetyFParameterDiscovery = safetyFParameterDiscovery, WatchQualificationPoint = watchQualificationPoint, RuntimeQualificationPoint = runtimeQualificationPoint, HmiTextListQualificationProfile = hmiTextListQualification, HmiChangeQualificationProfile = hmiChangeQualification, TiaVersion = tiaVersion, LongTimeoutSeconds = longTimeout, QueueTimeoutSeconds = queueTimeout, EnableSafetyChanges = enableSafetyChanges };
     }
 
     // Whole seconds; a decimal such as 600.0 (JSON clients often send numbers that way) is accepted and rounded up.
