@@ -235,14 +235,10 @@ namespace TiaMcp.Openness.V21
                     new JObject(target.Item.Attributes.Properties().Select(p => new JProperty(p.Name, ChangeScalar(target.Tag.GetAttribute(p.Name)))))));
             if (change.Kind == "to_parameters")
             {
-                var target = RequiredTechnologyObject(SelectPlc(change.Selector), change.Payload);
-                var values = new JObject();
-                foreach (var p in (change.Payload["parameters"] as JObject ?? new JObject()).Properties())
-                {
-                    object value = ReadTechnologyParameterValue(target, p.Name, false, out _, out var type);
-                    values[p.Name] = new JObject { ["type"] = type.FullName, ["value"] = ChangeScalar(value) };
-                }
-                snapshot["technologyParameters"] = values;
+                // A batch holds only items in its payload; each item's object and requested parameters are covered in item order.
+                snapshot["technologyParameters"] = change.BatchMembers != null
+                    ? (JToken)new JArray(change.BatchMembers.Select(member => (object)TechnologyParameterSnapshot(member)).ToArray())
+                    : TechnologyParameterSnapshot(change);
             }
             if (change.Kind == "to_connect" || change.Kind == "to_disconnect")
             {
@@ -280,6 +276,18 @@ namespace TiaMcp.Openness.V21
             if (tagImport) change.FingerprintCoverage = new JObject { ["policyVersion"] = 1, ["complete"] = false,
                 ["scopePolicy"] = TagTableImportRules.Policy, ["nativeFingerprintBlocks"] = 0, ["limitations"] = new JArray(TagTableImportRules.Coverage) };
             return ChangeHash(snapshot.ToString(Formatting.None));
+        }
+
+        private JObject TechnologyParameterSnapshot(EngineeringChange change)
+        {
+            var target = RequiredTechnologyObject(SelectPlc(change.Selector), change.Payload);
+            var values = new JObject();
+            foreach (var p in (change.Payload["parameters"] as JObject ?? new JObject()).Properties())
+            {
+                object value = ReadTechnologyParameterValue(target, p.Name, false, out _, out var type);
+                values[p.Name] = new JObject { ["type"] = type.FullName, ["value"] = ChangeScalar(value) };
+            }
+            return values;
         }
 
         private static IEnumerable<string> EngineeringGroupPaths(IEngineeringObject group, string path, int depth)

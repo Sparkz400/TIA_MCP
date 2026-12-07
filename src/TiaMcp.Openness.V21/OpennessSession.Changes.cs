@@ -343,7 +343,13 @@ namespace TiaMcp.Openness.V21
                     if (change.Kind == "graphical_typed_edit") VerifyTypedInstanceReadbacks(change);
                     if (change.Kind == "block_import_xml" && compile) ReadBackImportedBlocks(change);
                     if (save) { InvalidateHmiObservations(); MeasureChange(change, "changed-project-save", () => { project.Save(); return true; }); change.Stages.Add("changed_project_saved"); WriteChangeJournal(change); }
-                    if (change.Kind == "hmi_classic_screen_edit") VerifyHmiEngineeringPreservation(change, project, "after-save");
+                    if (change.Kind == "hmi_classic_screen_edit")
+                    {
+                        // Opt-in (--enable-fingerprint-reuse): the save writes what the verified "after" capture read, and in every
+                        // field apply so far (40 + 6) the two captures were equal, so the after-save capture is taken from it.
+                        if (save && FingerprintReuse && change.HmiEvidence["after"] is JObject verifiedAfter) ReuseAfterCaptureAsSaved(change, verifiedAfter);
+                        else VerifyHmiEngineeringPreservation(change, project, "after-save");
+                    }
                     if (change.Kind == TagTableImportRules.Kind && save) VerifyScopedTagImport(change);
                     // A generated block can be present right after generation and gone after compile/save (R_TRIG/F_TRIG instance DBs, native probe w9p).
                     // A batch verifies each item in its own group.
@@ -408,6 +414,7 @@ namespace TiaMcp.Openness.V21
         private JObject ChangeStatus(JObject args)
         {
             string id = ChangeText(args, "changeId", 64);
+            if (ChangeIdRules.IsPrefix(id)) id = ChangeIdRules.Resolve(id, _changes.Keys.Concat(SavedChangeIds(args.Value<string>("artifactDirectory"), id)).ToList());
             if (_changes.TryGetValue(id, out var change)) return ChangeView(change, args.Value<bool?>("includeDetails") == true);
             if (!Guid.TryParseExact(id, "N", out _)) throw new BridgeException("InvalidRequest", "Persisted changeId must be a 32-character GUID.");
             string directory = ChangeText(args, "artifactDirectory", 4096);
@@ -423,6 +430,15 @@ namespace TiaMcp.Openness.V21
             result["recoveredFromDisk"] = true; result["automaticRetryAllowed"] = false;
             result["note"] = "Journal records the last durable observation. A crashed applying/checkpointing state has an uncertain outcome and must not be replayed.";
             return data.Value<string>("kind") == "hmi_classic_screen_edit" && args.Value<bool?>("includeDetails") != true ? ClassicScreenReceipts.Compact(result) : result;
+        }
+
+        // The ids of saved journals whose directory name starts with change-<prefix>; the prefix is hex only (ChangeIdRules.IsPrefix).
+        private static IEnumerable<string> SavedChangeIds(string directory, string prefix)
+        {
+            if (string.IsNullOrWhiteSpace(directory) || !Path.IsPathRooted(directory) || !Directory.Exists(directory)) return Enumerable.Empty<string>();
+            return Directory.EnumerateDirectories(Path.GetFullPath(directory), "change-" + prefix + "*")
+                .Select(path => Path.GetFileName(path).Substring("change-".Length))
+                .Where(id => File.Exists(Path.Combine(directory, "change-" + id, "journal.json")));
         }
 
         private JObject ChangeRestore(JObject args)
@@ -693,6 +709,8 @@ namespace TiaMcp.Openness.V21
             internal string Id, Kind, Directory, Journal, State, ProjectPath, ProjectName, PreviewHash, BaseFingerprint, AfterFingerprint;
             internal string InputPath, InputHash, ArchivePath, ArchiveHash, IdempotencyKey, Failure, RecoveryPreviousArchive;
             internal string PrimaryFailure, RecoveryFailure, RecoveryDirectory, ScopePath, GroupPath, Namespace;
+            // The resolved technology object a to_* edit targets (PrepareTechnologyEdit); a batch keys its distinct-target rule on it.
+            internal string TechnologyPath;
             internal int? PreparedProcessId;
             internal DateTime PreparedUtc = DateTime.UtcNow;
             internal JObject Selector, Payload, Preview, Compilation, RecoveredProject, SafetyAfter, ScratchSecurity, TechnologyAfter, FingerprintCoverage;

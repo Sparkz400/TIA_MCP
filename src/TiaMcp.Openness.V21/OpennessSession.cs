@@ -614,12 +614,21 @@ namespace TiaMcp.Openness.V21
                 var filter = new CrossReferenceMemberFilter(memberPath);
                 var walk = new ScanBudget(MemberWalkLimit);
                 var counts = new JObject { ["exact"] = 0, ["indirect"] = 0, ["wholeArray"] = 0, ["container"] = 0 };
-                AddMemberSources(native.Sources, Array.Empty<string>(), filter, rows, budget, walk, counts, 0, blockTarget);
+                var coverage = new MemberWalkCoverage();
+                AddMemberSources(native.Sources, null, filter, rows, budget, walk, counts, coverage, 0, blockTarget);
                 result["memberPath"] = filter.MemberPath;
                 result["matchCounts"] = counts;
-                result["memberCoverage"] = "Locations are matched by TIA's referenced-as text and the member chain of nested native sources. exact: the member, or a constant index inside the range. indirect: a variable or expression index that may hit the range. wholeArray: the array is used without an index (e.g. passed as a parameter). container: a containing structure is used as a whole. Only exact proves a use; absence of rows proves no use only when completeness.complete is true.";
-                result["completeness"] = new JObject { ["complete"] = !budget.Truncated && !walk.Truncated, ["truncated"] = budget.Truncated, ["walkTruncated"] = walk.Truncated,
+                result["memberCoverage"] = "Locations are matched by TIA's referenced-as text, or when that is empty by the symbolic text of the native source (\"DB\".Bit[45]); bare source names are joined to their parent's. exact: the member, or a constant index inside the range. indirect: a variable or expression index that may hit the range. wholeArray: the array is used without an index (e.g. passed as a parameter). container: a containing structure is used as a whole. Only exact proves a use; absence of rows proves no use only when completeness.complete is true.";
+                // No rows prove nothing unless the walk met a source of the member and understood every text that may concern it.
+                string reason = budget.Truncated || walk.Truncated ? "truncated"
+                    : coverage.UnparsedTexts > 0 ? "unparsedNativeText"
+                    : coverage.MemberSources == 0 ? "memberNotSeen" : null;
+                result["completeness"] = new JObject { ["complete"] = reason == null, ["truncated"] = budget.Truncated, ["walkTruncated"] = walk.Truncated,
                     ["maxItems"] = max, ["visitedItems"] = walk.Used, ["walkLimit"] = MemberWalkLimit,
+                    ["memberSources"] = coverage.MemberSources, ["unparsedTexts"] = coverage.UnparsedTexts, ["incompleteReason"] = reason,
+                    ["incompleteMeaning"] = reason == "memberNotSeen" ? "No native source names the member path. Check its spelling against block_interface; an absent member and a source shape this filter does not read look the same, so the empty result proves nothing."
+                        : reason == "unparsedNativeText" ? "A native source name or referenced-as text that contains a requested member name is not a member path this filter can read; its locations may be missing."
+                        : reason == "truncated" ? "The walk or the result stopped at a bound; narrow memberPath or raise maxItems." : null,
                     ["scope"] = "Native offline cross-reference results for the target filtered to locations of the requested member.",
                     ["note"] = "Indirect runtime accesses, pointer/ANY/VARIANT accesses and call-instance propagation are not resolved." };
             }
@@ -638,17 +647,24 @@ namespace TiaMcp.Openness.V21
 
         private const int MemberWalkLimit = 200000;
 
-        private static void AddMemberSources(IEnumerable<SourceObject> sources, string[] chain, CrossReferenceMemberFilter filter, JArray rows, ScanBudget budget, ScanBudget walk, JObject counts, int depth, bool blockTarget)
+        private sealed class MemberWalkCoverage
+        {
+            internal int MemberSources, UnparsedTexts;
+        }
+
+        private static void AddMemberSources(IEnumerable<SourceObject> sources, string parentText, CrossReferenceMemberFilter filter, JArray rows, ScanBudget budget, ScanBudget walk, JObject counts, MemberWalkCoverage coverage, int depth, bool blockTarget)
         {
             if (depth > 64) { walk.Truncated = true; return; }
             foreach (var source in sources)
             {
                 if (!walk.Take() || budget.Truncated) return;
-                // The queried object is the first chain element; members follow it.
-                var members = chain.Concat(new[] { source.Name }).ToArray();
-                string sourceText = string.Join(".", members.Select(m => "\"" + m + "\""));
-                // A use of the queried block itself as a whole (e.g. the DB passed as a parameter) may reach any member.
-                bool whole = blockTarget && depth == 0;
+                // The queried object is the root; V21 names its member sources with their full symbolic text ("DB".Bit[45]).
+                string sourceText = CrossReferenceMemberFilter.SourceText(parentText, source.Name, out bool parsed);
+                if (!parsed && filter.MayConcern(source.Name)) coverage.UnparsedTexts++;
+                if (filter.Addresses(sourceText)) coverage.MemberSources++;
+                // A use of the queried block itself as a whole (e.g. the DB passed as a parameter) may reach any member. The block
+                // source carries its bare name; a member source listed at the top would carry quotes or an index.
+                bool whole = blockTarget && depth == 0 && (source.Name ?? "").IndexOfAny(new[] { '"', '[' }) < 0;
                 JArray references = null;
                 foreach (var reference in source.References)
                 {
@@ -657,10 +673,11 @@ namespace TiaMcp.Openness.V21
                     foreach (var location in reference.Locations)
                     {
                         if (!walk.Take()) return;
-                        // The referenced-as text is the most specific identity (it carries the index); the member chain is the fallback.
-                        bool named = (CrossReferenceMemberFilter.Parse(location.ReferencedAsName ?? "")?.Length ?? 0) > 0;
-                        string kind = filter.Match(new[] { named ? location.ReferencedAsName : sourceText });
-                        if (kind == null && whole && (CrossReferenceMemberFilter.Parse(location.ReferencedAsName ?? "")?.Length ?? 0) <= 1) kind = "container";
+                        string referencedAs = location.ReferencedAsName;
+                        var referencedSegments = CrossReferenceMemberFilter.Parse(referencedAs ?? "");
+                        if (!string.IsNullOrWhiteSpace(referencedAs) && referencedSegments == null && filter.MayConcern(referencedAs)) coverage.UnparsedTexts++; else if (filter.Addresses(referencedAs)) coverage.MemberSources++;
+                        string kind = filter.MatchLocation(sourceText, referencedAs);
+                        if (kind == null && whole && (referencedSegments?.Length ?? 0) <= 1) kind = "container";
                         if (kind == null) continue;
                         if (!budget.Take()) return;
                         counts[kind] = counts.Value<int>(kind) + 1;
@@ -681,7 +698,7 @@ namespace TiaMcp.Openness.V21
                             ["referencedAsName"] = location.ReferencedAsName, ["typeName"] = location.TypeName });
                     }
                 }
-                AddMemberSources(source.Children, members, filter, rows, budget, walk, counts, depth + 1, blockTarget);
+                AddMemberSources(source.Children, sourceText, filter, rows, budget, walk, counts, coverage, depth + 1, blockTarget);
                 if (budget.Truncated || walk.Truncated) return;
             }
         }
