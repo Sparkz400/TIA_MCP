@@ -2052,8 +2052,8 @@
     },
     {
       "path": "src/TiaMcp.Host/EngineeringTools.cs",
-      "sha256": "1ebf032cce42b86d5884032fc4668d4e91aa77c4ec8de195d40286e62b4c6ff8",
-      "bytes": 62551
+      "sha256": "26c053e8487849a40f59f9aafaac869b65617b6eb343d5c1a804ce7c06de47d6",
+      "bytes": 62469
     },
     {
       "path": "src/TiaMcp.Host/GraphTools.cs",
