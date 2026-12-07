@@ -28,6 +28,15 @@ internal static class SafetyChangeChecks
             return (code, bridge.Calls);
         }
         var off = Options(); var on = Options("--enable-safety-changes");
+        check(off.ChangeArchiveRetentionDays == null && Options("--change-archive-retention-days", "30").ChangeArchiveRetentionDays == 30,
+              "change archive retention is off by default and takes a day count");
+        foreach (var bad in new[] { new[] { "--change-archive-retention-days", "0" }, new[] { "--change-archive-retention-days", "-5" }, new[] { "--change-archive-retention-days", "x" },
+                     new[] { "--change-archive-retention-days", "3651" }, new[] { "--change-archive-retention-days", "30", "--change-archive-retention-days", "30" } })
+        {
+            bool refused = false;
+            try { Options(bad); } catch (ArgumentException) { refused = true; }
+            check(refused, "change archive retention refuses " + string.Join(" ", bad));
+        }
         foreach (var kind in new[] { "safety_import_xml", "safety_fparameter_set", "safety_drive_tags", "safety_fio_status_block_generate" })
         {
             var refused = await Prepare(off, kind, """{"safetyAcknowledged":true}""");
