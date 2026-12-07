@@ -20,6 +20,9 @@ internal static class ChangeArchiveRetentionTests
             string foreignArchive = Change(root, "applied", Now.AddDays(-40), archive: Path.Combine(root, "elsewhere.zap21"));
             File.WriteAllText(Path.Combine(root, "elsewhere.zap21"), "x");
             Directory.CreateDirectory(Path.Combine(root, "change-not-a-guid"));
+            // A journal whose state is not a string is reported as an error and keeps its archive; the pass goes on.
+            string oddJournal = Change(root, "applied", Now.AddDays(-40));
+            File.WriteAllText(Path.Combine(oddJournal, "journal.json"), "{\"state\": 7}");
 
             var result = ChangeArchiveRetention.Prune(root, 30, Now);
 
@@ -30,14 +33,14 @@ internal static class ChangeArchiveRetentionTests
             var receipt = JsonNode.Parse(File.ReadAllText(Path.Combine(oldApplied, ChangeArchiveRetention.ReceiptName)))!;
             Check.Equal(30, receipt["retentionDays"]!.GetValue<int>());
             Check.Equal(4L, receipt["bytes"]!.GetValue<long>());
-            foreach (var kept in new[] { newApplied, oldFailed, oldRestored, foreignArchive })
+            foreach (var kept in new[] { newApplied, oldFailed, oldRestored, foreignArchive, oddJournal })
             {
                 Check.Equal(true, File.Exists(Path.Combine(kept, "before.zap21")));
                 Check.Equal(false, File.Exists(Path.Combine(kept, ChangeArchiveRetention.ReceiptName)));
             }
             Check.Equal(true, File.Exists(Path.Combine(root, "elsewhere.zap21")));
             Check.Equal(4, result.Kept);
-            Check.Equal(0, result.Errors.Count);
+            Check.Equal(1, result.Errors.Count);
             // A second run finds nothing more to prune.
             Check.Equal(0, ChangeArchiveRetention.Prune(root, 30, Now).Pruned.Count);
             return Task.CompletedTask;
