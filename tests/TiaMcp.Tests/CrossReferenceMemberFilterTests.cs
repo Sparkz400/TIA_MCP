@@ -36,6 +36,73 @@ internal static class CrossReferenceMemberFilterTests
         return Task.CompletedTask;
     }
 
+    // Walks a chain of native source names as AddMemberSources does and matches a location of the last source.
+    private static string? MatchSource(string pattern, string referencedAsName, params string[] sourceNames)
+    {
+        string? text = null;
+        foreach (var name in sourceNames) text = CrossReferenceMemberFilter.SourceText(text, name, out _);
+        return new CrossReferenceMemberFilter(pattern).MatchLocation(text!, referencedAsName);
+    }
+
+    // Owned fixture shape: global DB "Alarms" with Bit : Array[0..63] of Bool, written element-wise from an SCL FC
+    // ("Alarms".Bit[45] := ...). V21 names a member source with its full symbolic text ("Alarms".Bit, "Alarms".Bit[45]),
+    // nests it below the DB source (the element below the array) and leaves the location's referenced-as text empty.
+    internal static Task QualifiedNativeSourceNamesFindArrayElements()
+    {
+        foreach (var chain in new[]
+        {
+            new[] { "Alarms", "\"Alarms\".Bit", "\"Alarms\".Bit[45]" }, // element below the array source
+            new[] { "Alarms", "\"Alarms\".Bit[45]" },                   // element directly below the DB source
+            new[] { "\"Alarms\".Bit[45]" },                             // element as a top-level source
+            new[] { "Alarms", "Bit", "Bit[45]" },                       // bare member names
+        })
+        {
+            Check.Equal("exact", MatchSource("Bit[45]", "", chain));
+            Check.Equal("exact", MatchSource("Bit[44..49]", "", chain));
+            Check.Equal("exact", MatchSource("Bit", "", chain));
+            Check.Equal(null, MatchSource("Bit[50..53]", "", chain));
+            Check.Equal(null, MatchSource("Word", "", chain));
+        }
+        // A use of the array source itself (the array passed as a parameter) is a possible use of every element.
+        Check.Equal("wholeArray", MatchSource("Bit[44..49]", "", "Alarms", "\"Alarms\".Bit"));
+        Check.Equal("exact", MatchSource("Bit", "", "Alarms", "\"Alarms\".Bit"));
+        // Nested structure members two levels deep, qualified or bare.
+        Check.Equal("exact", MatchSource("IN.Sensors", "", "Line", "\"Line\".IN", "\"Line\".IN.Sensors", "\"Line\".IN.Sensors.Light"));
+        Check.Equal("exact", MatchSource("IN.Sensors", "", "Line", "IN", "Sensors"));
+        Check.Equal("container", MatchSource("IN.Sensors", "", "Line", "\"Line\".IN"));
+        // A non-empty referenced-as text still decides over the source text.
+        Check.Equal(null, MatchSource("Bit[45]", "\"Alarms\".Bit[46]", "Alarms", "\"Alarms\".Bit"));
+        Check.Equal("exact", MatchSource("Bit[45]", "\"Alarms\".Bit[45]", "Alarms", "\"Alarms\".Bit"));
+        return Task.CompletedTask;
+    }
+
+    // An empty result is complete only when the walk met a source of the member and read every text that may concern it.
+    internal static Task EmptyResultsNeedTheMemberSeen()
+    {
+        var range = new CrossReferenceMemberFilter("Bit[44..49]");
+        Check.Equal(true, range.Addresses("\"Alarms\".Bit"));          // the array source names the member, indices ignored
+        Check.Equal(true, range.Addresses("\"Alarms\".Bit[3]"));
+        Check.Equal(false, range.Addresses("\"Alarms\".Bits"));
+        Check.Equal(false, range.Addresses("Alarms"));
+        Check.Equal(false, range.Addresses(""));
+        // The text the old walk built from a qualified source name never names the member: the field false negative.
+        Check.Equal(false, range.Addresses("\"Alarms\".\"\"Alarms\".Bit[45]\""));
+        var nested = new CrossReferenceMemberFilter("IN.Sensors");
+        Check.Equal(true, nested.Addresses("\"Line\".IN.Sensors.Light"));
+        Check.Equal(false, nested.Addresses("\"Line\".IN"));
+        // An unparseable native name is kept as one quoted name and flagged; it may concern the member only if it carries a requested name.
+        Check.Equal("\"Alarms\".\"Bit[45\"", CrossReferenceMemberFilter.SourceText("\"Alarms\"", "Bit[45", out bool parsed));
+        Check.Equal(false, parsed);
+        Check.Equal(true, range.MayConcern("Bit[45"));
+        Check.Equal(false, range.MayConcern("Word]"));
+        Check.Equal("\"Alarms\".Bit[45]", CrossReferenceMemberFilter.SourceText("Alarms", "\"Alarms\".Bit[45]", out parsed));
+        Check.Equal(true, parsed);
+        Check.Equal("Alarms.Bit[45]", CrossReferenceMemberFilter.SourceText("Alarms", "Bit[45]", out _));
+        Check.Equal("\"Line\".IN.Sensors", CrossReferenceMemberFilter.SourceText("\"Line\".IN", "Sensors", out _));
+        Check.Equal("\"Line\".IN.Sensors.Light", CrossReferenceMemberFilter.SourceText("\"Line\".IN", "Sensors.Light", out _)); // relative path
+        return Task.CompletedTask;
+    }
+
     internal static Task InvalidMemberPathsAreRefused()
     {
         foreach (var pattern in new[] { "", "Real[", "Real[a]", "Real[5..1]", "Real[1..2..3]", "Real]", new string('a', 513) })
