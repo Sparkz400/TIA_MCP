@@ -53,7 +53,8 @@ public static class ChangeArchiveRetention
                 File.Delete(archive);
                 pruned.Add(new PrunedArchive(id, archive, bytes));
             }
-            catch (Exception error) when (error is IOException or UnauthorizedAccessException or JsonException)
+            // InvalidOperationException/FormatException: a journal field of another JSON type (GetValue<string>); that change keeps its archive.
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException or JsonException or InvalidOperationException or FormatException)
             {
                 errors.Add(id + ": " + error.Message);
             }
