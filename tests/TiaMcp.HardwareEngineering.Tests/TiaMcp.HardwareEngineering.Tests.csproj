@@ -16,6 +16,7 @@
     <Compile Include="../../src/TiaMcp.Openness.V21/TagTableRowRules.cs" Link="TagTableRowRules.cs" />
     <Compile Include="../../src/TiaMcp.Openness.V21/TagBatchRules.cs" Link="TagBatchRules.cs" />
     <Compile Include="../../src/TiaMcp.Openness.V21/ChangeBatchRules.cs" Link="ChangeBatchRules.cs" />
+    <Compile Include="../../src/TiaMcp.Openness.V21/ChangeIdRules.cs" Link="ChangeIdRules.cs" />
     <Compile Include="../../src/TiaMcp.Openness.V21/BatchBlockIndex.cs" Link="BatchBlockIndex.cs" />
     <Compile Include="../../src/TiaMcp.Openness.V21/BatchSymbolIndex.cs" Link="BatchSymbolIndex.cs" />
     <Compile Include="../../src/TiaMcp.Openness.V21/BatchDependencyScan.cs" Link="BatchDependencyScan.cs" />

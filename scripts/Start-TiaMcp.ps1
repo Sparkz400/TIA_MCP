@@ -11,7 +11,11 @@ param(
     [switch]$Diagnose,
     [switch]$CheckOpennessRegistration,
     # Opt in to safety-program writes (Host --enable-safety-changes); off by default.
-    [switch]$EnableSafetyChanges
+    [switch]$EnableSafetyChanges,
+    # Opt in to reusing the project read between changes while TIA's save state is unchanged (Host --enable-fingerprint-reuse); off by default.
+    [switch]$EnableFingerprintReuse,
+    # Delete recovery archives of applied changes older than this many days at startup (Host --change-archive-retention-days); off when omitted.
+    [ValidateRange(1,3650)][int]$ChangeArchiveRetentionDays
 )
 $ErrorActionPreference = 'Stop'
 if ($PSBoundParameters.ContainsKey('UaClientIdentity') -and $UaClientIdentity -cnotmatch '^(default|[0-9a-f]{32})$') { throw 'UaClientIdentity must be default or 32 lowercase hexadecimal characters.' }
@@ -57,6 +61,8 @@ if ($GitExecutable) { $launchArguments += @('--git-executable', $GitExecutable) 
 if ($UaClientIdentity) { $launchArguments += @('--ua-client-identity', $UaClientIdentity) }
 if ($Toolsets) { $launchArguments += @('--toolsets', $Toolsets) }
 if ($EnableSafetyChanges) { $launchArguments += '--enable-safety-changes' }
+if ($EnableFingerprintReuse) { $launchArguments += '--enable-fingerprint-reuse' }
+if ($PSBoundParameters.ContainsKey('ChangeArchiveRetentionDays')) { $launchArguments += @('--change-archive-retention-days', $ChangeArchiveRetentionDays.ToString([Globalization.CultureInfo]::InvariantCulture)) }
 if ($Diagnose) { $launchArguments += '--diagnose' }
 if ($CheckOpennessRegistration) { $launchArguments += '--check-openness-registration' }
 if ($TiaApiDirectory) { $launchArguments += @('--api-dir', $TiaApiDirectory) }
