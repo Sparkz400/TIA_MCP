@@ -2752,8 +2752,8 @@
     },
     {
       "path": "src/TiaMcp.Openness.V21/EngineeringSources.cs",
-      "sha256": "398462f777c57cd133157ade8418007a02fe4d415339a9c59ac893581d4ac44a",
-      "bytes": 59860
+      "sha256": "e2718970daf0c53da59b66bc99dc3f9f1278ec81b9a0e0a2c50c2f88e19f87f7",
+      "bytes": 60590
     },
     {
       "path": "src/TiaMcp.Openness.V21/ExportedXml.cs",
@@ -2997,8 +2997,8 @@
     },
     {
       "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
-      "sha256": "d3ac6958771e441eaed8cb26b7714b4c5e4fc4230c6ebddc2d488c67eb4f49f2",
-      "bytes": 52742
+      "sha256": "9c0526eb5bd5bfe1d33fdd7ad903d4553bd06708434076caaefc0e45d9236c5f",
+      "bytes": 52998
     },
     {
       "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangeProgress.cs",
@@ -3789,6 +3789,11 @@
       "path": "src/TiaMcp.Openness.V21/SafetyTagRenameRules.cs",
       "sha256": "dc853588ba3adc4530ea2a4849928f681683b177ebca5b096d07ad3913682408",
       "bytes": 4963
+    },
+    {
+      "path": "src/TiaMcp.Openness.V21/SclReservedIdentifiers.cs",
+      "sha256": "cec923556f2c6df3afc9b684c03e7d54deee54923b280e18dadfe783516bfcfd",
+      "bytes": 16093
     },
     {
       "path": "src/TiaMcp.Openness.V21/SimulationDiscoveryObserver.cs",
@@ -91198,8 +91203,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
               "name": "PrepareBlockDeleteOrRename",
-              "line": 563,
-              "endLine": 593,
+              "line": 566,
+              "endLine": 596,
               "sha256": "c3a791dd7f6f77ccf53154aa67d8593417d3b3e5cc4eb2e5aef1a68904c56d08"
             },
             {
@@ -91396,8 +91401,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
               "name": "PrepareBlockXmlImport",
-              "line": 400,
-              "endLine": 431,
+              "line": 402,
+              "endLine": 433,
               "sha256": "d8e45a3ce02b9b7dc45c3048fab630f36d70844eff41c0545a0ab95dd59a31a9"
             },
             {
@@ -91675,8 +91680,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
               "name": "PrepareBlockDeleteOrRename",
-              "line": 563,
-              "endLine": 593,
+              "line": 566,
+              "endLine": 596,
               "sha256": "c3a791dd7f6f77ccf53154aa67d8593417d3b3e5cc4eb2e5aef1a68904c56d08"
             },
             {
@@ -91940,8 +91945,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
               "name": "PrepareGraphicalXmlEdit",
-              "line": 433,
-              "endLine": 486,
+              "line": 435,
+              "endLine": 488,
               "sha256": "911020e864543a605d04b7b73bcabe4da1f35dc5e15ad3ac11dabe5f044e2a96"
             },
             {
@@ -92131,8 +92136,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
               "name": "PrepareGraphicalXmlEdit",
-              "line": 433,
-              "endLine": 486,
+              "line": 435,
+              "endLine": 488,
               "sha256": "911020e864543a605d04b7b73bcabe4da1f35dc5e15ad3ac11dabe5f044e2a96"
             },
             {
@@ -93360,8 +93365,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
               "name": "PrepareBlockXmlImport",
-              "line": 400,
-              "endLine": 431,
+              "line": 402,
+              "endLine": 433,
               "sha256": "d8e45a3ce02b9b7dc45c3048fab630f36d70844eff41c0545a0ab95dd59a31a9"
             },
             {
@@ -93537,8 +93542,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
               "name": "PrepareGraphicalXmlEdit",
-              "line": 433,
-              "endLine": 486,
+              "line": 435,
+              "endLine": 488,
               "sha256": "911020e864543a605d04b7b73bcabe4da1f35dc5e15ad3ac11dabe5f044e2a96"
             },
             {
@@ -93728,8 +93733,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
               "name": "PrepareGraphicalXmlEdit",
-              "line": 433,
-              "endLine": 486,
+              "line": 435,
+              "endLine": 488,
               "sha256": "911020e864543a605d04b7b73bcabe4da1f35dc5e15ad3ac11dabe5f044e2a96"
             },
             {
@@ -93919,8 +93924,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
               "name": "PrepareGraphicalXmlEdit",
-              "line": 433,
-              "endLine": 486,
+              "line": 435,
+              "endLine": 488,
               "sha256": "911020e864543a605d04b7b73bcabe4da1f35dc5e15ad3ac11dabe5f044e2a96"
             },
             {
@@ -94335,8 +94340,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
               "name": "PrepareHardwareAdd",
-              "line": 595,
-              "endLine": 613,
+              "line": 598,
+              "endLine": 616,
               "sha256": "ab6f488379d5d1cb2c0a7d14611edc0bab155832d2603afe71a2d22e6556b0d0"
             },
             {
@@ -95455,8 +95460,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
               "name": "PrepareBlockDeleteOrRename",
-              "line": 563,
-              "endLine": 593,
+              "line": 566,
+              "endLine": 596,
               "sha256": "c3a791dd7f6f77ccf53154aa67d8593417d3b3e5cc4eb2e5aef1a68904c56d08"
             },
             {
@@ -95476,8 +95481,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
               "name": "PrepareBlockXmlImport",
-              "line": 400,
-              "endLine": 431,
+              "line": 402,
+              "endLine": 433,
               "sha256": "d8e45a3ce02b9b7dc45c3048fab630f36d70844eff41c0545a0ab95dd59a31a9"
             },
             {
@@ -95539,8 +95544,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
               "name": "PrepareGraphicalXmlEdit",
-              "line": 433,
-              "endLine": 486,
+              "line": 435,
+              "endLine": 488,
               "sha256": "911020e864543a605d04b7b73bcabe4da1f35dc5e15ad3ac11dabe5f044e2a96"
             },
             {
@@ -95553,8 +95558,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
               "name": "PrepareHardwareAdd",
-              "line": 595,
-              "endLine": 613,
+              "line": 598,
+              "endLine": 616,
               "sha256": "ab6f488379d5d1cb2c0a7d14611edc0bab155832d2603afe71a2d22e6556b0d0"
             },
             {
@@ -95630,15 +95635,15 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
               "name": "PrepareNetworkConfigure",
-              "line": 633,
-              "endLine": 646,
+              "line": 636,
+              "endLine": 649,
               "sha256": "7fa74f654f6c41a07f41bbb48cd652096476030f3470112fbac1e1200fcc203d"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
               "name": "PrepareObjectXmlImport",
-              "line": 503,
-              "endLine": 561,
+              "line": 506,
+              "endLine": 564,
               "sha256": "32b0fa69fdc6799e35c25e4dc72d4e632db0ea001e0f6e4e97fb5a781fee815a"
             },
             {
@@ -95665,8 +95670,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
               "name": "PrepareSafetyFParameterSet",
-              "line": 615,
-              "endLine": 631,
+              "line": 618,
+              "endLine": 634,
               "sha256": "5b2b2225ee41f5ac15dda9f637e24e754c1e4d9881be84383798ffbd50ec5284"
             },
             {
@@ -95687,8 +95692,8 @@
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
               "name": "PrepareSourceUpsert",
               "line": 354,
-              "endLine": 398,
-              "sha256": "5b8efabb064c5a476fcf56d405f9cd06e1b798d695e2205e8249883ef34ee65b"
+              "endLine": 400,
+              "sha256": "6717a99ba3bdfbddb3157503e742121a342e91c95d5b530f66674c233f011144"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ObjectEditing.cs",
@@ -95721,15 +95726,15 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
               "name": "PrepareTechnologyCreate",
-              "line": 648,
-              "endLine": 680,
+              "line": 651,
+              "endLine": 683,
               "sha256": "8bbbbd0746a0f11ba3fddb716d803ecb4f22847337d708c36662853d60c37f33"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
               "name": "PrepareTechnologyEdit",
-              "line": 682,
-              "endLine": 703,
+              "line": 685,
+              "endLine": 706,
               "sha256": "921b254535ff97733c79b073fdc0d7c964724ed244f33ab1cf1ea8476819f49a"
             },
             {
@@ -95763,9 +95768,9 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
               "name": "PrepareTypeSourceUpsert",
-              "line": 488,
-              "endLine": 501,
-              "sha256": "9b6752ca63e91e211e8e019f9bbe99d6347c424e9183361988384c754186b197"
+              "line": 490,
+              "endLine": 504,
+              "sha256": "f4085b6e4bb4f4a22fd70f11f58edb1d95e3b406c1408858622beb49f85c65ec"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.TypedGraphical.cs",
@@ -97697,8 +97702,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
               "name": "PrepareBlockDeleteOrRename",
-              "line": 563,
-              "endLine": 593,
+              "line": 566,
+              "endLine": 596,
               "sha256": "c3a791dd7f6f77ccf53154aa67d8593417d3b3e5cc4eb2e5aef1a68904c56d08"
             },
             {
@@ -97718,8 +97723,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
               "name": "PrepareBlockXmlImport",
-              "line": 400,
-              "endLine": 431,
+              "line": 402,
+              "endLine": 433,
               "sha256": "d8e45a3ce02b9b7dc45c3048fab630f36d70844eff41c0545a0ab95dd59a31a9"
             },
             {
@@ -97781,8 +97786,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
               "name": "PrepareGraphicalXmlEdit",
-              "line": 433,
-              "endLine": 486,
+              "line": 435,
+              "endLine": 488,
               "sha256": "911020e864543a605d04b7b73bcabe4da1f35dc5e15ad3ac11dabe5f044e2a96"
             },
             {
@@ -97795,8 +97800,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
               "name": "PrepareHardwareAdd",
-              "line": 595,
-              "endLine": 613,
+              "line": 598,
+              "endLine": 616,
               "sha256": "ab6f488379d5d1cb2c0a7d14611edc0bab155832d2603afe71a2d22e6556b0d0"
             },
             {
@@ -97872,15 +97877,15 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
               "name": "PrepareNetworkConfigure",
-              "line": 633,
-              "endLine": 646,
+              "line": 636,
+              "endLine": 649,
               "sha256": "7fa74f654f6c41a07f41bbb48cd652096476030f3470112fbac1e1200fcc203d"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
               "name": "PrepareObjectXmlImport",
-              "line": 503,
-              "endLine": 561,
+              "line": 506,
+              "endLine": 564,
               "sha256": "32b0fa69fdc6799e35c25e4dc72d4e632db0ea001e0f6e4e97fb5a781fee815a"
             },
             {
@@ -97907,8 +97912,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
               "name": "PrepareSafetyFParameterSet",
-              "line": 615,
-              "endLine": 631,
+              "line": 618,
+              "endLine": 634,
               "sha256": "5b2b2225ee41f5ac15dda9f637e24e754c1e4d9881be84383798ffbd50ec5284"
             },
             {
@@ -97929,8 +97934,8 @@
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
               "name": "PrepareSourceUpsert",
               "line": 354,
-              "endLine": 398,
-              "sha256": "5b8efabb064c5a476fcf56d405f9cd06e1b798d695e2205e8249883ef34ee65b"
+              "endLine": 400,
+              "sha256": "6717a99ba3bdfbddb3157503e742121a342e91c95d5b530f66674c233f011144"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ObjectEditing.cs",
@@ -97963,15 +97968,15 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
               "name": "PrepareTechnologyCreate",
-              "line": 648,
-              "endLine": 680,
+              "line": 651,
+              "endLine": 683,
               "sha256": "8bbbbd0746a0f11ba3fddb716d803ecb4f22847337d708c36662853d60c37f33"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
               "name": "PrepareTechnologyEdit",
-              "line": 682,
-              "endLine": 703,
+              "line": 685,
+              "endLine": 706,
               "sha256": "921b254535ff97733c79b073fdc0d7c964724ed244f33ab1cf1ea8476819f49a"
             },
             {
@@ -98005,9 +98010,9 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
               "name": "PrepareTypeSourceUpsert",
-              "line": 488,
-              "endLine": 501,
-              "sha256": "9b6752ca63e91e211e8e019f9bbe99d6347c424e9183361988384c754186b197"
+              "line": 490,
+              "endLine": 504,
+              "sha256": "f4085b6e4bb4f4a22fd70f11f58edb1d95e3b406c1408858622beb49f85c65ec"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.TypedGraphical.cs",
@@ -99970,8 +99975,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
               "name": "PrepareBlockDeleteOrRename",
-              "line": 563,
-              "endLine": 593,
+              "line": 566,
+              "endLine": 596,
               "sha256": "c3a791dd7f6f77ccf53154aa67d8593417d3b3e5cc4eb2e5aef1a68904c56d08"
             },
             {
@@ -99991,8 +99996,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
               "name": "PrepareBlockXmlImport",
-              "line": 400,
-              "endLine": 431,
+              "line": 402,
+              "endLine": 433,
               "sha256": "d8e45a3ce02b9b7dc45c3048fab630f36d70844eff41c0545a0ab95dd59a31a9"
             },
             {
@@ -100054,8 +100059,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
               "name": "PrepareGraphicalXmlEdit",
-              "line": 433,
-              "endLine": 486,
+              "line": 435,
+              "endLine": 488,
               "sha256": "911020e864543a605d04b7b73bcabe4da1f35dc5e15ad3ac11dabe5f044e2a96"
             },
             {
@@ -100068,8 +100073,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
               "name": "PrepareHardwareAdd",
-              "line": 595,
-              "endLine": 613,
+              "line": 598,
+              "endLine": 616,
               "sha256": "ab6f488379d5d1cb2c0a7d14611edc0bab155832d2603afe71a2d22e6556b0d0"
             },
             {
@@ -100145,15 +100150,15 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
               "name": "PrepareNetworkConfigure",
-              "line": 633,
-              "endLine": 646,
+              "line": 636,
+              "endLine": 649,
               "sha256": "7fa74f654f6c41a07f41bbb48cd652096476030f3470112fbac1e1200fcc203d"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
               "name": "PrepareObjectXmlImport",
-              "line": 503,
-              "endLine": 561,
+              "line": 506,
+              "endLine": 564,
               "sha256": "32b0fa69fdc6799e35c25e4dc72d4e632db0ea001e0f6e4e97fb5a781fee815a"
             },
             {
@@ -100180,8 +100185,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
               "name": "PrepareSafetyFParameterSet",
-              "line": 615,
-              "endLine": 631,
+              "line": 618,
+              "endLine": 634,
               "sha256": "5b2b2225ee41f5ac15dda9f637e24e754c1e4d9881be84383798ffbd50ec5284"
             },
             {
@@ -100202,8 +100207,8 @@
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
               "name": "PrepareSourceUpsert",
               "line": 354,
-              "endLine": 398,
-              "sha256": "5b8efabb064c5a476fcf56d405f9cd06e1b798d695e2205e8249883ef34ee65b"
+              "endLine": 400,
+              "sha256": "6717a99ba3bdfbddb3157503e742121a342e91c95d5b530f66674c233f011144"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ObjectEditing.cs",
@@ -100236,15 +100241,15 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
               "name": "PrepareTechnologyCreate",
-              "line": 648,
-              "endLine": 680,
+              "line": 651,
+              "endLine": 683,
               "sha256": "8bbbbd0746a0f11ba3fddb716d803ecb4f22847337d708c36662853d60c37f33"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
               "name": "PrepareTechnologyEdit",
-              "line": 682,
-              "endLine": 703,
+              "line": 685,
+              "endLine": 706,
               "sha256": "921b254535ff97733c79b073fdc0d7c964724ed244f33ab1cf1ea8476819f49a"
             },
             {
@@ -100278,9 +100283,9 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
               "name": "PrepareTypeSourceUpsert",
-              "line": 488,
-              "endLine": 501,
-              "sha256": "9b6752ca63e91e211e8e019f9bbe99d6347c424e9183361988384c754186b197"
+              "line": 490,
+              "endLine": 504,
+              "sha256": "f4085b6e4bb4f4a22fd70f11f58edb1d95e3b406c1408858622beb49f85c65ec"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.TypedGraphical.cs",
@@ -102212,8 +102217,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
               "name": "PrepareBlockDeleteOrRename",
-              "line": 563,
-              "endLine": 593,
+              "line": 566,
+              "endLine": 596,
               "sha256": "c3a791dd7f6f77ccf53154aa67d8593417d3b3e5cc4eb2e5aef1a68904c56d08"
             },
             {
@@ -102233,8 +102238,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
               "name": "PrepareBlockXmlImport",
-              "line": 400,
-              "endLine": 431,
+              "line": 402,
+              "endLine": 433,
               "sha256": "d8e45a3ce02b9b7dc45c3048fab630f36d70844eff41c0545a0ab95dd59a31a9"
             },
             {
@@ -102296,8 +102301,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
               "name": "PrepareGraphicalXmlEdit",
-              "line": 433,
-              "endLine": 486,
+              "line": 435,
+              "endLine": 488,
               "sha256": "911020e864543a605d04b7b73bcabe4da1f35dc5e15ad3ac11dabe5f044e2a96"
             },
             {
@@ -102310,8 +102315,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
               "name": "PrepareHardwareAdd",
-              "line": 595,
-              "endLine": 613,
+              "line": 598,
+              "endLine": 616,
               "sha256": "ab6f488379d5d1cb2c0a7d14611edc0bab155832d2603afe71a2d22e6556b0d0"
             },
             {
@@ -102387,15 +102392,15 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
               "name": "PrepareNetworkConfigure",
-              "line": 633,
-              "endLine": 646,
+              "line": 636,
+              "endLine": 649,
               "sha256": "7fa74f654f6c41a07f41bbb48cd652096476030f3470112fbac1e1200fcc203d"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
               "name": "PrepareObjectXmlImport",
-              "line": 503,
-              "endLine": 561,
+              "line": 506,
+              "endLine": 564,
               "sha256": "32b0fa69fdc6799e35c25e4dc72d4e632db0ea001e0f6e4e97fb5a781fee815a"
             },
             {
@@ -102422,8 +102427,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
               "name": "PrepareSafetyFParameterSet",
-              "line": 615,
-              "endLine": 631,
+              "line": 618,
+              "endLine": 634,
               "sha256": "5b2b2225ee41f5ac15dda9f637e24e754c1e4d9881be84383798ffbd50ec5284"
             },
             {
@@ -102444,8 +102449,8 @@
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
               "name": "PrepareSourceUpsert",
               "line": 354,
-              "endLine": 398,
-              "sha256": "5b8efabb064c5a476fcf56d405f9cd06e1b798d695e2205e8249883ef34ee65b"
+              "endLine": 400,
+              "sha256": "6717a99ba3bdfbddb3157503e742121a342e91c95d5b530f66674c233f011144"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ObjectEditing.cs",
@@ -102478,15 +102483,15 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
               "name": "PrepareTechnologyCreate",
-              "line": 648,
-              "endLine": 680,
+              "line": 651,
+              "endLine": 683,
               "sha256": "8bbbbd0746a0f11ba3fddb716d803ecb4f22847337d708c36662853d60c37f33"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
               "name": "PrepareTechnologyEdit",
-              "line": 682,
-              "endLine": 703,
+              "line": 685,
+              "endLine": 706,
               "sha256": "921b254535ff97733c79b073fdc0d7c964724ed244f33ab1cf1ea8476819f49a"
             },
             {
@@ -102520,9 +102525,9 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
               "name": "PrepareTypeSourceUpsert",
-              "line": 488,
-              "endLine": 501,
-              "sha256": "9b6752ca63e91e211e8e019f9bbe99d6347c424e9183361988384c754186b197"
+              "line": 490,
+              "endLine": 504,
+              "sha256": "f4085b6e4bb4f4a22fd70f11f58edb1d95e3b406c1408858622beb49f85c65ec"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.TypedGraphical.cs",
@@ -104454,8 +104459,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
               "name": "PrepareBlockDeleteOrRename",
-              "line": 563,
-              "endLine": 593,
+              "line": 566,
+              "endLine": 596,
               "sha256": "c3a791dd7f6f77ccf53154aa67d8593417d3b3e5cc4eb2e5aef1a68904c56d08"
             },
             {
@@ -104475,8 +104480,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
               "name": "PrepareBlockXmlImport",
-              "line": 400,
-              "endLine": 431,
+              "line": 402,
+              "endLine": 433,
               "sha256": "d8e45a3ce02b9b7dc45c3048fab630f36d70844eff41c0545a0ab95dd59a31a9"
             },
             {
@@ -104538,8 +104543,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
               "name": "PrepareGraphicalXmlEdit",
-              "line": 433,
-              "endLine": 486,
+              "line": 435,
+              "endLine": 488,
               "sha256": "911020e864543a605d04b7b73bcabe4da1f35dc5e15ad3ac11dabe5f044e2a96"
             },
             {
@@ -104552,8 +104557,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
               "name": "PrepareHardwareAdd",
-              "line": 595,
-              "endLine": 613,
+              "line": 598,
+              "endLine": 616,
               "sha256": "ab6f488379d5d1cb2c0a7d14611edc0bab155832d2603afe71a2d22e6556b0d0"
             },
             {
@@ -104629,15 +104634,15 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
               "name": "PrepareNetworkConfigure",
-              "line": 633,
-              "endLine": 646,
+              "line": 636,
+              "endLine": 649,
               "sha256": "7fa74f654f6c41a07f41bbb48cd652096476030f3470112fbac1e1200fcc203d"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
               "name": "PrepareObjectXmlImport",
-              "line": 503,
-              "endLine": 561,
+              "line": 506,
+              "endLine": 564,
               "sha256": "32b0fa69fdc6799e35c25e4dc72d4e632db0ea001e0f6e4e97fb5a781fee815a"
             },
             {
@@ -104664,8 +104669,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
               "name": "PrepareSafetyFParameterSet",
-              "line": 615,
-              "endLine": 631,
+              "line": 618,
+              "endLine": 634,
               "sha256": "5b2b2225ee41f5ac15dda9f637e24e754c1e4d9881be84383798ffbd50ec5284"
             },
             {
@@ -104686,8 +104691,8 @@
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
               "name": "PrepareSourceUpsert",
               "line": 354,
-              "endLine": 398,
-              "sha256": "5b8efabb064c5a476fcf56d405f9cd06e1b798d695e2205e8249883ef34ee65b"
+              "endLine": 400,
+              "sha256": "6717a99ba3bdfbddb3157503e742121a342e91c95d5b530f66674c233f011144"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ObjectEditing.cs",
@@ -104720,15 +104725,15 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
               "name": "PrepareTechnologyCreate",
-              "line": 648,
-              "endLine": 680,
+              "line": 651,
+              "endLine": 683,
               "sha256": "8bbbbd0746a0f11ba3fddb716d803ecb4f22847337d708c36662853d60c37f33"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
               "name": "PrepareTechnologyEdit",
-              "line": 682,
-              "endLine": 703,
+              "line": 685,
+              "endLine": 706,
               "sha256": "921b254535ff97733c79b073fdc0d7c964724ed244f33ab1cf1ea8476819f49a"
             },
             {
@@ -104762,9 +104767,9 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
               "name": "PrepareTypeSourceUpsert",
-              "line": 488,
-              "endLine": 501,
-              "sha256": "9b6752ca63e91e211e8e019f9bbe99d6347c424e9183361988384c754186b197"
+              "line": 490,
+              "endLine": 504,
+              "sha256": "f4085b6e4bb4f4a22fd70f11f58edb1d95e3b406c1408858622beb49f85c65ec"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.TypedGraphical.cs",
@@ -106696,8 +106701,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
               "name": "PrepareBlockDeleteOrRename",
-              "line": 563,
-              "endLine": 593,
+              "line": 566,
+              "endLine": 596,
               "sha256": "c3a791dd7f6f77ccf53154aa67d8593417d3b3e5cc4eb2e5aef1a68904c56d08"
             },
             {
@@ -106717,8 +106722,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
               "name": "PrepareBlockXmlImport",
-              "line": 400,
-              "endLine": 431,
+              "line": 402,
+              "endLine": 433,
               "sha256": "d8e45a3ce02b9b7dc45c3048fab630f36d70844eff41c0545a0ab95dd59a31a9"
             },
             {
@@ -106780,8 +106785,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
               "name": "PrepareGraphicalXmlEdit",
-              "line": 433,
-              "endLine": 486,
+              "line": 435,
+              "endLine": 488,
               "sha256": "911020e864543a605d04b7b73bcabe4da1f35dc5e15ad3ac11dabe5f044e2a96"
             },
             {
@@ -106794,8 +106799,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
               "name": "PrepareHardwareAdd",
-              "line": 595,
-              "endLine": 613,
+              "line": 598,
+              "endLine": 616,
               "sha256": "ab6f488379d5d1cb2c0a7d14611edc0bab155832d2603afe71a2d22e6556b0d0"
             },
             {
@@ -106871,15 +106876,15 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
               "name": "PrepareNetworkConfigure",
-              "line": 633,
-              "endLine": 646,
+              "line": 636,
+              "endLine": 649,
               "sha256": "7fa74f654f6c41a07f41bbb48cd652096476030f3470112fbac1e1200fcc203d"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
               "name": "PrepareObjectXmlImport",
-              "line": 503,
-              "endLine": 561,
+              "line": 506,
+              "endLine": 564,
               "sha256": "32b0fa69fdc6799e35c25e4dc72d4e632db0ea001e0f6e4e97fb5a781fee815a"
             },
             {
@@ -106906,8 +106911,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
               "name": "PrepareSafetyFParameterSet",
-              "line": 615,
-              "endLine": 631,
+              "line": 618,
+              "endLine": 634,
               "sha256": "5b2b2225ee41f5ac15dda9f637e24e754c1e4d9881be84383798ffbd50ec5284"
             },
             {
@@ -106928,8 +106933,8 @@
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
               "name": "PrepareSourceUpsert",
               "line": 354,
-              "endLine": 398,
-              "sha256": "5b8efabb064c5a476fcf56d405f9cd06e1b798d695e2205e8249883ef34ee65b"
+              "endLine": 400,
+              "sha256": "6717a99ba3bdfbddb3157503e742121a342e91c95d5b530f66674c233f011144"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ObjectEditing.cs",
@@ -106962,15 +106967,15 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
               "name": "PrepareTechnologyCreate",
-              "line": 648,
-              "endLine": 680,
+              "line": 651,
+              "endLine": 683,
               "sha256": "8bbbbd0746a0f11ba3fddb716d803ecb4f22847337d708c36662853d60c37f33"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
               "name": "PrepareTechnologyEdit",
-              "line": 682,
-              "endLine": 703,
+              "line": 685,
+              "endLine": 706,
               "sha256": "921b254535ff97733c79b073fdc0d7c964724ed244f33ab1cf1ea8476819f49a"
             },
             {
@@ -107004,9 +107009,9 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
               "name": "PrepareTypeSourceUpsert",
-              "line": 488,
-              "endLine": 501,
-              "sha256": "9b6752ca63e91e211e8e019f9bbe99d6347c424e9183361988384c754186b197"
+              "line": 490,
+              "endLine": 504,
+              "sha256": "f4085b6e4bb4f4a22fd70f11f58edb1d95e3b406c1408858622beb49f85c65ec"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.TypedGraphical.cs",
@@ -108938,8 +108943,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
               "name": "PrepareBlockDeleteOrRename",
-              "line": 563,
-              "endLine": 593,
+              "line": 566,
+              "endLine": 596,
               "sha256": "c3a791dd7f6f77ccf53154aa67d8593417d3b3e5cc4eb2e5aef1a68904c56d08"
             },
             {
@@ -108959,8 +108964,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
               "name": "PrepareBlockXmlImport",
-              "line": 400,
-              "endLine": 431,
+              "line": 402,
+              "endLine": 433,
               "sha256": "d8e45a3ce02b9b7dc45c3048fab630f36d70844eff41c0545a0ab95dd59a31a9"
             },
             {
@@ -109022,8 +109027,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
               "name": "PrepareGraphicalXmlEdit",
-              "line": 433,
-              "endLine": 486,
+              "line": 435,
+              "endLine": 488,
               "sha256": "911020e864543a605d04b7b73bcabe4da1f35dc5e15ad3ac11dabe5f044e2a96"
             },
             {
@@ -109036,8 +109041,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
               "name": "PrepareHardwareAdd",
-              "line": 595,
-              "endLine": 613,
+              "line": 598,
+              "endLine": 616,
               "sha256": "ab6f488379d5d1cb2c0a7d14611edc0bab155832d2603afe71a2d22e6556b0d0"
             },
             {
@@ -109113,15 +109118,15 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
               "name": "PrepareNetworkConfigure",
-              "line": 633,
-              "endLine": 646,
+              "line": 636,
+              "endLine": 649,
               "sha256": "7fa74f654f6c41a07f41bbb48cd652096476030f3470112fbac1e1200fcc203d"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
               "name": "PrepareObjectXmlImport",
-              "line": 503,
-              "endLine": 561,
+              "line": 506,
+              "endLine": 564,
               "sha256": "32b0fa69fdc6799e35c25e4dc72d4e632db0ea001e0f6e4e97fb5a781fee815a"
             },
             {
@@ -109148,8 +109153,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
               "name": "PrepareSafetyFParameterSet",
-              "line": 615,
-              "endLine": 631,
+              "line": 618,
+              "endLine": 634,
               "sha256": "5b2b2225ee41f5ac15dda9f637e24e754c1e4d9881be84383798ffbd50ec5284"
             },
             {
@@ -109170,8 +109175,8 @@
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
               "name": "PrepareSourceUpsert",
               "line": 354,
-              "endLine": 398,
-              "sha256": "5b8efabb064c5a476fcf56d405f9cd06e1b798d695e2205e8249883ef34ee65b"
+              "endLine": 400,
+              "sha256": "6717a99ba3bdfbddb3157503e742121a342e91c95d5b530f66674c233f011144"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ObjectEditing.cs",
@@ -109204,15 +109209,15 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
               "name": "PrepareTechnologyCreate",
-              "line": 648,
-              "endLine": 680,
+              "line": 651,
+              "endLine": 683,
               "sha256": "8bbbbd0746a0f11ba3fddb716d803ecb4f22847337d708c36662853d60c37f33"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
               "name": "PrepareTechnologyEdit",
-              "line": 682,
-              "endLine": 703,
+              "line": 685,
+              "endLine": 706,
               "sha256": "921b254535ff97733c79b073fdc0d7c964724ed244f33ab1cf1ea8476819f49a"
             },
             {
@@ -109246,9 +109251,9 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
               "name": "PrepareTypeSourceUpsert",
-              "line": 488,
-              "endLine": 501,
-              "sha256": "9b6752ca63e91e211e8e019f9bbe99d6347c424e9183361988384c754186b197"
+              "line": 490,
+              "endLine": 504,
+              "sha256": "f4085b6e4bb4f4a22fd70f11f58edb1d95e3b406c1408858622beb49f85c65ec"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.TypedGraphical.cs",
@@ -111180,8 +111185,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
               "name": "PrepareBlockDeleteOrRename",
-              "line": 563,
-              "endLine": 593,
+              "line": 566,
+              "endLine": 596,
               "sha256": "c3a791dd7f6f77ccf53154aa67d8593417d3b3e5cc4eb2e5aef1a68904c56d08"
             },
             {
@@ -111201,8 +111206,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
               "name": "PrepareBlockXmlImport",
-              "line": 400,
-              "endLine": 431,
+              "line": 402,
+              "endLine": 433,
               "sha256": "d8e45a3ce02b9b7dc45c3048fab630f36d70844eff41c0545a0ab95dd59a31a9"
             },
             {
@@ -111264,8 +111269,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
               "name": "PrepareGraphicalXmlEdit",
-              "line": 433,
-              "endLine": 486,
+              "line": 435,
+              "endLine": 488,
               "sha256": "911020e864543a605d04b7b73bcabe4da1f35dc5e15ad3ac11dabe5f044e2a96"
             },
             {
@@ -111278,8 +111283,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
               "name": "PrepareHardwareAdd",
-              "line": 595,
-              "endLine": 613,
+              "line": 598,
+              "endLine": 616,
               "sha256": "ab6f488379d5d1cb2c0a7d14611edc0bab155832d2603afe71a2d22e6556b0d0"
             },
             {
@@ -111355,15 +111360,15 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
               "name": "PrepareNetworkConfigure",
-              "line": 633,
-              "endLine": 646,
+              "line": 636,
+              "endLine": 649,
               "sha256": "7fa74f654f6c41a07f41bbb48cd652096476030f3470112fbac1e1200fcc203d"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
               "name": "PrepareObjectXmlImport",
-              "line": 503,
-              "endLine": 561,
+              "line": 506,
+              "endLine": 564,
               "sha256": "32b0fa69fdc6799e35c25e4dc72d4e632db0ea001e0f6e4e97fb5a781fee815a"
             },
             {
@@ -111390,8 +111395,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
               "name": "PrepareSafetyFParameterSet",
-              "line": 615,
-              "endLine": 631,
+              "line": 618,
+              "endLine": 634,
               "sha256": "5b2b2225ee41f5ac15dda9f637e24e754c1e4d9881be84383798ffbd50ec5284"
             },
             {
@@ -111412,8 +111417,8 @@
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
               "name": "PrepareSourceUpsert",
               "line": 354,
-              "endLine": 398,
-              "sha256": "5b8efabb064c5a476fcf56d405f9cd06e1b798d695e2205e8249883ef34ee65b"
+              "endLine": 400,
+              "sha256": "6717a99ba3bdfbddb3157503e742121a342e91c95d5b530f66674c233f011144"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ObjectEditing.cs",
@@ -111446,15 +111451,15 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
               "name": "PrepareTechnologyCreate",
-              "line": 648,
-              "endLine": 680,
+              "line": 651,
+              "endLine": 683,
               "sha256": "8bbbbd0746a0f11ba3fddb716d803ecb4f22847337d708c36662853d60c37f33"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
               "name": "PrepareTechnologyEdit",
-              "line": 682,
-              "endLine": 703,
+              "line": 685,
+              "endLine": 706,
               "sha256": "921b254535ff97733c79b073fdc0d7c964724ed244f33ab1cf1ea8476819f49a"
             },
             {
@@ -111488,9 +111493,9 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
               "name": "PrepareTypeSourceUpsert",
-              "line": 488,
-              "endLine": 501,
-              "sha256": "9b6752ca63e91e211e8e019f9bbe99d6347c424e9183361988384c754186b197"
+              "line": 490,
+              "endLine": 504,
+              "sha256": "f4085b6e4bb4f4a22fd70f11f58edb1d95e3b406c1408858622beb49f85c65ec"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.TypedGraphical.cs",
@@ -115848,8 +115853,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
               "name": "PrepareNetworkConfigure",
-              "line": 633,
-              "endLine": 646,
+              "line": 636,
+              "endLine": 649,
               "sha256": "7fa74f654f6c41a07f41bbb48cd652096476030f3470112fbac1e1200fcc203d"
             },
             {
@@ -116735,8 +116740,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
               "name": "PrepareObjectXmlImport",
-              "line": 503,
-              "endLine": 561,
+              "line": 506,
+              "endLine": 564,
               "sha256": "32b0fa69fdc6799e35c25e4dc72d4e632db0ea001e0f6e4e97fb5a781fee815a"
             },
             {
@@ -117323,8 +117328,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
               "name": "PrepareSafetyFParameterSet",
-              "line": 615,
-              "endLine": 631,
+              "line": 618,
+              "endLine": 634,
               "sha256": "5b2b2225ee41f5ac15dda9f637e24e754c1e4d9881be84383798ffbd50ec5284"
             },
             {
@@ -117423,8 +117428,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
               "name": "PrepareBlockXmlImport",
-              "line": 400,
-              "endLine": 431,
+              "line": 402,
+              "endLine": 433,
               "sha256": "d8e45a3ce02b9b7dc45c3048fab630f36d70844eff41c0545a0ab95dd59a31a9"
             },
             {
@@ -117958,8 +117963,8 @@
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
               "name": "PrepareSourceUpsert",
               "line": 354,
-              "endLine": 398,
-              "sha256": "5b8efabb064c5a476fcf56d405f9cd06e1b798d695e2205e8249883ef34ee65b"
+              "endLine": 400,
+              "sha256": "6717a99ba3bdfbddb3157503e742121a342e91c95d5b530f66674c233f011144"
             },
             {
               "path": "src/TiaMcp.Openness.V21/ChangeArguments.cs",
@@ -118396,8 +118401,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
               "name": "PrepareObjectXmlImport",
-              "line": 503,
-              "endLine": 561,
+              "line": 506,
+              "endLine": 564,
               "sha256": "32b0fa69fdc6799e35c25e4dc72d4e632db0ea001e0f6e4e97fb5a781fee815a"
             },
             {
@@ -118770,8 +118775,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
               "name": "PrepareTechnologyEdit",
-              "line": 682,
-              "endLine": 703,
+              "line": 685,
+              "endLine": 706,
               "sha256": "921b254535ff97733c79b073fdc0d7c964724ed244f33ab1cf1ea8476819f49a"
             },
             {
@@ -118884,8 +118889,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
               "name": "PrepareTechnologyCreate",
-              "line": 648,
-              "endLine": 680,
+              "line": 651,
+              "endLine": 683,
               "sha256": "8bbbbd0746a0f11ba3fddb716d803ecb4f22847337d708c36662853d60c37f33"
             },
             {
@@ -119040,8 +119045,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
               "name": "PrepareTechnologyEdit",
-              "line": 682,
-              "endLine": 703,
+              "line": 685,
+              "endLine": 706,
               "sha256": "921b254535ff97733c79b073fdc0d7c964724ed244f33ab1cf1ea8476819f49a"
             },
             {
@@ -119161,8 +119166,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
               "name": "PrepareTechnologyEdit",
-              "line": 682,
-              "endLine": 703,
+              "line": 685,
+              "endLine": 706,
               "sha256": "921b254535ff97733c79b073fdc0d7c964724ed244f33ab1cf1ea8476819f49a"
             },
             {
@@ -119275,8 +119280,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
               "name": "PrepareTechnologyEdit",
-              "line": 682,
-              "endLine": 703,
+              "line": 685,
+              "endLine": 706,
               "sha256": "921b254535ff97733c79b073fdc0d7c964724ed244f33ab1cf1ea8476819f49a"
             },
             {
@@ -119519,9 +119524,9 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangePrepare.cs",
               "name": "PrepareTypeSourceUpsert",
-              "line": 488,
-              "endLine": 501,
-              "sha256": "9b6752ca63e91e211e8e019f9bbe99d6347c424e9183361988384c754186b197"
+              "line": 490,
+              "endLine": 504,
+              "sha256": "f4085b6e4bb4f4a22fd70f11f58edb1d95e3b406c1408858622beb49f85c65ec"
             },
             {
               "path": "src/TiaMcp.Openness.V21/ChangeArguments.cs",

@@ -128,7 +128,8 @@ namespace TiaMcp.Openness.V21
             return new SourceDeclarations { Names = names.ToArray(), Namespace = namespaces[0] };
         }
 
-        private static IEnumerable<SourceToken> LexSource(string source)
+        /// <summary>SCL/STL source tokens with comments removed; Start is the token's index in the source.</summary>
+        internal static IEnumerable<SourceToken> LexSource(string source)
         {
             // True while only whitespace has been seen on the current line.
             bool lineStart = true;
@@ -141,7 +142,16 @@ namespace TiaMcp.Openness.V21
                 if (char.IsWhiteSpace(c) || c == '\uFEFF') { i++; continue; }
                 bool tokenAtLineStart = lineStart;
                 lineStart = false;
+                int start = i;
                 if (c == '/' && next == '/') { i += 2; while (i < source.Length && source[i] != '\r' && source[i] != '\n') i++; continue; }
+                // A multilingual comment, "(/*" to "*/)": plain text inside, never nested (TIA help "Inserting comments").
+                if (c == '(' && next == '/' && i + 2 < source.Length && source[i + 2] == '*')
+                {
+                    int end = source.IndexOf("*/)", i + 3, StringComparison.Ordinal);
+                    if (end < 0) throw new BridgeException("InvalidSource", "Unterminated multilingual source comment.");
+                    i = end + 3;
+                    continue;
+                }
                 if (c == '(' && next == '*')
                 {
                     int depth = 1; i += 2;
@@ -172,16 +182,16 @@ namespace TiaMcp.Openness.V21
                         value.Append(c);
                     }
                     if (!closed) throw new BridgeException("InvalidSource", "Unterminated source literal or symbolic name.");
-                    yield return previous = new SourceToken { Kind = quote == '"' ? SourceTokenKind.QuotedName : SourceTokenKind.Literal, Text = value.ToString() };
+                    yield return previous = new SourceToken { Kind = quote == '"' ? SourceTokenKind.QuotedName : SourceTokenKind.Literal, Text = value.ToString(), Start = start };
                     continue;
                 }
                 if (char.IsLetter(c) || c == '_')
                 {
-                    int start = i++;
+                    i++;
                     while (i < source.Length && (char.IsLetterOrDigit(source[i]) || source[i] == '_')) i++;
                     string word = source.Substring(start, i - start);
                     bool member = previous != null && previous.Kind == SourceTokenKind.Punctuation && (previous.Text == "#" || previous.Text == ".");
-                    yield return previous = new SourceToken { Kind = SourceTokenKind.Word, Text = word };
+                    yield return previous = new SourceToken { Kind = SourceTokenKind.Word, Text = word, Start = start };
                     // An SCL `REGION` statement's title is free text up to the end
                     // of the line, as TIA itself parses and exports it; words such
                     // as Configuration, Function or Type there are not keywords.
@@ -192,11 +202,11 @@ namespace TiaMcp.Openness.V21
                         while (i < source.Length && source[i] != '\r' && source[i] != '\n') i++;
                     continue;
                 }
-                yield return previous = new SourceToken { Kind = SourceTokenKind.Punctuation, Text = c.ToString() }; i++;
+                yield return previous = new SourceToken { Kind = SourceTokenKind.Punctuation, Text = c.ToString(), Start = start }; i++;
             }
         }
-        private enum SourceTokenKind { Word, QuotedName, Literal, Punctuation }
-        private sealed class SourceToken { internal SourceTokenKind Kind; internal string Text; }
+        internal enum SourceTokenKind { Word, QuotedName, Literal, Punctuation }
+        internal sealed class SourceToken { internal SourceTokenKind Kind; internal string Text; internal int Start; }
         private sealed class SourceDeclarations { internal string[] Names; internal string Namespace; }
 
         // The bound of every SimaticML document read here: native block, type and tag-table exports (dependency scans, backups,
