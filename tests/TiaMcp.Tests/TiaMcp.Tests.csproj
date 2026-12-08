@@ -59,6 +59,7 @@
     <Compile Include="../../src/TiaMcp.Openness.V21/TagTableImportRules.cs" Link="TagTableImportRules.cs" />
     <Compile Include="../../src/TiaMcp.Openness.V21/CompileBaselineRules.cs" Link="CompileBaselineRules.cs" />
     <Compile Include="../../src/TiaMcp.Openness.V21/SourceRefreshRules.cs" Link="SourceRefreshRules.cs" />
+    <Compile Include="../../src/TiaMcp.Openness.V21/TemporarySourceRules.cs" Link="TemporarySourceRules.cs" />
     <Compile Include="../../src/TiaMcp.Openness.V21/UnresolvedSymbolRules.cs" Link="UnresolvedSymbolRules.cs" />
     <Compile Include="../../src/TiaMcp.Openness.V21/LibraryLocateRules.cs" Link="LibraryLocateRules.cs" />
     <Compile Include="../../src/TiaMcp.Openness.V21/PlcSourceScanner.cs" Link="PlcSourceScanner.cs" />
