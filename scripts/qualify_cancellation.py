@@ -168,8 +168,9 @@ def main():
             assert admission['state'] == 'dispatchIntent' and admission['awaitingWorkerReply'] is True, admission
             admission_id = admission['admissionId']
 
-        # While the worker runs it: the admission is held, reads that need no worker answer, everything else waits.
-        assert admissions()[admission_id]['state'] == 'dispatchIntent', admissions()[admission_id]
+        # While the worker runs it: the admission is held, reads that need no worker answer, everything else waits. The
+        # refusals are asserted only when the admission was still unsettled after the last of these calls, so a short apply
+        # whose reply arrives in between cannot fail the run (it is recorded instead).
         in_flight = {}
         failed, value, _ = call('engineering_operation_status', {'operationId': admission_id})
         in_flight['engineering_operation_status'] = {'isError': failed, 'state': value.get('state'), 'awaitingWorkerReply': value.get('awaitingWorkerReply'),
@@ -184,12 +185,12 @@ def main():
         failed, value, _ = call('change_status', {'changeId': change_id, 'progressOnly': True})
         in_flight['change_status progressOnly'] = {'isError': failed, 'state': value.get('state'), 'currentPhase': value.get('currentPhase')}
         record('while the worker runs the interrupted apply', in_flight)
-        assert in_flight['engineering_admission_reconcile']['code'] == 'PreviousOperationRunning', in_flight
-        assert in_flight['change_apply same key']['code'] == 'PreviousOperationRunning', in_flight
         assert in_flight['change_status progressOnly']['isError'] is False, in_flight
         still_running = admissions()[admission_id]['state'] == 'dispatchIntent'
         record('the apply was still running after those calls', still_running)
         if still_running:
+            assert in_flight['engineering_admission_reconcile']['code'] == 'PreviousOperationRunning', in_flight
+            assert in_flight['change_apply same key']['code'] == 'PreviousOperationRunning', in_flight
             assert in_flight['engineering_operation_status']['awaitingWorkerReply'] is True, in_flight
             assert in_flight['project_save']['code'] == 'ResourceBusy' and admission_id in in_flight['project_save']['awaitingWorkerReplyAdmissionIds'], in_flight
 
