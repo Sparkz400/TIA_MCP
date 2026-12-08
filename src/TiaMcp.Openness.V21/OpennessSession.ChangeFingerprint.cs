@@ -260,6 +260,8 @@ namespace TiaMcp.Openness.V21
                 snapshot["driveObject"] = Startdrive(() => DriveObjectFingerprint(change, project));
                 snapshot["driveTelegrams"] = Startdrive(() => DriveTelegramFingerprint(change, project));
             }
+            // to_copy: the source tree's connections, every DB number in use and the holders of the copy names (TechnologyCopy.cs).
+            if (change.Kind == "to_copy") snapshot["technologyCopy"] = TechnologyCopyFingerprint(change);
             if (change.Kind.StartsWith("to_", StringComparison.Ordinal))
             {
                 var plc = SelectPlc(change.Selector);

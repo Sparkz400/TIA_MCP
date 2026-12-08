@@ -295,6 +295,9 @@ namespace TiaMcp.Openness.V21
                 case "to_child_create":
                     PrepareTechnologyChildCreate(change, effects);
                     break;
+                case "to_copy":
+                    PrepareTechnologyCopy(change, preview, effects);
+                    break;
                 case "to_parameters":
                 case "to_delete":
                 case "to_connect":
