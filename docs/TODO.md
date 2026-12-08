@@ -607,6 +607,25 @@ their own Host through `Start-TiaMcp.ps1 -EnableFingerprintReuse`; the default s
   phase less; `--change-archive-retention-days` deletes only an old applied archive and writes the receipt.
 - [ ] **Measure the saving:** compare `phaseTimings` of the next field changes with reuse on against those above.
 
+## Reserved words in SCL sources (8 December)
+
+On a field project a UDT member `Counter`, written unquoted, made TIA's generate-from-source fail; the change ended
+`recovery_required`, its external source stayed in the project and TIA had to be restarted. `source_upsert` (SCL) and
+`type_source_upsert` now refuse such a source at prepare with `SclReservedIdentifier`, before TIA is touched; the word
+list is what TIA V21 refused natively on a scratch PLC
+([verification](verification/scl-reserved-words-20261208.md),
+[guide](guides/engineering-workflows.md#reserved-words-in-scl-sources)).
+
+- [ ] **STL/AWL and SIMATIC_SD sources are not checked:** probe whether their generate fails the same way on a
+  reserved declared name, and extend the pre-flight if it does.
+- [ ] **Other TIA versions:** the list holds V21 results only; repeat `scripts/probe_scl_reserved_words.py` when a
+  newer worker is added and record the difference.
+- [ ] **German mnemonics:** the probe project refused the international address names (`IB0`, `QW0`) and accepted the
+  German ones (`EB0`, `AW0`); a TYPE or block named like a German address in a project with German mnemonics was not
+  probed and is not refused.
+- [ ] **Live Host:** the field Host is a release bundle; the check reaches it only after `Package.ps1` and an elevated
+  `Setup-TiaMcp.ps1`.
+
 ## Audit follow-ups (25 November)
 
 A check of the repository, the installed server and CI on 25 November. Fixed the same day, offline tests only: the
