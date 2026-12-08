@@ -4,6 +4,7 @@ using System.IO.Pipes;
 using System.Reflection;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using TiaMcp.Core;
 
 namespace TiaMcp.Tests;
@@ -270,6 +271,7 @@ internal static partial class Program
             ("Bridge queue wait is separate from the operation timeout", BridgeSeparateQueueTimeout),
             ("The engineering dispatcher gives up queued calls after the queue timeout without sending", DispatcherQueueTimeout),
             ("Bridge long operations get their own timeout", BridgeLongOperationTimeout),
+            ("Bridge admitted dispatch gets the deadline of the operation its lease admitted", BridgeAdmittedDispatchDeadline),
             ("Bridge pre-cancelled call never starts a worker", BridgePreCancelled),
             ("Bridge mismatched response ID is recoverable", () => BridgeTerminalFault("wrongId", "ProtocolMismatch")),
             ("Bridge mismatched protocol version is recoverable", () => BridgeTerminalFault("wrongVersion", "ProtocolMismatch")),
@@ -855,6 +857,23 @@ internal static partial class Program
         await using var fixture = new BridgeFixture(timeoutSeconds: 1, longTimeoutSeconds: 8);
         await fixture.Client.CallAsync("project_open", new { delayMs = 2500 });
         await Check.BridgeError("TimeoutOutcomeUnknown", () => fixture.Client.CallAsync("echo", new { delayMs = 2500 }));
+    }
+
+    private static async Task BridgeAdmittedDispatchDeadline()
+    {
+        // An admitted mutation reaches the worker as mutation_dispatch. A long kind's dispatch outlasts the 1 s timeout, whether
+        // mutation_begin is the dispatcher's object or a JSON object a decorator forwards; a short admitted kind keeps 1 s.
+        await using var fixture = new BridgeFixture(timeoutSeconds: 1, longTimeoutSeconds: 8);
+        var dispatch = new { leaseToken = "synthetic-lease", scopeSha256 = new string('a', 64), delayMs = 2500 };
+        await fixture.Client.CallAsync("mutation_begin", new { operation = "change_apply", arguments = new { changeId = "synthetic" } });
+        await fixture.Client.CallAsync("mutation_dispatch", dispatch);
+        await fixture.Client.CallAsync("mutation_end", new { leaseToken = "synthetic-lease" });
+        await fixture.Client.CallAsync("mutation_begin", new JsonObject { ["operation"] = "scratch_create", ["arguments"] = new JsonObject() });
+        await fixture.Client.CallAsync("mutation_dispatch", dispatch);
+        await fixture.Client.CallAsync("mutation_end", new { leaseToken = "synthetic-lease" });
+        // Last, as it leaves the dispatch in flight.
+        await fixture.Client.CallAsync("mutation_begin", new { operation = "library_open", arguments = new { path = "synthetic" } });
+        await Check.BridgeError("TimeoutOutcomeUnknown", () => fixture.Client.CallAsync("mutation_dispatch", dispatch));
     }
 
     private static async Task BridgeQueuedCancellation()

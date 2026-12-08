@@ -97,9 +97,12 @@ blocking admission, engineering operation and component window IDs
 reconciliation tool name. Other operation kinds
 retain their existing isolated recovery rules.
 
-For large screen sets, use `--timeout-seconds 900` and a client tool timeout longer
-than that (for example, Codex `tool_timeout_sec = 960`). Checkpointing, full HMI
-compilation and native preservation exports can exceed five minutes. The final
+For large screen sets, give `change_apply` and `change_restore` a longer deadline: they
+get the larger of `--long-timeout-seconds` (default 900) and `--timeout-seconds` (the
+launchers' `-TimeoutSeconds`). Set a client tool timeout longer than that (for example,
+`--timeout-seconds 1800` and Codex `tool_timeout_sec = 1860`).
+Checkpointing, full HMI compilation and native preservation exports can exceed five
+minutes, and a field Classic screen apply has outlasted 900 s. The final
 fingerprint reuses the just-verified saved capture under the same exclusive lease;
 it does not repeat another full export with no intervening write. Longer waiting
 does not authorize a retry or weaken verification.
