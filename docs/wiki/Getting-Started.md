@@ -110,7 +110,7 @@ Large HMI screen imports can need more than five minutes. Use a longer Host and
 client timeout for that workflow (`--timeout-seconds` accepts 5 to 3600; set the client's tool
 timeout longer, or let it send a `progressToken` so the Host's progress heartbeats keep it waiting); the [HMI guide](https://github.com/Sparkz400/TIA_MCP/blob/main/docs/guides/hmi-engineering.md#screen-failure-recovery-without-closing-tia)
 gives the settings and explains recovery without repeatedly reopening TIA.
-`--timeout-seconds` is the deadline of an ordinary call. Long operations (opening, copying or upgrading a project, `change_apply`, attaching behind the Openness dialog) get `--long-timeout-seconds` (default 900) instead, and `--queue-timeout-seconds` (default: `--timeout-seconds`) only bounds how long a call waits behind a running one; a call that gave up waiting sent nothing.
+`--timeout-seconds` is the deadline of an ordinary call. Long operations (starting TIA, opening or archiving a project, attaching behind the Openness dialog) get `--long-timeout-seconds` (default 900) instead. `change_apply`, `change_restore`, `tia_create_scratch` and the other admitted writes currently get `--timeout-seconds` ([Host options](https://github.com/Sparkz400/TIA_MCP/blob/main/docs/guides/deployment.md#host-options)), so set it above your longest apply. `--queue-timeout-seconds` (default: `--timeout-seconds`) only bounds how long a call waits behind a running one; a call that gave up waiting sent nothing.
 If a call is cancelled or times out anyway, TIA finishes it: later calls return
 `PreviousOperationRunning` until it does, and then the Host continues without a
 restart. An interrupted `change_apply` keeps its project reserved until then and is
