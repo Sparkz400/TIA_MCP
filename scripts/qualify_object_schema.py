@@ -289,7 +289,7 @@ def body(h):
     report = h.report["observations"] = {}
     boundaries = h.report["boundaries"] = {}
     report["opennessInstallations"] = h.stage("openness_installations lists the owned V21 TIA process", lambda: installations_with_owned_tia(h))
-    axis = add_axis(h)
+    axis = add_axis(h, boundaries)
     add_drive(h)
     h.apply("project_compile", {})
     main_names = block_checks(h, plc, report)
