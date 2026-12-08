@@ -616,19 +616,29 @@ V21 Update 3 exports of an owned scratch ([fixtures](../fixtures/tag-usage/nativ
 a Host built from an earlier state of the branch ran the check below natively and gave the same rows as the offline
 fixture report; the final code has not run natively yet.
 
-- [ ] **Native check after merge:** in one owned TIA instance, open an owned V21 scratch PLC that holds the fixture's
-  blocks. The 8 December scratch `TiaMcpScratch_20261208_094511_687d9685` on the development PC holds them. To rebuild
-  it from `tia_create_scratch`:
+- [ ] **Native check after merge:** in one owned TIA instance (`tia_start`), `project_open` the 8 December scratch
+  `TiaMcpScratch_20261208_094511_687d9685` kept on the development PC; it holds the fixture's blocks, which were built
+  with `type_source_upsert`, `source_upsert`, `tag_table_import_xml` and `block_import_xml` from hand-written sources.
+  If it is gone, rebuild an owned scratch (`tia_create_scratch`); this route is untested:
   - the UDT `MwStation` (`Alarm : Bool`, `Count : Int`);
-  - the tags of `tags.json`: the table `MwTags`, and `Tag__639323201480535511` (`%M10.1`) in the default table;
-  - the ten fixture XML files with `block_import_xml`, `MwErr` after the UDT and `MwCount` before `MwCountDb`.
+  - the table `MwTags` from `tags.json`, and `Tag__639323201480535511` (`Bool`, `%M10.1`) under exactly that name in the
+    default table, because `MwSclConst` names it;
+  - the fixture XML files with `block_import_xml`, callees first: `MwErr`, `MwInc`, `MwCount`, `MwCountDb`, then
+    `MwSclConst`, `MwSclIndex`, `MwLadSet`, `MwLadSet2`, `MwFbdReset`, `MwFbdSr`. An import whose compile fails can
+    leave its change `recovery_required`.
 
   Then:
   - `block_export` with `kinds: "FB,FC,OB,GlobalDB,InstanceDB"`;
-  - `plc_tag_usage` with that `index` and `scope: "memory"`. Expected: the 20 rows that `MemoryWriterChecks.cs` checks
-    on the fixture (summary 6 `multipleWriters`, 9 `possiblyMultipleWriters`, 12 conflict, 2 review, 1 latch,
-    `unresolvedCallActuals` 0, every exported block scanned), plus the scratch's own `TiaMcp_EnableGate_DB` (`single`,
-    `Main`, `call`);
+  - `plc_tag_usage` with that `index` and `scope: "memory"`. Expected: 20 rows on the fixture blocks, the same as the
+    offline report `MemoryWriterChecks.cs` checks (6 `multipleWriters`, 9 `possiblyMultipleWriters`, 12 conflict,
+    2 review, 1 latch, `unresolvedCallActuals` 0, no block left unscanned), among them:
+    - `MwErr.Bit[611]`: `conflict`, certain writers `MwLadSet` (assign) and `MwSclConst` (set, reset);
+    - `MwErr.Bit[610]`: `conflict` with `possible: true`, `MwSclConst` (set, reset) by constant index against the
+      variable-index writers `MwSclIndex` (assign) and `MwLadSet` (set), both `access: "indirect"`;
+    - `MwErr.Bit[*]`: the same two variable-index writers;
+    - `MwErr.Bit[700]`: `latch`, set by `MwLadSet` and `MwLadSet2`, reset by `MwFbdReset`.
+
+    On the scratch, add one row for its own `TiaMcp_EnableGate_DB` (`single`, written by `Main`, `call`);
   - the same with `namePrefix: "MwErr"` and `multipleWritersOnly: true`: 13 rows;
   - without `scope`: the io report in its previous form;
   - `tia_detach`, and check that the TIA process exits.
