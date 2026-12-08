@@ -4,7 +4,7 @@
   "frozenFrom": {
     "catalog": "contracts/feature-catalog.v1.json",
     "catalogVersion": "0.5.5",
-    "catalogSha256": "5742d176fc7c472440e7a63124a2fa349b16c680ff8b387e0e7a52cc370c255a",
+    "catalogSha256": "286b17ea46b5ff2189af972277d636a319a6fdac77adb5882af3436c4bed0862",
     "ledger": "docs/plans/release-obligations-20261015.json",
     "ledgerSha256": "5ad6d7bbf56bafce83a0016aaa5e48d0fda369dce536f7e1d1c7ec696ba1146d"
   },
@@ -2685,7 +2685,8 @@
         "local.engineering.interruption.20261029",
         "local.engineering.boundaries.rerun.20261029",
         "local.bridge.cancellation.20261107",
-        "local.bridge.late-settlement.20261208"
+        "local.bridge.late-settlement.20261208",
+        "local.bridge.long-deadline.20261208"
       ],
       "cells": [
         {
@@ -2696,7 +2697,8 @@
             "local.engineering.interruption.20261029",
             "local.engineering.boundaries.rerun.20261029",
             "local.bridge.cancellation.20261107",
-            "local.bridge.late-settlement.20261208"
+            "local.bridge.late-settlement.20261208",
+            "local.bridge.long-deadline.20261208"
           ]
         },
         {
@@ -2707,7 +2709,8 @@
             "local.engineering.interruption.20261029",
             "local.engineering.boundaries.rerun.20261029",
             "local.bridge.cancellation.20261107",
-            "local.bridge.late-settlement.20261208"
+            "local.bridge.late-settlement.20261208",
+            "local.bridge.long-deadline.20261208"
           ]
         },
         {
@@ -2718,7 +2721,8 @@
             "local.engineering.interruption.20261029",
             "local.engineering.boundaries.rerun.20261029",
             "local.bridge.cancellation.20261107",
-            "local.bridge.late-settlement.20261208"
+            "local.bridge.late-settlement.20261208",
+            "local.bridge.long-deadline.20261208"
           ]
         }
       ]
@@ -7786,6 +7790,7 @@
         "local.compile-baseline.unrelated-errors.20261107",
         "local.bridge.cancellation.20261107",
         "local.bridge.late-settlement.20261208",
+        "local.bridge.long-deadline.20261208",
         "local.safety.drive-tags.20261107",
         "local.change.confirmed-intent.20261107",
         "local.progress.reporting.20261107",
@@ -7804,6 +7809,7 @@
             "local.compile-baseline.unrelated-errors.20261107",
             "local.bridge.cancellation.20261107",
             "local.bridge.late-settlement.20261208",
+            "local.bridge.long-deadline.20261208",
             "local.safety.drive-tags.20261107",
             "local.change.confirmed-intent.20261107",
             "local.progress.reporting.20261107",
@@ -7822,6 +7828,7 @@
             "local.compile-baseline.unrelated-errors.20261107",
             "local.bridge.cancellation.20261107",
             "local.bridge.late-settlement.20261208",
+            "local.bridge.long-deadline.20261208",
             "local.safety.drive-tags.20261107",
             "local.change.confirmed-intent.20261107",
             "local.progress.reporting.20261107",
@@ -7840,6 +7847,7 @@
             "local.compile-baseline.unrelated-errors.20261107",
             "local.bridge.cancellation.20261107",
             "local.bridge.late-settlement.20261208",
+            "local.bridge.long-deadline.20261208",
             "local.safety.drive-tags.20261107",
             "local.change.confirmed-intent.20261107",
             "local.progress.reporting.20261107",
@@ -7858,6 +7866,7 @@
             "local.compile-baseline.unrelated-errors.20261107",
             "local.bridge.cancellation.20261107",
             "local.bridge.late-settlement.20261208",
+            "local.bridge.long-deadline.20261208",
             "local.safety.drive-tags.20261107",
             "local.change.confirmed-intent.20261107",
             "local.progress.reporting.20261107",
@@ -7876,6 +7885,7 @@
             "local.compile-baseline.unrelated-errors.20261107",
             "local.bridge.cancellation.20261107",
             "local.bridge.late-settlement.20261208",
+            "local.bridge.long-deadline.20261208",
             "local.safety.drive-tags.20261107",
             "local.change.confirmed-intent.20261107",
             "local.progress.reporting.20261107",
@@ -7894,6 +7904,7 @@
             "local.compile-baseline.unrelated-errors.20261107",
             "local.bridge.cancellation.20261107",
             "local.bridge.late-settlement.20261208",
+            "local.bridge.long-deadline.20261208",
             "local.safety.drive-tags.20261107",
             "local.change.confirmed-intent.20261107",
             "local.progress.reporting.20261107",
@@ -28634,6 +28645,21 @@
         {
           "path": "evidence/local.bridge.late-settlement.20261208.json",
           "sha256": "e047defcf2b0c05275e663909577f85cc087ba35836803fb287163142fe41a7c"
+        }
+      ],
+      "notRetained": []
+    },
+    {
+      "id": "local.bridge.long-deadline.20261208",
+      "status": "passed",
+      "profile": {
+        "tiaVersion": 21
+      },
+      "sourceCommit": "cf83bb7ec73f8569201ee7aec0595e9c0f090cbf",
+      "retained": [
+        {
+          "path": "evidence/local.bridge.long-deadline.20261208.json",
+          "sha256": "ab62d121374bfe88abc90ec194d457a3d77f98f8364ee30dcbeb0379a32e1b58"
         }
       ],
       "notRetained": []
