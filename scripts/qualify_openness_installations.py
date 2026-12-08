@@ -197,7 +197,8 @@ def main():
               portal_before & portal_after <= seen <= portal_before | portal_after, {"tool": sorted(seen), "before": sorted(portal_before), "after": sorted(portal_after)})
     for process in default["processes"]:
         run.check("default: TIA process %d names its installation root and matching installations" % process["processId"],
-                  process["installationRoot"] and (process["matchesDiscoveredApi"] is True) == bool(process["matchingInstallations"]), process)
+                  process["installationRoot"] and (process["matchesDiscoveredApi"] is True) == bool(process["matchingInstallations"])
+                  and all(process["major"] == int(m.split(".")[0]) for m in process["matchingInstallations"]), process)
 
     missing = str(output / "no-such-api-directory")
     bogus = run.host_call("missing-api-dir", ["--api-dir", missing])["hostConfiguration"]
