@@ -82,8 +82,8 @@
     },
     {
       "path": "contracts/change-kinds.v1.json",
-      "sha256": "0a40c7ee40b29de9d5d36be726cd889843c2014757837fbf839722425338028f",
-      "bytes": 106251
+      "sha256": "be3754e4c11cdbc8cef50a15986a7cefc61647667c0bfc56d7b80511772b6492",
+      "bytes": 106637
     },
     {
       "path": "contracts/change-payloads.v1.schema.json",
@@ -297,8 +297,8 @@
     },
     {
       "path": "contracts/feature-catalog.v1.json",
-      "sha256": "6438f2fcbf5c269a39389f726024967b96c9d98bb3988a47753b8b549eb4f140",
-      "bytes": 1998906
+      "sha256": "7137cb504eb687833b50003c7415605917f2da167e706151febc4dda4d967894",
+      "bytes": 2000891
     },
     {
       "path": "contracts/fixture-manifest.schema.json",
@@ -327,8 +327,8 @@
     },
     {
       "path": "contracts/hmi-engineering.v1.schema.json",
-      "sha256": "78be1126e0c9426989a83d1d91305cbdb194d30ecfb54bbf799443db412f7125",
-      "bytes": 23390
+      "sha256": "b89602dfc52479522c736cd039a5799b334513c702d70b6a057f166c331ce552",
+      "bytes": 23893
     },
     {
       "path": "contracts/hmi-identity.v2.schema.json",
@@ -2067,8 +2067,8 @@
     },
     {
       "path": "src/TiaMcp.Host/HmiTools.cs",
-      "sha256": "3bfa95263b0c1c79490d91f3c5472de3ffeea34b9a47f82b9e7cf09cc57c13ac",
-      "bytes": 9042
+      "sha256": "a7ac5ab9f93338e0d507b8c41750c29b68812ae83353c670352869769d4e1588",
+      "bytes": 9140
     },
     {
       "path": "src/TiaMcp.Host/HostOptions.cs",
@@ -2646,9 +2646,14 @@
       "bytes": 11214
     },
     {
+      "path": "src/TiaMcp.Openness.V21/ClassicScreenComposer.Station.cs",
+      "sha256": "6223a6850689373e62e9342976d04fec3de4e1d6cd42b4fcd33e7625918168fe",
+      "bytes": 30453
+    },
+    {
       "path": "src/TiaMcp.Openness.V21/ClassicScreenComposer.cs",
-      "sha256": "563ad6c96d0d116ff101600231b77b0a521890cfd3d6d28bdeef23cf2e37267d",
-      "bytes": 9315
+      "sha256": "4b43aaadb3d874bd9238028fdd110854d20f1a3ef5888552561e0d5919b956e1",
+      "bytes": 10065
     },
     {
       "path": "src/TiaMcp.Openness.V21/ClassicScreenDocumentCache.cs",
@@ -2679,6 +2684,11 @@
       "path": "src/TiaMcp.Openness.V21/ClassicTagReferenceRules.cs",
       "sha256": "4e10a8b87e5acccdba90a31f8a5e3de28d223f7e21ea71c7acb2dcca213d5c5e",
       "bytes": 31017
+    },
+    {
+      "path": "src/TiaMcp.Openness.V21/ClassicTagTableCreateRules.cs",
+      "sha256": "7abfc91f1cc195bc2a1d2ea75a25162baf567cbd8c62df98077a4b6feeb8efa1",
+      "bytes": 4548
     },
     {
       "path": "src/TiaMcp.Openness.V21/CompilationEvidenceRules.cs",
@@ -2807,8 +2817,8 @@
     },
     {
       "path": "src/TiaMcp.Openness.V21/HmiEngineeringRules.cs",
-      "sha256": "29ab4c01b103fae3882571764ece968fcc66c8c2aa58fe71aaf986f1fea7a073",
-      "bytes": 49574
+      "sha256": "f7ea07a451bf09567268fdbf188d2ccbbb4cd2464470c8f3514a74cd6cd56723",
+      "bytes": 53565
     },
     {
       "path": "src/TiaMcp.Openness.V21/HmiInspectionRules.cs",
@@ -3022,8 +3032,8 @@
     },
     {
       "path": "src/TiaMcp.Openness.V21/OpennessSession.ClassicScreenAuthoring.cs",
-      "sha256": "69af1318431b77f3ff90c9a4be4c8fb67165b1dfb8f096f5352bb0f83474788b",
-      "bytes": 13976
+      "sha256": "c38278ca3129abbe180ecfeb3d8c526eaa5f176c2501b88c6def72276c4ab61e",
+      "bytes": 14451
     },
     {
       "path": "src/TiaMcp.Openness.V21/OpennessSession.ClassicScreenBatch.cs",
@@ -3157,8 +3167,8 @@
     },
     {
       "path": "src/TiaMcp.Openness.V21/OpennessSession.HmiEngineering.cs",
-      "sha256": "d7e8e855e06fcc442515bafdb8d00c2ac3beac53b4745eeae507c26dcbdd1cf6",
-      "bytes": 97230
+      "sha256": "03b1847bcdb6a08cafad98a23827f65c9be02239d27e46ade4ba5f59a88af242",
+      "bytes": 103862
     },
     {
       "path": "src/TiaMcp.Openness.V21/OpennessSession.HmiExports.cs",
@@ -96784,8 +96794,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.HmiEngineering.cs",
               "name": "ApplyHmiEngineeringMutation",
-              "line": 511,
-              "endLine": 558,
+              "line": 513,
+              "endLine": 560,
               "sha256": "76265bb6161f9ce8eb6f605c197fef1d7bb57286e2c554b91de3b12a4fc91507"
             },
             {
@@ -99026,8 +99036,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.HmiEngineering.cs",
               "name": "ApplyHmiEngineeringMutation",
-              "line": 511,
-              "endLine": 558,
+              "line": 513,
+              "endLine": 560,
               "sha256": "76265bb6161f9ce8eb6f605c197fef1d7bb57286e2c554b91de3b12a4fc91507"
             },
             {
@@ -101299,8 +101309,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.HmiEngineering.cs",
               "name": "ApplyHmiEngineeringMutation",
-              "line": 511,
-              "endLine": 558,
+              "line": 513,
+              "endLine": 560,
               "sha256": "76265bb6161f9ce8eb6f605c197fef1d7bb57286e2c554b91de3b12a4fc91507"
             },
             {
@@ -103541,8 +103551,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.HmiEngineering.cs",
               "name": "ApplyHmiEngineeringMutation",
-              "line": 511,
-              "endLine": 558,
+              "line": 513,
+              "endLine": 560,
               "sha256": "76265bb6161f9ce8eb6f605c197fef1d7bb57286e2c554b91de3b12a4fc91507"
             },
             {
@@ -105783,8 +105793,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.HmiEngineering.cs",
               "name": "ApplyHmiEngineeringMutation",
-              "line": 511,
-              "endLine": 558,
+              "line": 513,
+              "endLine": 560,
               "sha256": "76265bb6161f9ce8eb6f605c197fef1d7bb57286e2c554b91de3b12a4fc91507"
             },
             {
@@ -108025,8 +108035,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.HmiEngineering.cs",
               "name": "ApplyHmiEngineeringMutation",
-              "line": 511,
-              "endLine": 558,
+              "line": 513,
+              "endLine": 560,
               "sha256": "76265bb6161f9ce8eb6f605c197fef1d7bb57286e2c554b91de3b12a4fc91507"
             },
             {
@@ -110267,8 +110277,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.HmiEngineering.cs",
               "name": "ApplyHmiEngineeringMutation",
-              "line": 511,
-              "endLine": 558,
+              "line": 513,
+              "endLine": 560,
               "sha256": "76265bb6161f9ce8eb6f605c197fef1d7bb57286e2c554b91de3b12a4fc91507"
             },
             {
@@ -112509,8 +112519,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.HmiEngineering.cs",
               "name": "ApplyHmiEngineeringMutation",
-              "line": 511,
-              "endLine": 558,
+              "line": 513,
+              "endLine": 560,
               "sha256": "76265bb6161f9ce8eb6f605c197fef1d7bb57286e2c554b91de3b12a4fc91507"
             },
             {
