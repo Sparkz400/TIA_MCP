@@ -20,7 +20,7 @@ static class ClassicTagTableCreateTests
             throw new Exception("Expected a refusal: " + label);
         }
 
-        check("classic_tag_table_create takes one Classic tag-table export document and nothing else", () => {
+        check("classic_tag_table_create takes one Classic tag-table export document, inline or by xmlRef, and nothing else", () => {
             string table = ClassicStationScreenTests.TagTable("Station_B", "StationB_DB.HMI");
             HmiEngineeringRules.RequireRequest(Request(table));
             Refuse(() => HmiEngineeringRules.RequireRequest(Request(ClassicStationScreenTests.PrototypeScreen())), "exactly one exported Hmi.Tag.TagTable", "a screen document");
@@ -33,6 +33,11 @@ static class ClassicTagTableCreateTests
             Refuse(() => HmiEngineeringRules.RequireRequest(screenTarget), null, "a screen as target");
             var noXml = Request(table); noXml.Remove("xml");
             Refuse(() => HmiEngineeringRules.RequireRequest(noXml), null, "no document");
+            // xmlRef: the Host inlines the referenced file as xml and records inputReference beside it.
+            var inlined = Request(table); inlined["inputReference"] = new JObject { ["field"] = "xml", ["reference"] = "upload:u", ["origin"] = "upload", ["bytes"] = table.Length, ["sha256"] = new string('b', 64) };
+            HmiEngineeringRules.RequireRequest(inlined);
+            var bareReference = Request(table); bareReference.Remove("xml"); bareReference["inputReference"] = inlined["inputReference"].DeepClone();
+            Refuse(() => HmiEngineeringRules.RequireRequest(bareReference), null, "inputReference without inlined xml");
         });
         check("The created table's document names one table and unique tags", () => {
             var described = ClassicTagTableCreateRules.Describe(HmiPreservationRules.ReadXml(ClassicStationScreenTests.TagTable("Station_B", "StationB_DB.HMI")));
