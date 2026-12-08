@@ -9,7 +9,8 @@ using static TiaMcp.Openness.V21.EngineeringSources;
 namespace TiaMcp.Openness.V21
 {
     /// <summary>
-    /// Offline pre-flight of source_upsert (SCL) and type_source_upsert, run at prepare time before TIA is touched.
+    /// Offline pre-flight of source_upsert (SCL) and type_source_upsert, run at prepare time before any target is read and before
+    /// the project changes (a source_upsert patch has only generated the block's source by then).
     /// TIA's generate-from-source fails when a declared name is an SCL reserved identifier written unquoted. On 8 December 2026
     /// a UDT member <c>Counter</c> did that: the change went to recovery_required, its external source stayed in the project,
     /// and TIA had to be restarted. Quoting the name (<c>"Counter"</c>) is the fix.
@@ -77,6 +78,10 @@ namespace TiaMcp.Openness.V21
             { "CONSTANT", "RETAIN", "NON_RETAIN", "DB_SPECIFIC" };
         private static readonly HashSet<string> DeclarationStarts = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
             { "TYPE", "FUNCTION", "FUNCTION_BLOCK", "DATA_BLOCK", "ORGANIZATION_BLOCK" };
+        // Header properties between a declaration's name and its first section (AUTHOR : Me). Their value is a header text, not
+        // a name or keyword, so a value such as Var or Type opens nothing. TITLE = <text> is skipped by LexSource.
+        private static readonly HashSet<string> HeaderAttributes = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+            { "AUTHOR", "FAMILY", "NAME", "VERSION" };
 
         /// <summary>Refused as a declared member or variable name.</summary>
         internal static bool IsReserved(string word) => Words.Contains(word) || WordPattern.IsMatch(word);
@@ -112,6 +117,8 @@ namespace TiaMcp.Openness.V21
             var sections = new Stack<string>();
             // Between a DATA_BLOCK's BEGIN and its END_DATA_BLOCK: start values, "name := value;".
             bool dataBlock = false, startValues = false;
+            // After a declaration's name, until its first section or BEGIN: the header (AUTHOR, FAMILY, NAME, VERSION).
+            bool header = false;
             // Inside ( ), [ ] or { }: initial values ([TRUE, FALSE, TRUE]), array bounds and attributes declare no name.
             int depth = 0;
             for (int i = 0; i < tokens.Length; i++)
@@ -127,6 +134,12 @@ namespace TiaMcp.Openness.V21
                 string text = token.Text;
                 // #name and a.name are references; TIA accepts reserved words there (#Counter, #s.Counter).
                 if (i > 0 && IsPunctuation(tokens[i - 1], "#", ".")) continue;
+                // AUTHOR : Var, FAMILY : Type: a header value is skipped with its property and colon.
+                if (header && depth == 0 && HeaderAttributes.Contains(text) && i + 2 < tokens.Length && IsPunctuation(tokens[i + 1], ":") && !IsAssignment(tokens, i + 1))
+                {
+                    i += 2;
+                    continue;
+                }
                 // Name positions come first: a member may be called Type or Begin, which are structure words elsewhere.
                 // A start value's first segment: Name := 5; Name.a := 5; Name[1] := 5 (s.Name := 5 is accepted).
                 if (depth == 0 && startValues && (Is(tokens[i - 1], "BEGIN") || IsPunctuation(tokens[i - 1], ";"))
@@ -146,6 +159,7 @@ namespace TiaMcp.Openness.V21
                     depth = 0;
                     dataBlock = Is(text, "DATA_BLOCK");
                     startValues = false;
+                    header = true;
                     // TYPE Counter / FUNCTION_BLOCK Counter: the declaration's own name, when written unquoted.
                     if (i + 1 < tokens.Length && tokens[i + 1].Kind == SourceTokenKind.Word)
                     {
@@ -155,11 +169,11 @@ namespace TiaMcp.Openness.V21
                     }
                     continue;
                 }
-                if (Is(text, "BEGIN")) { sections.Clear(); depth = 0; startValues = dataBlock; continue; }
-                if (Is(text, "END_DATA_BLOCK")) { dataBlock = startValues = false; continue; }
+                if (Is(text, "BEGIN")) { sections.Clear(); depth = 0; startValues = dataBlock; header = false; continue; }
+                if (Is(text, "END_DATA_BLOCK")) { dataBlock = startValues = header = false; continue; }
                 if (depth > 0 || startValues) continue;
-                if (SectionOpeners.Contains(text)) { sections.Push("VAR"); continue; }
-                if (Is(text, "STRUCT")) { sections.Push("STRUCT"); continue; }
+                if (SectionOpeners.Contains(text)) { sections.Push("VAR"); header = false; continue; }
+                if (Is(text, "STRUCT")) { sections.Push("STRUCT"); header = false; continue; }
                 if ((Is(text, "END_VAR") || Is(text, "END_STRUCT")) && sections.Count > 0) sections.Pop();
             }
             return hits;
