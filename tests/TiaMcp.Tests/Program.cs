@@ -701,8 +701,15 @@ internal static partial class Program
         // under load; the deliberately stalled request still must time out.
         await using var fixture = new BridgeFixture(timeoutSeconds: 5);
         await fixture.Client.CallAsync("echo");
-        await Check.BridgeError("TimeoutOutcomeUnknown", () => fixture.Client.CallAsync("stall"));
+        var stalled = fixture.Client.CallAsync("stall");
+        await Check.BridgeError("TimeoutOutcomeUnknown", () => stalled);
         await fixture.AssertInFlightAsync("stall");
+        // A reply that never comes keeps its late reply pending; a lost connection faults it, so an admission can never settle as returned.
+        var pending = ((BridgeInterruptedException)stalled.Exception!.InnerException!).LateReply;
+        Check.Equal(false, pending.IsCompleted);
+        await fixture.Client.DisposeAsync();
+        try { await pending.WaitAsync(TimeSpan.FromSeconds(60)); throw new InvalidOperationException("A lost connection returned a late reply."); }
+        catch (Exception error) when (error is not InvalidOperationException and not TimeoutException) { }
     }
 
     private static async Task BridgeActiveCancellation()
@@ -727,10 +734,18 @@ internal static partial class Program
         await BridgeFixture.WaitForAsync(() => fixture.Events().Count(item => item.Kind == "request" && item.Operation == "echo") == 2, "slow echo request");
         cancellation.Cancel();
         await Check.BridgeError("CancelledOutcomeUnknown", () => slow);
+        // The interrupted call hands over its pending reply, which the caller can observe without sending anything.
+        BridgeInterruptedException interrupted;
+        try { await slow; throw new InvalidOperationException("The slow echo was not interrupted."); }
+        catch (BridgeInterruptedException error) { interrupted = error; }
+        Check.Equal("echo", interrupted.Operation);
         await Check.BridgeError("PreviousOperationRunning", () => fixture.Client.CallAsync("mustNotRun"));
         // The dispatcher's lease release is held and delivered right after the late response, before the next request.
         await Check.BridgeError("PreviousOperationRunning", () => fixture.Client.CallAsync("mutation_end", new { leaseToken = "lease" }));
-        // The slow echo needs 1.5 s; under parallel CI load poll instead of assuming it finished.
+        // The late reply arrives on its own (the slow echo needs 1.5 s), and it is the worker's real result.
+        var reply = await interrupted.LateReply.WaitAsync(TimeSpan.FromSeconds(60));
+        Check.Equal(1500, reply.GetProperty("arguments").GetProperty("delayMs").GetInt32());
+        Check.Equal(2, fixture.Events().Count(item => item.Kind == "request"));
         for (int attempt = 0; ; attempt++)
         {
             try { await fixture.Client.CallAsync("echo"); break; }
