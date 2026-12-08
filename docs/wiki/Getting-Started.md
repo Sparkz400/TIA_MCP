@@ -113,7 +113,10 @@ gives the settings and explains recovery without repeatedly reopening TIA.
 `--timeout-seconds` is the deadline of an ordinary call. Long operations (opening, copying or upgrading a project, `change_apply`, attaching behind the Openness dialog) get `--long-timeout-seconds` (default 900) instead, and `--queue-timeout-seconds` (default: `--timeout-seconds`) only bounds how long a call waits behind a running one; a call that gave up waiting sent nothing.
 If a call is cancelled or times out anyway, TIA finishes it: later calls return
 `PreviousOperationRunning` until it does, and then the Host continues without a
-restart ([interrupted calls](https://github.com/Sparkz400/TIA_MCP/blob/main/docs/guides/engineering-workflows.md#prepare-apply-inspect)).
+restart. An interrupted `change_apply` keeps its project reserved until then and is
+settled by the worker's own reply, so the next change needs no
+`engineering_admission_reconcile`; that stays for a Host restart or a lost worker
+([interrupted calls](https://github.com/Sparkz400/TIA_MCP/blob/main/docs/guides/engineering-workflows.md#prepare-apply-inspect)).
 
 Native HMI qualification uses independently seeded owned fixtures. Classic
 Comfort and RT Advanced preparation sets an existing start screen (a new fixture can get one without the editor, see the [start-screen record](https://github.com/Sparkz400/TIA_MCP/blob/main/docs/verification/classic-start-screen-master-copy-20261111.md)); Unified
