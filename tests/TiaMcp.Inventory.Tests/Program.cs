@@ -761,6 +761,9 @@ await UnifiedRuntimeToolChecks.Run(Check, Path.Combine(output, "unified-vaults")
 int afterUnified = checks;
 await WrapperToolChecks.Run(Check, Path.Combine(output, "wrapper-host"));
 Console.WriteLine($"PASS Host tool wrappers: {afterPhysical - beforeWrappers} plc_physical_*, {afterUnified - afterPhysical} runtime_unified_*, {checks - afterUnified} composite/drive checks.");
+int beforeMemory = checks;
+await MemoryWriterChecks.Run(Check, Path.Combine(output, "memory-writers"));
+Console.WriteLine($"PASS plc_tag_usage scope=memory: {checks - beforeMemory} checks over native V21 exports and hand-written cases.");
 Console.WriteLine("Export artifacts: " + output);
 Console.WriteLine($"PASS Inventory: {checks} checks, 30000 rows / {pages} pages; protocol fixtures, exports and host guards. No physical hardware qualification.");
 

@@ -114,7 +114,7 @@ internal static class ToolTitles
         ["opcua_engineering_inspect"] = "Inspect OPC UA server settings",
         ["opcua_inspect"] = "Inspect an OPC UA NodeSet",
         ["plc_io_map"] = "Map I/O addresses to tags",
-        ["plc_tag_usage"] = "Find readers and writers of I/O tags",
+        ["plc_tag_usage"] = "Find I/O tag users and memory writers",
         ["plc_alarm_inspect"] = "Inspect PLC alarms",
         ["plc_compare"] = "Compare PLC software",
         ["plc_document_inventory"] = "List PLC documents",
