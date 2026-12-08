@@ -90,6 +90,9 @@ prototypes. Composition supports blank layers, typed faceplate/navigation
 constants, multilingual captions and approximate previews. Compiler diagnostics
 and terminal progress are handled separately from unknown execution outcomes.
 See the [area workflow and evidence limits](https://github.com/Sparkz400/TIA_MCP/blob/main/docs/guides/hmi-engineering.md#area-authoring-and-previews).
+A `station` layout spec builds a whole device view from captured prototypes, bound
+to members of one captured structured tag; see
+[station views](https://github.com/Sparkz400/TIA_MCP/blob/main/docs/guides/hmi-engineering.md#station-views-from-a-layout-spec).
 The [4 November verification record](https://github.com/Sparkz400/TIA_MCP/blob/main/docs/verification/classic-screen-smoothing-20261104.md)
 separates synthetic/Host validation from the outstanding native regression run.
 
