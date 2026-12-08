@@ -12,6 +12,7 @@
     <Compile Include="../../src/TiaMcp.Openness.V21/ClassicScreenBatchRules.cs" Link="ClassicScreenBatchRules.cs" />
     <Compile Include="../../src/TiaMcp.Openness.V21/ClassicScreenPreflight.cs" Link="ClassicScreenPreflight.cs" />
     <Compile Include="../../src/TiaMcp.Openness.V21/ClassicTagReferenceRules.cs" Link="ClassicTagReferenceRules.cs" />
+    <Compile Include="../../src/TiaMcp.Openness.V21/ClassicTagTableRules.cs" Link="ClassicTagTableRules.cs" />
     <Compile Include="../../src/TiaMcp.Openness.V21/ClassicScreenComposer.cs" Link="ClassicScreenComposer.cs" />
     <Compile Include="../../src/TiaMcp.Openness.V21/ClassicScreenComposer.Properties.cs" Link="ClassicScreenComposer.Properties.cs" />
     <Compile Include="../../src/TiaMcp.Openness.V21/ClassicScreenComposer.Station.cs" Link="ClassicScreenComposer.Station.cs" />
