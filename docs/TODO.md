@@ -900,11 +900,11 @@ scripts/CI clean-up). Nothing here was qualified natively: the changes are cover
 
 ### Open matrix rows by owner
 
-Catalog `0.5.5` (the matrix's `frozenFrom.catalogVersion`, read on 26 November): 87 open cells in 27 `unqualified` rows, each row under its first owner (the matrix summary counts a shared row once per owner, so it also lists X08 with 9, L02 with 3 and L06 with 3); the matrix has 2,105 bound, 72 blocked and 3 descoped cells (the descoped cells were deferred until 25 November). Blocked rows are not listed, the descoped row is under [deferred rows](#deferred-rows). The blocker named is the one the catalog records (availability and limitations). The 29 October runs are in the [verification record](verification/native-reruns-20261029.md). Counted from `docs/plans/release-matrix.v1.json` by script on 26 November, after the [native runs of 26 November](verification/native-runs-20261126.md) bound 25 cells (the rows added from 14 to 20 November had none before); the 10 November reconciliation (catalog `0.4.180`, 28 open cells in 6 rows) is superseded by the rows added since, none of them with catalog evidence.
+Catalog `0.5.5` (the matrix's `frozenFrom.catalogVersion`, read on 26 November): 90 open cells in 28 `unqualified` rows, each row under its first owner (the matrix summary counts a shared row once per owner, so it also lists X08 with 9, L02 with 3 and L06 with 3); the matrix has 2,105 bound, 72 blocked and 3 descoped cells (the descoped cells were deferred until 25 November). Blocked rows are not listed, the descoped row is under [deferred rows](#deferred-rows). The blocker named is the one the catalog records (availability and limitations). The 29 October runs are in the [verification record](verification/native-reruns-20261029.md). Counted from `docs/plans/release-matrix.v1.json` by script on 26 November, after the [native runs of 26 November](verification/native-runs-20261126.md) bound 25 cells (the rows added from 14 to 20 November had none before); the 10 November reconciliation (catalog `0.4.180`, 28 open cells in 6 rows) is superseded by the rows added since, none of them with catalog evidence.
 
 | Owner | Open cells | Rows | Blocker |
 | --- | --- | --- | --- |
-| X07 HMI | 16 | `change.hmi_classic_screen_edit`, `hmi_classic_screen_capture`, `hmi_classic_screen_compose`, `hmi_classic_tag_references` | Profile-wide, visual and runtime acceptance of the Classic screen workflow |
+| X07 HMI | 19 | `change.hmi_classic_screen_edit`, `hmi_classic_screen_capture`, `hmi_classic_screen_compose`, `hmi_classic_tag_references`, `hmi_classic_tag_tables` | Profile-wide, visual and runtime acceptance of the Classic screen workflow |
 | X13 SDK feasibility | 12 | `runtime_unified_credential_binding`, `_connect`, `_alarms`, `_alarm_acknowledge`, `_status`, `_disconnect` | A running WinCC Unified PC Runtime; not natively run yet |
 | D12 Security and web | 10 | `runtime_web_download`, `runtime_web_backup`, `runtime_web_alarm_acknowledge` | A connected session whose firmware advertises the method; backup and acknowledgement also need a bound owned PLCSIM endpoint (backup in STOP); the 26 November native run was blocked by the PLCSIM adapter's network setup |
 | D06 Test Suite | 9 | `testsuite_system_plan_prepare` | Operator setup (TS-Q03) |
@@ -968,9 +968,9 @@ the catalog. The matrix was not changed.
   profile and for both Unified kinds: it does not separate HMI targets. Not covered: desk-configured fixtures and the
   other HMI kinds.
 
-Classic HMI screen work is **unqualified**, not deferred: X07 owns 16 open cells in
+Classic HMI screen work is **unqualified**, not deferred: X07 owns 19 open cells in
 `change.hmi_classic_screen_edit`, `hmi_classic_screen_capture`,
-`hmi_classic_screen_compose` and `hmi_classic_tag_references` (the three tools also list X08). Native two-screen batch
+`hmi_classic_screen_compose`, `hmi_classic_tag_references` and `hmi_classic_tag_tables` (the four tools also list X08). Native two-screen batch
 success, later-member failure, reverse-order rollback, lost-response reconciliation,
 fresh reopen and measured timing now pass on an owned RT Advanced fixture. The
 [3 November continuation](verification/classic-screen-workflow-draft-20261103.md)
@@ -984,6 +984,49 @@ behavior and wider component/target coverage remain unqualified.
   imports, compiles without the "tag does not exist" findings it fixed, and reads back equal; a two-batch
   rename with a recapture in between. Check natively whether a function-list `Value` open link can name a
   non-tag object (text list, graphic list, script), which the report would list as unresolved.
+- [ ] **Named Classic tag tables (`hmi_classic_tag_tables`, added 8 December, X07/X08, 3 cells):** reads the
+  tables it is given from their native exports, without screens. Natively checked on 8 December 2026 on an owned
+  RT Advanced fixture only (see the [HMI engineering guide](guides/hmi-engineering.md#reading-tag-tables-without-a-screen-capture)).
+  Still open: RT Comfort/Basic and a large HMI (tens of tables, thousands of tags) for timing and the inline
+  bound; an array tag (`TagArrayMember`), which the fixture lacks; whether `hmi_classic_tag_references` should
+  accept partial `tagCoverage` for a check of named tables (today it refuses anything but all tables).
+  **Native check after the merge** (merged build, one owned headless TIA from `tia_start`, Host artifacts under a short
+  path such as `artifacts/ht5`; the 8 December run used the branch build):
+  1. Fixture: `project_retrieve` an owned copy of `artifacts/n26/hps/classic-rt-advanced/baseline.zap21` (HMI
+     `HMI_RT_1` with tables `QualificationTags` and `Standard-Variablentabelle`, PLC `PLC_A`). On `PLC_A` apply
+     `type_source_upsert` of UDT `StationUdt` (`Ready : Bool; Level : Int; Axis : Struct Position : Real; Done : Bool;
+     END_STRUCT;`) and `source_upsert` of DB `HmiDb` with `Station : "StationUdt"`.
+  2. Add tag `Station` to `QualificationTags` with `hmi_classic_import` `classic_xml_import`, copied from the exported
+     `SharedValue` tag: links `Connection` `HMI_Verbindung_1`, `ControllerTag` `HmiDb.Station`, `DataType` and
+     `HmiDataType` `StationUdt`, `AcquisitionCycle` `1 s`; `Length` 12 (TIA refuses any other length); members in
+     TIA's own layout, each `Hmi.Tag.TagStructureMember` with `AcquisitionTriggerMode` `Visible`, `LinearScaling`
+     false, empty `LogicalAddress`, `Name`, `ScalingHmiHigh` 100, `ScalingHmiLow` 0, `ScalingPlcHigh` 10,
+     `ScalingPlcLow` 0, empty `StartValue` and `SubstituteValue`, `SubstituteValueUsage` `None` and an empty
+     `Comment`, placed after the tag's `DisplayName` text and before its `TagValue` text, as TIA exports them. With
+     names only, TIA imports but the re-export differs (`NativePreservationMismatch`, `recovery_required`); then
+     import TIA's re-export (`hmi-classic-after.xml` in that change's folder) on a fresh copy instead. Take the `expectedContentHash` from `hmi_content_fingerprint` with `target` = the tag
+     table's identity, not the HMI's (the HMI identity hashes another scope and prepare refuses `StaleRevision`).
+     Expected: the change ends `applied` and saved.
+  3. `hmi_classic_tag_tables` with `tableNames: ["QualificationTags", "Standard-Variablentabelle"]`. Expected: both
+     tables in that order, `tagCoverage` the same two names; `SharedValue` with `dataType` `Int`; `Station` with
+     `connection` `HMI_Verbindung_1`, `plcTag` `HmiDb.Station`, `dataType` `StationUdt`, `acquisitionCycle` `1 s`,
+     `memberCount` 5 and `members` `Station.Ready`, `Station.Level`, `Station.Axis`, `Station.Axis.Position`,
+     `Station.Axis.Done`; `truncated` false; `nativeMutationPerformed` false.
+  4. `hmi_classic_screen_capture` (default `includeTags`) right after: each table's `contentSha256` equals the
+     capture's `tagArtifacts` entry. A capture with `includeTemplates: true` and `hmi_classic_tag_references`
+     `mode=report` give `nativeTagNameCount` 14 (the seven names, each also with a quoted root).
+  5. Refusals: `tableNames: ["QualificationTags", "qualificationtags", "Missing"]` gives `ObjectNotFound` with
+     `unknownTableNames` `["qualificationtags", "Missing"]` and `differOnlyInCase` `["QualificationTags"]`, and no
+     XML is exported; `tablePrefix: "Qual"` with `tagNames: ["Station", "Nope"]` returns only `Station` and
+     `tagsNotFound` `["Nope"]`; an identity from before `project_close` and reopen gives `StaleHmiIdentity`; a
+     Unified HMI identity (owned copy of `artifacts/n26/hps/unified-comfort/baseline.zap21`) gives `TargetIncompatible`. Truncation
+     needs more than 4 KiB of rows, which this fixture lacks: on an HMI with enough tags, `maxBytes` 4096 sets
+     `truncated` and `nextStep`, and `detailArtifact` still holds every row.
+  6. Timing: three alternating calls of the tool (both tables) and of the capture; record each call's `timing`
+     (8 December, branch build: 0.55 to 0.59 s against 1.46 to 1.57 s, first call 0.98 s).
+  7. RT Comfort and Basic: on owned copies of `classic-comfort/baseline.zap21` and `classic-basic/baseline.zap21`
+     (same folder), read every table `hmi_inspect section=tags` lists; expected: rows for every tag and
+     `contentSha256` equal to a capture's.
 - [x] **Templates and pop-ups in a tag rename:** since the screen edit took them into scope policy v2 on
   30 November 2026, the rename plan rewrites and batches them too. Slide-ins remain `noApplyRoute`.
 

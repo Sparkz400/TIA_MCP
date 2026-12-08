@@ -216,7 +216,9 @@ evidence; profile-wide, visual and runtime qualification remain unverified.
 
 1. Call `hmi_classic_screen_capture` with the exact project and HMI identity. It
    returns the regular-screen `contentHash`, native XML artifacts and a hashed
-   capture receipt. `includeTags=false` omits structured-tag exports.
+   capture receipt. `includeTags=false` omits structured-tag exports. To read
+   named tag tables without the screens, see
+   [reading tag tables without a screen capture](#reading-tag-tables-without-a-screen-capture).
 2. Optionally call `hmi_classic_screen_compose` with that receipt, `screenPath`,
    and explicit `components`/`removeItems`. Components clone native screen items;
    replacements preserve native permissions, events and unknown content. Existing
@@ -435,6 +437,53 @@ The response adds `station`: `itemCount`, `tagRoot`, `rootReference`, `culture`,
 `PanelOverlap`, `LabelOverlapsField`, `PossibleValueOverflow` (digits, sign and unit at
 the prototype's font size against the field width) and `LedWiderThanCell`. The
 preflight and preview then run as for components.
+
+### Reading tag tables without a screen capture
+
+To see what a few Classic tags are bound to, a screen capture is the wrong tool: it
+exports every screen and every tag table. On a field HMI with 139 screens and 38 tag
+tables, `hmi_classic_screen_capture includeTags:true` took about 2 minutes and returned
+about 92 KB. `hmi_classic_tag_tables` (since 8 December 2026) exports only the tables
+you name and no screen. Export stays the route because the public Classic tag exposes
+nothing but its name ([G-011](../reference/openness-gaps.md#g-011-read-the-connection-plc-tag-and-data-type-of-a-classic-hmi-tag)).
+
+1. Call it with the exact project and HMI identity from `hmi_inspect section=devices`
+   and either `tableNames` (exact, case-sensitive) or `tablePrefix`. `tagNames` keeps
+   only those root tags and lists the ones not found; `maxBytes` bounds the answer.
+2. The table names are read before anything is exported. An unknown name, or a
+   prefix that matches nothing, refuses with `ObjectNotFound` and lists the available
+   names; `differOnlyInCase` is a hint, never a match.
+3. Per table you get its export artifact and, per tag, `connection`, `plcTag`,
+   `dataType`, `hmiDataType`, `acquisitionCycle`, `acquisitionMode`, `accessMode` and
+   `logicalAddress` where the export has them, and `members`: the flattened member
+   paths of a structured or array tag, spelled as the tag-reference check spells them.
+   Members have no data type of their own in the export. When the answer is cut,
+   `detailArtifact` has every row.
+
+Nothing is compiled, saved or changed, and no exclusive access is taken. The
+artifacts have the shape of a capture's `tagArtifacts`, and an unchanged table gives
+the same `contentSha256` in both. `tagCoverage` lists only the tables read and no
+capture receipt is written: screen composition and `hmi_classic_tag_references` still
+work from a capture, and the reference report still needs one with every table, so a
+partial read is never taken for complete evidence.
+
+On 8 December 2026, on an owned RT Advanced fixture (four screens, two tag tables, one
+with a tag bound to an instance of a PLC UDT), reading both tables took 0.55 to 0.59 s
+against 1.46 to 1.57 s for the full capture in the same TIA, about 2.7 times less. Of
+the worker's 0.52 to 0.56 s, the two exports took 0.15 to 0.17 s and resolving the HMI
+the rest; the first call took 0.98 s, 0.80 s of it resolving. The structured tag
+returned its connection, PLC tag, data type, acquisition cycle and all five member
+paths. Both artifacts had the capture's `contentSha256`, and an unknown or
+case-mismatched name refused before any export. TIA's own export gives the members a
+name, scaling and start values but no link list, so no data type, connection or PLC
+tag of their own. The tag got into the fixture through `hmi_classic_import` with
+synthesized members; TIA imported it but added those member attributes, so the change
+ended `recovery_required` with `NativePreservationMismatch` and was never saved. Every
+read above is of the open, unsaved fixture copy. The fixture is too small for
+`maxBytes` to cut anything, so truncation is tested offline only. A capture exports
+every screen and table and this tool only the tables named, so the gap should widen on
+a large HMI, but RT Comfort/Basic, array tags and large HMIs are not measured yet
+([TODO](../TODO.md)).
 
 ### Broken tag references and renames
 

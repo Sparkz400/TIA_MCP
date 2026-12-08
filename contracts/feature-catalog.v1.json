@@ -30764,6 +30764,50 @@
       ]
     },
     {
+      "featureId": "hmi_classic_tag_tables",
+      "domain": "hmi",
+      "title": "Read named Classic HMI tag tables from their native exports",
+      "mcpTools": [
+        "hmi_classic_tag_tables"
+      ],
+      "changeKind": null,
+      "api": {
+        "status": "available",
+        "reasons": [
+          "Public Siemens.Engineering.Hmi.Tag.TagTable.Export of the installed V21 Siemens.Engineering.WinCC. The public Classic Tag exposes only Name and Parent (Openness gap G-011), so connection, PLC tag, data type, acquisition and members are read from that export."
+        ]
+      },
+      "implementation": {
+        "status": "partial",
+        "limitations": [
+          "Read-only: one exact Classic HMI (hmi_inspect identity) and 1..64 tag tables by exact native name (tableNames) or name prefix (tablePrefix). Table names are read and an unknown name or empty prefix match is refused (ObjectNotFound, with the available names) before the first export. A name held by tables in several folders selects each of them.",
+          "Exports only the selected tables: no screens, templates, pop-ups or other HMI content, no exclusive access, compile, save or project change. Each export is retained and hashed like the tag evidence of hmi_classic_screen_capture (sha256 and the timestamp-normalized contentSha256); tagCoverage lists the read tables and never counts as all tables, so hmi_classic_tag_references keeps requiring a capture with every table.",
+          "Per tag: name, connection, plcTag, dataType, hmiDataType, acquisitionCycle, acquisitionMode, accessMode and a nonempty logicalAddress as exported, and every structure/array member path flattened as the existing tag-reference checks spell it. Members have no data type in the native export (link list absent, natively checked 8 December 2026). Members are never cut: more than 32 levels or one million members per call refuse with TraversalLimit.",
+          "The inline answer is bounded by maxBytes (4096..1048576, default 49152): table headers always, then whole rows, then rows without members (membersOmitted), with truncated set; tagNames keeps only those root tags and lists the missing ones. detailArtifact (tag-tables.json) holds every row.",
+          "Classic HMIs of any profile are accepted; the native check of 8 December 2026 covered Classic RT Advanced only."
+        ]
+      },
+      "qualification": {
+        "status": "unverified",
+        "evidenceIds": []
+      },
+      "availability": {
+        "status": "conditional",
+        "reasons": [
+          "Needs an open project with the exact Classic HMI and the matching WinCC module; the exports stay local under the Host's hmi artifacts folder."
+        ]
+      },
+      "prerequisites": [
+        "Installed TIA V21 Openness; optional matching WinCC family module for native reads",
+        "Exact accessible project/device/runtime profile, license and protection state"
+      ],
+      "acceptanceCriteria": [
+        "AC-identity",
+        "AC-completeness",
+        "AC-evidence"
+      ]
+    },
+    {
       "featureId": "library_locate",
       "domain": "libraries",
       "title": "Locate undefined blocks and PLC data types in libraries",

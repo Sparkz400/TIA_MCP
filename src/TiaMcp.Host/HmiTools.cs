@@ -23,6 +23,11 @@ public sealed partial class TiaTools
     public Task<CallToolResult> HmiClassicTagReferences(JsonElement request, CancellationToken cancellationToken)
         => Call("hmi_classic_tag_references", HmiArguments(request), cancellationToken);
 
+    [McpServerTool(Name = "hmi_classic_tag_tables", ReadOnly = true, Destructive = false, OpenWorld = false)]
+    [Description("Read named tag tables of one exact Classic HMI from their native exports only; unlike hmi_classic_screen_capture it exports no screens and no other tables. Request: projectPath, target identity, tableNames (exact) or tablePrefix, optional tagNames, maxBytes. Per table: hashed export artifact and each tag's name, connection, plcTag, dataType, acquisitionCycle and flattened member paths; detailArtifact holds all. Unknown names refuse before export. No project change.")]
+    public Task<CallToolResult> HmiClassicTagTables(JsonElement request, CancellationToken cancellationToken)
+        => Call("hmi_classic_tag_tables", HmiArguments(request), cancellationToken);
+
     [McpServerTool(Name = "hmi_content_fingerprint", ReadOnly = true, Destructive = false, OpenWorld = false)]
     [Description("Read the HMI native-content hash that change_prepare needs as expectedContentHash, without preparing a change. request: target (exact HMI identity from hmi_inspect), kind (the HMI change kind to prepare; the hash depends on it), operation (for hmi_classic_import). Runs the same preservation capture as change_prepare (can take minutes). Returns contentHash, usableAsExpectedContentHash, complete and missingCoverage. Nothing is changed or saved.")]
     public Task<CallToolResult> HmiContentFingerprint(JsonElement request, CancellationToken cancellationToken)
