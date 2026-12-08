@@ -1,0 +1,82 @@
+{
+  "schema": "tia-mcp.evidence-summary.v1",
+  "evidenceId": "local.bridge.late-settlement.20261208",
+  "outcome": "passed",
+  "recordedAtUtc": "2026-12-08T11:01:12+00:00",
+  "source": {
+    "commit": "4ab0dcd69ee5e3e45c0daa6579e6514a9a779efa",
+    "dirty": false
+  },
+  "environment": {
+    "machine": "LT-PRG2024-03",
+    "os": "Windows-11-10.0.26300-SP0",
+    "tiaVersion": 21
+  },
+  "scope": "scripts/qualify_cancellation.py --interrupt timeout --timeout-seconds 30 --tags 100 on Debug builds of b23a8162 in one owned TIA V21 scratch (CPU 1511-1 PN), 21/21 steps, Host --timeout-seconds 30: tia_create_scratch outlasted the timeout and its scratch_create admission stayed dispatchIntent with awaitingWorkerReply until the worker's late reply settled it returned (returned.json) without a further worker call; an interrupted 100-tag change_prepare was read back through change_status; the 100-tag change_apply returned TimeoutOutcomeUnknown after 30.7 s with mutationAdmission dispatchIntent and awaitingWorkerReply. While the worker ran it, engineering_operation_status of the admission showed awaitingWorkerReply, engineering_admission_reconcile and a repeat change_apply were refused with PreviousOperationRunning, project_save with ResourceBusy listing the admission in awaitingWorkerReplyAdmissionIds, and change_status progressOnly answered (applying, batch-items-preflight). Reading files only, the admission became returned 44.9 s later; change_status then reported applied with one mutation_applied and changed_project_saved, the Host logged the late mutation_dispatch response, the held mutation_end and admissionLateSettlement outcome returned. The same idempotency key returned the recorded result, engineering_admission_reconcile refused with InvalidOperationState, all 100 tags existed once, and a further tag_create applied in the same TIA without detach or reconciliation; every admission ended returned.",
+  "limitations": [
+    "Source commit 4ab0dcd6 differs from the built b23a8162 only in scripts/qualify_cancellation.py; src and every executable run are byte-identical to b23a8162.",
+    "One owned scratch CPU 1511-1 PN, one timeout point per call (scratch creation, a 100-item tag_create batch preparation and apply); the late reply succeeded every time. A late structured failure, a pipe lost before the reply and a Host that ends first are covered by managed tests only (MutationAdmissionChecks), as is the cancellation route of the same settlement.",
+    "Admitted mutations travel as mutation_dispatch and get --timeout-seconds, not --long-timeout-seconds: tia_create_scratch timed out at 30 s here although start and scratch creation are listed as long operations."
+  ],
+  "binaries": [
+    {
+      "name": "net10.0-windows",
+      "files": 26,
+      "sha256": "00d156e1ec17be91786c88640fda6fdbc834abb84aee730b61f41567fba6df8a"
+    },
+    {
+      "name": "net48",
+      "files": 6,
+      "sha256": "8ae7b365eed4cf0ba8cae45ae2ebc5e33051fe144598f35f49680c51a25f5220"
+    }
+  ],
+  "runs": [
+    {
+      "report": "report.json",
+      "sha256": "55009a004ca4b9cc5878d4ef7594f7f09769c3791d3e3b629c2d7bd8b462607b",
+      "bytes": 19630,
+      "completed": true,
+      "steps": [
+        "owned start",
+        "owned scratch",
+        "owned scratch: admission settled by the late reply",
+        "owned scratch: worker idle again",
+        "prepare tag_create of 100 tags: worker idle again",
+        "prepare tag_create of 100 tags",
+        "change_apply outlasts the Host timeout",
+        "while the worker runs the interrupted apply",
+        "the apply was still running after those calls",
+        "admission settled by the late reply",
+        "outcome after the late completion",
+        "Host recorded the late response, its settlement and the lease release",
+        "same key returns the recorded result",
+        "reconcile refused: already settled",
+        "tags created exactly once",
+        "prepare the next tag_create",
+        "next change applies in the same TIA",
+        "next change outcome",
+        "every tag exists once",
+        "no admission left held",
+        "owned worker shutdown"
+      ],
+      "toolsPassed": [
+        "change_apply",
+        "change_prepare",
+        "change_status",
+        "engineering_operation_status",
+        "project_inventory",
+        "software_inspect",
+        "tag_table_read",
+        "tia_start"
+      ],
+      "toolsRejected": [
+        "change_apply",
+        "change_prepare",
+        "engineering_admission_reconcile",
+        "project_inventory",
+        "project_save",
+        "tia_create_scratch"
+      ]
+    }
+  ]
+}

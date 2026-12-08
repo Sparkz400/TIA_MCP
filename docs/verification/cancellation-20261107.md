@@ -42,3 +42,7 @@ One cancellation point. Cancellation before dispatch, during compile or save, an
 a worker crash during the interrupted request are covered by managed tests only.
 The cancelled dispatch's admission still needs the existing fresh-instance
 reconciliation.
+
+Since 8 December 2026 the worker's late reply settles the interrupted dispatch's admission
+itself, so the `ResourceBusy` and fresh-instance reconciliation steps above no longer
+apply to a reply that arrives; see the [late-reply settlement record](late-reply-settlement-20261208.md).

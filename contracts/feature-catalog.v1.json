@@ -5181,6 +5181,24 @@
       ]
     },
     {
+      "id": "local.bridge.late-settlement.20261208",
+      "status": "passed",
+      "profile": {
+        "tiaVersion": 21,
+        "machine": "LT-PRG2024-03",
+        "sourceCommit": "4ab0dcd69ee5e3e45c0daa6579e6514a9a779efa",
+        "passedScope": "scripts/qualify_cancellation.py --interrupt timeout --timeout-seconds 30 --tags 100 on Debug builds of b23a8162 in one owned TIA V21 scratch (CPU 1511-1 PN), 21/21 steps, Host --timeout-seconds 30: tia_create_scratch outlasted the timeout and its scratch_create admission stayed dispatchIntent with awaitingWorkerReply until the worker's late reply settled it returned (returned.json) without a further worker call; an interrupted 100-tag change_prepare was read back through change_status; the 100-tag change_apply returned TimeoutOutcomeUnknown after 30.7 s with mutationAdmission dispatchIntent and awaitingWorkerReply. While the worker ran it, engineering_operation_status of the admission showed awaitingWorkerReply, engineering_admission_reconcile and a repeat change_apply were refused with PreviousOperationRunning, project_save with ResourceBusy listing the admission in awaitingWorkerReplyAdmissionIds, and change_status progressOnly answered (applying, batch-items-preflight). Reading files only, the admission became returned 44.9 s later; change_status then reported applied with one mutation_applied and changed_project_saved, the Host logged the late mutation_dispatch response, the held mutation_end and admissionLateSettlement outcome returned. The same idempotency key returned the recorded result, engineering_admission_reconcile refused with InvalidOperationState, all 100 tags existed once, and a further tag_create applied in the same TIA without detach or reconciliation; every admission ended returned."
+      },
+      "artifacts": [
+        "evidence/local.bridge.late-settlement.20261208.json"
+      ],
+      "limitations": [
+        "Source commit 4ab0dcd6 differs from the built b23a8162 only in scripts/qualify_cancellation.py; src and every executable run are byte-identical to b23a8162.",
+        "One owned scratch CPU 1511-1 PN, one timeout point per call (scratch creation, a 100-item tag_create batch preparation and apply); the late reply succeeded every time. A late structured failure, a pipe lost before the reply and a Host that ends first are covered by managed tests only (MutationAdmissionChecks), as is the cancellation route of the same settlement.",
+        "Admitted mutations travel as mutation_dispatch and get --timeout-seconds, not --long-timeout-seconds: tia_create_scratch timed out at 30 s here although start and scratch creation are listed as long operations."
+      ]
+    },
+    {
       "id": "local.source-refresh.20261107",
       "status": "passed",
       "profile": {
@@ -9174,7 +9192,7 @@
           "An interrupted apply is proven unchanged only when its project was last saved before the checkpoint archive was written; kinds whose outcome fingerprint needs prepared in-memory targets (HMI, attribute, tag/constant set, connection set, technology) stay held after a save or transport loss; library apply outputs and partial destinations stay held.",
           "Never replays, saves, powers or downloads.",
           "Natively qualified by process termination of the worker and its owned TIA, or of the Host, once per scenario; power loss, disk faults and remote-worker transport are not exercised.",
-          "Interrupted calls (since 7 November 2026, #217): a cancelled or timed-out request that reached the worker keeps running and is never replayed; later calls are refused with PreviousOperationRunning until it finishes, then its late response is recorded and the session continues without a Host restart (local.bridge.cancellation.20261107)."
+          "Interrupted calls (since 7 November 2026, #217): a cancelled or timed-out request that reached the worker keeps running and is never replayed; later calls are refused with PreviousOperationRunning until it finishes, then its late response is recorded and the session continues without a Host restart (local.bridge.cancellation.20261107). Since 8 December 2026 an interrupted admitted mutation keeps its admission dispatchIntent while the worker runs it, and the worker's late reply settles it as an in-time reply would (returned, or a structured failure under the same rule), so the next change needs no engineering_admission_reconcile; a pipe lost first makes it outcomeUnknown and a Host that ends first leaves it dispatchIntent, both reconciled as before (local.bridge.late-settlement.20261208). While that reply is awaited, engineering_admission_reconcile refuses with PreviousOperationRunning; once settled, with InvalidOperationState."
         ]
       },
       "qualification": {
@@ -9183,7 +9201,8 @@
           "local.engineering.interruption-matrix.20261027",
           "local.engineering.interruption.20261029",
           "local.engineering.boundaries.rerun.20261029",
-          "local.bridge.cancellation.20261107"
+          "local.bridge.cancellation.20261107",
+          "local.bridge.late-settlement.20261208"
         ]
       },
       "availability": {
@@ -13524,7 +13543,7 @@
           "Safety units are rejected. An absolute input or output address (%I/%Q or %E/%A, bit to long word) inside the address range of an F-I/O the PLC owns, or may own, refuses at prepare and again before the native create with SafetyBoundary, because TIA makes such a tag a safety tag; nothing is created (1 November 2026; native run sl3 had created it first; the prepare refusal rechecked natively on an F-CPU with ET 200SP F-DI in local.safety.fio-routes.20261101). A created tag that TIA still reports as IsSafety fails verification and requires checkpoint recovery.",
           "Readback is exact: dataTypeName and logicalAddress must use the native normalized spelling (for example %M0.0).",
           "Compile verification (since 7 November 2026, #221): with compile=true the change's compile scope is compiled after the checkpoint and before the mutation, and apply fails only on an introduced or worsened error, a changed compile scope or incomplete diagnostics; unchanged findings elsewhere in that scope are listed in compile.baselineComparison (existing, resolved, introduced) and compilerSucceeded reports the compiler result separately (local.compile-baseline.unrelated-errors.20261107).",
-          "Interrupted calls (since 7 November 2026, #217): a cancelled or timed-out request that reached the worker keeps running and is never replayed; later calls are refused with PreviousOperationRunning until it finishes, then its late response is recorded and the session continues without a Host restart (local.bridge.cancellation.20261107).",
+          "Interrupted calls (since 7 November 2026, #217): a cancelled or timed-out request that reached the worker keeps running and is never replayed; later calls are refused with PreviousOperationRunning until it finishes, then its late response is recorded and the session continues without a Host restart (local.bridge.cancellation.20261107). Since 8 December 2026 an interrupted admitted mutation keeps its admission dispatchIntent while the worker runs it, and the worker's late reply settles it as an in-time reply would (returned, or a structured failure under the same rule), so the next change needs no engineering_admission_reconcile; a pipe lost first makes it outcomeUnknown and a Host that ends first leaves it dispatchIntent, both reconciled as before (local.bridge.late-settlement.20261208).",
           "A tag on a drive's PROFIsafe telegram address is refused at prepare with SafetyBoundary since 7 November 2026; earlier only modules with Failsafe_FDestinationAddress counted as F-I/O (local.safety.drive-tags.20261107).",
           "change_prepare accepts optional confirmed intent (decisions, observedFacts, assumptions), recorded in the hash-bound preview, compared with earlier applied decisions of the project (previouslyConfirmed, conflicts) and never evaluated (local.change.confirmed-intent.20261107).",
           "Every change result and change_status carry progress (projectEditComplete, milestones, summary, notCovered); progressOnly adds phaseFingerprint, currentPhase and its elapsed time (local.progress.reporting.20261107).",
@@ -13538,6 +13557,7 @@
           "local.safety.fio-routes.20261101",
           "local.compile-baseline.unrelated-errors.20261107",
           "local.bridge.cancellation.20261107",
+          "local.bridge.late-settlement.20261208",
           "local.safety.drive-tags.20261107",
           "local.change.confirmed-intent.20261107",
           "local.progress.reporting.20261107",
