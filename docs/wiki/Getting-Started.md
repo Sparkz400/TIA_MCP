@@ -109,13 +109,16 @@ Then ask the client: *Use `tia_discover` to list the available TIA Portal sessio
 After updating a package or rebuilding, ask for `host_build_identity`: it shows which Host and worker files the running Host started with, whether they changed since, and for a package the source commit it was built from (`bundle.sourceCommit`; bundles from before 18 November 2026 record none, and the suffix of a bundle's folder name is random, not a commit). A new build is only in use after the client restarts the Host ([reporting progress](https://github.com/Sparkz400/TIA_MCP/blob/main/docs/guides/engineering-workflows.md#reporting-progress)).
 
 Large HMI screen imports can need more than five minutes. Use a longer Host and
-client timeout for that workflow (`--timeout-seconds` accepts 5 to 3600; set the client's tool
+client timeout for that workflow (`change_apply` gets the larger of `--long-timeout-seconds` and `--timeout-seconds`, each 5 to 3600; set the client's tool
 timeout longer, or let it send a `progressToken` so the Host's progress heartbeats keep it waiting); the [HMI guide](https://github.com/Sparkz400/TIA_MCP/blob/main/docs/guides/hmi-engineering.md#screen-failure-recovery-without-closing-tia)
 gives the settings and explains recovery without repeatedly reopening TIA.
-`--timeout-seconds` is the deadline of an ordinary call. Long operations (opening, copying or upgrading a project, `change_apply`, attaching behind the Openness dialog) get `--long-timeout-seconds` (default 900) instead, and `--queue-timeout-seconds` (default: `--timeout-seconds`) only bounds how long a call waits behind a running one; a call that gave up waiting sent nothing.
+`--timeout-seconds` is the deadline of an ordinary call. Long operations get `--long-timeout-seconds` (default 900) instead: starting TIA, opening or archiving a project, attaching behind the Openness dialog, and `change_apply`, `change_restore`, `tia_create_scratch` and the other admitted writes ([Host options](https://github.com/Sparkz400/TIA_MCP/blob/main/docs/guides/deployment.md#host-options)). Set it, or `--timeout-seconds` (the launchers pass only that one, as `-TimeoutSeconds`), above your longest apply. `--queue-timeout-seconds` (default: `--timeout-seconds`) only bounds how long a call waits behind a running one; a call that gave up waiting sent nothing.
 If a call is cancelled or times out anyway, TIA finishes it: later calls return
 `PreviousOperationRunning` until it does, and then the Host continues without a
-restart ([interrupted calls](https://github.com/Sparkz400/TIA_MCP/blob/main/docs/guides/engineering-workflows.md#prepare-apply-inspect)).
+restart. An interrupted `change_apply` keeps its project reserved until then and is
+settled by the worker's own reply, so the next change needs no
+`engineering_admission_reconcile`; that stays for a Host restart or a lost worker
+([interrupted calls](https://github.com/Sparkz400/TIA_MCP/blob/main/docs/guides/engineering-workflows.md#prepare-apply-inspect)).
 
 Native HMI qualification uses independently seeded owned fixtures. Classic
 Comfort and RT Advanced preparation sets an existing start screen (a new fixture can get one without the editor, see the [start-screen record](https://github.com/Sparkz400/TIA_MCP/blob/main/docs/verification/classic-start-screen-master-copy-20261111.md)); Unified

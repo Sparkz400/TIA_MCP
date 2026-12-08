@@ -18,7 +18,9 @@ public sealed partial class WatchTableDispatcher
             var request = JsonSerializer.SerializeToNode(arguments, BridgeProtocol.Json)!.AsObject();
             return Element(admissions.Read(Text(request, "admissionId")));
         }
-        if (operation == "project_save") admissions.RefuseWhileAProjectIsHeld();
+        // A reply that has arrived for an interrupted dispatch settles its admission before anything is admitted against it.
+        await SettleArrivedReplies();
+        if (operation == "project_save") AwaitingReplyBusy(admissions.RefuseWhileAProjectIsHeld);
         if (!EngineeringMutationAdmissionStore.IsMutation(operation)) return await native.CallAsync(operation, arguments, token);
         var args = JsonSerializer.SerializeToNode(arguments ?? new { }, BridgeProtocol.Json)!.AsObject();
         // Preserve legacy artifact subdirectories, but bind them to this coordinator's ownership root.
@@ -37,7 +39,7 @@ public sealed partial class WatchTableDispatcher
         }
         else args["artifactDirectory"] = root;
         string requestHash = CanonicalJson.Sha256(new JsonObject { ["operation"] = operation, ["arguments"] = args.DeepClone() });
-        EngineeringMutationAdmission? record = null; string? lease = null;
+        EngineeringMutationAdmission? record = null; string? lease = null; bool awaitingReply = false;
         try
         {
             // host: timing only (the worker records host-queue and worker-queue for a change_apply); never part of the admitted request.
@@ -47,7 +49,9 @@ public sealed partial class WatchTableDispatcher
             var scope = begin["scope"]?.Deserialize<EngineeringMutationScope>(BridgeProtocol.Json)
                 ?? throw new BridgeException("InvalidMutationScope", "Native adapter did not return its complete resource scope.");
             if (scope.Operation != operation) throw new BridgeException("InvalidMutationScope", "Native scope belongs to a different operation.");
-            record = admissions.Acquire(scope, requestHash);
+            // mutation_begin went through the bridge, which first collected any finished interrupted request: settle from its reply.
+            await SettleArrivedReplies();
+            record = AwaitingReplyBusy(() => admissions.Acquire(scope, requestHash));
             // The committed intent now reserves every exact native-resolved resource before dispatch.
             var response = await native.CallAsync("mutation_dispatch", new { leaseToken = lease, scopeSha256 = scope.ScopeSha256, host = new { sentAtUtc = DateTime.UtcNow.ToString("O") } }, token);
             string directory = PackageStorage.Under(root, "mutation-responses/" + record.Id); Directory.CreateDirectory(directory);
@@ -63,7 +67,15 @@ public sealed partial class WatchTableDispatcher
                 try
                 {
                     var current = admissions.Read(record.Id);
-                    if (current.State == "dispatchIntent")
+                    if (current.State == "dispatchIntent" && error is BridgeInterruptedException interrupted)
+                    {
+                        // A timeout or cancellation while the worker still runs the request on an intact pipe: the outcome is not
+                        // unknown yet but pending. The intent keeps owning every resource, and the worker's own reply settles it
+                        // (returned, or the failure rule below); a lost connection makes it outcomeUnknown. Never a replay.
+                        TrackLateReply(record.Id, operation, interrupted);
+                        awaitingReply = true;
+                    }
+                    else if (current.State == "dispatchIntent")
                     {
                         string directory = PackageStorage.Under(root, "mutation-responses/" + record.Id); Directory.CreateDirectory(directory);
                         var nativeDetails = (error as BridgeOperationException)?.Details;
@@ -77,23 +89,8 @@ public sealed partial class WatchTableDispatcher
                         // refused with ResourceBusy (natively, 26 November 2026).
                         // A retrieve or copy that TIA stopped at its UMAC login only read the archive or saved source and wrote its
                         // new owned destination, which the failure reports; holding it would refuse the retry with the credential.
-                        bool returned = error is BridgeOperationException && (operation is ("change_apply" or "change_restore" or "plc_station_upload" or "project_upgrade")
-                            || operation == "simulation_download" && SimulationDownloadWroteNothing(nativeDetails)
-                            || UmacLoginRefused(operation, ((BridgeException)error).Code));
-                        // Bind a later independent report check without persisting raw diagnostic text or credentials.
-                        string? nativeDetailsHash = nativeDetails is null ? null : CanonicalJson.Sha256(new JsonObject
-                        {
-                            ["details"] = JsonNode.Parse(nativeDetails.Value.GetRawText())
-                        });
-                        var proof = Save(directory, "failure.json", new
-                        {
-                            type = error.GetType().FullName,
-                            automaticReplay = false,
-                            nativeOutcome = returned ? "returnedFailure" : "unknown",
-                            admissionId = record.Id,
-                            nativeErrorCode = (error as BridgeException)?.Code,
-                            nativeDetailsSha256 = nativeDetailsHash
-                        });
+                        bool returned = error is BridgeOperationException failure && ReturnedFailure(operation, failure);
+                        var proof = Save(directory, "failure.json", FailureProof(error, record.Id, returned));
                         if (returned) admissions.Returned(record.Id, current.Revision, proof);
                         else admissions.Unknown(record.Id, current.Revision, proof);
                     }
@@ -111,6 +108,13 @@ public sealed partial class WatchTableDispatcher
                         ["statusTool"] = "engineering_operation_status",
                         ["automaticReplay"] = false
                     };
+                    if (awaitingReply)
+                    {
+                        details["mutationAdmission"]!["state"] = "dispatchIntent";
+                        details["mutationAdmission"]!["awaitingWorkerReply"] = true;
+                        details["mutationAdmission"]!["next"] = "Do not reconcile or retry. The worker still runs this request; change_status progressOnly=true shows its progress. " +
+                            "Its reply settles this admission when it finishes, without a further call; then read the outcome (for a change, change_status). Reconcile only if the admission ends outcomeUnknown.";
+                    }
                     throw new BridgeOperationException(bridgeError.Code, bridgeError.Message, Element(details));
                 }
             }
@@ -121,6 +125,44 @@ public sealed partial class WatchTableDispatcher
             if (lease is not null) try { await native.CallAsync("mutation_end", new { leaseToken = lease }, CancellationToken.None); }
                 catch { /* Native connection failure cannot release durable unknown ownership. */ }
         }
+    }
+
+    // A live worker's structured failure that is a returned outcome; see the rule at the failure record above.
+    internal static bool ReturnedFailure(string operation, BridgeOperationException error) =>
+        operation is "change_apply" or "change_restore" or "plc_station_upload" or "project_upgrade"
+        || operation == "simulation_download" && SimulationDownloadWroteNothing(error.Details)
+        || UmacLoginRefused(operation, error.Code);
+
+    // Binds a later independent report check without persisting raw diagnostic text or credentials.
+    private static object FailureProof(Exception error, string admissionId, bool returned, string? interruptedCode = null)
+    {
+        var nativeDetails = (error as BridgeOperationException)?.Details;
+        string? nativeDetailsHash = nativeDetails is null ? null : CanonicalJson.Sha256(new JsonObject
+        {
+            ["details"] = JsonNode.Parse(nativeDetails.Value.GetRawText())
+        });
+        if (interruptedCode is null)
+            return new
+            {
+                type = error.GetType().FullName,
+                automaticReplay = false,
+                nativeOutcome = returned ? "returnedFailure" : "unknown",
+                admissionId,
+                nativeErrorCode = (error as BridgeException)?.Code,
+                nativeDetailsSha256 = nativeDetailsHash
+            };
+        return new
+        {
+            type = error.GetType().FullName,
+            automaticReplay = false,
+            nativeOutcome = returned ? "returnedFailure" : "unknown",
+            admissionId,
+            nativeErrorCode = (error as BridgeException)?.Code,
+            nativeDetailsSha256 = nativeDetailsHash,
+            // The dispatch call itself ended with this code; the outcome above comes from what followed on the same pipe.
+            interruptedCode,
+            lateReply = error is BridgeOperationException
+        };
     }
 
     // A project_retrieve or project_copy refused at TIA's UMAC login (none given, or the stored one not accepted).

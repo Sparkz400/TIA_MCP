@@ -50,6 +50,9 @@ class FakeClient:
         self.errors, self.tool_calls, self.sequence = [], [], 0
 
     def request(self, method, params=None):
+        # Runners that read a tool's error code call tools/call directly.
+        if method == "tools/call":
+            return {"structuredContent": self.tool(params["name"], params.get("arguments"))}
         return {}
 
     def notify(self, method, params=None):

@@ -1,0 +1,64 @@
+{
+  "schema": "tia-mcp.evidence-summary.v1",
+  "evidenceId": "local.bridge.long-deadline.20261208",
+  "outcome": "passed",
+  "recordedAtUtc": "2026-12-08T12:08:35+00:00",
+  "source": {
+    "commit": "cf83bb7ec73f8569201ee7aec0595e9c0f090cbf",
+    "dirty": false
+  },
+  "environment": {
+    "machine": "LT-PRG2024-03",
+    "os": "Windows-11-10.0.26300-SP0",
+    "tiaVersion": 21
+  },
+  "scope": "scripts/qualify_long_deadline.py on Debug builds of cf83bb7e in one owned TIA V21 scratch (CPU 1511-1 PN), 9/9 steps, Host --timeout-seconds 30 --long-timeout-seconds 900: tia_create_scratch answered in 107.5 s and a 100-tag tag_create change_apply (checkpoint save, compile, save) in 58.6 s, both without TimeoutOutcomeUnknown; their scratch_create and change_apply admissions became returned in time and the Host logged no late mutation_dispatch response. The change applied once (one mutation_applied, changed_project_saved) and all 100 tags existed once. The 100-tag change_prepare, which is not admitted, still ended TimeoutOutcomeUnknown at 30.0 s under --timeout-seconds and was read back with change_status.",
+  "limitations": [
+    "One owned scratch CPU 1511-1 PN, one run; scratch_create and change_apply only. change_restore, project_copy, project_upgrade, project_retrieve, simulation_download, simulation_provision_scratch_credential and plc_station_upload take the same dispatch path and are covered by the managed bridge test's rule only, as is an admitted kind that keeps --timeout-seconds (library_open).",
+    "No call outlasted --long-timeout-seconds here; such a call still ends TimeoutOutcomeUnknown and is settled by the worker's late reply (local.bridge.late-settlement.20261208)."
+  ],
+  "binaries": [
+    {
+      "name": "net10.0-windows",
+      "files": 26,
+      "sha256": "a51ae4d5b56cad574148c9f14ff09aeaf3b90d516e0fc896d6f6c3a94d58643a"
+    },
+    {
+      "name": "net48",
+      "files": 6,
+      "sha256": "68907dd2d83f60e1f1be4c91a42a197b0a5294a7d1a8225a190e1f1148c25f35"
+    }
+  ],
+  "runs": [
+    {
+      "report": "report.json",
+      "sha256": "5d2d69ee9414597c23b6de3e289f1e8573cdd2de68b55b304356a1720404153a",
+      "bytes": 13516,
+      "completed": true,
+      "steps": [
+        "owned start",
+        "tia_create_scratch within the long deadline",
+        "prepare tag_create of 100 tags: worker idle again",
+        "prepare tag_create of 100 tags",
+        "change_apply of 100 tags within the long deadline",
+        "change outcome",
+        "tags created exactly once",
+        "admissions returned in time, no late dispatch reply",
+        "owned worker shutdown"
+      ],
+      "toolsPassed": [
+        "change_apply",
+        "change_status",
+        "project_inventory",
+        "software_inspect",
+        "tag_table_read",
+        "tia_create_scratch",
+        "tia_start"
+      ],
+      "toolsRejected": [
+        "change_prepare",
+        "project_inventory"
+      ]
+    }
+  ]
+}

@@ -867,6 +867,70 @@ fixture report; the final code has not run natively yet.
 - [ ] **Writes inside callees:** a callee that writes its `IN_OUT` parameter makes the caller's actual a certain
   writer; today every `IN_OUT` actual is a possible writer. Following the callee's own writes would settle it.
 
+## Interrupted applies and answer size (8 December)
+
+A field Classic screen apply outlasted `--timeout-seconds 900`; its admission stayed `outcomeUnknown` and the next
+`change_apply` was refused until `engineering_admission_reconcile`. Done the same day (CHANGELOG): the worker's late
+reply now settles the admission, checked natively through a Host timeout and a client cancellation
+(`local.bridge.late-settlement.20261208`, [record](verification/late-reply-settlement-20261208.md)), and Classic
+screen results and captures answer with their decision facts unless `detail` asks for more (offline tests and recorded
+owned-fixture journals only).
+
+- [x] **Admitted writes get the ordinary timeout:** `change_apply`, `change_restore`, `project_copy`,
+  `project_upgrade`, `project_retrieve`, `tia_create_scratch`, `simulation_download`,
+  `simulation_provision_scratch_credential` and `plc_station_upload` reach the worker as `mutation_dispatch`, which is
+  not in `BridgeClient.LongOperations`, so they get `--timeout-seconds` instead of `--long-timeout-seconds`
+  ([record](verification/late-reply-settlement-20261208.md#not-covered)). Done on 8 December: the bridge gives a
+  `mutation_dispatch` the deadline of the operation its lease admitted, so these writes get `--long-timeout-seconds`;
+  `library_open`, the watch fixtures and component window steps keep `--timeout-seconds`
+  ([Host options](guides/deployment.md#host-options), [record](verification/long-deadline-20261208.md)).
+- [x] **Stale cancellation expectations in two harnesses:** `scripts/qualify_reliability.py` (mode `cancel`, and
+  `BridgeFaulted` after a timeout) and the `apply-cancel` case of `scripts/qualify_interruption.py` still expected
+  `BridgeFaulted` after an interrupted call; since 7 November (PR 217) the bridge stays usable and answers
+  `PreviousOperationRunning` until the worker finishes. Done 8 December. The fake-worker modes `eof`,
+  `partial-frame`, `wrong-id`, `malformed` and `kill-worker` were stale too: since 20 November a fresh worker serves
+  the next call. `timeout`/`cancel` now assert the refusals while the test worker holds the request, the settlement by
+  its late reply and the same worker afterwards. The five lost-connection modes assert `outcomeUnknown`, a fresh
+  worker and `ResourceBusy` for the retried write. 11/11 modes pass
+  ([record](verification/session-reliability.md#recorded-local-result--8-december-2026)). `apply-cancel` passed
+  natively on an owned scratch (`artifacts/ic08-report.json`, main checkout): `PreviousOperationRunning` after the
+  cancellation, the admission `outcomeUnknown` once the Host closed, reconciliation from a fresh Host released it
+  (project `verifiedApplied`).
+- [ ] **A lost worker's lease release starts its replacement:** after `WorkerDisconnected`, `ProtocolMismatch` or
+  `InvalidResponse` on `mutation_dispatch`, `ForwardAdmitted`'s `finally` sends `mutation_end`. The faulted bridge
+  then waits up to 5 s for the old worker to exit and starts a fresh worker for it. Seen with the test worker in the
+  five lost-connection modes of `qualify_reliability.py`. From the source, the real worker refuses the unknown lease
+  (`MutationLeaseRequired`, ignored by the Host); not observed natively. Decide whether the release should be skipped
+  once the worker that issued the lease is gone.
+- [ ] **Classic decision summary and late settlement on a live Classic apply (run once on the merged build):** Host
+  from the Debug builds, `--toolsets all --timeout-seconds 300 --long-timeout-seconds 900`, a short `--artifacts`
+  directory, an owned TIA started with `tia_start`. Retrieve a copy of the owned fixture
+  `artifacts/n26/hps/classic-rt-advanced/baseline.zap21` (main checkout) with `project_retrieve`, and take the
+  `HMI_RT_1` identity from `hmi_inspect section=devices`.
+  1. `hmi_classic_screen_capture` without and with `detail: "full"`. Expected: the default has `summaryProfile:
+     "classic-screen-capture-v1"`, the same `contentHash` and `capture.sha256` as the full answer, `screens.count` equal
+     to the full map's keys, every `identity.hmiPath + screens.paths[i]` a key of that map, and no artifact map inline.
+  2. `change_prepare` `hmi_classic_screen_edit` (`classic_xml_import`) of one regular screen with its root `BackColor`
+     changed, as `scripts/qualify_hmi_classic_screen.py` builds it, then `change_apply` with `checkpointSave`,
+     `compile` and `save`. Expected default answer: `summaryProfile: "classic-screen-decision-v1"`, `state: "applied"`,
+     `target` once, one `screens` row with state and preflight, `hmi.contentHashBefore` and `hmi.contentHash`,
+     `projectSave.savedAfterApply: true`, top-level `journalPath`, `compile` counts per target, well under 20 KB.
+     `detail: "standard"` returns the worker receipt (`responseDetail: "standard"`), `change_status` with `detail:
+     "full"` the complete view. Note the apply's duration from the journal's `phaseTimings`.
+  3. Restart the Host with `--long-timeout-seconds` below that duration (at least 5) and apply a second `BackColor`
+     edit. Expected: `TimeoutOutcomeUnknown` with `details.mutationAdmission` `dispatchIntent` and `awaitingWorkerReply:
+     true`; the admission file becomes `returned` without a further call; `change_status` reports `applied`; a third
+     edit prepares and applies without `engineering_admission_reconcile`. `tia_start` and `project_retrieve` get the
+     same long deadline: if one is interrupted, wait until its admission or the worker settles before the next call
+     (`scripts/qualify_cancellation.py` shows how).
+- [ ] **Post-merge reruns of the recorded interruption checks:** on the merged Debug build, each in its own owned
+  scratch: `python scripts/qualify_cancellation.py --interrupt timeout --timeout-seconds 30 --tags 100 --artifacts
+  <short dir>` and `--interrupt cancel --tags 100` (expected: every step passes and every admission ends `returned`,
+  as in the [record](verification/late-reply-settlement-20261208.md)); `python scripts/qualify_long_deadline.py
+  --artifacts <short dir>` (expected as in its [record](verification/long-deadline-20261208.md)). Offline, no Siemens
+  calls: `python scripts/qualify_reliability.py --build-worker --host
+  src/TiaMcp.Host/bin/Debug/net10.0-windows/TiaMcp.Host.exe` (expected 11/11).
+
 ## Audit follow-ups (25 November)
 
 A check of the repository, the installed server and CI on 25 November. Fixed the same day, offline tests only: the

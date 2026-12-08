@@ -4,6 +4,7 @@ using System.IO.Pipes;
 using System.Reflection;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using TiaMcp.Core;
 
 namespace TiaMcp.Tests;
@@ -270,6 +271,7 @@ internal static partial class Program
             ("Bridge queue wait is separate from the operation timeout", BridgeSeparateQueueTimeout),
             ("The engineering dispatcher gives up queued calls after the queue timeout without sending", DispatcherQueueTimeout),
             ("Bridge long operations get their own timeout", BridgeLongOperationTimeout),
+            ("Bridge admitted dispatch gets the deadline of the operation its lease admitted", BridgeAdmittedDispatchDeadline),
             ("Bridge pre-cancelled call never starts a worker", BridgePreCancelled),
             ("Bridge mismatched response ID is recoverable", () => BridgeTerminalFault("wrongId", "ProtocolMismatch")),
             ("Bridge mismatched protocol version is recoverable", () => BridgeTerminalFault("wrongVersion", "ProtocolMismatch")),
@@ -460,6 +462,9 @@ internal static partial class Program
             ("Change status journals are summarized", ChangeInputAndCompactionTests.ChangeStatusJournalsAreSummarized),
             ("HMI compile summaries carry a cut listing's total, a cached answer and a bounded finding delta by owner", ChangeInputAndCompactionTests.HmiCompileSummariesCarryTotalsCacheFlagsAndFindingDelta),
             ("Compile summaries at every detail level say the warnings are incomplete (G-012)", ChangeInputAndCompactionTests.CompileSummariesSayWarningsAreIncomplete),
+            ("Classic screen receipts become decision summaries with the target identity once", ClassicScreenSummaryTests.ClassicScreenReceiptsBecomeDecisionSummaries),
+            ("Classic screen summaries cover prepare, failure and the journal read from disk", ClassicScreenSummaryTests.ClassicScreenSummariesCoverPrepareFailureAndJournal),
+            ("Classic screen captures are summarized without their artifact maps", ClassicScreenSummaryTests.ClassicScreenCapturesAreSummarized),
             ("A tag_set batch summary lists every item", ChangeInputAndCompactionTests.TagBatchSummariesListEveryItem),
             ("detail=standard reduces HMI artifact maps; summaries carry stage timings", ChangeInputAndCompactionTests.DetailLevelsReduceHmiArtifactMaps),
             ("Classic screen batches above the bridge request are refused with an ordered split that fits", ChangeInputAndCompactionTests.ScreenBatchesAreSizedAgainstTheBridgeRequest),
@@ -718,8 +723,15 @@ internal static partial class Program
         // under load; the deliberately stalled request still must time out.
         await using var fixture = new BridgeFixture(timeoutSeconds: 5);
         await fixture.Client.CallAsync("echo");
-        await Check.BridgeError("TimeoutOutcomeUnknown", () => fixture.Client.CallAsync("stall"));
+        var stalled = fixture.Client.CallAsync("stall");
+        await Check.BridgeError("TimeoutOutcomeUnknown", () => stalled);
         await fixture.AssertInFlightAsync("stall");
+        // A reply that never comes keeps its late reply pending; a lost connection faults it, so an admission can never settle as returned.
+        var pending = ((BridgeInterruptedException)stalled.Exception!.InnerException!).LateReply;
+        Check.Equal(false, pending.IsCompleted);
+        await fixture.Client.DisposeAsync();
+        try { await pending.WaitAsync(TimeSpan.FromSeconds(60)); throw new InvalidOperationException("A lost connection returned a late reply."); }
+        catch (Exception error) when (error is not InvalidOperationException and not TimeoutException) { }
     }
 
     private static async Task BridgeActiveCancellation()
@@ -744,10 +756,18 @@ internal static partial class Program
         await BridgeFixture.WaitForAsync(() => fixture.Events().Count(item => item.Kind == "request" && item.Operation == "echo") == 2, "slow echo request");
         cancellation.Cancel();
         await Check.BridgeError("CancelledOutcomeUnknown", () => slow);
+        // The interrupted call hands over its pending reply, which the caller can observe without sending anything.
+        BridgeInterruptedException interrupted;
+        try { await slow; throw new InvalidOperationException("The slow echo was not interrupted."); }
+        catch (BridgeInterruptedException error) { interrupted = error; }
+        Check.Equal("echo", interrupted.Operation);
         await Check.BridgeError("PreviousOperationRunning", () => fixture.Client.CallAsync("mustNotRun"));
         // The dispatcher's lease release is held and delivered right after the late response, before the next request.
         await Check.BridgeError("PreviousOperationRunning", () => fixture.Client.CallAsync("mutation_end", new { leaseToken = "lease" }));
-        // The slow echo needs 1.5 s; under parallel CI load poll instead of assuming it finished.
+        // The late reply arrives on its own (the slow echo needs 1.5 s), and it is the worker's real result.
+        var reply = await interrupted.LateReply.WaitAsync(TimeSpan.FromSeconds(60));
+        Check.Equal(1500, reply.GetProperty("arguments").GetProperty("delayMs").GetInt32());
+        Check.Equal(2, fixture.Events().Count(item => item.Kind == "request"));
         for (int attempt = 0; ; attempt++)
         {
             try { await fixture.Client.CallAsync("echo"); break; }
@@ -854,6 +874,23 @@ internal static partial class Program
         await using var fixture = new BridgeFixture(timeoutSeconds: 1, longTimeoutSeconds: 8);
         await fixture.Client.CallAsync("project_open", new { delayMs = 2500 });
         await Check.BridgeError("TimeoutOutcomeUnknown", () => fixture.Client.CallAsync("echo", new { delayMs = 2500 }));
+    }
+
+    private static async Task BridgeAdmittedDispatchDeadline()
+    {
+        // An admitted mutation reaches the worker as mutation_dispatch. A long kind's dispatch outlasts the 1 s timeout, whether
+        // mutation_begin is the dispatcher's object or a JSON object a decorator forwards; a short admitted kind keeps 1 s.
+        await using var fixture = new BridgeFixture(timeoutSeconds: 1, longTimeoutSeconds: 8);
+        var dispatch = new { leaseToken = "synthetic-lease", scopeSha256 = new string('a', 64), delayMs = 2500 };
+        await fixture.Client.CallAsync("mutation_begin", new { operation = "change_apply", arguments = new { changeId = "synthetic" } });
+        await fixture.Client.CallAsync("mutation_dispatch", dispatch);
+        await fixture.Client.CallAsync("mutation_end", new { leaseToken = "synthetic-lease" });
+        await fixture.Client.CallAsync("mutation_begin", new JsonObject { ["operation"] = "scratch_create", ["arguments"] = new JsonObject() });
+        await fixture.Client.CallAsync("mutation_dispatch", dispatch);
+        await fixture.Client.CallAsync("mutation_end", new { leaseToken = "synthetic-lease" });
+        // Last, as it leaves the dispatch in flight.
+        await fixture.Client.CallAsync("mutation_begin", new { operation = "library_open", arguments = new { path = "synthetic" } });
+        await Check.BridgeError("TimeoutOutcomeUnknown", () => fixture.Client.CallAsync("mutation_dispatch", dispatch));
     }
 
     private static async Task BridgeQueuedCancellation()

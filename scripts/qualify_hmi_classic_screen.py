@@ -25,6 +25,7 @@ def read_artifact(reference):
 
 
 def documents(capture):
+    # A capture with detail='full' maps each screen path to its artifact reference; the default summary lists paths only.
     return {path: read_artifact(reference) for path, reference in capture['screens'].items()}
 
 
@@ -97,7 +98,7 @@ def run(args):
         watcher = OwnedTiaProcessWatcher(started['processId'])
         project = call(client, 'retrieve', 'project_retrieve', dict(archivePath=fixture['path'], expectedSha256=fixture['sha256']))['project']['path']
         target = devices(client, 'classic')['HMI_RT_1']
-        capture = call(client, 'capture-before', 'hmi_classic_screen_capture', dict(request=dict(projectPath=project, target=hmi_target(target))))
+        capture = call(client, 'capture-before', 'hmi_classic_screen_capture', dict(request=dict(projectPath=project, target=hmi_target(target)), detail='full'))
         before = documents(capture)
         require(len(before) == 2, 'Expected exactly the two independently seeded regular screens')
         first, second = sorted(before)
@@ -119,7 +120,7 @@ def run(args):
         replay = call(client, 'same-key-replay', 'change_apply', apply)
         check('same-key reply preserves the completed journal', lambda: require(replay.get('state') == 'applied' and
             journal == json.loads(Path(applied['journalPath']).read_text(encoding='utf-8-sig')), 'Replay changed native outcome or journal'))
-        after = call(client, 'capture-applied', 'hmi_classic_screen_capture', dict(request=dict(projectPath=project, target=hmi_target(target))))
+        after = call(client, 'capture-applied', 'hmi_classic_screen_capture', dict(request=dict(projectPath=project, target=hmi_target(target)), detail='full'))
         check('independent exports equal both candidates', lambda: same_documents(expected, documents(after)))
 
         # The second native import receives an invalid color after the first valid import.
@@ -134,7 +135,7 @@ def run(args):
         check('both attempted screens restore in reverse order', lambda: require(
             stages.index('hmi_screen_1_rollback_readback_verified') < stages.index('hmi_screen_0_rollback_readback_verified') and
             all('hmi_screen_%d_import_started' % i in stages for i in (0, 1)), 'Incorrect rollback order or missing dispatch'))
-        restored = call(client, 'capture-rolled-back', 'hmi_classic_screen_capture', dict(request=dict(projectPath=project, target=hmi_target(target))))
+        restored = call(client, 'capture-rolled-back', 'hmi_classic_screen_capture', dict(request=dict(projectPath=project, target=hmi_target(target)), detail='full'))
         check('rollback restores every regular screen', lambda: same_documents(expected, documents(restored)))
         # A new prepare proves the verified rollback releases the in-process change guard.
         call(client, 'prepare-after-rollback', 'change_prepare', dict(kind='hmi_classic_screen_edit', payload=payload(restored,
@@ -142,13 +143,13 @@ def run(args):
 
         # Warm color-only edits avoid comparing a cold component insertion with warm scalar imports.
         for index, path in enumerate((first, second)):
-            current = call(client, 'capture-single-%d' % index, 'hmi_classic_screen_capture', dict(request=dict(projectPath=project, target=hmi_target(target))))
+            current = call(client, 'capture-single-%d' % index, 'hmi_classic_screen_capture', dict(request=dict(projectPath=project, target=hmi_target(target)), detail='full'))
             candidate = set_root_attribute(expected[path], 'BackColor', '220, 230, 240')
             single = call(client, 'prepare-single-%d' % index, 'change_prepare', dict(kind='hmi_classic_screen_edit', payload=payload(current, {path: dict(xml=candidate)})))
             result = call(client, 'apply-single-%d' % index, 'change_apply', apply_arguments(single))
             require(result.get('state') == 'applied', 'Separate screen apply did not complete')
             expected[path] = candidate
-        current = call(client, 'capture-warm-batch', 'hmi_classic_screen_capture', dict(request=dict(projectPath=project, target=hmi_target(target))))
+        current = call(client, 'capture-warm-batch', 'hmi_classic_screen_capture', dict(request=dict(projectPath=project, target=hmi_target(target)), detail='full'))
         same_documents(expected, documents(current))
         warm_expected = {path: set_root_attribute(xml, 'BackColor', '225, 235, 245') for path, xml in expected.items()}
         warm = call(client, 'prepare-warm-batch', 'change_prepare', dict(kind='hmi_classic_screen_edit', payload=payload(current,
@@ -173,7 +174,7 @@ def run(args):
             worker_watch = OwnedTiaProcessWatcher(int(workers[0]['ProcessId']), query_exit_code=True)
             worker_watch.evidence['basis'] = 'Retained handle captured from the exact attached Host child and verified worker executable before interruption.'
             target2 = devices(observer, 'classic')['HMI_RT_1']
-            current = call(observer, 'capture-before-loss', 'hmi_classic_screen_capture', dict(request=dict(projectPath=project, target=hmi_target(target2))))
+            current = call(observer, 'capture-before-loss', 'hmi_classic_screen_capture', dict(request=dict(projectPath=project, target=hmi_target(target2)), detail='full'))
             same_documents(expected, documents(current))
             lost_expected = {path: set_root_attribute(xml, 'BackColor', '230, 240, 250') for path, xml in expected.items()}
             pending = call(observer, 'prepare-response-loss', 'change_prepare', dict(kind='hmi_classic_screen_edit', payload=payload(current,
@@ -206,7 +207,7 @@ def run(args):
                 reconciled.get('held') is False and reconciled.get('automaticReplay') is False and read_json(journal_path) == terminal and
                 len(admissions(store, 'change_apply')) == len(earlier) + 1, 'Reconciliation did not release without replay'))
             target2 = devices(observer, 'classic')['HMI_RT_1']
-            final = call(observer, 'capture-after-reconcile', 'hmi_classic_screen_capture', dict(request=dict(projectPath=project, target=hmi_target(target2))))
+            final = call(observer, 'capture-after-reconcile', 'hmi_classic_screen_capture', dict(request=dict(projectPath=project, target=hmi_target(target2)), detail='full'))
             check('same open TIA retains the interrupted batch', lambda: same_documents(expected, documents(final)))
             call(observer, 'reconcile-detach', 'tia_detach')
             receipt = observer.receipt_close()
@@ -241,7 +242,7 @@ def run(args):
             opened = call(client, 'fresh-open', 'project_open', dict(path=project))
             require(opened.get('opened') is True and opened.get('readOnly') is False, 'Fresh project must open read-write')
             target = devices(client, 'classic')['HMI_RT_1']
-            final = call(client, 'fresh-capture', 'hmi_classic_screen_capture', dict(request=dict(projectPath=project, target=hmi_target(target))))
+            final = call(client, 'fresh-capture', 'hmi_classic_screen_capture', dict(request=dict(projectPath=project, target=hmi_target(target)), detail='full'))
             check('fresh independent reopen retains the saved batch', lambda: same_documents(expected, documents(final)))
             call(client, 'fresh-detach', 'tia_detach')
         except Exception as error:
