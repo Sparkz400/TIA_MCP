@@ -711,6 +711,18 @@
       ]
     },
     {
+      "featureId": "routine_run",
+      "obligations": [
+        "F03"
+      ]
+    },
+    {
+      "featureId": "routine_status",
+      "obligations": [
+        "F03"
+      ]
+    },
+    {
       "featureId": "simulation_provision_status",
       "obligations": [
         "L03"

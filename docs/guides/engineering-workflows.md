@@ -27,6 +27,8 @@ Preparation returns `changeId`, `previewHash`, `preview`, `journalPath`, and `st
 
 `checkpointSave: true` **saves the entire current in-memory project**, including previously unsaved user edits, before creating `before.zap21`. Siemens requires a saved project for archiving. The worker will not apply a mutation unless that archive exists and its SHA-256 has been recorded. `save: true` after mutation requires `compile: true` and passed compile verification.
 
+To run changes of different kinds in a fixed order and save once at the end, use a [routine](routine.md) (`TiaMcp.Host.exe --routine` or `routine_run`). A routine prepares and applies each step through this same path, with `save: false`. Because of the checkpoint save described above, each step's checkpoint also saves the earlier steps.
+
 ### Unsaved edits that are not this tool's
 
 Someone may be editing the same project in the TIA editor while a change is prepared. Their unsaved edits would be saved by the checkpoint too. Every change result therefore carries `projectSave.unsavedEditsNotByThisTool`, a warning, not a refusal:
