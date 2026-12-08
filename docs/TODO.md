@@ -616,12 +616,14 @@ reply now settles the admission, checked natively through a Host timeout and a c
 screen results and captures answer with their decision facts unless `detail` asks for more (offline tests and recorded
 owned-fixture journals only).
 
-- [ ] **Admitted writes get the ordinary timeout:** `change_apply`, `change_restore`, `project_copy`,
+- [x] **Admitted writes get the ordinary timeout:** `change_apply`, `change_restore`, `project_copy`,
   `project_upgrade`, `project_retrieve`, `tia_create_scratch`, `simulation_download`,
   `simulation_provision_scratch_credential` and `plc_station_upload` reach the worker as `mutation_dispatch`, which is
   not in `BridgeClient.LongOperations`, so they get `--timeout-seconds` instead of `--long-timeout-seconds`
-  ([record](verification/late-reply-settlement-20261208.md#not-covered)). Decide whether they should, then change the
-  bridge and the [Host options](guides/deployment.md#host-options).
+  ([record](verification/late-reply-settlement-20261208.md#not-covered)). Done on 8 December: the bridge gives a
+  `mutation_dispatch` the deadline of the operation its lease admitted, so these writes get `--long-timeout-seconds`;
+  `library_open`, the watch fixtures and component window steps keep `--timeout-seconds`
+  ([Host options](guides/deployment.md#host-options), [record](verification/long-deadline-20261208.md)).
 - [ ] **Stale cancellation expectations in two harnesses:** `scripts/qualify_reliability.py` (mode `cancel`, and
   `BridgeFaulted` after a timeout) and the `apply-cancel` case of `scripts/qualify_interruption.py` still expect
   `BridgeFaulted` after an interrupted call; since 7 November (PR 217) the bridge stays usable and answers

@@ -297,8 +297,8 @@
     },
     {
       "path": "contracts/feature-catalog.v1.json",
-      "sha256": "bcd0d77febbe1d230f9eee3a9e9b9656292415e7d9a92767d9df2911ab52c561",
-      "bytes": 2002762
+      "sha256": "286b17ea46b5ff2189af972277d636a319a6fdac77adb5882af3436c4bed0862",
+      "bytes": 2005602
     },
     {
       "path": "contracts/fixture-manifest.schema.json",
@@ -932,8 +932,8 @@
     },
     {
       "path": "src/TiaMcp.Core/BridgeClient.cs",
-      "sha256": "37afe57e76c02428c1961861e40914550a953a57704b6b5f6320ee3ba21c582e",
-      "bytes": 20249
+      "sha256": "d8bd9e0ab119067bb10ee57884866af66428756b0baebfe293839880bc968068",
+      "bytes": 21865
     },
     {
       "path": "src/TiaMcp.Core/BridgeProtocol.cs",
@@ -14433,9 +14433,9 @@
         {
           "path": "src/TiaMcp.Core/BridgeClient.cs",
           "name": "CallAsync",
-          "line": 62,
-          "endLine": 83,
-          "sha256": "d56b47350eef9bf9a4570a79234c7760fa6b0d17e244540207d6faab1166ee4f"
+          "line": 67,
+          "endLine": 91,
+          "sha256": "afe665cd4d809666fda62b7bdf0b74876941de7b0d662701a564ab1d62c757b5"
         },
         {
           "path": "src/TiaMcp.Core/WatchTables/WatchTableDispatcher.cs",
@@ -16557,9 +16557,9 @@
         {
           "path": "src/TiaMcp.Core/BridgeClient.cs",
           "name": "CallAsync",
-          "line": 62,
-          "endLine": 83,
-          "sha256": "d56b47350eef9bf9a4570a79234c7760fa6b0d17e244540207d6faab1166ee4f"
+          "line": 67,
+          "endLine": 91,
+          "sha256": "afe665cd4d809666fda62b7bdf0b74876941de7b0d662701a564ab1d62c757b5"
         },
         {
           "path": "src/TiaMcp.Core/WatchTables/WatchTableDispatcher.cs",
@@ -24859,9 +24859,9 @@
         {
           "path": "src/TiaMcp.Core/BridgeClient.cs",
           "name": "CallAsync",
-          "line": 62,
-          "endLine": 83,
-          "sha256": "d56b47350eef9bf9a4570a79234c7760fa6b0d17e244540207d6faab1166ee4f"
+          "line": 67,
+          "endLine": 91,
+          "sha256": "afe665cd4d809666fda62b7bdf0b74876941de7b0d662701a564ab1d62c757b5"
         },
         {
           "path": "src/TiaMcp.Core/WatchTables/WatchTableDispatcher.cs",
@@ -33954,9 +33954,9 @@
         {
           "path": "src/TiaMcp.Core/BridgeClient.cs",
           "name": "CallAsync",
-          "line": 62,
-          "endLine": 83,
-          "sha256": "d56b47350eef9bf9a4570a79234c7760fa6b0d17e244540207d6faab1166ee4f"
+          "line": 67,
+          "endLine": 91,
+          "sha256": "afe665cd4d809666fda62b7bdf0b74876941de7b0d662701a564ab1d62c757b5"
         },
         {
           "path": "src/TiaMcp.Core/WatchTables/WatchTableDispatcher.cs",
@@ -35398,9 +35398,9 @@
         {
           "path": "src/TiaMcp.Core/BridgeClient.cs",
           "name": "CallAsync",
-          "line": 62,
-          "endLine": 83,
-          "sha256": "d56b47350eef9bf9a4570a79234c7760fa6b0d17e244540207d6faab1166ee4f"
+          "line": 67,
+          "endLine": 91,
+          "sha256": "afe665cd4d809666fda62b7bdf0b74876941de7b0d662701a564ab1d62c757b5"
         },
         {
           "path": "src/TiaMcp.Core/WatchTables/WatchTableDispatcher.cs",
@@ -36528,9 +36528,9 @@
         {
           "path": "src/TiaMcp.Core/BridgeClient.cs",
           "name": "CallAsync",
-          "line": 62,
-          "endLine": 83,
-          "sha256": "d56b47350eef9bf9a4570a79234c7760fa6b0d17e244540207d6faab1166ee4f"
+          "line": 67,
+          "endLine": 91,
+          "sha256": "afe665cd4d809666fda62b7bdf0b74876941de7b0d662701a564ab1d62c757b5"
         },
         {
           "path": "src/TiaMcp.Core/WatchTables/WatchTableDispatcher.cs",
@@ -38568,9 +38568,9 @@
         {
           "path": "src/TiaMcp.Core/BridgeClient.cs",
           "name": "CallAsync",
-          "line": 62,
-          "endLine": 83,
-          "sha256": "d56b47350eef9bf9a4570a79234c7760fa6b0d17e244540207d6faab1166ee4f"
+          "line": 67,
+          "endLine": 91,
+          "sha256": "afe665cd4d809666fda62b7bdf0b74876941de7b0d662701a564ab1d62c757b5"
         },
         {
           "path": "src/TiaMcp.Core/WatchTables/WatchTableDispatcher.cs",
@@ -39603,9 +39603,9 @@
         {
           "path": "src/TiaMcp.Core/BridgeClient.cs",
           "name": "CallAsync",
-          "line": 62,
-          "endLine": 83,
-          "sha256": "d56b47350eef9bf9a4570a79234c7760fa6b0d17e244540207d6faab1166ee4f"
+          "line": 67,
+          "endLine": 91,
+          "sha256": "afe665cd4d809666fda62b7bdf0b74876941de7b0d662701a564ab1d62c757b5"
         },
         {
           "path": "src/TiaMcp.Core/WatchTables/WatchTableDispatcher.cs",
@@ -41132,9 +41132,9 @@
         {
           "path": "src/TiaMcp.Core/BridgeClient.cs",
           "name": "CallAsync",
-          "line": 62,
-          "endLine": 83,
-          "sha256": "d56b47350eef9bf9a4570a79234c7760fa6b0d17e244540207d6faab1166ee4f"
+          "line": 67,
+          "endLine": 91,
+          "sha256": "afe665cd4d809666fda62b7bdf0b74876941de7b0d662701a564ab1d62c757b5"
         },
         {
           "path": "src/TiaMcp.Core/WatchTables/WatchTableDispatcher.cs",
@@ -41222,9 +41222,9 @@
         {
           "path": "src/TiaMcp.Core/BridgeClient.cs",
           "name": "CallAsync",
-          "line": 62,
-          "endLine": 83,
-          "sha256": "d56b47350eef9bf9a4570a79234c7760fa6b0d17e244540207d6faab1166ee4f"
+          "line": 67,
+          "endLine": 91,
+          "sha256": "afe665cd4d809666fda62b7bdf0b74876941de7b0d662701a564ab1d62c757b5"
         },
         {
           "path": "src/TiaMcp.Core/WatchTables/WatchTableDispatcher.cs",
@@ -41630,9 +41630,9 @@
         {
           "path": "src/TiaMcp.Core/BridgeClient.cs",
           "name": "CallAsync",
-          "line": 62,
-          "endLine": 83,
-          "sha256": "d56b47350eef9bf9a4570a79234c7760fa6b0d17e244540207d6faab1166ee4f"
+          "line": 67,
+          "endLine": 91,
+          "sha256": "afe665cd4d809666fda62b7bdf0b74876941de7b0d662701a564ab1d62c757b5"
         },
         {
           "path": "src/TiaMcp.Core/WatchTables/WatchTableDispatcher.cs",
@@ -42496,9 +42496,9 @@
         {
           "path": "src/TiaMcp.Core/BridgeClient.cs",
           "name": "CallAsync",
-          "line": 62,
-          "endLine": 83,
-          "sha256": "d56b47350eef9bf9a4570a79234c7760fa6b0d17e244540207d6faab1166ee4f"
+          "line": 67,
+          "endLine": 91,
+          "sha256": "afe665cd4d809666fda62b7bdf0b74876941de7b0d662701a564ab1d62c757b5"
         },
         {
           "path": "src/TiaMcp.Core/WatchTables/WatchTableDispatcher.cs",
@@ -43193,9 +43193,9 @@
         {
           "path": "src/TiaMcp.Core/BridgeClient.cs",
           "name": "CallAsync",
-          "line": 62,
-          "endLine": 83,
-          "sha256": "d56b47350eef9bf9a4570a79234c7760fa6b0d17e244540207d6faab1166ee4f"
+          "line": 67,
+          "endLine": 91,
+          "sha256": "afe665cd4d809666fda62b7bdf0b74876941de7b0d662701a564ab1d62c757b5"
         },
         {
           "path": "src/TiaMcp.Core/WatchTables/WatchTableDispatcher.cs",
@@ -44260,9 +44260,9 @@
         {
           "path": "src/TiaMcp.Core/BridgeClient.cs",
           "name": "CallAsync",
-          "line": 62,
-          "endLine": 83,
-          "sha256": "d56b47350eef9bf9a4570a79234c7760fa6b0d17e244540207d6faab1166ee4f"
+          "line": 67,
+          "endLine": 91,
+          "sha256": "afe665cd4d809666fda62b7bdf0b74876941de7b0d662701a564ab1d62c757b5"
         },
         {
           "path": "src/TiaMcp.Core/WatchTables/WatchTableDispatcher.cs",
@@ -44329,9 +44329,9 @@
         {
           "path": "src/TiaMcp.Core/BridgeClient.cs",
           "name": "CallAsync",
-          "line": 62,
-          "endLine": 83,
-          "sha256": "d56b47350eef9bf9a4570a79234c7760fa6b0d17e244540207d6faab1166ee4f"
+          "line": 67,
+          "endLine": 91,
+          "sha256": "afe665cd4d809666fda62b7bdf0b74876941de7b0d662701a564ab1d62c757b5"
         },
         {
           "path": "src/TiaMcp.Core/WatchTables/WatchTableDispatcher.cs",
@@ -46466,9 +46466,9 @@
         {
           "path": "src/TiaMcp.Core/BridgeClient.cs",
           "name": "CallAsync",
-          "line": 62,
-          "endLine": 83,
-          "sha256": "d56b47350eef9bf9a4570a79234c7760fa6b0d17e244540207d6faab1166ee4f"
+          "line": 67,
+          "endLine": 91,
+          "sha256": "afe665cd4d809666fda62b7bdf0b74876941de7b0d662701a564ab1d62c757b5"
         },
         {
           "path": "src/TiaMcp.Core/WatchTables/WatchTableDispatcher.cs",
@@ -69705,9 +69705,9 @@
         {
           "path": "src/TiaMcp.Core/BridgeClient.cs",
           "name": "CallAsync",
-          "line": 62,
-          "endLine": 83,
-          "sha256": "d56b47350eef9bf9a4570a79234c7760fa6b0d17e244540207d6faab1166ee4f"
+          "line": 67,
+          "endLine": 91,
+          "sha256": "afe665cd4d809666fda62b7bdf0b74876941de7b0d662701a564ab1d62c757b5"
         },
         {
           "path": "src/TiaMcp.Core/WatchTables/WatchTableDispatcher.cs",
@@ -129816,9 +129816,16 @@
         },
         {
           "id": "local.bridge.late-settlement.20261208",
-          "profileSha256": "5cebde2813465eb748e07242734e9c7eeb68931880f643eb6155713217682424",
+          "profileSha256": "7c94a8181a2ce070b5ab2873f61debf3f37883654aeb81ef08a237f1074c4bb5",
           "artifacts": [
             "evidence/local.bridge.late-settlement.20261208.json"
+          ]
+        },
+        {
+          "id": "local.bridge.long-deadline.20261208",
+          "profileSha256": "9f07b4d968e673dfd0c2c5847c5a3effba08ec61cdafbd37f40ed0aab6ccfbc5",
+          "artifacts": [
+            "evidence/local.bridge.long-deadline.20261208.json"
           ]
         },
         {
@@ -134801,9 +134808,16 @@
         },
         {
           "id": "local.bridge.late-settlement.20261208",
-          "profileSha256": "5cebde2813465eb748e07242734e9c7eeb68931880f643eb6155713217682424",
+          "profileSha256": "7c94a8181a2ce070b5ab2873f61debf3f37883654aeb81ef08a237f1074c4bb5",
           "artifacts": [
             "evidence/local.bridge.late-settlement.20261208.json"
+          ]
+        },
+        {
+          "id": "local.bridge.long-deadline.20261208",
+          "profileSha256": "9f07b4d968e673dfd0c2c5847c5a3effba08ec61cdafbd37f40ed0aab6ccfbc5",
+          "artifacts": [
+            "evidence/local.bridge.long-deadline.20261208.json"
           ]
         }
       ],
@@ -153775,7 +153789,12 @@
     {
       "path": "evidence/local.bridge.late-settlement.20261208.json",
       "state": "observed",
-      "sha256": "206dab9c75edb68530ad1136b9598ced0be23bcd53d3cb323a250527b614525e"
+      "sha256": "e047defcf2b0c05275e663909577f85cc087ba35836803fb287163142fe41a7c"
+    },
+    {
+      "path": "evidence/local.bridge.long-deadline.20261208.json",
+      "state": "observed",
+      "sha256": "ab62d121374bfe88abc90ec194d457a3d77f98f8364ee30dcbeb0379a32e1b58"
     },
     {
       "path": "evidence/local.catalog.20261024.json",
@@ -155417,7 +155436,11 @@
     },
     {
       "id": "local.bridge.late-settlement.20261208",
-      "profileSha256": "5cebde2813465eb748e07242734e9c7eeb68931880f643eb6155713217682424"
+      "profileSha256": "7c94a8181a2ce070b5ab2873f61debf3f37883654aeb81ef08a237f1074c4bb5"
+    },
+    {
+      "id": "local.bridge.long-deadline.20261208",
+      "profileSha256": "9f07b4d968e673dfd0c2c5847c5a3effba08ec61cdafbd37f40ed0aab6ccfbc5"
     },
     {
       "id": "local.catalog.20261024",

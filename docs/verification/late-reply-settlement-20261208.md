@@ -65,4 +65,5 @@ apply deliberately long (more than a minute).
 - Admitted mutations travel to the worker as `mutation_dispatch`, which is not one of the
   bridge's long operations: `tia_create_scratch` timed out at 30 s and, in the cancellation
   run, at 180 s, so `change_apply` and the other admitted kinds get `--timeout-seconds`,
-  not `--long-timeout-seconds` ([TODO](../TODO.md#interrupted-applies-and-answer-size-8-december)).
+  not `--long-timeout-seconds` ([TODO](../TODO.md#interrupted-applies-and-answer-size-8-december)). Fixed the same
+  day: the dispatch now gets the deadline of the operation it admitted ([record](long-deadline-20261208.md)).
