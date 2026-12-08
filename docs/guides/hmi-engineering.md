@@ -131,12 +131,14 @@ The [recovery verification record](../verification/classic-screen-recovery-20261
 separates managed failure checks from the native still-open-project lock-release
 test and records remaining evidence limits.
 
-The captures were not the only cost. On 8 December 2026 a three-screen apply on a field
-project took about 55 minutes, 13 s of it in the screen imports; most of the rest was
-untimed. Each walk of the project's device tree took 60–70 s there (3–6 s on the same
-machine the days before; the cause is not known), and an apply made about ten: three
-offline checks (admission, dispatch, apply), the HMI discovery, and the target lookup of
-every compile, capture and import. The offline check of the admitted project now runs
+The captures were not the only cost. On 8 December 2026 three screens imported in two
+changes on a field project took about 55 minutes, 13 s of it in the imports. The two
+journals span about 19 and 22 minutes from preparation to save, and 6 and 12 minutes of
+that had no phase (this includes the wait between preparation and apply). Each walk of
+the project's device tree took 60–70 s there (3–6 s on the same machine the days
+before; the cause is not known), and an apply made about ten, in those gaps and inside
+the timed captures and compiles: three offline checks (admission, dispatch, apply), the
+HMI discovery, and the target lookup of every compile, capture and import. The offline check of the admitted project now runs
 once per mutation lease, which admission, dispatch and apply share; nothing else runs
 while the lease is held, and TIA's editor is locked. The HMI target and discovery
 locations are kept for the lease and reused only while their native objects still answer

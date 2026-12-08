@@ -153,6 +153,27 @@ static class ClassicScreenReuseTests
             Assert(ClassicScreenReuseRules.PreImportSkipNote.Contains("save-state marker alone"), "the skip names what it rests on");
         });
 
+        check("Terminal reconciliation accepts a journal that reused its baseline and skipped the pre-import capture, and still compares compiles", () => {
+            // As the worker journals it: no preImport, no hmi_baseline_compiled, the baseline taken from the previous final compile.
+            JObject Terminal(bool rollback, JObject compile = null)
+            {
+                var baseline = ClassicScreenReuseRules.ReusedBaseline(new ClassicScreenReuseRules.AppliedChange { ChangeId = "c1", Compilation = Compile() });
+                var reused = new[] { "recovery_archive_created", ClassicScreenReuseRules.BaselineReusedStage, ClassicScreenReuseRules.PreImportSkippedStage, "hmi_native_write_started" };
+                return new JObject {
+                    ["kind"] = "hmi_classic_screen_edit", ["state"] = rollback ? "rolled_back" : "applied", ["afterFingerprint"] = new string('a', 64),
+                    ["preview"] = new JObject { ["payload"] = new JObject { ["operation"] = "classic_xml_import" } },
+                    ["compile"] = rollback ? Compile() : compile ?? Compile(),
+                    ["stages"] = new JArray(reused.Concat(rollback ? new[] { "hmi_rollback_imported", "hmi_rollback_compiled", "hmi_rollback_saved", "hmi_rollback_verified" }
+                        : new[] { "hmi_precise_readback_verified", "compile_finished", "hmi_unrelated_content_preserved", "changed_project_saved", "hmi_saved_screen_content_verified" })),
+                    ["hmiEvidence"] = new JObject { ["baselineCompile"] = baseline, ["admissionContentProof"] = ClassicScreenReuseRules.SaveStateProof,
+                        ["rollbackCompile"] = rollback ? compile ?? Compile() : Compile(), ["after-save"] = Manifest(out _), ["rollback-after-save"] = Manifest(out _) } };
+            }
+            void Refused(JObject journal) { try { ClassicScreenRecoveryRules.TerminalManifest(journal); } catch (ArgumentException) { return; } throw new Exception("Expected a terminal refusal"); }
+            Assert(ClassicScreenRecoveryRules.TerminalManifest(Terminal(false)) != null && ClassicScreenRecoveryRules.TerminalManifest(Terminal(true)) != null, "reuse stages reconcile");
+            Refused(Terminal(false, Compile(errors: 1)));
+            Refused(Terminal(true, Compile(errors: 1)));
+        });
+
         check("Lease topology survives content invalidation while its objects answer, and never another lease", () => {
             var lease = new HmiLeaseObservations(); int walks = 0; bool alive = true;
             string Walk() => "target-" + ++walks;
