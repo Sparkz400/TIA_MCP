@@ -4,7 +4,7 @@
   "frozenFrom": {
     "catalog": "contracts/feature-catalog.v1.json",
     "catalogVersion": "0.5.5",
-    "catalogSha256": "6438f2fcbf5c269a39389f726024967b96c9d98bb3988a47753b8b549eb4f140",
+    "catalogSha256": "5742d176fc7c472440e7a63124a2fa349b16c680ff8b387e0e7a52cc370c255a",
     "ledger": "docs/plans/release-obligations-20261015.json",
     "ledgerSha256": "5ad6d7bbf56bafce83a0016aaa5e48d0fda369dce536f7e1d1c7ec696ba1146d"
   },
@@ -2684,7 +2684,8 @@
         "local.engineering.interruption-matrix.20261027",
         "local.engineering.interruption.20261029",
         "local.engineering.boundaries.rerun.20261029",
-        "local.bridge.cancellation.20261107"
+        "local.bridge.cancellation.20261107",
+        "local.bridge.late-settlement.20261208"
       ],
       "cells": [
         {
@@ -2694,7 +2695,8 @@
             "local.engineering.interruption-matrix.20261027",
             "local.engineering.interruption.20261029",
             "local.engineering.boundaries.rerun.20261029",
-            "local.bridge.cancellation.20261107"
+            "local.bridge.cancellation.20261107",
+            "local.bridge.late-settlement.20261208"
           ]
         },
         {
@@ -2704,7 +2706,8 @@
             "local.engineering.interruption-matrix.20261027",
             "local.engineering.interruption.20261029",
             "local.engineering.boundaries.rerun.20261029",
-            "local.bridge.cancellation.20261107"
+            "local.bridge.cancellation.20261107",
+            "local.bridge.late-settlement.20261208"
           ]
         },
         {
@@ -2714,7 +2717,8 @@
             "local.engineering.interruption-matrix.20261027",
             "local.engineering.interruption.20261029",
             "local.engineering.boundaries.rerun.20261029",
-            "local.bridge.cancellation.20261107"
+            "local.bridge.cancellation.20261107",
+            "local.bridge.late-settlement.20261208"
           ]
         }
       ]
@@ -7781,6 +7785,7 @@
         "local.safety.fio-routes.20261101",
         "local.compile-baseline.unrelated-errors.20261107",
         "local.bridge.cancellation.20261107",
+        "local.bridge.late-settlement.20261208",
         "local.safety.drive-tags.20261107",
         "local.change.confirmed-intent.20261107",
         "local.progress.reporting.20261107",
@@ -7798,6 +7803,7 @@
             "local.safety.fio-routes.20261101",
             "local.compile-baseline.unrelated-errors.20261107",
             "local.bridge.cancellation.20261107",
+            "local.bridge.late-settlement.20261208",
             "local.safety.drive-tags.20261107",
             "local.change.confirmed-intent.20261107",
             "local.progress.reporting.20261107",
@@ -7815,6 +7821,7 @@
             "local.safety.fio-routes.20261101",
             "local.compile-baseline.unrelated-errors.20261107",
             "local.bridge.cancellation.20261107",
+            "local.bridge.late-settlement.20261208",
             "local.safety.drive-tags.20261107",
             "local.change.confirmed-intent.20261107",
             "local.progress.reporting.20261107",
@@ -7832,6 +7839,7 @@
             "local.safety.fio-routes.20261101",
             "local.compile-baseline.unrelated-errors.20261107",
             "local.bridge.cancellation.20261107",
+            "local.bridge.late-settlement.20261208",
             "local.safety.drive-tags.20261107",
             "local.change.confirmed-intent.20261107",
             "local.progress.reporting.20261107",
@@ -7849,6 +7857,7 @@
             "local.safety.fio-routes.20261101",
             "local.compile-baseline.unrelated-errors.20261107",
             "local.bridge.cancellation.20261107",
+            "local.bridge.late-settlement.20261208",
             "local.safety.drive-tags.20261107",
             "local.change.confirmed-intent.20261107",
             "local.progress.reporting.20261107",
@@ -7866,6 +7875,7 @@
             "local.safety.fio-routes.20261101",
             "local.compile-baseline.unrelated-errors.20261107",
             "local.bridge.cancellation.20261107",
+            "local.bridge.late-settlement.20261208",
             "local.safety.drive-tags.20261107",
             "local.change.confirmed-intent.20261107",
             "local.progress.reporting.20261107",
@@ -7883,6 +7893,7 @@
             "local.safety.fio-routes.20261101",
             "local.compile-baseline.unrelated-errors.20261107",
             "local.bridge.cancellation.20261107",
+            "local.bridge.late-settlement.20261208",
             "local.safety.drive-tags.20261107",
             "local.change.confirmed-intent.20261107",
             "local.progress.reporting.20261107",
@@ -28608,6 +28619,21 @@
         {
           "path": "evidence/local.bridge.cancellation.20261107.json",
           "sha256": "3aa2e2c4788e14ebd29c01e5cad89804c7f13cfc49083a7272b04ab285a9f57c"
+        }
+      ],
+      "notRetained": []
+    },
+    {
+      "id": "local.bridge.late-settlement.20261208",
+      "status": "passed",
+      "profile": {
+        "tiaVersion": 21
+      },
+      "sourceCommit": "c6287a8c3d2a195fd228d23447374c65306c522d",
+      "retained": [
+        {
+          "path": "evidence/local.bridge.late-settlement.20261208.json",
+          "sha256": "e047defcf2b0c05275e663909577f85cc087ba35836803fb287163142fe41a7c"
         }
       ],
       "notRetained": []
