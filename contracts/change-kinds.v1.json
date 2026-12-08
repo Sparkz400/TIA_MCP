@@ -586,6 +586,26 @@
       "qualification": "verified",
       "documented": false
     },
+    "hardware_copy_device": {
+      "featureId": "change.hardware_copy_device",
+      "title": "Copy a drive device into named, addressed and networked copies through a temporary master copy",
+      "qualification": "unverified",
+      "documented": true,
+      "payload": "`sourceHardwarePath` (exact device path), `copies` (1..256 rows of `name`, `headModuleName`, `ipAddress`, `subnetName`, optional `ioSystemName`), optional `targetGroupPath` (existing device user group), optional `replaceExisting: true`",
+      "fields": [
+        "sourceHardwarePath",
+        "copies",
+        "name",
+        "headModuleName",
+        "ipAddress",
+        "subnetName",
+        "ioSystemName",
+        "targetGroupPath",
+        "replaceExisting"
+      ],
+      "description": "Copies one device without PLC software (a SINAMICS drive device, for example) through a temporary project-library master copy: one `Devices.CreateFrom` per copy, device and head module renamed, the explicit address written, subnet and IO system connected; the master copy is deleted on success and on failure. Requires `compile=true`. Name, address, subnet, IO system, group and count errors refuse before the first write; a name collision refuses with `ObjectExists` unless `replaceExisting`, whose preview lists every device it deletes. A failure after the first write stops with `DeviceCopyIncomplete` naming the created and deleted devices; restore the checkpoint. See [drives](drives.md#copy-a-drive-device-hardware_copy_device).",
+      "source": "docs/guides/engineering-workflows.md#supported-payloads"
+    },
     "hardware_cpu_memory_bytes": {
       "featureId": "change.hardware_cpu_memory_bytes",
       "title": "Set CPU system and clock memory bytes",
