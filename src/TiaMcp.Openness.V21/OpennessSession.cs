@@ -63,6 +63,8 @@ namespace TiaMcp.Openness.V21
                     (arguments?["arguments"] as JObject)?["changeId"]?.Type == JTokenType.String ? arguments["arguments"].Value<string>("changeId") : null,
                     _sharedMutationOperation, _sharedMutationArguments?["changeId"]?.Type == JTokenType.String ? _sharedMutationArguments.Value<string>("changeId") : null))
                 _projectContent.Clear();
+            // A kept screen capture survives only the reads of the capture workflow (ClassicScreenReuseRules.KeepsCapture).
+            if (!TiaMcp.Model.ClassicScreenReuseRules.KeepsCapture(operation)) _classicScreenCapture = null;
             try { return Dispatch(operation, arguments); }
             // TIA refuses exports and other writes in a secondary (read-only) project; report that as the typed read-only refusal.
             catch (EngineeringTargetInvocationException ex) when (ex.Message.IndexOf("read-only context", StringComparison.OrdinalIgnoreCase) >= 0

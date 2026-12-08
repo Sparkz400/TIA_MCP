@@ -21,6 +21,8 @@
     <Compile Include="../../src/TiaMcp.Openness.V21/ClassicScreenCompileRules.cs" Link="ClassicScreenCompileRules.cs" />
     <Compile Include="../../src/TiaMcp.Openness.V21/ClassicScreenRecoveryRules.cs" Link="ClassicScreenRecoveryRules.cs" />
     <Compile Include="../../src/TiaMcp.Openness.V21/ClassicScreenAdmissionRules.cs" Link="ClassicScreenAdmissionRules.cs" />
+    <Compile Include="../../src/TiaMcp.Openness.V21/ClassicScreenReuseRules.cs" Link="ClassicScreenReuseRules.cs" />
+    <Compile Include="../../src/TiaMcp.Openness.V21/FingerprintContentCache.cs" Link="FingerprintContentCache.cs" />
     <Compile Include="../../src/TiaMcp.Openness.V21/HmiPreservationRules.cs" Link="HmiPreservationRules.cs" />
     <Compile Include="../../src/TiaMcp.Openness.V21/HmiPreservationBudget.cs" Link="HmiPreservationBudget.cs" />
     <Compile Include="../../src/TiaMcp.Openness.V21/HmiRecipeRules.cs" Link="HmiRecipeRules.cs" />

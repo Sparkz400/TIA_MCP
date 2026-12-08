@@ -28,8 +28,11 @@ namespace TiaMcp.Openness.V21
                     Directory = Path.Combine(ChangeText(args, "artifactDirectory", 4096), "screen-capture-" + Guid.NewGuid().ToString("N")),
                     Payload = new JObject { ["target"] = identity.DeepClone() } };
                 Directory.CreateDirectory(change.Directory);
+                var savedBefore = ReadSaveState(project);
                 var manifest = CaptureHmiEngineeringScope(change, project, "capture");
                 RequireHmiScope(change, manifest);
+                // With reuse on, the next change_prepare of this content may copy this capture instead of exporting again.
+                KeepClassicScreenCapture("hmi_classic_screen_capture", manifest, change.Directory, savedBefore, ReadSaveState(project));
                 manifest["identity"] = HmiIdentity(project, discovered, "hmiDevice", discovered.Path, discovered.Name);
                 var requiredTags = args["tagReferences"] == null ? null : new HashSet<string>(ChangeStringArray(args, "tagReferences", 4096, 4096), StringComparer.Ordinal);
                 manifest["tagArtifacts"] = args.Value<bool?>("includeTags") == false ? new JArray() : MeasureChange(change, "capture-tags", () => CaptureClassicTagEvidence(project, identity, change.Directory, requiredTags));
@@ -68,7 +71,9 @@ namespace TiaMcp.Openness.V21
                     Directory = Path.Combine(ChangeText(args, "artifactDirectory", 4096), "fingerprint-" + Guid.NewGuid().ToString("N")),
                     Payload = new JObject { ["target"] = identity.DeepClone(), ["operation"] = args["operation"]?.DeepClone() } };
                 Directory.CreateDirectory(change.Directory);
+                var savedBefore = ReadSaveState(project);
                 var manifest = CaptureHmiEngineeringScope(change, project, "fingerprint");
+                if (kind == "hmi_classic_screen_edit") KeepClassicScreenCapture("hmi_content_fingerprint", manifest, change.Directory, savedBefore, ReadSaveState(project));
                 // Same acceptance as change_prepare (RequireHmiScope): no native failure, and either a complete capture or only
                 // the kind's standing notes missing with the hash equal to the observed artifacts. nativeFailure is a JSON null when absent.
                 bool failed = manifest["nativeFailure"] is JObject;

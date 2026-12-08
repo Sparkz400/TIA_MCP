@@ -260,8 +260,9 @@ namespace TiaMcp.Openness.V21
             capture = capture ?? new HmiCapture(50000);
             string path = args?.Value<string>("hmiPath");
             if (string.IsNullOrEmpty(path)) throw new BridgeException("InvalidRequest", "Select an exact hmiPath from hmi_inspect section=devices.");
-            var target = HmiLeaseRead("discovery:" + HmiProjectCopyId(project) + ":" + _hmiSessionGeneration + ":" + path,
-                () => HmiDiscoverExact(project, path, capture));
+            // Walks every device item; within a screen-edit lease once, then reused while its native objects still answer.
+            var target = HmiLeaseTopology("discovery:" + HmiProjectCopyId(project) + ":" + _hmiSessionGeneration + ":" + path,
+                () => HmiDiscoverExact(project, path, capture), kept => kept.Software != null && kept.Software.Name == kept.Name && kept.Hardware.Name != null);
             if (args.Value<string>("family") is string family && target.Family != family) throw new BridgeException("TargetIncompatible", "The exact target belongs to a different HMI family.");
             if (args.Value<string>("devicePath") is string device && target.DevicePath != device) throw new BridgeException("TargetIncompatible", "The supplied hardware owner does not match the exact HMI software path.");
             if (args.Value<string>("targetProfile") is string profile && target.Profile != profile) throw new BridgeException("TargetIncompatible", "The observed target profile does not match the selected profile.");

@@ -131,6 +131,67 @@ The [recovery verification record](../verification/classic-screen-recovery-20261
 separates managed failure checks from the native still-open-project lock-release
 test and records remaining evidence limits.
 
+The captures were not the only cost. On 8 December 2026 a three-screen apply on a field
+project took about 55 minutes, 13 s of it in the screen imports; most of the rest was
+untimed. Each walk of the project's device tree took 60–70 s there (3–6 s on the same
+machine the days before; the cause is not known), and an apply made about ten: three
+offline checks (admission, dispatch, apply), the HMI discovery, and the target lookup of
+every compile, capture and import. The offline check of the admitted project now runs
+once per mutation lease, which admission, dispatch and apply share; nothing else runs
+while the lease is held, and TIA's editor is locked. The HMI target and discovery
+locations are kept for the lease and reused only while their native objects still answer
+with the same names; a target that no longer answers is looked up again. The screens
+themselves are still read again after every compile, import and save. `phaseTimings`
+now names the steps between the old phases as well:
+
+| Phase | What it times |
+| --- | --- |
+| `host-queue` | From the Host receiving the call to sending `mutation_begin` |
+| `worker-queue` | From the Host sending it to the worker reading it, with the previous operation's garbage collection |
+| `admission-exclusive-access` | Taking TIA's exclusive access |
+| `admission-record` | The Host writing its admission record, between `mutation_begin` and `mutation_dispatch` |
+| `admission-offline-check`, `dispatch-offline-check`, `apply-offline-check` | The offline check; `reusedAdmissionProof` says whether it took the admission's |
+| `admission-fingerprint`, `dispatch-fingerprint` | The change fingerprint at admission and dispatch |
+| `resolve-hmi-target`, `resolve-screen-N` | Finding the HMI, and each screen before its import |
+| `compile-hmi-resolve-target`, `capture-<stage>-resolve-target` | Finding the HMI for a compile or capture |
+
+The worker no longer runs its full garbage collection after `mutation_begin`, which
+delayed the dispatch while the lease was held; the dispatch or end collects.
+
+#### Reuse with fingerprint reuse on
+
+A Host started with `--enable-fingerprint-reuse` also reuses three results when the
+evidence behind them cannot have changed: the same TIA process, HMI session and project
+path, the same save time, and no unsaved edits (`IsModified` false). Each decision is in
+`hmiEvidence.reuse` (`used`, and the reason when not).
+
+- **Preparation takes the caller's capture** (`reuse.beforeCapture`). The worker keeps
+  the receipt of the last `hmi_classic_screen_capture` or `hmi_content_fingerprint` of a
+  screen-edit scope that ran on a saved project and left it in that saved state. A
+  `change_prepare` whose `expectedContentHash` is that capture's content hash, for the
+  same HMI, copies its exports into the change, hashes every copy again and requires the
+  recorded hashes and the content hash to come out the same; the manifest says
+  `reusedCapture`. Any other operation in between, except the reads of the capture
+  workflow (status, inspect, compose, capture, fingerprint, prepare), drops the receipt.
+- **The baseline compile takes the previous final compile** (`reuse.baselineCompile`,
+  stage `hmi_baseline_compile_reused`). Only the final compile of the applied screen
+  edit that last saved this project, for the same HMI and session, without errors, and
+  only when the project is still in the save state that change left. Its rows and
+  counters are the baseline (`reusedFrom` names the change); the compile after the
+  import is real and is compared with it as before. With errors the baseline compiles
+  again: a kept error row could hide one the write brings back.
+- **The pre-import capture is skipped** (`reuse.preImportCapture`, stage
+  `hmi_pre_import_capture_skipped`). Only when the admission was deferred (see above),
+  the baseline was reused or TIA answered it from its last result (no generation, no
+  retry), and the project was saved before the checkpoint and is still saved after the
+  baseline. `admissionContentProof` then says `save-state-unchanged-since-prepare`: the
+  screens being overwritten rest on TIA's save state alone, not on a capture. The
+  capture after the import still compares every other screen, template and pop-up with
+  the prepared capture.
+
+The checkpoint archive, one full capture before the write and one after it, the precise
+readback, the compile finding delta and every refusal remain in every case.
+
 ### Preparing the screen change
 
 The `hmi_classic_screen_capture` tool returns the scope hash directly. The

@@ -481,5 +481,6 @@ ClassicScreenEditTests.Run(Check);
 ClassicScreenCompileTests.Run(Check);
 ClassicScreenRecoveryTests.Run(Check);
 ClassicScreenWorkflowTests.Run(Check);
+ClassicScreenReuseTests.Run(Check);
 Console.WriteLine($"{passed} passed; {failed} failed. These are pure guard/preservation tests, not native qualification.");
 return failed == 0 ? 0 : 1;
