@@ -4,7 +4,7 @@
   "frozenFrom": {
     "catalog": "contracts/feature-catalog.v1.json",
     "catalogVersion": "0.5.5",
-    "catalogSha256": "1e563afbdb622e436f9623a4bd8fcf01deb37ff4e617d0591e15e36b9756317f",
+    "catalogSha256": "489edb44e30a0edc40345a7abcfcb451a132730814815ae112e734f73b5027a7",
     "ledger": "docs/plans/release-obligations-20261015.json",
     "ledgerSha256": "5ad6d7bbf56bafce83a0016aaa5e48d0fda369dce536f7e1d1c7ec696ba1146d"
   },
@@ -12,19 +12,19 @@
     21
   ],
   "summary": {
-    "features": 503,
+    "features": 504,
     "support": {
       "descoped": 1,
       "limited": 347,
       "shipped": 116,
       "unavailable_target": 12,
-      "unqualified": 27
+      "unqualified": 28
     },
     "cells": {
       "blocked": 72,
       "bound": 2105,
       "descoped": 3,
-      "open": 87
+      "open": 90
     },
     "openCellsByOwner": {
       "D06": {
@@ -77,11 +77,11 @@
       },
       "X07": {
         "role": "HMI",
-        "open": 16
+        "open": 19
       },
       "X08": {
         "role": "HMI",
-        "open": 9
+        "open": 12
       },
       "X10": {
         "role": "Hardware and remote IO",
@@ -28353,6 +28353,37 @@
       "domain": "hmi",
       "mcpTools": [
         "hmi_classic_tag_references"
+      ],
+      "changeKind": null,
+      "support": "unqualified",
+      "owners": [
+        "X07",
+        "X08"
+      ],
+      "evidenceIds": [],
+      "cells": [
+        {
+          "gate": "AC-identity",
+          "status": "open",
+          "evidenceIds": []
+        },
+        {
+          "gate": "AC-completeness",
+          "status": "open",
+          "evidenceIds": []
+        },
+        {
+          "gate": "AC-evidence",
+          "status": "open",
+          "evidenceIds": []
+        }
+      ]
+    },
+    {
+      "featureId": "hmi_classic_tag_tables",
+      "domain": "hmi",
+      "mcpTools": [
+        "hmi_classic_tag_tables"
       ],
       "changeKind": null,
       "support": "unqualified",
