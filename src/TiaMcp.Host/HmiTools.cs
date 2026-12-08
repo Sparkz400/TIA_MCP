@@ -14,7 +14,7 @@ public sealed partial class TiaTools
         => Call("hmi_classic_screen_capture", HmiArguments(request), cancellationToken);
 
     [McpServerTool(Name = "hmi_classic_screen_compose", ReadOnly = true, Destructive = false, OpenWorld = false)]
-    [Description("Compose a Classic screen from hashed capture artifacts, without changing TIA. Request: capture {path,sha256}, screenPath, optional removeItems, layers and components copied from source screens (attributes, tagReplacements, texts, captions, interfaceValues, eventParameters, visibility). Edits existing constants only. Returns XML, inert HTML preview and layout findings for change_prepare. No script/runtime execution or inferred array indices; unsupported shapes refuse.")]
+    [Description("Compose a Classic screen from hashed capture artifacts, without changing TIA. Request: capture {path,sha256}, screenPath, optional removeItems, layers, components copied from source screens (attributes, tagReplacements, texts, captions, interfaceValues, eventParameters, visibility) and station: a device view of panels and rows cloned from captured prototypes, bound to leaf members of one captured structured tag. Returns XML, inert HTML preview and layout findings for change_prepare. No script/runtime execution or inferred array indices; unsupported shapes refuse.")]
     public Task<CallToolResult> HmiClassicScreenCompose(JsonElement request, CancellationToken cancellationToken)
         => Call("hmi_classic_screen_compose", HmiArguments(request), cancellationToken);
 
