@@ -289,14 +289,19 @@ def body(h):
     report = h.report["observations"] = {}
     boundaries = h.report["boundaries"] = {}
     report["opennessInstallations"] = h.stage("openness_installations lists the owned V21 TIA process", lambda: installations_with_owned_tia(h))
-    axis = add_axis(h, boundaries)
-    add_drive(h)
-    h.apply("project_compile", {})
+    axis = add_axis(h, boundaries)  # compiled and saved, so the reads below start from a saved project
     main_names = block_checks(h, plc, report)
     hardware_checks(h, plc, main_names, report, boundaries)
-    drive_checks(h, report, boundaries)
     if axis:
         axis_checks(h, plc, report, boundaries)
+    # The drive comes last: on 9 December one hardware_add of the G120C PN ended with the owned TIA gone.
+    try:
+        add_drive(h)
+        h.apply("project_compile", {})
+    except Exception as error:
+        boundaries["driveAdd"] = {"drive": h.report.get("drive"), "error": str(error)[:2000]}
+        return
+    drive_checks(h, report, boundaries)
     status = h.tool("tia_session_status")
     report["finalSessionStatus"] = {key: status.get(key) for key in ("ownsPortalProcess", "projects")}
 
