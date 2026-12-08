@@ -14,7 +14,7 @@ Point a stdio MCP client at `artifacts/host-only/bin/TiaMcp.Host/release/TiaMcp.
 
 For OPC UA trust that survives Host restarts, explicitly create a protected client identity and add `--ua-client-identity <name>` to the Host arguments. Setup, public certificate export and rotation are described in the [OPC UA identity workflow](https://github.com/Sparkz400/TIA_MCP/blob/main/docs/reference/opcua-runtime.md#protected-persistent-client-identity). The option needs a Windows user profile; it does not configure server trust or resume sessions.
 
-For a relocatable ZIP, run `./scripts/Package.ps1 -Offline`. It writes the bundle, hashes, notices and an MCP configuration; the bundle name and its manifest carry the product version, and the manifest the source commit (`sourceCommit`, `sourceTreeDirty`). See [portable deployment](https://github.com/Sparkz400/TIA_MCP/blob/main/docs/guides/deployment.md#portable-package-without-siemens). Version tags attach the same verified ZIP to a draft GitHub release that the maintainer publishes ([releasing](https://github.com/Sparkz400/TIA_MCP/blob/main/docs/guides/releasing.md)).
+For a relocatable ZIP, run `./scripts/Package.ps1 -Offline`. It writes the bundle, hashes, notices and an MCP configuration to `artifacts/releases` (or the folder given with `-OutputRoot`); the bundle name and its manifest carry the product version, and the manifest the source commit (`sourceCommit`, `sourceTreeDirty`). See [portable deployment](https://github.com/Sparkz400/TIA_MCP/blob/main/docs/guides/deployment.md#portable-package-without-siemens). Version tags attach the same verified ZIP to a draft GitHub release that the maintainer publishes ([releasing](https://github.com/Sparkz400/TIA_MCP/blob/main/docs/guides/releasing.md)).
 
 ## On an engineering workstation
 
@@ -58,6 +58,8 @@ From the repository root:
 ```
 
 If the probe reports missing prerequisites, follow [environment diagnostics](https://github.com/Sparkz400/TIA_MCP/blob/main/docs/guides/environment-diagnostics.md).
+
+`./scripts/Package.ps1` (without `-Offline`) writes the engineering bundle to `%LOCALAPPDATA%\TiaMcp\releases`, outside the checkout; `-OutputRoot <folder>` picks another folder. A bundle inside a checkout that a sandboxed tool has labelled Low integrity would start its Host and worker at Low integrity, and from there Openness sees no TIA Portal running at Medium: `tia_discover` lists nothing. Package again at the new place rather than moving an old bundle, which keeps its label. See [where bundles are written](https://github.com/Sparkz400/TIA_MCP/blob/main/docs/guides/deployment.md#where-bundles-are-written).
 
 For an engineering release, extract it to its final location and run `scripts/Setup-TiaMcp.ps1` once with administrator rights, the approved worker hash and fresh external configuration/report paths. Repeat that explicit step after approved updates or relocation. Normal startup only checks registration; `Start-TiaMcp.ps1 -CheckOpennessRegistration` prints the result without starting TIA or a worker. Exact commands and limits are in [Openness setup and registration](https://github.com/Sparkz400/TIA_MCP/blob/main/docs/guides/openness-application-registration.md#setup-and-approved-updates).
 
