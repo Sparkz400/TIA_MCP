@@ -974,6 +974,16 @@ For tag and I/O lists, `software_inspect` with `include: "tags"` and `compact: t
 
 `block_read` returns inline `xml` only up to 64 KiB and never together with `render: "text"`, unless `includeXml: true` (up to the worker's 512 KiB). `xmlOmitted` says why, and `artifact.path` always holds the full export for `artifact_read` or as `xmlRef`.
 
+### Find memory written by several blocks
+
+Two blocks that write the same DB element or M tag overwrite each other: for example two functions that both set and reset the same bits of a global error DB clear each other's alarms. With the same `index`, `plc_tag_usage` with `scope: "memory"` and `multipleWritersOnly: true` lists every such element, conflicts first; add `namePrefix` with the DB name to look at one DB.
+
+- Each row names the element (`MwErr.Bit[610]`, `MwErr.Station[2].Alarm`, `MwErr.Bit[620..624]` for a `MOVE_BLK` range, `MwErr.Bit[*]` for writes through a variable index, `MwFlag` with its `%M` address) and `pattern`: `conflict`, `latch` (some blocks only set, others only reset: a legitimate latch, for example alarms set in two places and acknowledged in a third), `review` or `single`.
+- `writers` are the blocks whose write surely reaches the element, with kinds (`assign`, `set`, `reset`, `setReset`, `out`, `call`) and locations (`N3`, or `N1 L7` for an SCL line). A write to an enclosing member or the whole array shows `access: "whole"` and the writer's own target in `via`.
+- `possibleWriters` are writes that may reach it: through a variable index (`access: "indirect"`, such as a `FOR` loop over the array), an open range, or an `IN_OUT` actual (`inOut`, with the callee's `parameter`). A row whose overlap rests on these alone has `possible: true`.
+
+This is static evidence over the exported blocks. Writes through pointers, `ANY`/`VARIANT`, `PEEK`/`POKE`, absolute DB addresses, `AT` overlays, the HMI or OPC UA, writes a callee makes through its own parameters and an FB's own writes to its instance data are not seen, and protected or skipped blocks are not scanned (`completeness.notCovered`). A single writer is therefore not proven.
+
 ### Native edits
 
 `graphical_operand_set` takes the `ID` of one existing `SW.Blocks.CompileUnit`, the `UId` of one existing `Access`, and replacement names for its `Symbol.Component` elements. Obtain these identifiers from the current native XML export.

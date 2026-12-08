@@ -1,0 +1,400 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Document>
+  <Engineering version="V21" />
+  <DocumentInfo>
+    <Created>2026-12-08T09:59:46.3220298Z</Created>
+    <ExportSetting>WithDefaults</ExportSetting>
+    <InstalledProducts>
+      <Product>
+        <DisplayName>Totally Integrated Automation Portal</DisplayName>
+        <DisplayVersion>V21 Update 3</DisplayVersion>
+      </Product>
+      <OptionPackage>
+        <DisplayName>TIA Portal Test Suite Advanced</DisplayName>
+        <DisplayVersion>V21</DisplayVersion>
+      </OptionPackage>
+      <Product>
+        <DisplayName>SINAMICS Startdrive Advanced</DisplayName>
+        <DisplayVersion>V21 HF2</DisplayVersion>
+      </Product>
+      <OptionPackage>
+        <DisplayName>SINAMICS DCC</DisplayName>
+        <DisplayVersion>V21</DisplayVersion>
+      </OptionPackage>
+      <OptionPackage>
+        <DisplayName>SINAMICS Startdrive G110M, G120, G120C, G120D, G120P, G115D</DisplayName>
+        <DisplayVersion>V21 HF2</DisplayVersion>
+      </OptionPackage>
+      <OptionPackage>
+        <DisplayName>SINAMICS Startdrive G130, G150, S120, S150, G200, G220, S200, S210, S220, Innomotics MVD</DisplayName>
+        <DisplayVersion>V21 HF2</DisplayVersion>
+      </OptionPackage>
+      <Product>
+        <DisplayName>STEP 7 Professional</DisplayName>
+        <DisplayVersion>V21 Update 3</DisplayVersion>
+      </Product>
+      <OptionPackage>
+        <DisplayName>STEP 7 Safety</DisplayName>
+        <DisplayVersion>V21</DisplayVersion>
+      </OptionPackage>
+      <OptionPackage>
+        <DisplayName>Tech WebApplication</DisplayName>
+        <DisplayVersion>V21</DisplayVersion>
+      </OptionPackage>
+      <Product>
+        <DisplayName>WinCC Basic/Comfort/Advanced</DisplayName>
+        <DisplayVersion>V21 Update 3</DisplayVersion>
+      </Product>
+      <Product>
+        <DisplayName>WinCC Unified</DisplayName>
+        <DisplayVersion>V21 Update 3</DisplayVersion>
+      </Product>
+    </InstalledProducts>
+  </DocumentInfo>
+  <SW.Blocks.FB ID="0">
+    <AttributeList>
+      <AutoNumber>true</AutoNumber>
+      <HeaderAuthor />
+      <HeaderFamily />
+      <HeaderName />
+      <HeaderVersion>0.1</HeaderVersion>
+      <Interface>
+        <Sections xmlns="http://www.siemens.com/automation/Openness/SW/Interface/v5">
+          <Section Name="Input">
+            <Member Name="Clear" Datatype="Bool" Remanence="NonRetain" Accessibility="Public">
+              <AttributeList>
+                <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+              </AttributeList>
+            </Member>
+          </Section>
+          <Section Name="Output" />
+          <Section Name="InOut" />
+          <Section Name="Static">
+            <Member Name="Inner" Datatype="&quot;MwCount&quot;" Accessibility="Public">
+              <AttributeList>
+                <BooleanAttribute Name="ExternalAccessible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalVisible" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="ExternalWritable" SystemDefined="true">true</BooleanAttribute>
+                <BooleanAttribute Name="SetPoint" SystemDefined="true">true</BooleanAttribute>
+              </AttributeList>
+              <Sections>
+                <Section Name="Input" />
+                <Section Name="Output" />
+                <Section Name="InOut">
+                  <Member Name="Io" Datatype="Int" />
+                </Section>
+                <Section Name="Static">
+                  <Member Name="Calls" Datatype="Int" />
+                </Section>
+              </Sections>
+            </Member>
+          </Section>
+          <Section Name="Temp">
+            <Member Name="i" Datatype="Int" />
+            <Member Name="src" Datatype="Array[0..4] of Bool" />
+            <Member Name="st" Datatype="&quot;MwStation&quot;">
+              <Sections>
+                <Section Name="None">
+                  <Member Name="Alarm" Datatype="Bool" />
+                  <Member Name="Count" Datatype="Int" />
+                </Section>
+              </Sections>
+            </Member>
+          </Section>
+          <Section Name="Constant" />
+        </Sections>
+      </Interface>
+      <IsIECCheckEnabled>false</IsIECCheckEnabled>
+      <IsRetainMemResEnabled>false</IsRetainMemResEnabled>
+      <MemoryLayout>Optimized</MemoryLayout>
+      <MemoryReserve>100</MemoryReserve>
+      <Name>MwSclIndex</Name>
+      <Namespace />
+      <Number>3</Number>
+      <ProgrammingLanguage>SCL</ProgrammingLanguage>
+      <SetENOAutomatically>false</SetENOAutomatically>
+      <UDABlockProperties />
+      <UDAEnableTagReadback>false</UDAEnableTagReadback>
+    </AttributeList>
+    <ObjectList>
+      <MultilingualText ID="1" CompositionName="Comment">
+        <ObjectList>
+          <MultilingualTextItem ID="2" CompositionName="Items">
+            <AttributeList>
+              <Culture>de-DE</Culture>
+              <Text />
+            </AttributeList>
+          </MultilingualTextItem>
+        </ObjectList>
+      </MultilingualText>
+      <SW.Blocks.CompileUnit ID="3" CompositionName="CompileUnits">
+        <AttributeList>
+          <NetworkSource>
+            <StructuredText xmlns="http://www.siemens.com/automation/Openness/SW/NetworkSource/StructuredText/v4">
+              <NewLine Num="1" UId="21" />
+              <Blank Num="1" UId="22" />
+              <Token Text="FOR" UId="23" />
+              <Blank Num="1" UId="24" />
+              <Access Scope="LocalVariable" UId="25">
+                <Symbol UId="26">
+                  <Component Name="i" UId="27" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="28" />
+              <Token Text=":=" UId="29" />
+              <Blank Num="1" UId="30" />
+              <Access Scope="LiteralConstant" UId="31">
+                <Constant UId="32">
+                  <ConstantValue UId="34">610</ConstantValue>
+                </Constant>
+              </Access>
+              <Blank Num="1" UId="35" />
+              <Token Text="TO" UId="36" />
+              <Blank Num="1" UId="37" />
+              <Access Scope="LiteralConstant" UId="38">
+                <Constant UId="39">
+                  <ConstantValue UId="41">614</ConstantValue>
+                </Constant>
+              </Access>
+              <Blank Num="1" UId="42" />
+              <Token Text="DO" UId="43" />
+              <NewLine Num="1" UId="44" />
+              <Blank Num="5" UId="45" />
+              <Access Scope="GlobalVariable" UId="46">
+                <Symbol UId="47">
+                  <Component Name="MwErr" UId="48">
+                    <BooleanAttribute Name="HasQuotes" UId="49">true</BooleanAttribute>
+                  </Component>
+                  <Token Text="." UId="50" />
+                  <Component Name="Bit" UId="51">
+                    <Token Text="[" UId="52" />
+                    <Access Scope="LocalVariable" UId="53">
+                      <Symbol UId="54">
+                        <Component Name="i" UId="55" />
+                      </Symbol>
+                    </Access>
+                    <Token Text="]" UId="56" />
+                  </Component>
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="57" />
+              <Token Text=":=" UId="58" />
+              <Blank Num="1" UId="59" />
+              <Access Scope="LocalVariable" UId="60">
+                <Symbol UId="61">
+                  <Component Name="Clear" UId="62" />
+                </Symbol>
+              </Access>
+              <Token Text=";" UId="63" />
+              <NewLine Num="1" UId="64" />
+              <Blank Num="1" UId="65" />
+              <Token Text="END_FOR" UId="66" />
+              <Token Text=";" UId="67" />
+              <NewLine Num="1" UId="68" />
+              <Blank Num="1" UId="69" />
+              <Access Scope="GlobalVariable" UId="70">
+                <Symbol UId="71">
+                  <Component Name="MwErr" UId="72">
+                    <BooleanAttribute Name="HasQuotes" UId="73">true</BooleanAttribute>
+                  </Component>
+                  <Token Text="." UId="74" />
+                  <Component Name="Station" UId="75">
+                    <Token Text="[" UId="76" />
+                    <Access Scope="LiteralConstant" UId="77">
+                      <Constant UId="78">
+                        <ConstantValue UId="80">2</ConstantValue>
+                      </Constant>
+                    </Access>
+                    <Token Text="]" UId="81" />
+                  </Component>
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="82" />
+              <Token Text=":=" UId="83" />
+              <Blank Num="1" UId="84" />
+              <Access Scope="LocalVariable" UId="85">
+                <Symbol UId="86">
+                  <Component Name="st" UId="87" />
+                </Symbol>
+              </Access>
+              <Token Text=";" UId="88" />
+              <NewLine Num="1" UId="89" />
+              <Blank Num="1" UId="90" />
+              <Access Scope="Call" UId="91">
+                <Instruction Name="MOVE_BLK" UId="92">
+                  <Token Text="(" UId="93" />
+                  <Parameter Name="IN" UId="94">
+                    <Blank Num="1" UId="95" />
+                    <Token Text=":=" UId="96" />
+                    <Blank Num="1" UId="97" />
+                    <Access Scope="LocalVariable" UId="98">
+                      <Symbol UId="99">
+                        <Component Name="src" UId="100">
+                          <Token Text="[" UId="101" />
+                          <Access Scope="LiteralConstant" UId="102">
+                            <Constant UId="103">
+                              <ConstantValue UId="105">0</ConstantValue>
+                            </Constant>
+                          </Access>
+                          <Token Text="]" UId="106" />
+                        </Component>
+                      </Symbol>
+                    </Access>
+                  </Parameter>
+                  <Token Text="," UId="107" />
+                  <Blank Num="1" UId="108" />
+                  <Parameter Name="COUNT" UId="109">
+                    <Blank Num="1" UId="110" />
+                    <Token Text=":=" UId="111" />
+                    <Blank Num="1" UId="112" />
+                    <Access Scope="LiteralConstant" UId="113">
+                      <Constant UId="114">
+                        <ConstantValue UId="116">5</ConstantValue>
+                      </Constant>
+                    </Access>
+                  </Parameter>
+                  <Token Text="," UId="117" />
+                  <Blank Num="1" UId="118" />
+                  <Parameter Name="OUT" UId="119">
+                    <Blank Num="1" UId="120" />
+                    <Token Text="=&gt;" UId="121" />
+                    <Blank Num="1" UId="122" />
+                    <Access Scope="GlobalVariable" UId="123">
+                      <Symbol UId="124">
+                        <Component Name="MwErr" UId="125">
+                          <BooleanAttribute Name="HasQuotes" UId="126">true</BooleanAttribute>
+                        </Component>
+                        <Token Text="." UId="127" />
+                        <Component Name="Bit" UId="128">
+                          <Token Text="[" UId="129" />
+                          <Access Scope="LiteralConstant" UId="130">
+                            <Constant UId="131">
+                              <ConstantValue UId="133">620</ConstantValue>
+                            </Constant>
+                          </Access>
+                          <Token Text="]" UId="134" />
+                        </Component>
+                      </Symbol>
+                    </Access>
+                  </Parameter>
+                  <Token Text=")" UId="135" />
+                </Instruction>
+              </Access>
+              <Token Text=";" UId="136" />
+              <NewLine Num="1" UId="137" />
+              <Blank Num="1" UId="138" />
+              <Access Scope="GlobalVariable" UId="139">
+                <Symbol UId="140">
+                  <Component Name="MwErr" UId="141">
+                    <BooleanAttribute Name="HasQuotes" UId="142">true</BooleanAttribute>
+                  </Component>
+                  <Token Text="." UId="143" />
+                  <Component Name="Wd" UId="144">
+                    <Token Text="[" UId="145" />
+                    <Access Scope="LiteralConstant" UId="146">
+                      <Constant UId="147">
+                        <ConstantValue UId="149">3</ConstantValue>
+                      </Constant>
+                    </Access>
+                    <Token Text="]" UId="150" />
+                  </Component>
+                  <Token Text="." UId="151" />
+                  <Token Text="%X4" UId="152" />
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="153" />
+              <Token Text=":=" UId="154" />
+              <Blank Num="1" UId="155" />
+              <Access Scope="LiteralConstant" UId="156">
+                <Constant UId="157">
+                  <ConstantValue UId="159">TRUE</ConstantValue>
+                </Constant>
+              </Access>
+              <Token Text=";" UId="160" />
+              <NewLine Num="1" UId="161" />
+              <Blank Num="1" UId="162" />
+              <Access Scope="Call" UId="163">
+                <CallInfo UId="164" BlockType="FB" Name="MwCount">
+                  <Instance Scope="LocalVariable" UId="165">
+                    <Component Name="Inner" UId="166" />
+                  </Instance>
+                  <Token Text="(" UId="167" />
+                  <Parameter Name="Io" UId="168">
+                    <Blank Num="1" UId="169" />
+                    <Token Text=":=" UId="170" />
+                    <Blank Num="1" UId="171" />
+                    <Access Scope="GlobalVariable" UId="172">
+                      <Symbol UId="173">
+                        <Component Name="MwErr" UId="174">
+                          <BooleanAttribute Name="HasQuotes" UId="175">true</BooleanAttribute>
+                        </Component>
+                        <Token Text="." UId="176" />
+                        <Component Name="Total" UId="177" />
+                      </Symbol>
+                    </Access>
+                  </Parameter>
+                  <Token Text=")" UId="178" />
+                </CallInfo>
+              </Access>
+              <Token Text=";" UId="179" />
+              <NewLine Num="1" UId="180" />
+              <Blank Num="1" UId="181" />
+              <Access Scope="GlobalVariable" UId="182">
+                <Symbol UId="183">
+                  <Component Name="MwWord" UId="184">
+                    <BooleanAttribute Name="HasQuotes" UId="185">true</BooleanAttribute>
+                  </Component>
+                </Symbol>
+              </Access>
+              <Blank Num="1" UId="186" />
+              <Token Text=":=" UId="187" />
+              <Blank Num="1" UId="188" />
+              <Access Scope="LiteralConstant" UId="189">
+                <Constant UId="190">
+                  <ConstantValue UId="192">16#0007</ConstantValue>
+                </Constant>
+              </Access>
+              <Token Text=";" UId="193" />
+              <NewLine Num="1" UId="194" />
+            </StructuredText>
+          </NetworkSource>
+          <ProgrammingLanguage>SCL</ProgrammingLanguage>
+        </AttributeList>
+        <ObjectList>
+          <MultilingualText ID="4" CompositionName="Comment">
+            <ObjectList>
+              <MultilingualTextItem ID="5" CompositionName="Items">
+                <AttributeList>
+                  <Culture>de-DE</Culture>
+                  <Text />
+                </AttributeList>
+              </MultilingualTextItem>
+            </ObjectList>
+          </MultilingualText>
+          <MultilingualText ID="6" CompositionName="Title">
+            <ObjectList>
+              <MultilingualTextItem ID="7" CompositionName="Items">
+                <AttributeList>
+                  <Culture>de-DE</Culture>
+                  <Text />
+                </AttributeList>
+              </MultilingualTextItem>
+            </ObjectList>
+          </MultilingualText>
+        </ObjectList>
+      </SW.Blocks.CompileUnit>
+      <MultilingualText ID="8" CompositionName="Title">
+        <ObjectList>
+          <MultilingualTextItem ID="9" CompositionName="Items">
+            <AttributeList>
+              <Culture>de-DE</Culture>
+              <Text />
+            </AttributeList>
+          </MultilingualTextItem>
+        </ObjectList>
+      </MultilingualText>
+    </ObjectList>
+  </SW.Blocks.FB>
+</Document>

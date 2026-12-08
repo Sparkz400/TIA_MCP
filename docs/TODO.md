@@ -782,6 +782,50 @@ list is what TIA V21 refused natively on a scratch PLC
 - [ ] **Live Host:** the field Host is a release bundle; the check reaches it only after `Package.ps1` and an elevated
   `Setup-TiaMcp.ps1`.
 
+## Memory written by several blocks (8 December)
+
+In a field project two functions both set and reset the same elements of a global error DB, so each cleared the
+other's alarms; it was found by hand. `plc_tag_usage` with `scope: "memory"` now lists every DB element and M tag
+that more than one exported block writes, with a conflict/latch/review pattern (CHANGELOG). Tested offline over native
+V21 Update 3 exports of an owned scratch ([fixtures](../fixtures/tag-usage/native-owned-v21/README.md)). On 8 December
+a Host built from an earlier state of the branch ran the check below natively and gave the same rows as the offline
+fixture report; the final code has not run natively yet.
+
+- [ ] **Native check after merge:** in one owned TIA instance (`tia_start`), `project_open` the 8 December scratch
+  `TiaMcpScratch_20261208_094511_687d9685` kept on the development PC; it holds the fixture's blocks, which were built
+  with `type_source_upsert`, `source_upsert`, `tag_table_import_xml` and `block_import_xml` from hand-written sources.
+  If it is gone, rebuild an owned scratch (`tia_create_scratch`); this route is untested:
+  - the UDT `MwStation` (`Alarm : Bool`, `Count : Int`);
+  - the table `MwTags` from `tags.json`, and `Tag__639323201480535511` (`Bool`, `%M10.1`) under exactly that name in the
+    default table, because `MwSclConst` names it;
+  - the fixture XML files with `block_import_xml`, callees first: `MwErr`, `MwInc`, `MwCount`, `MwCountDb`, then
+    `MwSclConst`, `MwSclIndex`, `MwLadSet`, `MwLadSet2`, `MwFbdReset`, `MwFbdSr`. An import whose compile fails can
+    leave its change `recovery_required`.
+
+  Then:
+  - `block_export` with `kinds: "FB,FC,OB,GlobalDB,InstanceDB"`;
+  - `plc_tag_usage` with that `index` and `scope: "memory"`. Expected: 20 rows on the fixture blocks, the same as the
+    offline report `MemoryWriterChecks.cs` checks (6 `multipleWriters`, 9 `possiblyMultipleWriters`, 12 conflict,
+    2 review, 1 latch, `unresolvedCallActuals` 0, no block left unscanned), among them:
+    - `MwErr.Bit[611]`: `conflict`, certain writers `MwLadSet` (assign) and `MwSclConst` (set, reset);
+    - `MwErr.Bit[610]`: `conflict` with `possible: true`, `MwSclConst` (set, reset) by constant index against the
+      variable-index writers `MwSclIndex` (assign) and `MwLadSet` (set), both `access: "indirect"`;
+    - `MwErr.Bit[*]`: the same two variable-index writers;
+    - `MwErr.Bit[700]`: `latch`, set by `MwLadSet` and `MwLadSet2`, reset by `MwFbdReset`.
+
+    On the scratch, add one row for its own `TiaMcp_EnableGate_DB` (`single`, written by `Main`, `call`);
+  - the same with `namePrefix: "MwErr"` and `multipleWritersOnly: true`: 13 rows;
+  - without `scope`: the io report in its previous form;
+  - `tia_detach`, and check that the TIA process exits.
+
+- [ ] **Edge memory bits:** the edge bit of P/N contacts and coils and of `P_TRIG`/`N_TRIG` is written by the
+  instruction, and two blocks sharing one edge bit is the same bug class. They are not counted yet. Capture a native
+  LAD/FBD export first: an import of a `PContact` wired to a pin named `in` was refused (no such connection).
+- [ ] **LAD/FBD ranges and instances:** `MOVE_BLK`/`FILL_BLK` ranges and FB calls on a global instance in LAD/FBD
+  follow the SCL parameter names and have hand-written tests only; capture native exports.
+- [ ] **Writes inside callees:** a callee that writes its `IN_OUT` parameter makes the caller's actual a certain
+  writer; today every `IN_OUT` actual is a possible writer. Following the callee's own writes would settle it.
+
 ## Audit follow-ups (25 November)
 
 A check of the repository, the installed server and CI on 25 November. Fixed the same day, offline tests only: the
