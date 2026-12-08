@@ -617,6 +617,20 @@ creates a tag table from a complete export document. V21 `TagTableComposition` h
 `ImportOptions.None`; that is a route this project had not implemented, not an Openness gap. Native evidence on an
 owned RT Advanced fixture is in the [verification record](verification/classic-station-screen-20261208.md).
 
+- [ ] **Native check on the merged build:** the run in the record used this branch's own Host and worker. Repeat it
+  once with the merged Debug builds, in a scratch TIA only:
+  1. Build `scripts/native/HmiSeeder`, `src/TiaMcp.Openness.V21` and `src/TiaMcp.Host` (Debug) and register both
+     executables with `scripts/Register-DevOpennessWorker.ps1 -WorkerPath <exe>`.
+  2. Fixture: `HmiSeeder.exe station-fixture <new directory>`. Expected: `native-report.json` with
+     `fixture: classic-station-view`, `completed: true`, HMI and PLC compile 0 errors, `station.zap21` and its SHA-256.
+  3. Check: `python -u -B scripts/qualify_hmi_classic_station.py --host <TiaMcp.Host.exe> --worker <TiaMcp.Openness.V21.exe>
+     --fixture-report <fixture>/native-report.json --base <new short directory> --run-native`. Keep `--base` short (for
+     example `artifacts/st3` in the main checkout): a deep path makes `project_retrieve` refuse `RecoveryPathTooLong`.
+  4. Expected: `completed: true` with 12 of 12 checks. `classic_tag_table_create` of `Station_B` applies, compiles with
+     0 errors, re-exports equal to its document and a second create refuses `HmiNameConflict`. The two-panel view
+     composes to 22 items with 7 quoted `"StationB_DB.HMI".…` references, applies to `Station`, compiles with 0 errors
+     and re-exports equal to the composition. Host, worker and the owned TIA exit, and the fixture archive keeps its
+     SHA-256.
 - [ ] **Qualify `classic_tag_table_create` further:** the `ci-*` interruption scenarios on `classic-rt-advanced`, and
   the route and interruption runs on `classic-comfort` and `classic-basic` (today admitted there only on a
   qualification Host).
