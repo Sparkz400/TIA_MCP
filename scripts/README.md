@@ -8,7 +8,7 @@ Entry points, qualification runners, helper modules and tests. Paths that curate
 | --- | ---: |
 | PowerShell entry points (`*.ps1`) | 45 |
 | Qualification runners (`qualify_*`) | 177 |
-| Probes (`probe_*.py`) | 18 |
+| Probes (`probe_*.py`) | 19 |
 | Verifiers (`verify_*.py`) | 24 |
 | Test harnesses kept in `scripts/` (`test_*.py`) | 160 |
 | Helper modules and tools (`*.py`) | 142 |
@@ -148,6 +148,7 @@ One-off native investigations. Each is cited by a verification record or evidenc
 | [`probe_technology_versions.py`](probe_technology_versions.py) | Probe which technology object types and versions V21 creates on each CPU of one owned scratch (technology.version_profiles). |
 | [`probe_typed_unit_creation.py`](probe_typed_unit_creation.py) | Compare native unit creation AutoNumber flags through the MCP change lifecycle. |
 | [`probe_wave_kinds.py`](probe_wave_kinds.py) | Native probe of the wave 7-10 offline change kinds and reads on one owned scratch CPU 1511-1 PN. |
+| [`probe_xref_whole_db.py`](probe_xref_whole_db.py) | Native probe for xref_query on a large global DB (docs/TODO.md: "TIA crash on a whole-DB cross-reference query"). |
 
 ## Verifiers
 

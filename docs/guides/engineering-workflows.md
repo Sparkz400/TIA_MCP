@@ -889,7 +889,7 @@ The walk itself is bounded separately at 200,000 visited objects; `filter.walkTr
 
 Group paths (`softwareScopes[].groups`) never count against `maxItems`. They have their own bound of the same size, shared by all scopes of one read; when it cuts the list, the scope carries `groupsTruncated`, `groupTruncation` gives the count, and `completeness.truncated` is set. `namePrefix` does not narrow group paths, only `groupPath` does. With `include` the group paths are left out, because the call names the sections it wants; `groupCoverage` says which applies. The V19 adapter refuses these filters with `UnsupportedOnTiaVersion`.
 
-`xref_query` on a global DB returns every reference to every member, which truncates at 2,000 items long before a question like "is `Real[210]` used anywhere?" is answered. Pass `memberPath`, relative to the queried block:
+`xref_query` on a global DB without `memberPath` lists every member as a source, used or not, down to the array elements of nested UDTs, with the references of each. On a large DB the 2,000-item budget runs out among unused members long before a question like "is `Real[210]` used anywhere?" is answered. Pass `memberPath`, relative to the queried block:
 
 - `Real[210]` or `Real[200..220]`: elements by constant index or range; several dimensions as `Matrix[1..2, 5]`;
 - `Station.Downholder.Enable`: a nested member; quote names with dots or spaces, as in `"Station 3000".Enable`.
@@ -903,7 +903,7 @@ Only matching locations are returned and counted. Each carries `memberMatch`:
 | `wholeArray` | The array is used without an index, for example passed as a parameter. |
 | `container` | A containing structure, or the whole block, is used as a whole. |
 
-`matchCounts` sums them. Matching uses TIA's referenced-as text of each location and, when that is empty, the symbolic text of its native source. V21 names member sources with their full text, such as `"Alarms".Bit[45]` below `"Alarms".Bit` below the DB; a bare source name is joined to its parent's. No `exact` row together with `completeness.complete: true` means no constant-index use; `indirect`, `wholeArray` and `container` rows are possible uses that the offline cross reference cannot resolve. Pointer, ANY and VARIANT accesses are not visible to it at all.
+`matchCounts` sums them. Matching uses TIA's referenced-as text of each location and, when that is empty, the symbolic text of its native source. V21 names member sources with their full text, such as `"Alarms".Bit[45]` below `"Alarms".Bit` below the DB; a bare source name is joined to its parent's. No `exact` row together with `completeness.complete: true` means no constant-index use; `indirect`, `wholeArray` and `container` rows are possible uses that the offline cross reference cannot resolve. Pointer, ANY and VARIANT accesses are not visible to it at all. A member of a UDT type also lists the UDT as a reference with access `Declaration`: that row is the type, not a user, but is counted as `container`, or as `exact` when the member itself is queried.
 
 An empty result is complete only when the walk met at least one native source that names the member (`completeness.memberSources`) and could read every native text that contains a requested member name. Otherwise `complete` is `false` with `incompleteReason`: `memberNotSeen` (check the spelling against `block_interface`; a member that does not exist and a source shape the filter cannot read look alike), `unparsedNativeText` or `truncated`.
 
