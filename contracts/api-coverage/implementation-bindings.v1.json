@@ -297,8 +297,8 @@
     },
     {
       "path": "contracts/feature-catalog.v1.json",
-      "sha256": "43179118e401961d18c42262b5e23c8f224bf4ee34016f901c4c5c1748aa5fa9",
-      "bytes": 2008340
+      "sha256": "ad8f22fd61b8f27e903343096279733ba8349da5759b25c20154afc689aa52d6",
+      "bytes": 2013764
     },
     {
       "path": "contracts/fixture-manifest.schema.json",
@@ -437,8 +437,8 @@
     },
     {
       "path": "contracts/mcp-surface.v1.json",
-      "sha256": "5a9e96b08a5471facf11410121135a73108fc3628bf62c0b5b334288f8b946bc",
-      "bytes": 1240938
+      "sha256": "7472ba75598f64f3aa7fd0f4bbfe41cacd46a59d68d2bb3123681be81d8db335",
+      "bytes": 1246875
     },
     {
       "path": "contracts/multiuser-observations.v1.schema.json",
@@ -1412,8 +1412,8 @@
     },
     {
       "path": "src/TiaMcp.Core/OpennessInstallations.cs",
-      "sha256": "85290a1a1a84c8970a1665708449d0d94ca7ee5f71294b22df8d1e6c6050b81f",
-      "bytes": 37440
+      "sha256": "1ab09594e8bd1f1a333d6feadc8afebbc169cfae6c63f16e9830940d8e3b1be3",
+      "bytes": 37727
     },
     {
       "path": "src/TiaMcp.Core/OpennessRegistration.cs",
@@ -28256,8 +28256,8 @@
         {
           "path": "src/TiaMcp.Core/OpennessInstallations.cs",
           "name": "Configuration",
-          "line": 357,
-          "endLine": 370,
+          "line": 360,
+          "endLine": 373,
           "sha256": "c7b184f8d3ac88682c646aa5745e86bafbfa89f0821fd8f9112cb124becb57cb"
         },
         {
@@ -28291,8 +28291,8 @@
         {
           "path": "src/TiaMcp.Core/OpennessInstallations.cs",
           "name": "Report",
-          "line": 336,
-          "endLine": 354,
+          "line": 339,
+          "endLine": 357,
           "sha256": "2670af4c9253f7b41be10d90c0459194fa178ab3806a24d2754c87ad735ff654"
         },
         {
@@ -35105,8 +35105,8 @@
         {
           "path": "src/TiaMcp.Core/OpennessInstallations.cs",
           "name": "Report",
-          "line": 336,
-          "endLine": 354,
+          "line": 339,
+          "endLine": 357,
           "sha256": "2670af4c9253f7b41be10d90c0459194fa178ab3806a24d2754c87ad735ff654"
         },
         {
@@ -37053,8 +37053,8 @@
         {
           "path": "src/TiaMcp.Core/OpennessInstallations.cs",
           "name": "Report",
-          "line": 336,
-          "endLine": 354,
+          "line": 339,
+          "endLine": 357,
           "sha256": "2670af4c9253f7b41be10d90c0459194fa178ab3806a24d2754c87ad735ff654"
         },
         {
@@ -138210,7 +138210,15 @@
       ],
       "schemaBindings": [],
       "schemaReview": "unresolved",
-      "evidenceRefs": [],
+      "evidenceRefs": [
+        {
+          "id": "local.object_schema.native.20261208",
+          "profileSha256": "2b1a43d355136224ad081407e8cfd156546d91a2947cd4d1744b63dc9bed5f72",
+          "artifacts": [
+            "evidence/local.object_schema.native.20261208.json"
+          ]
+        }
+      ],
       "reviewState": "partial",
       "gaps": [
         "Transitive receiver/overload resolution is not proven; unknown source/schema changes invalidate all feature bindings.",
@@ -138274,7 +138282,15 @@
       ],
       "schemaBindings": [],
       "schemaReview": "unresolved",
-      "evidenceRefs": [],
+      "evidenceRefs": [
+        {
+          "id": "local.object_schema.native.20261208",
+          "profileSha256": "2b1a43d355136224ad081407e8cfd156546d91a2947cd4d1744b63dc9bed5f72",
+          "artifacts": [
+            "evidence/local.object_schema.native.20261208.json"
+          ]
+        }
+      ],
       "reviewState": "partial",
       "gaps": [
         "Transitive receiver/overload resolution is not proven; unknown source/schema changes invalidate all feature bindings.",
@@ -138659,7 +138675,15 @@
       ],
       "schemaBindings": [],
       "schemaReview": "unresolved",
-      "evidenceRefs": [],
+      "evidenceRefs": [
+        {
+          "id": "local.hostonly.openness-installations.20261208",
+          "profileSha256": "82cb3816612d25c385528655984fa1867d514033eda62e71db4cb11be7dea333",
+          "artifacts": [
+            "evidence/local.hostonly.openness-installations.20261208.json"
+          ]
+        }
+      ],
       "reviewState": "partial",
       "gaps": [
         "Transitive receiver/overload resolution is not proven; unknown source/schema changes invalidate all feature bindings.",
@@ -152928,7 +152952,15 @@
       ],
       "schemaBindings": [],
       "schemaReview": "unresolved",
-      "evidenceRefs": [],
+      "evidenceRefs": [
+        {
+          "id": "local.object_schema.native.20261208",
+          "profileSha256": "2b1a43d355136224ad081407e8cfd156546d91a2947cd4d1744b63dc9bed5f72",
+          "artifacts": [
+            "evidence/local.object_schema.native.20261208.json"
+          ]
+        }
+      ],
       "reviewState": "partial",
       "gaps": [
         "Transitive receiver/overload resolution is not proven; unknown source/schema changes invalidate all feature bindings.",
@@ -155023,6 +155055,11 @@
       "sha256": "182a99ce84cb82e5fe254db06e52dac987bbd776dc5518a0116d96ee2d9eebd9"
     },
     {
+      "path": "evidence/local.hostonly.openness-installations.20261208.json",
+      "state": "observed",
+      "sha256": "1546f9ebfb66d034b6aa95cb7d2f51665018a68a514119de7ae06fc49ec61a43"
+    },
+    {
       "path": "evidence/local.hostonly.public-certificate-review.rerun.20261028.json",
       "state": "observed",
       "sha256": "80ad95dc2314dc28dde89dfb795e4a197c0c0640eb9275bcb71a5b3fa0d2c769"
@@ -155356,6 +155393,11 @@
       "path": "evidence/local.milestones.rerun.20261028.json",
       "state": "observed",
       "sha256": "0c0c70e95e8a7d8b6c187be7f79eff50a36797c29128538d6ddbb6e905b90203"
+    },
+    {
+      "path": "evidence/local.object_schema.native.20261208.json",
+      "state": "observed",
+      "sha256": "b5945874a19482f32aae7bd6d87996c0bc266f44e428a098bdb024c92936fc2e"
     },
     {
       "path": "evidence/local.online.compare.20261029.json",
@@ -156569,6 +156611,10 @@
       "profileSha256": "387d49dec1088e6991f20aa87738ad302a09857d009d60522b877f2d44f38c56"
     },
     {
+      "id": "local.hostonly.openness-installations.20261208",
+      "profileSha256": "82cb3816612d25c385528655984fa1867d514033eda62e71db4cb11be7dea333"
+    },
+    {
       "id": "local.hostonly.public-certificate-review.rerun.20261028",
       "profileSha256": "cc1fa5b46a0e517732b1d94579c19ceb29e3add8334407f541bcf13623ecfc51"
     },
@@ -156835,6 +156881,10 @@
     {
       "id": "local.milestones.rerun.20261028",
       "profileSha256": "de4e6f8a9213a07f7f6e3081cf8b9e77682608e97b9bc6e33143d0189bf62055"
+    },
+    {
+      "id": "local.object_schema.native.20261208",
+      "profileSha256": "2b1a43d355136224ad081407e8cfd156546d91a2947cd4d1744b63dc9bed5f72"
     },
     {
       "id": "local.online.compare.20261029",

@@ -6097,6 +6097,43 @@
         "Null totals (a truncated library walk, an incomplete hmi_references scope, the project_snapshot_search hit cap) are not provoked natively; they are covered offline.",
         "Host-side pagers are covered by the offline Host harnesses only."
       ]
+    },
+    {
+      "id": "local.hostonly.openness-installations.20261208",
+      "status": "passed",
+      "profile": {
+        "tiaVersion": 21,
+        "machine": "DESKTOP-8ANVMF8",
+        "sourceCommit": "2e418ee0bb9695a966da0bdff97b9a7521bf597a",
+        "passedScope": "scripts/qualify_openness_installations.py on the Debug Host built from 2e418ee with --no-native-workers on this workstation (TIA V20 with PublicAPI 17..20 and TIA V21 Update 3 installed): four Host configurations (default, a missing --api-dir, the V20 monolith directory with --tia-version 21, --tia-version 19); every installation row, view, family, directory and assembly version compared with independent winreg and PowerShell reads; host_build_identity's opennessConfiguration; running Portal processes against Get-Process; no Siemens module loaded and no child process in the Host."
+      },
+      "artifacts": [
+        "evidence/local.hostonly.openness-installations.20261208.json"
+      ],
+      "limitations": [
+        "Host-only: no worker, TIA, Openness call or project is involved; the running Portal processes listed belonged to other sessions and were only read.",
+        "One workstation layout (V20 monolith with compatibility APIs 17..19, V21 modular net48 in Registry64 only); no TIA V19 installation, no V22 or non-default install path is qualified.",
+        "mode withUserInterface was not observed: every Portal running during the run had no main window visible to this session, so mode stayed unknown."
+      ]
+    },
+    {
+      "id": "local.object_schema.native.20261208",
+      "status": "passed",
+      "profile": {
+        "tiaVersion": 21,
+        "machine": "DESKTOP-8ANVMF8",
+        "sourceCommit": "15f4c838b9c4fb63d45b3848ca019fed73dea794",
+        "passedScope": "scripts/qualify_object_schema.py with the Debug Host and V21 worker built from 15f4c83 in one owned scratch CPU 1511-1 PN V4.1 with a virtual TO_PositioningAxis 10.0 and a SINAMICS G120C PN (OrderNumber:6SL3210-1KE21-3AF1/4.7.14), saved before the reads: object_schema of the Main block (values only for valuesFor, notFound, 7-row cursor paging equal to one full read, forged and foreign cursors refused), the CPU device item (composition counts, creation infos, childPath by index and name, CompositionNotFound), valid_types service, creation and generic (GetService<T>, 121 types paged by offset, MethodNotFound), object_service_probe SoftwareContainer, ServiceUnavailable for a reported but absent DriveObjectContainer, ServiceNotReported, ServiceNotAllowlisted, the axis with AxisHardwareConnectionProvider and OutputCamMeasuringInputContainer, the drive item's DriveObjectContainer and DriveObjects[0]; every read reported projectModifiedBefore/After false; openness_installations matched the owned V21 Portal."
+      },
+      "artifacts": [
+        "evidence/local.object_schema.native.20261208.json"
+      ],
+      "limitations": [
+        "One owned scratch CPU 1511-1 PN V4.1 with one virtual axis and one G120C PN 4.7.14 not connected to the CPU; other object kinds, HMI, safety units, other drives and firmware are not qualified.",
+        "No attribute of the read targets matched the sensitive-name pattern, so the exclusion of sensitive values is covered by the offline checks only.",
+        "Three earlier attempts on 8 December (UTC) failed: two runner defects fixed before this run, and one in which the owned TIA was gone during hardware_add of the same G120C PN (EngineeringObjectDisposedException, no application crash event); the drive is now added last.",
+        "Generic valid_types reflects the installed V21 Update 3 assemblies of this machine."
+      ]
     }
   ],
   "features": [
@@ -30916,12 +30953,14 @@
           "hostConfiguration checks the Host's own --tia-version, --api-dir (or the default the worker would resolve: Registry64 key, else the setup default) and worker path: directory exists, expected family sentinel present, assembly versions agree, the worker's runtime references are present. An invalid configuration gives a reasonCode (ApiDirectoryMissing, ApiDirectoryUnreadable, SentinelMissing, FamilyMismatch, AssemblyUnreadable, AssemblyVersionMismatch, ApiDirectoryIncomplete) and suggestedApiDirectories of the same TIA major, compatibility APIs excluded. host_build_identity reports the same check as opennessConfiguration.",
           "Running TIA processes are listed with installation root, mode withUserInterface or unknown (a TIA started without user interface is not distinguishable from a hidden window) and the matching registered installations; the process list needs no worker and attaches nothing.",
           "Only Openness keys are read; the AllowList/Whitelist subtrees and every other registry value are not read or reported. Registry values unrelated to the API (for example paths of other products) are not returned.",
-          "Not natively qualified yet; added 8 December 2026 with offline tests."
+          "Qualified Host-only on 8 December 2026 on one workstation with TIA V20 (PublicAPI 17..20) and V21 Update 3 by local.hostonly.openness-installations.20261208: rows, views, families, directories and assembly versions equal independent registry and PowerShell reads; the missing, FamilyMismatch and --tia-version 19 configurations; running Portals; no Siemens module loaded in the Host (docs/verification/openness-installations-20261208.md). withUserInterface was not observed."
         ]
       },
       "qualification": {
-        "status": "unverified",
-        "evidenceIds": []
+        "status": "verified",
+        "evidenceIds": [
+          "local.hostonly.openness-installations.20261208"
+        ]
       },
       "availability": {
         "status": "conditional",
@@ -30959,12 +30998,14 @@
           "Returns attribute rows (name, access, readable, writable, createRelevance, supported types, enum names, sensitive), composition rows (name, type, optional count with includeCompositionCounts, 10000 items scanned at most), service infos (type names only; services are never requested), invocation rows with parameters (never invoked) and with includeCreation the creation infos of each composition (never created).",
           "Values are read only with includeValues and valuesFor (1..64 exact names): primitives, strings (4096 characters), enums, dates, Guid and Version; other types are displayOnly; names matching password, credential, private key, secret or token are excluded. Rows are paged (maxRows 1..2000, default 500) with an os1 cursor bound to a schema fingerprint; a changed schema refuses the cursor.",
           "Never calls SetAttribute, Invoke, Create, Delete, GetService, export, compile or save; projectModifiedBefore/After are reported.",
-          "Not natively qualified yet; added 8 December 2026 with offline tests."
+          "Natively qualified on 8 December 2026 by local.object_schema.native.20261208 (docs/verification/object-schema-20261208.md): the Main block, the CPU device item and a child item, a virtual axis and a G120C drive item in one owned saved scratch project; paging, cursor refusals, values only for valuesFor and an unmodified project after every read. A device item's GetServiceInfos lists the services of its class (a CPU item lists the drive services), so services are candidates, not proof that GetService returns one."
         ]
       },
       "qualification": {
-        "status": "unverified",
-        "evidenceIds": []
+        "status": "verified",
+        "evidenceIds": [
+          "local.object_schema.native.20261208"
+        ]
       },
       "availability": {
         "status": "conditional",
@@ -31002,12 +31043,14 @@
           "Requests a service only when the target's GetServiceInfos reports that type and it is on the static allowlist of services whose request reads (ServiceNotReported, ServiceNotAllowlisted otherwise): SoftwareContainer, NetworkInterface, DriveObjectContainer, AxisHardwareConnectionProvider and OutputCamMeasuringInputContainer.",
           "serviceChildPath walks compositions of the service object (for example DriveObjects of a DriveObjectContainer) with the object_schema rules; the result has the object_schema shape and bounds.",
           "Never calls SetAttribute, Invoke, Create or Delete; projectModifiedBefore/After are reported.",
-          "Not natively qualified yet; added 8 December 2026 with offline tests."
+          "Natively qualified on 8 December 2026 by local.object_schema.native.20261208 (docs/verification/object-schema-20261208.md): SoftwareContainer of a CPU item, AxisHardwareConnectionProvider and OutputCamMeasuringInputContainer of a virtual axis, DriveObjectContainer of a G120C PN item with serviceChildPath DriveObjects[0] to its DriveObject; ServiceUnavailable for DriveObjectContainer, which the CPU item reports but does not provide, ServiceNotReported and ServiceNotAllowlisted."
         ]
       },
       "qualification": {
-        "status": "unverified",
-        "evidenceIds": []
+        "status": "verified",
+        "evidenceIds": [
+          "local.object_schema.native.20261208"
+        ]
       },
       "availability": {
         "status": "conditional",
@@ -31044,12 +31087,14 @@
         "limitations": [
           "context service lists the types GetServiceInfos reports; creation lists each EngineeringCreationInfo type and parameters of one composition the object lists; generic lists the exported public types satisfying a generic parameter's constraints of a public generic method of the object's type (methodSignature disambiguates overloads), optionally with subtypes.",
           "Metadata only: nothing is requested, created or invoked. Rows are paged (maxRows 1..2000, offset).",
-          "Not natively qualified yet; added 8 December 2026 with offline tests."
+          "Natively qualified on 8 December 2026 by local.object_schema.native.20261208 (docs/verification/object-schema-20261208.md): service (equal to object_schema services), creation (DeviceItems of a CPU item: no creatable type listed) and generic (GetService<T> of HardwareObject: 121 IEngineeringService types, paged by offset), MethodNotFound."
         ]
       },
       "qualification": {
-        "status": "unverified",
-        "evidenceIds": []
+        "status": "verified",
+        "evidenceIds": [
+          "local.object_schema.native.20261208"
+        ]
       },
       "availability": {
         "status": "conditional",

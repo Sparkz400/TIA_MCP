@@ -54,7 +54,7 @@ release. A deprecated tool names the release that deprecated it and its replacem
 | --- | --- | --- | --- | --- | --- | --- |
 | `feature_catalog` | Query versioned feature contracts and fixture evidence | shipped | base | frozen |  |  |
 | `host_build_identity` | Report the build the running Host and its workers use | limited | base | frozen |  |  |
-| `openness_installations` | List the installed TIA Openness APIs and check the Host's API directory | unqualified | base | experimental | `--api-dir`, `--tia-version` |  |
+| `openness_installations` | List the installed TIA Openness APIs and check the Host's API directory | limited | base | frozen | `--api-dir`, `--tia-version` |  |
 | `target_capabilities` | Probe capabilities of an exact native target without mutation | shipped | core | frozen |  |  |
 
 ## changes
@@ -178,8 +178,8 @@ release. A deprecated tool names the release that deprecated it and its replacem
 | `block_interface` | Read declared block interface and offline values | limited | core | frozen |  |  |
 | `block_read` | Read original native block XML | shipped | core | frozen |  | `plc.document_formats` |
 | `object_resolve` | Resolve canonical identities across exposed software scopes | shipped | core | frozen |  |  |
-| `object_schema` | Read the Openness schema (attributes, compositions, services, actions) of one resolved object | unqualified | core | experimental |  |  |
-| `object_service_probe` | Read the schema of one allowlisted Openness service of a resolved object | unqualified | core | experimental |  |  |
+| `object_schema` | Read the Openness schema (attributes, compositions, services, actions) of one resolved object | limited | core | frozen |  |  |
+| `object_service_probe` | Read the schema of one allowlisted Openness service of a resolved object | limited | core | frozen |  |  |
 | `plc_alarm_inspect` | Read PLC alarm text lists, alarm texts, alarm classes and ProDiag supervisions | limited | core | frozen |  |  |
 | `plc_document_inventory` | List and export native PLC documents | limited | core | frozen |  |  |
 | `plc_io_map` | Map configured I/O address ranges to PLC tags | limited | core | frozen |  |  |
@@ -205,7 +205,7 @@ release. A deprecated tool names the release that deprecated it and its replacem
 | `software_inspect` | Read exposed software scopes, types, tags and block identities | limited | core | frozen |  |  |
 | `tag_table_read` | Read native tag table and constants | shipped | core | frozen |  |  |
 | `type_read` | Read PLC type declarations and native XML | shipped | core | frozen |  | `plc.document_formats` |
-| `valid_types` | List the type names an object accepts for GetService, a composition's Create or a generic method | unqualified | core | experimental |  |  |
+| `valid_types` | List the type names an object accepts for GetService, a composition's Create or a generic method | limited | core | frozen |  |  |
 
 ## language
 

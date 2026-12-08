@@ -1,0 +1,83 @@
+{
+  "schema": "tia-mcp.evidence-summary.v1",
+  "evidenceId": "local.hostonly.openness-installations.20261208",
+  "outcome": "passed",
+  "recordedAtUtc": "2026-12-08T23:06:00+00:00",
+  "source": {
+    "commit": "2e418ee0bb9695a966da0bdff97b9a7521bf597a",
+    "dirty": false
+  },
+  "environment": {
+    "machine": "DESKTOP-8ANVMF8",
+    "os": "Windows-11-10.0.26100-SP0",
+    "tiaVersion": 21
+  },
+  "scope": "scripts/qualify_openness_installations.py on the Debug Host built from 2e418ee with --no-native-workers on this workstation (TIA V20 with PublicAPI 17..20 and TIA V21 Update 3 installed): four Host configurations (default, a missing --api-dir, the V20 monolith directory with --tia-version 21, --tia-version 19); every installation row, view, family, directory and assembly version compared with independent winreg and PowerShell reads; host_build_identity's opennessConfiguration; running Portal processes against Get-Process; no Siemens module loaded and no child process in the Host.",
+  "limitations": [
+    "Host-only: no worker, TIA, Openness call or project is involved; the running Portal processes listed belonged to other sessions and were only read.",
+    "One workstation layout (V20 monolith with compatibility APIs 17..19, V21 modular net48 in Registry64 only); no TIA V19 installation, no V22 or non-default install path is qualified.",
+    "mode withUserInterface was not observed: every Portal running during the run had no main window visible to this session, so mode stayed unknown."
+  ],
+  "binaries": [
+    {
+      "name": "net10.0-windows",
+      "files": 26,
+      "sha256": "5706db92da54d1605324cb1e51393b61aea32321e4c5dcc2be98da6a544c89d8"
+    }
+  ],
+  "runs": [
+    {
+      "report": "qualification.json",
+      "sha256": "229d687eacd801a5d5d8441002442a0a62c55d111384cd13c65a9dafc274d0e0",
+      "bytes": 31145,
+      "completed": true,
+      "steps": [
+        "default: the Host loaded no Siemens assembly and started no child process",
+        "default: the report states its read-only scope",
+        "default: host_build_identity reports the same configuration check",
+        "default: the rows equal the independent winreg read of both views (tiaVersion, apiVersion, framework)",
+        "default: 20.0 API 17.0.0.0 has the registry views, family and directory winreg shows",
+        "default: 20.0 API 17.0.0.0 is a compatibility API exactly when its major differs from the TIA major",
+        "default: 20.0 API 17.0.0.0: 2 assemblies match PowerShell's assembly version, file version and token",
+        "default: 20.0 API 17.0.0.0: the assembly list equals the directory listing",
+        "default: 20.0 API 18.0.0.0 has the registry views, family and directory winreg shows",
+        "default: 20.0 API 18.0.0.0 is a compatibility API exactly when its major differs from the TIA major",
+        "default: 20.0 API 18.0.0.0: 2 assemblies match PowerShell's assembly version, file version and token",
+        "default: 20.0 API 18.0.0.0: the assembly list equals the directory listing",
+        "default: 20.0 API 19.0.0.0 has the registry views, family and directory winreg shows",
+        "default: 20.0 API 19.0.0.0 is a compatibility API exactly when its major differs from the TIA major",
+        "default: 20.0 API 19.0.0.0: 2 assemblies match PowerShell's assembly version, file version and token",
+        "default: 20.0 API 19.0.0.0: the assembly list equals the directory listing",
+        "default: 20.0 API 20.0.0.0 has the registry views, family and directory winreg shows",
+        "default: 20.0 API 20.0.0.0 is a compatibility API exactly when its major differs from the TIA major",
+        "default: 20.0 API 20.0.0.0: 2 assemblies match PowerShell's assembly version, file version and token",
+        "default: 20.0 API 20.0.0.0: the assembly list equals the directory listing",
+        "default: 21.0 API 21.0.0.0 net48 has the registry views, family and directory winreg shows",
+        "default: 21.0 API 21.0.0.0 net48 is a compatibility API exactly when its major differs from the TIA major",
+        "default: 21.0 API 21.0.0.0 net48: 15 assemblies match PowerShell's assembly version, file version and token",
+        "default: 21.0 API 21.0.0.0 net48: the assembly list equals the directory listing",
+        "default: --tia-version 21 resolves the registered V21 net48 directory and is valid",
+        "default: the process rows lie between the TIA processes Get-Process saw before and after",
+        "default: TIA process 17824 names its installation root and matching installations",
+        "default: TIA process 17968 names its installation root and matching installations",
+        "missing-api-dir: the Host loaded no Siemens assembly and started no child process",
+        "missing-api-dir: the report states its read-only scope",
+        "missing-api-dir: host_build_identity reports the same configuration check",
+        "missing --api-dir: invalid with ApiDirectoryMissing and the V21 directory suggested",
+        "v20-dir-for-v21: the Host loaded no Siemens assembly and started no child process",
+        "v20-dir-for-v21: the report states its read-only scope",
+        "v20-dir-for-v21: host_build_identity reports the same configuration check",
+        "V20 monolith directory with --tia-version 21: invalid with FamilyMismatch, the V21 directory suggested",
+        "tia-version-19: the Host loaded no Siemens assembly and started no child process",
+        "tia-version-19: the report states its read-only scope",
+        "tia-version-19: host_build_identity reports the same configuration check",
+        "--tia-version 19: expects the monolith; valid exactly when a TIA V19 installation is registered; compatibility APIs not suggested"
+      ],
+      "toolsPassed": [
+        "host_build_identity",
+        "openness_installations"
+      ],
+      "toolsRejected": []
+    }
+  ]
+}
