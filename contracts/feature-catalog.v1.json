@@ -30894,6 +30894,178 @@
         "AC-completeness",
         "AC-evidence"
       ]
+    },
+    {
+      "featureId": "openness_installations",
+      "domain": "catalog",
+      "title": "List the installed TIA Openness APIs and check the Host's API directory",
+      "mcpTools": [
+        "openness_installations"
+      ],
+      "changeKind": null,
+      "api": {
+        "status": "available",
+        "reasons": [
+          "Host-only: reads HKLM\\SOFTWARE\\Siemens\\Automation\\Openness (64- and 32-bit registry views), the file and assembly versions of the Siemens.Engineering*.dll in each registered directory (System.Reflection.AssemblyName.GetAssemblyName, no load) and running Siemens.Automation.Portal processes; no Openness call, no Siemens assembly loaded, no TIA started or attached."
+        ]
+      },
+      "implementation": {
+        "status": "partial",
+        "limitations": [
+          "Rows per registered Openness version and PublicAPI version: the TIA version key, API and engineering versions, framework folder (modular V21+ layout <version>\\PublicAPI\\<api>\\net48), family (modular when the registry names Siemens.Engineering.Base, monolith when it names Siemens.Engineering), the registry views carrying the row, the directory's assemblies with file and assembly versions and public key token, whether the compile references are complete, and compatibilityApi when an older API is registered under a newer TIA (V20 registers PublicAPI 17..20).",
+          "hostConfiguration checks the Host's own --tia-version, --api-dir (or the default the worker would resolve: Registry64 key, else the setup default) and worker path: directory exists, expected family sentinel present, assembly versions agree, the worker's runtime references are present. An invalid configuration gives a reasonCode (ApiDirectoryMissing, ApiDirectoryUnreadable, SentinelMissing, FamilyMismatch, AssemblyUnreadable, AssemblyVersionMismatch, ApiDirectoryIncomplete) and suggestedApiDirectories of the same TIA major, compatibility APIs excluded. host_build_identity reports the same check as opennessConfiguration.",
+          "Running TIA processes are listed with installation root, mode withUserInterface or unknown (a TIA started without user interface is not distinguishable from a hidden window) and the matching registered installations; the process list needs no worker and attaches nothing.",
+          "Only Openness keys are read; the AllowList/Whitelist subtrees and every other registry value are not read or reported. Registry values unrelated to the API (for example paths of other products) are not returned.",
+          "Not natively qualified yet; added 8 December 2026 with offline tests."
+        ]
+      },
+      "qualification": {
+        "status": "unverified",
+        "evidenceIds": []
+      },
+      "availability": {
+        "status": "conditional",
+        "reasons": [
+          "Windows only; on other platforms the report lists no installations and a warning."
+        ]
+      },
+      "prerequisites": [
+        "Compatible .NET host runtime; native workers are not required."
+      ],
+      "acceptanceCriteria": [
+        "AC-identity",
+        "AC-completeness",
+        "AC-evidence"
+      ]
+    },
+    {
+      "featureId": "object_schema",
+      "domain": "inspection",
+      "title": "Read the Openness schema (attributes, compositions, services, actions) of one resolved object",
+      "mcpTools": [
+        "object_schema"
+      ],
+      "changeKind": null,
+      "api": {
+        "status": "available",
+        "reasons": [
+          "V21 Siemens.Engineering.Base: IEngineeringObject.GetAttributeInfos(), GetCompositionInfos(), GetInvocationInfos(), GetCreationInfos(Type) and GetAttribute(String); IEngineeringServiceProvider.GetServiceInfos(); IEngineeringComposition for childPath steps and counts."
+        ]
+      },
+      "implementation": {
+        "status": "partial",
+        "limitations": [
+          "Targets resolve as object_resolve does (project, plc, block, type, tagTable, hardware, technology, softwareUnit, safetyUnit; HMI kinds refused), then an optional childPath of up to 8 {composition, index|name} steps through compositions the object lists.",
+          "Returns attribute rows (name, access, readable, writable, createRelevance, supported types, enum names, sensitive), composition rows (name, type, optional count with includeCompositionCounts, 10000 items scanned at most), service infos (type names only; services are never requested), invocation rows with parameters (never invoked) and with includeCreation the creation infos of each composition (never created).",
+          "Values are read only with includeValues and valuesFor (1..64 exact names): primitives, strings (4096 characters), enums, dates, Guid and Version; other types are displayOnly; names matching password, credential, private key, secret or token are excluded. Rows are paged (maxRows 1..2000, default 500) with an os1 cursor bound to a schema fingerprint; a changed schema refuses the cursor.",
+          "Never calls SetAttribute, Invoke, Create, Delete, GetService, export, compile or save; projectModifiedBefore/After are reported.",
+          "Not natively qualified yet; added 8 December 2026 with offline tests."
+        ]
+      },
+      "qualification": {
+        "status": "unverified",
+        "evidenceIds": []
+      },
+      "availability": {
+        "status": "conditional",
+        "reasons": [
+          "Requires an attached V21 project; what an object lists depends on the object and the installed products."
+        ]
+      },
+      "prerequisites": [
+        "TIA V21 and authorized Windows user for native operations",
+        "An open project with the selected object"
+      ],
+      "acceptanceCriteria": [
+        "AC-identity",
+        "AC-completeness",
+        "AC-evidence"
+      ]
+    },
+    {
+      "featureId": "object_service_probe",
+      "domain": "inspection",
+      "title": "Read the schema of one allowlisted Openness service of a resolved object",
+      "mcpTools": [
+        "object_service_probe"
+      ],
+      "changeKind": null,
+      "api": {
+        "status": "available",
+        "reasons": [
+          "V21 Siemens.Engineering.Base: IEngineeringServiceProvider.GetServiceInfos() and GetService<T>() for one public service type; the service object's metadata as object_schema reads it."
+        ]
+      },
+      "implementation": {
+        "status": "partial",
+        "limitations": [
+          "Requests a service only when the target's GetServiceInfos reports that type and it is on the static allowlist of services whose request reads (ServiceNotReported, ServiceNotAllowlisted otherwise): SoftwareContainer, NetworkInterface, DriveObjectContainer, AxisHardwareConnectionProvider and OutputCamMeasuringInputContainer.",
+          "serviceChildPath walks compositions of the service object (for example DriveObjects of a DriveObjectContainer) with the object_schema rules; the result has the object_schema shape and bounds.",
+          "Never calls SetAttribute, Invoke, Create or Delete; projectModifiedBefore/After are reported.",
+          "Not natively qualified yet; added 8 December 2026 with offline tests."
+        ]
+      },
+      "qualification": {
+        "status": "unverified",
+        "evidenceIds": []
+      },
+      "availability": {
+        "status": "conditional",
+        "reasons": [
+          "Requires an attached V21 project; drive services need SINAMICS Startdrive V21."
+        ]
+      },
+      "prerequisites": [
+        "TIA V21 and authorized Windows user for native operations",
+        "An open project with the selected object"
+      ],
+      "acceptanceCriteria": [
+        "AC-identity",
+        "AC-completeness",
+        "AC-evidence"
+      ]
+    },
+    {
+      "featureId": "valid_types",
+      "domain": "inspection",
+      "title": "List the type names an object accepts for GetService, a composition's Create or a generic method",
+      "mcpTools": [
+        "valid_types"
+      ],
+      "changeKind": null,
+      "api": {
+        "status": "available",
+        "reasons": [
+          "V21 Siemens.Engineering.Base: GetServiceInfos(), GetCreationInfos(Type) of a listed composition, and reflection over the public Siemens.Engineering* assemblies of the worker's API directory for generic method constraints."
+        ]
+      },
+      "implementation": {
+        "status": "partial",
+        "limitations": [
+          "context service lists the types GetServiceInfos reports; creation lists each EngineeringCreationInfo type and parameters of one composition the object lists; generic lists the exported public types satisfying a generic parameter's constraints of a public generic method of the object's type (methodSignature disambiguates overloads), optionally with subtypes.",
+          "Metadata only: nothing is requested, created or invoked. Rows are paged (maxRows 1..2000, offset).",
+          "Not natively qualified yet; added 8 December 2026 with offline tests."
+        ]
+      },
+      "qualification": {
+        "status": "unverified",
+        "evidenceIds": []
+      },
+      "availability": {
+        "status": "conditional",
+        "reasons": [
+          "Requires an attached V21 project."
+        ]
+      },
+      "prerequisites": [
+        "TIA V21 and authorized Windows user for native operations",
+        "An open project with the selected object"
+      ],
+      "acceptanceCriteria": [
+        "AC-identity",
+        "AC-completeness",
+        "AC-evidence"
+      ]
     }
   ],
   "toolRenames": {
