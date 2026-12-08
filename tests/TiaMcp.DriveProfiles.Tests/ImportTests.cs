@@ -26,7 +26,7 @@ internal static class ImportTests
         }
         byte[] File(string name) => System.IO.File.ReadAllBytes(Path.Combine(Fixtures, name));
         ImportParse Parse(string name, string format = DriveParameterImport.Auto, string? source = null, string? reference = null) =>
-            DriveParameterImport.Parse(File(name), format, new ImportSelection(source, reference));
+            DriveParameterImport.ParseExport(File(name), format, new ImportSelection(source, reference));
         Dictionary<string, string> Values(ImportParse p) => p.Rows.ToDictionary(r => r.Name, r => r.Value);
         string[] Categories(ImportParse p, string name) => p.Skipped.Where(s => s.Name == name).Select(s => s.Category).ToArray();
 
@@ -59,7 +59,7 @@ internal static class ImportTests
         })
         {
             byte[] bytes = File(file);
-            var parse = DriveParameterImport.Parse(bytes, format, new ImportSelection(source, reference));
+            var parse = DriveParameterImport.ParseExport(bytes, format, new ImportSelection(source, reference));
             Golden(DriveParameterImport.Preview(parse, Source(file, bytes), 0, DriveParameterImport.MaxPageItems), expected);
         }
 
@@ -92,19 +92,19 @@ internal static class ImportTests
         string crlf = Encoding.UTF8.GetString(File("compare-drives-two-axes.csv"));
         foreach (var (label, newline) in new[] { ("LF", "\n"), ("CR", "\r") })
         {
-            var other = DriveParameterImport.Parse(Encoding.UTF8.GetBytes(crlf.Replace("\r\n", newline)), "auto", new ImportSelection("Axis_A"));
+            var other = DriveParameterImport.ParseExport(Encoding.UTF8.GetBytes(crlf.Replace("\r\n", newline)), "auto", new ImportSelection("Axis_A"));
             Check(other.Rows.Select(r => r.Name + "=" + r.Value + "@" + r.SourceRow).SequenceEqual(compare.Rows.Select(r => r.Name + "=" + r.Value + "@" + r.SourceRow)), label + " line ends give the same rows and line numbers");
         }
-        var multiline = DriveParameterImport.Parse(Encoding.UTF8.GetBytes("Number;Parameter text;Value (D)\n1120[0];\"two\nlines\";4\n1121[0];x;5\n"), "auto", new());
+        var multiline = DriveParameterImport.ParseExport(Encoding.UTF8.GetBytes("Number;Parameter text;Value (D)\n1120[0];\"two\nlines\";4\n1121[0];x;5\n"), "auto", new());
         Check(multiline.Rows.Select(r => r.SourceRow).SequenceEqual([2, 4]), "A quoted line break stays in its field and later rows keep their physical line");
         var single = Parse("compare-drives-single-axis.csv");
         Check(single.Separator == "," && single.Encoding == "utf-8" && single.Axes.Count == 1 && Values(single)["p1120[0]"] == "2.5" && Values(single)["p1001[0]"] == "100" && single.BlankLines == 1,
             "UTF-8 without BOM, ',' with quoted decimal commas, an explicit p prefix and a blank line");
         var cp1252 = Parse("compare-drives-cp1252.csv");
         Check(cp1252.Encoding == "windows-1252" && cp1252.Rows.Single(r => r.Name == "p605[0]").Unit == "°C" && Values(cp1252)["p1120[0]"] == "12.5", "Invalid UTF-8 falls back to code page 1252");
-        var utf16 = DriveParameterImport.Parse([0xFF, 0xFE, .. Encoding.Unicode.GetBytes("Number;Parameter text;Value (D)\r\n1120[0];x;3\r\n")], "auto", new());
+        var utf16 = DriveParameterImport.ParseExport([0xFF, 0xFE, .. Encoding.Unicode.GetBytes("Number;Parameter text;Value (D)\r\n1120[0];x;3\r\n")], "auto", new());
         Check(utf16.Encoding == "utf-16le-bom" && Values(utf16)["p1120[0]"] == "3", "UTF-16 with BOM is read");
-        Reject(() => DriveParameterImport.Parse([0xEF, 0xBB, 0xBF, 0xC3, 0x28], "auto", new()), "A UTF-8 BOM with invalid UTF-8 is malformed", "DriveImportMalformed");
+        Reject(() => DriveParameterImport.ParseExport([0xEF, 0xBB, 0xBF, 0xC3, 0x28], "auto", new()), "A UTF-8 BOM with invalid UTF-8 is malformed", "DriveImportMalformed");
 
         // 2. STARTER/SCOUT CSV.
         Reject(() => Parse("starter-export.csv"), "Two STARTER drive objects need a selection", "DriveImportAxisAmbiguous", "SERVO_03");
@@ -135,26 +135,26 @@ internal static class ImportTests
         Reject(() => Parse("user-defined-list-two-drive-objects.json"), "Two drive objects need a selection", "DriveImportAxisAmbiguous", "SERVO_02");
         var servo03 = Parse("user-defined-list-two-drive-objects.json", source: "SERVO_03");
         Check(Values(servo03)["p1121[0]"] == "5.25" && servo03.Rows.Count == 2 && servo03.Skipped.Single().Category == "outsideSelectedAxis", "A numeric UserDefinedValue imports; the other drive object's rows are reported");
-        Reject(() => DriveParameterImport.Parse(Encoding.UTF8.GetBytes("{\"UserDefinedLists\": [ {\"Body\": 3} ]}"), "auto", new()), "A list without a Body array is malformed", "DriveImportMalformed", "Body");
-        Reject(() => DriveParameterImport.Parse(Encoding.UTF8.GetBytes("{\"Lists\": []}"), "auto", new()), "JSON without UserDefinedLists is malformed", "DriveImportMalformed");
-        Reject(() => DriveParameterImport.Parse(Encoding.UTF8.GetBytes("{\"UserDefinedLists\": ["), "auto", new()), "Truncated JSON is malformed", "DriveImportMalformed");
+        Reject(() => DriveParameterImport.ParseExport(Encoding.UTF8.GetBytes("{\"UserDefinedLists\": [ {\"Body\": 3} ]}"), "auto", new()), "A list without a Body array is malformed", "DriveImportMalformed", "Body");
+        Reject(() => DriveParameterImport.ParseExport(Encoding.UTF8.GetBytes("{\"Lists\": []}"), "auto", new()), "JSON without UserDefinedLists is malformed", "DriveImportMalformed");
+        Reject(() => DriveParameterImport.ParseExport(Encoding.UTF8.GetBytes("{\"UserDefinedLists\": ["), "auto", new()), "Truncated JSON is malformed", "DriveImportMalformed");
 
         // 5. Caps, empty and header-only files, unknown formats.
-        Reject(() => DriveParameterImport.Parse(new byte[DriveImportLimits.MaxBytes + 1], "auto", new()), "More than 8 MiB is refused", "DriveImportTooLarge");
-        Reject(() => DriveParameterImport.Parse([], "auto", new()), "An empty file is refused", "DriveImportMalformed", "empty");
-        Reject(() => DriveParameterImport.Parse(Encoding.UTF8.GetBytes(" \r\n\r\n"), "auto", new()), "A whitespace-only file is refused", "DriveImportMalformed", "empty");
-        Reject(() => DriveParameterImport.Parse(Encoding.UTF8.GetBytes("a;b;c\n1;2;3\n"), "auto", new()), "An unknown CSV shape is refused", "DriveImportFormatUnknown");
-        Reject(() => DriveParameterImport.Parse(Encoding.UTF8.GetBytes("Number;Parameter text;Value (D)\n1;\"open\n"), "auto", new()), "An unterminated quote is malformed", "DriveImportMalformed", "never closed");
-        Reject(() => DriveParameterImport.Parse(Encoding.UTF8.GetBytes("Number;Parameter text;Notes\n1;x;y\n"), "auto", new()), "A Compare Drives header without value columns is malformed", "DriveImportMalformed", "no value column");
-        Reject(() => DriveParameterImport.Parse(File("compare-drives-single-axis.csv"), "xml", new()), "Unknown format names are refused", "InvalidRequest");
-        var headerOnly = DriveParameterImport.Parse(Encoding.UTF8.GetBytes("Number;Parameter text;Value (D);Unit (D)\r\n"), "auto", new());
+        Reject(() => DriveParameterImport.ParseExport(new byte[DriveImportLimits.MaxBytes + 1], "auto", new()), "More than 8 MiB is refused", "DriveImportTooLarge");
+        Reject(() => DriveParameterImport.ParseExport([], "auto", new()), "An empty file is refused", "DriveImportMalformed", "empty");
+        Reject(() => DriveParameterImport.ParseExport(Encoding.UTF8.GetBytes(" \r\n\r\n"), "auto", new()), "A whitespace-only file is refused", "DriveImportMalformed", "empty");
+        Reject(() => DriveParameterImport.ParseExport(Encoding.UTF8.GetBytes("a;b;c\n1;2;3\n"), "auto", new()), "An unknown CSV shape is refused", "DriveImportFormatUnknown");
+        Reject(() => DriveParameterImport.ParseExport(Encoding.UTF8.GetBytes("Number;Parameter text;Value (D)\n1;\"open\n"), "auto", new()), "An unterminated quote is malformed", "DriveImportMalformed", "never closed");
+        Reject(() => DriveParameterImport.ParseExport(Encoding.UTF8.GetBytes("Number;Parameter text;Notes\n1;x;y\n"), "auto", new()), "A Compare Drives header without value columns is malformed", "DriveImportMalformed", "no value column");
+        Reject(() => DriveParameterImport.ParseExport(File("compare-drives-single-axis.csv"), "xml", new()), "Unknown format names are refused", "InvalidRequest");
+        var headerOnly = DriveParameterImport.ParseExport(Encoding.UTF8.GetBytes("Number;Parameter text;Value (D);Unit (D)\r\n"), "auto", new());
         var headerPreview = DriveParameterImport.Preview(headerOnly, Source("h.csv", [1]), 0, 10);
         Check(headerOnly.Rows.Count == 0 && headerOnly.Skipped.Count == 0 && headerPreview["warnings"]!.AsArray().Any(w => (string?)w!["code"] == "noRows"), "A header-only file parses to no rows with a noRows warning");
-        var extra = DriveParameterImport.Parse(Encoding.UTF8.GetBytes("Number;Parameter text;Value (D)\n1120[0];x;3;surplus\n1121[0];y;4;\n"), "auto", new());
+        var extra = DriveParameterImport.ParseExport(Encoding.UTF8.GetBytes("Number;Parameter text;Value (D)\n1120[0];x;3;surplus\n1121[0];y;4;\n"), "auto", new());
         Check(Categories(extra, "1120[0]").SequenceEqual(["malformedRow"]) && Values(extra)["p1121[0]"] == "4", "Content beyond the header columns is malformedRow; an empty trailing field is not");
         var big = new StringBuilder("Number;Parameter text;Value (D)\n");
         for (int i = 0; i <= DriveImportLimits.MaxRows; i++) big.Append(i % 60000).Append("[").Append(i / 60000).Append("];t;").Append(i).Append('\n');
-        var capped = DriveParameterImport.Parse(Encoding.UTF8.GetBytes(big.ToString()), "auto", new());
+        var capped = DriveParameterImport.ParseExport(Encoding.UTF8.GetBytes(big.ToString()), "auto", new());
         Check(capped.Truncated && capped.TruncatedAtRow == DriveImportLimits.MaxRows + 2 && capped.DataRows == DriveImportLimits.MaxRows && capped.Rows.Count == DriveImportLimits.MaxRows,
             "Row cap: 100000 data rows are read and truncated names the first unread line");
         var cappedPreview = DriveParameterImport.Preview(capped, Source("big.csv", [1]), 99_990, 500);
@@ -211,7 +211,7 @@ internal static class ImportTests
         // drive_observe pages joined, the handle selected exactly, and nothing written by a whole preview run.
         var bridge = new FakeBridge(observed);
         var joined = DriveParameterImportTarget.Observe(bridge, "/projects/P/devices/D/items/D", null, null, 0, [1120, 1121], CancellationToken.None).GetAwaiter().GetResult();
-        Check(joined["parameters"]!.AsArray().Count == observed["parameters"]!.AsArray().Count && bridge.Calls.Count == 3 &&(int)bridge.Calls[1]["parameterOffset"]! == 5
+        Check(joined["parameters"]!.AsArray().Count == observed["parameters"]!.AsArray().Count && bridge.Calls.Count == 3 && (int)bridge.Calls[1]["parameterOffset"]! == 5
             && (bool)bridge.Calls[0]["includeReadParameters"]! == false, "Every drive_observe parameter page is read and joined");
         Reject(() => DriveParameterImportTarget.Observe(new FakeBridge(observed), "/projects/P/devices/D/items/D", null, 1, null, [1120], CancellationToken.None).GetAwaiter().GetResult(),
             "A handle drive_observe does not report is refused", "DriveObjectNotFound", "driveObjectIndex 0");
@@ -222,11 +222,11 @@ internal static class ImportTests
         string Snapshot() => string.Join("\n", Directory.EnumerateFiles(root, "*", SearchOption.AllDirectories).Order(StringComparer.Ordinal)
             .Select(f => f + ":" + Convert.ToHexStringLower(SHA256.HashData(System.IO.File.ReadAllBytes(f)))));
         string before = Snapshot();
-        var run = DriveParameterImportPreview.Run(root, null, new DriveImportRequest(uploadRef, SourceDriveName: "Axis_A", Handoff: true, MaxItems: 200), CancellationToken.None).GetAwaiter().GetResult();
+        var run = DriveParameterImportPreview.PreviewUpload(root, null, new DriveImportRequest(uploadRef, SourceDriveName: "Axis_A", Handoff: true, MaxItems: 200), CancellationToken.None).GetAwaiter().GetResult();
         Check(Snapshot() == before, "A preview run writes nothing to the artifact store");
         Check((string?)run["source"]!["sha256"] == Convert.ToHexStringLower(SHA256.HashData(File("compare-drives-two-axes.csv"))) && !(bool)run["targetChecked"]! && run["target"] is null
             && !(bool)run["nativeWrite"]! && !(bool)run["valuesValidated"]! && !(bool)run["handoff"]!["complete"]!, "Without a target nothing is claimed about the values");
-        var targeted = DriveParameterImportPreview.Run(root, new FakeBridge(observed), new DriveImportRequest(uploadRef, SourceDriveName: "Axis_A", HardwarePath: "/projects/P/devices/D/items/D", DriveObjectIndex: 0, Handoff: true),
+        var targeted = DriveParameterImportPreview.PreviewUpload(root, new FakeBridge(observed), new DriveImportRequest(uploadRef, SourceDriveName: "Axis_A", HardwarePath: "/projects/P/devices/D/items/D", DriveObjectIndex: 0, Handoff: true),
             CancellationToken.None).GetAwaiter().GetResult();
         Check((bool)targeted["targetChecked"]! && (bool)targeted["handoff"]!["complete"]! && Snapshot() == before, "With a target the page is pre-checked read-only and the hand-off is complete");
         foreach (var (result, expected) in new[] { (run, "compare-drives-two-axes.Axis_A.skeleton.json"), (targeted, "compare-drives-two-axes.Axis_A.target.json") })
@@ -234,13 +234,13 @@ internal static class ImportTests
             var copy = result.DeepClone().AsObject(); copy["source"]!["artifactRef"] = "upload:golden"; // the upload id is random
             Golden(copy, expected);
         }
-        Reject(() => DriveParameterImportPreview.Run(root, null, new DriveImportRequest(uploadRef, SourceDriveName: "Axis_A", Handoff: true, MaxItems: 201), CancellationToken.None).GetAwaiter().GetResult(),
+        Reject(() => DriveParameterImportPreview.PreviewUpload(root, null, new DriveImportRequest(uploadRef, SourceDriveName: "Axis_A", Handoff: true, MaxItems: 201), CancellationToken.None).GetAwaiter().GetResult(),
             "A hand-off page is at most 200 rows", "InvalidRequest");
-        Reject(() => DriveParameterImportPreview.Run(root, null, new DriveImportRequest(uploadRef, DriveObjectIndex: 0), CancellationToken.None).GetAwaiter().GetResult(),
+        Reject(() => DriveParameterImportPreview.PreviewUpload(root, null, new DriveImportRequest(uploadRef, DriveObjectIndex: 0), CancellationToken.None).GetAwaiter().GetResult(),
             "A handle without hardwarePath is refused", "InvalidRequest");
-        Reject(() => DriveParameterImportPreview.Run(root, null, new DriveImportRequest(uploadRef, SourceDriveName: "Axis_A", HardwarePath: "/x", DriveObjectNumber: 1, DriveObjectIndex: 0), CancellationToken.None).GetAwaiter().GetResult(),
+        Reject(() => DriveParameterImportPreview.PreviewUpload(root, null, new DriveImportRequest(uploadRef, SourceDriveName: "Axis_A", HardwarePath: "/x", DriveObjectNumber: 1, DriveObjectIndex: 0), CancellationToken.None).GetAwaiter().GetResult(),
             "Both handles are refused", "InvalidRequest");
-        Reject(() => DriveParameterImportPreview.Run(root, null, new DriveImportRequest("upload:0123"), CancellationToken.None).GetAwaiter().GetResult(), "An unknown upload is refused", "InvalidRequest");
+        Reject(() => DriveParameterImportPreview.PreviewUpload(root, null, new DriveImportRequest("upload:0123"), CancellationToken.None).GetAwaiter().GetResult(), "An unknown upload is refused", "InvalidRequest");
 
         System.IO.File.WriteAllText(Path.Combine(root, "verification.json"), JsonSerializer.Serialize(new { completed = true, nativeExecuted = false, count = checks.Count, checks }, BridgeProtocol.Json));
         Console.WriteLine($"PASS drive parameter import: {checks.Count} checks; synthetic golden files only.");
@@ -248,7 +248,10 @@ internal static class ImportTests
 
     private static JsonObject Source(string name, byte[] bytes) => new()
     {
-        ["artifactRef"] = "upload:golden", ["fileName"] = name, ["sha256"] = Convert.ToHexStringLower(SHA256.HashData(bytes)), ["bytes"] = bytes.Length
+        ["artifactRef"] = "upload:golden",
+        ["fileName"] = name,
+        ["sha256"] = Convert.ToHexStringLower(SHA256.HashData(bytes)),
+        ["bytes"] = bytes.Length
     };
 
     private static ImportedRow Row(string name, string value, string kind) =>
@@ -266,7 +269,12 @@ internal static class ImportTests
     {
         JsonObject Parameter(string name, int number, string? type, string text, string? max = null, string kind = "scalar") => new()
         {
-            ["name"] = name, ["number"] = number, ["arrayIndex"] = name.Contains('[') ? int.Parse(name[(name.IndexOf('[') + 1)..name.IndexOf(']')]) : -1, ["parentName"] = null, ["unit"] = "s", ["access"] = "unknown",
+            ["name"] = name,
+            ["number"] = number,
+            ["arrayIndex"] = name.Contains('[') ? int.Parse(name[(name.IndexOf('[') + 1)..name.IndexOf(']')]) : -1,
+            ["parentName"] = null,
+            ["unit"] = "s",
+            ["access"] = "unknown",
             ["value"] = kind == "scalar" ? new JsonObject { ["kind"] = "scalar", ["type"] = type, ["text"] = text } : new JsonObject { ["kind"] = "reference", ["driveId"] = "DO@0", ["parameterName"] = "r2090.0", ["reason"] = null },
             ["metadata"] = new JsonObject { ["parameterText"] = "t", ["arrayLength"] = null, ["minValue"] = "0", ["maxValue"] = max, ["enumValues"] = null }
         };
@@ -278,14 +286,23 @@ internal static class ImportTests
         foreach (var row in parameters.OfType<JsonObject>())
         {
             string name = (string)row["name"]!; bool reference = (string?)row["value"]!["kind"] == "reference", protectedNumber = name == "p971";
-            sources[name] = new JsonObject { ["kind"] = "p", ["source"] = "parameters", ["offlineWriteCandidate"] = !reference && !protectedNumber,
-                ["reason"] = reference ? "Only scalar values are written; BICO references and unavailable values are not." : protectedNumber ? "Safety Integrated, commissioning, reset, save, identification and telegram selection parameters need dedicated workflows." : null };
+            sources[name] = new JsonObject
+            {
+                ["kind"] = "p",
+                ["source"] = "parameters",
+                ["offlineWriteCandidate"] = !reference && !protectedNumber,
+                ["reason"] = reference ? "Only scalar values are written; BICO references and unavailable values are not." : protectedNumber ? "Safety Integrated, commissioning, reset, save, identification and telegram selection parameters need dedicated workflows." : null
+            };
         }
         return new JsonObject
         {
-            ["hardwarePath"] = "/projects/P/devices/D/items/D", ["driveObjectIndex"] = 0,
+            ["hardwarePath"] = "/projects/P/devices/D/items/D",
+            ["driveObjectIndex"] = 0,
             ["identity"] = new JsonObject { ["driveId"] = "DO@0", ["orderNumber"] = "6SL3210-1KE21-3AF1", ["firmware"] = "4.7.13" },
-            ["parameters"] = parameters, ["parameterSources"] = sources, ["parameterNumbersMissing"] = new JsonArray(), ["observeWarnings"] = new JsonArray()
+            ["parameters"] = parameters,
+            ["parameterSources"] = sources,
+            ["parameterNumbersMissing"] = new JsonArray(),
+            ["observeWarnings"] = new JsonArray()
         };
     }
 
@@ -310,9 +327,11 @@ internal static class ImportTests
                     ["hardwarePath"] = target["hardwarePath"]!.DeepClone(),
                     ["driveObjects"] = new JsonArray(new JsonObject
                     {
-                        ["driveObjectNumber"] = null, ["driveObjectIndex"] = 0,
+                        ["driveObjectNumber"] = null,
+                        ["driveObjectIndex"] = 0,
                         ["snapshot"] = new JsonObject { ["identity"] = target["identity"]!.DeepClone(), ["parameters"] = new JsonArray(page.Select(p => (JsonNode)p.DeepClone()).ToArray()) },
-                        ["parameterSources"] = sources, ["parameterNumbersMissing"] = new JsonArray(),
+                        ["parameterSources"] = sources,
+                        ["parameterNumbersMissing"] = new JsonArray(),
                         ["nextParameterOffset"] = offset + 5 < all.Length ? offset + 5 : null
                     })
                 }),

@@ -18,7 +18,7 @@ public static partial class CompareDrivesCsvParser
         return names.Contains("Number", StringComparer.Ordinal) && names.Contains("Parameter text", StringComparer.Ordinal);
     }
 
-    public static ImportParse Parse(string text, string encoding, ImportSelection selection)
+    public static ImportParse ParseCompareDrives(string text, string encoding, ImportSelection selection)
     {
         char separator = DriveImportText.DetectSeparator(text, IsHeader)
             ?? throw new BridgeException("DriveImportMalformed", "The Compare Drives CSV header must contain the columns Number and Parameter text (English column names, separated by ';', ',' or tab).");
@@ -39,13 +39,21 @@ public static partial class CompareDrivesCsvParser
             if (unit < 0) unit = Array.IndexOf(columns, "Unit");
             axes.Add(new ImportAxis(name, kind, columns[i], unit < 0 ? null : columns[unit]) { ColumnIndex = i, UnitIndex = unit });
         }
-        var selected = DriveImportAxes.Select(axes, selection, "Compare Drives CSV");
-        var result = CsvRows.Read(enumerator, columns, Array.IndexOf(columns, "Number"), axes, selected, bareNumberIsP: true, hexSuffix: false, blank);
+        var selected = DriveImportAxes.SelectAxis(axes, selection, "Compare Drives CSV");
+        var result = CsvRows.ReadCsvRows(enumerator, columns, Array.IndexOf(columns, "Number"), axes, selected, bareNumberIsP: true, hexSuffix: false, blank);
         return new ImportParse
         {
-            Format = Format, Encoding = encoding, Separator = separator.ToString(), Axes = axes, SelectedAxis = selected,
-            Rows = result.Rows, Skipped = result.Skipped, DataRows = result.DataRows, BlankLines = result.BlankLines,
-            Truncated = result.TruncatedAt is not null, TruncatedAtRow = result.TruncatedAt
+            Format = Format,
+            Encoding = encoding,
+            Separator = separator.ToString(),
+            Axes = axes,
+            SelectedAxis = selected,
+            Rows = result.Rows,
+            Skipped = result.Skipped,
+            DataRows = result.DataRows,
+            BlankLines = result.BlankLines,
+            Truncated = result.TruncatedAt is not null,
+            TruncatedAtRow = result.TruncatedAt
         };
     }
 }
@@ -55,7 +63,7 @@ internal static class CsvRows
 {
     internal sealed record Result(List<ImportedRow> Rows, List<ImportSkip> Skipped, int DataRows, int BlankLines, int? TruncatedAt);
 
-    internal static Result Read(IEnumerator<DriveImportText.CsvRecord> records, string[] columns, int nameIndex, IReadOnlyList<ImportAxis> axes, ImportAxis selected,
+    internal static Result ReadCsvRows(IEnumerator<DriveImportText.CsvRecord> records, string[] columns, int nameIndex, IReadOnlyList<ImportAxis> axes, ImportAxis selected,
         bool bareNumberIsP, bool hexSuffix, int blank)
     {
         var rows = new List<ImportedRow>(); var skipped = new List<ImportSkip>(); int data = 0; int? truncated = null;

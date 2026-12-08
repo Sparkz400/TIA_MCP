@@ -26,7 +26,7 @@ public static partial class StarterCsvParser
     /// <summary>Whether the text starts with the marker line (any separator).</summary>
     public static bool HasMarker(string text) => text.TrimStart('﻿', ' ', '\t').StartsWith(Marker, StringComparison.Ordinal);
 
-    public static ImportParse Parse(string text, string encoding, ImportSelection selection)
+    public static ImportParse ParseStarterCsv(string text, string encoding, ImportSelection selection)
     {
         bool marker = HasMarker(text);
         char separator = DriveImportText.DetectSeparator(text, IsHeader, marker ? 1 : 0)
@@ -53,13 +53,22 @@ public static partial class StarterCsvParser
             int unit = units.Where(u => u > column && u < next).DefaultIfEmpty(units.Length == 1 ? units[0] : -1).First();
             axes.Add(new ImportAxis(AxisHeader().Match(columns[column]).Groups["name"].Value.Trim(), "offline", columns[column], unit < 0 ? null : columns[unit]) { ColumnIndex = column, UnitIndex = unit });
         }
-        var selected = DriveImportAxes.Select(axes, selection, "STARTER/SCOUT CSV");
-        var result = CsvRows.Read(enumerator, columns, Array.IndexOf(columns, "Parameter"), axes, selected, bareNumberIsP: false, hexSuffix: true, blank);
+        var selected = DriveImportAxes.SelectAxis(axes, selection, "STARTER/SCOUT CSV");
+        var result = CsvRows.ReadCsvRows(enumerator, columns, Array.IndexOf(columns, "Parameter"), axes, selected, bareNumberIsP: false, hexSuffix: true, blank);
         return new ImportParse
         {
-            Format = Format, Encoding = encoding, Separator = separator.ToString(), StarterMarker = marker, Axes = axes, SelectedAxis = selected,
-            Rows = result.Rows, Skipped = result.Skipped, DataRows = result.DataRows, BlankLines = result.BlankLines,
-            Truncated = result.TruncatedAt is not null, TruncatedAtRow = result.TruncatedAt
+            Format = Format,
+            Encoding = encoding,
+            Separator = separator.ToString(),
+            StarterMarker = marker,
+            Axes = axes,
+            SelectedAxis = selected,
+            Rows = result.Rows,
+            Skipped = result.Skipped,
+            DataRows = result.DataRows,
+            BlankLines = result.BlankLines,
+            Truncated = result.TruncatedAt is not null,
+            TruncatedAtRow = result.TruncatedAt
         };
     }
 }

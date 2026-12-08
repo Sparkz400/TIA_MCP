@@ -14,7 +14,7 @@ public static class DriveParameterImport
     public static readonly IReadOnlyList<string> Formats = [Auto, CompareDrivesCsvParser.Format, StarterCsvParser.Format, UserDefinedListJsonParser.Format];
 
     /// <summary>Parses the bytes in the requested format (auto detects it) and applies the duplicate rule.</summary>
-    public static ImportParse Parse(byte[] bytes, string format, ImportSelection selection)
+    public static ImportParse ParseExport(byte[] bytes, string format, ImportSelection selection)
     {
         if (!Formats.Contains(format, StringComparer.Ordinal)) throw new BridgeException("InvalidRequest", "format must be one of " + string.Join(", ", Formats) + ".");
         if (bytes.Length > DriveImportLimits.MaxBytes)
@@ -32,9 +32,9 @@ public static class DriveParameterImport
         if (format == Auto) format = Detect(text);
         var parse = format switch
         {
-            CompareDrivesCsvParser.Format => CompareDrivesCsvParser.Parse(text, encoding, selection),
-            StarterCsvParser.Format => StarterCsvParser.Parse(text, encoding, selection),
-            _ => UserDefinedListJsonParser.Parse(text, encoding, selection, zipEntry)
+            CompareDrivesCsvParser.Format => CompareDrivesCsvParser.ParseCompareDrives(text, encoding, selection),
+            StarterCsvParser.Format => StarterCsvParser.ParseStarterCsv(text, encoding, selection),
+            _ => UserDefinedListJsonParser.ParseUserDefinedList(text, encoding, selection, zipEntry)
         };
         DriveImportAxes.Deduplicate(parse.Rows, parse.Skipped);
         return parse;
@@ -68,7 +68,12 @@ public static class DriveParameterImport
 
     public static JsonObject Skip(ImportSkip skip) => new()
     {
-        ["row"] = skip.Row, ["category"] = skip.Category, ["detail"] = skip.Detail, ["name"] = skip.Name, ["column"] = skip.Column, ["value"] = skip.Value
+        ["row"] = skip.Row,
+        ["category"] = skip.Category,
+        ["detail"] = skip.Detail,
+        ["name"] = skip.Name,
+        ["column"] = skip.Column,
+        ["value"] = skip.Value
     };
 
     private static JsonObject Axis(ImportAxis axis) => new() { ["name"] = axis.Name, ["kind"] = axis.Kind, ["column"] = axis.Column, ["unitColumn"] = axis.UnitColumn };
@@ -78,7 +83,10 @@ public static class DriveParameterImport
     {
         var canonical = new JsonObject
         {
-            ["schemaVersion"] = SchemaVersion, ["format"] = parse.Format, ["sourceSha256"] = sourceSha256, ["selectedAxis"] = Axis(parse.SelectedAxis),
+            ["schemaVersion"] = SchemaVersion,
+            ["format"] = parse.Format,
+            ["sourceSha256"] = sourceSha256,
+            ["selectedAxis"] = Axis(parse.SelectedAxis),
             ["rows"] = new JsonArray(parse.Rows.Select(r => (JsonNode)Row(r)).ToArray()),
             ["skipped"] = new JsonArray(parse.Skipped.Select(s => (JsonNode)Skip(s)).ToArray()),
             ["truncated"] = parse.Truncated
@@ -109,15 +117,22 @@ public static class DriveParameterImport
             ["starterMarker"] = parse.Format == StarterCsvParser.Format ? parse.StarterMarker : null,
             ["metadata"] = new JsonObject
             {
-                ["deviceType"] = parse.DeviceType, ["firmwareVersion"] = parse.FirmwareVersion, ["doClass"] = parse.DoClass,
+                ["deviceType"] = parse.DeviceType,
+                ["firmwareVersion"] = parse.FirmwareVersion,
+                ["doClass"] = parse.DoClass,
                 ["note"] = "File metadata is supplied text, never drive identity; a target pre-check compares it as a warning only."
             },
             ["axes"] = new JsonArray(parse.Axes.Select(a => (JsonNode)Axis(a)).ToArray()),
             ["selectedAxis"] = Axis(parse.SelectedAxis),
             ["summary"] = new JsonObject
             {
-                ["dataRows"] = parse.DataRows, ["importedRows"] = parse.Rows.Count, ["skippedRows"] = parse.Skipped.Count, ["blankLines"] = parse.BlankLines,
-                ["skipCategories"] = categories, ["maxBytes"] = DriveImportLimits.MaxBytes, ["maxRows"] = DriveImportLimits.MaxRows
+                ["dataRows"] = parse.DataRows,
+                ["importedRows"] = parse.Rows.Count,
+                ["skippedRows"] = parse.Skipped.Count,
+                ["blankLines"] = parse.BlankLines,
+                ["skipCategories"] = categories,
+                ["maxBytes"] = DriveImportLimits.MaxBytes,
+                ["maxRows"] = DriveImportLimits.MaxRows
             },
             ["truncated"] = parse.Truncated,
             ["truncatedAtRow"] = parse.TruncatedAtRow,
