@@ -428,6 +428,8 @@ namespace TiaMcp.Openness.V21
             var result = Envelope();
             result["changeId"] = id; result["journal"] = data; result["journalPath"] = journal;
             result["recoveredFromDisk"] = true; result["automaticRetryAllowed"] = false;
+            // The same milestones (and a readback difference) as a live change; none for a step the journal shows in flight.
+            if (ChangeMilestoneRules.FromJournal(data) is JObject progress) result["progress"] = progress;
             result["note"] = "Journal records the last durable observation. A crashed applying/checkpointing state has an uncertain outcome and must not be replayed.";
             return data.Value<string>("kind") == "hmi_classic_screen_edit" && args.Value<bool?>("includeDetails") != true ? ClassicScreenReceipts.Compact(result) : result;
         }
@@ -626,7 +628,7 @@ namespace TiaMcp.Openness.V21
             if (change.BatchProgress != null) view["batchProgress"] = change.BatchProgress.DeepClone();
             view["fingerprintContent"] = FingerprintContentView(change);
             view["progressPath"] = Path.Combine(change.Directory, "progress.json");
-            view["progress"] = ChangeMilestoneRules.From(change.State, change.Stages, change.Compilation);
+            view["progress"] = ChangeMilestoneRules.From(change.State, change.Stages, change.Compilation, change.Readbacks);
             view["projectSave"] = ProjectSaveView(change, (JObject)view["progress"]);
             return change.Kind == "hmi_classic_screen_edit" && !includeDetails ? ClassicScreenReceipts.Compact(view) : view;
         }
