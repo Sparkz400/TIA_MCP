@@ -27,7 +27,7 @@ def main():
     parser.add_argument('--worker', type=Path, default=ROOT / 'src/TiaMcp.Openness.V21/bin/Debug/net48/TiaMcp.Openness.V21.exe')
     parser.add_argument('--interrupt', choices=('cancel', 'timeout'), default='cancel')
     parser.add_argument('--timeout-seconds', type=int, default=30,
-                        help='Host --timeout-seconds of --interrupt timeout; the interrupted change_apply must outlast it')
+                        help='Host --timeout-seconds and --long-timeout-seconds of --interrupt timeout; the interrupted change_apply must outlast it')
     parser.add_argument('--tags', type=int, default=None,
                         help='Tags the interrupted change_apply creates in one batch change (default 1 for cancel, 100 for timeout): '
                              'a deliberately long apply whose dispatch outlasts a short --timeout-seconds')
@@ -39,11 +39,13 @@ def main():
     root.mkdir(parents=True, exist_ok=False)
     host_timeout = args.timeout_seconds if args.interrupt == 'timeout' else 180
     # The client waits long; only the Host's own bridge deadline is short. Admitted mutations (scratch_create, change_apply)
-    # travel as mutation_dispatch and get --timeout-seconds, not --long-timeout-seconds.
-    command = all_toolsets([str(args.host.resolve()), '--timeout-seconds', str(host_timeout), '--long-timeout-seconds', '900',
+    # get --long-timeout-seconds, so the timeout mode shortens that one too.
+    long_timeout = host_timeout if args.interrupt == 'timeout' else 900
+    command = all_toolsets([str(args.host.resolve()), '--timeout-seconds', str(host_timeout), '--long-timeout-seconds', str(long_timeout),
                             '--worker', str(args.worker.resolve()), '--artifacts', str(root)])
     client = Client(args.host.resolve(), 900, command=command)
-    report = {'completed': False, 'interrupt': args.interrupt, 'hostTimeoutSeconds': host_timeout, 'steps': []}
+    report = {'completed': False, 'interrupt': args.interrupt, 'hostTimeoutSeconds': host_timeout, 'hostLongTimeoutSeconds': long_timeout,
+              'steps': []}
 
     def record(name, data):
         report['steps'].append({'name': name, 'result': data})

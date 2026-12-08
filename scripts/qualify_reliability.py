@@ -181,7 +181,8 @@ def qualify_case(mode, host, worker, run_root):
     config.write_text(json.dumps({"token": token, "mode": mode}), encoding="utf-8")
     event_path = case_dir / "events.jsonl"
     report = {"mode": mode, "scope": "actual MCP host with worker test double", "passed": False, "eventsPath": str(event_path)}
-    client = ReliabilityClient(host, worker, case_dir / "artifacts", config=config)
+    # The interrupted change_apply is an admitted write, which gets --long-timeout-seconds: the timeout mode shortens it too.
+    client = ReliabilityClient(host, worker, case_dir / "artifacts", config=config, extra=["--long-timeout-seconds", "5"] if mode == "timeout" else None)
     report["hostPid"] = client.process.pid
     try:
         client.initialize()
