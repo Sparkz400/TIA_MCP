@@ -203,6 +203,9 @@ namespace TiaMcp.Openness.V21
                 case "plc_station_upload": return PlcStationUpload(arguments);
                 case "object_resolve": return ObjectResolve(arguments);
                 case "target_capabilities": return TargetCapabilities(arguments);
+                case "object_schema": return ObjectSchema(arguments);
+                case "object_service_probe": return ObjectServiceProbe(arguments);
+                case "valid_types": return ValidTypes(arguments);
                 default: throw new BridgeException("UnknownOperation", "Unknown worker operation: " + operation);
             }
         }

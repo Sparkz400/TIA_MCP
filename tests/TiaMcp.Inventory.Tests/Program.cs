@@ -761,6 +761,9 @@ await UnifiedRuntimeToolChecks.Run(Check, Path.Combine(output, "unified-vaults")
 int afterUnified = checks;
 await WrapperToolChecks.Run(Check, Path.Combine(output, "wrapper-host"));
 Console.WriteLine($"PASS Host tool wrappers: {afterPhysical - beforeWrappers} plc_physical_*, {afterUnified - afterPhysical} runtime_unified_*, {checks - afterUnified} composite/drive checks.");
+int beforeDiscovery = checks;
+await OpennessDiscoveryChecks.Run(Check, Path.Combine(output, "openness-discovery"));
+Console.WriteLine($"PASS Openness discovery and object schema tools: {checks - beforeDiscovery} checks.");
 Console.WriteLine("Export artifacts: " + output);
 Console.WriteLine($"PASS Inventory: {checks} checks, 30000 rows / {pages} pages; protocol fixtures, exports and host guards. No physical hardware qualification.");
 
