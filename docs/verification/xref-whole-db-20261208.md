@@ -146,9 +146,9 @@ The texts of the runs above decide what stays. The DB sources (`XrHw`, `%DB4`), 
 `%FC246`) and the type references (`XrUnit`) keep their object. The member sources, which had none, are no longer asked.
 The IL guard now allows each helper its one read and nothing else. Against a worker built from `a6fb0d91` it lists
 exactly the reads of the three walkers; against the changed worker it passes. Offline only: the native comparison of
-both workers is a [TODO](../TODO.md#tia-crash-on-a-whole-db-cross-reference-query-3-december) item. No run here
-looked at a walk over an FC or a whole PLC, so it is not known whether TIA gave an object to a member-text reference
-there.
+both workers is a [TODO](../TODO.md#tia-crash-on-a-whole-db-cross-reference-query-3-december) item. Every run here
+queried a DB, so none shows how V21 names what an FC uses, a PLC tag or an HMI object. Such a reference whose name
+starts with a quote or holds `[` is no longer asked for its object, whether or not TIA had one behind it.
 
 ## Siemens
 

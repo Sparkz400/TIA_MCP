@@ -594,25 +594,34 @@ guard refuses the object-link reads anywhere else in the worker
   the reads of the three walkers; against the changed worker it passes.
 
   Every result the owned runs show stays the same: the DB source and the block and type references keep their object,
-  and member sources had none. Not known: whether TIA gave an object to a member-text reference, such as an FC's use
-  of `"DB".x` in a walk over an FC or a whole PLC; no owned run looked. If it did, that endpoint's `blockPath` is now
-  null, and the library update proof loses the edge, so the update can refuse but never deletes more. The native check
-  is the next item.
-- [ ] **Native check of the analysis readers on the merged build:** build two workers in Debug: one from the commit
-  before this change (`a6fb0d91`) and one from the merged tree. On a copy of the fixture project, in one owned Portal
-  each, run the probe's `run` phase once with each worker (`--worker`). Use `--steps
-  'callgraph,db:XrBits,callgraph,symboltrace:"XrBits".Bit[45],symboltrace:XrConst,apply:hw,db:XrHw,callgraph,symboltrace:"XrHw".Head.A'`.
-  Expected:
+  and member sources had none. Every owned run queried a DB, so none shows how V21 names what an FC uses, a PLC tag, a
+  constant or an HMI object. `IsMemberText` skips every name that starts with a quote or holds `[`. Where TIA gave
+  such a reference an object before, it is no longer read:
+  - a DB member an FC uses (`"DB".x`): its `blockPath` is now null, and the library update proof loses the edge, so
+    the update can refuse but never deletes more;
+  - a tag named `"Tag_1"`: `project_model` tag endpoints and the PLC-tag targets of `hmi_references` become
+    unresolved;
+  - an indexed HMI name at object level stops matching.
+
+  The native check is the next item.
+- [ ] **Native check of the analysis readers on the merged build:** build two workers in Debug, one from the commit
+  before this change (`a6fb0d91`) and one from the merged tree. On a fresh copy of the fixture project, in one owned
+  Portal each, run the probe's `run` phase once with each worker (`--worker`), with `--steps
+  'callgraph,symboltrace:"XrBig".Inputs.Sensors[1].Value,db:XrBits,callgraph,symboltrace:"XrBits".Bit[45],db:XrConst,callgraph,symboltrace:"XrBits".Bit[45],apply:tag,db:XrTagUse,callgraph,symboltrace:XrTag,apply:hw,db:XrHw,callgraph,symboltrace:"XrHw".Head.A'`.
+  The steps on `XrConst` and `XrTagUse` walk an FC, whose references are the member and tag uses in question
+  (`apply:tag` adds the tag `XrTag` and the FC `XrTagUse`). Expected:
   - every step answers and the Portal stays up;
   - `call_graph` on `XrBig` stops at 500 visited items with 0 unresolved calls, and on `XrHw` visits 70 items with
     2 unresolved calls (runs r3 and r5 of the [record](verification/xref-whole-db-20261208.md#runs));
-  - both workers' `stepNN.json` files are equal apart from `hasReferencedAsObject`, and so are the `identities`
-    counts in report.json.
+  - `symbol_trace` of `"XrBig".Inputs.Sensors[1].Value` names `XrFc256`, `XrFc160` and `XrFb064`;
+  - both workers' `stepNN.json` files are equal apart from `hasReferencedAsObject` and the values of the run itself
+    (times, process ids, project name and path); so are the `identities` counts in report.json.
 
-  Then answer the open question above with `call_graph` without `blockName` (`db:-`, every block of the fixture PLC,
-  FCs included) on both workers: are endpoints with member-text names (`"XrBits".Bit[45]`) given a `blockPath` by
-  the old worker? If they are, record it here and decide whether the owner should come from the native text.
-  `hmi_references` and the library update proof have no owned native run on either worker yet.
+  Then record how V21 names the member and tag references of the FC walks, and which of them the old worker gave an
+  object or a `blockPath`. If a tag reference comes back quoted (`"XrTag"`), treat a quoted name as member text only
+  when something follows the closing quote, with an offline test. If a member reference had an owner `blockPath`,
+  decide whether the owner should come from the native text. `hmi_references` and the library update proof have no
+  owned native run on either worker yet.
 - [ ] **An F-DB used only through its members:** the F-block delete check `SafetyBlockReferences` counts the users
   from the F-DB's own cross-references. On `XrHw` the DB source listed no reference while FCs used its members, and
   member sources have no owner block, so that check names no user for such a DB (`usage: unreferenced`). Nothing is
