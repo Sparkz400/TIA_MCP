@@ -128,11 +128,14 @@ internal static class OpennessDiscoveryChecks
 
         // --- Processes ---
         var installations = OpennessInstallations.Installations(rows, Probe, []);
-        var portal = OpennessInstallations.EvaluateProcess(new(4242, $@"{V21}\Bin\Siemens.Automation.Portal.exe", "21.0.300.1", "V21 Update 3", true, null), installations, _ => true);
+        // The Portal's file version encodes the TIA version times 100 (V21 Update 3 on this machine: 2100.0.121.1).
+        var portal = OpennessInstallations.EvaluateProcess(new(4242, $@"{V21}\Bin\Siemens.Automation.Portal.exe", "2100.0.121.1", "2100.0.121.1", true, null), installations, _ => true);
         check(portal.InstallationRoot == V21 && portal.PublicApiDirectory == $@"{V21}\PublicAPI" && portal.MatchingInstallations.SequenceEqual(["21.0/21.0.0.0/net48"])
             && portal.MatchesDiscoveredApi && portal.Major == 21 && portal.Mode == "withUserInterface", "a running V21 Portal is matched to the API registered below its installation");
         var v20Portal = OpennessInstallations.EvaluateProcess(new(7, $@"{V20}\Bin\Siemens.Automation.Portal.exe", "20.0.1.2", null, false, null), installations, _ => true);
-        check(v20Portal.MatchingInstallations.Count == 4 && v20Portal.Mode == "unknown", "a V20 Portal matches its four APIs; without a main window the mode stays unknown");
+        check(v20Portal.MatchingInstallations.Count == 4 && v20Portal.Mode == "unknown" && v20Portal.Major == 20, "a V20 Portal matches its four APIs; without a main window the mode stays unknown");
+        check(OpennessInstallations.PortalMajor("1900.0.400.1") == 19 && OpennessInstallations.PortalMajor("21.0") == 21 && OpennessInstallations.PortalMajor(null) is null,
+            "the Portal major is read from both version forms (2100.x and 21.x)");
         var denied = OpennessInstallations.EvaluateProcess(new(9, null, null, null, null, "Main module unreadable: Win32Exception"), installations, _ => true);
         check(denied.InstallationRoot is null && !denied.MatchesDiscoveredApi && denied.Error is not null, "an unreadable process is listed with its error, not guessed");
 

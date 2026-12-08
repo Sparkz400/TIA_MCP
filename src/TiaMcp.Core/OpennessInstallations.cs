@@ -268,10 +268,13 @@ public static partial class OpennessInstallations
         }
         var matching = root is null ? [] : installations.Where(i => IsBelow(i.ApiDirectory, root))
             .Select(i => i.TiaVersion + "/" + i.ApiVersion + (i.Framework is null ? "" : "/" + i.Framework)).Distinct().ToList();
-        int? major = Major(facts.FileVersion) ?? Major(facts.ProductVersion);
+        int? major = PortalMajor(facts.FileVersion) ?? PortalMajor(facts.ProductVersion);
         string mode = facts.HasMainWindow == true ? "withUserInterface" : "unknown";
         return new(facts.ProcessId, facts.ExecutablePath, facts.FileVersion, facts.ProductVersion, major, mode, root, publicApi, publicApiExists, matching, matching.Count > 0, facts.Error);
     }
+
+    /// <summary>The TIA major of a Portal executable version: its file version encodes the version times 100 (2100.0.121.1 is V21).</summary>
+    public static int? PortalMajor(string? version) => Major(version) is { } major && major >= 100 ? major / 100 : Major(version);
 
     public static int? Major(string? version)
     {
