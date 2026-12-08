@@ -48,7 +48,7 @@ The contract is [`contracts/routine.v1.schema.json`](../../contracts/routine.v1.
 | `steps[].kind` | A change kind from [`contracts/change-kinds.v1.json`](../../contracts/change-kinds.v1.json) |
 | `steps[].payload` | The `change_prepare` payload of that kind. The worker checks its shape at prepare time, as for a direct call. |
 | `steps[].plcPath`, `steps[].scopePath` | Optional; passed to `change_prepare` |
-| `steps[].compile` | Passed to `change_apply` (default `false`) |
+| `steps[].compile` | Passed to `change_apply` (default `true`). The step is applied with `save: false` either way. |
 | `steps[].continueOnFailure`, `steps[].note` | The step's own policy, and a free-text note copied into the summary |
 
 ### What the runner refuses before any step runs
@@ -113,7 +113,7 @@ The summary shows this for each applied step in `persistence`:
 | `finalSave` | The final save wrote them |
 | `unsaved` | They are only in memory: the run halted, or the save was skipped |
 
-`checkpointSaves` counts the checkpoints that saved. An `unsaved` edit is lost if the project is closed without saving, for example by `project_close` with `discardUnsaved` or by `tia_detach` of an owned instance. Save it in TIA, or recover it through the change's own archive.
+`checkpointSaves` counts the steps whose checkpoint save ran (`savedBeforeApply`), including a first step on a project that had nothing unsaved. An `unsaved` edit is lost if the project is closed without saving, for example by `project_close` with `discardUnsaved` or by `tia_detach` of an owned instance. Save it in TIA, or recover it through the change's own archive.
 
 ### Dry run
 
