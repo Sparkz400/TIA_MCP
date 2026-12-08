@@ -123,6 +123,8 @@ internal static class ToolTitles
         ["plc_station_upload"] = "Upload a PLCSIM station",
         ["project_close"] = "Close a project",
         ["project_save"] = "Save a project",
+        ["routine_run"] = "Run a routine of ordered changes",
+        ["routine_status"] = "Show a routine run",
         ["runtime_unified_credential_binding"] = "Build a Unified login binding",
         ["runtime_unified_connect"] = "Connect to a Unified runtime",
         ["runtime_unified_alarms"] = "Read Unified runtime alarms",
