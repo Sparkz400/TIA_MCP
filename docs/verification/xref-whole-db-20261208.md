@@ -124,12 +124,31 @@ The fix is not confirmed against the actual trigger, which did not reproduce her
 - A Portal with user interface, as on 3 December. Every run here was headless.
 - The field project's own history and size. A member bounded by a constant (`Array[1.."N"] of ...`) was not in the
   fixture.
-- The other readers of the same object links: `call_graph`, `symbol_trace`, `change_impact`, `instance_lookup` and
-  the safety reads (`AddAnalysisSources`), `hmi_references` (`HmiCrossReferenceSources`) and the library update edges
-  (`AddLibraryUpdateReferenceEdges`) still read `UnderlyingObject` or `ReferencedAs`; the IL guard lists them by name.
-  `AddAnalysisSources` reads `SourceObject.UnderlyingObject` on every source, member sources included, so these tools
-  carry the same risk on a large global DB. `call_graph` on `XrBig` and `XrHw` answered in r3 and r5, which proves no
-  more than the headless `xref_query` runs did. They are a follow-up in the TODO.
+- The other readers of the same object links, as the fix above left them: `call_graph`, `symbol_trace`,
+  `change_impact`, `instance_lookup` and the safety reads (`AddAnalysisSources`), `hmi_references`
+  (`HmiCrossReferenceSources`) and the library update edges (`AddLibraryUpdateReferenceEdges`) read `UnderlyingObject`
+  or `ReferencedAs`, `AddAnalysisSources` on every source, member sources included. `call_graph` on `XrBig` and `XrHw`
+  answered in r3 and r5, which proves no more than the headless `xref_query` runs did. Changed offline the same day
+  (next section).
+
+## The other readers (offline, later on 8 December)
+
+The three readers no longer read a link themselves. They ask through two helpers, `CrossReferenceSourceObject` and
+`CrossReferenceTargetObject`, which read only after TIA's text shows an object behind it:
+
+- a source only at the top of its walk, which is the queried block or type itself (`hmi_references` also asks nested
+  HMI sources, but never below a PLC provider or a PLC object);
+- a source or reference only when its name is no member, local, operand or element text (`"DB".x`, `#x`, `%…`, `x[i]`).
+
+`Location.ReferencedAs` is not read at all.
+
+The texts of the runs above decide what stays. The DB sources (`XrHw`, `%DB4`), the block references (`XrHwUse`,
+`%FC246`) and the type references (`XrUnit`) keep their object. The member sources, which had none, are no longer asked.
+The IL guard now allows each helper its one read and nothing else. Against a worker built from `a6fb0d91` it lists
+exactly the reads of the three walkers; against the changed worker it passes. Offline only: the native comparison of
+both workers is a [TODO](../TODO.md#tia-crash-on-a-whole-db-cross-reference-query-3-december) item. No run here
+looked at a walk over an FC or a whole PLC, so it is not known whether TIA gave an object to a member-text reference
+there.
 
 ## Siemens
 

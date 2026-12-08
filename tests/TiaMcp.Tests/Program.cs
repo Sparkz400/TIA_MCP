@@ -21,7 +21,7 @@ internal static partial class Program
             try
             {
                 WorkerSafetyGuard.Verify(args[1]);
-                Console.WriteLine("PASS Compiled worker keeps discovery/attachment descriptors disposal-free, isolates closure of its own qualification Portal and contains no Classic GraphicList.Export call, no Siemens.Engineering.Safety call beyond reads, login, logoff, printout and F-I/O status block generation (no call that sets or revokes a safety password or writes a safety setting) and no cross-reference UnderlyingObject/ReferencedAs read outside the listed readers. No Siemens assembly was loaded.");
+                Console.WriteLine("PASS Compiled worker keeps discovery/attachment descriptors disposal-free, isolates closure of its own qualification Portal and contains no Classic GraphicList.Export call, no Siemens.Engineering.Safety call beyond reads, login, logoff, printout and F-I/O status block generation (no call that sets or revokes a safety password or writes a safety setting) and no cross-reference UnderlyingObject read outside the two text-guarded helpers (no ReferencedAs read at all). No Siemens assembly was loaded.");
                 return 0;
             }
             catch (Exception exception)
@@ -478,6 +478,7 @@ internal static partial class Program
             ("Cross-reference member filter refuses invalid member paths", CrossReferenceMemberFilterTests.InvalidMemberPathsAreRefused),
             ("Cross-reference member filter finds array elements under qualified native source names", CrossReferenceMemberFilterTests.QualifiedNativeSourceNamesFindArrayElements),
             ("Cross-reference member filter needs a source of the member before an empty result is complete", CrossReferenceMemberFilterTests.EmptyResultsNeedTheMemberSeen),
+            ("Cross-reference member, local, operand and element texts name no engineering object", CrossReferenceMemberFilterTests.MemberTextNamesNoObject),
             ("Software object filter matches group chains from the top of each area", SoftwareObjectFilterTests.GroupChainsMatchFromTheTopOfEachArea),
             ("Software object filter matches full group paths and name prefixes", SoftwareObjectFilterTests.FullGroupPathsAndNamePrefixes),
             ("Software group paths have their own bound and are omitted with include", SoftwareObjectFilterTests.GroupPathsHaveTheirOwnBound),
