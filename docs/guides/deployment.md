@@ -65,8 +65,9 @@ Low label at Low integrity, so a Host and worker from such a bundle run at Low. 
 Low the Openness `TiaPortal.GetProcesses()` returns no process: `tia_discover` lists no TIA Portal although one is
 running, while the same worker started at Medium lists it.
 
-The label is fixed when a file is created. Moving an existing bundle within the same drive keeps it, so package
-again (or extract the ZIP) at the destination instead of moving a bundle out of the checkout. Every new location
+A file keeps the label it inherited until inheritance is reapplied. Moving an existing bundle within the same drive
+keeps the Low label (a copy or an extracted ZIP takes the destination's), so package again or extract the ZIP at the
+destination instead of moving a bundle out of the checkout. Every new location
 needs the elevated `Setup-TiaMcp.ps1` again, because the Openness registration names the worker's path
 ([setup and approved updates](openness-application-registration.md#setup-and-approved-updates)), and a client
 configuration that points at the new bundle.
