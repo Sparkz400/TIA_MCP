@@ -2,7 +2,7 @@
 
 Current deployment/reliability work and its exact evidence are tracked in [deployment-reliability-status.md](../verification/deployment-reliability-status.md). New releases use isolated source builds and write `<bundle>.mcp.json` beside the immutable bundle; regenerate that external configuration after relocation. The detailed launch/verification procedure is in [remote-qualification.md](remote-qualification.md).
 
-Run `scripts/Package.ps1` to produce a versioned bundle and ZIP under `artifacts/releases`, named `tia-mcp-v21-<version>_<UTC time>_<id>` (`tia-mcp-offline-…` with `-Offline`); `<version>` is the product version from `Directory.Build.props`, which `manifest.json` records as `productVersion` and `Verify-TiaMcpBundle.ps1` checks against the bundled Host. `<id>` is random, not a commit: the manifest records the commit the isolated build copied as `sourceCommit`, with `sourceTreeDirty` true when the working tree had changes beside it (both null without git), and `host_build_identity` reports them. It contains the MCP host, isolated engineering/simulator workers, launcher, configuration generator, dependency license notices and SHA-256 manifest. Siemens binaries and licenses are excluded. Copy or extract the entire bundle to the Windows machine running TIA V21.
+Run `scripts/Package.ps1` to produce a versioned bundle and ZIP under `%LOCALAPPDATA%\TiaMcp\releases` (`artifacts/releases` of the checkout with `-Offline`; `-OutputRoot <folder>` chooses another folder, see [where bundles are written](#where-bundles-are-written)), named `tia-mcp-v21-<version>_<UTC time>_<id>` (`tia-mcp-offline-…` with `-Offline`); `<version>` is the product version from `Directory.Build.props`, which `manifest.json` records as `productVersion` and `Verify-TiaMcpBundle.ps1` checks against the bundled Host. `<id>` is random, not a commit: the manifest records the commit the isolated build copied as `sourceCommit`, with `sourceTreeDirty` true when the working tree had changes beside it (both null without git), and `host_build_identity` reports them. It contains the MCP host, isolated engineering/simulator workers, launcher, configuration generator, dependency license notices and SHA-256 manifest. Siemens binaries and licenses are excluded. Copy or extract the entire bundle to the Windows machine running TIA V21.
 
 That full bundle requires the Siemens SDK build environment. On a workstation
 with no Siemens products, use the [Host-only build and offline workflows](../../README.md#working-without-any-siemens-installation).
@@ -49,6 +49,28 @@ python .\scripts\run_conformance.py --live --phase engineering --host 'C:\TiaMcp
 Keep each run's reports, exact manifest snapshots and referenced native checkpoints together. The v0.3 package smoke report is `artifacts/package-smoke-v03.json`; the earlier `artifacts/package-smoke.json` remains historical v0.2 evidence.
 
 Every MCP client connection owns separate workers and session state. Do not point concurrent editing clients at the same project. Bridge interruptions have uncertain outcomes and are never replayed automatically; inspect the change journal and TIA state before resuming.
+
+## Where bundles are written
+
+`Package.ps1` writes the bundle, its `.zip`, `.zip.sha256` and `.mcp.json` into one folder. An engineering bundle
+goes to `%LOCALAPPDATA%\TiaMcp\releases` by default, next to the `%LOCALAPPDATA%\TiaMcp\artifacts` that
+`Start-TiaMcp.ps1` uses; a portable bundle (`-Offline`) stays in the checkout's `artifacts/releases`, where CI and the
+release workflow collect it. `-OutputRoot <folder>` overrides both; a relative path is taken from the current
+PowerShell location.
+
+The engineering bundle is kept out of the checkout because of Windows integrity levels. Sandboxed tools can give
+their working folder an explicit Low mandatory label (`icacls <checkout>` shows `Mandatory Label\Low Mandatory
+Level:(OI)(CI)(NW)`), and files created below it inherit that label. Windows starts an executable that carries a
+Low label at Low integrity, so a Host and worker from such a bundle run at Low. TIA Portal runs at Medium, and from
+Low the Openness `TiaPortal.GetProcesses()` returns no process: `tia_discover` lists no TIA Portal although one is
+running, while the same worker started at Medium lists it.
+
+A file keeps the label it inherited until inheritance is reapplied. Moving an existing bundle within the same drive
+keeps the Low label (a copy or an extracted ZIP takes the destination's), so package again or extract the ZIP at the
+destination instead of moving a bundle out of the checkout. Every new location
+needs the elevated `Setup-TiaMcp.ps1` again, because the Openness registration names the worker's path
+([setup and approved updates](openness-application-registration.md#setup-and-approved-updates)), and a client
+configuration that points at the new bundle.
 
 ## Host options
 
