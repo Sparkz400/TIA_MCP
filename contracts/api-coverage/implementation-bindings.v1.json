@@ -297,8 +297,8 @@
     },
     {
       "path": "contracts/feature-catalog.v1.json",
-      "sha256": "6438f2fcbf5c269a39389f726024967b96c9d98bb3988a47753b8b549eb4f140",
-      "bytes": 1998906
+      "sha256": "80d54c6cab1de12b7814cc6c5d4a426ac73781bd283c7afd82be784edd134107",
+      "bytes": 1999653
     },
     {
       "path": "contracts/fixture-manifest.schema.json",
@@ -437,8 +437,8 @@
     },
     {
       "path": "contracts/mcp-surface.v1.json",
-      "sha256": "69587030f47f2e94eec0aae6f18f2efe3e5136da87c048356a74df29925cb398",
-      "bytes": 1240840
+      "sha256": "b5817daba84afb2442385d64f8a1dc39fb54173674132b37fbcede3873f4a1b8",
+      "bytes": 1241437
     },
     {
       "path": "contracts/multiuser-observations.v1.schema.json",
@@ -2091,6 +2091,11 @@
       "bytes": 10774
     },
     {
+      "path": "src/TiaMcp.Host/MemoryWriterScan.cs",
+      "sha256": "7837ded7d68771432624b4a1ab56325bb608efc9d2c5676fa9c9ee3d51093e18",
+      "bytes": 38033
+    },
+    {
       "path": "src/TiaMcp.Host/MultiuserTools.cs",
       "sha256": "d68dec57c6e3b0d769780cd0efa0b71c970f6404998f0ebd51d0651bbe3531c4",
       "bytes": 1853
@@ -2327,8 +2332,8 @@
     },
     {
       "path": "src/TiaMcp.Host/TiaTools.cs",
-      "sha256": "0bf1469d78ea5e941faa547313ebc00e419f65270305f6c3d83b8201becc6a2a",
-      "bytes": 27551
+      "sha256": "851d1d49d2789a6c9589b586fa01a343031980a69666e7ff2ad642bd29b649d3",
+      "bytes": 30921
     },
     {
       "path": "src/TiaMcp.Host/TiaVersionSurface.cs",
@@ -2357,8 +2362,8 @@
     },
     {
       "path": "src/TiaMcp.Host/ToolTitles.cs",
-      "sha256": "3a0ae38abe15fc3b1750fd7795d385895417baacdd66986396675d9e2d224e52",
-      "bytes": 22910
+      "sha256": "8c8f86140188a10e23930d973eff1997366a87cb91c3757f5a07efb40fa2dcc0",
+      "bytes": 22911
     },
     {
       "path": "src/TiaMcp.Host/TranslationNativeTools.cs",
@@ -4224,22 +4229,22 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Limit",
-          "line": 316,
-          "endLine": 316,
+          "line": 349,
+          "endLine": 349,
           "sha256": "0096e9361f45e5d2ea9605045391374791606d8f71e57deebf9a714b731942dd"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         }
       ],
@@ -4278,8 +4283,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -4313,8 +4318,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Limit",
-          "line": 316,
-          "endLine": 316,
+          "line": 349,
+          "endLine": 349,
           "sha256": "0096e9361f45e5d2ea9605045391374791606d8f71e57deebf9a714b731942dd"
         }
       ],
@@ -6379,8 +6384,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         },
         {
@@ -10031,15 +10036,15 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Result",
-          "line": 314,
-          "endLine": 314,
+          "line": 347,
+          "endLine": 347,
           "sha256": "fe1b0e0414c25d5efb6a1af924effd9efe638eb2364b37fd14431fd775d1fb0c"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         },
         {
@@ -10352,8 +10357,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         },
         {
@@ -10380,8 +10385,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Result",
-          "line": 314,
-          "endLine": 314,
+          "line": 347,
+          "endLine": 347,
           "sha256": "fe1b0e0414c25d5efb6a1af924effd9efe638eb2364b37fd14431fd775d1fb0c"
         },
         {
@@ -10445,22 +10450,22 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Limit",
-          "line": 316,
-          "endLine": 316,
+          "line": 349,
+          "endLine": 349,
           "sha256": "0096e9361f45e5d2ea9605045391374791606d8f71e57deebf9a714b731942dd"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         }
       ],
@@ -10499,8 +10504,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -10534,8 +10539,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Limit",
-          "line": 316,
-          "endLine": 316,
+          "line": 349,
+          "endLine": 349,
           "sha256": "0096e9361f45e5d2ea9605045391374791606d8f71e57deebf9a714b731942dd"
         }
       ],
@@ -10576,43 +10581,43 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "WithoutLargeXml",
-          "line": 251,
-          "endLine": 267,
+          "line": 284,
+          "endLine": 300,
           "sha256": "045c808371375bc32d4160cc883a19883166977640b8f53d4beb2194563fc11f"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "WithoutLargeSourceText",
-          "line": 271,
-          "endLine": 287,
+          "line": 304,
+          "endLine": 320,
           "sha256": "2d12feb5752da3e7aa02cd87dd46b7d14cd2c0e58b2a107c5490a2a2a825b9c2"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Result",
-          "line": 314,
-          "endLine": 314,
+          "line": 347,
+          "endLine": 347,
           "sha256": "fe1b0e0414c25d5efb6a1af924effd9efe638eb2364b37fd14431fd775d1fb0c"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "RequireBlock",
-          "line": 317,
-          "endLine": 321,
+          "line": 350,
+          "endLine": 354,
           "sha256": "aa9fbd1da13505d594bf86713bab001083317076f5760889db998124548b9efa"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         }
       ],
@@ -10651,8 +10656,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -10707,15 +10712,15 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "RequireBlock",
-          "line": 317,
-          "endLine": 321,
+          "line": 350,
+          "endLine": 354,
           "sha256": "aa9fbd1da13505d594bf86713bab001083317076f5760889db998124548b9efa"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "WithoutLargeXml",
-          "line": 251,
-          "endLine": 267,
+          "line": 284,
+          "endLine": 300,
           "sha256": "045c808371375bc32d4160cc883a19883166977640b8f53d4beb2194563fc11f"
         }
       ],
@@ -10751,22 +10756,22 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Limit",
-          "line": 316,
-          "endLine": 316,
+          "line": 349,
+          "endLine": 349,
           "sha256": "0096e9361f45e5d2ea9605045391374791606d8f71e57deebf9a714b731942dd"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         }
       ],
@@ -10805,8 +10810,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -10840,8 +10845,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Limit",
-          "line": 316,
-          "endLine": 316,
+          "line": 349,
+          "endLine": 349,
           "sha256": "0096e9361f45e5d2ea9605045391374791606d8f71e57deebf9a714b731942dd"
         }
       ],
@@ -10900,29 +10905,29 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Result",
-          "line": 314,
-          "endLine": 314,
+          "line": 347,
+          "endLine": 347,
           "sha256": "fe1b0e0414c25d5efb6a1af924effd9efe638eb2364b37fd14431fd775d1fb0c"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Limit",
-          "line": 316,
-          "endLine": 316,
+          "line": 349,
+          "endLine": 349,
           "sha256": "0096e9361f45e5d2ea9605045391374791606d8f71e57deebf9a714b731942dd"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         }
       ],
@@ -10975,8 +10980,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -11220,8 +11225,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Limit",
-          "line": 316,
-          "endLine": 316,
+          "line": 349,
+          "endLine": 349,
           "sha256": "0096e9361f45e5d2ea9605045391374791606d8f71e57deebf9a714b731942dd"
         },
         {
@@ -11430,8 +11435,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Result",
-          "line": 314,
-          "endLine": 314,
+          "line": 347,
+          "endLine": 347,
           "sha256": "fe1b0e0414c25d5efb6a1af924effd9efe638eb2364b37fd14431fd775d1fb0c"
         },
         {
@@ -11474,22 +11479,22 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Limit",
-          "line": 316,
-          "endLine": 316,
+          "line": 349,
+          "endLine": 349,
           "sha256": "0096e9361f45e5d2ea9605045391374791606d8f71e57deebf9a714b731942dd"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         }
       ],
@@ -11528,8 +11533,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -11563,8 +11568,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Limit",
-          "line": 316,
-          "endLine": 316,
+          "line": 349,
+          "endLine": 349,
           "sha256": "0096e9361f45e5d2ea9605045391374791606d8f71e57deebf9a714b731942dd"
         }
       ],
@@ -11615,22 +11620,22 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Result",
-          "line": 314,
-          "endLine": 314,
+          "line": 347,
+          "endLine": 347,
           "sha256": "fe1b0e0414c25d5efb6a1af924effd9efe638eb2364b37fd14431fd775d1fb0c"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         }
       ],
@@ -11669,8 +11674,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -11727,22 +11732,22 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Limit",
-          "line": 316,
-          "endLine": 316,
+          "line": 349,
+          "endLine": 349,
           "sha256": "0096e9361f45e5d2ea9605045391374791606d8f71e57deebf9a714b731942dd"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         }
       ],
@@ -11781,8 +11786,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -11816,8 +11821,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Limit",
-          "line": 316,
-          "endLine": 316,
+          "line": 349,
+          "endLine": 349,
           "sha256": "0096e9361f45e5d2ea9605045391374791606d8f71e57deebf9a714b731942dd"
         }
       ],
@@ -11868,8 +11873,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Result",
-          "line": 314,
-          "endLine": 314,
+          "line": 347,
+          "endLine": 347,
           "sha256": "fe1b0e0414c25d5efb6a1af924effd9efe638eb2364b37fd14431fd775d1fb0c"
         },
         {
@@ -11896,8 +11901,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         },
         {
@@ -11917,8 +11922,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         }
       ],
@@ -11988,15 +11993,15 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         }
       ],
@@ -12035,8 +12040,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -12096,8 +12101,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Result",
-          "line": 314,
-          "endLine": 314,
+          "line": 347,
+          "endLine": 347,
           "sha256": "fe1b0e0414c25d5efb6a1af924effd9efe638eb2364b37fd14431fd775d1fb0c"
         },
         {
@@ -12117,15 +12122,15 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         }
       ],
@@ -12164,8 +12169,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -13257,22 +13262,22 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Limit",
-          "line": 316,
-          "endLine": 316,
+          "line": 349,
+          "endLine": 349,
           "sha256": "0096e9361f45e5d2ea9605045391374791606d8f71e57deebf9a714b731942dd"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         }
       ],
@@ -13311,8 +13316,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -13346,8 +13351,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Limit",
-          "line": 316,
-          "endLine": 316,
+          "line": 349,
+          "endLine": 349,
           "sha256": "0096e9361f45e5d2ea9605045391374791606d8f71e57deebf9a714b731942dd"
         }
       ],
@@ -16174,8 +16179,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         },
         {
@@ -16652,8 +16657,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         },
         {
@@ -17059,8 +17064,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         },
         {
@@ -17384,8 +17389,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         },
         {
@@ -17962,8 +17967,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Result",
-          "line": 314,
-          "endLine": 314,
+          "line": 347,
+          "endLine": 347,
           "sha256": "fe1b0e0414c25d5efb6a1af924effd9efe638eb2364b37fd14431fd775d1fb0c"
         },
         {
@@ -18150,8 +18155,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Result",
-          "line": 314,
-          "endLine": 314,
+          "line": 347,
+          "endLine": 347,
           "sha256": "fe1b0e0414c25d5efb6a1af924effd9efe638eb2364b37fd14431fd775d1fb0c"
         },
         {
@@ -18302,8 +18307,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Result",
-          "line": 314,
-          "endLine": 314,
+          "line": 347,
+          "endLine": 347,
           "sha256": "fe1b0e0414c25d5efb6a1af924effd9efe638eb2364b37fd14431fd775d1fb0c"
         }
       ],
@@ -18469,8 +18474,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Result",
-          "line": 314,
-          "endLine": 314,
+          "line": 347,
+          "endLine": 347,
           "sha256": "fe1b0e0414c25d5efb6a1af924effd9efe638eb2364b37fd14431fd775d1fb0c"
         },
         {
@@ -18776,8 +18781,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Result",
-          "line": 314,
-          "endLine": 314,
+          "line": 347,
+          "endLine": 347,
           "sha256": "fe1b0e0414c25d5efb6a1af924effd9efe638eb2364b37fd14431fd775d1fb0c"
         },
         {
@@ -19348,8 +19353,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Result",
-          "line": 314,
-          "endLine": 314,
+          "line": 347,
+          "endLine": 347,
           "sha256": "fe1b0e0414c25d5efb6a1af924effd9efe638eb2364b37fd14431fd775d1fb0c"
         },
         {
@@ -19430,8 +19435,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Result",
-          "line": 314,
-          "endLine": 314,
+          "line": 347,
+          "endLine": 347,
           "sha256": "fe1b0e0414c25d5efb6a1af924effd9efe638eb2364b37fd14431fd775d1fb0c"
         }
       ],
@@ -20324,8 +20329,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Result",
-          "line": 314,
-          "endLine": 314,
+          "line": 347,
+          "endLine": 347,
           "sha256": "fe1b0e0414c25d5efb6a1af924effd9efe638eb2364b37fd14431fd775d1fb0c"
         },
         {
@@ -21942,8 +21947,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Result",
-          "line": 314,
-          "endLine": 314,
+          "line": 347,
+          "endLine": 347,
           "sha256": "fe1b0e0414c25d5efb6a1af924effd9efe638eb2364b37fd14431fd775d1fb0c"
         },
         {
@@ -22360,8 +22365,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Limit",
-          "line": 316,
-          "endLine": 316,
+          "line": 349,
+          "endLine": 349,
           "sha256": "0096e9361f45e5d2ea9605045391374791606d8f71e57deebf9a714b731942dd"
         },
         {
@@ -22374,15 +22379,15 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         }
       ],
@@ -22421,8 +22426,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -22463,8 +22468,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Limit",
-          "line": 316,
-          "endLine": 316,
+          "line": 349,
+          "endLine": 349,
           "sha256": "0096e9361f45e5d2ea9605045391374791606d8f71e57deebf9a714b731942dd"
         }
       ],
@@ -23501,15 +23506,15 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         }
       ],
@@ -23548,8 +23553,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -23591,15 +23596,15 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         }
       ],
@@ -23638,8 +23643,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -23692,15 +23697,15 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         }
       ],
@@ -23739,8 +23744,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -23971,8 +23976,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Result",
-          "line": 314,
-          "endLine": 314,
+          "line": 347,
+          "endLine": 347,
           "sha256": "fe1b0e0414c25d5efb6a1af924effd9efe638eb2364b37fd14431fd775d1fb0c"
         }
       ],
@@ -24002,8 +24007,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Result",
-          "line": 314,
-          "endLine": 314,
+          "line": 347,
+          "endLine": 347,
           "sha256": "fe1b0e0414c25d5efb6a1af924effd9efe638eb2364b37fd14431fd775d1fb0c"
         },
         {
@@ -24047,15 +24052,15 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         }
       ],
@@ -24094,8 +24099,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -25464,22 +25469,22 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Limit",
-          "line": 316,
-          "endLine": 316,
+          "line": 349,
+          "endLine": 349,
           "sha256": "0096e9361f45e5d2ea9605045391374791606d8f71e57deebf9a714b731942dd"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         }
       ],
@@ -25518,8 +25523,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -25553,8 +25558,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Limit",
-          "line": 316,
-          "endLine": 316,
+          "line": 349,
+          "endLine": 349,
           "sha256": "0096e9361f45e5d2ea9605045391374791606d8f71e57deebf9a714b731942dd"
         }
       ],
@@ -25589,15 +25594,15 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         }
       ],
@@ -25636,8 +25641,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -25680,22 +25685,22 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Limit",
-          "line": 316,
-          "endLine": 316,
+          "line": 349,
+          "endLine": 349,
           "sha256": "0096e9361f45e5d2ea9605045391374791606d8f71e57deebf9a714b731942dd"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         }
       ],
@@ -25734,8 +25739,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -25769,8 +25774,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Limit",
-          "line": 316,
-          "endLine": 316,
+          "line": 349,
+          "endLine": 349,
           "sha256": "0096e9361f45e5d2ea9605045391374791606d8f71e57deebf9a714b731942dd"
         }
       ],
@@ -25805,15 +25810,15 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         }
       ],
@@ -25852,8 +25857,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -25903,15 +25908,15 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         }
       ],
@@ -25950,8 +25955,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -26015,15 +26020,15 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         }
       ],
@@ -26062,8 +26067,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -26127,15 +26132,15 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         }
       ],
@@ -26174,8 +26179,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -26239,15 +26244,15 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         }
       ],
@@ -26286,8 +26291,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -27353,15 +27358,15 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         }
       ],
@@ -27400,8 +27405,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -27465,15 +27470,15 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         }
       ],
@@ -27512,8 +27517,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -27577,15 +27582,15 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         }
       ],
@@ -27624,8 +27629,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -28249,6 +28254,13 @@
           "sha256": "d3f6b5de55a854a74a50aa69f7b875afb5ac98d931e85825e4a9279fe8977b04"
         },
         {
+          "path": "src/TiaMcp.Host/MemoryWriterScan.cs",
+          "name": "Report",
+          "line": 435,
+          "endLine": 561,
+          "sha256": "96d07b5289c839fabec8857b72b44e31eb2f14d9a86a6769330932a363b8612d"
+        },
+        {
           "path": "src/TiaMcp.Host/TagUsageScan.cs",
           "name": "Report",
           "line": 138,
@@ -28289,22 +28301,22 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Limit",
-          "line": 316,
-          "endLine": 316,
+          "line": 349,
+          "endLine": 349,
           "sha256": "0096e9361f45e5d2ea9605045391374791606d8f71e57deebf9a714b731942dd"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         }
       ],
@@ -28343,8 +28355,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -28378,8 +28390,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Limit",
-          "line": 316,
-          "endLine": 316,
+          "line": 349,
+          "endLine": 349,
           "sha256": "0096e9361f45e5d2ea9605045391374791606d8f71e57deebf9a714b731942dd"
         }
       ],
@@ -28414,15 +28426,15 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         }
       ],
@@ -28461,8 +28473,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -28504,15 +28516,15 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         }
       ],
@@ -28551,8 +28563,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -28602,15 +28614,15 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         }
       ],
@@ -28649,8 +28661,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -28711,15 +28723,15 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         }
       ],
@@ -28758,8 +28770,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -28990,15 +29002,15 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         }
       ],
@@ -29037,8 +29049,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -29092,15 +29104,15 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         }
       ],
@@ -29139,8 +29151,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -29395,8 +29407,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Result",
-          "line": 314,
-          "endLine": 314,
+          "line": 347,
+          "endLine": 347,
           "sha256": "fe1b0e0414c25d5efb6a1af924effd9efe638eb2364b37fd14431fd775d1fb0c"
         },
         {
@@ -29409,15 +29421,15 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         }
       ],
@@ -29456,8 +29468,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -29687,8 +29699,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Result",
-          "line": 314,
-          "endLine": 314,
+          "line": 347,
+          "endLine": 347,
           "sha256": "fe1b0e0414c25d5efb6a1af924effd9efe638eb2364b37fd14431fd775d1fb0c"
         },
         {
@@ -31162,15 +31174,15 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         }
       ],
@@ -31209,8 +31221,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -31449,15 +31461,15 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         }
       ],
@@ -31496,8 +31508,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -32556,15 +32568,15 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         }
       ],
@@ -32603,8 +32615,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -33582,8 +33594,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Result",
-          "line": 314,
-          "endLine": 314,
+          "line": 347,
+          "endLine": 347,
           "sha256": "fe1b0e0414c25d5efb6a1af924effd9efe638eb2364b37fd14431fd775d1fb0c"
         }
       ],
@@ -33867,8 +33879,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Result",
-          "line": 314,
-          "endLine": 314,
+          "line": 347,
+          "endLine": 347,
           "sha256": "fe1b0e0414c25d5efb6a1af924effd9efe638eb2364b37fd14431fd775d1fb0c"
         },
         {
@@ -33918,22 +33930,22 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Limit",
-          "line": 316,
-          "endLine": 316,
+          "line": 349,
+          "endLine": 349,
           "sha256": "0096e9361f45e5d2ea9605045391374791606d8f71e57deebf9a714b731942dd"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         }
       ],
@@ -33972,8 +33984,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -34007,8 +34019,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Limit",
-          "line": 316,
-          "endLine": 316,
+          "line": 349,
+          "endLine": 349,
           "sha256": "0096e9361f45e5d2ea9605045391374791606d8f71e57deebf9a714b731942dd"
         }
       ],
@@ -34398,22 +34410,22 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Limit",
-          "line": 316,
-          "endLine": 316,
+          "line": 349,
+          "endLine": 349,
           "sha256": "0096e9361f45e5d2ea9605045391374791606d8f71e57deebf9a714b731942dd"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         }
       ],
@@ -34452,8 +34464,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -34487,8 +34499,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Limit",
-          "line": 316,
-          "endLine": 316,
+          "line": 349,
+          "endLine": 349,
           "sha256": "0096e9361f45e5d2ea9605045391374791606d8f71e57deebf9a714b731942dd"
         }
       ],
@@ -34524,22 +34536,22 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Limit",
-          "line": 316,
-          "endLine": 316,
+          "line": 349,
+          "endLine": 349,
           "sha256": "0096e9361f45e5d2ea9605045391374791606d8f71e57deebf9a714b731942dd"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         }
       ],
@@ -34578,8 +34590,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -34613,8 +34625,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Limit",
-          "line": 316,
-          "endLine": 316,
+          "line": 349,
+          "endLine": 349,
           "sha256": "0096e9361f45e5d2ea9605045391374791606d8f71e57deebf9a714b731942dd"
         }
       ],
@@ -34650,22 +34662,22 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Limit",
-          "line": 316,
-          "endLine": 316,
+          "line": 349,
+          "endLine": 349,
           "sha256": "0096e9361f45e5d2ea9605045391374791606d8f71e57deebf9a714b731942dd"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         }
       ],
@@ -34704,8 +34716,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -34739,8 +34751,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Limit",
-          "line": 316,
-          "endLine": 316,
+          "line": 349,
+          "endLine": 349,
           "sha256": "0096e9361f45e5d2ea9605045391374791606d8f71e57deebf9a714b731942dd"
         }
       ],
@@ -34780,15 +34792,15 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Result",
-          "line": 314,
-          "endLine": 314,
+          "line": 347,
+          "endLine": 347,
           "sha256": "fe1b0e0414c25d5efb6a1af924effd9efe638eb2364b37fd14431fd775d1fb0c"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         }
       ],
@@ -35087,8 +35099,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         },
         {
@@ -35115,8 +35127,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Result",
-          "line": 314,
-          "endLine": 314,
+          "line": 347,
+          "endLine": 347,
           "sha256": "fe1b0e0414c25d5efb6a1af924effd9efe638eb2364b37fd14431fd775d1fb0c"
         }
       ],
@@ -35151,15 +35163,15 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         }
       ],
@@ -35198,8 +35210,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -35243,22 +35255,22 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Limit",
-          "line": 316,
-          "endLine": 316,
+          "line": 349,
+          "endLine": 349,
           "sha256": "0096e9361f45e5d2ea9605045391374791606d8f71e57deebf9a714b731942dd"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         }
       ],
@@ -35297,8 +35309,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -35332,8 +35344,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Limit",
-          "line": 316,
-          "endLine": 316,
+          "line": 349,
+          "endLine": 349,
           "sha256": "0096e9361f45e5d2ea9605045391374791606d8f71e57deebf9a714b731942dd"
         }
       ],
@@ -35410,8 +35422,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -35501,8 +35513,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -35536,8 +35548,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Limit",
-          "line": 316,
-          "endLine": 316,
+          "line": 349,
+          "endLine": 349,
           "sha256": "0096e9361f45e5d2ea9605045391374791606d8f71e57deebf9a714b731942dd"
         }
       ],
@@ -35613,8 +35625,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -35696,8 +35708,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -35740,15 +35752,15 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         }
       ],
@@ -35787,8 +35799,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -35842,15 +35854,15 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         }
       ],
@@ -35889,8 +35901,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -36101,13 +36113,14 @@
         "path": "src/TiaMcp.Host/TiaTools.cs",
         "name": "PlcTagUsage",
         "line": 217,
-        "endLine": 247,
-        "sha256": "147d4eeca27c90158d3ed705146365e38e8bdb80bc1084d7c9de87db915f293f"
+        "endLine": 280,
+        "sha256": "fb4b98ddd0b782949ebb53d647af9641018b42e373236347914aaa4f4ffe62f9"
       },
       "bridgeOperations": [
         "software_inspect"
       ],
       "localCallNames": [
+        "Add",
         "AddRange",
         "CallAsync",
         "Count",
@@ -36121,36 +36134,39 @@
         "McpException",
         "Report",
         "Result",
+        "Scan",
         "Select",
         "StartsWith",
         "Tags",
         "ThrowIfCancellationRequested",
         "ToArray",
         "ToJsonString",
+        "ToLowerInvariant",
         "TryGetProperty",
         "Uses",
-        "Where"
+        "Where",
+        "var"
       ],
       "hostDelegationAnchors": [
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "PlcTagUsage",
           "line": 217,
-          "endLine": 247,
-          "sha256": "147d4eeca27c90158d3ed705146365e38e8bdb80bc1084d7c9de87db915f293f"
+          "endLine": 280,
+          "sha256": "fb4b98ddd0b782949ebb53d647af9641018b42e373236347914aaa4f4ffe62f9"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Result",
-          "line": 314,
-          "endLine": 314,
+          "line": 347,
+          "endLine": 347,
           "sha256": "fe1b0e0414c25d5efb6a1af924effd9efe638eb2364b37fd14431fd775d1fb0c"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         }
       ],
@@ -36165,6 +36181,97 @@
         }
       ],
       "localHandlers": [
+        {
+          "path": "src/TiaMcp.Core/AutomationMl/AutomationMlDocument.cs",
+          "name": "Add",
+          "line": 252,
+          "endLine": 253,
+          "sha256": "e7b7e5dbc0677910f725f128204f5d1b7bb1bb021a3f89809117832bfd3d6eca"
+        },
+        {
+          "path": "src/TiaMcp.Core/Drives/DriveTelegramReview.cs",
+          "name": "Add",
+          "line": 9,
+          "endLine": 103,
+          "sha256": "4c5df45cee3d4ac7433e40a2b83673711e7320b87ec31b95c965d637ebc1e69a"
+        },
+        {
+          "path": "src/TiaMcp.Core/HmiComponents/HmiComponentConsumers.cs",
+          "name": "Add",
+          "line": 8,
+          "endLine": 90,
+          "sha256": "50358fc2f206299edd718983257b60a02487c05d3892ea1531b9fc826492dbd8"
+        },
+        {
+          "path": "src/TiaMcp.Core/HmiComponents/HmiComponentDependencyAssociations.cs",
+          "name": "Add",
+          "line": 11,
+          "endLine": 180,
+          "sha256": "1155931ee9abf02cc0628692b163b72ea8e6ba38e2dda7526439e23f087a2d25"
+        },
+        {
+          "path": "src/TiaMcp.Core/HmiComponents/HmiComponentDependencyImpacts.cs",
+          "name": "Add",
+          "line": 11,
+          "endLine": 99,
+          "sha256": "60f4045ef7985502e473a07ab353f779f3ddeb9be8335a922919cc92692b9b27"
+        },
+        {
+          "path": "src/TiaMcp.Core/HmiComponents/HmiComponentEffects.cs",
+          "name": "Add",
+          "line": 8,
+          "endLine": 76,
+          "sha256": "39cbc396f1ff337384e1cb17b840ac1934cb411024a2549b58f5ae4a917732b8"
+        },
+        {
+          "path": "src/TiaMcp.Core/HmiComponents/HmiComponentExpectations.cs",
+          "name": "Add",
+          "line": 13,
+          "endLine": 102,
+          "sha256": "f50b538de9c171981b79c4e77b9829cd6fe3d7e5e8b55d25fc50fdd3359d9167"
+        },
+        {
+          "path": "src/TiaMcp.Core/HmiComponents/HmiComponentLibraryAssociations.cs",
+          "name": "Add",
+          "line": 10,
+          "endLine": 79,
+          "sha256": "6715b2221b75d38af342456575650450b9251f30e052a42950b9888cfe0100bd"
+        },
+        {
+          "path": "src/TiaMcp.Core/PackageStore.cs",
+          "name": "Add",
+          "line": 558,
+          "endLine": 565,
+          "sha256": "f408ea8f1171a79a443f1e94043f7b9e5b41f71d349fd01d45846f24c8ed6901"
+        },
+        {
+          "path": "src/TiaMcp.Core/PhysicalRuntime/CaptureSegmentStore.cs",
+          "name": "Add",
+          "line": 296,
+          "endLine": 303,
+          "sha256": "73ada7cf8e9cb15dcdcaa5ecae827945f25565b4c23635de4e3caad202854e5d"
+        },
+        {
+          "path": "src/TiaMcp.Core/TechnologyObjects/TechnologyEncoderReview.cs",
+          "name": "Add",
+          "line": 10,
+          "endLine": 139,
+          "sha256": "4ba1dc766a2ad9fd97ef1240e8600f057377faad9efb1b376e5957ac8514c800"
+        },
+        {
+          "path": "src/TiaMcp.Core/TechnologyObjects/TechnologyProfileConsumers.cs",
+          "name": "Add",
+          "line": 9,
+          "endLine": 90,
+          "sha256": "45e64d7315ed91dd9ce99ea5d1f52177d4339bee3889d0f2a3b70e99ad494a8e"
+        },
+        {
+          "path": "src/TiaMcp.Host/Security/CredentialGuidance.cs",
+          "name": "Add",
+          "line": 30,
+          "endLine": 66,
+          "sha256": "8b9ae59730447455c46609587e5b284f4027bfd022862d880720e96fc97c2706"
+        },
         {
           "path": "src/TiaMcp.Core/BridgeClient.cs",
           "name": "CallAsync",
@@ -36217,8 +36324,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         },
         {
@@ -36299,6 +36406,13 @@
           "sha256": "d3f6b5de55a854a74a50aa69f7b875afb5ac98d931e85825e4a9279fe8977b04"
         },
         {
+          "path": "src/TiaMcp.Host/MemoryWriterScan.cs",
+          "name": "Report",
+          "line": 435,
+          "endLine": 561,
+          "sha256": "96d07b5289c839fabec8857b72b44e31eb2f14d9a86a6769330932a363b8612d"
+        },
+        {
           "path": "src/TiaMcp.Host/TagUsageScan.cs",
           "name": "Report",
           "line": 138,
@@ -36315,9 +36429,16 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Result",
-          "line": 314,
-          "endLine": 314,
+          "line": 347,
+          "endLine": 347,
           "sha256": "fe1b0e0414c25d5efb6a1af924effd9efe638eb2364b37fd14431fd775d1fb0c"
+        },
+        {
+          "path": "src/TiaMcp.Host/MemoryWriterScan.cs",
+          "name": "Scan",
+          "line": 185,
+          "endLine": 205,
+          "sha256": "e1c956716538cbd2e0b27e43e15c48cf7069834be5734c2eb18199093b8843c5"
         },
         {
           "path": "src/TiaMcp.Core/Diagnostics/DiagnosticSignalSelector.cs",
@@ -36346,6 +36467,13 @@
           "line": 28,
           "endLine": 35,
           "sha256": "b4f5fee475d151a049f17f65796841333cbfa2c332667203ab753329654e5ae4"
+        },
+        {
+          "path": "src/TiaMcp.Host/MemoryWriterScan.cs",
+          "name": "Tags",
+          "line": 67,
+          "endLine": 80,
+          "sha256": "dada5d261a2d6afb353ee95ce2e7fdb8eb3ad66089e19829731dda8cedd0a17a"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -36394,15 +36522,15 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         }
       ],
@@ -36441,8 +36569,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -36484,15 +36612,15 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         }
       ],
@@ -36531,8 +36659,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -36583,15 +36711,15 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         }
       ],
@@ -36630,8 +36758,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -36775,15 +36903,15 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         }
       ],
@@ -36822,8 +36950,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -36873,22 +37001,22 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Limit",
-          "line": 316,
-          "endLine": 316,
+          "line": 349,
+          "endLine": 349,
           "sha256": "0096e9361f45e5d2ea9605045391374791606d8f71e57deebf9a714b731942dd"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         }
       ],
@@ -36927,8 +37055,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -36962,8 +37090,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Limit",
-          "line": 316,
-          "endLine": 316,
+          "line": 349,
+          "endLine": 349,
           "sha256": "0096e9361f45e5d2ea9605045391374791606d8f71e57deebf9a714b731942dd"
         }
       ],
@@ -37501,15 +37629,15 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         }
       ],
@@ -37548,8 +37676,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -37599,15 +37727,15 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         }
       ],
@@ -37646,8 +37774,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -37690,22 +37818,22 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Limit",
-          "line": 316,
-          "endLine": 316,
+          "line": 349,
+          "endLine": 349,
           "sha256": "0096e9361f45e5d2ea9605045391374791606d8f71e57deebf9a714b731942dd"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         }
       ],
@@ -37744,8 +37872,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -37779,8 +37907,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Limit",
-          "line": 316,
-          "endLine": 316,
+          "line": 349,
+          "endLine": 349,
           "sha256": "0096e9361f45e5d2ea9605045391374791606d8f71e57deebf9a714b731942dd"
         }
       ],
@@ -37824,15 +37952,15 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         }
       ],
@@ -37871,8 +37999,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -37921,15 +38049,15 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         }
       ],
@@ -37968,8 +38096,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -39658,15 +39786,15 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         }
       ],
@@ -39705,8 +39833,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -42875,8 +43003,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         },
         {
@@ -45465,8 +45593,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -45584,8 +45712,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -50916,8 +51044,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -67807,22 +67935,22 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Limit",
-          "line": 316,
-          "endLine": 316,
+          "line": 349,
+          "endLine": 349,
           "sha256": "0096e9361f45e5d2ea9605045391374791606d8f71e57deebf9a714b731942dd"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         }
       ],
@@ -67861,8 +67989,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -67896,8 +68024,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Limit",
-          "line": 316,
-          "endLine": 316,
+          "line": 349,
+          "endLine": 349,
           "sha256": "0096e9361f45e5d2ea9605045391374791606d8f71e57deebf9a714b731942dd"
         }
       ],
@@ -67933,22 +68061,22 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Limit",
-          "line": 316,
-          "endLine": 316,
+          "line": 349,
+          "endLine": 349,
           "sha256": "0096e9361f45e5d2ea9605045391374791606d8f71e57deebf9a714b731942dd"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         }
       ],
@@ -67987,8 +68115,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -68022,8 +68150,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Limit",
-          "line": 316,
-          "endLine": 316,
+          "line": 349,
+          "endLine": 349,
           "sha256": "0096e9361f45e5d2ea9605045391374791606d8f71e57deebf9a714b731942dd"
         }
       ],
@@ -68059,22 +68187,22 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Limit",
-          "line": 316,
-          "endLine": 316,
+          "line": 349,
+          "endLine": 349,
           "sha256": "0096e9361f45e5d2ea9605045391374791606d8f71e57deebf9a714b731942dd"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         }
       ],
@@ -68113,8 +68241,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -68148,8 +68276,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Limit",
-          "line": 316,
-          "endLine": 316,
+          "line": 349,
+          "endLine": 349,
           "sha256": "0096e9361f45e5d2ea9605045391374791606d8f71e57deebf9a714b731942dd"
         }
       ],
@@ -68185,22 +68313,22 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Limit",
-          "line": 316,
-          "endLine": 316,
+          "line": 349,
+          "endLine": 349,
           "sha256": "0096e9361f45e5d2ea9605045391374791606d8f71e57deebf9a714b731942dd"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         }
       ],
@@ -68239,8 +68367,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -68274,8 +68402,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Limit",
-          "line": 316,
-          "endLine": 316,
+          "line": 349,
+          "endLine": 349,
           "sha256": "0096e9361f45e5d2ea9605045391374791606d8f71e57deebf9a714b731942dd"
         }
       ],
@@ -68823,8 +68951,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -68928,8 +69056,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -69034,8 +69162,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -69140,8 +69268,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -69237,8 +69365,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -69457,8 +69585,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -69563,8 +69691,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -69753,8 +69881,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -69943,8 +70071,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -70048,8 +70176,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -70154,8 +70282,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -70267,8 +70395,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -70372,8 +70500,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -70477,8 +70605,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -70575,8 +70703,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -70680,8 +70808,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -70871,8 +70999,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -70968,8 +71096,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -71158,8 +71286,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -71348,8 +71476,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -71391,15 +71519,15 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         }
       ],
@@ -71438,8 +71566,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -71481,15 +71609,15 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         }
       ],
@@ -71528,8 +71656,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -71571,15 +71699,15 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         }
       ],
@@ -71618,8 +71746,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -71662,15 +71790,15 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Result",
-          "line": 314,
-          "endLine": 314,
+          "line": 347,
+          "endLine": 347,
           "sha256": "fe1b0e0414c25d5efb6a1af924effd9efe638eb2364b37fd14431fd775d1fb0c"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         }
       ],
@@ -71700,8 +71828,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         },
         {
@@ -71770,8 +71898,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Result",
-          "line": 314,
-          "endLine": 314,
+          "line": 347,
+          "endLine": 347,
           "sha256": "fe1b0e0414c25d5efb6a1af924effd9efe638eb2364b37fd14431fd775d1fb0c"
         },
         {
@@ -71814,15 +71942,15 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         }
       ],
@@ -71861,8 +71989,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -71905,15 +72033,15 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Result",
-          "line": 314,
-          "endLine": 314,
+          "line": 347,
+          "endLine": 347,
           "sha256": "fe1b0e0414c25d5efb6a1af924effd9efe638eb2364b37fd14431fd775d1fb0c"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         }
       ],
@@ -71943,8 +72071,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         },
         {
@@ -71971,8 +72099,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Result",
-          "line": 314,
-          "endLine": 314,
+          "line": 347,
+          "endLine": 347,
           "sha256": "fe1b0e0414c25d5efb6a1af924effd9efe638eb2364b37fd14431fd775d1fb0c"
         },
         {
@@ -72163,22 +72291,22 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Limit",
-          "line": 316,
-          "endLine": 316,
+          "line": 349,
+          "endLine": 349,
           "sha256": "0096e9361f45e5d2ea9605045391374791606d8f71e57deebf9a714b731942dd"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         }
       ],
@@ -72217,8 +72345,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -72252,8 +72380,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Limit",
-          "line": 316,
-          "endLine": 316,
+          "line": 349,
+          "endLine": 349,
           "sha256": "0096e9361f45e5d2ea9605045391374791606d8f71e57deebf9a714b731942dd"
         }
       ],
@@ -73291,22 +73419,22 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Limit",
-          "line": 316,
-          "endLine": 316,
+          "line": 349,
+          "endLine": 349,
           "sha256": "0096e9361f45e5d2ea9605045391374791606d8f71e57deebf9a714b731942dd"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         }
       ],
@@ -73345,8 +73473,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -73380,8 +73508,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Limit",
-          "line": 316,
-          "endLine": 316,
+          "line": 349,
+          "endLine": 349,
           "sha256": "0096e9361f45e5d2ea9605045391374791606d8f71e57deebf9a714b731942dd"
         }
       ],
@@ -73416,15 +73544,15 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         }
       ],
@@ -73463,8 +73591,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -73514,15 +73642,15 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         }
       ],
@@ -73561,8 +73689,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -75616,22 +75744,22 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Limit",
-          "line": 316,
-          "endLine": 316,
+          "line": 349,
+          "endLine": 349,
           "sha256": "0096e9361f45e5d2ea9605045391374791606d8f71e57deebf9a714b731942dd"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         }
       ],
@@ -75670,8 +75798,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -75705,8 +75833,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Limit",
-          "line": 316,
-          "endLine": 316,
+          "line": 349,
+          "endLine": 349,
           "sha256": "0096e9361f45e5d2ea9605045391374791606d8f71e57deebf9a714b731942dd"
         }
       ],
@@ -75742,22 +75870,22 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Limit",
-          "line": 316,
-          "endLine": 316,
+          "line": 349,
+          "endLine": 349,
           "sha256": "0096e9361f45e5d2ea9605045391374791606d8f71e57deebf9a714b731942dd"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         }
       ],
@@ -75796,8 +75924,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -75831,8 +75959,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Limit",
-          "line": 316,
-          "endLine": 316,
+          "line": 349,
+          "endLine": 349,
           "sha256": "0096e9361f45e5d2ea9605045391374791606d8f71e57deebf9a714b731942dd"
         }
       ],
@@ -78186,22 +78314,22 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Limit",
-          "line": 316,
-          "endLine": 316,
+          "line": 349,
+          "endLine": 349,
           "sha256": "0096e9361f45e5d2ea9605045391374791606d8f71e57deebf9a714b731942dd"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         }
       ],
@@ -78240,8 +78368,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -78275,8 +78403,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Limit",
-          "line": 316,
-          "endLine": 316,
+          "line": 349,
+          "endLine": 349,
           "sha256": "0096e9361f45e5d2ea9605045391374791606d8f71e57deebf9a714b731942dd"
         }
       ],
@@ -78608,15 +78736,15 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         }
       ],
@@ -78655,8 +78783,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -78698,15 +78826,15 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         }
       ],
@@ -78745,8 +78873,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -78767,8 +78895,8 @@
       "host": {
         "path": "src/TiaMcp.Host/TiaTools.cs",
         "name": "CreateScratch",
-        "line": 300,
-        "endLine": 301,
+        "line": 333,
+        "endLine": 334,
         "sha256": "85e5a17f19e834ce2236d59f9177f550eb8be7a0cdb0aab61988d53a3a75db4e"
       },
       "bridgeOperations": [
@@ -78782,22 +78910,22 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "CreateScratch",
-          "line": 300,
-          "endLine": 301,
+          "line": 333,
+          "endLine": 334,
           "sha256": "85e5a17f19e834ce2236d59f9177f550eb8be7a0cdb0aab61988d53a3a75db4e"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         }
       ],
@@ -78836,8 +78964,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -78879,15 +79007,15 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         }
       ],
@@ -78926,8 +79054,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -78969,15 +79097,15 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         }
       ],
@@ -79016,8 +79144,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -79059,15 +79187,15 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         }
       ],
@@ -79106,8 +79234,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -79149,15 +79277,15 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         }
       ],
@@ -79196,8 +79324,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -79246,8 +79374,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Result",
-          "line": 314,
-          "endLine": 314,
+          "line": 347,
+          "endLine": 347,
           "sha256": "fe1b0e0414c25d5efb6a1af924effd9efe638eb2364b37fd14431fd775d1fb0c"
         }
       ],
@@ -79333,8 +79461,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Result",
-          "line": 314,
-          "endLine": 314,
+          "line": 347,
+          "endLine": 347,
           "sha256": "fe1b0e0414c25d5efb6a1af924effd9efe638eb2364b37fd14431fd775d1fb0c"
         }
       ],
@@ -79395,8 +79523,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Result",
-          "line": 314,
-          "endLine": 314,
+          "line": 347,
+          "endLine": 347,
           "sha256": "fe1b0e0414c25d5efb6a1af924effd9efe638eb2364b37fd14431fd775d1fb0c"
         },
         {
@@ -79492,8 +79620,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Result",
-          "line": 314,
-          "endLine": 314,
+          "line": 347,
+          "endLine": 347,
           "sha256": "fe1b0e0414c25d5efb6a1af924effd9efe638eb2364b37fd14431fd775d1fb0c"
         },
         {
@@ -79680,8 +79808,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Result",
-          "line": 314,
-          "endLine": 314,
+          "line": 347,
+          "endLine": 347,
           "sha256": "fe1b0e0414c25d5efb6a1af924effd9efe638eb2364b37fd14431fd775d1fb0c"
         },
         {
@@ -79828,8 +79956,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Result",
-          "line": 314,
-          "endLine": 314,
+          "line": 347,
+          "endLine": 347,
           "sha256": "fe1b0e0414c25d5efb6a1af924effd9efe638eb2364b37fd14431fd775d1fb0c"
         },
         {
@@ -85008,22 +85136,22 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Limit",
-          "line": 316,
-          "endLine": 316,
+          "line": 349,
+          "endLine": 349,
           "sha256": "0096e9361f45e5d2ea9605045391374791606d8f71e57deebf9a714b731942dd"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         }
       ],
@@ -85062,8 +85190,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -85097,8 +85225,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Limit",
-          "line": 316,
-          "endLine": 316,
+          "line": 349,
+          "endLine": 349,
           "sha256": "0096e9361f45e5d2ea9605045391374791606d8f71e57deebf9a714b731942dd"
         }
       ],
@@ -88086,22 +88214,22 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Limit",
-          "line": 316,
-          "endLine": 316,
+          "line": 349,
+          "endLine": 349,
           "sha256": "0096e9361f45e5d2ea9605045391374791606d8f71e57deebf9a714b731942dd"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         }
       ],
@@ -88140,8 +88268,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -88175,8 +88303,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Limit",
-          "line": 316,
-          "endLine": 316,
+          "line": 349,
+          "endLine": 349,
           "sha256": "0096e9361f45e5d2ea9605045391374791606d8f71e57deebf9a714b731942dd"
         }
       ],
@@ -88211,15 +88339,15 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         }
       ],
@@ -88258,8 +88386,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -88301,15 +88429,15 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         }
       ],
@@ -88348,8 +88476,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -88391,15 +88519,15 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         }
       ],
@@ -88438,8 +88566,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -88481,15 +88609,15 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         }
       ],
@@ -88528,8 +88656,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -88571,15 +88699,15 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         }
       ],
@@ -88618,8 +88746,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -88685,8 +88813,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         },
         {
@@ -88981,15 +89109,15 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         }
       ],
@@ -89028,8 +89156,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -89071,15 +89199,15 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         }
       ],
@@ -89118,8 +89246,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -89161,15 +89289,15 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         }
       ],
@@ -89208,8 +89336,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -89251,15 +89379,15 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         }
       ],
@@ -89298,8 +89426,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -89341,15 +89469,15 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         }
       ],
@@ -89388,8 +89516,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -89431,15 +89559,15 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         }
       ],
@@ -89478,8 +89606,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -89521,15 +89649,15 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         }
       ],
@@ -89568,8 +89696,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -89611,15 +89739,15 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         }
       ],
@@ -89658,8 +89786,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -89701,15 +89829,15 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         }
       ],
@@ -89748,8 +89876,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -89791,15 +89919,15 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         }
       ],
@@ -89838,8 +89966,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -90886,22 +91014,22 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Limit",
-          "line": 316,
-          "endLine": 316,
+          "line": 349,
+          "endLine": 349,
           "sha256": "0096e9361f45e5d2ea9605045391374791606d8f71e57deebf9a714b731942dd"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         }
       ],
@@ -90940,8 +91068,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -90975,8 +91103,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Limit",
-          "line": 316,
-          "endLine": 316,
+          "line": 349,
+          "endLine": 349,
           "sha256": "0096e9361f45e5d2ea9605045391374791606d8f71e57deebf9a714b731942dd"
         }
       ],
@@ -90990,8 +91118,8 @@
       "host": {
         "path": "src/TiaMcp.Host/TiaTools.cs",
         "name": "CrossReferences",
-        "line": 291,
-        "endLine": 296,
+        "line": 324,
+        "endLine": 329,
         "sha256": "2d14223b27b3aaaa597f48322adb42572ab1ca5f1e22cfbb152d93d03062b0c0"
       },
       "bridgeOperations": [
@@ -91006,36 +91134,36 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "CrossReferences",
-          "line": 291,
-          "endLine": 296,
+          "line": 324,
+          "endLine": 329,
           "sha256": "2d14223b27b3aaaa597f48322adb42572ab1ca5f1e22cfbb152d93d03062b0c0"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "RequireBlock",
-          "line": 317,
-          "endLine": 321,
+          "line": 350,
+          "endLine": 354,
           "sha256": "aa9fbd1da13505d594bf86713bab001083317076f5760889db998124548b9efa"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Limit",
-          "line": 316,
-          "endLine": 316,
+          "line": 349,
+          "endLine": 349,
           "sha256": "0096e9361f45e5d2ea9605045391374791606d8f71e57deebf9a714b731942dd"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Failure",
-          "line": 312,
-          "endLine": 312,
+          "line": 345,
+          "endLine": 345,
           "sha256": "06205869eb6fba857199a5b856f284dbf4bf01d89b2061f2a59c77447f096219"
         }
       ],
@@ -91074,8 +91202,8 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Call",
-          "line": 303,
-          "endLine": 310,
+          "line": 336,
+          "endLine": 343,
           "sha256": "887e25e0c0c965655b664301e0c90f1e32cf1ba589f336d2cb2e76f89e73dc23"
         },
         {
@@ -91109,15 +91237,15 @@
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "Limit",
-          "line": 316,
-          "endLine": 316,
+          "line": 349,
+          "endLine": 349,
           "sha256": "0096e9361f45e5d2ea9605045391374791606d8f71e57deebf9a714b731942dd"
         },
         {
           "path": "src/TiaMcp.Host/TiaTools.cs",
           "name": "RequireBlock",
-          "line": 317,
-          "endLine": 321,
+          "line": 350,
+          "endLine": 354,
           "sha256": "aa9fbd1da13505d594bf86713bab001083317076f5760889db998124548b9efa"
         }
       ],
@@ -135685,6 +135813,7 @@
         "src/TiaMcp.Host/BuildIdentity.cs",
         "src/TiaMcp.Host/DiscoveryTools.cs",
         "src/TiaMcp.Host/LibraryPackageTools.cs",
+        "src/TiaMcp.Host/MemoryWriterScan.cs",
         "src/TiaMcp.Host/TagUsageScan.cs",
         "src/TiaMcp.Host/ToolGroups.cs",
         "src/TiaMcp.Host/ToolResult.cs"
@@ -138462,22 +138591,35 @@
       ],
       "changeKind": null,
       "sourceDependencies": [
+        "src/TiaMcp.Core/AutomationMl/AutomationMlDocument.cs",
         "src/TiaMcp.Core/AutomationMlWorkflowStore.cs",
         "src/TiaMcp.Core/BridgeClient.cs",
         "src/TiaMcp.Core/CompositeEngineeringWorkflowStore.cs",
         "src/TiaMcp.Core/Diagnostics/DiagnosticSignalSelector.cs",
+        "src/TiaMcp.Core/Drives/DriveTelegramReview.cs",
         "src/TiaMcp.Core/GraphWorkflowStore.cs",
+        "src/TiaMcp.Core/HmiComponents/HmiComponentConsumers.cs",
+        "src/TiaMcp.Core/HmiComponents/HmiComponentDependencyAssociations.cs",
+        "src/TiaMcp.Core/HmiComponents/HmiComponentDependencyImpacts.cs",
+        "src/TiaMcp.Core/HmiComponents/HmiComponentEffects.cs",
+        "src/TiaMcp.Core/HmiComponents/HmiComponentExpectations.cs",
+        "src/TiaMcp.Core/HmiComponents/HmiComponentLibraryAssociations.cs",
         "src/TiaMcp.Core/Inventory/SiemensWebIdentity.cs",
         "src/TiaMcp.Core/PackageInspectionManifestCache.cs",
+        "src/TiaMcp.Core/PackageStore.cs",
         "src/TiaMcp.Core/PhysicalRuntime/CaptureSegmentStore.cs",
         "src/TiaMcp.Core/PhysicalRuntime/WebRuntimeClient.cs",
         "src/TiaMcp.Core/RuntimeHandoffWorkflowStore.cs",
+        "src/TiaMcp.Core/TechnologyObjects/TechnologyEncoderReview.cs",
+        "src/TiaMcp.Core/TechnologyObjects/TechnologyProfileConsumers.cs",
         "src/TiaMcp.Core/WatchTables/WatchTableDispatcher.cs",
         "src/TiaMcp.Host/BlockExportIndex.cs",
         "src/TiaMcp.Host/BuildIdentity.cs",
         "src/TiaMcp.Host/DeviceInventoryTools.cs",
         "src/TiaMcp.Host/IoMap.cs",
+        "src/TiaMcp.Host/MemoryWriterScan.cs",
         "src/TiaMcp.Host/PhysicalRuntimeSessions.cs",
+        "src/TiaMcp.Host/Security/CredentialGuidance.cs",
         "src/TiaMcp.Host/Security/CredentialRoute.cs",
         "src/TiaMcp.Host/SimulatorTools.cs",
         "src/TiaMcp.Host/TagUsageScan.cs",
@@ -138486,8 +138628,23 @@
         "src/TiaMcp.Host/UnifiedRuntimeTools.cs",
         "src/TiaMcp.Host/WatchQualification.cs"
       ],
-      "schemaBindings": [],
-      "schemaReview": "unresolved",
+      "schemaBindings": [
+        {
+          "path": "contracts/drive-profile-review.v2.schema.json",
+          "source": "src/TiaMcp.Core/Drives/DriveTelegramReview.cs",
+          "sourceAnchor": {
+            "path": "src/TiaMcp.Core/Drives/DriveTelegramReview.cs",
+            "name": "Add",
+            "line": 9,
+            "endLine": 103,
+            "sha256": "4c5df45cee3d4ac7433e40a2b83673711e7320b87ec31b95c965d637ebc1e69a"
+          },
+          "literal": "drive-profile-review.v2",
+          "reviewState": "literal_contract_reference",
+          "conformanceProven": false
+        }
+      ],
+      "schemaReview": "partial",
       "evidenceRefs": [
         {
           "id": "local.read_contracts.20261110",
@@ -138499,8 +138656,7 @@
       ],
       "reviewState": "partial",
       "gaps": [
-        "Transitive receiver/overload resolution is not proven; unknown source/schema changes invalidate all feature bindings.",
-        "No exact source-to-schema binding established."
+        "Transitive receiver/overload resolution is not proven; unknown source/schema changes invalidate all feature bindings."
       ],
       "releaseAccepted": false,
       "qualificationPromoted": false
