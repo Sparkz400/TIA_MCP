@@ -367,7 +367,10 @@ namespace TiaMcp.Openness.V21
         /// (DocumentInfo), every MultilingualText whose texts are all empty and whitespace inside ObjectList containers, then compare as RequireNativePreservation does
         /// (formatting, attribute order and ID numbering ignored). TIA adds empty Title/Comment texts that a supplied document
         /// omits; an empty text and a missing one carry the same content. Observed natively on 26 November 2026 for LAD and FBD
-        /// FBs, an SCL FC and an optimized global DB (scripts/probe_block_import_readback.py). Returns null when equal, otherwise
+        /// FBs, an SCL FC and an optimized global DB (scripts/probe_block_import_readback.py). The comment of an Informative interface
+        /// member (an OB's start information such as Initial_Call) is ignored too: TIA writes its own text there when it creates the OB,
+        /// and Blocks.Import keeps none, neither the exported text nor a changed one, while it keeps the comment of an ordinary member
+        /// (native, 8 December 2026, SCL and LAD OBs; fixtures/block-import-readback). Returns null when equal, otherwise
         /// the first difference; never throws for a difference, so a document the rule does not cover is reported, not failed.
         /// </summary>
         internal static string ImportedBlockDifference(XElement supplied, XElement exported)
@@ -379,6 +382,12 @@ namespace TiaMcp.Openness.V21
                 {
                     if (text.Descendants().Where(e => e.Name.LocalName == "Text").All(t => string.IsNullOrWhiteSpace(t.Value))) text.Remove();
                 }
+                foreach (var member in InformativeMembers(copy).ToList())
+                {
+                    member.Elements().Where(e => e.Name.LocalName == "Comment").Remove();
+                    // The indentation left around the dropped comment is formatting: TIA exports such a member as <Member ... />.
+                    if (!member.HasElements) member.Nodes().OfType<XText>().Where(t => string.IsNullOrWhiteSpace(t.Value)).ToList().ForEach(t => t.Remove());
+                }
                 // ObjectList is a SimaticML container that never carries a value: whitespace in one (indentation that an
                 // element-free list keeps, e.g. after its empty texts were dropped) is formatting.
                 foreach (var list in copy.DescendantsAndSelf().Where(e => e.Name.LocalName == "ObjectList"))
@@ -389,6 +398,20 @@ namespace TiaMcp.Openness.V21
             var right = Normalized(exported).Root.Elements().First();
             return FirstDifference(left, right, "/" + left.Name.LocalName);
         }
+
+        /// <summary>The Informative interface members whose supplied comment has text that the re-export lacks: what the content
+        /// readback ignores (ImportedBlockDifference) but still names, so a reader sees which supplied comments TIA did not keep.</summary>
+        internal static string[] InformativeCommentsNotKept(XElement supplied, XElement exported)
+        {
+            static string CommentText(XElement member) => string.Concat(member.Elements().Where(e => e.Name.LocalName == "Comment")
+                .SelectMany(c => c.Descendants()).Where(e => !e.HasElements).Select(e => e.Value)).Trim();
+            var kept = new HashSet<string>(InformativeMembers(exported).Where(m => CommentText(m).Length > 0).Select(m => (string)m.Attribute("Name")), StringComparer.Ordinal);
+            return InformativeMembers(supplied).Where(m => CommentText(m).Length > 0 && !kept.Contains((string)m.Attribute("Name")))
+                .Select(m => (string)m.Attribute("Name")).ToArray();
+        }
+
+        private static IEnumerable<XElement> InformativeMembers(XElement block) => block.Descendants()
+            .Where(e => e.Name.LocalName == "Member" && string.Equals((string)e.Attribute("Informative"), "true", StringComparison.OrdinalIgnoreCase));
 
         private static string FirstDifference(XElement left, XElement right, string path)
         {
