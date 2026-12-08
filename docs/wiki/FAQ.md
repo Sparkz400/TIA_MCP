@@ -61,6 +61,8 @@ The separate `hmi_classic_screen_edit` workflow compares every regular screen of
 
 Run `.\scripts\Probe-Environment.ps1` and follow [environment diagnostics](https://github.com/Sparkz400/TIA_MCP/blob/main/docs/guides/environment-diagnostics.md) and [Openness registration](https://github.com/Sparkz400/TIA_MCP/blob/main/docs/guides/openness-application-registration.md). Your Windows user needs the `Siemens TIA Openness` group, and `PlcSimUsers` for simulation.
 
+If `tia_discover` lists no TIA Portal although one is running, check where the bundle lives: one inside a folder with a Low integrity label (for example a checkout a sandboxed tool labelled) runs at Low integrity and cannot see TIA. Package it outside, as `Package.ps1` does by default for engineering bundles ([where bundles are written](https://github.com/Sparkz400/TIA_MCP/blob/main/docs/guides/deployment.md#where-bundles-are-written)).
+
 ## Why does TIA repeatedly ask to allow access?
 
 Siemens saves approval for an executable's path, modification time and hash. Rebuilding or moving it changes that identity; separate helpers also need their own registration. Engineering-bundle setup registers the final worker, and approved updates refresh the entry for that path. `Start-TiaMcp.ps1 -CheckOpennessRegistration` identifies missing or stale registration without starting TIA. See [registration diagnostics and setup](https://github.com/Sparkz400/TIA_MCP/blob/main/docs/guides/openness-application-registration.md#why-tia-still-asks). HMI support limits remain separate from authorization.
