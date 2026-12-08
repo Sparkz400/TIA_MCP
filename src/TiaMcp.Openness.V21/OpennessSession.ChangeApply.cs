@@ -323,14 +323,33 @@ namespace TiaMcp.Openness.V21
                 VerifyExpectedBlocksExist(change, plc);
                 return;
             }
-            // Batch members share the change id; each item's external source gets its own name.
-            string sourceName = "TiaMcp_" + change.Id + (change.BatchIndex is int index ? "_" + index.ToString("000") : "");
-            var source = MutationSources(change, plc).ExternalSources.CreateFromFile(sourceName, change.InputPath);
-            change.Stages.Add("external_source_imported");
+            // Batch members share the change id; each item's external source gets its own name. The source is removed again
+            // right after generation, also when generation fails (TemporarySourceRules).
+            string sourceName = TemporarySourceRules.Name(change.Id, change.BatchIndex);
+            var sources = MutationSources(change, plc).ExternalSources;
             var group = MutationBlockGroup(change, plc);
-            if (group is PlcBlockUserGroup userGroup) source.GenerateBlocksFromSource(userGroup, GenerateBlockOption.None);
-            else source.GenerateBlocksFromSource();
+            TemporarySourceRules.Run<PlcExternalSource>(sourceName, () => sources, source => source.Name, source => source.Delete(), () =>
+            {
+                var source = sources.CreateFromFile(sourceName, change.InputPath);
+                change.Stages.Add("external_source_imported");
+                if (group is PlcBlockUserGroup userGroup) source.GenerateBlocksFromSource(userGroup, GenerateBlockOption.None);
+                else source.GenerateBlocksFromSource();
+            }, row => RecordTemporarySource(change, row));
             VerifyExpectedBlocksExist(change, plc);
+        }
+
+        // The row joins the change's readbacks. A batch member's rows reach the parent with their index (WriteBatchItems),
+        // which records the stage for all items; any other change records it here.
+        private static void RecordTemporarySource(EngineeringChange change, JObject row)
+        {
+            change.Readbacks.Add(row);
+            if (change.BatchIndex == null) RecordTemporarySourceStage(change);
+        }
+
+        private static void RecordTemporarySourceStage(EngineeringChange change)
+        {
+            string stage = TemporarySourceRules.Stage(change.Readbacks);
+            if (stage != null) change.Stages.Add(stage);
         }
 
         private void ApplyBlockXmlImport(EngineeringChange change)
@@ -388,10 +407,16 @@ namespace TiaMcp.Openness.V21
         private void ApplyTypeSourceUpsert(EngineeringChange change)
         {
             var plc = SelectPlc(change.Selector);
-            var source = MutationSources(change, plc).ExternalSources.CreateFromFile("TiaMcp_" + change.Id, change.InputPath);
+            string sourceName = TemporarySourceRules.Name(change.Id, null);
+            var sources = MutationSources(change, plc).ExternalSources;
             var group = MutationTypeGroup(change, plc);
-            if (group is PlcTypeUserGroup userGroup) source.GenerateBlocksFromSource(userGroup, GenerateBlockOption.None);
-            else source.GenerateBlocksFromSource();
+            TemporarySourceRules.Run<PlcExternalSource>(sourceName, () => sources, source => source.Name, source => source.Delete(), () =>
+            {
+                var source = sources.CreateFromFile(sourceName, change.InputPath);
+                change.Stages.Add("external_source_imported");
+                if (group is PlcTypeUserGroup userGroup) source.GenerateBlocksFromSource(userGroup, GenerateBlockOption.None);
+                else source.GenerateBlocksFromSource();
+            }, row => RecordTemporarySource(change, row));
             VerifyExpectedTypesExist(change, plc);
         }
 
