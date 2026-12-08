@@ -3962,6 +3962,13 @@
       ]
     },
     {
+      "featureId": "hmi_classic_tag_tables",
+      "obligations": [
+        "X07",
+        "X08"
+      ]
+    },
+    {
       "featureId": "library_locate",
       "obligations": [
         "X02",
