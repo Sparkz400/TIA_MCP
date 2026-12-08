@@ -55,7 +55,10 @@ public static class ClassicScreenSummary
         foreach (string name in Outcome)
             if (Field(name) is JsonValue value) result[name] = ChangeResultCompaction.Bound(value.DeepClone());
         if (Field("recoveredProject") is JsonObject recovered) result["recoveredProject"] = ChangeResultCompaction.Bound(recovered.DeepClone());
-        result["artifacts"] = Artifacts(view, Field("readbacks") as JsonArray);
+        // journalPath and progressPath stay top-level, where every other change summary has them.
+        foreach (string name in new[] { "journalPath", "progressPath" })
+            if (view[name] is JsonValue path) result[name] = path.DeepClone();
+        if (Readbacks(Field("readbacks") as JsonArray) is { } readbacks) result["readbacks"] = readbacks;
         result["automaticRetryAllowed"] = false;
         if (view["recoveredFromDisk"] is JsonValue fromDisk) result["recoveredFromDisk"] = fromDisk.DeepClone();
         if (view["note"] is JsonValue note) result["note"] = note.DeepClone();
@@ -171,19 +174,14 @@ public static class ClassicScreenSummary
         };
     }
 
-    private static JsonObject Artifacts(JsonObject view, JsonArray? readbacks)
-    {
-        var artifacts = new JsonObject();
-        foreach (string name in new[] { "journalPath", "progressPath" })
-            if (view[name] is JsonValue value) artifacts[name] = value.DeepClone();
-        if (readbacks is { Count: > 0 })
-            artifacts["readbacks"] = new JsonArray(readbacks.OfType<JsonObject>().Take(ChangeResultCompaction.MaxArray).Select(r => (JsonNode)new JsonObject
+    private static JsonArray? Readbacks(JsonArray? readbacks) =>
+        readbacks is { Count: > 0 }
+            ? new JsonArray(readbacks.OfType<JsonObject>().Take(ChangeResultCompaction.MaxArray).Select(r => (JsonNode)new JsonObject
             {
                 ["role"] = r["role"]?.DeepClone(),
                 ["path"] = (r["artifact"]?["path"] ?? r["path"])?.DeepClone(),
-            }).ToArray());
-        return artifacts;
-    }
+            }).ToArray())
+            : null;
 
     /// <summary>A Classic screen capture without its per-screen artifact map: hash, receipt artifact, identity once, counts and each
     /// regular screen's path below the HMI (what hmi_classic_screen_compose takes as screenPath, after hmiPath). The capture receipt
