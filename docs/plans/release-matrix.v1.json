@@ -4,7 +4,7 @@
   "frozenFrom": {
     "catalog": "contracts/feature-catalog.v1.json",
     "catalogVersion": "0.5.5",
-    "catalogSha256": "7a80724f32a5b5d47eb0af94c855b6d26e0d530e1e2e3a7788d510e0e3071a09",
+    "catalogSha256": "7643872d064687a60808ae4ab20d63fd64d2d519b85ad950c135d6b76591485c",
     "ledger": "docs/plans/release-obligations-20261015.json",
     "ledgerSha256": "5ad6d7bbf56bafce83a0016aaa5e48d0fda369dce536f7e1d1c7ec696ba1146d"
   },
@@ -12,17 +12,17 @@
     21
   ],
   "summary": {
-    "features": 505,
+    "features": 509,
     "support": {
       "descoped": 1,
-      "limited": 347,
+      "limited": 351,
       "shipped": 118,
       "unavailable_target": 12,
       "unqualified": 27
     },
     "cells": {
       "blocked": 72,
-      "bound": 2111,
+      "bound": 2123,
       "descoped": 3,
       "open": 87
     },
@@ -28546,6 +28546,161 @@
           "evidenceIds": []
         }
       ]
+    },
+    {
+      "featureId": "openness_installations",
+      "domain": "catalog",
+      "mcpTools": [
+        "openness_installations"
+      ],
+      "changeKind": null,
+      "support": "limited",
+      "owners": [
+        "L06"
+      ],
+      "evidenceIds": [
+        "local.hostonly.openness-installations.20261208"
+      ],
+      "cells": [
+        {
+          "gate": "AC-identity",
+          "status": "bound",
+          "evidenceIds": [
+            "local.hostonly.openness-installations.20261208"
+          ]
+        },
+        {
+          "gate": "AC-completeness",
+          "status": "bound",
+          "evidenceIds": [
+            "local.hostonly.openness-installations.20261208"
+          ]
+        },
+        {
+          "gate": "AC-evidence",
+          "status": "bound",
+          "evidenceIds": [
+            "local.hostonly.openness-installations.20261208"
+          ]
+        }
+      ]
+    },
+    {
+      "featureId": "object_schema",
+      "domain": "inspection",
+      "mcpTools": [
+        "object_schema"
+      ],
+      "changeKind": null,
+      "support": "limited",
+      "owners": [
+        "F01",
+        "F02"
+      ],
+      "evidenceIds": [
+        "local.object_schema.native.20261208"
+      ],
+      "cells": [
+        {
+          "gate": "AC-identity",
+          "status": "bound",
+          "evidenceIds": [
+            "local.object_schema.native.20261208"
+          ]
+        },
+        {
+          "gate": "AC-completeness",
+          "status": "bound",
+          "evidenceIds": [
+            "local.object_schema.native.20261208"
+          ]
+        },
+        {
+          "gate": "AC-evidence",
+          "status": "bound",
+          "evidenceIds": [
+            "local.object_schema.native.20261208"
+          ]
+        }
+      ]
+    },
+    {
+      "featureId": "object_service_probe",
+      "domain": "inspection",
+      "mcpTools": [
+        "object_service_probe"
+      ],
+      "changeKind": null,
+      "support": "limited",
+      "owners": [
+        "F01",
+        "F02"
+      ],
+      "evidenceIds": [
+        "local.object_schema.native.20261208"
+      ],
+      "cells": [
+        {
+          "gate": "AC-identity",
+          "status": "bound",
+          "evidenceIds": [
+            "local.object_schema.native.20261208"
+          ]
+        },
+        {
+          "gate": "AC-completeness",
+          "status": "bound",
+          "evidenceIds": [
+            "local.object_schema.native.20261208"
+          ]
+        },
+        {
+          "gate": "AC-evidence",
+          "status": "bound",
+          "evidenceIds": [
+            "local.object_schema.native.20261208"
+          ]
+        }
+      ]
+    },
+    {
+      "featureId": "valid_types",
+      "domain": "inspection",
+      "mcpTools": [
+        "valid_types"
+      ],
+      "changeKind": null,
+      "support": "limited",
+      "owners": [
+        "F01",
+        "F02"
+      ],
+      "evidenceIds": [
+        "local.object_schema.native.20261208"
+      ],
+      "cells": [
+        {
+          "gate": "AC-identity",
+          "status": "bound",
+          "evidenceIds": [
+            "local.object_schema.native.20261208"
+          ]
+        },
+        {
+          "gate": "AC-completeness",
+          "status": "bound",
+          "evidenceIds": [
+            "local.object_schema.native.20261208"
+          ]
+        },
+        {
+          "gate": "AC-evidence",
+          "status": "bound",
+          "evidenceIds": [
+            "local.object_schema.native.20261208"
+          ]
+        }
+      ]
     }
   ],
   "evidence": [
@@ -30121,6 +30276,21 @@
       "notRetained": []
     },
     {
+      "id": "local.hostonly.openness-installations.20261208",
+      "status": "passed",
+      "profile": {
+        "tiaVersion": 21
+      },
+      "sourceCommit": "2e418ee0bb9695a966da0bdff97b9a7521bf597a",
+      "retained": [
+        {
+          "path": "evidence/local.hostonly.openness-installations.20261208.json",
+          "sha256": "1546f9ebfb66d034b6aa95cb7d2f51665018a68a514119de7ae06fc49ec61a43"
+        }
+      ],
+      "notRetained": []
+    },
+    {
       "id": "local.hostonly.public-certificate-review.rerun.20261028",
       "status": "passed",
       "profile": {
@@ -31123,6 +31293,21 @@
         {
           "path": "evidence/local.milestones.rerun.20261028.json",
           "sha256": "0c0c70e95e8a7d8b6c187be7f79eff50a36797c29128538d6ddbb6e905b90203"
+        }
+      ],
+      "notRetained": []
+    },
+    {
+      "id": "local.object_schema.native.20261208",
+      "status": "passed",
+      "profile": {
+        "tiaVersion": 21
+      },
+      "sourceCommit": "15f4c838b9c4fb63d45b3848ca019fed73dea794",
+      "retained": [
+        {
+          "path": "evidence/local.object_schema.native.20261208.json",
+          "sha256": "b5945874a19482f32aae7bd6d87996c0bc266f44e428a098bdb024c92936fc2e"
         }
       ],
       "notRetained": []

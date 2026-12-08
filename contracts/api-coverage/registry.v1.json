@@ -3992,6 +3992,33 @@
       "obligations": [
         "X10"
       ]
+    },
+    {
+      "featureId": "openness_installations",
+      "obligations": [
+        "L06"
+      ]
+    },
+    {
+      "featureId": "object_schema",
+      "obligations": [
+        "F01",
+        "F02"
+      ]
+    },
+    {
+      "featureId": "object_service_probe",
+      "obligations": [
+        "F01",
+        "F02"
+      ]
+    },
+    {
+      "featureId": "valid_types",
+      "obligations": [
+        "F01",
+        "F02"
+      ]
     }
   ],
   "manualResiduals": [
