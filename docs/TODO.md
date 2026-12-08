@@ -605,8 +605,9 @@ On a field project, `xref_query` with `blockName` set to a large global DB with 
 been saved before. Six seconds earlier the same DB with `memberPath` had answered normally. TIA's own diagnostic
 report names the cause: the whole-query walk (`AddSources`) read `SourceObject.UnderlyingObject` of a source, and
 TIA's cross-reference service failed inside that getter (`ArgumentNullException`, passed on as
-`NonRecoverableException`). Fixed on 8 December: both walks read text properties only, and the IL guard refuses the
-object-link reads in the worker outside three listed readers
+`NonRecoverableException`). Fixed on 8 December: both walks read text properties only; the analysis tools,
+`hmi_references` and the library update edges ask for an object only through two text-guarded helpers, and the IL
+guard refuses the object-link reads anywhere else in the worker
 ([record](verification/xref-whole-db-20261208.md)). Reaches the live Host only after `Package.ps1` and the elevated
 `Setup-TiaMcp.ps1`.
 
@@ -622,15 +623,55 @@ object-link reads in the worker outside three listed readers
   query from a crashing one. The guard is the removal of the read plus `WorkerSafetyGuard.VerifyCrossReferenceObjectReads`
   (`--verify-worker`, offline tests). The whole-query note now says that the budget runs out among unused members and
   to pass `memberPath`.
-- [ ] **The other readers of the same object links:** `AddAnalysisSources` (`call_graph`, `symbol_trace`,
-  `change_impact`, `instance_lookup`, the safety reads), `HmiCrossReferenceSources` (`hmi_references`) and
-  `AddLibraryUpdateReferenceEdges` still read `UnderlyingObject` or `ReferencedAs`; the IL guard lists them by name.
-  `AddAnalysisSources` reads `SourceObject.UnderlyingObject` on every source, child member sources included, which is
-  the read that ended TIA on 3 December; so `call_graph`, `symbol_trace`, `change_impact` and `instance_lookup` on a
-  large global DB carry the same risk until this is done. Check for each reader whether it can resolve the object it
-  needs from the native text instead, or read the link only on the DB or block source (which has an engineering
-  object), and shrink the guard's list. `call_graph` on the fixture DBs answered headless, which proves no more than
-  the headless `xref_query` runs did.
+- [x] **The other readers of the same object links:** done offline on 8 December. `AddAnalysisSources`
+  (`call_graph`, `symbol_trace`, `change_impact`, `instance_lookup`, the safety reads), `HmiCrossReferenceSources`
+  (`hmi_references`) and `AddLibraryUpdateReferenceEdges` read no link themselves. They ask through
+  `CrossReferenceSourceObject` and `CrossReferenceTargetObject`, which read only after TIA's text shows an object
+  behind it:
+  - a source only at the top of its walk, which is the queried block or type itself; `hmi_references` also asks
+    nested HMI sources, but never below a PLC provider or a PLC object;
+  - a source or reference only when its name is no member, local, operand or element text
+    (`CrossReferenceMemberFilter.IsMemberText`: `"DB".x`, `#x`, `%…`, `x[i]`).
+
+  `Location.ReferencedAs` is no longer read, and `hasReferencedAsObject` is gone from the analysis evidence. The IL
+  guard allows each helper its one read and nothing else. Against the worker built before the change it lists exactly
+  the reads of the three walkers; against the changed worker it passes.
+
+  Every result the owned runs show stays the same: the DB source and the block and type references keep their object,
+  and member sources had none. Every owned run queried a DB, so none shows how V21 names what an FC uses, a PLC tag, a
+  constant or an HMI object. `IsMemberText` skips every name that starts with a quote or holds `[`. Where TIA gave
+  such a reference an object before, it is no longer read:
+  - a DB member an FC uses (`"DB".x`): its `blockPath` is now null, and the library update proof loses the edge, so
+    the update can refuse but never deletes more;
+  - a tag named `"Tag_1"`: `project_model` tag endpoints and the PLC-tag targets of `hmi_references` become
+    unresolved;
+  - an indexed HMI name at object level stops matching.
+
+  The native check is the next item.
+- [ ] **Native check of the analysis readers on the merged build:** build two workers in Debug, one from the commit
+  before this change (`a6fb0d91`) and one from the merged tree. On a fresh copy of the fixture project, in one owned
+  Portal each, run the probe's `run` phase once with each worker (`--worker`), with `--steps
+  'callgraph,symboltrace:"XrBig".Inputs.Sensors[1].Value,db:XrBits,callgraph,symboltrace:"XrBits".Bit[45],db:XrConst,callgraph,symboltrace:"XrBits".Bit[45],apply:tag,db:XrTagUse,callgraph,symboltrace:XrTag,apply:hw,db:XrHw,callgraph,symboltrace:"XrHw".Head.A'`.
+  The steps on `XrConst` and `XrTagUse` walk an FC, whose references are the member and tag uses in question
+  (`apply:tag` adds the tag `XrTag` and the FC `XrTagUse`). Expected:
+  - every step answers and the Portal stays up;
+  - `call_graph` on `XrBig` stops at 500 visited items with 0 unresolved calls, and on `XrHw` visits 70 items with
+    2 unresolved calls (runs r3 and r5 of the [record](verification/xref-whole-db-20261208.md#runs));
+  - `symbol_trace` of `"XrBig".Inputs.Sensors[1].Value` names `XrFc256`, `XrFc160` and `XrFb064`;
+  - both workers' `stepNN.json` files are equal apart from `hasReferencedAsObject` and the values of the run itself
+    (times, process ids, project name and path); so are the `identities` counts in report.json.
+
+  Then record how V21 names the member and tag references of the FC walks, and which of them the old worker gave an
+  object or a `blockPath`. If a tag reference comes back quoted (`"XrTag"`), treat a quoted name as member text only
+  when something follows the closing quote, with an offline test. If a member reference had an owner `blockPath`,
+  decide whether the owner should come from the native text. `hmi_references` and the library update proof have no
+  owned native run on either worker yet.
+- [ ] **An F-DB used only through its members:** the F-block delete check `SafetyBlockReferences` counts the users
+  from the F-DB's own cross-references. On `XrHw` the DB source listed no reference while FCs used its members, and
+  member sources have no owner block, so that check names no user for such a DB (`usage: unreferenced`). Nothing is
+  deleted wrongly: the export scan of every other block (`CheckDeleteDependencies`, `rejectReferenced`) still finds
+  the DB's name and refuses. Check natively on an owned F-DB, and if confirmed, count a member source's users for its
+  DB in the usage evidence.
 - [ ] **`Declaration` rows in `memberPath` results:** a UDT-typed member lists its UDT as a reference with access
   `Declaration`. The filter counts that row as `container` (`Unit.Cell.Speed`) or `exact` (`Unit`), although it is
   the type, not a user. Leave it out of `matchCounts` or give it its own `memberMatch`, with an offline test.

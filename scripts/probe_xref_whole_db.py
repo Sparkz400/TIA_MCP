@@ -15,8 +15,10 @@ Phases (each a separate run, each its own Host and its own headless TIA instance
   member tia_start, project_open --project, then the memberPath matrix on XrBits (the array-element confirmation).
 
 Step syntax: whole | whole:<maxItems> | member:<memberPath> | memberMax:<maxItems>:<memberPath> | sleep:<seconds> |
-status | db:<blockName> (switch the target block, default XrBig) | callgraph[:<maxItems>] (call_graph on the target block) |
-apply:<slice|extra|clean|hw> (an in-session change of the fixture, see EDITS).
+status | db:<blockName> (switch the target block, default XrBig; db:- is the whole PLC, for callgraph and symboltrace only) |
+callgraph[:<maxItems>] (call_graph on the target block) | symboltrace:<symbol> (symbol_trace of a native name, maxItems 500) |
+apply:<slice|extra|clean|hw|tag> (an in-session change of the fixture, see EDITS).
+The xref_query, call_graph and symbol_trace steps save their full result as stepNN.json next to report.json.
 """
 import argparse
 import json
@@ -190,6 +192,17 @@ END_FUNCTION
 # In-session edits of the run phase, after the field sequence of 3 December (members added and removed, a temporary block,
 # bit slices): step apply:<name>.
 EDITS = {
+    # A PLC tag, and an FC that uses it and a DB member: whether V21 names a tag reference bare (XrTag) or quoted ("XrTag")
+    # decides whether the analysis walk asks for its object (CrossReferenceMemberFilter.IsMemberText). One list, applied in order.
+    'tag': [('tag_table_create', {'tagTableName': 'XrTags'}),
+            ('tag_create', {'tagTableName': 'XrTags', 'name': 'XrTag', 'dataTypeName': 'Bool', 'logicalAddress': '%M300.0'}),
+            ('source_upsert', {'language': 'SCL', 'expectedBlockNames': ['XrTagUse'], 'source': '''FUNCTION "XrTagUse" : Void
+VERSION : 0.1
+BEGIN
+   "XrTag" := NOT "XrTag";
+   "XrBits".Bit[1] := "XrTag";
+END_FUNCTION
+'''})],
     'slice': ('source_upsert', {'language': 'SCL', 'expectedBlockNames': ['XrSlice'], 'source': '''FUNCTION "XrSlice" : Void
 VERSION : 0.1
 BEGIN
@@ -320,6 +333,27 @@ def shape(value, limit=8):
     return out
 
 
+def analysis_shape(value):
+    """Counts of a call_graph or symbol_trace result, enough to compare a worker before and after a change."""
+    if not isinstance(value, dict):
+        return value
+    out = {'completeness': value.get('completeness')}
+    for key in ('nodes', 'edges', 'unresolvedCalls', 'instanceRelationships', 'matches', 'readers', 'writers', 'callers',
+                'references', 'unknownOrIndirect'):
+        if isinstance(value.get(key), list):
+            out[key] = len(value[key])
+    for key in ('queryResolution', 'warnings'):
+        if key in value:
+            out[key] = value[key]
+    identities = [e for k in ('edges', 'references') for row in (value.get(k) or [])
+                  for e in ((row.get('evidence') or row).get(side) for side in ('source', 'target')) if isinstance(e, dict)]
+    identities += [m for m in (value.get('matches') or []) if isinstance(m, dict)]
+    out['identities'] = {'withObject': sum(1 for e in identities if e.get('hasEngineeringObject')),
+                         'withoutObject': sum(1 for e in identities if not e.get('hasEngineeringObject')),
+                         'withBlockPath': sum(1 for e in identities if e.get('blockPath'))}
+    return out
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('phase', choices=['build', 'run', 'member'])
@@ -426,30 +460,39 @@ def main():
                         record(step)
                         continue
                     if kind == 'db':
-                        block = rest
+                        block = None if rest == '-' else rest
                         record(step)
                         continue
                     if kind == 'status':
                         record(step, status())
                         continue
                     if kind == 'apply':
-                        change_kind, payload = EDITS[rest]
+                        changes = EDITS[rest] if isinstance(EDITS[rest], list) else [EDITS[rest]]
                         try:
-                            record(step, apply(change_kind, plc, payload))
+                            results = [apply(change_kind, plc, payload) for change_kind, payload in changes]
+                            record(step, results[0] if len(results) == 1 else results)
                         except RuntimeError as error:
                             record(step, str(error)[:3000], ok=False)
                         continue
-                    if kind == 'callgraph':
-                        # The analysis walk of call_graph reads the same object links (AddAnalysisSources) on the block's sources.
-                        arguments = {'plcPath': plc, 'blockName': block, 'maxItems': int(rest or 500), 'includeXmlEvidence': False}
-                        ok, value, seconds = call('call_graph', arguments)
+                    if kind in ('callgraph', 'symboltrace'):
+                        # The analysis walk (AddAnalysisSources) asks TIA for the engineering object of the queried block's own
+                        # source and of its block and type references only, never of a member source.
+                        arguments = {'plcPath': plc, 'maxItems': int(rest or 500) if kind == 'callgraph' else 500, 'includeXmlEvidence': False}
+                        if block is not None:
+                            arguments['blockName'] = block
+                        if kind == 'symboltrace':
+                            arguments['symbol'] = rest
+                        ok, value, seconds = call('call_graph' if kind == 'callgraph' else 'symbol_trace', arguments)
                         alive = status()
-                        record(step, {'completeness': value.get('completeness')} if ok and isinstance(value, dict) else value,
-                               ok=ok, seconds=seconds, arguments=arguments, after=alive)
+                        record(step, analysis_shape(value) if ok else value, ok=ok, seconds=seconds, arguments=arguments, after=alive)
+                        full = root / f'step{len(report["steps"]):02d}.json'
+                        full.write_text(json.dumps(sanitize(value), indent=1, default=str), encoding='utf-8')
                         if not ok and not alive.get('ownPortals'):
                             record('stopped: TIA no longer listed for this worker')
                             break
                         continue
+                    if block is None:
+                        raise SystemExit(f'{step} needs a block: db:- is for callgraph and symboltrace only')
                     arguments = {'plcPath': plc, 'blockName': block, 'maxItems': 400}
                     if kind == 'whole' and rest:
                         arguments['maxItems'] = int(rest)
