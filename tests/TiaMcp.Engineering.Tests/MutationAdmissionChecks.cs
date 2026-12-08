@@ -325,6 +325,96 @@ internal static class MutationAdmissionChecks
             catch (BridgeException error) when (error.Code == "ResourceBusy") { passed++; }
             Check(!follower.Calls.Contains("mutation_dispatch"), "A held reservation blocks restore before dispatch");
         }
+        // A timed-out or cancelled dispatch whose worker still runs on an intact pipe keeps its intent and settles from the
+        // worker's own late reply, exactly as an in-time reply would; nothing is sent, verified or replayed meanwhile.
+        string lateRoot = Path.Combine(root, "late"); Directory.CreateDirectory(lateRoot);
+        var lateReply = new TaskCompletionSource<JsonElement>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var lateNative = new AdmissionNative(Scope(Path.Combine(lateRoot, "late.ap21"))) {
+            DispatchError = new BridgeInterruptedException("TimeoutOutcomeUnknown", "The bridge call was interrupted", "mutation_dispatch", lateReply.Task) };
+        var lateDispatcher = new WatchTableDispatcher(lateNative, lateRoot);
+        string lateId;
+        try { await lateDispatcher.CallAsync("change_apply", new { changeId = "late-success" }); throw new Exception("Expected the interrupted dispatch"); }
+        catch (BridgeOperationException error) when (error.Code == "TimeoutOutcomeUnknown")
+        {
+            var admission = error.Details!.Value.GetProperty("mutationAdmission");
+            lateId = admission.GetProperty("admissionId").GetString()!;
+            Check(admission.GetProperty("state").GetString() == "dispatchIntent" && admission.GetProperty("awaitingWorkerReply").GetBoolean() &&
+                !admission.GetProperty("automaticReplay").GetBoolean(), "An interrupted dispatch reports its intent as awaiting the worker's reply");
+        }
+        Check(new EngineeringMutationAdmissionStore(lateRoot).Read(lateId).State == "dispatchIntent" && !Directory.Exists(Path.Combine(lateRoot, "mutation-responses", lateId)),
+            "While the worker runs, the admission stays dispatchIntent and records no outcome");
+        var lateStatus = await lateDispatcher.CallAsync("engineering_operation_status", new { operationId = lateId });
+        Check(lateStatus.GetProperty("state").GetString() == "dispatchIntent" && lateStatus.GetProperty("awaitingWorkerReply").GetBoolean(), "Status shows the admission awaiting its worker reply");
+        Reject(() => new EngineeringMutationAdmissionStore(lateRoot).Acquire(lateNative.Scope, new('a', 64)), "ResourceBusy");
+        lateNative.DispatchError = null;
+        try { await lateDispatcher.CallAsync("change_apply", new { changeId = "competing-while-running" }); throw new Exception("Expected ResourceBusy"); }
+        catch (BridgeOperationException error) when (error.Code == "ResourceBusy")
+        {
+            Check(error.Details!.Value.GetProperty("awaitingWorkerReplyAdmissionIds").EnumerateArray().Single().GetString() == lateId,
+                "ResourceBusy names the admission that awaits its worker reply");
+        }
+        try { await lateDispatcher.CallAsync("engineering_admission_reconcile", new { admissionId = lateId }); throw new Exception("Expected PreviousOperationRunning"); }
+        catch (BridgeException error) when (error.Code == "PreviousOperationRunning") { passed++; }
+        Check(lateNative.Calls.Count(c => c == "mutation_dispatch") == 1 && !lateNative.Calls.Contains("engineering_admission_reconcile_verify"),
+            "Nothing is replayed or verified while the worker runs");
+        lateReply.SetResult(JsonSerializer.SerializeToElement(new { changeId = "late-success", state = "applied" }, BridgeProtocol.Json));
+        var afterLate = await lateDispatcher.CallAsync("change_apply", new { changeId = "after-late-reply" });
+        var settled = new EngineeringMutationAdmissionStore(lateRoot).Read(lateId);
+        Check(settled.State == "returned" && JsonNode.Parse(File.ReadAllText(Path.Combine(lateRoot, settled.Response!.RelativePath)))!["state"]!.GetValue<string>() == "applied",
+            "The late reply settles the admission as returned with that exact reply");
+        Check(afterLate.GetProperty("legacyShape").GetString() == "preserved" && lateNative.Calls.Count(c => c == "mutation_dispatch") == 2,
+            "The next apply on the same resource is admitted without reconciliation; the interrupted one is never replayed");
+        Check(!(await lateDispatcher.CallAsync("engineering_operation_status", new { operationId = lateId })).TryGetProperty("awaitingWorkerReply", out _),
+            "A settled admission is no longer reported as awaiting");
+        try { await lateDispatcher.CallAsync("engineering_admission_reconcile", new { admissionId = lateId }); throw new Exception("Expected InvalidOperationState"); }
+        catch (BridgeException error) when (error.Code == "InvalidOperationState" && error.Message.Contains("already settled")) { passed++; }
+        // A late structured failure follows the in-time rule; a connection lost before the reply leaves the outcome unknown and held.
+        foreach (var (route, failure, expectedState) in new (string, Exception, string)[] {
+            ("change_apply", new BridgeOperationException("MutationVerificationFailed", "Applied change failed native readback", JsonSerializer.SerializeToElement(new { state = "recovery_required" })), "returned"),
+            ("simulation_download", new BridgeOperationException("SimulationDownloadFailed", "Card generation failed", JsonSerializer.SerializeToElement(new { ticketState = "spent", retrySafe = false })), "outcomeUnknown"),
+            ("change_restore", new IOException("Synthetic pipe loss before the reply"), "outcomeUnknown") })
+        {
+            string heldProject = Path.Combine(lateRoot, Guid.NewGuid().ToString("N") + ".ap21");
+            var pendingReply = new TaskCompletionSource<JsonElement>(TaskCreationOptions.RunContinuationsAsynchronously);
+            var heldNative = new AdmissionNative(Scope(heldProject) with { Operation = route }) {
+                DispatchError = new BridgeInterruptedException("CancelledOutcomeUnknown", "The bridge call was interrupted", "mutation_dispatch", pendingReply.Task) };
+            var heldDispatcher = new WatchTableDispatcher(heldNative, lateRoot);
+            string id;
+            try { await heldDispatcher.CallAsync(route, new { }); throw new Exception("Expected the interrupted dispatch"); }
+            catch (BridgeOperationException error) when (error.Code == "CancelledOutcomeUnknown")
+            { id = error.Details!.Value.GetProperty("mutationAdmission").GetProperty("admissionId").GetString()!; }
+            pendingReply.SetException(failure);
+            await heldDispatcher.CallAsync("engineering_operation_status", new { operationId = id });
+            var outcome = new EngineeringMutationAdmissionStore(lateRoot).Read(id);
+            var lateProof = JsonNode.Parse(File.ReadAllText(Path.Combine(lateRoot, outcome.Response!.RelativePath)))!;
+            Check(outcome.State == expectedState && lateProof["interruptedCode"]!.GetValue<string>() == "CancelledOutcomeUnknown" &&
+                lateProof["nativeOutcome"]!.GetValue<string>() == (expectedState == "returned" ? "returnedFailure" : "unknown") &&
+                lateProof["lateReply"]!.GetValue<bool>() == failure is BridgeOperationException && heldNative.Calls.Count(c => c == "mutation_dispatch") == 1,
+                $"A late {route} {failure.GetType().Name} settles {expectedState} under the in-time rule");
+            if (expectedState != "outcomeUnknown") continue;
+            var follower = new AdmissionNative(Scope(heldProject) with { Operation = "change_restore", ScopeSha256 = new('4', 64) });
+            try { await new WatchTableDispatcher(follower, lateRoot).CallAsync("change_restore", new { }); throw new Exception("Expected ResourceBusy"); }
+            catch (BridgeOperationException error) when (error.Code == "ResourceBusy")
+            {
+                Check(!error.Details!.Value.TryGetProperty("awaitingWorkerReplyAdmissionIds", out _) && !follower.Calls.Contains("mutation_dispatch"),
+                    "An unknown late outcome stays held for reconciliation");
+            }
+        }
+        // A settlement never overrides another writer: an admission resolved while its reply was pending keeps that resolution.
+        var racedReply = new TaskCompletionSource<JsonElement>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var racedNative = new AdmissionNative(Scope(Path.Combine(lateRoot, "raced.ap21"))) {
+            DispatchError = new BridgeInterruptedException("TimeoutOutcomeUnknown", "The bridge call was interrupted", "mutation_dispatch", racedReply.Task) };
+        var racedDispatcher = new WatchTableDispatcher(racedNative, lateRoot);
+        string racedId;
+        try { await racedDispatcher.CallAsync("change_apply", new { }); throw new Exception("Expected the interrupted dispatch"); }
+        catch (BridgeOperationException error) when (error.Code == "TimeoutOutcomeUnknown")
+        { racedId = error.Details!.Value.GetProperty("mutationAdmission").GetProperty("admissionId").GetString()!; }
+        var racedStore = new EngineeringMutationAdmissionStore(lateRoot);
+        racedStore.Unknown(racedId, racedStore.Read(racedId).Revision);
+        racedReply.SetResult(JsonSerializer.SerializeToElement(new { state = "applied" }, BridgeProtocol.Json));
+        await racedDispatcher.CallAsync("engineering_operation_status", new { operationId = racedId });
+        Check(racedStore.Read(racedId).State == "outcomeUnknown" && !Directory.Exists(Path.Combine(lateRoot, "mutation-responses", racedId)),
+            "A late reply never overrides an outcome another writer recorded first");
         Console.WriteLine($"PASS Shared legacy mutation admission: {passed} checks, including cross-process operation/admission conflicts; no native execution.");
         await RecoveryBoundaryAuditChecks.Run();
     }
@@ -333,7 +423,7 @@ internal static class MutationAdmissionChecks
     {
         internal EngineeringMutationScope Scope => scope;
         internal bool FailDispatch;
-        internal Exception? DispatchError;
+        internal Exception? DispatchError { get; set; }
         internal Exception? BeginError;
         internal JsonElement? Arguments;
         internal List<string> Calls { get; } = [];

@@ -21,6 +21,16 @@ public interface IBridgeClient
 /// <summary>A response that arrived after its caller cancelled or timed out; the worker finished the request on its own.</summary>
 public sealed record LateBridgeResponse(string Operation, string RequestId, bool Succeeded, string? ErrorCode, DateTimeOffset ReceivedAt);
 
+/// <summary>A call that timed out or was cancelled after its request reached the worker, while the pipe stays intact and the worker's
+/// reply is still awaited. <see cref="LateReply"/> completes with that reply once the worker sends it: its result, a
+/// <see cref="BridgeOperationException"/> for a structured worker failure, or the transport error if the connection ends first.
+/// Observing it sends nothing and replays nothing; the bridge itself still records the reply on its next call.</summary>
+public sealed class BridgeInterruptedException(string code, string message, string operation, Task<JsonElement> lateReply) : BridgeException(code, message)
+{
+    public string Operation { get; } = operation;
+    public Task<JsonElement> LateReply { get; } = lateReply;
+}
+
 /// <summary>One serialized engineering session. A cancelled or timed-out request keeps running in the worker and is never
 /// replayed: later calls are refused until its response arrives, which is then recorded. After a broken transport the next call
 /// starts a fresh worker once the old one has exited (never while it still runs); the old worker's state is gone.</summary>
@@ -89,11 +99,13 @@ public sealed class BridgeClient(BridgeOptions options) : IBridgeClient, IAsyncD
             var read = _reader!.ReadAsync(CancellationToken.None);
             if (await Task.WhenAny(read, Task.Delay(Timeout.Infinite, deadline.Token)) != read)
             {
-                // Do not kill an engineering operation in progress. Its response is collected by a later call.
+                // Do not kill an engineering operation in progress. Its response is collected by a later call; the caller may
+                // observe it as it arrives (a mutation admission settles from it).
                 _inflight = read; _inflightOperation = operation; _inflightId = id; interrupted = true;
-                throw new BridgeException(cancellationToken.IsCancellationRequested ? "CancelledOutcomeUnknown" : "TimeoutOutcomeUnknown",
+                throw new BridgeInterruptedException(cancellationToken.IsCancellationRequested ? "CancelledOutcomeUnknown" : "TimeoutOutcomeUnknown",
                     "The bridge call was interrupted. It may still be running in TIA and will not be retried automatically. " +
-                    "Later calls are refused with PreviousOperationRunning until it finishes; then inspect its outcome (for a change, change_status).");
+                    "Later calls are refused with PreviousOperationRunning until it finishes; meanwhile change_status progressOnly=true reads a change's progress without the worker. " +
+                    "Then inspect its outcome (for a change, change_status).", operation, LateReply(read, id));
             }
             return BridgeProtocol.DecodeResponse(await read, id);
         }
@@ -117,6 +129,15 @@ public sealed class BridgeClient(BridgeOptions options) : IBridgeClient, IAsyncD
             if (ex is BridgeException) throw;
             throw new BridgeException("WorkerDisconnected", "The TIA worker connection failed: " + ex.Message, ex);
         }
+    }
+
+    // The interrupted request's reply, decoded as the worker sends it. A fault nobody observes is not reported as unobserved.
+    private static Task<JsonElement> LateReply(Task<string> read, string id)
+    {
+        var reply = Decode(read, id);
+        _ = reply.ContinueWith(t => _ = t.Exception, CancellationToken.None, TaskContinuationOptions.OnlyOnFaulted | TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default);
+        return reply;
+        static async Task<JsonElement> Decode(Task<string> read, string id) => BridgeProtocol.DecodeResponse(await read.ConfigureAwait(false), id);
     }
 
     // Under the gate. A lost connection leaves the old worker to exit on EOF; once it has, the next call may start a fresh one.

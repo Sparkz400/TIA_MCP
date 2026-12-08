@@ -33,7 +33,7 @@ public sealed partial class WatchTableDispatcher(IBridgeClient native, string ar
                 "watch_recover" => Element(await Recover(args, cancellationToken)),
                 "watch_reconcile_recovery" => Element(await ReconcileRecovery(args, cancellationToken)),
                 "watch_reconcile_interrupted" => Element(await ReconcileInterrupted(args, cancellationToken)),
-                "engineering_operation_status" => ReadEngineeringStatus(Text(args, "operationId")),
+                "engineering_operation_status" => await ReadEngineeringStatusAsync(Text(args, "operationId")),
                 "simulation_provision_reconcile" => Element(await ReconcileProvision(args, cancellationToken)),
                 "engineering_admission_reconcile" => Element(await ReconcileAdmission(args, cancellationToken)),
                 "qualification_watch_fixture_seed" when allowUnqualifiedDocumentEdits => await ForwardAdmitted("watch_fixture_seed", arguments, cancellationToken),
