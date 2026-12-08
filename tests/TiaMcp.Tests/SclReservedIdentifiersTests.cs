@@ -90,6 +90,25 @@ namespace TiaMcp.Tests
             return Task.CompletedTask;
         }
 
+        // A title (TITLE = <text>) is free text to the end of its line and header values are texts: their words neither count
+        // as names nor switch the scan into or out of a section, so a real hit after them is still found.
+        internal static Task TitlesAndHeaderValuesPass()
+        {
+            Check.Equal(0, SclReservedIdentifiers.Find("TYPE \"T\"\nTITLE = Motor data type\nVERSION : 0.1\n   STRUCT\n      Speed : Int;\n   END_STRUCT;\nEND_TYPE\n").Count);
+            Check.Equal(0, SclReservedIdentifiers.Find("FUNCTION_BLOCK \"F\"\nTITLE = Counter's function block\n{ S7_Optimized_Access := 'TRUE' }\nAUTHOR : Var\nFAMILY : Type\nNAME : Struct\nVERSION : 0.1\n   VAR\n      Speed : Int;\n   END_VAR\nBEGIN\nEND_FUNCTION_BLOCK\n").Count);
+            var hit = SclReservedIdentifiers.Find("DATA_BLOCK \"D\"\nTITLE = begin of var struct function data\nVERSION : 0.1\nNON_RETAIN\n   STRUCT\n      Speed : Int;\n      Counter : Int;\n   END_STRUCT;\nBEGIN\nEND_DATA_BLOCK\n").Single();
+            Check.Equal(7, hit.Line);
+            Check.Equal("Counter", hit.Word);
+            Check.Equal("member", hit.Position);
+            // The declaration scan of source_upsert reads past a title naming another block kind.
+            Check.Equal("F", EngineeringSources.DeclaredBlocks("FUNCTION_BLOCK \"F\"\nTITLE = Replaces FUNCTION_BLOCK Old\nVERSION : 0.1\nBEGIN\nEND_FUNCTION_BLOCK\n").Single());
+            // Members, variables and start values called Title or Version are still names, not a title or a header.
+            Check.Equal("Title", SclReservedIdentifiers.Find("TYPE \"T\"\nVERSION : 0.1\n   STRUCT\n      Title : Int;\n   END_STRUCT;\nEND_TYPE\n").Single().Word);
+            Check.Equal("Version", SclReservedIdentifiers.Find("FUNCTION \"F\" : Void\nVERSION : 0.1\n   VAR_TEMP\n      Version : Int;\n   END_VAR\nBEGIN\nEND_FUNCTION\n").Single().Word);
+            Check.Equal("DB start value", SclReservedIdentifiers.Find("DATA_BLOCK \"D\"\nVERSION : 0.1\nNON_RETAIN\n   STRUCT\n      \"Title\" : Int;\n   END_STRUCT;\nBEGIN\n   Title := 5;\nEND_DATA_BLOCK\n").Single().Position);
+            return Task.CompletedTask;
+        }
+
         // The probe matrix, generated and compiled natively (docs/verification/scl-reserved-words-20261208.md): each case is
         // refused here exactly when TIA refused it.
         internal static Task MatrixPositionsMatchTia()

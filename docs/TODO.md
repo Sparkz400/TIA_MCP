@@ -611,7 +611,7 @@ their own Host through `Start-TiaMcp.ps1 -EnableFingerprintReuse`; the default s
 
 On a field project a UDT member `Counter`, written unquoted, made TIA's generate-from-source fail; the change ended
 `recovery_required`, its external source stayed in the project and TIA had to be restarted. `source_upsert` (SCL) and
-`type_source_upsert` now refuse such a source at prepare with `SclReservedIdentifier`, before TIA is touched; the word
+`type_source_upsert` now refuse such a source at prepare with `SclReservedIdentifier`, before the project changes; the word
 list is what TIA V21 refused natively on a scratch PLC
 ([verification](verification/scl-reserved-words-20261208.md),
 [guide](guides/engineering-workflows.md#reserved-words-in-scl-sources)).
@@ -623,6 +623,9 @@ list is what TIA V21 refused natively on a scratch PLC
 - [ ] **German mnemonics:** the probe project refused the international address names (`IB0`, `QW0`) and accepted the
   German ones (`EB0`, `AW0`); a TYPE or block named like a German address in a project with German mnemonics was not
   probed and is not refused.
+- [ ] **Titles and header values natively:** the scan reads `TITLE = <text>` as free text to the end of the line (as
+  `REGION` titles already are) and skips the values of `AUTHOR`, `FAMILY`, `NAME` and `VERSION`; neither was
+  probed on a scratch PLC. Generate a block whose title and header values hold keywords and confirm TIA's reading.
 - [ ] **Live Host:** the field Host is a release bundle; the check reaches it only after `Package.ps1` and an elevated
   `Setup-TiaMcp.ps1`.
 

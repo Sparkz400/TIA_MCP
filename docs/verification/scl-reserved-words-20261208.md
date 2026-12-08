@@ -185,10 +185,26 @@ follows a section opener (`VAR`, `VAR_INPUT`, ..., also after `CONSTANT`, `RETAI
 called `Type` or `Begin` is a name, not a new declaration. The word after `TYPE`, `FUNCTION`, `FUNCTION_BLOCK`,
 `DATA_BLOCK` or `ORGANIZATION_BLOCK` is the object's name. Between a DATA_BLOCK's `BEGIN` and `END_DATA_BLOCK` the
 word after `BEGIN` or `;` and before `:=`, `.` or `[` is a start value's first segment. Words after `#` or `.` are
-references and are never checked; nothing in ( ), [ ] or { } is a name.
+references and are never checked; nothing in ( ), [ ] or { } is a name. A `REGION` or `TITLE =` title is free text to the end of its
+line, and the value of a header property (`AUTHOR`, `FAMILY`, `NAME`, `VERSION` before the first section) is skipped,
+so words such as `type`, `begin` or `var` there neither count as names nor change the scan.
 
 Each position has its rule, built from that position's results: member and variable names, start values (the member
 words and five more), and the name of each declaration kind (the member words, the name-only words, addresses and block
 numbers, with the exceptions above). For every one of the 567 probed words and all seven positions the code decides as
 TIA did; the test `SweepResultsAreMatched` holds it to [`refused.json`](../../fixtures/scl-reserved-words/refused.json).
 STL/AWL and `SIMATIC_SD` sources are not checked.
+
+## Routes and earlier changes
+
+Two routes generate blocks or types from SCL text: `source_upsert` (`ApplySourceUpsert`, also for patches and batch
+items) and `type_source_upsert` (`ApplyTypeSourceUpsert`). Both are checked at prepare. `tia_create_scratch` generates
+its fixed built-in fixture source, which the test `RepositorySourcesPass` checks with the repository's SCL, UDT and DB
+fixtures. The V19 worker has no source route.
+
+The scanner was also run over every SCL, UDT and DB source kept in this machine's local change and probe artifacts
+(1,887 files; 412 binary, locked or larger than 4 MB were skipped; no file failed to tokenize). It reported one file:
+the requested source of a `source_upsert` change on a scratch project on 26 November 2026, a draft of the DB in
+[`probe_block_import_readback.py`](../../scripts/probe_block_import_readback.py) with the member `Counter : Int := 3;`.
+That apply had failed with TIA's syntax error at the same word and ended `recovery_required`; the committed probe
+declares `Count`. It is an earlier instance of the 8 December failure, which the pre-flight now refuses at prepare.

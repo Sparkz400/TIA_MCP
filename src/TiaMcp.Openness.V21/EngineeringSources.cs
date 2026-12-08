@@ -200,10 +200,20 @@ namespace TiaMcp.Openness.V21
                     // before, which can only refuse more, never accept more.
                     if (tokenAtLineStart && !member && string.Equals(word, "REGION", StringComparison.OrdinalIgnoreCase) && i < source.Length && (source[i] == ' ' || source[i] == '\t'))
                         while (i < source.Length && source[i] != '\r' && source[i] != '\n') i++;
+                    // A block, type or network title, `TITLE = <text>`, is free text to the end of the line as well; a title
+                    // such as "Motor data type" or "begin of var struct" is not code, and an apostrophe in it opens no literal.
+                    else if (tokenAtLineStart && !member && string.Equals(word, "TITLE", StringComparison.OrdinalIgnoreCase) && TitleFollows(source, i))
+                        while (i < source.Length && source[i] != '\r' && source[i] != '\n') i++;
                     continue;
                 }
                 yield return previous = new SourceToken { Kind = SourceTokenKind.Punctuation, Text = c.ToString(), Start = start }; i++;
             }
+        }
+        // `TITLE` followed by '=' (not ':=' or '=='), after optional blanks.
+        private static bool TitleFollows(string source, int i)
+        {
+            while (i < source.Length && (source[i] == ' ' || source[i] == '\t')) i++;
+            return i < source.Length && source[i] == '=' && (i + 1 >= source.Length || source[i + 1] != '=');
         }
         internal enum SourceTokenKind { Word, QuotedName, Literal, Punctuation }
         internal sealed class SourceToken { internal SourceTokenKind Kind; internal string Text; internal int Start; }
