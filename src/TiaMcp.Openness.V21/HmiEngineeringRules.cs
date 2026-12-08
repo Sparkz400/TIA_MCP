@@ -28,7 +28,9 @@ namespace TiaMcp.Model
         private static readonly string[] PermittedRequestFields = new[] { "schemaVersion", "operation", "target", "expectedContentHash", "properties", "name", "dataType", "placement", "bindings", "connection", "plcTag", "xml", "composition", "itemType", "eventType", "script", "additionalScreens", "inputReference" };
         private static readonly string[] SizeFields = new[] { "Width", "Height" };
         internal static readonly string[] Operations = { "scalar_property_set", "existing_binding_set", "tag_create", "item_properties_set", "item_place", "explicit_binding_set", "external_tag_create", "classic_xml_import", "connection_create", "object_create", "object_properties_set",
-            "screen_create", "item_create", "dynamization_set", "event_handler_set" };
+            "screen_create", "item_create", "dynamization_set", "event_handler_set", "classic_tag_table_create" };
+        // The operations that carry a complete native Classic export document in xml.
+        internal static readonly string[] XmlOperations = { "classic_xml_import", "classic_tag_table_create" };
         private static readonly string[] ScreenOperations = { "screen_create", "item_create", "dynamization_set", "event_handler_set" };
         // Each documents typed Left/Top (Int32) and Width/Height (UInt32) setters in V21.
         internal static readonly string[] ItemTypes = { "HmiRectangle", "HmiText", "HmiButton", "HmiIOField", "HmiBar", "HmiGauge", "HmiSlider", "HmiToggleSwitch" };
@@ -54,7 +56,7 @@ namespace TiaMcp.Model
             new Dictionary<string, (string, string[], string[], string[])>(StringComparer.Ordinal)
         {
             // Explicitly bounded screen workflow, separate from the whole-HMI import contract.
-            ["hmi_classic_import"] = ("classic", new[] { "classic_xml_import", "scalar_property_set" }, new[] { "classic-comfort", "classic-rt-advanced", "classic-basic" }, new[] { "classic-comfort", "classic-rt-advanced", "classic-basic" }),
+            ["hmi_classic_import"] = ("classic", new[] { "classic_xml_import", "scalar_property_set", "classic_tag_table_create" }, new[] { "classic-comfort", "classic-rt-advanced", "classic-basic" }, new[] { "classic-comfort", "classic-rt-advanced", "classic-basic" }),
             ["hmi_classic_screen_edit"] = ("classic", new[] { "classic_xml_import" }, new[] { "classic-rt-advanced" }, new[] { "classic-rt-advanced" }),
             ["hmi_external_tag_create"] = ("unified", new[] { "external_tag_create" }, new[] { "unified-comfort", "unified-pc" }, new[] { "unified-comfort", "unified-pc" }),
             // Graphics: a new screen (size copied from an existing one) and allowlisted items within a screen's rectangle.
@@ -64,12 +66,23 @@ namespace TiaMcp.Model
             // Scripts: one new event handler of a screen or item, its untrusted script stored with CRLF line ends and never executed.
             ["hmi_event_handler_create"] = ("unified", new[] { "event_handler_set" }, new[] { "unified-comfort", "unified-pc" }, new[] { "unified-comfort", "unified-pc" })
         };
+        // An operation added to a kind after the kind's qualification is admitted in production only on the profiles its own native run
+        // covered; on the kind's other production profiles it needs a qualification Host. classic_tag_table_create: owned
+        // RT Advanced station fixture, 8 December 2026 (docs/verification/classic-station-screen-20261208.md).
+        private static readonly Dictionary<string, string[]> OperationProductionProfiles = new Dictionary<string, string[]>(StringComparer.Ordinal)
+        {
+            ["hmi_classic_import/classic_tag_table_create"] = new[] { "classic-rt-advanced" }
+        };
+        private static string[] ProductionProfiles(string kind, string operation, string[] kindProfiles)
+            => OperationProductionProfiles.TryGetValue(kind + "/" + operation, out var profiles) ? profiles : kindProfiles;
         // The profiles --hmi-change-qualification may name; each kind admits only its own.
         internal static readonly string[] QualificationProfiles = Kinds.Values.SelectMany(k => k.QualificationProfiles).Distinct().ToArray();
         // hmi_classic_import imports only these whole objects; templates, popups, slide-ins, global elements and the rest stay closed.
+        // classic_tag_table_create names an existing tag table as target: the new table is created beside it, in the same folder.
         internal static readonly string[] ClassicImportTypes = { "Siemens.Engineering.Hmi.Screen.Screen", "Siemens.Engineering.Hmi.Tag.TagTable" };
         // hmi_classic_screen_edit imports these through their owning composition (V21 user folders derive from the root folders).
         internal static readonly string[] ClassicScreenEditTypes = { "Siemens.Engineering.Hmi.Screen.Screen", "Siemens.Engineering.Hmi.Screen.ScreenTemplate", "Siemens.Engineering.Hmi.Screen.ScreenPopup" };
+        internal const string ClassicTagTableType = "Siemens.Engineering.Hmi.Tag.TagTable";
 
         /// <summary>The target kinds each operation's native prepare accepts (its HmiTargetMismatch checks), so a wrong kind is refused
         /// before the minutes-long preservation capture. Only an explicit target.kind is checked here; a missing one keeps resolving natively.</summary>
@@ -83,6 +96,7 @@ namespace TiaMcp.Model
                 case "item_create": return new[] { "hmiScreen" };
                 case "event_handler_set": return new[] { "hmiScreen", "hmiScreenItem" };
                 case "classic_xml_import": return new[] { "hmiScreen", "hmiTagTable" };
+                case "classic_tag_table_create": return new[] { "hmiTagTable" };
                 case "scalar_property_set": return family == "classic" ? new[] { "hmiScreen" } : new[] { "hmiScreenItem" };
                 case "item_properties_set": case "item_place": case "existing_binding_set": case "explicit_binding_set": case "dynamization_set":
                     return new[] { "hmiScreenItem" };
@@ -106,7 +120,7 @@ namespace TiaMcp.Model
                 if (!permitted.Contains(property.Name)) throw new ArgumentException("Unsupported HMI engineering field: " + property.Name);
             string operation = Text(payload, "operation");
             if (!Operations.Contains(operation, StringComparer.Ordinal)) throw new ArgumentException("Unknown HMI engineering operation.");
-            if (operation != "classic_xml_import" && payload["xml"] != null) throw new ArgumentException("xml is not applicable to this operation.");
+            if (!XmlOperations.Contains(operation, StringComparer.Ordinal) && payload["xml"] != null) throw new ArgumentException("xml is not applicable to this operation.");
             // Recorded by the Host when it inlined xmlRef; hash-bound with the preview, never interpreted.
             if (payload["inputReference"] != null && (payload["xml"] == null || payload["inputReference"].Type != JTokenType.Object)) throw new ArgumentException("inputReference is recorded only with Host-inlined xml.");
             if (operation != "object_create" && payload["composition"] != null) throw new ArgumentException("composition is not applicable to this operation.");
@@ -239,6 +253,14 @@ namespace TiaMcp.Model
                 catch (System.Xml.XmlException error) { throw new ArgumentException("xml is not a well-formed native export: " + error.Message); }
                 RejectFields(payload, "properties", "name", "dataType", "placement", "bindings", "connection", "plcTag");
             }
+            else if (operation == "classic_tag_table_create")
+            {
+                if (Text(target, "family") != "classic") throw new ArgumentException("classic_tag_table_create imports a Classic tag-table export document; Unified tags use tag_create or external_tag_create.");
+                if (payload["xml"]?.Type != JTokenType.String) throw new ArgumentException("xml must be the complete native export document of the new tag table, for example a renamed copy of an existing table's export.");
+                try { ClassicTagTableCreateRules.Describe(HmiPreservationRules.ReadXml((string)payload["xml"])); }
+                catch (System.Xml.XmlException error) { throw new ArgumentException("xml is not a well-formed native export: " + error.Message); }
+                RejectFields(payload, "properties", "name", "dataType", "placement", "bindings", "connection", "plcTag");
+            }
             else if (operation == "item_place" || operation == "item_create")
             {
                 var placement = payload["placement"] as JObject ?? throw new ArgumentException("An explicit placement rectangle is required.");
@@ -286,8 +308,13 @@ namespace TiaMcp.Model
             HmiRecipeRules.RequireFamily(family);
             if (!Operations.Contains(operation, StringComparer.Ordinal)) throw new ArgumentException("Unknown HMI operation.");
             bool classicScalar = family == "classic" && operation == "scalar_property_set";
-            bool classicXml = operation == "classic_xml_import", body = family == "unified" ? !classicXml : classicScalar || classicXml;
-            string reason = classicXml
+            bool classicCreate = operation == "classic_tag_table_create";
+            bool classicXml = operation == "classic_xml_import", body = family == "unified" ? !classicXml && !classicCreate : classicScalar || classicXml || classicCreate;
+            string reason = classicCreate
+                ? family == "classic"
+                    ? "TagTableComposition.Import(FileInfo, ImportOptions) is documented; V21 has no TagTableComposition.Create(name). The body imports one complete tag-table export document with ImportOptions.None into the folder of an existing table, after refusing a table or tag name the HMI already uses, and requires the new table's native re-export to equal the document. Unrelated-content preservation, compile, save/reopen and archive-recovery gates apply as for classic_xml_import."
+                    : "Classic tag tables are created from export documents; Unified tags use tag_create or external_tag_create."
+                : classicXml
                 ? family == "classic"
                     ? "Classic per-object export and owning-composition Import(Override) are documented. Exact supplied-document readback, whole-HMI unrelated-content preservation, import dependency closure, compile, save/reopen and recovered-project equality have not passed for this exact device/runtime profile."
                     : "Document import is the Classic route; installed V21 Unified exposes no screen export to verify a preserving import."
@@ -309,8 +336,9 @@ namespace TiaMcp.Model
                         ? "Classic screen export is documented. Exact BackColor property readback, full export/dependency coverage, unrelated-content preservation, compile, save/reopen and recovered-project equality have not passed for this exact device/runtime profile."
                         : "Classic has no typed screen-item or primitive tag Create route in the inspected V21 assembly; a family-specific preserving XML creation/binding adapter and its dependency closure remain required.";
             var carrier = Kinds.FirstOrDefault(k => k.Value.Family == family && k.Value.Operations.Contains(operation, StringComparer.Ordinal));
-            if (carrier.Key != null) reason += " Change kind " + carrier.Key + " admits this operation only on " + (carrier.Value.Profiles.Length == 0 ? "a qualification Host (no production profile yet)" : string.Join(" or ", carrier.Value.Profiles))
-                + (operation == "classic_xml_import" ? " and only for a screen or tag table" : "") + ", under its own qualification gate; hmi_engineering never does.";
+            var carrierProfiles = carrier.Key == null ? null : ProductionProfiles(carrier.Key, operation, carrier.Value.Profiles);
+            if (carrier.Key != null) reason += " Change kind " + carrier.Key + " admits this operation only on " + (carrierProfiles.Length == 0 ? "a qualification Host (no production profile yet)" : string.Join(" or ", carrierProfiles))
+                + (operation == "classic_xml_import" ? " and only for a screen or tag table" : operation == "classic_tag_table_create" ? " and only with an existing tag table as target (the new table is created beside it)" : "") + ", under its own qualification gate; hmi_engineering never does.";
             return new JObject { ["family"] = family, ["targetProfile"] = profile ?? "unknown", ["operation"] = operation,
                 ["apiAvailability"] = body ? "available" : family == "unified" ? "unavailable" : "partial",
                 ["bridgeImplementation"] = body ? "guarded_body" : "unavailable",
@@ -328,8 +356,10 @@ namespace TiaMcp.Model
             var gate = Gate(family, profile, operation);
             bool scope = family == admitted.Family && admitted.Operations.Contains(operation, StringComparer.Ordinal)
                 && (operation != "classic_xml_import" || (kind == "hmi_classic_screen_edit" ? ClassicScreenEditTypes : ClassicImportTypes).Contains(nativeType, StringComparer.Ordinal))
+                && (operation != "classic_tag_table_create" || nativeType == ClassicTagTableType)
                 && (kind != "hmi_classic_screen_edit" || ClassicScreenEditTypes.Contains(nativeType, StringComparer.Ordinal));
-            bool production = scope && admitted.Profiles.Contains(profile, StringComparer.Ordinal);
+            var productionProfiles = ProductionProfiles(kind, operation, admitted.Profiles);
+            bool production = scope && productionProfiles.Contains(profile, StringComparer.Ordinal);
             bool qualification = !production && scope && profile != null && profile == qualificationProfile && admitted.QualificationProfiles.Contains(profile, StringComparer.Ordinal);
             bool available = production || qualification;
             gate["available"] = available;
@@ -337,11 +367,11 @@ namespace TiaMcp.Model
             gate["nativeQualification"] = production ? "verified" : "unverified";
             gate["reasonCode"] = available ? null : "HmiPreservationUnavailable";
             gate["reason"] = production ? "Opened for change kind " + kind + " on a natively qualified profile (1 November 2026); every other HMI write stays behind the closed preservation gate."
-                : qualification ? "Qualification-only admission of profile " + profile + " for change kind " + kind + " in a project this worker retrieved; production admits " + Admitted(admitted.Profiles) + "."
+                : qualification ? "Qualification-only admission of profile " + profile + " for change kind " + kind + " in a project this worker retrieved; production admits " + Admitted(productionProfiles) + "."
                 : !scope ? "Change kind " + kind + " admits only " + string.Join(" and ", admitted.Operations) + " on " + admitted.Family + " HMIs"
-                    + (admitted.Operations.Contains("classic_xml_import") ? " (classic_xml_import of a screen or tag table only)" : "") + "; this request stays behind the closed preservation gate."
-                : admitted.Profiles.Length == 0 ? "Change kind " + kind + " has passed native qualification on no profile yet (this target's profile is " + (profile ?? "unknown") + "); it stays behind the closed preservation gate outside a qualification Host."
-                : "Change kind " + kind + " passed native qualification on " + string.Join(" and ", admitted.Profiles) + " only (this target's profile is " + (profile ?? "unknown") + "); other profiles stay behind the closed preservation gate.";
+                    + (admitted.Operations.Contains("classic_xml_import") ? " (classic_xml_import of a screen or tag table only" + (admitted.Operations.Contains("classic_tag_table_create") ? ", classic_tag_table_create with an existing tag table as target" : "") + ")" : "") + "; this request stays behind the closed preservation gate."
+                : productionProfiles.Length == 0 ? "Change kind " + kind + " has passed native qualification on no profile yet (this target's profile is " + (profile ?? "unknown") + "); it stays behind the closed preservation gate outside a qualification Host."
+                : (operation == "classic_tag_table_create" ? "classic_tag_table_create of change kind " : "Change kind ") + kind + " passed native qualification on " + string.Join(" and ", productionProfiles) + " only (this target's profile is " + (profile ?? "unknown") + "); other profiles stay behind the closed preservation gate.";
             if (kind == "hmi_classic_screen_edit")
             {
                 gate["nativeQualification"] = "unverified";
@@ -472,6 +502,7 @@ namespace TiaMcp.Model
                 case "explicit_binding_set": gates.Add("exactTypedBindingOwnership"); gates.Add("bindingDependencyClosure"); break;
                 case "external_tag_create": gates.Add("newTagNamespaceUnique"); gates.Add("exactConnectionOwnership"); gates.Add("exactPlcDeclarationType"); break;
                 case "classic_xml_import": gates.Add("exactDocumentDelta"); gates.Add("objectIdentityPreserved"); break;
+                case "classic_tag_table_create": gates.Add("exactDocumentDelta"); gates.Add("newTableNamespaceUnique"); gates.Add("newTagNamespaceUnique"); break;
                 case "connection_create": gates.Add("newConnectionNamespaceUnique"); gates.Add("exactConnectionOwnership"); break;
                 case "object_create": gates.Add("newObjectNamespaceUnique"); gates.Add("exactObjectPropertyDelta"); gates.Add("referenceDependencyClosure"); break;
                 case "object_properties_set": gates.Add("exactObjectPropertyDelta"); gates.Add("referenceDependencyClosure"); break;
