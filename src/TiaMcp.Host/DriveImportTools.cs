@@ -13,7 +13,7 @@ public sealed partial class TiaTools
     public Task<CallToolResult> DriveParameterImportPreviewRead(string uploadRef, CancellationToken cancellationToken, string format = "auto", string? sourceDriveName = null,
         string? referenceDriveName = null, string? hardwarePath = null, int? driveObjectNumber = null, int? driveObjectIndex = null, string? projectName = null,
         bool handoff = false, int offset = 0, int maxItems = 200) =>
-        ToolResult.GuardAsync(async () => await DriveParameterImportPreview.Run(options.ArtifactsDirectory, bridge,
+        ToolResult.GuardAsync(async () => await DriveParameterImportPreview.PreviewUpload(options.ArtifactsDirectory, bridge,
             new DriveImportRequest(uploadRef, format, sourceDriveName, referenceDriveName, hardwarePath, driveObjectNumber, driveObjectIndex, projectName, handoff, offset, maxItems),
             cancellationToken), "DriveParameterImportFailed");
 }

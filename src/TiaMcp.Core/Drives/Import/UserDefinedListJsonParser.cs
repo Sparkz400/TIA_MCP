@@ -45,7 +45,7 @@ public static class UserDefinedListJsonParser
         }
     }
 
-    public static ImportParse Parse(string text, string encoding, ImportSelection selection, string? zipEntry = null)
+    public static ImportParse ParseUserDefinedList(string text, string encoding, ImportSelection selection, string? zipEntry = null)
     {
         JsonDocument document;
         try { document = JsonDocument.Parse(text, new JsonDocumentOptions { MaxDepth = 32 }); }
@@ -80,7 +80,7 @@ public static class UserDefinedListJsonParser
                 if (!axes.Any(a => a.Name == axis)) axes.Add(new ImportAxis(axis, "driveObject", "DoName", null));
             }
             if (axes.Count == 0) axes.Add(new ImportAxis(Text(root, "DOClass") ?? "drive object", "driveObject", "DoName", null));
-            var selected = DriveImportAxes.Select(axes, selection, "user-defined list");
+            var selected = DriveImportAxes.SelectAxis(axes, selection, "user-defined list");
             var rows = new List<ImportedRow>(); var skipped = new List<ImportSkip>();
             var indexed = new HashSet<string>(bodies.Where(b => Axis(b.Row) == selected.Name && !string.IsNullOrEmpty(Text(b.Row, "ParameterIndex")))
                 .Select(b => Text(b.Row, "ParameterNumber") ?? ""), StringComparer.Ordinal);
@@ -106,9 +106,19 @@ public static class UserDefinedListJsonParser
             }
             return new ImportParse
             {
-                Format = Format, Encoding = encoding, ZipEntry = zipEntry, Axes = axes, SelectedAxis = selected, Rows = rows, Skipped = skipped,
-                DeviceType = Text(root, "DeviceType"), FirmwareVersion = Text(root, "FirmwareVersion"), DoClass = Text(root, "DOClass"),
-                DataRows = bodies.Count, Truncated = truncated, TruncatedAtRow = truncatedAt
+                Format = Format,
+                Encoding = encoding,
+                ZipEntry = zipEntry,
+                Axes = axes,
+                SelectedAxis = selected,
+                Rows = rows,
+                Skipped = skipped,
+                DeviceType = Text(root, "DeviceType"),
+                FirmwareVersion = Text(root, "FirmwareVersion"),
+                DoClass = Text(root, "DOClass"),
+                DataRows = bodies.Count,
+                Truncated = truncated,
+                TruncatedAtRow = truncatedAt
             };
         }
     }

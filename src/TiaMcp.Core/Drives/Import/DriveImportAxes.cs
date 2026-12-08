@@ -4,7 +4,7 @@ namespace TiaMcp.Core.Drives.Import;
 internal static class DriveImportAxes
 {
     /// <summary>The one axis to import. A file with several axes needs an explicit selection, as the reference tool asks for one.</summary>
-    internal static ImportAxis Select(IReadOnlyList<ImportAxis> axes, ImportSelection selection, string format)
+    internal static ImportAxis SelectAxis(IReadOnlyList<ImportAxis> axes, ImportSelection selection, string format)
     {
         if (axes.Count == 0) throw new BridgeException("DriveImportMalformed", "The " + format + " file has no value column.");
         string list = string.Join(", ", axes.Select(a => a.Kind + " '" + a.Name + "'"));

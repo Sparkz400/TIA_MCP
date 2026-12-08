@@ -24,9 +24,13 @@ public static partial class DriveParameterImportTarget
             if (page == 64) throw new BridgeException("TraversalLimit", "The target's parameters did not fit in 64 drive_observe pages.");
             var arguments = new JsonObject
             {
-                ["hardwarePath"] = hardwarePath, ["projectName"] = projectName, ["maxItems"] = 2000, ["parameterOffset"] = offset,
+                ["hardwarePath"] = hardwarePath,
+                ["projectName"] = projectName,
+                ["maxItems"] = 2000,
+                ["parameterOffset"] = offset,
                 ["parameterNumbers"] = new JsonArray(numbers.Count == 0 ? [JsonValue.Create(1)] : numbers.Select(n => (JsonNode)JsonValue.Create(n)).ToArray()),
-                ["includeComponents"] = false, ["includeReadParameters"] = false
+                ["includeComponents"] = false,
+                ["includeReadParameters"] = false
             };
             var observed = JsonNode.Parse((await bridge.CallAsync("drive_observe", arguments, cancellationToken)).GetRawText())!.AsObject();
             var drives = observed["drives"]?.AsArray().OfType<JsonObject>().Where(d => (string?)d["hardwarePath"] == hardwarePath).ToArray() ?? [];
@@ -128,7 +132,9 @@ public static partial class DriveParameterImportTarget
             payload["parameters"] = parameters;
             return new JsonObject
             {
-                ["kind"] = "drive_parameter_set", ["complete"] = false, ["changePrepare"] = new JsonObject { ["kind"] = "drive_parameter_set", ["payload"] = payload },
+                ["kind"] = "drive_parameter_set",
+                ["complete"] = false,
+                ["changePrepare"] = new JsonObject { ["kind"] = "drive_parameter_set", ["payload"] = payload },
                 ["excluded"] = excluded,
                 ["missing"] = new JsonArray("hardwarePath", "driveObjectNumber or driveObjectIndex", "parameters[].expected (the current value from drive_observe)"),
                 ["note"] = "Skeleton only: values are typed by their text (integer, number or string), not by the target. Run the preview again with a target to receive a complete payload."
@@ -145,9 +151,11 @@ public static partial class DriveParameterImportTarget
         payload["parameters"] = parameters;
         return new JsonObject
         {
-            ["kind"] = "drive_parameter_set", ["complete"] = parameters.Count > 0,
+            ["kind"] = "drive_parameter_set",
+            ["complete"] = parameters.Count > 0,
             ["changePrepare"] = parameters.Count > 0 ? new JsonObject { ["kind"] = "drive_parameter_set", ["payload"] = payload } : null,
-            ["excluded"] = excluded, ["missing"] = new JsonArray(),
+            ["excluded"] = excluded,
+            ["missing"] = new JsonArray(),
             ["note"] = parameters.Count > 0
                 ? "Review, then call change_prepare with changePrepare; drive_parameter_set rechecks every expected value, protected number, type and limit natively. Nothing was written."
                 : "No row is ready to write; see excluded."
@@ -233,8 +241,8 @@ public static partial class DriveParameterImportTarget
     public static string? OutsideLimits(JsonNode value, JsonNode? min, JsonNode? max)
     {
         if (value is not JsonValue json || Number(json) is not decimal number) return null;
-        if (Limit(min) is decimal low && number < low) return "The value " + json.ToJsonString() + " is below the declared minimum " + (string?)min + ".";
-        if (Limit(max) is decimal high && number > high) return "The value " + json.ToJsonString() + " is above the declared maximum " + (string?)max + ".";
+        if (DeclaredLimit(min) is decimal low && number < low) return "The value " + json.ToJsonString() + " is below the declared minimum " + (string?)min + ".";
+        if (DeclaredLimit(max) is decimal high && number > high) return "The value " + json.ToJsonString() + " is above the declared maximum " + (string?)max + ".";
         return null;
     }
 
@@ -242,7 +250,7 @@ public static partial class DriveParameterImportTarget
     private static decimal? Number(JsonValue json) =>
         json.GetValueKind() == System.Text.Json.JsonValueKind.Number && decimal.TryParse(json.ToJsonString(), NumberStyles.Float, CultureInfo.InvariantCulture, out decimal number) ? number : null;
 
-    private static decimal? Limit(JsonNode? node) =>
+    private static decimal? DeclaredLimit(JsonNode? node) =>
         node is JsonValue v && v.TryGetValue<string>(out string? text) && decimal.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out decimal limit) ? limit : null;
 
     [GeneratedRegex(@"\d+", RegexOptions.CultureInvariant)]

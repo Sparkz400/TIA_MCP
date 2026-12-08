@@ -11,7 +11,7 @@ public sealed record DriveImportRequest(string UploadRef, string Format = DriveP
 /// store already retains the original bytes with their SHA-256.</summary>
 public static class DriveParameterImportPreview
 {
-    public static async Task<JsonObject> Run(string artifactsRoot, IBridgeClient? bridge, DriveImportRequest request, CancellationToken cancellationToken)
+    public static async Task<JsonObject> PreviewUpload(string artifactsRoot, IBridgeClient? bridge, DriveImportRequest request, CancellationToken cancellationToken)
     {
         bool target = request.HardwarePath is not null;
         if (!target && (request.DriveObjectNumber is not null || request.DriveObjectIndex is not null || request.ProjectName is not null))
@@ -25,7 +25,7 @@ public static class DriveParameterImportPreview
         if (length > DriveImportLimits.MaxBytes)
             throw new BridgeException("DriveImportTooLarge", "The upload has " + length + " bytes; at most " + DriveImportLimits.MaxBytes + " (8 MiB) are accepted.");
         byte[] bytes = ProjectReviewStore.ReadArtifact(artifactsRoot, new JsonObject { ["path"] = upload.Path, ["sha256"] = upload.Sha256 }, DriveImportLimits.MaxBytes);
-        var parse = DriveParameterImport.Parse(bytes, request.Format, new ImportSelection(request.SourceDriveName, request.ReferenceDriveName));
+        var parse = DriveParameterImport.ParseExport(bytes, request.Format, new ImportSelection(request.SourceDriveName, request.ReferenceDriveName));
         var source = new JsonObject { ["artifactRef"] = request.UploadRef, ["fileName"] = upload.FileName, ["sha256"] = upload.Sha256, ["bytes"] = bytes.Length };
         var preview = DriveParameterImport.Preview(parse, source, request.Offset, request.MaxItems);
         var page = parse.Rows.Skip(request.Offset).Take(request.MaxItems).ToList();
