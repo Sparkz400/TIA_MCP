@@ -636,9 +636,10 @@ owned-fixture journals only).
   (project `verifiedApplied`).
 - [ ] **A lost worker's lease release starts its replacement:** after `WorkerDisconnected`, `ProtocolMismatch` or
   `InvalidResponse` on `mutation_dispatch`, `ForwardAdmitted`'s `finally` sends `mutation_end`. The faulted bridge
-  then waits up to 5 s for the old worker to exit and starts a fresh worker for it, which refuses the unknown lease
-  (`MutationLeaseRequired`, ignored). Seen in the five lost-connection modes of `qualify_reliability.py`. Decide whether
-  the release should be skipped once the worker that issued the lease is gone.
+  then waits up to 5 s for the old worker to exit and starts a fresh worker for it. Seen with the test worker in the
+  five lost-connection modes of `qualify_reliability.py`. From the source, the real worker refuses the unknown lease
+  (`MutationLeaseRequired`, ignored by the Host); not observed natively. Decide whether the release should be skipped
+  once the worker that issued the lease is gone.
 - [ ] **Classic decision summary on a live apply:** apply a Classic screen change on an owned RT Advanced fixture and
   compare the default `change_apply` and `change_status` answers with `detail=standard` and `full`.
 
