@@ -124,10 +124,27 @@ def main():
         return record(label, {'admissionId': admission_id, 'state': state, 'returnedJson': returned.is_file(),
                               'seconds': round(time.monotonic() - started, 1)})
 
+    def owned_start():
+        """tia_start is a long operation too, so the timeout mode may interrupt it. It is never started again: once the worker
+        answers, tia_session_status must report the Portal process this session started."""
+        failed, value, seconds = call('tia_start')
+        if failed:
+            assert value['code'] == 'TimeoutOutcomeUnknown', value
+            interrupted_after, started = seconds, time.monotonic()
+            while True:
+                failed, value, _ = call('tia_session_status')
+                if not failed or value.get('code') != 'PreviousOperationRunning':
+                    break
+                assert time.monotonic() - started < 900, 'The interrupted tia_start did not finish within 15 minutes'
+                time.sleep(5)
+            assert not failed, value
+            value = dict(value, interruptedAfterSeconds=interrupted_after)
+        assert record('owned start', value)['ownsPortalProcess'] is True
+
     try:
         client.request('initialize', {'protocolVersion': '2025-11-25', 'capabilities': {}, 'clientInfo': {'name': 'cancellation', 'version': '1'}})
         client.notify('notifications/initialized')
-        assert record('owned start', client.tool('tia_start'))['ownsPortalProcess'] is True
+        owned_start()
         admitted('tia_create_scratch', {}, 'owned scratch')
         plc = client.tool('project_inventory')['plcs'][0]['path']
         # Its name follows the TIA UI language ("Default tag table", "Standard-Variablentabelle"): the table holding the system constants.
