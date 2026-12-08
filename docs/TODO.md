@@ -712,6 +712,7 @@ with an SCL OB and a LAD OB ([record](verification/block-import-informative-comm
 
   If the editor can do it and the public API cannot, add a `G-NNN` entry to
   [the gap register](reference/openness-gaps.md). Until then this is not a recorded gap.
+
 ## Classic station views and tag-table creation (8 December)
 
 Adding a device view to a Classic HMI took a hand-written generator per field project and a tag table made in the
@@ -743,6 +744,43 @@ owned RT Advanced fixture is in the [verification record](verification/classic-s
   text property) are covered by offline tests only; check them on a fixture with an owned faceplate type.
 - [ ] **Indicator font:** an indicator keeps its prototype's font; taking the label prototype's font, as the field
   generator did, is not offered. Add it only if a house style needs it.
+
+## Reserved words in SCL sources (8 December)
+
+On a field project a UDT member `Counter`, written unquoted, made TIA's generate-from-source fail; the change ended
+`recovery_required`, its external source stayed in the project and TIA had to be restarted. `source_upsert` (SCL) and
+`type_source_upsert` now refuse such a source at prepare with `SclReservedIdentifier`, before the project changes; the word
+list is what TIA V21 refused natively on a scratch PLC
+([verification](verification/scl-reserved-words-20261208.md),
+[guide](guides/engineering-workflows.md#reserved-words-in-scl-sources)).
+
+- [ ] **Native refusal check on the merged build:** run `rw5` again once this branch and the temporary-source cleanup
+  branch are merged. `rw5` passed on the first pre-flight commit; titles and header values changed after it and are
+  covered offline and by the `rw6` shapes run.
+  - Build the merged checkout in Debug: `src/TiaMcp.Host`, `src/TiaMcp.Openness.V21` and
+    `scripts/native/TagImportFixture`.
+  - With the cleanup branch in, tighten the last assertion of `run_refusal` in `scripts/probe_scl_reserved_words.py`
+    from "only `TiaMcp_<changeId>` sources are left" to "no new external source is left".
+  - Run `python scripts/probe_scl_reserved_words.py --mode refusal --artifacts <main checkout>/artifacts/rw7`. It uses
+    an owned `tia_start` and `tia_create_scratch` (CPU 1511-1 PN), never a user project, and detaches at the end.
+  - Expected, as in the [native refusal check](verification/scl-reserved-words-20261208.md#native-refusal-check):
+    - The inventory before is not modified.
+    - `type_source_upsert` with the member `Counter` unquoted on line 5 is refused with `SclReservedIdentifier`
+      (line 5, `"Counter"`) and no `changeId`.
+    - `source_upsert` of an FB with `VAR Timer : Int;` is refused.
+    - A batch of a neutral FC followed by that FB is refused with `details.index: 1`.
+    - The inventory after the refusals equals the inventory before.
+    - The quoted variants apply with compile and save, and no temporary external source is left.
+    - The report ends `PASSED`.
+- [ ] **STL/AWL and SIMATIC_SD sources are not checked:** probe whether their generate fails the same way on a
+  reserved declared name, and extend the pre-flight if it does.
+- [ ] **Other TIA versions:** the list holds V21 results only; repeat `scripts/probe_scl_reserved_words.py` when a
+  newer worker is added and record the difference.
+- [ ] **German mnemonics:** the probe project refused the international address names (`IB0`, `QW0`) and accepted the
+  German ones (`EB0`, `AW0`); a TYPE or block named like a German address in a project with German mnemonics was not
+  probed and is not refused.
+- [ ] **Live Host:** the field Host is a release bundle; the check reaches it only after `Package.ps1` and an elevated
+  `Setup-TiaMcp.ps1`.
 
 ## Audit follow-ups (25 November)
 
