@@ -26,8 +26,8 @@ def main():
     parser.add_argument('--host', type=Path, default=ROOT / 'src/TiaMcp.Host/bin/Debug/net10.0-windows/TiaMcp.Host.exe')
     parser.add_argument('--worker', type=Path, default=ROOT / 'src/TiaMcp.Openness.V21/bin/Debug/net48/TiaMcp.Openness.V21.exe')
     parser.add_argument('--interrupt', choices=('cancel', 'timeout'), default='cancel')
-    parser.add_argument('--timeout-seconds', type=int, default=10,
-                        help='Host --timeout-seconds of --interrupt timeout: change_prepare must fit in it, change_apply must not')
+    parser.add_argument('--timeout-seconds', type=int, default=30,
+                        help='Host --timeout-seconds of --interrupt timeout; the interrupted change_apply must outlast it')
     parser.add_argument('--tags', type=int, default=None,
                         help='Tags the interrupted change_apply creates in one batch change (default 1 for cancel, 100 for timeout): '
                              'a deliberately long apply whose dispatch outlasts a short --timeout-seconds')
@@ -94,6 +94,24 @@ def main():
         until_worker_idle(label + ': worker idle again')
         return settled
 
+    def prepare(payload, label):
+        """change_prepare only reads the project and writes the change's own journal, so an interrupted preparation is not
+        replayed but read back: once the worker is idle, the one new change folder names it and change_status returns it."""
+        changes = root / 'changes'
+        before = {p.name for p in changes.glob('change-*')} if changes.is_dir() else set()
+        failed, value, seconds = call('change_prepare', {'kind': 'tag_create', 'plcPath': plc, 'payload': payload})
+        if not failed:
+            record(label, {'seconds': seconds, 'interrupted': False, 'changeId': value['changeId']})
+            return value
+        assert value['code'] == 'TimeoutOutcomeUnknown', value
+        until_worker_idle(label + ': worker idle again')
+        new = sorted({p.name for p in changes.glob('change-*')} - before)
+        assert len(new) == 1, new
+        failed, status, _ = call('change_status', {'changeId': new[0][len('change-'):]})
+        assert not failed and status['state'] == 'prepared', status
+        record(label, {'seconds': seconds, 'interrupted': True, 'code': value['code'], 'changeId': status['changeId'], 'readBackWith': 'change_status'})
+        return status
+
     def until_settled(admission_id, label, limit=900):
         """Reads only files: the settlement must not need a further worker call."""
         started = time.monotonic()
@@ -114,10 +132,7 @@ def main():
         table = plc_tag_tables.default_table(client.tool, plc)['name']
         items = [{'tagTableName': table, 'name': name, 'dataTypeName': 'Bool', 'logicalAddress': f'%M{80 + i // 8}.{i % 8}'}
                  for i, name in enumerate(names)]
-        failed, prepared, seconds = call('change_prepare', {'kind': 'tag_create', 'plcPath': plc,
-                                                            'payload': items[0] if tags == 1 else {'items': items}})
-        assert not failed, f'change_prepare failed ({seconds} s; with --interrupt timeout it must fit in --timeout-seconds): {prepared}'
-        record('prepare tag_create', {'seconds': seconds, 'changeId': prepared['changeId'], 'tags': tags})
+        prepared = prepare(items[0] if tags == 1 else {'items': items}, f'prepare tag_create of {tags} tags')
         apply = {'changeId': prepared['changeId'], 'previewHash': prepared['previewHash'], 'idempotencyKey': uuid.uuid4().hex,
                  'checkpointSave': True, 'compile': True, 'save': True}
         change_id = prepared['changeId']
@@ -207,9 +222,8 @@ def main():
         assert all(c == 1 for c in created.values()), created
 
         # The next change in the same TIA, without detach or reconciliation.
-        failed, nxt, seconds = call('change_prepare', {'kind': 'tag_create', 'plcPath': plc, 'payload': {
-            'tagTableName': table, 'name': 'AfterInterruption', 'dataTypeName': 'Bool', 'logicalAddress': '%M120.0'}})
-        assert not failed, nxt
+        nxt = prepare({'tagTableName': table, 'name': 'AfterInterruption', 'dataTypeName': 'Bool', 'logicalAddress': '%M120.0'},
+                      'prepare the next tag_create')
         admitted('change_apply', {'changeId': nxt['changeId'], 'previewHash': nxt['previewHash'], 'idempotencyKey': uuid.uuid4().hex,
                                   'checkpointSave': True, 'compile': True, 'save': True}, 'next change applies in the same TIA')
         failed, status, _ = call('change_status', {'changeId': nxt['changeId']})
