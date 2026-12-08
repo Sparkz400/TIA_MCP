@@ -111,7 +111,7 @@ public sealed partial class WatchTableDispatcher
                         details["mutationAdmission"]!["state"] = "dispatchIntent";
                         details["mutationAdmission"]!["awaitingWorkerReply"] = true;
                         details["mutationAdmission"]!["next"] = "Do not reconcile or retry. The worker still runs this request; change_status progressOnly=true shows its progress. " +
-                            "When it finishes, change_status (or any next call) collects the reply, which settles this admission; reconcile only if it ends outcomeUnknown.";
+                            "Its reply settles this admission when it finishes, without a further call; then read the outcome (for a change, change_status). Reconcile only if the admission ends outcomeUnknown.";
                     }
                     throw new BridgeOperationException(bridgeError.Code, bridgeError.Message, Element(details));
                 }

@@ -625,7 +625,9 @@ owned-fixture journals only).
 - [ ] **Stale cancellation expectations in two harnesses:** `scripts/qualify_reliability.py` (mode `cancel`, and
   `BridgeFaulted` after a timeout) and the `apply-cancel` case of `scripts/qualify_interruption.py` still expect
   `BridgeFaulted` after an interrupted call; since 7 November (PR 217) the bridge stays usable and answers
-  `PreviousOperationRunning` until the worker finishes. Update them before their next run.
+  `PreviousOperationRunning` until the worker finishes. A run of `qualify_reliability.py --modes cancel timeout`
+  (fake worker, no Siemens calls) on 8 December failed on exactly that expectation in both modes. Update them before
+  their next run.
 - [ ] **Classic decision summary on a live apply:** apply a Classic screen change on an owned RT Advanced fixture and
   compare the default `change_apply` and `change_status` answers with `detail=standard` and `full`.
 

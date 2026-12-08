@@ -205,9 +205,10 @@ internal static class ClassicScreenSummaryTests
         Check.Equal(true, summary["projectSave"]!["savedBeforeApply"]!.GetValue<bool>());
         Check.Equal(true, summary["projectSave"]!["savedAfterApply"]!.GetValue<bool>());
         Check.Equal(ChangeDirectory + "/before.zap21", summary["recoveryArchive"]!.GetValue<string>());
-        Check.Equal(ChangeDirectory + "/journal.json", summary["artifacts"]!["journalPath"]!.GetValue<string>());
-        Check.Equal(5, summary["artifacts"]!["readbacks"]!.AsArray().Count);
-        Check.Equal(ChangeDirectory + "/readback-4.json", summary["artifacts"]!["readbacks"]![4]!["path"]!.GetValue<string>());
+        Check.Equal(ChangeDirectory + "/journal.json", summary["journalPath"]!.GetValue<string>());
+        Check.Equal(5, summary["readbacks"]!.AsArray().Count);
+        Check.Equal(ChangeDirectory + "/readback-4.json", summary["readbacks"]![4]!["path"]!.GetValue<string>());
+        Check.Equal(false, summary.ContainsKey("artifacts"));
         Check.Equal(false, summary["automaticRetryAllowed"]!.GetValue<bool>());
         Check.Equal("Screen S2 uses a faceplate whose runtime behavior is not verified.", summary["warnings"]![0]!.GetValue<string>());
         // A summary is final; the worker's receipt stays behind standard (and full, which change_apply cannot widen).
