@@ -328,11 +328,19 @@ internal static class TagTableImportTests
         Check.Equal(true, refused.Value<string>("summary")!.Contains("could not export block 'Main' (The block is inconsistent.), so its content was not compared.", StringComparison.Ordinal));
         Check.Equal(false, refused.Value<string>("summary")!.Contains("difference", StringComparison.Ordinal));
 
+        // One block equal, one refused: still exportFailed, naming only the refused block.
+        var partly = ChangeMilestoneRules.From("applied", Stages(applied), compiled, Content(Block("Equal"), Block("Refused", exportFailure: "refused")));
+        Check.Equal("exportFailed", Milestone(partly).Value<string>("status"));
+        Check.Equal("Refused", Milestone(partly)["blocks"]!.Single()!.Value<string>("block"));
+
         // Both: the difference leads, the refused export is counted.
         var mixed = ChangeMilestoneRules.From("applied", Stages(applied), compiled, Content(Block("Main", Difference), Block("Other", exportFailure: "refused")));
         Check.Equal("differs", Milestone(mixed).Value<string>("status"));
         Check.Equal(2, ((JArray)Milestone(mixed)["blocks"]!).Count);
         Check.Equal(true, mixed.Value<string>("summary")!.EndsWith(Difference + ". 1 block(s) could not be exported.", StringComparison.Ordinal));
+
+        // Another verified stage of the same change does not hide an unequal content readback.
+        Check.Equal("differs", Milestone(ChangeMilestoneRules.From("applied", Stages([.. applied, "attribute_readback_verified"]), compiled, Content(Block("Main", Difference)))).Value<string>("status"));
 
         // No readback (compile: false): notRecorded, and its reason no longer speaks of a difference or a refused export.
         var uncompiled = Milestone(ChangeMilestoneRules.From("applied", Stages("prechange_project_saved", "recovery_archive_created", "mutation_applied", "changed_project_saved"), null));

@@ -22,7 +22,8 @@ namespace TiaMcp.Openness.V21
             // A readback is a stage ending in _verified, also when it ran after the save. A compile-only kind writes nothing to read back
             // (skipped). An applied kind whose check runs inside its mutation and records no stage of its own is notRecorded, not notReached.
             bool readback = (HasSuffix("_verified") || HasSuffix("_verified_after_save")) && !Has("scoped_restore_compile_verified") || HasSuffix("verified_content");
-            var content = readback ? null : UnequalContentReadback(readbacks);
+            // An unequal content readback outranks any other verified stage of the same change: that stage did not check the content.
+            var content = UnequalContentReadback(readbacks);
             var readbackRow = content != null && state == "applied" ? ContentReadbackRow(content)
                 : ReadbackRow(readback ? "done" : state == "applied" ? (Has("compile_only_requested") ? "skipped" : "notRecorded") : Step(false, saved),
                     stages.Select(st => (string)st).FirstOrDefault(st => st != null && (st.EndsWith("_verified", StringComparison.Ordinal) || st.EndsWith("_verified_after_save", StringComparison.Ordinal) || st.EndsWith("verified_content", StringComparison.Ordinal))));
@@ -119,8 +120,9 @@ namespace TiaMcp.Openness.V21
             return rows == null || rows.Length == 0 ? null : rows;
         }
 
-        // differs: a block was exported and is not the supplied one; exportFailed: TIA refused every export, so nothing was compared.
-        // Both are reported, never failed: TIA imported and compiled the change. The rows stay below the summary's 1 KiB string bound.
+        // differs: a block was exported and is not the supplied one; exportFailed: no exported block differs, but TIA refused to export
+        // at least one block, which was therefore not compared (other blocks may have compared equal). Both are reported, never failed:
+        // TIA imported and compiled the change. The rows stay below the summary's 1 KiB string bound.
         private static JObject ContentReadbackRow(JObject[] rows)
         {
             var row = Row("readbackVerified", rows.Any(r => r["exportFailure"] == null) ? "differs" : "exportFailed");
