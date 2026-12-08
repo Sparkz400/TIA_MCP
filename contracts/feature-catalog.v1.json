@@ -7674,7 +7674,7 @@
     {
       "featureId": "plc_tag_usage",
       "domain": "inspection",
-      "title": "Report readers and writers of I/O tags from exported blocks",
+      "title": "Report I/O tag readers and writers and DB/M writers from exported blocks",
       "mcpTools": [
         "plc_tag_usage"
       ],
@@ -7692,7 +7692,9 @@
           "Static scan of the native XML files of a block_export index: LAD/FBD (FlgNet) wires and SCL (StructuredText) accesses, matched by the first component of a global symbol. STL and GRAPH networks are not scanned.",
           "Blocks outside the index, know-how protected and skipped blocks, technology objects, HMI, hardware-identifier access, PEEK/POKE and other indirect addressing are not covered; an unused tag is unused in the scanned code only.",
           "The exported files are not checked against the current project state.",
-          "Read/write direction in LAD/FBD follows the wire order and coil parts; unusual instruction pins can be classified by position only."
+          "Read/write direction in LAD/FBD follows the wire order and coil parts; unusual instruction pins can be classified by position only.",
+          "scope=memory (writers of global DB elements and M tags) is tested offline over native V21 Update 3 exports of an owned scratch (fixtures/tag-usage/native-owned-v21: SCL, LAD and FBD) and hand-written cases; it is not part of local.read_contracts.20261110. LAD/FBD MOVE_BLK ranges, LAD FB calls on a global instance and absolute %M operands have hand-written coverage only.",
+          "scope=memory does not see writes through pointers, ANY/VARIANT, PEEK/POKE, absolute DB addresses, AT overlays, HMI or OPC UA, writes a callee makes through its own parameters, an FB's own writes to its instance data, or edge memory bits; an index by a named constant or an expression counts as indirect. A single writer is not proven."
         ]
       },
       "qualification": {

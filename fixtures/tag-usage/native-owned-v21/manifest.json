@@ -1,0 +1,111 @@
+{
+  "kind": "owned-native-tag-usage-fixtures",
+  "recordedAtUtc": "2026-12-08T10:00:00Z",
+  "nativeVersion": "TIA Portal V21 Update 3",
+  "sourceOwnedScratch": true,
+  "exportBytesUnmodified": true,
+  "exportTool": "block_export kinds=FB,FC,OB,GlobalDB,InstanceDB (release Host, source commit 287d96c0)",
+  "tags": "tags.json holds the tag tables software_inspect returned for the same PLC, unchanged apart from leaving out the response envelope.",
+  "files": [
+    {
+      "path": "MwCount.xml",
+      "block": "MwCount",
+      "kind": "FB",
+      "language": "SCL",
+      "number": 2,
+      "exportFile": "block-5422fbbe5a304bc181af80634d8f0c41.xml",
+      "bytes": 8248,
+      "sha256": "b7c3f793ec76beb813e75acfccc7c26dbb07906576eda382647a4265084997ff"
+    },
+    {
+      "path": "MwCountDb.xml",
+      "block": "MwCountDb",
+      "kind": "InstanceDB",
+      "language": "DB",
+      "number": 3,
+      "exportFile": "block-88edd1bbf0e541bab182dcae241f0392.xml",
+      "bytes": 4809,
+      "sha256": "d1039bab4e2d3aab3933e82c54a7e82ca9ad2dbcbbeafda9070375b1e95c9281"
+    },
+    {
+      "path": "MwErr.xml",
+      "block": "MwErr",
+      "kind": "GlobalDB",
+      "language": "DB",
+      "number": 2,
+      "exportFile": "block-00d73ca1615b4db7a531b133f257a087.xml",
+      "bytes": 7028,
+      "sha256": "211f54904ed9153c7bede010cd23701234494481cbd499ec32acc2bf6038740b"
+    },
+    {
+      "path": "MwFbdReset.xml",
+      "block": "MwFbdReset",
+      "kind": "FC",
+      "language": "FBD",
+      "number": 5,
+      "exportFile": "block-9416162ea2df42a588dae4f3923bf2d3.xml",
+      "bytes": 8817,
+      "sha256": "6ec0967339c6ff2d065e766af93abed818ba02a1829e6f8a86b27c4701859eea"
+    },
+    {
+      "path": "MwFbdSr.xml",
+      "block": "MwFbdSr",
+      "kind": "FC",
+      "language": "FBD",
+      "number": 7,
+      "exportFile": "block-926c673e93144a359c968c1ebb65e96c.xml",
+      "bytes": 6792,
+      "sha256": "567f4923634111c24fa76e6432ce88003c4bbb14623705660bcacf3b11161147"
+    },
+    {
+      "path": "MwInc.xml",
+      "block": "MwInc",
+      "kind": "FC",
+      "language": "SCL",
+      "number": 2,
+      "exportFile": "block-0e919c146915456ab39fa2df7b43ba0c.xml",
+      "bytes": 6985,
+      "sha256": "cd3b1d113c61fcff290f0557dd15244fbb83ce1b320571363dcc5b4894056d48"
+    },
+    {
+      "path": "MwLadSet.xml",
+      "block": "MwLadSet",
+      "kind": "FC",
+      "language": "LAD",
+      "number": 4,
+      "exportFile": "block-d847729916c448879a0867eb63299ea3.xml",
+      "bytes": 20412,
+      "sha256": "795cc212ac6876276d9f8d41dfe01ebdd53bc0079e863e015f7ddc8455c7f3bd"
+    },
+    {
+      "path": "MwLadSet2.xml",
+      "block": "MwLadSet2",
+      "kind": "FC",
+      "language": "LAD",
+      "number": 6,
+      "exportFile": "block-1f2a0b380be141c192bd34fddb50c2d8.xml",
+      "bytes": 6743,
+      "sha256": "740c22c0ac0e8c10548a8b66707bc6a991563f63e14dea755f97d7bdd6b385e4"
+    },
+    {
+      "path": "MwSclConst.xml",
+      "block": "MwSclConst",
+      "kind": "FC",
+      "language": "SCL",
+      "number": 3,
+      "exportFile": "block-1b12d20923394e5c9971d9ae8ae7495e.xml",
+      "bytes": 19193,
+      "sha256": "e3d75beee5bd959f5a4046bda47c9dc8d9f5cd8eb1741eff0707d7b368f12e64"
+    },
+    {
+      "path": "MwSclIndex.xml",
+      "block": "MwSclIndex",
+      "kind": "FB",
+      "language": "SCL",
+      "number": 3,
+      "exportFile": "block-870e609dfdee47e8978247c200d59a1c.xml",
+      "bytes": 17389,
+      "sha256": "cba1772f4d3836ed34b634b3239977f0ba9865cefa0274277175d66dec426bc3"
+    }
+  ]
+}
