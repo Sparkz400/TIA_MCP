@@ -637,7 +637,7 @@ namespace TiaMcp.Openness.V21
                 AddSources(native.Sources, rows, budget, 0);
                 result["completeness"] = new JObject { ["complete"] = !budget.Truncated, ["truncated"] = budget.Truncated, ["maxItems"] = max,
                     ["scope"] = "Native offline cross-reference results for the target, including child sources.",
-                    ["note"] = "Rows without a native engineering object preserve the native textual identity. Indirect runtime accesses and call-instance propagation are not resolved. Pass memberPath to list the users of selected members or array elements only." };
+                    ["note"] = "Rows carry TIA's native text identities (name, path, address, type); engineering objects are not resolved. Every member of the block is listed as a source, used or not, so the budget runs out early on a large DB: pass memberPath to list the users of selected members or array elements only. Indirect runtime accesses and call-instance propagation are not resolved." };
             }
             result["project"] = ProjectInfo(project);
             result["targetPath"] = target;
@@ -691,7 +691,7 @@ namespace TiaMcp.Openness.V21
                             }
                             locations = new JArray();
                             references.Add(new JObject { ["name"] = reference.Name, ["path"] = reference.Path, ["device"] = reference.Device,
-                                ["typeName"] = reference.TypeName, ["hasEngineeringObject"] = reference.UnderlyingObject != null, ["locations"] = locations });
+                                ["typeName"] = reference.TypeName, ["locations"] = locations });
                         }
                         locations.Add(new JObject { ["memberMatch"] = kind, ["access"] = location.Access.ToString(), ["address"] = location.Address,
                             ["name"] = location.Name, ["referenceLocation"] = location.ReferenceLocation, ["referenceType"] = location.ReferenceType.ToString(),
@@ -703,6 +703,10 @@ namespace TiaMcp.Openness.V21
             }
         }
 
+        // Both walks read TIA's text properties only. A source with no engineering object behind it can end the TIA process when
+        // its UnderlyingObject is read (TIA's own report of 3 December 2026: XRefSourceObjectBrowsable.get_UnderlyingObject,
+        // ArgumentNullException, NonRecoverableException in the client; docs/verification/xref-whole-db-20261208.md), so no
+        // object link is read here. WorkerSafetyGuard.VerifyCrossReferenceObjectReads keeps it that way.
         private static void AddSources(IEnumerable<SourceObject> sources, JArray rows, ScanBudget budget, int depth)
         {
             if (depth > 64) { budget.Truncated = true; return; }
@@ -710,7 +714,7 @@ namespace TiaMcp.Openness.V21
             {
                 if (!budget.Take()) return;
                 var sourceInfo = new JObject { ["name"] = source.Name, ["path"] = source.Path, ["device"] = source.Device,
-                    ["address"] = source.Address, ["typeName"] = source.TypeName, ["hasEngineeringObject"] = source.UnderlyingObject != null };
+                    ["address"] = source.Address, ["typeName"] = source.TypeName };
                 var references = new JArray();
                 rows.Add(new JObject { ["source"] = sourceInfo, ["references"] = references });
                 foreach (var reference in source.References)
@@ -718,14 +722,13 @@ namespace TiaMcp.Openness.V21
                     if (!budget.Take()) return;
                     var locations = new JArray();
                     references.Add(new JObject { ["name"] = reference.Name, ["path"] = reference.Path, ["device"] = reference.Device,
-                        ["address"] = reference.Address, ["typeName"] = reference.TypeName, ["hasEngineeringObject"] = reference.UnderlyingObject != null, ["locations"] = locations });
+                        ["address"] = reference.Address, ["typeName"] = reference.TypeName, ["locations"] = locations });
                     foreach (var location in reference.Locations)
                     {
                         if (!budget.Take()) return;
                         locations.Add(new JObject { ["access"] = location.Access.ToString(), ["address"] = location.Address,
                             ["name"] = location.Name, ["referenceLocation"] = location.ReferenceLocation, ["referenceType"] = location.ReferenceType.ToString(),
-                            ["referencedAsName"] = location.ReferencedAsName, ["typeName"] = location.TypeName,
-                            ["hasReferencedAsObject"] = location.ReferencedAs != null });
+                            ["referencedAsName"] = location.ReferencedAsName, ["typeName"] = location.TypeName });
                     }
                 }
                 AddSources(source.Children, rows, budget, depth + 1);
