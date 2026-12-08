@@ -37,7 +37,7 @@ internal static class Program
     }
     [MethodImpl(MethodImplOptions.NoInlining)] static void Run(string[] args)
     {
-        if (args.Length != 2 || !new[] { "seed", "seed-lad", "drift", "consume", "safety-telegram", "safety-bit-tag" }.Contains(args[0])) throw new Exception("Expected seed|seed-lad|drift|consume|safety-telegram|safety-bit-tag authorization.json");
+        if (args.Length != 2 || !new[] { "seed", "seed-lad", "drift", "consume", "safety-telegram", "safety-bit-tag", "scl-probe", "scl-inventory" }.Contains(args[0])) throw new Exception("Expected seed|seed-lad|drift|consume|safety-telegram|safety-bit-tag|scl-probe|scl-inventory authorization.json");
         string receipt = Path.GetFullPath(args[1]); var auth = JObject.Parse(File.ReadAllText(receipt));
         string projectPath = Path.GetFullPath(auth.Value<string>("projectPath"));
         if (auth.Value<bool?>("ownsPortalProcess") != true || auth.Value<string>("creationTool") != "tia_create_scratch"
@@ -59,6 +59,8 @@ internal static class Program
                 Console.WriteLine("Moved one unrelated scratch tag to " + untouched.LogicalAddress + " for stale-state verification."); return;
             }
             if (args[0] == "consume") { Consume(plc, Path.GetDirectoryName(receipt)); return; }
+            if (args[0] == "scl-probe") { SclProbe(plc, Path.GetDirectoryName(receipt)); return; }
+            if (args[0] == "scl-inventory") { Console.WriteLine(SclInventory(project, plc).ToString(Newtonsoft.Json.Formatting.None)); return; }
             if (args[0] == "seed-lad")
             {
                 // Graphical recovery probe: a LAD block whose XML names a global tag that does not exist. The XML lies next to the
@@ -102,7 +104,78 @@ internal static class Program
         if (restored.State == CompilerResultState.Error || !consumer.IsConsistent) throw new Exception("Consumer did not recover after restore: " + Describe(restored));
         Console.WriteLine("Consumer compiles against Bool Added; Int Added fails: " + Describe(bad));
     }
-    static CompilerResult Compile(PlcBlock block) => (block.GetService<ICompilable>() ?? throw new Exception("Block exposes no compiler")).Compile();
+    // Reserved-identifier probe (scripts/probe_scl_reserved_words.py): generates each SCL source of scl-probes.json in the owned
+    // scratch, records whether TIA accepted it and which objects and member names it created, then deletes the external source
+    // and every block and type the probe created. Nothing is saved; one JSON line per probe goes to scl-probe-results.jsonl.
+    [MethodImpl(MethodImplOptions.NoInlining)] static void SclProbe(PlcSoftware plc, string dir)
+    {
+        var probes = JArray.Parse(File.ReadAllText(Path.Combine(dir, "scl-probes.json")));
+        string output = Path.Combine(dir, "scl-probe-results.jsonl"), file = Path.Combine(dir, "probe.scl"), export = Path.Combine(dir, "probe-export.xml");
+        var blocksBefore = new HashSet<string>(plc.BlockGroup.Blocks.Select(b => b.Name), StringComparer.OrdinalIgnoreCase);
+        var typesBefore = new HashSet<string>(plc.TypeGroup.Types.Select(t => t.Name), StringComparer.OrdinalIgnoreCase);
+        int sourcesBefore = plc.ExternalSourceGroup.ExternalSources.Count;
+        int index = 0;
+        foreach (JObject probe in probes)
+        {
+            var row = new JObject { ["id"] = probe["id"] };
+            File.WriteAllText(file, probe.Value<string>("source"), new System.Text.UTF8Encoding(true));
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+            Siemens.Engineering.SW.ExternalSources.PlcExternalSource source = null;
+            try
+            {
+                source = plc.ExternalSourceGroup.ExternalSources.CreateFromFile("RwProbe" + index++, file);
+                source.GenerateBlocksFromSource();
+                row["generated"] = true;
+            }
+            catch (Exception e) { row["generated"] = false; row["error"] = e.GetType().Name; row["message"] = Messages(e); }
+            row["ms"] = watch.ElapsedMilliseconds;
+            // A block or type generated from source stays inconsistent until compiled; compile probes read consistency and members.
+            if (probe.Value<bool?>("compile") == true && row.Value<bool>("generated"))
+                row["compile"] = Describe(plc.GetService<ICompilable>().Compile());
+            var blocks = plc.BlockGroup.Blocks.Where(b => !blocksBefore.Contains(b.Name)).ToList();
+            var types = plc.TypeGroup.Types.Where(t => !typesBefore.Contains(t.Name)).ToList();
+            var created = new JArray();
+            foreach (var block in blocks) created.Add(Created("block", block.Name, block.IsConsistent, () => block.Export(new FileInfo(export), ExportOptions.WithDefaults), export));
+            foreach (var type in types) created.Add(Created("type", type.Name, type.IsConsistent, () => type.Export(new FileInfo(export), ExportOptions.WithDefaults), export));
+            row["created"] = created;
+            foreach (var block in blocks) block.Delete();
+            foreach (var type in types) type.Delete();
+            if (source != null) source.Delete();
+            if (plc.ExternalSourceGroup.ExternalSources.Count != sourcesBefore) throw new Exception("Probe " + probe["id"] + " left an external source");
+            File.AppendAllText(output, row.ToString(Newtonsoft.Json.Formatting.None) + "\n");
+        }
+    }
+    // Read-only: what a refused change_prepare must leave as it was (scripts/probe_scl_reserved_words.py --mode refusal).
+    static JObject SclInventory(Project project, PlcSoftware plc) => new JObject
+    {
+        ["isModified"] = project.IsModified,
+        ["externalSources"] = new JArray(plc.ExternalSourceGroup.ExternalSources.Select(s => s.Name).OrderBy(n => n, StringComparer.Ordinal)),
+        ["blocks"] = new JArray(BlockNames(plc.BlockGroup).OrderBy(n => n, StringComparer.Ordinal)),
+        ["types"] = new JArray(TypeNames(plc.TypeGroup).OrderBy(n => n, StringComparer.Ordinal)),
+    };
+    static IEnumerable<string> BlockNames(PlcBlockGroup group) => group.Blocks.Select(b => b.Name).Concat(group.Groups.SelectMany(BlockNames));
+    static IEnumerable<string> TypeNames(Siemens.Engineering.SW.Types.PlcTypeGroup group) => group.Types.Select(t => t.Name).Concat(group.Groups.SelectMany(TypeNames));
+    static JObject Created(string kind, string name, bool consistent, Action exportTo, string path)
+    {
+        var row = new JObject { ["kind"] = kind, ["name"] = name, ["consistent"] = consistent };
+        try
+        {
+            if (File.Exists(path)) File.Delete(path);
+            exportTo();
+            row["members"] = new JArray(System.Xml.Linq.XDocument.Load(path).Descendants().Where(e => e.Name.LocalName == "Member")
+                .Select(e => (string)e.Attribute("Name")).Where(n => n != null));
+        }
+        catch (Exception e) { row["exportError"] = Messages(e); }
+        return row;
+    }
+    static string Messages(Exception e)
+    {
+        var parts = new List<string>();
+        for (var current = e; current != null && parts.Count < 5; current = current.InnerException) parts.Add(current.Message);
+        string text = string.Join(" | ", parts);
+        return text.Length > 2000 ? text.Substring(0, 2000) : text;
+    }
+    static CompilerResult Compile(PlcBlock block) =>(block.GetService<ICompilable>() ?? throw new Exception("Block exposes no compiler")).Compile();
     static string Describe(CompilerResult r) => r.State + " " + string.Join(" | ", Flatten(r.Messages).Where(m => m.State == CompilerResultState.Error).Select(m => m.Path + ": " + m.Description));
     static IEnumerable<CompilerResultMessage> Flatten(CompilerResultMessageComposition ms) { foreach (var m in ms) { yield return m; foreach (var c in Flatten(m.Messages)) yield return c; } }
     // #212 fixture: Startdrive Openness inserts the drive's PROFIsafe telegram; MCP's drive_telegram_set refuses safety telegrams.
