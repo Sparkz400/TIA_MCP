@@ -21,7 +21,7 @@ internal static partial class Program
             try
             {
                 WorkerSafetyGuard.Verify(args[1]);
-                Console.WriteLine("PASS Compiled worker keeps discovery/attachment descriptors disposal-free, isolates closure of its own qualification Portal and contains no Classic GraphicList.Export call and no Siemens.Engineering.Safety call beyond reads, login, logoff, printout and F-I/O status block generation (no call that sets or revokes a safety password or writes a safety setting). No Siemens assembly was loaded.");
+                Console.WriteLine("PASS Compiled worker keeps discovery/attachment descriptors disposal-free, isolates closure of its own qualification Portal and contains no Classic GraphicList.Export call, no Siemens.Engineering.Safety call beyond reads, login, logoff, printout and F-I/O status block generation (no call that sets or revokes a safety password or writes a safety setting) and no cross-reference UnderlyingObject/ReferencedAs read outside the listed readers. No Siemens assembly was loaded.");
                 return 0;
             }
             catch (Exception exception)
@@ -295,6 +295,8 @@ internal static partial class Program
             ("Worker write and unrelated disposal failures remain visible", WorkerPipeWriterTests.FailuresRemainVisible),
             ("IL safety guard accepts descriptor-only inspection", WorkerSafetyGuard.TestsAcceptSafe),
             ("IL safety guard rejects explicit, using, nested disposal and descriptor escape", WorkerSafetyGuard.TestsRejectUnsafe),
+            ("IL guard accepts cross-reference walks that read native text properties only", WorkerSafetyGuard.CrossReferenceGuardAcceptsTextReads),
+            ("IL guard rejects cross-reference object-link reads outside the listed readers, lambdas included", WorkerSafetyGuard.CrossReferenceGuardRejectsObjectReads),
             ("Offline analysis respects native call access and reference direction", OfflineEvidenceTests.NativeCallsAndDirection),
             ("Offline analysis separates reads, writes and unknown access", OfflineEvidenceTests.NativeReadWriteClassification),
             ("I/O address analysis preserves bit/byte widths and rejects unsupported areas", OfflineEvidenceTests.NativeIoAddressWidths),

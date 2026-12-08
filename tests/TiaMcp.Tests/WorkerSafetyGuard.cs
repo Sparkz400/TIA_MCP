@@ -33,6 +33,66 @@ internal static class WorkerSafetyGuard
         Verify(path, Boundary, ProcessType, inspectOutsideBoundary: true, OwnedBoundary, PortalType);
         VerifyNoExportCall(path, "Siemens.Engineering.Hmi.TextGraphicList.GraphicList");
         VerifyNoSafetyWeakening(path);
+        VerifyCrossReferenceObjectReads(path);
+    }
+
+    // TIA V21 ends its own process when a cross-reference source with no engineering object behind it is asked for one: its
+    // diagnostic report shows XRefSourceObjectBrowsable.get_UnderlyingObject failing with ArgumentNullException ("browsable"),
+    // and the Openness client receives NonRecoverableException (docs/verification/xref-whole-db-20261208.md). A worker method
+    // may read these object links only when it is listed below; xref_query's walks read the native text properties alone.
+    internal const string CrossReferenceNamespace = "Siemens.Engineering.CrossReference.";
+
+    internal static readonly string[] CrossReferenceObjectReads =
+        ["SourceObject.get_UnderlyingObject", "ReferenceObject.get_UnderlyingObject", "Location.get_ReferencedAs"];
+
+    // Known readers with the same exposure, kept until each is changed (docs/TODO.md, "TIA crash on a whole-DB cross-reference
+    // query"): call_graph, symbol_trace, change_impact, instance_lookup and the safety reads; hmi_references; library update edges.
+    internal static readonly string[] CrossReferenceObjectReadersAllowed =
+    [
+        "TiaMcp.Openness.V21.OpennessSession.AddAnalysisSources",
+        "TiaMcp.Openness.V21.OpennessSession.HmiCrossReferenceSources",
+        "TiaMcp.Openness.V21.OpennessSession.AddLibraryUpdateReferenceEdges",
+    ];
+
+    internal static void VerifyCrossReferenceObjectReads(string path) =>
+        VerifyCrossReferenceObjectReads(path, "TiaMcp.Openness.V21.", CrossReferenceNamespace, CrossReferenceObjectReadersAllowed);
+
+    /// <summary>Every method of the types under scope (compiler-generated lambdas included, named for the method they come from)
+    /// that calls one of CrossReferenceObjectReads on nativeTypes, unless the method is allowed, is a violation.</summary>
+    internal static void VerifyCrossReferenceObjectReads(string path, string scope, string nativeTypes, IReadOnlyCollection<string> allowed)
+    {
+        using var stream = File.OpenRead(path);
+        using var pe = new PEReader(stream);
+        var metadata = pe.GetMetadataReader();
+        var names = new TypeNames(metadata);
+        var violations = new List<string>();
+        foreach (var typeHandle in metadata.TypeDefinitions)
+        {
+            var owner = names.Name(typeHandle);
+            if (!owner.StartsWith(scope, StringComparison.Ordinal)) continue;
+            foreach (var methodHandle in metadata.GetTypeDefinition(typeHandle).GetMethods())
+            {
+                var method = metadata.GetMethodDefinition(methodHandle);
+                if (method.RelativeVirtualAddress == 0) continue;
+                var name = metadata.GetString(method.Name);
+                // A lambda or local function is named <Outer>b__0 or <Outer>g__Local|0_0, on the type itself or in a compiler-generated
+                // nested class (<>c, <>c__DisplayClass0_0) of it.
+                var outer = name.StartsWith('<') && name.IndexOf('>') > 1 ? name[1..name.IndexOf('>')] : name;
+                var last = owner.LastIndexOf('+');
+                var root = last > 0 && owner[(last + 1)..].StartsWith('<') ? owner[..last] : owner;
+                if (allowed.Contains(root + "." + outer, StringComparer.Ordinal)) continue;
+                foreach (var instruction in TokenInstructions(pe.GetMethodBody(method.RelativeVirtualAddress).GetILBytes() ?? []))
+                {
+                    var target = names.Describe(instruction.Handle);
+                    if (target.MethodName is null) continue;
+                    var read = CrossReferenceObjectReads.FirstOrDefault(r => target.Description.StartsWith(nativeTypes + r + "(", StringComparison.Ordinal));
+                    if (read is not null) violations.Add(owner + "." + name + " reads " + read);
+                }
+            }
+        }
+        if (violations.Count > 0)
+            throw new InvalidOperationException("The worker reads cross-reference object links that can end TIA Portal (read the native text properties instead):" +
+                Environment.NewLine + string.Join(Environment.NewLine, violations));
     }
 
     // The safety policy, in metadata: a call into Siemens.Engineering.Safety (the safety administration, settings, runtime groups,
@@ -280,6 +340,35 @@ internal static class WorkerSafetyGuard
             });
     }
 
+    private const string XrefNative = "TiaMcp.Tests.CrossReferenceFixtures+Native+";
+
+    internal static Task CrossReferenceGuardAcceptsTextReads()
+    {
+        var path = Assembly.GetExecutingAssembly().Location;
+        VerifyCrossReferenceObjectReads(path, "TiaMcp.Tests.CrossReferenceFixtures+TextOnly", XrefNative, []);
+        // An allowed reader may read the links, also from a lambda the compiler moved into a display class.
+        VerifyCrossReferenceObjectReads(path, "TiaMcp.Tests.CrossReferenceFixtures+Allowed", XrefNative,
+            ["TiaMcp.Tests.CrossReferenceFixtures+Allowed.Walk"]);
+        return Task.CompletedTask;
+    }
+
+    internal static async Task CrossReferenceGuardRejectsObjectReads()
+    {
+        var path = Assembly.GetExecutingAssembly().Location;
+        foreach (var scope in new[] { "SourceLink", "ReferenceLink", "ReferencedAs", "LambdaLink", "Allowed" })
+        {
+            var error = await Check.ThrowsAsync<InvalidOperationException>(() =>
+            {
+                VerifyCrossReferenceObjectReads(path, "TiaMcp.Tests.CrossReferenceFixtures+" + scope, XrefNative, []);
+                return Task.CompletedTask;
+            });
+            Check.Equal(true, error.Message.Contains("can end TIA Portal", StringComparison.Ordinal));
+        }
+        // The worker's own walks are the production scope; this test binary is not, so nothing here may be allowed by accident.
+        Check.Equal(true, CrossReferenceObjectReadersAllowed.All(m => m.StartsWith("TiaMcp.Openness.V21.OpennessSession.", StringComparison.Ordinal)));
+        Check.Equal(false, CrossReferenceObjectReadersAllowed.Any(m => m.EndsWith(".AddSources", StringComparison.Ordinal) || m.EndsWith(".AddMemberSources", StringComparison.Ordinal) || m.EndsWith(".XrefQuery", StringComparison.Ordinal)));
+    }
+
     private static void VerifyOwnedFixture(Type owner) => Verify(Assembly.GetExecutingAssembly().Location,
         typeof(SafetyFixtures.Safe).FullName!, typeof(SafetyFixtures.ProcessDescriptor).FullName!, false,
         owner.FullName!, typeof(SafetyFixtures.Portal).FullName!);
@@ -439,6 +528,60 @@ internal static class SafetyFixtures
     internal static class EscapingDescriptor
     {
         public static ProcessDescriptor Inspect() => new();
+    }
+}
+
+// Read as IL by the cross-reference guard's self-tests only; never invoked. Native mirrors the Siemens cross-reference types.
+internal static class CrossReferenceFixtures
+{
+    internal static class Native
+    {
+        internal sealed class SourceObject
+        {
+            public string Name => "S";
+            public object? UnderlyingObject => throw new InvalidOperationException("Metadata only.");
+        }
+        internal sealed class ReferenceObject
+        {
+            public string Name => "R";
+            public object? UnderlyingObject => throw new InvalidOperationException("Metadata only.");
+        }
+        internal sealed class Location
+        {
+            public string ReferencedAsName => "";
+            public object? ReferencedAs => throw new InvalidOperationException("Metadata only.");
+        }
+    }
+
+    internal static class TextOnly
+    {
+        public static string Walk(Native.SourceObject source, Native.ReferenceObject reference, Native.Location location) =>
+            source.Name + reference.Name + location.ReferencedAsName;
+    }
+
+    internal static class SourceLink
+    {
+        public static bool Walk(Native.SourceObject source) => source.UnderlyingObject != null;
+    }
+
+    internal static class ReferenceLink
+    {
+        public static bool Walk(Native.ReferenceObject reference) => reference.UnderlyingObject != null;
+    }
+
+    internal static class ReferencedAs
+    {
+        public static bool Walk(Native.Location location) => location.ReferencedAs != null;
+    }
+
+    internal static class LambdaLink
+    {
+        public static Func<bool> Walk(Native.SourceObject source) => () => source.UnderlyingObject != null;
+    }
+
+    internal static class Allowed
+    {
+        public static Func<bool> Walk(Native.SourceObject source) => () => source.UnderlyingObject != null;
     }
 }
 #pragma warning restore CA1822
