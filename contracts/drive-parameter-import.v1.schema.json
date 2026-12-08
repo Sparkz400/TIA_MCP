@@ -1,0 +1,319 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tia-mcp.local/contracts/drive-parameter-import.v1.schema.json",
+  "title": "drive_parameter_import_preview request, preview and drive_parameter_set hand-off; parsing is not validation and never writes",
+  "$ref": "#/$defs/preview",
+  "$defs": {
+    "text": {
+      "type": "string",
+      "maxLength": 65536
+    },
+    "optionalText": {
+      "anyOf": [
+        { "$ref": "#/$defs/text" },
+        { "type": "null" }
+      ]
+    },
+    "format": {
+      "enum": ["compareDrivesCsv", "userDefinedListJson", "starterCsv"]
+    },
+    "request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["uploadRef"],
+      "properties": {
+        "uploadRef": { "type": "string", "pattern": "^upload:[a-f0-9]{32}$" },
+        "format": { "enum": ["auto", "compareDrivesCsv", "userDefinedListJson", "starterCsv"] },
+        "sourceDriveName": { "type": "string", "minLength": 1 },
+        "referenceDriveName": { "type": "string", "minLength": 1 },
+        "hardwarePath": { "type": "string", "minLength": 1 },
+        "driveObjectNumber": { "type": "integer" },
+        "driveObjectIndex": { "type": "integer", "minimum": 0 },
+        "projectName": { "type": "string" },
+        "handoff": { "type": "boolean" },
+        "offset": { "type": "integer", "minimum": 0 },
+        "maxItems": { "type": "integer", "minimum": 1, "maximum": 500 }
+      },
+      "not": { "required": ["sourceDriveName", "referenceDriveName"] },
+      "dependentRequired": {
+        "driveObjectNumber": ["hardwarePath"],
+        "driveObjectIndex": ["hardwarePath"],
+        "projectName": ["hardwarePath"]
+      },
+      "allOf": [
+        {
+          "if": { "required": ["hardwarePath"] },
+          "then": { "oneOf": [ { "required": ["driveObjectNumber"] }, { "required": ["driveObjectIndex"] } ] }
+        },
+        {
+          "if": { "required": ["handoff"], "properties": { "handoff": { "const": true } } },
+          "then": { "properties": { "maxItems": { "maximum": 200 } } }
+        }
+      ]
+    },
+    "axis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "kind", "column", "unitColumn"],
+      "properties": {
+        "name": { "$ref": "#/$defs/text" },
+        "kind": { "enum": ["value", "reference", "offline", "driveObject"] },
+        "column": { "$ref": "#/$defs/text" },
+        "unitColumn": { "$ref": "#/$defs/optionalText" }
+      }
+    },
+    "parameterName": {
+      "type": "string",
+      "pattern": "^p[0-9]{1,6}(\\[[0-9]{1,6}\\])?(\\.[0-9]{1,2})?$"
+    },
+    "row": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "number", "index", "bit", "value", "valueKind", "rawValue", "normalization", "sourceRow", "sourceColumn", "unit", "axis"],
+      "properties": {
+        "name": { "$ref": "#/$defs/parameterName" },
+        "number": { "type": "integer", "minimum": 0 },
+        "index": { "type": ["integer", "null"], "minimum": 0 },
+        "bit": { "type": ["integer", "null"], "minimum": 0, "maximum": 31 },
+        "value": { "type": "string", "minLength": 1 },
+        "valueKind": { "enum": ["integer", "decimal", "text"] },
+        "rawValue": { "type": "string", "minLength": 1 },
+        "normalization": { "enum": [null, "decimalComma", "hexSuffix"] },
+        "sourceRow": { "type": "integer", "minimum": 1 },
+        "sourceColumn": { "$ref": "#/$defs/text" },
+        "unit": { "$ref": "#/$defs/optionalText" },
+        "axis": { "$ref": "#/$defs/text" }
+      }
+    },
+    "skip": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["row", "category", "detail", "name", "column", "value"],
+      "properties": {
+        "row": { "type": "integer", "minimum": 1 },
+        "category": {
+          "enum": ["readOnlyParameter", "emptyValue", "outsideSelectedAxis", "headerRow", "unrecognizedName", "bicoReference",
+                   "duplicate", "duplicateConflict", "malformedRow", "rootRow"]
+        },
+        "detail": { "type": "string", "minLength": 1 },
+        "name": { "$ref": "#/$defs/optionalText" },
+        "column": { "$ref": "#/$defs/optionalText" },
+        "value": { "$ref": "#/$defs/optionalText" }
+      }
+    },
+    "warning": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "message"],
+      "properties": {
+        "code": { "enum": ["truncated", "noRows", "targetNotChecked", "firmwareDiffers", "deviceTypeDiffers", "observeWarning"] },
+        "message": { "type": "string" }
+      }
+    },
+    "scalarValue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "type", "text"],
+      "properties": {
+        "kind": { "const": "scalar" },
+        "type": { "type": "string" },
+        "text": { "type": ["string", "null"] }
+      }
+    },
+    "targetRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "sourceRow", "exists", "writable", "status"],
+      "properties": {
+        "name": { "$ref": "#/$defs/parameterName" },
+        "sourceRow": { "type": "integer", "minimum": 1 },
+        "exists": { "type": "boolean" },
+        "writable": { "type": "boolean" },
+        "type": { "type": ["string", "null"] },
+        "current": { "type": "object" },
+        "unit": { "type": ["string", "null"] },
+        "converted": { "type": ["number", "boolean", "string"] },
+        "status": { "enum": ["ready", "unchanged", "notFound", "notWritable", "typeMismatch", "outsideLimits"] },
+        "reason": { "type": "string" }
+      },
+      "allOf": [
+        { "if": { "properties": { "status": { "const": "ready" } } }, "then": { "required": ["converted", "current", "type"], "properties": { "exists": { "const": true }, "writable": { "const": true } } } },
+        { "if": { "properties": { "status": { "const": "notFound" } } }, "then": { "required": ["reason"], "properties": { "exists": { "const": false } } } },
+        { "if": { "properties": { "status": { "enum": ["notWritable", "typeMismatch", "outsideLimits", "unchanged"] } } }, "then": { "required": ["reason"] } }
+      ]
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["hardwarePath", "identity", "statusCounts", "rows", "warnings", "note"],
+      "properties": {
+        "hardwarePath": { "type": "string", "minLength": 1 },
+        "driveObjectNumber": { "type": "integer" },
+        "driveObjectIndex": { "type": "integer", "minimum": 0 },
+        "identity": { "type": ["object", "null"] },
+        "statusCounts": { "type": "object", "additionalProperties": { "type": "integer", "minimum": 1 } },
+        "rows": { "type": "array", "maxItems": 500, "items": { "$ref": "#/$defs/targetRow" } },
+        "warnings": { "type": "array", "items": { "$ref": "#/$defs/warning" } },
+        "note": { "type": "string" }
+      },
+      "oneOf": [ { "required": ["driveObjectNumber"] }, { "required": ["driveObjectIndex"] } ]
+    },
+    "handoffRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "expected", "value"],
+      "properties": {
+        "name": { "$ref": "#/$defs/parameterName" },
+        "expected": { "anyOf": [ { "$ref": "#/$defs/scalarValue" }, { "type": "null" } ] },
+        "value": { "type": ["number", "boolean", "string"] }
+      }
+    },
+    "driveParameterSetPayload": {
+      "description": "The drive_parameter_set payload of contracts/change-payloads.v1.schema.json; a skeleton (no target) keeps hardwarePath, the handle and expected null.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["hardwarePath", "parameters"],
+      "properties": {
+        "hardwarePath": { "type": ["string", "null"] },
+        "driveObjectNumber": { "type": ["integer", "null"] },
+        "driveObjectIndex": { "type": "integer", "minimum": 0 },
+        "parameters": { "type": "array", "maxItems": 200, "items": { "$ref": "#/$defs/handoffRow" } }
+      },
+      "oneOf": [ { "required": ["driveObjectNumber"] }, { "required": ["driveObjectIndex"] } ]
+    },
+    "handoff": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "complete", "changePrepare", "excluded", "missing", "note"],
+      "properties": {
+        "kind": { "const": "drive_parameter_set" },
+        "complete": { "type": "boolean" },
+        "changePrepare": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["kind", "payload"],
+              "properties": {
+                "kind": { "const": "drive_parameter_set" },
+                "payload": { "$ref": "#/$defs/driveParameterSetPayload" }
+              }
+            },
+            { "type": "null" }
+          ]
+        },
+        "excluded": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "sourceRow", "status", "reason"],
+            "properties": {
+              "name": { "$ref": "#/$defs/parameterName" },
+              "sourceRow": { "type": "integer", "minimum": 1 },
+              "status": { "enum": ["unchanged", "notFound", "notWritable", "typeMismatch", "outsideLimits"] },
+              "reason": { "type": ["string", "null"] }
+            }
+          }
+        },
+        "missing": { "type": "array", "items": { "type": "string" } },
+        "note": { "type": "string" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "complete": { "const": true } } },
+          "then": {
+            "properties": {
+              "missing": { "maxItems": 0 },
+              "changePrepare": {
+                "type": "object",
+                "properties": {
+                  "payload": {
+                    "properties": {
+                      "hardwarePath": { "type": "string" },
+                      "parameters": { "minItems": 1, "items": { "properties": { "expected": { "$ref": "#/$defs/scalarValue" } } } }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "preview": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "source", "format", "encoding", "separator", "zipEntry", "starterMarker", "metadata", "axes", "selectedAxis", "summary",
+                   "truncated", "truncatedAtRow", "digest", "offset", "maxItems", "totalRows", "totalSkipped", "nextOffset", "rows", "skipped", "warnings",
+                   "nativeWrite", "valuesValidated", "note"],
+      "properties": {
+        "schemaVersion": { "const": "drive-parameter-import-preview.v1" },
+        "source": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["artifactRef", "fileName", "sha256", "bytes"],
+          "properties": {
+            "artifactRef": { "type": "string", "pattern": "^upload:" },
+            "fileName": { "type": "string" },
+            "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+            "bytes": { "type": "integer", "minimum": 1, "maximum": 8388608 }
+          }
+        },
+        "format": { "$ref": "#/$defs/format" },
+        "encoding": { "enum": ["utf-8", "utf-8-bom", "utf-16le-bom", "utf-16be-bom", "windows-1252"] },
+        "separator": { "enum": [";", ",", "\t", null] },
+        "zipEntry": { "enum": ["UserDefinedList.json", null] },
+        "starterMarker": { "type": ["boolean", "null"] },
+        "metadata": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["deviceType", "firmwareVersion", "doClass", "note"],
+          "properties": {
+            "deviceType": { "$ref": "#/$defs/optionalText" },
+            "firmwareVersion": { "$ref": "#/$defs/optionalText" },
+            "doClass": { "$ref": "#/$defs/optionalText" },
+            "note": { "type": "string" }
+          }
+        },
+        "axes": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/axis" } },
+        "selectedAxis": { "$ref": "#/$defs/axis" },
+        "summary": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["dataRows", "importedRows", "skippedRows", "blankLines", "skipCategories", "maxBytes", "maxRows"],
+          "properties": {
+            "dataRows": { "type": "integer", "minimum": 0, "maximum": 100000 },
+            "importedRows": { "type": "integer", "minimum": 0 },
+            "skippedRows": { "type": "integer", "minimum": 0 },
+            "blankLines": { "type": "integer", "minimum": 0 },
+            "skipCategories": { "type": "object", "propertyNames": { "$ref": "#/$defs/skip/properties/category" }, "additionalProperties": { "type": "integer", "minimum": 1 } },
+            "maxBytes": { "const": 8388608 },
+            "maxRows": { "const": 100000 }
+          }
+        },
+        "truncated": { "type": "boolean" },
+        "truncatedAtRow": { "type": ["integer", "null"], "minimum": 1 },
+        "digest": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "offset": { "type": "integer", "minimum": 0 },
+        "maxItems": { "type": "integer", "minimum": 1, "maximum": 500 },
+        "totalRows": { "type": "integer", "minimum": 0 },
+        "totalSkipped": { "type": "integer", "minimum": 0 },
+        "nextOffset": { "type": ["integer", "null"], "minimum": 1 },
+        "rows": { "type": "array", "maxItems": 500, "items": { "$ref": "#/$defs/row" } },
+        "skipped": { "type": "array", "maxItems": 500, "items": { "$ref": "#/$defs/skip" } },
+        "warnings": { "type": "array", "items": { "$ref": "#/$defs/warning" } },
+        "nativeWrite": { "const": false },
+        "valuesValidated": { "const": false },
+        "note": { "type": "string" },
+        "targetChecked": { "type": "boolean" },
+        "target": { "anyOf": [ { "$ref": "#/$defs/target" }, { "type": "null" } ] },
+        "handoff": { "anyOf": [ { "$ref": "#/$defs/handoff" }, { "type": "null" } ] }
+      },
+      "allOf": [
+        { "if": { "properties": { "truncated": { "const": true } } }, "then": { "properties": { "truncatedAtRow": { "type": "integer" } } } },
+        { "if": { "properties": { "targetChecked": { "const": false } } }, "then": { "properties": { "target": { "type": "null" } } } }
+      ]
+    }
+  }
+}

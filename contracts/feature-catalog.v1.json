@@ -6154,6 +6154,23 @@
         "Three earlier attempts on 8 December (UTC) failed: two runner defects fixed before this run, and one in which the owned TIA was gone during hardware_add of the same G120C PN (EngineeringObjectDisposedException, no application crash event); the drive is now added last.",
         "Generic valid_types reflects the installed V21 Update 3 assemblies of this machine."
       ]
+    },
+    {
+      "id": "local.drives.import.20261208",
+      "status": "passed",
+      "profile": {
+        "tiaVersion": 21,
+        "machine": "DESKTOP-8ANVMF8",
+        "sourceCommit": "acf0c65d6c512ce07fef92a127707477c94d961a",
+        "passedScope": "drive_parameter_import_preview on one owned scratch with a SINAMICS G120C PN (6SL3210-1KE21-3AF1, firmware 4.7.14): a two-axis Compare Drives CSV refused without selection (DriveImportAxisAmbiguous), then imported for sourceDriveName with read-only, BICO and other-axis rows skipped; a user-defined list ZIP imported with its root row and empty value skipped. Without a target the hand-off was a skeleton; with the drive object as target all 5 rows were ready, the payloads went unchanged through change_prepare/change_apply as drive_parameter_set, drive_observe read every value back and a second preview reported them unchanged."
+      },
+      "artifacts": [
+        "evidence/local.drives.import.20261208.json"
+      ],
+      "limitations": [
+        "Synthetic export files written for this repository (Compare Drives CSV and user-defined list ZIP with G120C PN parameter numbers), not genuine TIA Portal or STARTER/SCOUT exports; qualification against genuine exports needs files supplied by a maintainer.",
+        "One SINAMICS G120C PN with one index-addressed drive object; floating-point setpoint and ramp parameters of drive data set 0; offline values only."
+      ]
     }
   ],
   "features": [
@@ -29129,6 +29146,97 @@
       "acceptanceCriteria": [
         "AC-identity",
         "AC-completeness",
+        "AC-evidence"
+      ]
+    },
+    {
+      "featureId": "drive_parameter_import_preview",
+      "domain": "drives",
+      "title": "Preview a drive parameter export as drive_parameter_set rows",
+      "mcpTools": [
+        "drive_parameter_import_preview"
+      ],
+      "changeKind": null,
+      "api": {
+        "status": "available",
+        "reasons": [
+          "Host-side parsing of a committed artifact upload; no native API is needed to parse. The optional target pre-check reads the selected drive object through drive_observe (V21 Startdrive Openness DriveObject.Parameters), and the hand-off writes only through change.drive_parameter_set."
+        ]
+      },
+      "implementation": {
+        "status": "partial",
+        "limitations": [
+          "Read-only: it never writes, and the upload store already retains the original with its SHA-256. Parsing is not validation: without a target nothing is claimed about the values, and the hand-off is a skeleton without hardwarePath, handle or expected values.",
+          "The target pre-check covers one page (maxItems) of rows: exact name present, drive_observe's offline write candidate (p parameter of Parameters, scalar, not a protected number), conversion of the file text to the observed CLR type, declared limits and an unchanged current value. Only rows that pass enter the complete hand-off, with the observed value as expected; change_prepare rechecks every row natively.",
+          "File metadata (DeviceType, FirmwareVersion) is compared with the target's order number and firmware as warnings only, never as identity.",
+          "Bit rows (p1234.5) are imported but Startdrive lists no separate bit parameters, so the pre-check reports them notFound; BICO text is skipped because drive_parameter_set writes scalar values only."
+        ]
+      },
+      "qualification": {
+        "status": "verified",
+        "evidenceIds": [
+          "local.drives.import.20261208"
+        ]
+      },
+      "availability": {
+        "status": "conditional",
+        "reasons": [
+          "Requires a committed artifact upload; the target pre-check additionally requires Startdrive V21 Openness and the open project with the drive."
+        ]
+      },
+      "prerequisites": [
+        "Compatible .NET Host and bounded writable artifact storage",
+        "TIA V21 and authorized Windows user for native operations",
+        "SINAMICS Startdrive V21 installed with its Openness assembly"
+      ],
+      "acceptanceCriteria": [
+        "AC-identity",
+        "AC-completeness",
+        "AC-preview",
+        "AC-evidence"
+      ]
+    },
+    {
+      "featureId": "drive.parameter_import",
+      "domain": "drives",
+      "title": "Import TIA Compare Drives CSV, user-defined list JSON/ZIP and SCOUT/STARTER CSV parameter exports",
+      "mcpTools": [
+        "drive_parameter_import_preview"
+      ],
+      "changeKind": null,
+      "api": {
+        "status": "available",
+        "reasons": [
+          "Pure file parsing on the Host; no native API. The formats are the column shapes the Siemens Mass Operation Tool V2.1 reader accepts (docs/guides/drives.md#importing-parameter-exports-drive_parameter_import_preview)."
+        ]
+      },
+      "implementation": {
+        "status": "partial",
+        "limitations": [
+          "Compare Drives CSV: English Number and Parameter text headers, Value (<drive>) / Reference value (<drive>) columns with Unit (<drive>) / Reference unit (<drive>); a numeric Number is a p parameter. User-defined list: the JSON export or a ZIP whose only entry is UserDefinedList.json; names rebuilt as p<Number>[<Index>].<Bit>. STARTER/SCOUT: optional CF_EXP_DRVGRID_SYMBOL marker, Parameter/Parametertext, Offlinewert/Offline value <drive> and Einheit/Unit columns, trailing-H hex normalized. STARTER/SCOUT XML is not accepted.",
+          "UTF-8 (with or without BOM) and UTF-16 with BOM; invalid UTF-8 is read as code page 1252. ';', ',' or tab separators, quoted fields, CRLF/LF/CR. A decimal comma becomes a point; grouping separators are not interpreted. 8 MiB per file (also per expanded ZIP entry) and 100,000 data rows (truncated is reported).",
+          "Every row that is not imported has a skip category (readOnlyParameter, emptyValue, outsideSelectedAxis, headerRow, unrecognizedName, bicoReference, duplicate, duplicateConflict, malformedRow, rootRow); conflicting duplicates import neither value.",
+          "Compatibility with genuine TIA Portal and STARTER/SCOUT exports is not qualified: the golden and native files are synthetic, written for this repository from the documented column rules."
+        ]
+      },
+      "qualification": {
+        "status": "unverified",
+        "evidenceIds": []
+      },
+      "availability": {
+        "status": "conditional",
+        "reasons": [
+          "Requires an uploaded export file; no native product is invoked to parse it."
+        ]
+      },
+      "prerequisites": [
+        "Compatible .NET Host and bounded writable artifact storage",
+        "A drive parameter export uploaded with artifact_upload_*"
+      ],
+      "acceptanceCriteria": [
+        "AC-identity",
+        "AC-completeness",
+        "AC-preview",
         "AC-evidence"
       ]
     },

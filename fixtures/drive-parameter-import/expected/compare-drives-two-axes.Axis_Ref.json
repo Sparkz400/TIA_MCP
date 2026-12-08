@@ -1,0 +1,240 @@
+{
+  "schemaVersion": "drive-parameter-import-preview.v1",
+  "source": {
+    "artifactRef": "upload:golden",
+    "fileName": "compare-drives-two-axes.csv",
+    "sha256": "a5ef1875d43f65a60565405cd6bf0519674bc0d34e1e78dbda8b37010363ef73",
+    "bytes": 950
+  },
+  "format": "compareDrivesCsv",
+  "encoding": "utf-8-bom",
+  "separator": ";",
+  "zipEntry": null,
+  "starterMarker": null,
+  "metadata": {
+    "deviceType": null,
+    "firmwareVersion": null,
+    "doClass": null,
+    "note": "File metadata is supplied text, never drive identity; a target pre-check compares it as a warning only."
+  },
+  "axes": [
+    {
+      "name": "Axis_Ref",
+      "kind": "reference",
+      "column": "Reference value (Axis_Ref)",
+      "unitColumn": "Reference unit (Axis_Ref)"
+    },
+    {
+      "name": "Axis_A",
+      "kind": "value",
+      "column": "Value (Axis_A)",
+      "unitColumn": "Unit (Axis_A)"
+    },
+    {
+      "name": "Axis_B",
+      "kind": "value",
+      "column": "Value (Axis_B)",
+      "unitColumn": "Unit (Axis_B)"
+    }
+  ],
+  "selectedAxis": {
+    "name": "Axis_Ref",
+    "kind": "reference",
+    "column": "Reference value (Axis_Ref)",
+    "unitColumn": "Reference unit (Axis_Ref)"
+  },
+  "summary": {
+    "dataRows": 15,
+    "importedRows": 7,
+    "skippedRows": 8,
+    "blankLines": 0,
+    "skipCategories": {
+      "bicoReference": 1,
+      "duplicate": 2,
+      "emptyValue": 1,
+      "headerRow": 2,
+      "readOnlyParameter": 1,
+      "unrecognizedName": 1
+    },
+    "maxBytes": 8388608,
+    "maxRows": 100000
+  },
+  "truncated": false,
+  "truncatedAtRow": null,
+  "digest": "fba8572bcda3f93d0e02603bc2fb6268a436d1f79920a89f39ecf59e770a83a6",
+  "offset": 0,
+  "maxItems": 500,
+  "totalRows": 7,
+  "totalSkipped": 8,
+  "nextOffset": null,
+  "rows": [
+    {
+      "name": "p1120[0]",
+      "number": 1120,
+      "index": 0,
+      "bit": null,
+      "value": "10.000",
+      "valueKind": "decimal",
+      "rawValue": "10,000",
+      "normalization": "decimalComma",
+      "sourceRow": 3,
+      "sourceColumn": "Reference value (Axis_Ref)",
+      "unit": "s",
+      "axis": "Axis_Ref"
+    },
+    {
+      "name": "p1121[0]",
+      "number": 1121,
+      "index": 0,
+      "bit": null,
+      "value": "10",
+      "valueKind": "integer",
+      "rawValue": "10",
+      "normalization": null,
+      "sourceRow": 5,
+      "sourceColumn": "Reference value (Axis_Ref)",
+      "unit": "s",
+      "axis": "Axis_Ref"
+    },
+    {
+      "name": "p2103[0].1",
+      "number": 2103,
+      "index": 0,
+      "bit": 1,
+      "value": "0",
+      "valueKind": "integer",
+      "rawValue": "0",
+      "normalization": null,
+      "sourceRow": 7,
+      "sourceColumn": "Reference value (Axis_Ref)",
+      "unit": null,
+      "axis": "Axis_Ref"
+    },
+    {
+      "name": "p1082[0]",
+      "number": 1082,
+      "index": 0,
+      "bit": null,
+      "value": "1500",
+      "valueKind": "integer",
+      "rawValue": "1500",
+      "normalization": null,
+      "sourceRow": 9,
+      "sourceColumn": "Reference value (Axis_Ref)",
+      "unit": "rpm",
+      "axis": "Axis_Ref"
+    },
+    {
+      "name": "p1080[0]",
+      "number": 1080,
+      "index": 0,
+      "bit": null,
+      "value": "0",
+      "valueKind": "integer",
+      "rawValue": "0",
+      "normalization": null,
+      "sourceRow": 11,
+      "sourceColumn": "Reference value (Axis_Ref)",
+      "unit": "rpm",
+      "axis": "Axis_Ref"
+    },
+    {
+      "name": "p1800[0]",
+      "number": 1800,
+      "index": 0,
+      "bit": null,
+      "value": "4",
+      "valueKind": "integer",
+      "rawValue": "4",
+      "normalization": null,
+      "sourceRow": 13,
+      "sourceColumn": "Reference value (Axis_Ref)",
+      "unit": "kHz",
+      "axis": "Axis_Ref"
+    },
+    {
+      "name": "p1001[0]",
+      "number": 1001,
+      "index": 0,
+      "bit": null,
+      "value": "0",
+      "valueKind": "integer",
+      "rawValue": "0",
+      "normalization": null,
+      "sourceRow": 16,
+      "sourceColumn": "Reference value (Axis_Ref)",
+      "unit": "rpm",
+      "axis": "Axis_Ref"
+    }
+  ],
+  "skipped": [
+    {
+      "row": 2,
+      "category": "headerRow",
+      "detail": "No parameter in column Number; a heading, group or unit row.",
+      "name": null,
+      "column": "Number",
+      "value": null
+    },
+    {
+      "row": 4,
+      "category": "readOnlyParameter",
+      "detail": "r2 is a display (r) parameter and cannot be written.",
+      "name": "r2",
+      "column": "Number",
+      "value": null
+    },
+    {
+      "row": 6,
+      "category": "emptyValue",
+      "detail": "No value for p1135[0] in column Reference value (Axis_Ref).",
+      "name": "p1135[0]",
+      "column": "Reference value (Axis_Ref)",
+      "value": null
+    },
+    {
+      "row": 8,
+      "category": "bicoReference",
+      "detail": "p840[0] holds the BICO source \u0027r722.0\u0027; drive_parameter_set writes scalar values only.",
+      "name": "p840[0]",
+      "column": "Reference value (Axis_Ref)",
+      "value": "r722.0"
+    },
+    {
+      "row": 10,
+      "category": "unrecognizedName",
+      "detail": "\u0027XYZ\u0027 in column Number is not a parameter name (p/r, number, optional [index] and .bit).",
+      "name": "XYZ",
+      "column": "Number",
+      "value": null
+    },
+    {
+      "row": 12,
+      "category": "duplicate",
+      "detail": "Repeats p1080[0] of row 11 with the same value; the first row is kept.",
+      "name": "p1080[0]",
+      "column": "Reference value (Axis_Ref)",
+      "value": "0"
+    },
+    {
+      "row": 14,
+      "category": "duplicate",
+      "detail": "Repeats p1800[0] of row 13 with the same value; the first row is kept.",
+      "name": "p1800[0]",
+      "column": "Reference value (Axis_Ref)",
+      "value": "4"
+    },
+    {
+      "row": 15,
+      "category": "headerRow",
+      "detail": "A repeated header row.",
+      "name": null,
+      "column": "Number",
+      "value": null
+    }
+  ],
+  "warnings": [],
+  "nativeWrite": false,
+  "valuesValidated": false,
+  "note": "Parsing is not validation and not a native write. Values are file text; only a target pre-check reads the drive, and only change_prepare/change_apply of drive_parameter_set writes."
+}
