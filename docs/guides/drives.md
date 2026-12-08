@@ -227,6 +227,72 @@ the write half of the `drive_observe` comparison: take the reference's names fro
 
 Not natively qualified; offline tests only.
 
+## Importing parameter exports: `drive_parameter_import_preview`
+
+`drive_parameter_import_preview` turns a parameter export that Siemens tooling already writes into reviewable
+`drive_parameter_set` rows. It is read-only: it parses an uploaded file, never writes, and only
+`change_prepare` / `change_apply` of `drive_parameter_set` change the project. **Parsing is not validation**:
+without a target nothing is claimed about the values.
+
+Upload the file with `artifact_upload_begin` / `artifact_upload_chunk` / `artifact_upload_commit` and pass the
+`artifactRef` as `uploadRef`. The upload store keeps the original with its SHA-256; the preview reports it under
+`source` and a `digest` over the parsed rows and skips.
+
+| `format` | Where the file comes from | Accepted shape |
+| --- | --- | --- |
+| `compareDrivesCsv` | TIA Portal: Compare drives, save as CSV | Header with `Number` and `Parameter text` (English column names); one `Value (<drive>)` or `Reference value (<drive>)` column per compared drive, with `Unit (<drive>)` / `Reference unit (<drive>)` (or one `Unit` column). A numeric `Number` is a p parameter (`1120[0]` → `p1120[0]`). |
+| `userDefinedListJson` | TIA Portal: user-defined list, export as JSON, or the ZIP holding it | `{ DeviceType, FirmwareVersion, DOClass, UserDefinedLists: [ { Body: [ { DoNumber, DoClass, DoName, ParameterNumber, ParameterIndex, ParameterBit, RootRow, UserDefinedValue } ] } ] }`; the name is rebuilt as `p<Number>[<Index>].<Bit>` (index and bit omitted when empty). A ZIP must hold exactly one entry, `UserDefinedList.json`; any other shape refuses with `DriveImportZipShape`. Each `DoName` is one value column. |
+| `starterCsv` | SIMOTION SCOUT / SINAMICS STARTER parameter export | Optional first line `CF_EXP_DRVGRID_SYMBOL`; header with `Parameter` and `Parametertext` (or `Parameter text`), one `Offlinewert <drive>` or `Offline value <drive>` column per drive object and `Einheit` / `Unit` columns. Values with a trailing `H` are hex and become decimal. STARTER/SCOUT XML is not accepted. |
+| `auto` (default) | | A ZIP or a JSON object is a user-defined list; the marker or the STARTER header is STARTER; the `Number` / `Parameter text` header is Compare Drives. Otherwise `DriveImportFormatUnknown`. |
+
+Text rules: UTF-8 with or without BOM and UTF-16 with BOM; a file that is not valid UTF-8 is read as code page 1252.
+The separator is `;`, `,` or tab, whichever makes the header match; quoted fields may hold separators, doubled quotes
+and line breaks; CRLF, LF and CR end a line. A decimal comma becomes a point (`12,5` → `12.5`); grouping separators
+are not interpreted. Files above 8 MiB (also a ZIP entry that expands beyond it) refuse with `DriveImportTooLarge`;
+after 100,000 data rows parsing stops and the preview reports `truncated` and the first unread line.
+
+A file with several value columns (two compared drives, a reference column, several STARTER or user-defined list drive
+objects) needs a selection, as the Siemens tool asks for one: `sourceDriveName` selects a value column, and
+`referenceDriveName` a Compare Drives `Reference value` column. Without one the call refuses with
+`DriveImportAxisAmbiguous` and lists the columns; an unknown name refuses with `DriveImportAxisNotFound`.
+
+Every row that is not imported is listed under `skipped` with its line and category, never dropped silently:
+
+| Category | Row |
+| --- | --- |
+| `readOnlyParameter` | an r parameter |
+| `emptyValue` | no value in any column |
+| `outsideSelectedAxis` | a value only in another column (or another drive object of a user-defined list) |
+| `headerRow` | a repeated header, or a heading or group row without a parameter |
+| `unrecognizedName` | the name is not p/r, number, optional `[index]` and `.bit` |
+| `bicoReference` | BICO text such as `r722.0` or `drive: r2090.0`; `drive_parameter_set` writes scalar values only |
+| `duplicate` | the same name again with the same value; the first row is kept |
+| `duplicateConflict` | the same name with different values; neither value is imported |
+| `malformedRow` | content beyond the header's columns |
+| `rootRow` | a user-defined list root row whose indexed rows carry the values |
+
+Rows and skips page together with `offset` and `maxItems` (up to 500). File metadata (`DeviceType`,
+`FirmwareVersion`) is supplied text, never drive identity.
+
+**Target pre-check.** With `hardwarePath` and the drive object handle `drive_observe` reports (`driveObjectNumber` or
+`driveObjectIndex`), the preview reads the page's parameter numbers through `drive_observe` (read-only) and reports
+per row `exists`, `writable` (drive_observe's offline write candidate), `type`, `current`, the value converted to that
+type and a `status`: `ready`, `unchanged`, `notFound`, `notWritable` (r, BICO, protected numbers), `typeMismatch` or
+`outsideLimits`. A file firmware or device type that differs from the target is a warning, not a compatibility proof.
+Startdrive lists no separate bit parameters, so a `p1234.5` row is `notFound` with the hint to set `p1234` instead.
+
+**Hand-off.** `handoff: true` (with `maxItems` up to 200, `drive_parameter_set`'s limit) adds `handoff.changePrepare`,
+the `change_prepare` arguments `{ "kind": "drive_parameter_set", "payload": ... }`. With a target only `ready` rows enter
+it, each with the observed value as `expected`; every other row is under `excluded`. Without a target it is a skeleton
+(`complete: false`, no hardware path, handle or expected values, values typed by their text). Review it, then call
+`change_prepare` with it: the existing guard (expected values, protected numbers, BICO, type conversion, declared limits)
+applies unchanged, and nothing was written before.
+
+Natively checked on one G120C PN with synthetic exports written for this repository
+([record](../verification/drive-parameter-import-20261208.md), `local.drives.import.20261208`): the preview's hand-off
+was prepared and applied unchanged and `drive_observe` read every value back. Compatibility with genuine TIA Portal or
+STARTER/SCOUT exports is not yet qualified; that needs exports supplied by a maintainer.
+
 ## Compile warnings per axis
 
 A hardware compile names each finding only as UI text. Every compile result row that is

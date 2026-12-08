@@ -3735,6 +3735,18 @@
       ]
     },
     {
+      "featureId": "drive_parameter_import_preview",
+      "obligations": [
+        "D10"
+      ]
+    },
+    {
+      "featureId": "drive.parameter_import",
+      "obligations": [
+        "D10"
+      ]
+    },
+    {
       "featureId": "plc.document_formats",
       "obligations": [
         "X11"

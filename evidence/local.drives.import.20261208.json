@@ -1,0 +1,85 @@
+{
+  "schema": "tia-mcp.evidence-summary.v1",
+  "evidenceId": "local.drives.import.20261208",
+  "outcome": "passed",
+  "recordedAtUtc": "2026-12-08T22:57:10+00:00",
+  "source": {
+    "commit": "acf0c65d6c512ce07fef92a127707477c94d961a",
+    "dirty": false
+  },
+  "environment": {
+    "machine": "DESKTOP-8ANVMF8",
+    "os": "Windows-11-10.0.26100-SP0",
+    "tiaVersion": 21
+  },
+  "scope": "scripts/qualify_drive_parameter_import.py on Debug builds of acf0c65d in one owned TIA V21 scratch, 24/24 steps: a SINAMICS G120C PN (OrderNumber:6SL3210-1KE21-3AF1/4.7.14) added to the scratch CPU 1511-1 PN, drive object addressed by driveObjectIndex 0. drive_parameter_import_preview read two uploaded files written for this repository: a two-axis Compare Drives CSV (refused without selection as DriveImportAxisAmbiguous; with sourceDriveName TiaMcpDrive 3 rows imported, decimal commas normalized, r2 skipped as readOnlyParameter, p840[0] as bicoReference, p1135[0] as outsideSelectedAxis) and a user-defined list ZIP (2 rows, root row and empty value skipped). Without a target the hand-off was an incomplete skeleton; with the drive object as target every row was ready and the complete payload went unchanged through change_prepare/change_apply as drive_parameter_set (p1001[0]=123.5, p1002[0]=-234.25, p1120[0]=12.5, then p1121[0]=7.75, p1003[0]=345.5, all System.Single, no side effects on other parameters). drive_observe read every value back and a second preview reported every row unchanged.",
+  "limitations": [
+    "The input files are synthetic, written for this repository with G120C PN parameter numbers; no genuine TIA Portal Compare drives, user-defined list or SCOUT/STARTER export was read. Qualification against genuine exports needs files supplied by a maintainer.",
+    "No STARTER CSV was applied natively; STARTER parsing is covered by offline golden files only.",
+    "One G120C PN, floating-point parameters of drive data set 0, offline engineering values only: no online values, download or RAM-to-ROM."
+  ],
+  "binaries": [
+    {
+      "name": "net10.0-windows",
+      "files": 26,
+      "sha256": "d4bfbee340c02f669f74bc2bc595af51d1129a24607e3f64c5ea15c6dbd6effd"
+    },
+    {
+      "name": "net48",
+      "files": 6,
+      "sha256": "86293c3a019fcb0cf00180612cfb0e39c561dc353b0de294d8a543a3b447f653"
+    }
+  ],
+  "runs": [
+    {
+      "report": "qualification.json",
+      "sha256": "0d45ef3db3307b83ef45f5ac5002cfed5e6e7728ff45d0e69affb76ba2c2420e",
+      "bytes": 2410315,
+      "completed": true,
+      "steps": [
+        "start owned TIA drive parameter import",
+        "create owned scratch drive parameter import",
+        "prepare hardware_add",
+        "apply hardware_add without compile or save",
+        "prepare project_compile",
+        "apply project_compile",
+        "drive_observe after compile and save",
+        "upload native-g120c-compare-drives.csv",
+        "refuse the two-column Compare Drives CSV without a selection",
+        "Compare Drives CSV: preview without a target",
+        "Compare Drives CSV: preview with the drive object as target",
+        "prepare drive_parameter_set",
+        "apply drive_parameter_set",
+        "Compare Drives CSV: the device compile lists the drive as not compiled",
+        "Compare Drives CSV: drive_observe reads every written value back",
+        "Compare Drives CSV: a second preview reports the written rows unchanged",
+        "upload native-g120c-user-defined-list.zip",
+        "user-defined list ZIP: preview without a target",
+        "user-defined list ZIP: preview with the drive object as target",
+        "prepare drive_parameter_set",
+        "apply drive_parameter_set",
+        "user-defined list ZIP: the device compile lists the drive as not compiled",
+        "user-defined list ZIP: drive_observe reads every written value back",
+        "user-defined list ZIP: a second preview reports the written rows unchanged"
+      ],
+      "toolsPassed": [
+        "artifact_upload_begin",
+        "artifact_upload_chunk",
+        "artifact_upload_commit",
+        "change_apply",
+        "change_prepare",
+        "drive_observe",
+        "drive_parameter_import_preview",
+        "hardware_catalog_search",
+        "project_inventory",
+        "tia_create_scratch",
+        "tia_detach",
+        "tia_session_status",
+        "tia_start"
+      ],
+      "toolsRejected": [
+        "drive_parameter_import_preview"
+      ]
+    }
+  ]
+}
