@@ -339,8 +339,13 @@ records; they were not re-run on those days.
   `Members` and `PlcTag`). A native `hmi_inspect section=tags` on a Classic RT Advanced HMI
   the same day returned `properties: {Name}` for every tag; that reader combines the public
   properties with the readable `GetAttributeInfos` attributes (whether an attribute read
-  failed was not recorded). Reproduction on an owned fixture (a Classic HMI with one tag
-  bound to a PLC UDT instance) is still to be recorded.
+  failed was not recorded). On 2026-12-08 an owned RT Advanced fixture got a Classic tag
+  bound to an instance of a PLC UDT; its `TagTable.Export` carries `Connection`,
+  `ControllerTag`, `DataType`, `HmiDataType` and `AcquisitionCycle` as open links, and its
+  `Hmi.Tag.TagStructureMember` entries have attributes (name, acquisition mode, scaling,
+  start and substitute value) but no link list, so not even the export names a member's
+  data type ([HMI engineering](../guides/hmi-engineering.md#reading-tag-tables-without-a-screen-capture)).
+  That the public `Tag` of this fixture shows only `Name` is still to be recorded natively.
 - **Impact here:** Reading which PLC variable an HMI tag shows needs a native export of
   the whole tag table per call (the export also records its creation time, so it cannot
   serve as a stable fingerprint) and an XML parse.
@@ -348,7 +353,8 @@ records; they were not re-run on those days.
   documentation of Classic HMIs without exporting and parsing XML.
 - **Workaround:** `TagTable.Export` and parsing `Hmi.Tag.Tag` (`AttributeList`, `LinkList`,
   `Hmi.Tag.TagStructureMember` / `Hmi.Tag.TagArrayMember`), as `hmi_inspect` does since
-  2026-11-30. Public API, but slower and bound to the export format.
+  2026-11-30 and `hmi_classic_tag_tables` does for named tables, without screens, since
+  2026-12-08. Public API, but slower and bound to the export format.
 - **Suggested API:** Read-only `Connection`, `PlcTag`, `DataType`, `AcquisitionCycle`,
   `AcquisitionMode`, `AccessMode` and a `Members` composition on the Classic `Tag`, as the
   Unified `HmiTag` offers.
