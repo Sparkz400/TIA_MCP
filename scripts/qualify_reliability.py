@@ -24,6 +24,15 @@ STABLE_BUNDLE = ROOT / "artifacts/releases/tia-mcp-v21_20261008_064849_e96b6805"
 WORKER_PROJECT = ROOT / "scripts/native/ReliabilityWorker/ReliabilityWorker.csproj"
 WORKER = WORKER_PROJECT.parent / "bin/Release/net10.0-windows/ReliabilityWorker.exe"
 MODES = ("early-exit", "eof", "partial-frame", "wrong-id", "malformed", "timeout", "kill-worker", "kill-host", "cancel", "operation-error", "graceful-eof")
+# The connection is lost, or its answer unusable, after the commit: the call fails, its admission stays outcomeUnknown and the
+# next call starts a fresh worker once the old one has exited (since 20 November 2026).
+RECOVERED = {"eof": "WorkerDisconnected", "partial-frame": "WorkerDisconnected", "wrong-id": "ProtocolMismatch",
+             "malformed": "InvalidResponse", "kill-worker": "WorkerDisconnected"}
+# The Host gives up on an intact pipe while the worker still holds the request: later worker calls are refused with
+# PreviousOperationRunning (since 7 November 2026, PR 217) until the worker's late reply, which settles the admission (8 December 2026).
+LATE_REPLY = {"timeout": "TimeoutOutcomeUnknown", "cancel": "CancelledOutcomeUnknown"}
+# Workers one case starts before the fresh inspecting Host: early exit and a recovered bridge start a second one.
+STARTS = {"early-exit": 2, **dict.fromkeys(RECOVERED, 2)}
 
 
 def require(condition, message):
@@ -59,6 +68,104 @@ def require_error(raw, code):
     value = decoded(raw)
     require(raw.get("isError") and value.get("error", {}).get("code") == code, f"Expected {code}: {raw}")
     return value
+
+
+def read_admission(artifacts, admission_id):
+    """Latest revision of one mutation admission, straight from the Host's durable store (files only, no Host call);
+    None while a revision is still being written."""
+    for folder in (artifacts / "engineering-admissions" / admission_id, artifacts / "engineering-admissions" / ".archive" / admission_id):
+        revisions = sorted(folder.glob("[0-9]" * 8 + ".json"))
+        if revisions:
+            try:
+                return json.loads(revisions[-1].read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                return None
+    return None
+
+
+def admission_ids(artifacts):
+    folder = artifacts / "engineering-admissions"
+    return sorted(p.name for p in folder.glob("[0-9a-f]" * 32)) if folder.is_dir() else []
+
+
+def host_records(client, key):
+    """The Host's one-line JSON diagnostics on stderr with this top-level key."""
+    return [json.loads(line)[key] for line in list(client.errors) if line.startswith("{") and f'"{key}"' in line]
+
+
+def requests_seen(path):
+    return [e for e in read_events(path) if e["kind"] == "request"]
+
+
+def qualify_late_reply(client, mode, request_id, arguments, artifacts, case_dir, committed, event_path):
+    """timeout/cancel: refused while the worker holds the request, settled by its late reply, the same worker usable after."""
+    if mode == "timeout":
+        error = require_error(client.receive(request_id), LATE_REPLY[mode])
+        admission = error["error"]["details"]["mutationAdmission"]
+        require(admission["state"] == "dispatchIntent" and admission["awaitingWorkerReply"] is True and admission["automaticReplay"] is False,
+                "An interrupted dispatch must stay dispatchIntent awaiting the worker's reply: " + json.dumps(admission))
+        admission_id = admission["admissionId"]
+    else:
+        # MCP may suppress the cancelled call's response; the Host's durable store names the admission.
+        error = {"code": "cancelled_request"}
+        admission_id = wait_for(lambda: (ids := admission_ids(artifacts)) and ids[0], "No change_apply admission was recorded")
+    require(admission_ids(artifacts) == [admission_id], "Expected exactly one admission")
+    before = len(requests_seen(event_path))
+    held = {
+        "tia_capabilities": require_error(client.raw_tool("tia_capabilities"), "PreviousOperationRunning")["error"]["code"],
+        # A retry of the same write is refused in the bridge: not even its mutation_begin reaches the worker.
+        "change_apply": require_error(client.raw_tool("change_apply", arguments), "PreviousOperationRunning")["error"]["code"],
+    }
+    status = client.tool("engineering_operation_status", {"operationId": admission_id})
+    require(status["state"] == "dispatchIntent" and status.get("awaitingWorkerReply") is True, "Status must show the awaited reply: " + json.dumps(status))
+    held["engineering_operation_status"] = {"state": status["state"], "awaitingWorkerReply": True}
+    held["engineering_admission_reconcile"] = require_error(client.raw_tool("engineering_admission_reconcile", {"admissionId": admission_id}),
+                                                            "PreviousOperationRunning")["error"]["code"]
+    require(len(requests_seen(event_path)) == before, "A call made while the worker held the request reached the worker")
+    require(read_admission(artifacts, admission_id)["state"] == "dispatchIntent", "The admission settled before the worker replied")
+    require(not any(e["kind"] == "released" for e in read_events(event_path)), "The worker replied before the harness released it")
+    # The worker replies on the intact pipe. Only files are read until the admission settles: the reply alone settles it.
+    (case_dir / "release").write_text("", encoding="utf-8")
+    settled = wait_for(lambda: (record := read_admission(artifacts, admission_id)) and record["state"] != "dispatchIntent" and record,
+                       "The worker's late reply did not settle the admission")
+    require(settled["state"] == "returned", "A late result must settle the admission as returned, not " + settled["state"])
+    require((artifacts / "mutation-responses" / admission_id / "returned.json").is_file(), "The late reply was not recorded")
+    settlement = wait_for(lambda: host_records(client, "admissionLateSettlement"), "The Host did not log the settlement")
+    require([(s["admissionId"], s["operation"], s["interruptedCode"], s["reply"], s["outcome"]) for s in settlement]
+            == [(admission_id, "change_apply", LATE_REPLY[mode], "result", "returned")], "Unexpected settlement: " + json.dumps(settlement))
+    # The bridge collects the late response on the next call, delivers the held lease release and continues on the same worker.
+    capabilities = client.tool("tia_capabilities")
+    require(capabilities["testDouble"] and capabilities["workerPid"] == committed["pid"], "The bridge did not continue on the same worker")
+    # stderr has its own reader thread: the lines logged during that call may land just after its response.
+    late = wait_for(lambda: host_records(client, "bridgeLateResponse"), "The Host did not log the late response")
+    cleanup = wait_for(lambda: host_records(client, "bridgeDeferredCleanup"), "The Host did not log the held lease release")
+    require([(r["operation"], r["succeeded"]) for r in late] == [("mutation_dispatch", True)], "Unexpected late response: " + json.dumps(late))
+    require([(r["operation"], r["errorCode"]) for r in cleanup] == [("mutation_end", None)], "Held lease release not delivered: " + json.dumps(cleanup))
+    reconcile = require_error(client.raw_tool("engineering_admission_reconcile", {"admissionId": admission_id}), "InvalidOperationState")
+    return {"error": error, "whileHeld": held, "admissionId": admission_id, "settledAdmission": settled["state"], "lateSettlement": settlement[0],
+            "bridgeLateResponse": late[0], "bridgeDeferredCleanup": cleanup[0], "afterSettlement": {"workerPid": capabilities["workerPid"],
+            "engineering_admission_reconcile": reconcile["error"]["code"]}}
+
+
+def qualify_recovery(client, mode, request_id, arguments, artifacts, committed, event_path):
+    """Lost connection or unusable answer: the call fails, its admission stays unresolved and a fresh worker serves the next
+    call; the same write retried there is refused by the admission it would overlap, so it is never dispatched again."""
+    error = require_error(client.receive(request_id), RECOVERED[mode])
+    admission_id = error["error"]["details"]["mutationAdmission"]["admissionId"]
+    require(admission_ids(artifacts) == [admission_id], "Expected exactly one admission")
+    unresolved = read_admission(artifacts, admission_id)
+    require(unresolved["state"] == "outcomeUnknown", "A lost or unusable reply must leave the outcome unknown, not " + unresolved["state"])
+    capabilities = client.tool("tia_capabilities")
+    require(capabilities["testDouble"] and capabilities["workerPid"] != committed["pid"], "The next call did not start a fresh worker")
+    require(host_records(client, "bridgeRecovered") == [{"previousWorkerExited": True}], "The Host did not record its recovery")
+    retry = require_error(client.raw_tool("change_apply", arguments), "ResourceBusy")
+    require(admission_id in retry["error"]["details"]["blockingAdmissionIds"], "The retry was refused for another reason: " + json.dumps(retry))
+    require(admission_ids(artifacts) == [admission_id], "The refused retry recorded an admission")
+    fresh = [e for e in requests_seen(event_path) if e["pid"] == capabilities["workerPid"]]
+    require("mutation_dispatch" not in [e["operation"] for e in fresh], "The fresh worker received a dispatch")
+    return {"error": error, "admissionId": admission_id, "admissionState": unresolved["state"],
+            "afterRecovery": {"workerPid": capabilities["workerPid"], "change_apply": retry["error"]["code"],
+                              "freshWorkerRequests": [e["operation"] for e in fresh]}}
 
 
 def verify_no_replay(events, token, mutations=1, starts=1):
@@ -206,27 +313,20 @@ def qualify_case(mode, host, worker, run_root):
                 client.kill_owned_host()
             elif mode == "cancel":
                 client.notify("notifications/cancelled", {"requestId": request_id, "reason": "Intentional qualification cancellation"})
-            expected = {"eof": "WorkerDisconnected", "partial-frame": "WorkerDisconnected", "wrong-id": "ProtocolMismatch", "malformed": "InvalidResponse", "timeout": "TimeoutOutcomeUnknown", "kill-worker": "WorkerDisconnected", "cancel": "CancelledOutcomeUnknown"}
-            if mode != "kill-host":
-                if mode == "cancel":
-                    # MCP may suppress the cancelled response. A subsequent tool must
-                    # still reveal the terminal bridge without dispatching a new write.
-                    terminal = client.raw_tool("tia_capabilities")
-                    require_error(terminal, "BridgeFaulted")
-                    report["error"] = {"code": "cancelled_request", "subsequentError": decoded(terminal)}
-                else:
-                    report["error"] = require_error(client.receive(request_id), expected[mode])
-                    require_error(client.raw_tool("tia_capabilities"), "BridgeFaulted")
-                require_error(client.raw_tool("change_apply", arguments), "BridgeFaulted")
+            if mode in LATE_REPLY:
+                report.update(qualify_late_reply(client, mode, request_id, arguments, case_dir / "artifacts", case_dir, committed, event_path))
+            elif mode in RECOVERED:
+                report.update(qualify_recovery(client, mode, request_id, arguments, case_dir / "artifacts", committed, event_path))
             report["durableOutcome"] = json.loads((case_dir / "fake-journal.json").read_text(encoding="utf-8"))
             require(report["durableOutcome"]["mutationCount"] == 1, "Wrong mutation count")
         client.close()
-        if mode != "kill-worker":
-            wait_for(lambda: any(e["kind"] == "stopped" for e in read_events(event_path)), "Worker did not release the connection")
+        # A killed test worker never records its stop; every other worker of the case must.
+        starts = STARTS.get(mode, 1)
+        stops = starts - (mode == "kill-worker")
+        wait_for(lambda: sum(e["kind"] == "stopped" for e in read_events(event_path)) >= stops, "Worker did not release the connection")
         events = read_events(event_path)
         count = 0 if mode in {"early-exit", "operation-error", "graceful-eof"} else 1
-        # Early exit faults nothing, so each of its two calls starts a worker.
-        verify_no_replay(events, token, mutations=count, starts=2 if mode == "early-exit" else 1)
+        verify_no_replay(events, token, mutations=count, starts=starts)
         report["requestCount"] = sum(e["kind"] == "request" for e in events)
         if count:
             # Explicitly new host and worker; inspect disk, never replay change_apply.
@@ -239,8 +339,8 @@ def qualify_case(mode, host, worker, run_root):
                 report["freshHostJournal"] = status
             finally:
                 fresh.close()
-            wait_for(lambda: sum(e["kind"] == "stopped" for e in read_events(event_path)) >= (1 if mode == "kill-worker" else 2), "Fresh worker did not exit")
-            verify_no_replay(read_events(event_path), token, mutations=1, starts=2)
+            wait_for(lambda: sum(e["kind"] == "stopped" for e in read_events(event_path)) >= stops + 1, "Fresh worker did not exit")
+            verify_no_replay(read_events(event_path), token, mutations=1, starts=starts + 1)
         report["passed"] = True
     except Exception as error:
         report["failure"] = str(error)
