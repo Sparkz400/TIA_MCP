@@ -40,14 +40,16 @@ public sealed partial class WatchTableDispatcher
         EngineeringMutationAdmission? record = null; string? lease = null;
         try
         {
-            var begin = Node(await native.CallAsync("mutation_begin", new { operation, arguments = args }, token));
+            // host: timing only (the worker records host-queue and worker-queue for a change_apply); never part of the admitted request.
+            var host = new { queuedAtUtc = callQueuedAtUtc.ToString("O"), sentAtUtc = DateTime.UtcNow.ToString("O") };
+            var begin = Node(await native.CallAsync("mutation_begin", new { operation, arguments = args, host }, token));
             lease = Text(begin, "leaseToken");
             var scope = begin["scope"]?.Deserialize<EngineeringMutationScope>(BridgeProtocol.Json)
                 ?? throw new BridgeException("InvalidMutationScope", "Native adapter did not return its complete resource scope.");
             if (scope.Operation != operation) throw new BridgeException("InvalidMutationScope", "Native scope belongs to a different operation.");
             record = admissions.Acquire(scope, requestHash);
             // The committed intent now reserves every exact native-resolved resource before dispatch.
-            var response = await native.CallAsync("mutation_dispatch", new { leaseToken = lease, scopeSha256 = scope.ScopeSha256 }, token);
+            var response = await native.CallAsync("mutation_dispatch", new { leaseToken = lease, scopeSha256 = scope.ScopeSha256, host = new { sentAtUtc = DateTime.UtcNow.ToString("O") } }, token);
             string directory = PackageStorage.Under(root, "mutation-responses/" + record.Id); Directory.CreateDirectory(directory);
             var proof = Save(directory, "returned.json", response);
             record = admissions.Returned(record.Id, record.Revision, proof);

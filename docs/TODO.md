@@ -196,6 +196,19 @@ its RT application share the station name (CHANGELOG, Fixed).
   refuses there too (full capture). The pre-import refusal itself needs an edit TIA does not flag in `IsModified`, which
   an ordinary editor edit cannot produce; it stays covered by unit tests only. Also measure whether `after` and
   `after-save` ever differ: in 40 field applies they never did, nor in 6 more on 7 December; with fingerprint reuse on, `after-save` is now taken from `after` ([7 December](#change-apply-time-on-a-field-project-7-december)).
+  On 8 December a three-screen field apply took about 55 minutes, 13 s of it in the imports; most of the rest was
+  untimed device walks of 60–70 s each, about ten per apply. Done the same day, offline tests only (CHANGELOG,
+  Changed): one offline check per mutation lease, HMI target and discovery locations kept for the lease while they
+  answer, phases for the Host and worker queues, exclusive access, the admission record and every target lookup, and
+  under `--enable-fingerprint-reuse` three reuses (the caller's capture at prepare, the previous final compile as
+  baseline, no pre-import capture after a deferred admission and an ungenerated baseline;
+  [guide](guides/hmi-engineering.md#reuse-with-fingerprint-reuse-on)). Not measured natively yet: this workstation
+  has no configured RT Advanced fixture archive, and `prepare_hmi_fixture_ui.py` needs a person to save the start
+  screen in the TIA editor. On the fixture, with reuse on: a capture, prepare and apply, then a second capture,
+  prepare and apply; the first apply shows `dispatch-offline-check` and `apply-offline-check` with `reusedAdmissionProof: true`
+  and no long gap between phases; the prepares show `reuse.beforeCapture.used: true`; the second apply shows
+  `hmi_baseline_compile_reused` and `hmi_pre_import_capture_skipped`. Record each apply time against a run with
+  reuse off.
 - [x] **`device_inventory` without `devicePath` failed with `InventoryFailure`** ("Inventory input or artifact could not
   be processed") on the same project; `hardware_inspect` with the device path (not its item) answered `HardwareNotFound`.
   Most likely cause, found by reading the code on 30 November (not yet confirmed natively): the IE CP and the RT
