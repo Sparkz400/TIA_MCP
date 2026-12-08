@@ -1,0 +1,96 @@
+{
+  "schema": "tia-mcp.evidence-summary.v1",
+  "evidenceId": "local.object_schema.native.20261208",
+  "outcome": "passed",
+  "recordedAtUtc": "2026-12-08T23:14:49+00:00",
+  "source": {
+    "commit": "15f4c838b9c4fb63d45b3848ca019fed73dea794",
+    "dirty": false
+  },
+  "environment": {
+    "machine": "DESKTOP-8ANVMF8",
+    "os": "Windows-11-10.0.26100-SP0",
+    "tiaVersion": 21
+  },
+  "scope": "scripts/qualify_object_schema.py with the Debug Host and V21 worker built from 15f4c83 in one owned scratch CPU 1511-1 PN V4.1 with a virtual TO_PositioningAxis 10.0 and a SINAMICS G120C PN (OrderNumber:6SL3210-1KE21-3AF1/4.7.14), saved before the reads: object_schema of the Main block (values only for valuesFor, notFound, 7-row cursor paging equal to one full read, forged and foreign cursors refused), the CPU device item (composition counts, creation infos, childPath by index and name, CompositionNotFound), valid_types service, creation and generic (GetService<T>, 121 types paged by offset, MethodNotFound), object_service_probe SoftwareContainer, ServiceUnavailable for a reported but absent DriveObjectContainer, ServiceNotReported, ServiceNotAllowlisted, the axis with AxisHardwareConnectionProvider and OutputCamMeasuringInputContainer, the drive item's DriveObjectContainer and DriveObjects[0]; every read reported projectModifiedBefore/After false; openness_installations matched the owned V21 Portal.",
+  "limitations": [
+    "One owned scratch CPU 1511-1 PN V4.1 with one virtual axis and one G120C PN 4.7.14 not connected to the CPU; other object kinds, HMI, safety units, other drives and firmware are not qualified.",
+    "No attribute of the read targets matched the sensitive-name pattern, so the exclusion of sensitive values is covered by the offline checks only.",
+    "Three earlier attempts on 8 December (UTC) failed: two runner defects fixed before this run, and one in which the owned TIA was gone during hardware_add of the same G120C PN (EngineeringObjectDisposedException, no application crash event); the drive is now added last.",
+    "Generic valid_types reflects the installed V21 Update 3 assemblies of this machine."
+  ],
+  "binaries": [
+    {
+      "name": "net10.0-windows",
+      "files": 26,
+      "sha256": "5706db92da54d1605324cb1e51393b61aea32321e4c5dcc2be98da6a544c89d8"
+    },
+    {
+      "name": "net48",
+      "files": 6,
+      "sha256": "d46261afa5fab7b015cc1c1e4bb35264f2c23aa1498b4f097cc927599efca98d"
+    }
+  ],
+  "runs": [
+    {
+      "report": "qualification.json",
+      "sha256": "da747025e1a35596b3c83da3963026686ac2599c11c1bd465f1fcea5f98d735b",
+      "bytes": 286086,
+      "completed": true,
+      "steps": [
+        "start owned TIA object schema",
+        "create owned scratch object schema",
+        "openness_installations lists the owned V21 TIA process",
+        "prepare to_create",
+        "apply to_create",
+        "object_schema of the Main block, all default sections",
+        "object_schema valuesFor reads only the named values (Name, Number, ProgrammingLanguage)",
+        "object_schema pages of 7 rows walked by cursor equal one full read",
+        "a forged cursor refuses with InvalidCursor",
+        "object_schema of the CPU device item with composition counts and creation infos",
+        "a cursor of the Main block refuses on the CPU item",
+        "object_schema childPath DeviceItems[0] and by its name",
+        "a childPath through an unlisted composition refuses with CompositionNotFound",
+        "valid_types service equals the services object_schema lists",
+        "valid_types creation for the CPU's DeviceItems",
+        "valid_types generic for GetService<T> lists the service types, paged by offset",
+        "valid_types generic of an unknown method refuses with MethodNotFound",
+        "object_service_probe SoftwareContainer of the CPU item",
+        "object_service_probe DriveObjectContainer, reported by the CPU item, answers ServiceUnavailable",
+        "object_service_probe of an allowlisted service the CPU item does not report refuses with ServiceNotReported",
+        "object_service_probe of a reported service outside the allowlist refuses with ServiceNotAllowlisted",
+        "object_schema of the technology object with its Name value",
+        "object_service_probe AxisHardwareConnectionProvider of the axis",
+        "object_service_probe OutputCamMeasuringInputContainer of the axis",
+        "prepare hardware_add",
+        "apply hardware_add without compile or save",
+        "prepare project_compile",
+        "apply project_compile",
+        "object_schema of the drive's device item reports DriveObjectContainer",
+        "object_service_probe DriveObjectContainer of the drive item",
+        "object_service_probe serviceChildPath DriveObjects[0] reads the first drive object's schema"
+      ],
+      "toolsPassed": [
+        "change_apply",
+        "change_prepare",
+        "drive_observe",
+        "hardware_catalog_search",
+        "object_resolve",
+        "object_schema",
+        "object_service_probe",
+        "openness_installations",
+        "project_inventory",
+        "tia_create_scratch",
+        "tia_detach",
+        "tia_session_status",
+        "tia_start",
+        "valid_types"
+      ],
+      "toolsRejected": [
+        "object_schema",
+        "object_service_probe",
+        "valid_types"
+      ]
+    }
+  ]
+}
