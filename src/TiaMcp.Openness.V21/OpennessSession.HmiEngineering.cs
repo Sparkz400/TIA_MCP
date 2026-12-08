@@ -164,7 +164,8 @@ namespace TiaMcp.Openness.V21
             var target = ResolveHmiTarget(project, (JObject)change.Payload["target"]);
             // A Classic tag-table import leaves graphic lists out of its capture (HmiPreservationRules.ClassicTagTablePolicy);
             // decided from the resolved native object, never from the payload's declared kind.
-            bool withoutGraphicLists = change.Kind == "hmi_classic_import" && change.Payload.Value<string>("operation") == "classic_xml_import"
+            // classic_tag_table_create names the existing table it creates the new one beside, so it takes the same policy.
+            bool withoutGraphicLists = change.Kind == "hmi_classic_import" && HmiEngineeringRules.XmlOperations.Contains(change.Payload.Value<string>("operation"))
                 && IsClassicTagTable(HmiEngineeringObject(project, (JObject)change.Payload["target"]).Native);
             string directory = Path.Combine(change.Directory, "hmi-" + stage + "-" + Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(directory);
@@ -395,6 +396,7 @@ namespace TiaMcp.Openness.V21
         private JObject PrepareClassicEngineeringBody(EngineeringChange change, Siemens.Engineering.HW.Software software, IEngineeringObject native)
         {
             if (change.Payload.Value<string>("operation") == "classic_xml_import") return PrepareClassicXmlImport(change, software, native);
+            if (change.Payload.Value<string>("operation") == "classic_tag_table_create") return PrepareClassicTagTableCreate(change, software, native);
             if (change.Payload.Value<string>("operation") != "scalar_property_set" || !(native is Siemens.Engineering.Hmi.Screen.Screen screen))
                 throw new BridgeException("HmiOperationUnsupported", "Classic only has the export-preserving screen BackColor scalar candidate and whole-object classic_xml_import; typed item/tag creation/placement/binding adapters are unavailable.", change.HmiEvidence);
             HmiLibraryLink.RequireNoLink(screen);
@@ -694,6 +696,7 @@ namespace TiaMcp.Openness.V21
         private static void ApplyClassicEngineeringBody(EngineeringChange change, Siemens.Engineering.HW.Software software, IEngineeringObject native)
         {
             if (change.Payload.Value<string>("operation") == "classic_xml_import") { ApplyClassicXmlImport(change, software, native); return; }
+            if (change.Payload.Value<string>("operation") == "classic_tag_table_create") { ApplyClassicTagTableCreate(change, software, native); return; }
             var screen = native as Siemens.Engineering.Hmi.Screen.Screen ?? throw new BridgeException("HmiTargetMismatch", "Classic screen identity changed.");
             string requested = ((JObject)change.Payload["properties"]).Value<string>("BackColor");
             HmiPreservationRules.ClassicColor(requested);
@@ -987,6 +990,77 @@ namespace TiaMcp.Openness.V21
             EngineeringSources.RequireNativePreservation(HmiPreservationRules.ReadXml(File.ReadAllText(change.InputPath)), HmiPreservationRules.ReadXml(File.ReadAllText(after)));
         }
 
+        // The new table's owning composition: the folder of the existing table named as target. Import(None) never overwrites.
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static Siemens.Engineering.Hmi.Tag.TagTableComposition ClassicTagTableCreateComposition(IEngineeringObject native)
+        {
+            var anchor = native as Siemens.Engineering.Hmi.Tag.TagTable ?? throw new BridgeException("HmiTargetMismatch", "classic_tag_table_create requires an existing Classic tag table as target; the new table is created beside it.");
+            if (anchor.Parent is Siemens.Engineering.Hmi.Tag.TagFolder root) return root.TagTables;
+            if (anchor.Parent is Siemens.Engineering.Hmi.Tag.TagUserFolder folder) return folder.TagTables;
+            throw new BridgeException("HmiDestinationUnsupported", "The target tag table's parent has no allowlisted tag-table composition.");
+        }
+
+        // The created table's capture path, derived from the payload only (the anchor's identity path and the document's table name).
+        private static string ClassicCreatedTablePath(JObject payload)
+        {
+            string anchor = payload["target"].Value<string>("objectPath");
+            string table = ClassicTagTableCreateRules.Describe(HmiPreservationRules.ReadXml(payload.Value<string>("xml"))).Table;
+            return ClassicTagTableCreateRules.SiblingPath(anchor, anchor.Substring(anchor.LastIndexOf('/') + 1), Segment(table));
+        }
+
+        // Every table and tag name of the HMI, through the same folder walk as the preservation capture.
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static string ClassicTagTableCreateConflict(Siemens.Engineering.HW.Software software, ClassicTagTableCreateRules.TableDocument document)
+        {
+            var hmi = (Siemens.Engineering.Hmi.HmiTarget)software;
+            var tables = ClassicTagTables(hmi.TagFolder.TagTables, hmi.TagFolder.Folders, "/tagTables", 0).Select(t => t.Item2).ToArray();
+            return ClassicTagTableCreateRules.Conflict(document, tables.Select(t => t.Name), tables.SelectMany(t => t.Tags.Select(tag => tag.Name)));
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private JObject PrepareClassicTagTableCreate(EngineeringChange change, Siemens.Engineering.HW.Software software, IEngineeringObject native)
+        {
+            ClassicTagTableCreateComposition(native);
+            var anchor = (Siemens.Engineering.Hmi.Tag.TagTable)native;
+            string xml = change.Payload.Value<string>("xml");
+            ClassicTagTableCreateRules.TableDocument document;
+            string createdPath;
+            try
+            {
+                document = ClassicTagTableCreateRules.Describe(HmiPreservationRules.ReadXml(xml));
+                if (!change.Payload["target"].Value<string>("objectPath").EndsWith("/" + Segment(anchor.Name), StringComparison.Ordinal))
+                    throw new ArgumentException("The target identity does not name the resolved tag table.");
+                createdPath = ClassicCreatedTablePath(change.Payload);
+            }
+            catch (ArgumentException error) { throw new BridgeException("XmlScopeMismatch", error.Message, change.HmiEvidence); }
+            string conflict = ClassicTagTableCreateConflict(software, document);
+            if (conflict != null) throw new BridgeException("HmiNameConflict", conflict, change.HmiEvidence);
+            change.InputPath = Path.Combine(change.Directory, "hmi-classic-expected.xml");
+            File.WriteAllText(change.InputPath, xml);
+            change.InputHash = ChangeFileHash(change.InputPath);
+            return new JObject { ["operation"] = "classic_tag_table_create", ["anchorPath"] = change.Payload["target"]["objectPath"].DeepClone(),
+                ["createdPath"] = createdPath, ["name"] = document.Table, ["tagCount"] = document.Tags.Length,
+                ["tags"] = new JArray(document.Tags.Take(64)), ["tagsTruncated"] = document.Tags.Length > 64, ["inputSha256"] = change.InputHash,
+                ["importOptions"] = "None",
+                ["declaredDelta"] = "One new tag table beside the target table. Its native re-export must equal the supplied document apart from DocumentInfo, export-local IDs and formatting; every other export in the declared preservation scope must stay identical." };
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static void ApplyClassicTagTableCreate(EngineeringChange change, Siemens.Engineering.HW.Software software, IEngineeringObject native)
+        {
+            var tables = ClassicTagTableCreateComposition(native);
+            var document = ClassicTagTableCreateRules.Describe(HmiPreservationRules.ReadXml(File.ReadAllText(change.InputPath)));
+            // The prepare-time check again, in the apply's own exclusive section: nothing may have taken a name since.
+            string conflict = ClassicTagTableCreateConflict(software, document);
+            if (conflict != null) throw new BridgeException("HmiNameConflict", conflict);
+            tables.Import(new FileInfo(change.InputPath), ImportOptions.None);
+            var created = tables.Find(document.Table) ?? throw new BridgeException("PreservationMismatch", "The native import did not create the named tag table in the target's folder.");
+            string after = Path.Combine(change.Directory, "hmi-classic-after.xml");
+            created.Export(new FileInfo(after), ExportOptions.WithDefaults);
+            change.Readbacks.Add(new JObject { ["role"] = "hmi-native-readback", ["artifact"] = ChangeArtifact(after) });
+            EngineeringSources.RequireNativePreservation(HmiPreservationRules.ReadXml(File.ReadAllText(change.InputPath)), HmiPreservationRules.ReadXml(File.ReadAllText(after)));
+        }
+
         [MethodImpl(MethodImplOptions.NoInlining)]
         private void ApplyUnifiedEngineeringBody(EngineeringChange change, Project project, IEngineeringObject native)
         {
@@ -1198,6 +1272,9 @@ namespace TiaMcp.Openness.V21
                 // Tag creation changes the table's export files and adds the created tag's typed nodes, both keyed below its objectPath.
                 else if (operation == "tag_create" || operation == "external_tag_create")
                     HmiPreservationRules.RequireUnrelatedPreservedOutside(beforeHashes, afterHashes, changed + "/export/", changed + "/tags/" + Segment(change.Payload.Value<string>("name")));
+                // A created Classic tag table adds exactly its own export beside the target table; nothing else may change.
+                else if (operation == "classic_tag_table_create")
+                    HmiPreservationRules.RequireUnrelatedPreserved(beforeHashes, afterHashes, Array.Empty<string>(), new[] { ClassicCreatedTablePath(change.Payload) });
                 else if (operation == "connection_create" || operation == "object_create" || operation == "screen_create" || operation == "item_create" || operation == "dynamization_set" || operation == "event_handler_set")
                     HmiPreservationRules.RequireOnlyCreatedSubtree(beforeHashes, afterHashes, HmiCreatedPath(change.Payload));
                 else

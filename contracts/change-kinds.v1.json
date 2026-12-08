@@ -714,15 +714,16 @@
     },
     "hmi_classic_import": {
       "featureId": "change.hmi_classic_import",
-      "title": "Import a Classic screen or tag table, or set a screen BackColor",
+      "title": "Import a Classic screen or tag table, create a Classic tag table, or set a screen BackColor",
       "qualification": "verified",
       "documented": true,
-      "payload": "The `hmi_engineering` payload of `classic_xml_import` (exact Classic screen or tag table, `xml`) or `scalar_property_set` (exact Classic screen, `properties: { BackColor }`)",
+      "payload": "The `hmi_engineering` payload of `classic_xml_import` (exact Classic screen or tag table, `xml`), `scalar_property_set` (exact Classic screen, `properties: { BackColor }`) or `classic_tag_table_create` (exact existing Classic tag table as `target`, `xml` the complete export of a new table)",
       "fields": [
         "xml",
-        "properties"
+        "properties",
+        "target"
       ],
-      "description": "The `hmi_engineering` bodies past the preservation gate: compile after the checkpoint, import with `ImportOptions.Override`, target readback, every other export unchanged, compiler errors and warnings unchanged. Admitted in production on `classic-comfort` (natively qualified 1 November, `local.hmi.classic-import.route.20261101`); templates, popups, slide-ins, global elements and the rest stay refused. See [HMI engineering](hmi-engineering.md).",
+      "description": "The `hmi_engineering` bodies past the preservation gate: compile after the checkpoint, import with `ImportOptions.Override` (`classic_tag_table_create`: `ImportOptions.None` beside the target table, refused when a table or tag name is taken), target readback, every other export unchanged, compiler errors and warnings unchanged. Admitted in production on `classic-comfort` (natively qualified 1 November, `local.hmi.classic-import.route.20261101`); `classic_tag_table_create` on `classic-rt-advanced` only (8 December 2026); templates, popups, slide-ins, global elements and the rest stay refused. See [HMI engineering](hmi-engineering.md#creating-a-classic-tag-table).",
       "source": "docs/guides/engineering-workflows.md#supported-payloads",
       "schema": "hmi-engineering.v1.schema.json"
     },
