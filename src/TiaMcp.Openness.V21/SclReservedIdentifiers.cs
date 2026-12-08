@@ -79,7 +79,8 @@ namespace TiaMcp.Openness.V21
         private static readonly HashSet<string> DeclarationStarts = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
             { "TYPE", "FUNCTION", "FUNCTION_BLOCK", "DATA_BLOCK", "ORGANIZATION_BLOCK" };
         // Header properties between a declaration's name and its first section (AUTHOR : Me). Their value is a header text, not
-        // a name or keyword, so a value such as Var or Type opens nothing. TITLE = <text> is skipped by LexSource.
+        // a name or keyword: TIA V21 accepted AUTHOR : Var, FAMILY : Type, NAME : Struct and AUTHOR : Counter, FAMILY : Timer,
+        // NAME : Begin. TITLE = <text> is skipped by LexSource.
         private static readonly HashSet<string> HeaderAttributes = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
             { "AUTHOR", "FAMILY", "NAME", "VERSION" };
 

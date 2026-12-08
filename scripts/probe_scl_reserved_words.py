@@ -11,6 +11,8 @@ the probe created. Nothing is saved.
   2. matrix: a few words in every position a name or a reference can take (declarations, code, DB start values, calls).
   3. sweep: every candidate of fixtures/scl-reserved-words/candidates.json in each declaration position.
 report.json keeps every probe row; summary.json lists, per word, the positions TIA refused.
+--shapes titles (or a list of shape names) probes only those shapes after the controls, compiled, into shapes.json: the
+title and header shapes check that TIA reads `TITLE = <text>` and header values as text.
 
 --mode refusal (a build with the pre-flight): change_prepare of type_source_upsert and source_upsert with an unquoted
 reserved member must be refused with SclReservedIdentifier, issue no changeId and leave the project inventory (external
@@ -65,7 +67,17 @@ SHAPES = {
     'array-member': 'TYPE "RwType"\nVERSION : 0.1\n   STRUCT\n      Counter : Array[0..1] of Int;\n   END_STRUCT;\nEND_TYPE\n',
     'jump-label': 'FUNCTION "RwFc" : Void\nVERSION : 0.1\nBEGIN\n   GOTO Counter;\n   Counter: ;\nEND_FUNCTION\n',
     'jump-label-neutral': 'FUNCTION "RwFc" : Void\nVERSION : 0.1\nBEGIN\n   GOTO Skip;\n   Skip: ;\nEND_FUNCTION\n',
+    # Titles and header values: does TIA read them as text, so that keywords there neither declare nor fail?
+    'title-neutral': 'FUNCTION_BLOCK "RwFb"\nTITLE = Motor block\n{{ S7_Optimized_Access := \'TRUE\' }}\nVERSION : 0.1\n   VAR\n      Speed : Int;\n   END_VAR\nBEGIN\nEND_FUNCTION_BLOCK\n',
+    'title-keywords': 'FUNCTION_BLOCK "RwFb"\nTITLE = begin of var struct type function data\n{{ S7_Optimized_Access := \'TRUE\' }}\nVERSION : 0.1\n   VAR\n      Speed : Int;\n   END_VAR\nBEGIN\nEND_FUNCTION_BLOCK\n',
+    'title-apostrophe': 'FUNCTION_BLOCK "RwFb"\nTITLE = Counter\'s block\n{{ S7_Optimized_Access := \'TRUE\' }}\nVERSION : 0.1\n   VAR\n      Speed : Int;\n   END_VAR\nBEGIN\nEND_FUNCTION_BLOCK\n',
+    'title-code': 'FUNCTION "RwFc" : Void\nTITLE = VAR_TEMP Counter : Int; END_VAR\n{{ S7_Optimized_Access := \'TRUE\' }}\nVERSION : 0.1\nBEGIN\nEND_FUNCTION\n',
+    'title-declaration': 'FUNCTION "RwFc" : Void\nTITLE = x END_FUNCTION FUNCTION "RwFc2" : Void\n{{ S7_Optimized_Access := \'TRUE\' }}\nVERSION : 0.1\nBEGIN\nEND_FUNCTION\n',
+    'header-neutral': 'FUNCTION_BLOCK "RwFb"\n{{ S7_Optimized_Access := \'TRUE\' }}\nAUTHOR : Me\nFAMILY : Fam\nNAME : Nm\nVERSION : 0.1\n   VAR\n      Speed : Int;\n   END_VAR\nBEGIN\nEND_FUNCTION_BLOCK\n',
+    'header-keywords': 'FUNCTION_BLOCK "RwFb"\n{{ S7_Optimized_Access := \'TRUE\' }}\nAUTHOR : Var\nFAMILY : Type\nNAME : Struct\nVERSION : 0.1\n   VAR\n      Speed : Int;\n   END_VAR\nBEGIN\nEND_FUNCTION_BLOCK\n',
+    'header-reserved': 'FUNCTION_BLOCK "RwFb"\n{{ S7_Optimized_Access := \'TRUE\' }}\nAUTHOR : Counter\nFAMILY : Timer\nNAME : Begin\nVERSION : 0.1\n   VAR\n      Speed : Int;\n   END_VAR\nBEGIN\nEND_FUNCTION_BLOCK\n',
 }
+TITLE_SHAPES = [name for name in SHAPES if name.startswith(('title-', 'header-'))]
 
 
 def candidates():
@@ -106,6 +118,7 @@ def main():
     parser.add_argument('--worker', type=Path, default=ROOT / 'src/TiaMcp.Openness.V21/bin/Debug/net48/TiaMcp.Openness.V21.exe')
     parser.add_argument('--positions', help='Comma-separated sweep positions (default: every declaration position; none: no sweep)')
     parser.add_argument('--matrix', help='Comma-separated matrix positions (default: every position plus the shapes; none: no matrix)')
+    parser.add_argument('--shapes', help='Comma-separated shape names, or titles (the title and header shapes): probe only these after the controls')
     args = parser.parse_args()
     root = args.artifacts.resolve()
     # A worktree's own artifacts folder is often too deep for TIA's 143-character project path limit (ProjectPathTooLong);
@@ -174,6 +187,12 @@ def run_probe(args, auth, native, record, report):
     rows = record('controls', native(auth, controls))
     if accepted(rows[0], 'Counter') or not accepted(rows[1], 'Counter') or not accepted(rows[2], 'Value'):
         raise RuntimeError('Controls do not reproduce the field case (unquoted Counter refused, quoted Counter and Value accepted); stopping.')
+    if args.shapes:
+        names = TITLE_SHAPES if args.shapes == 'titles' else args.shapes.split(',')
+        rows = record('shapes', native(auth, [{'id': f'shape:{name}', 'source': SHAPES[name].format(), 'compile': True} for name in names]))
+        report['shapes'] = {row['id']: {'accepted': accepted(row, None), 'created': row.get('created'), 'message': row.get('message')} for row in rows}
+        (Path(auth).parent / 'shapes.json').write_text(json.dumps(report['shapes'], indent=1), encoding='utf-8')
+        return
     matrix_positions = [] if args.matrix == 'none' else args.matrix.split(',') if args.matrix else list(POSITIONS)
     matrix = [probe(position, word, True) for word in MATRIX_WORDS for position in matrix_positions]
     if not args.matrix:
