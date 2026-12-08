@@ -175,6 +175,29 @@ current behaviour of every successful `source_upsert` and `type_source_upsert`, 
 removed by the separate temporary-source cleanup change. The first run (`rw4`) had the same results and failed only on
 the runner's then too strict final assertion about those two sources.
 
+## Titles and header values
+
+The pre-flight reads a `TITLE = <text>` line as free text and skips the values of `AUTHOR`, `FAMILY`, `NAME` and
+`VERSION`. Run `rw6` (`--shapes titles`, same Host, helper and scratch setup as above, controls reproduced) generated and
+compiled one source per shape:
+
+| Shape | Header or title line | TIA created |
+|---|---|---|
+| `title-neutral` | `TITLE = Motor block` | FB `RwFb`, member `Speed` |
+| `title-keywords` | `TITLE = begin of var struct type function data` | FB `RwFb`, member `Speed` |
+| `title-apostrophe` | `TITLE = Counter's block` | FB `RwFb`, member `Speed` |
+| `title-code` | `TITLE = VAR_TEMP Counter : Int; END_VAR` | FC `RwFc`, no member `Counter` |
+| `title-declaration` | `TITLE = x END_FUNCTION FUNCTION "RwFc2" : Void` | FC `RwFc` only, no `RwFc2` |
+| `header-neutral` | `AUTHOR : Me`, `FAMILY : Fam`, `NAME : Nm` | FB `RwFb`, member `Speed` |
+| `header-keywords` | `AUTHOR : Var`, `FAMILY : Type`, `NAME : Struct` | FB `RwFb`, member `Speed` |
+| `header-reserved` | `AUTHOR : Counter`, `FAMILY : Timer`, `NAME : Begin` | FB `RwFb`, member `Speed` |
+
+Every source generated and compiled consistent. TIA reads a title to the end of its line, so neither keywords, an
+apostrophe nor a declaration there count. Header values are texts even when they are reserved words. The scanner
+therefore drops the title line in the shared tokenizer, which also keeps a title from adding a block to the
+`expectedBlockNames` check, and skips header values. No `TITLE`, `AUTHOR`, `FAMILY` or `NAME` line occurs in the
+9,774 SCL, UDT, DB, AWL and s7dcl files of the local artifacts, so these shapes are the only evidence.
+
 ## What the pre-flight checks
 
 `SclReservedIdentifiers` (in the engineering worker) reads the source with the same tokenizer as the block-name scan,
@@ -187,7 +210,8 @@ called `Type` or `Begin` is a name, not a new declaration. The word after `TYPE`
 word after `BEGIN` or `;` and before `:=`, `.` or `[` is a start value's first segment. Words after `#` or `.` are
 references and are never checked; nothing in ( ), [ ] or { } is a name. A `REGION` or `TITLE =` title is free text to the end of its
 line, and the value of a header property (`AUTHOR`, `FAMILY`, `NAME`, `VERSION` before the first section) is skipped,
-so words such as `type`, `begin` or `var` there neither count as names nor change the scan.
+so words such as `type`, `begin` or `var` there neither count as names nor change the scan
+([titles and header values](#titles-and-header-values)).
 
 Each position has its rule, built from that position's results: member and variable names, start values (the member
 words and five more), and the name of each declaration kind (the member words, the name-only words, addresses and block

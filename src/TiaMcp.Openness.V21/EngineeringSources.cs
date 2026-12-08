@@ -197,11 +197,13 @@ namespace TiaMcp.Openness.V21
                     // as Configuration, Function or Type there are not keywords.
                     // Only a REGION that starts its line and is not a member or
                     // `#` identifier opens a title; anything else is lexed as
-                    // before, which can only refuse more, never accept more.
+                    // before.
                     if (tokenAtLineStart && !member && string.Equals(word, "REGION", StringComparison.OrdinalIgnoreCase) && i < source.Length && (source[i] == ' ' || source[i] == '\t'))
                         while (i < source.Length && source[i] != '\r' && source[i] != '\n') i++;
-                    // A block, type or network title, `TITLE = <text>`, is free text to the end of the line as well; a title
-                    // such as "Motor data type" or "begin of var struct" is not code, and an apostrophe in it opens no literal.
+                    // A block title, `TITLE = <text>` at the start of a line, is free text to the end of the line as well. TIA V21
+                    // generated blocks whose titles held keywords, an apostrophe, `VAR_TEMP Counter : Int; END_VAR` or a second
+                    // FUNCTION declaration, and created neither that member nor that block
+                    // (docs/verification/scl-reserved-words-20261208.md#titles-and-header-values).
                     else if (tokenAtLineStart && !member && string.Equals(word, "TITLE", StringComparison.OrdinalIgnoreCase) && TitleFollows(source, i))
                         while (i < source.Length && source[i] != '\r' && source[i] != '\n') i++;
                     continue;
@@ -209,11 +211,11 @@ namespace TiaMcp.Openness.V21
                 yield return previous = new SourceToken { Kind = SourceTokenKind.Punctuation, Text = c.ToString(), Start = start }; i++;
             }
         }
-        // `TITLE` followed by '=' (not ':=' or '=='), after optional blanks.
+        // `TITLE` followed by '=' (not ':=', '==' or an output assignment '=>'), after optional blanks.
         private static bool TitleFollows(string source, int i)
         {
             while (i < source.Length && (source[i] == ' ' || source[i] == '\t')) i++;
-            return i < source.Length && source[i] == '=' && (i + 1 >= source.Length || source[i + 1] != '=');
+            return i < source.Length && source[i] == '=' && (i + 1 >= source.Length || source[i + 1] != '=' && source[i + 1] != '>');
         }
         internal enum SourceTokenKind { Word, QuotedName, Literal, Punctuation }
         internal sealed class SourceToken { internal SourceTokenKind Kind; internal string Text; internal int Start; }

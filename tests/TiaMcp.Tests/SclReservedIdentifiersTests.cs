@@ -102,6 +102,9 @@ namespace TiaMcp.Tests
             Check.Equal("member", hit.Position);
             // The declaration scan of source_upsert reads past a title naming another block kind.
             Check.Equal("F", EngineeringSources.DeclaredBlocks("FUNCTION_BLOCK \"F\"\nTITLE = Replaces FUNCTION_BLOCK Old\nVERSION : 0.1\nBEGIN\nEND_FUNCTION_BLOCK\n").Single());
+            // An output assignment Title => ... at the start of a call line is code, not a title.
+            var call = EngineeringSources.LexSource("BEGIN\n   #Inst(In := 1,\n   Title => #Speed);\nEND_FUNCTION_BLOCK\n").Select(token => token.Text).ToArray();
+            True(call.Contains("Speed") && call.Contains(")") && call.Contains("END_FUNCTION_BLOCK"), string.Join(" ", call));
             // Members, variables and start values called Title or Version are still names, not a title or a header.
             Check.Equal("Title", SclReservedIdentifiers.Find("TYPE \"T\"\nVERSION : 0.1\n   STRUCT\n      Title : Int;\n   END_STRUCT;\nEND_TYPE\n").Single().Word);
             Check.Equal("Version", SclReservedIdentifiers.Find("FUNCTION \"F\" : Void\nVERSION : 0.1\n   VAR_TEMP\n      Version : Int;\n   END_VAR\nBEGIN\nEND_FUNCTION\n").Single().Word);
