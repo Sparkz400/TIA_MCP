@@ -79,8 +79,14 @@ before a new preparation.
 
 A client timeout is different from an import failure: TIA may finish after the
 client stops waiting. Inspect the retained change journal before taking any next
-action. For a terminal `applied` or verified `rolled_back` Classic screen change,
-`engineering_admission_reconcile` can run attached to the **still-open original
+action. While the Host stays connected to the worker, the worker's own reply settles
+the apply's admission when the import ends, so the next `change_apply` needs no
+reconciliation; until then `change_status` with `progressOnly: true` shows the progress
+and calls that need the worker are refused with `PreviousOperationRunning`
+([interrupted calls](engineering-workflows.md#prepare-apply-inspect)).
+Reconciliation remains for a real interruption, when the Host restarted or lost the
+worker before the reply. For a terminal `applied` or verified `rolled_back` Classic screen change,
+`engineering_admission_reconcile` can then run attached to the **still-open original
 project**. It rechecks the terminal stages and compiler evidence, retained
 checkpoint/input/export hashes, complete declared screen scope and exact project
 save fingerprint under native exclusive access. Unsaved edits, changed saved
@@ -152,8 +158,11 @@ read-write reopen on an owned RT Advanced fixture. This is bounded fixture
 evidence; profile-wide, visual and runtime qualification remain unverified.
 
 1. Call `hmi_classic_screen_capture` with the exact project and HMI identity. It
-   returns the regular-screen `contentHash`, native XML artifacts and a hashed
-   capture receipt. `includeTags=false` omits structured-tag exports.
+   returns the regular-screen `contentHash` and a hashed capture receipt; the receipt
+   at `capture.path` lists every native XML artifact with its path and SHA-256.
+   `includeTags=false` omits structured-tag exports. By default the answer names
+   each screen and template only by its path below `identity.hmiPath`;
+   `detail: "full"` returns the per-screen artifact maps inline.
 2. Optionally call `hmi_classic_screen_compose` with that receipt, `screenPath`,
    and explicit `components`/`removeItems`. Components clone native screen items;
    replacements preserve native permissions, events and unknown content. Existing

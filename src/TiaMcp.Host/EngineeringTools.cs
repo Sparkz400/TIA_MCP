@@ -353,7 +353,8 @@ public sealed partial class TiaTools
         [Description(DetailDescription)] string? detail = null)
         => Compacted(await Call("change_apply", new { changeId, previewHash, idempotencyKey, checkpointSave, compile, save }, cancellationToken), Level(detail, includeDetails));
 
-    private const string DetailDescription = "summary (default), standard (the full view with HMI preservation artifact maps reduced to a count and hash) or full (everything, as includeDetails=true).";
+    private const string DetailDescription = "summary (default; for hmi_classic_screen_edit only the decision facts), standard (the full view with HMI preservation artifact maps reduced to a count and hash; " +
+        "for hmi_classic_screen_edit the worker's receipt) or full (everything, as includeDetails=true; the complete hmi_classic_screen_edit view comes from change_status).";
 
     // A bad level is a client error before any native work.
     private static string Level(string? detail, bool includeDetails)
@@ -363,15 +364,19 @@ public sealed partial class TiaTools
     }
 
     // Summary by default: the full view echoes whole sources/XML and every compiler message. A failure's change view is summarized too.
+    // full returns the worker's view unchanged; only a Classic screen receipt (the worker's own reduced view) is labeled as such.
     private static CallToolResult Compacted(CallToolResult result, string level)
     {
-        if (level == "full" || result.StructuredContent is not JsonElement content || content.ValueKind != JsonValueKind.Object) return result;
+        if (result.StructuredContent is not JsonElement content || content.ValueKind != JsonValueKind.Object) return result;
         var node = System.Text.Json.Nodes.JsonNode.Parse(content.GetRawText())!.AsObject();
+        static bool Unchanged(System.Text.Json.Nodes.JsonObject view, string level) =>
+            level == "full" && !TiaMcp.Core.Engineering.ClassicScreenSummary.IsWorkerReceipt(view);
         if (result.IsError == true)
         {
-            if (node["error"]?["details"] is not System.Text.Json.Nodes.JsonObject details) return result;
+            if (node["error"]?["details"] is not System.Text.Json.Nodes.JsonObject details || Unchanged(details, level)) return result;
             node["error"]!["details"] = TiaMcp.Core.Engineering.ChangeResultCompaction.AtLevel(details.DeepClone(), level);
         }
+        else if (Unchanged(node, level)) return result;
         else node = TiaMcp.Core.Engineering.ChangeResultCompaction.AtLevel(node, level)!.AsObject();
         return Result(node.ToJsonString(BridgeProtocol.Json), result.IsError == true);
     }

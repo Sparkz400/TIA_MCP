@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Text.Json;
+using ModelContextProtocol;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using TiaMcp.Core;
@@ -10,8 +11,15 @@ public sealed partial class TiaTools
 {
     [McpServerTool(Name = "hmi_classic_screen_capture", ReadOnly = true, Destructive = false, OpenWorld = false)]
     [Description("Capture all regular screens, screen templates and pop-up screens of one exact Classic RT Advanced HMI under exclusive access. Request: projectPath, target identity, optional includeTags=false or tagReferences, includeTemplates=true (slide-ins for hmi_classic_tag_references). Optional area:{plcPath,blockFolderPath,...} also collects up to 64 PLC blocks, types and HMI members; inconsistent blocks return CompileRequired (the plc_compile route). Returns contentHash and hashed artifacts. No compilation or project mutation; runtime behavior unverified.")]
-    public Task<CallToolResult> HmiClassicScreenCapture(JsonElement request, CancellationToken cancellationToken)
-        => Call("hmi_classic_screen_capture", HmiArguments(request), cancellationToken);
+    public async Task<CallToolResult> HmiClassicScreenCapture(JsonElement request, CancellationToken cancellationToken,
+        [Description("summary (default): contentHash, capture receipt, identity, counts and each screen's path below identity.hmiPath. full: the per-screen artifact maps inline.")] string? detail = null)
+    {
+        if (detail is not (null or "summary" or "full")) throw new McpException("detail must be summary or full.");
+        var result = await Call("hmi_classic_screen_capture", HmiArguments(request), cancellationToken);
+        if (detail == "full" || result.IsError == true || result.StructuredContent is not JsonElement { ValueKind: JsonValueKind.Object } content) return result;
+        var summary = TiaMcp.Core.Engineering.ClassicScreenSummary.Capture(System.Text.Json.Nodes.JsonNode.Parse(content.GetRawText()))!;
+        return Result(summary.ToJsonString(BridgeProtocol.Json), false);
+    }
 
     [McpServerTool(Name = "hmi_classic_screen_compose", ReadOnly = true, Destructive = false, OpenWorld = false)]
     [Description("Compose a Classic screen from hashed capture artifacts, without changing TIA. Request: capture {path,sha256}, screenPath, optional removeItems, layers and components copied from source screens (attributes, tagReplacements, texts, captions, interfaceValues, eventParameters, visibility). Edits existing constants only. Returns XML, inert HTML preview and layout findings for change_prepare. No script/runtime execution or inferred array indices; unsupported shapes refuse.")]
