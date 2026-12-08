@@ -739,6 +739,19 @@ namespace TiaMcp.Openness.V21
             }
         }
 
+        // The worker's only reads of cross-reference object links (WorkerSafetyGuard.CrossReferenceObjectReadersAllowed); the analysis
+        // tools, hmi_references and the library update edges ask through them. TIA's text decides first: a link is read only where TIA
+        // always has an object behind it, never on a member source (see AddSources). Location.ReferencedAs is not read at all.
+        // A source is asked only at the top of its walk (the queried block or type itself, or an object of a provider's top level):
+        // the nested sources of a block are its members, whose names V21 may also give bare (Bit, Bit[45]).
+        private static IEngineeringObject CrossReferenceSourceObject(SourceObject source, bool objectLevel) =>
+            objectLevel && !CrossReferenceMemberFilter.IsMemberText(source.Name) ? source.UnderlyingObject : null;
+
+        // A reference is asked unless its name is member, local, operand or element text. In every owned run the references were the
+        // blocks that use the queried object and the types it declares, and each had an object.
+        private static IEngineeringObject CrossReferenceTargetObject(ReferenceObject reference) =>
+            CrossReferenceMemberFilter.IsMemberText(reference.Name) ? null : reference.UnderlyingObject;
+
         private JObject CatalogQuery(JObject args)
         {
             EnsureAttached();
