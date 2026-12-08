@@ -581,9 +581,12 @@ object-link reads in the worker outside three listed readers
 - [ ] **The other readers of the same object links:** `AddAnalysisSources` (`call_graph`, `symbol_trace`,
   `change_impact`, `instance_lookup`, the safety reads), `HmiCrossReferenceSources` (`hmi_references`) and
   `AddLibraryUpdateReferenceEdges` still read `UnderlyingObject` or `ReferencedAs`; the IL guard lists them by name.
-  Check for each whether it can resolve the object it needs from the native text instead, or read the link only on
-  the DB or block source (which has an engineering object), and shrink the guard's list. `call_graph` on the fixture
-  DBs answered headless.
+  `AddAnalysisSources` reads `SourceObject.UnderlyingObject` on every source, child member sources included, which is
+  the read that ended TIA on 3 December; so `call_graph`, `symbol_trace`, `change_impact` and `instance_lookup` on a
+  large global DB carry the same risk until this is done. Check for each reader whether it can resolve the object it
+  needs from the native text instead, or read the link only on the DB or block source (which has an engineering
+  object), and shrink the guard's list. `call_graph` on the fixture DBs answered headless, which proves no more than
+  the headless `xref_query` runs did.
 - [ ] **`Declaration` rows in `memberPath` results:** a UDT-typed member lists its UDT as a reference with access
   `Declaration`. The filter counts that row as `container` (`Unit.Cell.Speed`) or `exact` (`Unit`), although it is
   the type, not a user. Leave it out of `matchCounts` or give it its own `memberMatch`, with an offline test.
@@ -602,14 +605,15 @@ object-link reads in the worker outside three listed readers
   `memberNotSeen`, `unparsedNativeText`, `truncated`). A run on the branch build of 8 December met every expectation
   below and found `referencedAsName` empty on every location
   ([record](verification/xref-whole-db-20261208.md#memberpath-on-array-elements-and-nested-members-fixed-worker-m2)).
-  Still to do once on the merged build, on an owned scratch project only: build the fixture with
+  Still to do once on the merged build, on an owned scratch project only. The probe uses the Debug Host and worker
+  under `bin/Debug` (build the merged tree in Debug, or pass `--host` and `--worker`). Build the fixture with
   `python -u scripts/probe_xref_whole_db.py build --artifacts <short dir>` (global DB `XrBits` with `Bit` and
   `Spot : Array[0..63] of Bool` and `Unit : "XrUnit"`; `XrConst` writes `Bit[45]`, `Bit[46]`, `Spot[45]`, `Spot[46]`
   and `Unit.Cell.Speed`; `XrVar` writes `Bit[#i]`; `XrWhole` passes `Bit` whole), then the `member` phase on a copy of
   the saved project. Expected (`exact`/`indirect`/`wholeArray`/`container`): `Bit[45]` 1/1/1/0, `Bit[44..49]` 2/1/1/0,
   `Bit` 4/0/0/0, `Bit[50..53]` 0/1/1/0 and `Spot[50..53]` 0/0/0/0 with `complete: true`, `Spot[44..49]` 2/0/0/0,
-  `Bitt` `complete: false` with `memberNotSeen`, `Unit.Cell.Speed` 1/0/0/1. The `Declaration` rows are the item
-  above.
+  `Bitt` `complete: false` with `memberNotSeen`, `Unit.Cell.Speed` 1/0/0/1. The `container` count there is the
+  `Declaration` row of the item above; it drops to 0 if that item lands first.
 - [ ] **Native check of the crash fix on the merged build:** `--verify-worker` passes on the merged worker. Then, on a
   copy of the same fixture project, in one owned Portal: `python -u scripts/probe_xref_whole_db.py run --artifacts
   <short dir> --project <copy> --steps "member:Inputs.Sensors,sleep:6,whole,whole,whole:2000,apply:hw,db:XrHw,whole:2000"`.
