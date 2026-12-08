@@ -607,6 +607,28 @@ their own Host through `Start-TiaMcp.ps1 -EnableFingerprintReuse`; the default s
   phase less; `--change-archive-retention-days` deletes only an old applied archive and writes the receipt.
 - [ ] **Measure the saving:** compare `phaseTimings` of the next field changes with reuse on against those above.
 
+## Interrupted applies and answer size (8 December)
+
+A field Classic screen apply outlasted `--timeout-seconds 900`; its admission stayed `outcomeUnknown` and the next
+`change_apply` was refused until `engineering_admission_reconcile`. Done the same day (CHANGELOG): the worker's late
+reply now settles the admission, checked natively through a Host timeout and a client cancellation
+(`local.bridge.late-settlement.20261208`, [record](verification/late-reply-settlement-20261208.md)), and Classic
+screen results and captures answer with their decision facts unless `detail` asks for more (offline tests and recorded
+owned-fixture journals only).
+
+- [ ] **Admitted writes get the ordinary timeout:** `change_apply`, `change_restore`, `project_copy`,
+  `project_upgrade`, `project_retrieve`, `tia_create_scratch`, `simulation_download`,
+  `simulation_provision_scratch_credential` and `plc_station_upload` reach the worker as `mutation_dispatch`, which is
+  not in `BridgeClient.LongOperations`, so they get `--timeout-seconds` instead of `--long-timeout-seconds`
+  ([record](verification/late-reply-settlement-20261208.md#not-covered)). Decide whether they should, then change the
+  bridge and the [Host options](guides/deployment.md#host-options).
+- [ ] **Stale cancellation expectations in two harnesses:** `scripts/qualify_reliability.py` (mode `cancel`, and
+  `BridgeFaulted` after a timeout) and the `apply-cancel` case of `scripts/qualify_interruption.py` still expect
+  `BridgeFaulted` after an interrupted call; since 7 November (PR 217) the bridge stays usable and answers
+  `PreviousOperationRunning` until the worker finishes. Update them before their next run.
+- [ ] **Classic decision summary on a live apply:** apply a Classic screen change on an owned RT Advanced fixture and
+  compare the default `change_apply` and `change_status` answers with `detail=standard` and `full`.
+
 ## Audit follow-ups (25 November)
 
 A check of the repository, the installed server and CI on 25 November. Fixed the same day, offline tests only: the
