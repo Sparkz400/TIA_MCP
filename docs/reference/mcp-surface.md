@@ -8,7 +8,7 @@ notifications and its version. The tools themselves are listed by `feature_catal
 ## Tool groups (`--toolsets`)
 
 Every tool belongs to one group. Without `--toolsets` the Host advertises the `base` and `core`
-groups only. All groups, 311 tools on a default Host (the catalog has 338; the rest need a Host option such as `--physical-plc-online`), make the `tools/list` reply about 250 KB
+groups only. All groups, 313 tools on a default Host (the catalog has 340; the rest need a Host option such as `--physical-plc-online`), make the `tools/list` reply about 250 KB
 (about 700 KB before the 0.9.0 redesign, when large [output schemas](#titles-and-output-schemas) were inline), and
 every advertised tool costs model context (many MCP clients also limit the number of tools per server or
 per request). Start the Host with `--toolsets`
@@ -27,7 +27,7 @@ value with `New-McpConfiguration.ps1 -Toolsets core,simulation` (or `Start-TiaMc
 
 | Group | Tools |
 | --- | --- |
-| `core` | Sessions and projects (`tia_*`, `project_*` except the two groups below), `target_capabilities`, `object_resolve`, the `change_*` workflow, `engineering_*`, block, type, tag-table, hardware, technology-object and cross-reference reads, `plc_compare`, `plc_document_inventory`, `plc_loadable_generate`, `plc_alarm_inspect`, `fixture_sources`, and the native reads `safety_inspect`, `safety_review`, `access_inspect`, `connection_inspect`, `web_inspect`, `certificate_inspect` and `drive_observe` |
+| `core` | Sessions and projects (`tia_*`, `project_*` except the two groups below), `routine_run` and `routine_status`, `target_capabilities`, `object_resolve`, the `change_*` workflow, `engineering_*`, block, type, tag-table, hardware, technology-object and cross-reference reads, `plc_compare`, `plc_document_inventory`, `plc_loadable_generate`, `plc_alarm_inspect`, `fixture_sources`, and the native reads `safety_inspect`, `safety_review`, `access_inspect`, `connection_inspect`, `web_inspect`, `certificate_inspect` and `drive_observe` |
 | `explorer` | `project_model*` explorer snapshots and `project_snapshot_*` saved reviews |
 | `simulation` | `sim_*`, `simulation_*`, `plc_online_compare`, `plc_station_upload`, `db_snapshot_*` |
 | `runtime` | `runtime_*` OPC UA, web and capture sessions, `device_*` network inventory |

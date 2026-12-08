@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tia-mcp.local/contracts/routine.v1.schema.json",
+  "title": "Routine of ordered change steps (routine_run, TiaMcp.Host --routine)",
+  "description": "An ordered list of existing change kinds run in one attached session, each through change_prepare and change_apply, with a per-step failure policy and one final save. The Host also refuses: a kind that is not a key of contracts/change-kinds.v1.json, step ids that are equal ignoring case, a document above 4 MiB (4194304 bytes), payload members whose name contains password, passwd, passphrase, secret, token, privatekey or apikey (ignoring case) with a scalar value, and absolute file paths (drive or UNC) outside the Host's artifact directory. Payload content is checked by the worker at change_prepare against tia://change-payloads/{kind}. There is no command, shell or read step. See docs/guides/routine.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "name", "steps"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "name": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9 _.()-]{0,127}$",
+      "description": "Recorded in the journal and the summary."
+    },
+    "description": { "type": "string", "minLength": 1, "maxLength": 1024 },
+    "project": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Optional target. projectName must be open in the session (the run refuses with RoutineProjectMismatch otherwise, and when the CLI or tool arguments name another project); plcPath is the default plcPath of every step.",
+      "properties": {
+        "projectName": { "type": "string", "minLength": 1, "maxLength": 4096 },
+        "plcPath": { "type": "string", "minLength": 1, "maxLength": 4096 }
+      }
+    },
+    "save": {
+      "enum": ["once", "never"],
+      "default": "once",
+      "description": "once: one project_save after the last step, only when no step whose policy stops the run failed (worker-owned TIA only). never: no final save. Each applied step's checkpoint still saves the earlier in-memory edits before its recovery archive (change_apply checkpointSave=true)."
+    },
+    "continueOnFailure": {
+      "type": "boolean",
+      "default": false,
+      "description": "Default failure policy of every step: false stops the run at a failed step and skips the remaining steps and the final save; true records the failure and continues. Session failures (RecoveryRequired, ResourceBusy, an unknown outcome) always stop the run."
+    },
+    "steps": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 200,
+      "items": { "$ref": "#/$defs/step" }
+    }
+  },
+  "$defs": {
+    "step": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "payload"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$",
+          "description": "Unique within the routine (ignoring case); the step's idempotency key is <runId>/<id>."
+        },
+        "kind": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "description": "A change kind of contracts/change-kinds.v1.json."
+        },
+        "payload": {
+          "type": "object",
+          "description": "The change_prepare payload of that kind (tia://change-payloads/{kind})."
+        },
+        "plcPath": { "type": "string", "minLength": 1, "maxLength": 4096 },
+        "scopePath": { "type": "string", "minLength": 1, "maxLength": 4096 },
+        "compile": {
+          "type": "boolean",
+          "default": true,
+          "description": "change_apply compile. The step is applied with save=false whatever this is."
+        },
+        "continueOnFailure": {
+          "type": "boolean",
+          "description": "This step's failure policy; the routine's continueOnFailure (or the run's override) when absent."
+        },
+        "note": { "type": "string", "minLength": 1, "maxLength": 1024 }
+      }
+    }
+  }
+}
