@@ -616,6 +616,24 @@ list is what TIA V21 refused natively on a scratch PLC
 ([verification](verification/scl-reserved-words-20261208.md),
 [guide](guides/engineering-workflows.md#reserved-words-in-scl-sources)).
 
+- [ ] **Native refusal check on the merged build:** run `rw5` again once this branch and the temporary-source cleanup
+  branch are merged. `rw5` passed on the first pre-flight commit; titles and header values changed after it and are
+  covered offline and by the `rw6` shapes run.
+  - Build the merged checkout in Debug: `src/TiaMcp.Host`, `src/TiaMcp.Openness.V21` and
+    `scripts/native/TagImportFixture`.
+  - With the cleanup branch in, tighten the last assertion of `run_refusal` in `scripts/probe_scl_reserved_words.py`
+    from "only `TiaMcp_<changeId>` sources are left" to "no new external source is left".
+  - Run `python scripts/probe_scl_reserved_words.py --mode refusal --artifacts <main checkout>/artifacts/rw7`. It uses
+    an owned `tia_start` and `tia_create_scratch` (CPU 1511-1 PN), never a user project, and detaches at the end.
+  - Expected, as in the [native refusal check](verification/scl-reserved-words-20261208.md#native-refusal-check):
+    - The inventory before is not modified.
+    - `type_source_upsert` with the member `Counter` unquoted on line 5 is refused with `SclReservedIdentifier`
+      (line 5, `"Counter"`) and no `changeId`.
+    - `source_upsert` of an FB with `VAR Timer : Int;` is refused.
+    - A batch of a neutral FC followed by that FB is refused with `details.index: 1`.
+    - The inventory after the refusals equals the inventory before.
+    - The quoted variants apply with compile and save, and no temporary external source is left.
+    - The report ends `PASSED`.
 - [ ] **STL/AWL and SIMATIC_SD sources are not checked:** probe whether their generate fails the same way on a
   reserved declared name, and extend the pre-flight if it does.
 - [ ] **Other TIA versions:** the list holds V21 results only; repeat `scripts/probe_scl_reserved_words.py` when a
