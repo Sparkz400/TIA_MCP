@@ -17,7 +17,7 @@ Phases (each a separate run, each its own Host and its own headless TIA instance
 Step syntax: whole | whole:<maxItems> | member:<memberPath> | memberMax:<maxItems>:<memberPath> | sleep:<seconds> |
 status | db:<blockName> (switch the target block, default XrBig; db:- is the whole PLC, for callgraph and symboltrace only) |
 callgraph[:<maxItems>] (call_graph on the target block) | symboltrace:<symbol> (symbol_trace of a native name, maxItems 500) |
-apply:<slice|extra|clean|hw> (an in-session change of the fixture, see EDITS).
+apply:<slice|extra|clean|hw|tag> (an in-session change of the fixture, see EDITS).
 The xref_query, call_graph and symbol_trace steps save their full result as stepNN.json next to report.json.
 """
 import argparse
@@ -192,6 +192,17 @@ END_FUNCTION
 # In-session edits of the run phase, after the field sequence of 3 December (members added and removed, a temporary block,
 # bit slices): step apply:<name>.
 EDITS = {
+    # A PLC tag, and an FC that uses it and a DB member: whether V21 names a tag reference bare (XrTag) or quoted ("XrTag")
+    # decides whether the analysis walk asks for its object (CrossReferenceMemberFilter.IsMemberText). One list, applied in order.
+    'tag': [('tag_table_create', {'tagTableName': 'XrTags'}),
+            ('tag_create', {'tagTableName': 'XrTags', 'name': 'XrTag', 'dataTypeName': 'Bool', 'logicalAddress': '%M300.0'}),
+            ('source_upsert', {'language': 'SCL', 'expectedBlockNames': ['XrTagUse'], 'source': '''FUNCTION "XrTagUse" : Void
+VERSION : 0.1
+BEGIN
+   "XrTag" := NOT "XrTag";
+   "XrBits".Bit[1] := "XrTag";
+END_FUNCTION
+'''})],
     'slice': ('source_upsert', {'language': 'SCL', 'expectedBlockNames': ['XrSlice'], 'source': '''FUNCTION "XrSlice" : Void
 VERSION : 0.1
 BEGIN
@@ -456,9 +467,10 @@ def main():
                         record(step, status())
                         continue
                     if kind == 'apply':
-                        change_kind, payload = EDITS[rest]
+                        changes = EDITS[rest] if isinstance(EDITS[rest], list) else [EDITS[rest]]
                         try:
-                            record(step, apply(change_kind, plc, payload))
+                            results = [apply(change_kind, plc, payload) for change_kind, payload in changes]
+                            record(step, results[0] if len(results) == 1 else results)
                         except RuntimeError as error:
                             record(step, str(error)[:3000], ok=False)
                         continue
