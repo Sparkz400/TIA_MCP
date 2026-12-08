@@ -196,6 +196,34 @@ its RT application share the station name (CHANGELOG, Fixed).
   refuses there too (full capture). The pre-import refusal itself needs an edit TIA does not flag in `IsModified`, which
   an ordinary editor edit cannot produce; it stays covered by unit tests only. Also measure whether `after` and
   `after-save` ever differ: in 40 field applies they never did, nor in 6 more on 7 December; with fingerprint reuse on, `after-save` is now taken from `after` ([7 December](#change-apply-time-on-a-field-project-7-december)).
+  On 8 December three field screens imported in two changes took about 55 minutes, 13 s of it in the imports; each
+  apply walked the device tree about ten times at 60–70 s per walk, partly in untimed gaps (6 and 12 minutes) and partly
+  inside the timed captures and compiles. Done the same day, offline tests only (CHANGELOG,
+  Changed): one offline check per mutation lease, HMI target and discovery locations kept for the lease while they
+  answer, phases for the Host and worker queues, exclusive access, the admission record and every target lookup, and
+  under `--enable-fingerprint-reuse` three reuses (the caller's capture at prepare, the previous final compile as
+  baseline, no pre-import capture after a deferred admission and an ungenerated baseline;
+  [guide](guides/hmi-engineering.md#reuse-with-fingerprint-reuse-on)). Not measured natively yet: it needs the configured
+  RT Advanced fixture of `prepare_hmi_fixture_ui.py`, whose preparation needs a person to save the start screen in the
+  TIA editor. Native check to run once on the merged branch, in an owned scratch TIA only:
+  - Fixture: the `configured.zap21` of `prepare_hmi_fixture_ui.py --profile classic-rt-advanced` (two regular
+    screens, zero compile errors), retrieved into a fresh owned copy as `qualify_hmi_classic_screen.py` does; Host
+    started with `--enable-fingerprint-reuse`.
+  - Round 1: `hmi_classic_screen_capture`; `change_prepare` (`hmi_classic_screen_edit`, BackColor of the first screen,
+    `expectedContentHash` from that capture); `change_apply`. Expected: state `applied`; `hmiEvidence.reuse.beforeCapture.used`
+    true with a `capture-before-reused` phase instead of `capture-before`; `phaseTimings` has `host-queue`, `worker-queue`, `admission-exclusive-access`,
+    `admission-record`, `admission-offline-check` (`reusedAdmissionProof` false), `dispatch-offline-check` and
+    `apply-offline-check` (both true), `resolve-hmi-target` and `resolve-screen-0`; `reuse.baselineCompile.used` false
+    (no earlier change in the session); `admissionContentProof` `deferred-to-pre-import`.
+  - Round 2: the same three calls for the second screen. Expected: `reuse.baselineCompile.used` true with stage
+    `hmi_baseline_compile_reused`; `reuse.preImportCapture.used` true with stage `hmi_pre_import_capture_skipped` and
+    `admissionContentProof` `save-state-unchanged-since-prepare`; `hmi_unrelated_content_preserved` and
+    `hmi_precise_readback_verified` present; an independent `hmi_classic_screen_capture` equals both candidates.
+  - Round 3: capture, then `project_save`, then prepare and apply for the first screen. Expected:
+    `reuse.beforeCapture.used` false with a reason and a `capture-before` phase; `reuse.baselineCompile.used` false
+    (`project_save` left the project last).
+  - Record each `change_apply` time, and the same three rounds on a Host without the option, where no `reuse` field
+    appears and every capture and compile runs.
 - [x] **`device_inventory` without `devicePath` failed with `InventoryFailure`** ("Inventory input or artifact could not
   be processed") on the same project; `hardware_inspect` with the device path (not its item) answered `HardwareNotFound`.
   Most likely cause, found by reading the code on 30 November (not yet confirmed natively): the IE CP and the RT

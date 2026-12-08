@@ -576,7 +576,11 @@ just before the save instead of capturing every screen again: one full capture
 `afterSaveCapture: "reused-after-capture"` and the stage
 `hmi_saved_screen_content_reused`, and terminal reconciliation accepts that only
 with the marker. Evidence: in 46 applied field screen edits (40 up to 30 November,
-6 on 7 December 2026) the two captures never differed.
+6 on 7 December 2026) the two captures never differed. Since 8 December a screen edit
+can also take its preparation capture from the caller's own capture, its baseline
+compile from the previous screen edit's final compile, and skip the pre-import capture;
+each only while the project stays in one saved state ([reuse with fingerprint reuse
+on](hmi-engineering.md#reuse-with-fingerprint-reuse-on)). Offline tests only.
 
 ## Refresh from unchanged source
 

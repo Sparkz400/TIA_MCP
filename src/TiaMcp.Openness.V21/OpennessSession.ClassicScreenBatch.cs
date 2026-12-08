@@ -44,8 +44,13 @@ namespace TiaMcp.Openness.V21
             {
                 var member = change.HmiScreenMembers[index];
                 var identity = (JObject)member.Payload["target"];
-                var target = HmiResolveNativeTarget(project, identity);
-                var entry = HmiEngineeringObject(project, identity);
+                // The HMI target (kept for the lease while its objects answer) and a fresh screen inventory: the import before replaced objects.
+                HmiDiscoveredTarget target = null; HmiNativeEntry entry = null;
+                MeasureChange(change, "resolve-screen-" + index, () => {
+                    target = HmiResolveNativeTarget(project, identity);
+                    entry = HmiEngineeringObject(project, identity);
+                    return true;
+                });
                 RequireHmiEngineeringGate(HmiEngineeringGate(change, project, target.Family, target.Profile, entry), change.HmiEvidence);
                 ValidatePreparedFiles(member);
                 member.HmiScreenTouched = true; // Durable before dispatch, including a native call that throws after writing.

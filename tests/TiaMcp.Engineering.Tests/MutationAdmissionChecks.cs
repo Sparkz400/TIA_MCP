@@ -177,6 +177,10 @@ internal static class MutationAdmissionChecks
         var dispatcher = new WatchTableDispatcher(successfulNative, dispatcherRoot);
         var result = await dispatcher.CallAsync("change_apply", new { changeId = "synthetic", previewHash = new string('1', 64) });
         Check(result.GetProperty("legacyShape").GetString() == "preserved" && successfulNative.Calls.SequenceEqual(["mutation_begin", "mutation_dispatch", "mutation_end"]), "Legacy dispatch uses native scope lease and preserves response shape");
+        // The Host's queue and send times travel beside the admitted request, never inside it (they are not part of its hash).
+        var hostTiming = successfulNative.Arguments!.Value.GetProperty("host");
+        Check(DateTime.TryParse(hostTiming.GetProperty("queuedAtUtc").GetString(), out var queuedAt) && DateTime.TryParse(hostTiming.GetProperty("sentAtUtc").GetString(), out var sentAt)
+            && queuedAt <= sentAt && !successfulNative.Arguments.Value.GetProperty("arguments").TryGetProperty("host", out _), "mutation_begin carries Host timing outside the admitted arguments");
         // A worker refusal while resolving the scope (a refused combined apply, e.g. DependencyProfileUnavailable) writes no admission
         // record and dispatches nothing: the Host acquires an admission only from a resolved scope.
         string refusedRoot = Path.Combine(root, "refused-at-begin"); Directory.CreateDirectory(refusedRoot);
