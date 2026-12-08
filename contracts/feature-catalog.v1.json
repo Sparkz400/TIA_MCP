@@ -11134,6 +11134,59 @@
       ]
     },
     {
+      "featureId": "change.hardware_copy_device",
+      "domain": "drives",
+      "title": "Copy a drive device into named, addressed and networked copies through a temporary master copy",
+      "mcpTools": [
+        "change_prepare",
+        "change_apply",
+        "change_status",
+        "change_restore"
+      ],
+      "changeKind": "hardware_copy_device",
+      "api": {
+        "status": "available",
+        "reasons": [
+          "V21 Openness (Siemens.Engineering.Base): Device implements IMasterCopySource; Project.ProjectLibrary.MasterCopyFolder.MasterCopies (MasterCopyComposition.Create(IMasterCopySource)), MasterCopy.Delete(); DeviceComposition.CreateFrom(MasterCopy) on Project.Devices, Project.UngroupedDevicesGroup.Devices and DeviceUserGroup.Devices; HardwareObject.Name of the device and of its head module (DeviceItem.Classification HM); NetworkInterface.Nodes and IoConnectors with Node.ConnectToSubnet/DisconnectFromSubnet, IoConnector.ConnectToIoSystem/DisconnectFromIoSystem and the node's Address attribute."
+        ]
+      },
+      "implementation": {
+        "status": "partial",
+        "limitations": [
+          "Not natively qualified yet.",
+          "Same project only. The source is one exact device path without PLC software (a SINAMICS drive device, for example); a device item path, a device with PLC software or without exactly one head module, and a device whose network interfaces are not exactly one interface with IO connectors and one node refuse at prepare.",
+          "1..256 copies, each explicit: name, headModuleName, ipAddress (never guessed), subnetName (an existing project subnet) and optional ioSystemName (an existing IO system on that subnet). The copies land in the source's container or in an existing device user group (targetGroupPath). Names repeated in the request, invalid, reserved, repeated or used IPv4 addresses and unknown subnets, IO systems or groups refuse before the first write.",
+          "A copy whose name or head-module name collides with an existing device refuses with ObjectExists unless replaceExisting is true; then the preview lists every device the change deletes first. The source, a device with PLC software or F-I/O and a device of another head-module type are never replaced.",
+          "Apply creates one project-library master copy of the source, one Devices.CreateFrom per copy, renames the device and its head module, connects subnet and IO system, writes the address, and deletes the master copy in every case. A failure after the first write stops the change with DeviceCopyIncomplete, naming the created and deleted devices; change_restore returns to the checkpoint. Every copy is read back (names, head-module type, address, subnet and IO system identity, device_inventory rows) and the source and every other configured hardware row must be unchanged.",
+          "Copying reproduces the source's configuration: IO addresses and telegrams of the copies are not renumbered, so conflicts surface in the compile. Safety settings of a drive are copied as configured, not accepted. compile=true compiles every project device that has a compiler service; Startdrive drives are listed under notCompiled."
+        ]
+      },
+      "qualification": {
+        "status": "unverified",
+        "evidenceIds": []
+      },
+      "availability": {
+        "status": "conditional",
+        "reasons": [
+          "Requires TIA V21 Openness and, for drive devices, SINAMICS Startdrive V21 installed with its hardware catalog."
+        ]
+      },
+      "prerequisites": [
+        "TIA V21 and authorized Windows user for native operations",
+        "Applicable native services and project protection state",
+        "An existing subnet (and IO system) for the copies, for example from network_configure and network_io_assign",
+        "A verified recovery checkpoint; compile=true to save"
+      ],
+      "acceptanceCriteria": [
+        "AC-identity",
+        "AC-preserve",
+        "AC-preview",
+        "AC-native",
+        "AC-recovery",
+        "AC-evidence"
+      ]
+    },
+    {
       "featureId": "change.hardware_plug",
       "domain": "hardware",
       "title": "Plug a catalog-selected module into a valid slot",
