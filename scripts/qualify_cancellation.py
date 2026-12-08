@@ -27,7 +27,7 @@ def main():
     parser.add_argument('--worker', type=Path, default=ROOT / 'src/TiaMcp.Openness.V21/bin/Debug/net48/TiaMcp.Openness.V21.exe')
     parser.add_argument('--interrupt', choices=('cancel', 'timeout'), default='cancel')
     parser.add_argument('--timeout-seconds', type=int, default=30,
-                        help='Host --timeout-seconds of --interrupt timeout; the interrupted change_apply must outlast it')
+                        help='Host --timeout-seconds and --long-timeout-seconds of --interrupt timeout; the interrupted change_apply must outlast it')
     parser.add_argument('--tags', type=int, default=None,
                         help='Tags the interrupted change_apply creates in one batch change (default 1 for cancel, 100 for timeout): '
                              'a deliberately long apply whose dispatch outlasts a short --timeout-seconds')
@@ -39,11 +39,13 @@ def main():
     root.mkdir(parents=True, exist_ok=False)
     host_timeout = args.timeout_seconds if args.interrupt == 'timeout' else 180
     # The client waits long; only the Host's own bridge deadline is short. Admitted mutations (scratch_create, change_apply)
-    # travel as mutation_dispatch and get --timeout-seconds, not --long-timeout-seconds.
-    command = all_toolsets([str(args.host.resolve()), '--timeout-seconds', str(host_timeout), '--long-timeout-seconds', '900',
+    # get --long-timeout-seconds, so the timeout mode shortens that one too.
+    long_timeout = host_timeout if args.interrupt == 'timeout' else 900
+    command = all_toolsets([str(args.host.resolve()), '--timeout-seconds', str(host_timeout), '--long-timeout-seconds', str(long_timeout),
                             '--worker', str(args.worker.resolve()), '--artifacts', str(root)])
     client = Client(args.host.resolve(), 900, command=command)
-    report = {'completed': False, 'interrupt': args.interrupt, 'hostTimeoutSeconds': host_timeout, 'steps': []}
+    report = {'completed': False, 'interrupt': args.interrupt, 'hostTimeoutSeconds': host_timeout, 'hostLongTimeoutSeconds': long_timeout,
+              'steps': []}
 
     def record(name, data):
         report['steps'].append({'name': name, 'result': data})
@@ -122,10 +124,27 @@ def main():
         return record(label, {'admissionId': admission_id, 'state': state, 'returnedJson': returned.is_file(),
                               'seconds': round(time.monotonic() - started, 1)})
 
+    def owned_start():
+        """tia_start is a long operation too, so the timeout mode may interrupt it. It is never started again: once the worker
+        answers, tia_session_status must report the Portal process this session started."""
+        failed, value, seconds = call('tia_start')
+        if failed:
+            assert value['code'] == 'TimeoutOutcomeUnknown', value
+            interrupted_after, started = seconds, time.monotonic()
+            while True:
+                failed, value, _ = call('tia_session_status')
+                if not failed or value.get('code') != 'PreviousOperationRunning':
+                    break
+                assert time.monotonic() - started < 900, 'The interrupted tia_start did not finish within 15 minutes'
+                time.sleep(5)
+            assert not failed, value
+            value = dict(value, interruptedAfterSeconds=interrupted_after)
+        assert record('owned start', value)['ownsPortalProcess'] is True
+
     try:
         client.request('initialize', {'protocolVersion': '2025-11-25', 'capabilities': {}, 'clientInfo': {'name': 'cancellation', 'version': '1'}})
         client.notify('notifications/initialized')
-        assert record('owned start', client.tool('tia_start'))['ownsPortalProcess'] is True
+        owned_start()
         admitted('tia_create_scratch', {}, 'owned scratch')
         plc = client.tool('project_inventory')['plcs'][0]['path']
         # Its name follows the TIA UI language ("Default tag table", "Standard-Variablentabelle"): the table holding the system constants.
