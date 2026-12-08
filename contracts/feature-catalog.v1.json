@@ -11709,6 +11709,57 @@
       ]
     },
     {
+      "featureId": "change.to_copy",
+      "domain": "technology",
+      "title": "Copy a technology object 1..32 times in the same PLC with listed DB numbers",
+      "mcpTools": [
+        "change_prepare",
+        "change_apply",
+        "change_status",
+        "change_restore"
+      ],
+      "changeKind": "to_copy",
+      "api": {
+        "status": "available",
+        "reasons": [
+          "V21 MasterCopyComposition.Create(IMasterCopySource) on the project library's MasterCopyFolder, TechnologicalInstanceDBComposition.CreateFrom(MasterCopy, MasterCopyMode.Rename) (also on OutputCamMeasuringInputContainer.OutputCams/MeasuringInputs), MasterCopy.Delete, TechnologicalInstanceDB.Name, PlcBlock AutoNumber/Number, TechnologicalInstanceDBUserGroupComposition.Create and the hardware connection providers' Disconnect."
+        ]
+      },
+      "implementation": {
+        "status": "partial",
+        "limitations": [
+          "Source: one existing technology object by exact technologyPath or unique name (top level, or an output cam/measuring input child, which is copied inside its owner). Safety objects (F-types, safety TO types, F-languages) refuse with SafetyBoundary, know-how protected sources with ProtectedObject; to_create's technology version profiles do not apply because the copy keeps the source's own type and version.",
+          "copies: 1..32 PLC-unique names; a name used by a block, a child or the source refuses (ObjectExists), one used by another top-level technology object only with replaceExisting (deleted first; children and safety objects never replaced). DB numbers 1..59999: a requested number that a DB or technology object holds refuses with BlockNumberCollision; the others take the lowest free numbers in payload order, the copied children's numbers following each copy. The preview lists every number; a changed number inventory makes apply refuse PreviewStale.",
+          "Apply: one temporary project-library master copy, CreateFrom per copy (Rename), rename, AutoNumber=false and the listed numbers on the copy and its children, a sampled parameter comparison with the source, then Disconnect of every connected slot unless keepDriveConnection (with acknowledgeSharedDriveConnection) and IsConnected=false read back. The master copy is deleted in every case and the master-copy list must read back unchanged; the journal's progress row says which copies were created.",
+          "targetGroupPath places top-level copies in an existing technology group; createTargetGroup creates its last segment. A real axis or encoder copy does not compile unconnected: apply it with compile=false and connect each copy (to_connect) before compiling. The PLC program calling the source is not copied or rebound; no cross-PLC or cross-project copy."
+        ]
+      },
+      "qualification": {
+        "status": "unverified",
+        "evidenceIds": []
+      },
+      "availability": {
+        "status": "conditional",
+        "reasons": [
+          "Catalog entry is not a current-target authorization or availability result."
+        ]
+      },
+      "prerequisites": [
+        "TIA V21 and authorized Windows user for native operations",
+        "Applicable native services and project protection state",
+        "A writable project library for the temporary master copy",
+        "A verified recovery checkpoint; compile=true to save"
+      ],
+      "acceptanceCriteria": [
+        "AC-identity",
+        "AC-preserve",
+        "AC-preview",
+        "AC-native",
+        "AC-recovery",
+        "AC-evidence"
+      ]
+    },
+    {
       "featureId": "change.safety_import_xml",
       "domain": "safety",
       "title": "Import eligible user F-block XML with native protection",

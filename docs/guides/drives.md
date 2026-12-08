@@ -227,6 +227,14 @@ the write half of the `drive_observe` comparison: take the reference's names fro
 
 Not natively qualified; offline tests only.
 
+## Copy the axis technology object: `to_copy`
+
+The PLC side of an axis copy is the change kind `to_copy`: 1..32 copies of one technology
+object (a speed or positioning axis with its output cams and measuring inputs), each with
+its name and the DB number the preview lists. The copies come without the source's drive
+connection; connect each one to its own drive with `to_connect`
+([copy a technology object](engineering-workflows.md#copy-a-technology-object-to_copy)).
+
 ## Compile warnings per axis
 
 A hardware compile names each finding only as UI text. Every compile result row that is

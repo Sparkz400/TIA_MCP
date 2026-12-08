@@ -1333,6 +1333,12 @@
       ]
     },
     {
+      "featureId": "change.to_copy",
+      "obligations": [
+        "D13"
+      ]
+    },
+    {
       "featureId": "change.safety_import_xml",
       "obligations": [
         "D14"
