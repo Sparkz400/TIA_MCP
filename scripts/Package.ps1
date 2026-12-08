@@ -2,7 +2,11 @@ param(
     [ValidateSet('Debug','Release')][string]$Configuration = 'Release',
     [switch]$SkipBuild,
     [string]$IsolatedBuildDirectory,
-    [switch]$Offline
+    [switch]$Offline,
+    # Folder that receives the bundle and its .zip, .zip.sha256 and .mcp.json. Default: %LOCALAPPDATA%\TiaMcp\releases
+    # for an engineering bundle, artifacts/releases of the checkout with -Offline. An engineering bundle inside the
+    # checkout inherits the checkout's integrity label; see docs/guides/deployment.md#where-bundles-are-written.
+    [string]$OutputRoot
 )
 $ErrorActionPreference = 'Stop'
 $repoRoot = Split-Path $PSScriptRoot -Parent
@@ -28,7 +32,19 @@ $productVersion = [Diagnostics.FileVersionInfo]::GetVersionInfo((Join-Path $buil
 if (-not $productVersion) { throw 'The published Host carries no product version.' }
 $stamp = [DateTime]::UtcNow.ToString('yyyyMMdd_HHmmss') + '_' + [Guid]::NewGuid().ToString('N').Substring(0,8)
 $packageName = if ($Offline) { 'tia-mcp-offline' } else { 'tia-mcp-v21' }
-$bundleRoot = Join-Path $repoRoot "artifacts/releases/${packageName}-${productVersion}_$stamp"
+if (-not $OutputRoot) {
+    if ($Offline) { $OutputRoot = Join-Path $repoRoot 'artifacts/releases' }
+    else {
+        # The engineering bundle starts the Openness worker. Under a checkout labelled Low integrity it would start at
+        # Low and TiaPortal.GetProcesses() would see no Medium-integrity TIA Portal, so it defaults outside the checkout.
+        if (-not $env:LOCALAPPDATA) { throw 'LOCALAPPDATA is unavailable; supply an absolute -OutputRoot outside the checkout.' }
+        $OutputRoot = Join-Path $env:LOCALAPPDATA 'TiaMcp/releases'
+    }
+}
+# Absolute, against the PowerShell location: the manifest's relative file paths are cut from the full bundle path.
+$OutputRoot = [IO.Path]::GetFullPath($ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($OutputRoot))
+New-Item -ItemType Directory -Path $OutputRoot -Force | Out-Null
+$bundleRoot = Join-Path $OutputRoot "${packageName}-${productVersion}_$stamp"
 New-Item -ItemType Directory -Path $bundleRoot | Out-Null
 Copy-Item -LiteralPath (Join-Path $buildRoot 'published-host') -Destination (Join-Path $bundleRoot 'host') -Recurse
 foreach ($worker in $(if ($Offline) { @() } else { @(@{name='openness';project='TiaMcp.Openness.V21'}, @{name='simulator';project='TiaMcp.Simulator.V8'}) })) {
