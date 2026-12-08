@@ -28,7 +28,13 @@ def main():
     parser.add_argument('--interrupt', choices=('cancel', 'timeout'), default='cancel')
     parser.add_argument('--timeout-seconds', type=int, default=10,
                         help='Host --timeout-seconds of --interrupt timeout: change_prepare must fit in it, change_apply must not')
+    parser.add_argument('--tags', type=int, default=None,
+                        help='Tags the interrupted change_apply creates in one batch change (default 1 for cancel, 100 for timeout): '
+                             'a deliberately long apply whose dispatch outlasts a short --timeout-seconds')
     args = parser.parse_args()
+    tags = args.tags or (100 if args.interrupt == 'timeout' else 1)
+    assert 1 <= tags <= 100, 'A batch change takes 1 to 100 items'
+    names = ['InterruptedOnce'] if tags == 1 else [f'Interrupted_{i:03d}' for i in range(tags)]
     root = args.artifacts.resolve()
     root.mkdir(parents=True, exist_ok=False)
     host_timeout = args.timeout_seconds if args.interrupt == 'timeout' else 180
@@ -106,10 +112,12 @@ def main():
         plc = client.tool('project_inventory')['plcs'][0]['path']
         # Its name follows the TIA UI language ("Default tag table", "Standard-Variablentabelle"): the table holding the system constants.
         table = plc_tag_tables.default_table(client.tool, plc)['name']
-        failed, prepared, seconds = call('change_prepare', {'kind': 'tag_create', 'plcPath': plc, 'payload': {
-            'tagTableName': table, 'name': 'InterruptedOnce', 'dataTypeName': 'Bool', 'logicalAddress': '%M80.0'}})
+        items = [{'tagTableName': table, 'name': name, 'dataTypeName': 'Bool', 'logicalAddress': f'%M{80 + i // 8}.{i % 8}'}
+                 for i, name in enumerate(names)]
+        failed, prepared, seconds = call('change_prepare', {'kind': 'tag_create', 'plcPath': plc,
+                                                            'payload': items[0] if tags == 1 else {'items': items}})
         assert not failed, f'change_prepare failed ({seconds} s; with --interrupt timeout it must fit in --timeout-seconds): {prepared}'
-        record('prepare tag_create', {'seconds': seconds, 'changeId': prepared['changeId']})
+        record('prepare tag_create', {'seconds': seconds, 'changeId': prepared['changeId'], 'tags': tags})
         apply = {'changeId': prepared['changeId'], 'previewHash': prepared['previewHash'], 'idempotencyKey': uuid.uuid4().hex,
                  'checkpointSave': True, 'compile': True, 'save': True}
         change_id = prepared['changeId']
@@ -194,12 +202,13 @@ def main():
         record('reconcile refused: already settled', {'isError': failed, 'code': value.get('code')})
         assert failed and value['code'] == 'InvalidOperationState', value
         table_xml = client.tool('tag_table_read', {'plcPath': plc, 'tagTableName': table})['xml']
-        record('tag created exactly once', table_xml.count('<Name>InterruptedOnce</Name>'))
-        assert table_xml.count('<Name>InterruptedOnce</Name>') == 1
+        created = {name: table_xml.count(f'<Name>{name}</Name>') for name in names}
+        record('tags created exactly once', {'tags': len(created), 'exactlyOnce': sum(1 for c in created.values() if c == 1)})
+        assert all(c == 1 for c in created.values()), created
 
         # The next change in the same TIA, without detach or reconciliation.
         failed, nxt, seconds = call('change_prepare', {'kind': 'tag_create', 'plcPath': plc, 'payload': {
-            'tagTableName': table, 'name': 'AfterInterruption', 'dataTypeName': 'Bool', 'logicalAddress': '%M80.1'}})
+            'tagTableName': table, 'name': 'AfterInterruption', 'dataTypeName': 'Bool', 'logicalAddress': '%M120.0'}})
         assert not failed, nxt
         admitted('change_apply', {'changeId': nxt['changeId'], 'previewHash': nxt['previewHash'], 'idempotencyKey': uuid.uuid4().hex,
                                   'checkpointSave': True, 'compile': True, 'save': True}, 'next change applies in the same TIA')
@@ -207,9 +216,9 @@ def main():
         record('next change outcome', {'state': status.get('state')})
         assert not failed and status['state'] == 'applied', status
         table_xml = client.tool('tag_table_read', {'plcPath': plc, 'tagTableName': table})['xml']
-        counts = {name: table_xml.count(f'<Name>{name}</Name>') for name in ('InterruptedOnce', 'AfterInterruption')}
-        record('both tags exist once', counts)
-        assert counts == {'InterruptedOnce': 1, 'AfterInterruption': 1}, counts
+        counts = {name: table_xml.count(f'<Name>{name}</Name>') for name in (*names, 'AfterInterruption')}
+        record('every tag exists once', {'tags': len(counts), 'exactlyOnce': sum(1 for c in counts.values() if c == 1)})
+        assert all(c == 1 for c in counts.values()), counts
         final = {a['id']: {'operation': a['scope']['operation'], 'state': a['state']} for a in admissions().values()}
         record('no admission left held', final)
         assert all(a['state'] in SETTLED for a in final.values()), final
