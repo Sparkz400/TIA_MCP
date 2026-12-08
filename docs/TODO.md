@@ -853,6 +853,43 @@ behavior and wider component/target coverage remain unqualified.
   Still open: RT Comfort/Basic and a large HMI (tens of tables, thousands of tags) for timing and the inline
   bound; an array tag (`TagArrayMember`), which the fixture lacks; whether `hmi_classic_tag_references` should
   accept partial `tagCoverage` for a check of named tables (today it refuses anything but all tables).
+  **Native check after the merge** (merged build, one owned headless TIA from `tia_start`, Host artifacts under a short
+  path such as `artifacts/ht5`; the 8 December run used the branch build):
+  1. Fixture: `project_retrieve` an owned copy of `artifacts/n26/hps/classic-rt-advanced/baseline.zap21` (HMI
+     `HMI_RT_1` with tables `QualificationTags` and `Standard-Variablentabelle`, PLC `PLC_A`). On `PLC_A` apply
+     `type_source_upsert` of UDT `StationUdt` (`Ready : Bool; Level : Int; Axis : Struct Position : Real; Done : Bool;
+     END_STRUCT;`) and `source_upsert` of DB `HmiDb` with `Station : "StationUdt"`.
+  2. Add tag `Station` to `QualificationTags` with `hmi_classic_import` `classic_xml_import`, copied from the exported
+     `SharedValue` tag: links `Connection` `HMI_Verbindung_1`, `ControllerTag` `HmiDb.Station`, `DataType` and
+     `HmiDataType` `StationUdt`, `AcquisitionCycle` `1 s`; `Length` 12 (TIA refuses any other length); members in
+     TIA's own layout, each `Hmi.Tag.TagStructureMember` with `AcquisitionTriggerMode` `Visible`, `LinearScaling`
+     false, empty `LogicalAddress`, `Name`, `ScalingHmiHigh` 100, `ScalingHmiLow` 0, `ScalingPlcHigh` 10,
+     `ScalingPlcLow` 0, empty `StartValue` and `SubstituteValue`, `SubstituteValueUsage` `None` and an empty
+     `Comment`, placed after the tag's `DisplayName` text and before its `TagValue` text, as TIA exports them. With
+     names only, TIA imports but the re-export differs (`NativePreservationMismatch`, `recovery_required`); then
+     import TIA's re-export (`hmi-classic-after.xml` in that change's folder) on a fresh copy instead. Take the `expectedContentHash` from `hmi_content_fingerprint` with `target` = the tag
+     table's identity, not the HMI's (the HMI identity hashes another scope and prepare refuses `StaleRevision`).
+     Expected: the change ends `applied` and saved.
+  3. `hmi_classic_tag_tables` with `tableNames: ["QualificationTags", "Standard-Variablentabelle"]`. Expected: both
+     tables in that order, `tagCoverage` the same two names; `SharedValue` with `dataType` `Int`; `Station` with
+     `connection` `HMI_Verbindung_1`, `plcTag` `HmiDb.Station`, `dataType` `StationUdt`, `acquisitionCycle` `1 s`,
+     `memberCount` 5 and `members` `Station.Ready`, `Station.Level`, `Station.Axis`, `Station.Axis.Position`,
+     `Station.Axis.Done`; `truncated` false; `nativeMutationPerformed` false.
+  4. `hmi_classic_screen_capture` (default `includeTags`) right after: each table's `contentSha256` equals the
+     capture's `tagArtifacts` entry. A capture with `includeTemplates: true` and `hmi_classic_tag_references`
+     `mode=report` give `nativeTagNameCount` 14 (the seven names, each also with a quoted root).
+  5. Refusals: `tableNames: ["QualificationTags", "qualificationtags", "Missing"]` gives `ObjectNotFound` with
+     `unknownTableNames` `["qualificationtags", "Missing"]` and `differOnlyInCase` `["QualificationTags"]`, and no
+     XML is exported; `tablePrefix: "Qual"` with `tagNames: ["Station", "Nope"]` returns only `Station` and
+     `tagsNotFound` `["Nope"]`; an identity from before `project_close` and reopen gives `StaleHmiIdentity`; a
+     Unified HMI identity (owned copy of `artifacts/n26/hps/unified-comfort/baseline.zap21`) gives `TargetIncompatible`. Truncation
+     needs more than 4 KiB of rows, which this fixture lacks: on an HMI with enough tags, `maxBytes` 4096 sets
+     `truncated` and `nextStep`, and `detailArtifact` still holds every row.
+  6. Timing: three alternating calls of the tool (both tables) and of the capture; record each call's `timing`
+     (8 December, branch build: 0.55 to 0.59 s against 1.46 to 1.57 s, first call 0.98 s).
+  7. RT Comfort and Basic: on owned copies of `classic-comfort/baseline.zap21` and `classic-basic/baseline.zap21`
+     (same folder), read every table `hmi_inspect section=tags` lists; expected: rows for every tag and
+     `contentSha256` equal to a capture's.
 - [x] **Templates and pop-ups in a tag rename:** since the screen edit took them into scope policy v2 on
   30 November 2026, the rename plan rewrites and batches them too. Slide-ins remain `noApplyRoute`.
 
