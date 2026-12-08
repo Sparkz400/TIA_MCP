@@ -28787,6 +28787,108 @@
       ]
     },
     {
+      "featureId": "change.drive_activation_set",
+      "domain": "drives",
+      "title": "Activate, deactivate or deactivate-and-mark-not-present drive objects (commissioning)",
+      "mcpTools": [
+        "change_prepare",
+        "change_apply",
+        "change_status",
+        "change_restore"
+      ],
+      "changeKind": "drive_activation_set",
+      "api": {
+        "status": "available",
+        "reasons": [
+          "V21 Startdrive Openness: DriveFunctionInterface.DriveObjectFunctions.DriveObjectActivation with ActivationState (DriveObjectActivationState Deactivate, Activate, DeactivateAndNotPresent; read only), IsActive and bool ChangeActivationState(DriveObjectActivationState)."
+        ]
+      },
+      "implementation": {
+        "status": "partial",
+        "limitations": [
+          "Not natively qualified yet: offline tests cover the payload rules, preflight, status, cascade and readback comparison.",
+          "acknowledgeCommissioningEffect: true is required. A single row or items (1..32), each with hardwarePath and exactly one drive object handle as drive_observe reports it, state active, inactive or deactivatedAndNotPresent and an optional expectedState. Every row is resolved and checked before the first write; a duplicate drive object, an unreadable state, a stale expectedState (ExpectedValueMismatch; PreviewStale at apply) or a change that would change nothing refuses. A drive object with a PROFIsafe telegram refuses with SafetyBoundary.",
+          "The identity of every target and the activation state of every drive object of every touched DriveObjectContainer are part of the change fingerprint. Apply calls ChangeActivationState per row; a false result or exception restores the earlier writes (recovery then required). Every state is read back; the readback lists the cascade (other drive objects of the touched containers whose state changed) and each target's telegrams before and after.",
+          "A drive object without DriveObjectActivation refuses with UnsupportedCapability. compile=true compiles every project device that has a compiler service; the drive itself is listed under notCompiled. Offline project only: no online activation, download or RAM-to-ROM; it does not verify machine safety and produces no motion."
+        ]
+      },
+      "qualification": {
+        "status": "unverified",
+        "evidenceIds": []
+      },
+      "availability": {
+        "status": "conditional",
+        "reasons": [
+          "Requires SINAMICS Startdrive V21 Openness, an offline project and a drive object whose DriveObjectFunctions expose DriveObjectActivation."
+        ]
+      },
+      "prerequisites": [
+        "TIA V21 and authorized Windows user for native operations",
+        "SINAMICS Startdrive V21 installed with its Openness assembly",
+        "Applicable native services and project protection state",
+        "A verified recovery checkpoint; compile=true to save"
+      ],
+      "acceptanceCriteria": [
+        "AC-identity",
+        "AC-preserve",
+        "AC-preview",
+        "AC-native",
+        "AC-recovery",
+        "AC-evidence"
+      ]
+    },
+    {
+      "featureId": "change.drive_function_in_use_set",
+      "domain": "drives",
+      "title": "Activate or deactivate a Startdrive function in use (basic positioner, technology controller) on drive objects",
+      "mcpTools": [
+        "change_prepare",
+        "change_apply",
+        "change_status",
+        "change_restore"
+      ],
+      "changeKind": "drive_function_in_use_set",
+      "api": {
+        "status": "available",
+        "reasons": [
+          "V21 Startdrive Openness: DriveFunctionInterface.FunctionInUse ('for 3rd Gen Drives') with bool Activate(FunctionKeys) and bool Deactivate(FunctionKeys); FunctionKeys BasicPositioner and TechnologyController. FunctionInUse has no state member; SetSIAxisType(RotaryLinearFlag) is a Safety Integrated setting and is never called."
+        ]
+      },
+      "implementation": {
+        "status": "partial",
+        "limitations": [
+          "Not natively qualified yet: offline tests cover the payload rules, preflight, status and readback comparison.",
+          "acknowledgeCommissioningEffect: true is required. A single row or items (1..32), each with hardwarePath, exactly one drive object handle as drive_observe reports it, function BasicPositioner or TechnologyController, state active or inactive and an optional expectedState. Safety Integrated names refuse with SafetyBoundary, other names with UnsupportedCapability. Every row is checked before the first write.",
+          "The function state is read from the parameter Startdrive adds with the function (BasicPositioner p2571, TechnologyController p2201: active when listed with a value). Identity and function state of every row are part of the change fingerprint. Apply calls Activate or Deactivate per row; a false result or exception restores the earlier writes (recovery then required). Every state is read back; every other parameter whose value changed is recorded, and a changed Safety Integrated parameter (p9300..p10999) fails the change.",
+          "A drive object without FunctionInUse refuses with UnsupportedCapability. FunctionInUse does not list dependent parameters in advance. compile=true compiles every project device that has a compiler service; the drive itself is listed under notCompiled. Offline project only; activating a function produces no motion."
+        ]
+      },
+      "qualification": {
+        "status": "unverified",
+        "evidenceIds": []
+      },
+      "availability": {
+        "status": "conditional",
+        "reasons": [
+          "Requires SINAMICS Startdrive V21 Openness, an offline project and a third-generation drive object whose DriveFunctionInterface exposes FunctionInUse."
+        ]
+      },
+      "prerequisites": [
+        "TIA V21 and authorized Windows user for native operations",
+        "SINAMICS Startdrive V21 installed with its Openness assembly",
+        "Applicable native services and project protection state",
+        "A verified recovery checkpoint; compile=true to save"
+      ],
+      "acceptanceCriteria": [
+        "AC-identity",
+        "AC-preserve",
+        "AC-preview",
+        "AC-native",
+        "AC-recovery",
+        "AC-evidence"
+      ]
+    },
+    {
       "featureId": "change.drive_telegram_set",
       "domain": "drives",
       "title": "Change, insert or erase one telegram of an offline drive object",

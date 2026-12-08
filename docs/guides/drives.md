@@ -227,6 +227,59 @@ the write half of the `drive_observe` comparison: take the reference's names fro
 
 Not natively qualified; offline tests only.
 
+## Activate drive objects and functions (commissioning)
+
+Two prepared changes switch what Startdrive treats as present and in use on the offline
+project, without the Startdrive UI. Both are commissioning effects: they do not verify
+machine safety and produce no motion. Each payload must carry
+`acknowledgeCommissioningEffect: true`; without it the change refuses with `InvalidRequest`.
+
+| Kind | Payload | Effect |
+| --- | --- | --- |
+| `drive_activation_set` | `hardwarePath` plus `driveObjectNumber` or `driveObjectIndex`, `state` (`active`, `inactive`, `deactivatedAndNotPresent`), optional `expectedState`, `acknowledgeCommissioningEffect`; or `items` (1..32 such rows) beside `acknowledgeCommissioningEffect` | Requires Startdrive. Changes each drive object's activation state through `DriveObjectActivation.ChangeActivationState`. Every row is resolved and checked before the first write; a stale `expectedState` refuses, rows already in the requested state are not written. Apply reads every state back and reports the other drive objects of the touched containers whose state changed (cascade) and each target's telegrams before and after. Drive objects with a PROFIsafe telegram refuse with `SafetyBoundary`. See [activation](drives.md#activate-drive-objects-and-functions-commissioning). |
+| `drive_function_in_use_set` | `hardwarePath` plus `driveObjectNumber` or `driveObjectIndex`, `function` (`BasicPositioner`, `TechnologyController`), `state` (`active`, `inactive`), optional `expectedState`, `acknowledgeCommissioningEffect`; or `items` (1..32 such rows) beside `acknowledgeCommissioningEffect` | Requires Startdrive. Calls `FunctionInUse.Activate` or `Deactivate` with the V21 `FunctionKeys` member on third-generation drives. Safety Integrated names refuse with `SafetyBoundary`, other names with `UnsupportedCapability`. Every row is preflighted; apply reads each function's state back and records every parameter the switch changed, and fails when a Safety Integrated parameter changed. See [activation](drives.md#activate-drive-objects-and-functions-commissioning). |
+
+The public V21 members, pinned from the installed `Siemens.Engineering.Startdrive.xml` and assembly
+metadata (see the [verification record](../verification/drive-activation-20261208.md#pinned-api)):
+
+- `DriveFunctionInterface.DriveObjectFunctions.DriveObjectActivation`: `ActivationState`
+  (`DriveObjectActivationState`, read only), `IsActive` (read only) and
+  `bool ChangeActivationState(DriveObjectActivationState)`; `DriveObjectActivationState` has
+  `Deactivate` (0), `Activate` (1) and `DeactivateAndNotPresent` (2).
+- `DriveFunctionInterface.FunctionInUse` ("for 3rd Gen Drives"): `bool Activate(FunctionKeys)`,
+  `bool Deactivate(FunctionKeys)` and `SetSIAxisType(RotaryLinearFlag)`; `FunctionKeys` has
+  `BasicPositioner` (0, EPOS) and `TechnologyController` (1, PID). `FunctionInUse` has no state
+  member, and `SetSIAxisType` (a Safety Integrated setting) is never called.
+
+How the changes behave:
+
+- **Preflight.** Every row (the single form is one row) names its drive object by the handle
+  `drive_observe` reports. All rows are resolved and checked before anything is written: the
+  state must be readable, `expectedState` must match, a drive object or function may appear
+  once, and a change in which every row already has its state refuses as `InvalidRequest`.
+  One bad row refuses the whole batch. Apply repeats the preflight (`PreviewStale` for a stale
+  `expectedState`) and the change fingerprint covers every target's identity and the
+  activation state of every drive object of every touched container (function rows: the
+  function states), so a change made in between refuses with `StaleRevision`.
+- **Preview.** `preview.activationChange` lists each row with `before`, `after` and
+  `status` (`write` or `unchanged`) and `affectedDriveObjects`, every drive object of each
+  touched container with its state. `preview.functionChange` lists each row with its
+  `indicator`, the parameter Startdrive switches with the function.
+- **Apply.** Writes the rows in order. When Startdrive refuses a write (an exception, or
+  `false`), the earlier writes are restored and the change needs checkpoint recovery. Apply
+  then reads every state back; a difference fails with `MutationVerificationFailed`
+  (recovery required). Activation readbacks (role `drive-activation-readback`) list the
+  cascade and each target's telegrams before and after. Function readbacks (role
+  `drive-function-readback`) and side effects (role `drive-function-side-effects`) list every
+  other parameter whose value changed; a changed Safety Integrated parameter (p9300..p10999)
+  fails the change.
+- **Compile.** `compile=true` compiles every project device. A deactivated drive object can
+  drop out of the device compile and its telegrams out of the PLC's I/O view; the drive itself
+  is listed under `notCompiled`, as for every Startdrive drive.
+- **Boundaries.** Offline project only: no online activation, download or RAM-to-ROM. Safety
+  functions and settings go through the safety workflows. Activating a function never moves
+  an axis; a routine that does needs its own motion and bench admission.
+
 ## Compile warnings per axis
 
 A hardware compile names each finding only as UI text. Every compile result row that is

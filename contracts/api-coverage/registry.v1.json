@@ -3705,6 +3705,18 @@
       ]
     },
     {
+      "featureId": "change.drive_activation_set",
+      "obligations": [
+        "D10"
+      ]
+    },
+    {
+      "featureId": "change.drive_function_in_use_set",
+      "obligations": [
+        "D10"
+      ]
+    },
+    {
       "featureId": "change.drive_motor_configure",
       "obligations": [
         "D10"
