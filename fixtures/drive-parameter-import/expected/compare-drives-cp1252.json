@@ -1,0 +1,86 @@
+{
+  "schemaVersion": "drive-parameter-import-preview.v1",
+  "source": {
+    "artifactRef": "upload:golden",
+    "fileName": "compare-drives-cp1252.csv",
+    "sha256": "ad62e4601b4f057a3cdc0cfeb0a9f469a3c9eb57497797e0e7ce5e9fa7e72e85",
+    "bytes": 136
+  },
+  "format": "compareDrivesCsv",
+  "encoding": "windows-1252",
+  "separator": ";",
+  "zipEntry": null,
+  "starterMarker": null,
+  "metadata": {
+    "deviceType": null,
+    "firmwareVersion": null,
+    "doClass": null,
+    "note": "File metadata is supplied text, never drive identity; a target pre-check compares it as a warning only."
+  },
+  "axes": [
+    {
+      "name": "Antrieb_1",
+      "kind": "value",
+      "column": "Value (Antrieb_1)",
+      "unitColumn": "Unit (Antrieb_1)"
+    }
+  ],
+  "selectedAxis": {
+    "name": "Antrieb_1",
+    "kind": "value",
+    "column": "Value (Antrieb_1)",
+    "unitColumn": "Unit (Antrieb_1)"
+  },
+  "summary": {
+    "dataRows": 2,
+    "importedRows": 2,
+    "skippedRows": 0,
+    "blankLines": 0,
+    "skipCategories": {},
+    "maxBytes": 8388608,
+    "maxRows": 100000
+  },
+  "truncated": false,
+  "truncatedAtRow": null,
+  "digest": "65b83e33c3e77040c3692f862e166cd17b5d7c8411eeba27a0d63348984f4aaa",
+  "offset": 0,
+  "maxItems": 500,
+  "totalRows": 2,
+  "totalSkipped": 0,
+  "nextOffset": null,
+  "rows": [
+    {
+      "name": "p1120[0]",
+      "number": 1120,
+      "index": 0,
+      "bit": null,
+      "value": "12.5",
+      "valueKind": "decimal",
+      "rawValue": "12,5",
+      "normalization": "decimalComma",
+      "sourceRow": 2,
+      "sourceColumn": "Value (Antrieb_1)",
+      "unit": "s",
+      "axis": "Antrieb_1"
+    },
+    {
+      "name": "p605[0]",
+      "number": 605,
+      "index": 0,
+      "bit": null,
+      "value": "120",
+      "valueKind": "integer",
+      "rawValue": "120",
+      "normalization": null,
+      "sourceRow": 3,
+      "sourceColumn": "Value (Antrieb_1)",
+      "unit": "\u00B0C",
+      "axis": "Antrieb_1"
+    }
+  ],
+  "skipped": [],
+  "warnings": [],
+  "nativeWrite": false,
+  "valuesValidated": false,
+  "note": "Parsing is not validation and not a native write. Values are file text; only a target pre-check reads the drive, and only change_prepare/change_apply of drive_parameter_set writes."
+}
