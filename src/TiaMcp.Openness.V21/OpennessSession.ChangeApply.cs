@@ -326,11 +326,12 @@ namespace TiaMcp.Openness.V21
             // Batch members share the change id; each item's external source gets its own name. The source is removed again
             // right after generation, also when generation fails (TemporarySourceRules).
             string sourceName = TemporarySourceRules.Name(change.Id, change.BatchIndex);
-            var sources = MutationSources(change, plc).ExternalSources;
+            // Every listing reads the composition again from the group, as GenerateSourceFile does.
+            var sources = MutationSources(change, plc);
             var group = MutationBlockGroup(change, plc);
-            TemporarySourceRules.Run<PlcExternalSource>(sourceName, () => sources, source => source.Name, source => source.Delete(), () =>
+            TemporarySourceRules.Run<PlcExternalSource>(sourceName, () => sources.ExternalSources, source => source.Name, source => source.Delete(), () =>
             {
-                var source = sources.CreateFromFile(sourceName, change.InputPath);
+                var source = sources.ExternalSources.CreateFromFile(sourceName, change.InputPath);
                 change.Stages.Add("external_source_imported");
                 if (group is PlcBlockUserGroup userGroup) source.GenerateBlocksFromSource(userGroup, GenerateBlockOption.None);
                 else source.GenerateBlocksFromSource();
@@ -408,11 +409,11 @@ namespace TiaMcp.Openness.V21
         {
             var plc = SelectPlc(change.Selector);
             string sourceName = TemporarySourceRules.Name(change.Id, null);
-            var sources = MutationSources(change, plc).ExternalSources;
+            var sources = MutationSources(change, plc);
             var group = MutationTypeGroup(change, plc);
-            TemporarySourceRules.Run<PlcExternalSource>(sourceName, () => sources, source => source.Name, source => source.Delete(), () =>
+            TemporarySourceRules.Run<PlcExternalSource>(sourceName, () => sources.ExternalSources, source => source.Name, source => source.Delete(), () =>
             {
-                var source = sources.CreateFromFile(sourceName, change.InputPath);
+                var source = sources.ExternalSources.CreateFromFile(sourceName, change.InputPath);
                 change.Stages.Add("external_source_imported");
                 if (group is PlcTypeUserGroup userGroup) source.GenerateBlocksFromSource(userGroup, GenerateBlockOption.None);
                 else source.GenerateBlocksFromSource();
