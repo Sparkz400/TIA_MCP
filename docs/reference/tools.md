@@ -119,7 +119,7 @@ release. A deprecated tool names the release that deprecated it and its replacem
 
 | Tool | Feature | Support | Toolset | 1.0 contract | Host option | Also in |
 | --- | --- | --- | --- | --- | --- | --- |
-| `engineering_admission_reconcile` | Release an unresolved mutation admission on fresh native evidence | shipped | core | frozen |  |  |
+| `engineering_admission_reconcile` | Release an unresolved mutation admission on fresh native evidence | shipped | core | frozen | `--long-timeout-seconds`, `--timeout-seconds` |  |
 | `engineering_read` | Describe typed engineering targets and change metadata | limited | core | frozen |  |  |
 
 ## engineering_jobs

@@ -79,8 +79,14 @@ before a new preparation.
 
 A client timeout is different from an import failure: TIA may finish after the
 client stops waiting. Inspect the retained change journal before taking any next
-action. For a terminal `applied` or verified `rolled_back` Classic screen change,
-`engineering_admission_reconcile` can run attached to the **still-open original
+action. While the Host stays connected to the worker, the worker's own reply settles
+the apply's admission when the import ends, so the next `change_apply` needs no
+reconciliation; until then `change_status` with `progressOnly: true` shows the progress
+and calls that need the worker are refused with `PreviousOperationRunning`
+([interrupted calls](engineering-workflows.md#prepare-apply-inspect)).
+Reconciliation remains for a real interruption, when the Host restarted or lost the
+worker before the reply. For a terminal `applied` or verified `rolled_back` Classic screen change,
+`engineering_admission_reconcile` can then run attached to the **still-open original
 project**. It rechecks the terminal stages and compiler evidence, retained
 checkpoint/input/export hashes, complete declared screen scope and exact project
 save fingerprint under native exclusive access. Unsaved edits, changed saved
@@ -91,9 +97,12 @@ blocking admission, engineering operation and component window IDs
 reconciliation tool name. Other operation kinds
 retain their existing isolated recovery rules.
 
-For large screen sets, use `--timeout-seconds 900` and a client tool timeout longer
-than that (for example, Codex `tool_timeout_sec = 960`). Checkpointing, full HMI
-compilation and native preservation exports can exceed five minutes. The final
+For large screen sets, give `change_apply` and `change_restore` a longer deadline: they
+get the larger of `--long-timeout-seconds` (default 900) and `--timeout-seconds` (the
+launchers' `-TimeoutSeconds`). Set a client tool timeout longer than that (for example,
+`--timeout-seconds 1800` and Codex `tool_timeout_sec = 1860`).
+Checkpointing, full HMI compilation and native preservation exports can exceed five
+minutes, and a field Classic screen apply has outlasted 900 s. The final
 fingerprint reuses the just-verified saved capture under the same exclusive lease;
 it does not repeat another full export with no intervening write. Longer waiting
 does not authorize a retry or weaken verification.
@@ -215,8 +224,11 @@ read-write reopen on an owned RT Advanced fixture. This is bounded fixture
 evidence; profile-wide, visual and runtime qualification remain unverified.
 
 1. Call `hmi_classic_screen_capture` with the exact project and HMI identity. It
-   returns the regular-screen `contentHash`, native XML artifacts and a hashed
-   capture receipt. `includeTags=false` omits structured-tag exports. To read
+   returns the regular-screen `contentHash` and a hashed capture receipt; the receipt
+   at `capture.path` lists every native XML artifact with its path and SHA-256.
+   `includeTags=false` omits structured-tag exports. By default the answer names
+   each screen and template only by its path below `identity.hmiPath`;
+   `detail: "full"` returns the per-screen artifact maps inline. To read
    named tag tables without the screens, see
    [reading tag tables without a screen capture](#reading-tag-tables-without-a-screen-capture).
 2. Optionally call `hmi_classic_screen_compose` with that receipt, `screenPath`,
