@@ -348,7 +348,8 @@ namespace TiaMcp.Openness.V21
         // Content readback of block_import_xml after compile (an imported block is exported reliably only once it is consistent):
         // every supplied block is exported again without DocumentInfo and compared by EngineeringSources.ImportedBlockDifference.
         // Equal blocks record block_import_content_verified (readbackVerified done). A difference, or an export TIA refuses, is
-        // recorded in the readback row and leaves the milestone notRecorded; it never fails a change that TIA imported and compiled.
+        // recorded in the readback row; the milestone then reports differs or exportFailed with the block and the first difference
+        // (ChangeMilestoneRules). It never fails a change that TIA imported and compiled.
         private void ReadBackImportedBlocks(EngineeringChange change)
         {
             var plc = SelectPlc(change.Selector);
@@ -370,6 +371,8 @@ namespace TiaMcp.Openness.V21
                     string difference = exported == null ? "The export holds no block." : EngineeringSources.ImportedBlockDifference(supplied[index], exported);
                     row["equal"] = difference == null;
                     if (difference != null) row["firstDifference"] = difference;
+                    var notKept = exported == null ? Array.Empty<string>() : EngineeringSources.InformativeCommentsNotKept(supplied[index], exported);
+                    if (notKept.Length > 0) row["informativeCommentsNotKept"] = new JArray(notKept);
                 }
                 catch (Exception error) when (error is EngineeringException || error is IOException || error is System.Xml.XmlException || error is BridgeException)
                 {
@@ -379,8 +382,8 @@ namespace TiaMcp.Openness.V21
                 equal &= row.Value<bool>("equal");
                 rows.Add(row);
             }
-            change.Readbacks.Add(new JObject { ["role"] = "block-import-content", ["blocks"] = rows, ["equal"] = equal,
-                ["rule"] = "Export provenance (DocumentInfo), empty multilingual texts, formatting, attribute order and ID numbering are ignored; everything else must be equal." });
+            change.Readbacks.Add(new JObject { ["role"] = ChangeMilestoneRules.ContentReadbackRole, ["blocks"] = rows, ["equal"] = equal,
+                ["rule"] = "Export provenance (DocumentInfo), empty multilingual texts, comments of Informative interface members (an OB's start information, whose comment TIA does not import; informativeCommentsNotKept names them), formatting, attribute order and ID numbering are ignored; everything else must be equal." });
             if (equal) change.Stages.Add("block_import_content_verified");
             WriteChangeJournal(change);
         }

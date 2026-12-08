@@ -297,8 +297,8 @@
     },
     {
       "path": "contracts/feature-catalog.v1.json",
-      "sha256": "6438f2fcbf5c269a39389f726024967b96c9d98bb3988a47753b8b549eb4f140",
-      "bytes": 1998906
+      "sha256": "2e58b3c287cc8043b852f708a5d3c73b5c6097d603c5f7368f19bccf3374515a",
+      "bytes": 1999313
     },
     {
       "path": "contracts/fixture-manifest.schema.json",
@@ -2617,8 +2617,8 @@
     },
     {
       "path": "src/TiaMcp.Openness.V21/ChangeMilestoneRules.cs",
-      "sha256": "7135bf4ee82cff7e1dc4978ee4887d530b541d4dec69b2733d17e7c307a789df",
-      "bytes": 7585
+      "sha256": "c8b32ed04e94c6e4ce81bd12081b01992b7fc23ecd093ad7045a6086bbaea20a",
+      "bytes": 12245
     },
     {
       "path": "src/TiaMcp.Openness.V21/ClassicScreenAdmissionRules.cs",
@@ -2752,8 +2752,8 @@
     },
     {
       "path": "src/TiaMcp.Openness.V21/EngineeringSources.cs",
-      "sha256": "398462f777c57cd133157ade8418007a02fe4d415339a9c59ac893581d4ac44a",
-      "bytes": 59860
+      "sha256": "865ec1de25dc378b0ead1befa39d6350ec14f388fd76da753698ba6d47e003c4",
+      "bytes": 62015
     },
     {
       "path": "src/TiaMcp.Openness.V21/ExportedXml.cs",
@@ -2982,8 +2982,8 @@
     },
     {
       "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangeApply.cs",
-      "sha256": "d12b00bfde551c78f8a8a07ef11030685829f8bd5b4f253e96bd181526e098f8",
-      "bytes": 27979
+      "sha256": "41a0d689995acd0b3284709dc0db06b9ff83f5208fae78ad8542858f87268d82",
+      "bytes": 28483
     },
     {
       "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangeBatch.cs",
@@ -3012,8 +3012,8 @@
     },
     {
       "path": "src/TiaMcp.Openness.V21/OpennessSession.Changes.cs",
-      "sha256": "421a893f97bef40ec4ef147fd22effd45ce6a5befb7cb71748d0a10c2a2a4807",
-      "bytes": 67929
+      "sha256": "5b5fcb34ea832dbc8157717b3854b990d48f393a2b5fa2428ce3d9967faf605c",
+      "bytes": 68180
     },
     {
       "path": "src/TiaMcp.Openness.V21/OpennessSession.ClassicScreenArea.cs",
@@ -91302,8 +91302,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangeApply.cs",
               "name": "ApplyBlockDelete",
-              "line": 398,
-              "endLine": 413,
+              "line": 401,
+              "endLine": 416,
               "sha256": "67a8fc573cb234c1697f276cdb3ded3f57a7c773d788915145a80039cb677c39"
             },
             {
@@ -91779,8 +91779,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangeApply.cs",
               "name": "ApplyBlockRename",
-              "line": 415,
-              "endLine": 424,
+              "line": 418,
+              "endLine": 427,
               "sha256": "6480bdb0e8d10c6aae107f7f98066bc91a762b1b0d87ebb199e257128de94cda"
             },
             {
@@ -95008,8 +95008,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangeApply.cs",
               "name": "ApplyHardwarePlug",
-              "line": 426,
-              "endLine": 434,
+              "line": 429,
+              "endLine": 437,
               "sha256": "2c0af030087bbb2ee067839fb1ef4dca950ca6e2023e1739443b302b01af713c"
             },
             {
@@ -96672,8 +96672,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangeApply.cs",
               "name": "ApplyBlockDelete",
-              "line": 398,
-              "endLine": 413,
+              "line": 401,
+              "endLine": 416,
               "sha256": "67a8fc573cb234c1697f276cdb3ded3f57a7c773d788915145a80039cb677c39"
             },
             {
@@ -96693,8 +96693,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangeApply.cs",
               "name": "ApplyBlockRename",
-              "line": 415,
-              "endLine": 424,
+              "line": 418,
+              "endLine": 427,
               "sha256": "6480bdb0e8d10c6aae107f7f98066bc91a762b1b0d87ebb199e257128de94cda"
             },
             {
@@ -96770,8 +96770,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangeApply.cs",
               "name": "ApplyHardwarePlug",
-              "line": 426,
-              "endLine": 434,
+              "line": 429,
+              "endLine": 437,
               "sha256": "2c0af030087bbb2ee067839fb1ef4dca950ca6e2023e1739443b302b01af713c"
             },
             {
@@ -96819,8 +96819,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangeApply.cs",
               "name": "ApplyNetworkConfigure",
-              "line": 436,
-              "endLine": 450,
+              "line": 439,
+              "endLine": 453,
               "sha256": "3495ab65781aa416122a24fb28649c2bdf57f600f9354a89ced04d8c218ace25"
             },
             {
@@ -96917,8 +96917,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangeApply.cs",
               "name": "ApplyTechnologyCreate",
-              "line": 452,
-              "endLine": 459,
+              "line": 455,
+              "endLine": 462,
               "sha256": "ec28097c031f03a9e83d6476cdc74e46d0b585205e9b2ab17c8378c4534f3be5"
             },
             {
@@ -96959,8 +96959,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangeApply.cs",
               "name": "ApplyTypeSourceUpsert",
-              "line": 388,
-              "endLine": 396,
+              "line": 391,
+              "endLine": 399,
               "sha256": "007c67644989c467576acb53e45b17bd69b44d603e80a6eccf71e5b00f8cf464"
             },
             {
@@ -98914,8 +98914,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangeApply.cs",
               "name": "ApplyBlockDelete",
-              "line": 398,
-              "endLine": 413,
+              "line": 401,
+              "endLine": 416,
               "sha256": "67a8fc573cb234c1697f276cdb3ded3f57a7c773d788915145a80039cb677c39"
             },
             {
@@ -98935,8 +98935,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangeApply.cs",
               "name": "ApplyBlockRename",
-              "line": 415,
-              "endLine": 424,
+              "line": 418,
+              "endLine": 427,
               "sha256": "6480bdb0e8d10c6aae107f7f98066bc91a762b1b0d87ebb199e257128de94cda"
             },
             {
@@ -99012,8 +99012,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangeApply.cs",
               "name": "ApplyHardwarePlug",
-              "line": 426,
-              "endLine": 434,
+              "line": 429,
+              "endLine": 437,
               "sha256": "2c0af030087bbb2ee067839fb1ef4dca950ca6e2023e1739443b302b01af713c"
             },
             {
@@ -99061,8 +99061,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangeApply.cs",
               "name": "ApplyNetworkConfigure",
-              "line": 436,
-              "endLine": 450,
+              "line": 439,
+              "endLine": 453,
               "sha256": "3495ab65781aa416122a24fb28649c2bdf57f600f9354a89ced04d8c218ace25"
             },
             {
@@ -99159,8 +99159,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangeApply.cs",
               "name": "ApplyTechnologyCreate",
-              "line": 452,
-              "endLine": 459,
+              "line": 455,
+              "endLine": 462,
               "sha256": "ec28097c031f03a9e83d6476cdc74e46d0b585205e9b2ab17c8378c4534f3be5"
             },
             {
@@ -99201,8 +99201,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangeApply.cs",
               "name": "ApplyTypeSourceUpsert",
-              "line": 388,
-              "endLine": 396,
+              "line": 391,
+              "endLine": 399,
               "sha256": "007c67644989c467576acb53e45b17bd69b44d603e80a6eccf71e5b00f8cf464"
             },
             {
@@ -101187,8 +101187,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangeApply.cs",
               "name": "ApplyBlockDelete",
-              "line": 398,
-              "endLine": 413,
+              "line": 401,
+              "endLine": 416,
               "sha256": "67a8fc573cb234c1697f276cdb3ded3f57a7c773d788915145a80039cb677c39"
             },
             {
@@ -101208,8 +101208,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangeApply.cs",
               "name": "ApplyBlockRename",
-              "line": 415,
-              "endLine": 424,
+              "line": 418,
+              "endLine": 427,
               "sha256": "6480bdb0e8d10c6aae107f7f98066bc91a762b1b0d87ebb199e257128de94cda"
             },
             {
@@ -101285,8 +101285,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangeApply.cs",
               "name": "ApplyHardwarePlug",
-              "line": 426,
-              "endLine": 434,
+              "line": 429,
+              "endLine": 437,
               "sha256": "2c0af030087bbb2ee067839fb1ef4dca950ca6e2023e1739443b302b01af713c"
             },
             {
@@ -101334,8 +101334,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangeApply.cs",
               "name": "ApplyNetworkConfigure",
-              "line": 436,
-              "endLine": 450,
+              "line": 439,
+              "endLine": 453,
               "sha256": "3495ab65781aa416122a24fb28649c2bdf57f600f9354a89ced04d8c218ace25"
             },
             {
@@ -101432,8 +101432,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangeApply.cs",
               "name": "ApplyTechnologyCreate",
-              "line": 452,
-              "endLine": 459,
+              "line": 455,
+              "endLine": 462,
               "sha256": "ec28097c031f03a9e83d6476cdc74e46d0b585205e9b2ab17c8378c4534f3be5"
             },
             {
@@ -101474,8 +101474,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangeApply.cs",
               "name": "ApplyTypeSourceUpsert",
-              "line": 388,
-              "endLine": 396,
+              "line": 391,
+              "endLine": 399,
               "sha256": "007c67644989c467576acb53e45b17bd69b44d603e80a6eccf71e5b00f8cf464"
             },
             {
@@ -103429,8 +103429,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangeApply.cs",
               "name": "ApplyBlockDelete",
-              "line": 398,
-              "endLine": 413,
+              "line": 401,
+              "endLine": 416,
               "sha256": "67a8fc573cb234c1697f276cdb3ded3f57a7c773d788915145a80039cb677c39"
             },
             {
@@ -103450,8 +103450,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangeApply.cs",
               "name": "ApplyBlockRename",
-              "line": 415,
-              "endLine": 424,
+              "line": 418,
+              "endLine": 427,
               "sha256": "6480bdb0e8d10c6aae107f7f98066bc91a762b1b0d87ebb199e257128de94cda"
             },
             {
@@ -103527,8 +103527,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangeApply.cs",
               "name": "ApplyHardwarePlug",
-              "line": 426,
-              "endLine": 434,
+              "line": 429,
+              "endLine": 437,
               "sha256": "2c0af030087bbb2ee067839fb1ef4dca950ca6e2023e1739443b302b01af713c"
             },
             {
@@ -103576,8 +103576,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangeApply.cs",
               "name": "ApplyNetworkConfigure",
-              "line": 436,
-              "endLine": 450,
+              "line": 439,
+              "endLine": 453,
               "sha256": "3495ab65781aa416122a24fb28649c2bdf57f600f9354a89ced04d8c218ace25"
             },
             {
@@ -103674,8 +103674,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangeApply.cs",
               "name": "ApplyTechnologyCreate",
-              "line": 452,
-              "endLine": 459,
+              "line": 455,
+              "endLine": 462,
               "sha256": "ec28097c031f03a9e83d6476cdc74e46d0b585205e9b2ab17c8378c4534f3be5"
             },
             {
@@ -103716,8 +103716,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangeApply.cs",
               "name": "ApplyTypeSourceUpsert",
-              "line": 388,
-              "endLine": 396,
+              "line": 391,
+              "endLine": 399,
               "sha256": "007c67644989c467576acb53e45b17bd69b44d603e80a6eccf71e5b00f8cf464"
             },
             {
@@ -105671,8 +105671,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangeApply.cs",
               "name": "ApplyBlockDelete",
-              "line": 398,
-              "endLine": 413,
+              "line": 401,
+              "endLine": 416,
               "sha256": "67a8fc573cb234c1697f276cdb3ded3f57a7c773d788915145a80039cb677c39"
             },
             {
@@ -105692,8 +105692,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangeApply.cs",
               "name": "ApplyBlockRename",
-              "line": 415,
-              "endLine": 424,
+              "line": 418,
+              "endLine": 427,
               "sha256": "6480bdb0e8d10c6aae107f7f98066bc91a762b1b0d87ebb199e257128de94cda"
             },
             {
@@ -105769,8 +105769,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangeApply.cs",
               "name": "ApplyHardwarePlug",
-              "line": 426,
-              "endLine": 434,
+              "line": 429,
+              "endLine": 437,
               "sha256": "2c0af030087bbb2ee067839fb1ef4dca950ca6e2023e1739443b302b01af713c"
             },
             {
@@ -105818,8 +105818,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangeApply.cs",
               "name": "ApplyNetworkConfigure",
-              "line": 436,
-              "endLine": 450,
+              "line": 439,
+              "endLine": 453,
               "sha256": "3495ab65781aa416122a24fb28649c2bdf57f600f9354a89ced04d8c218ace25"
             },
             {
@@ -105916,8 +105916,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangeApply.cs",
               "name": "ApplyTechnologyCreate",
-              "line": 452,
-              "endLine": 459,
+              "line": 455,
+              "endLine": 462,
               "sha256": "ec28097c031f03a9e83d6476cdc74e46d0b585205e9b2ab17c8378c4534f3be5"
             },
             {
@@ -105958,8 +105958,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangeApply.cs",
               "name": "ApplyTypeSourceUpsert",
-              "line": 388,
-              "endLine": 396,
+              "line": 391,
+              "endLine": 399,
               "sha256": "007c67644989c467576acb53e45b17bd69b44d603e80a6eccf71e5b00f8cf464"
             },
             {
@@ -107913,8 +107913,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangeApply.cs",
               "name": "ApplyBlockDelete",
-              "line": 398,
-              "endLine": 413,
+              "line": 401,
+              "endLine": 416,
               "sha256": "67a8fc573cb234c1697f276cdb3ded3f57a7c773d788915145a80039cb677c39"
             },
             {
@@ -107934,8 +107934,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangeApply.cs",
               "name": "ApplyBlockRename",
-              "line": 415,
-              "endLine": 424,
+              "line": 418,
+              "endLine": 427,
               "sha256": "6480bdb0e8d10c6aae107f7f98066bc91a762b1b0d87ebb199e257128de94cda"
             },
             {
@@ -108011,8 +108011,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangeApply.cs",
               "name": "ApplyHardwarePlug",
-              "line": 426,
-              "endLine": 434,
+              "line": 429,
+              "endLine": 437,
               "sha256": "2c0af030087bbb2ee067839fb1ef4dca950ca6e2023e1739443b302b01af713c"
             },
             {
@@ -108060,8 +108060,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangeApply.cs",
               "name": "ApplyNetworkConfigure",
-              "line": 436,
-              "endLine": 450,
+              "line": 439,
+              "endLine": 453,
               "sha256": "3495ab65781aa416122a24fb28649c2bdf57f600f9354a89ced04d8c218ace25"
             },
             {
@@ -108158,8 +108158,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangeApply.cs",
               "name": "ApplyTechnologyCreate",
-              "line": 452,
-              "endLine": 459,
+              "line": 455,
+              "endLine": 462,
               "sha256": "ec28097c031f03a9e83d6476cdc74e46d0b585205e9b2ab17c8378c4534f3be5"
             },
             {
@@ -108200,8 +108200,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangeApply.cs",
               "name": "ApplyTypeSourceUpsert",
-              "line": 388,
-              "endLine": 396,
+              "line": 391,
+              "endLine": 399,
               "sha256": "007c67644989c467576acb53e45b17bd69b44d603e80a6eccf71e5b00f8cf464"
             },
             {
@@ -110155,8 +110155,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangeApply.cs",
               "name": "ApplyBlockDelete",
-              "line": 398,
-              "endLine": 413,
+              "line": 401,
+              "endLine": 416,
               "sha256": "67a8fc573cb234c1697f276cdb3ded3f57a7c773d788915145a80039cb677c39"
             },
             {
@@ -110176,8 +110176,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangeApply.cs",
               "name": "ApplyBlockRename",
-              "line": 415,
-              "endLine": 424,
+              "line": 418,
+              "endLine": 427,
               "sha256": "6480bdb0e8d10c6aae107f7f98066bc91a762b1b0d87ebb199e257128de94cda"
             },
             {
@@ -110253,8 +110253,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangeApply.cs",
               "name": "ApplyHardwarePlug",
-              "line": 426,
-              "endLine": 434,
+              "line": 429,
+              "endLine": 437,
               "sha256": "2c0af030087bbb2ee067839fb1ef4dca950ca6e2023e1739443b302b01af713c"
             },
             {
@@ -110302,8 +110302,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangeApply.cs",
               "name": "ApplyNetworkConfigure",
-              "line": 436,
-              "endLine": 450,
+              "line": 439,
+              "endLine": 453,
               "sha256": "3495ab65781aa416122a24fb28649c2bdf57f600f9354a89ced04d8c218ace25"
             },
             {
@@ -110400,8 +110400,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangeApply.cs",
               "name": "ApplyTechnologyCreate",
-              "line": 452,
-              "endLine": 459,
+              "line": 455,
+              "endLine": 462,
               "sha256": "ec28097c031f03a9e83d6476cdc74e46d0b585205e9b2ab17c8378c4534f3be5"
             },
             {
@@ -110442,8 +110442,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangeApply.cs",
               "name": "ApplyTypeSourceUpsert",
-              "line": 388,
-              "endLine": 396,
+              "line": 391,
+              "endLine": 399,
               "sha256": "007c67644989c467576acb53e45b17bd69b44d603e80a6eccf71e5b00f8cf464"
             },
             {
@@ -112397,8 +112397,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangeApply.cs",
               "name": "ApplyBlockDelete",
-              "line": 398,
-              "endLine": 413,
+              "line": 401,
+              "endLine": 416,
               "sha256": "67a8fc573cb234c1697f276cdb3ded3f57a7c773d788915145a80039cb677c39"
             },
             {
@@ -112418,8 +112418,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangeApply.cs",
               "name": "ApplyBlockRename",
-              "line": 415,
-              "endLine": 424,
+              "line": 418,
+              "endLine": 427,
               "sha256": "6480bdb0e8d10c6aae107f7f98066bc91a762b1b0d87ebb199e257128de94cda"
             },
             {
@@ -112495,8 +112495,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangeApply.cs",
               "name": "ApplyHardwarePlug",
-              "line": 426,
-              "endLine": 434,
+              "line": 429,
+              "endLine": 437,
               "sha256": "2c0af030087bbb2ee067839fb1ef4dca950ca6e2023e1739443b302b01af713c"
             },
             {
@@ -112544,8 +112544,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangeApply.cs",
               "name": "ApplyNetworkConfigure",
-              "line": 436,
-              "endLine": 450,
+              "line": 439,
+              "endLine": 453,
               "sha256": "3495ab65781aa416122a24fb28649c2bdf57f600f9354a89ced04d8c218ace25"
             },
             {
@@ -112642,8 +112642,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangeApply.cs",
               "name": "ApplyTechnologyCreate",
-              "line": 452,
-              "endLine": 459,
+              "line": 455,
+              "endLine": 462,
               "sha256": "ec28097c031f03a9e83d6476cdc74e46d0b585205e9b2ab17c8378c4534f3be5"
             },
             {
@@ -112684,8 +112684,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangeApply.cs",
               "name": "ApplyTypeSourceUpsert",
-              "line": 388,
-              "endLine": 396,
+              "line": 391,
+              "endLine": 399,
               "sha256": "007c67644989c467576acb53e45b17bd69b44d603e80a6eccf71e5b00f8cf464"
             },
             {
@@ -115910,8 +115910,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangeApply.cs",
               "name": "ApplyNetworkConfigure",
-              "line": 436,
-              "endLine": 450,
+              "line": 439,
+              "endLine": 453,
               "sha256": "3495ab65781aa416122a24fb28649c2bdf57f600f9354a89ced04d8c218ace25"
             },
             {
@@ -118974,8 +118974,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangeApply.cs",
               "name": "ApplyTechnologyCreate",
-              "line": 452,
-              "endLine": 459,
+              "line": 455,
+              "endLine": 462,
               "sha256": "ec28097c031f03a9e83d6476cdc74e46d0b585205e9b2ab17c8378c4534f3be5"
             },
             {
@@ -119574,8 +119574,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangeApply.cs",
               "name": "ApplyTypeSourceUpsert",
-              "line": 388,
-              "endLine": 396,
+              "line": 391,
+              "endLine": 399,
               "sha256": "007c67644989c467576acb53e45b17bd69b44d603e80a6eccf71e5b00f8cf464"
             },
             {

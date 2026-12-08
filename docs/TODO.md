@@ -607,6 +607,35 @@ their own Host through `Start-TiaMcp.ps1 -EnableFingerprintReuse`; the default s
   phase less; `--change-archive-retention-days` deletes only an old applied archive and writes the receipt.
 - [ ] **Measure the saving:** compare `phaseTimings` of the next field changes with reuse on against those above.
 
+## Block import readback of an OB (8 December)
+
+A field `block_import_xml` of a LAD OB applied, compiled and saved. Its content readback was `equal: false` because TIA
+had dropped the comments of the Informative members `Initial_Call` and `Remanence`. The summary showed only
+`readbackVerified: notRecorded`, with a reason that also covered a refused export. Done on 8 December (CHANGELOG):
+
+- `readbackVerified` now reports `differs` or `exportFailed`, with the blocks and the first difference. The summary names them.
+- `change_status` rebuilds `progress` from a saved journal.
+- The readback ignores the comments of Informative members and names them in `informativeCommentsNotKept`.
+
+The milestone change is covered by offline tests only. The comment loss was reproduced natively on an owned scratch
+with an SCL OB and a LAD OB ([record](verification/block-import-informative-comments-20261208.md)).
+
+- [ ] **Native check of the milestone with a worker built from this change:** on an owned scratch, import the
+  scratch `Main` export again and expect `readbackVerified: done` with `informativeCommentsNotKept`
+  `[Initial_Call, Remanence]`. Restart the worker and call `change_status` on that change; expect `progress` from the
+  journal. A natively produced `differs` or `exportFailed` has not been seen yet. This reaches the live Host only
+  after `Package.ps1` and the elevated `Setup-TiaMcp.ps1`.
+- [ ] **Pending native check, can an Informative member's comment be kept or set?** The public
+  `Siemens.Engineering.SW.Blocks.Interface.Member` has no typed comment property, only `Name`, `Parent` and the
+  generic attribute access, and the documentation does not say how an OB's `PlcBlockInterface` is reached. Check on an
+  owned scratch OB:
+  - whether `GetAttributeInfos()` of `Initial_Call` lists a comment attribute, and whether `SetAttribute` on it is refused;
+  - whether the TIA editor lets a user edit, or reset to TIA's text, the comment of `Initial_Call` after an XML import
+    dropped it (this needs a TIA instance with its UI, not a user's field project).
+
+  If the editor can do it and the public API cannot, add a `G-NNN` entry to
+  [the gap register](reference/openness-gaps.md). Until then this is not a recorded gap.
+
 ## Audit follow-ups (25 November)
 
 A check of the repository, the installed server and CI on 25 November. Fixed the same day, offline tests only: the
