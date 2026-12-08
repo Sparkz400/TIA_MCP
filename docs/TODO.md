@@ -242,12 +242,28 @@ natively.
   6. The encoding TIA writes is UTF-8 with or without BOM; a code-page file would refuse with `UnsupportedSourceEncoding`.
   7. A block of a software unit with a namespace regenerates as the same block (`SourceScopeMismatch` otherwise).
 - [ ] **Native check of multi-source changes:** in an owned scratch with FCs in two block groups, run one `source_upsert` whose two `items` sit in different groups (one source, one patch), with compile and save.
-  - Each item's external source is created (named `TiaMcp_<changeId>_000`, `_001`) and generated into its own group.
+  - Each item's external source is created (named `TiaMcp_<changeId>_000`, `_001`), generated into its own group and deleted again right after its generation (see the next section).
   - The `source-refresh-comparison` rows carry each item's index.
   - The post-save check passes.
   - `change_restore` restores both blocks.
   - Also check a batch whose item 1 calls an FB that item 0 creates, applied in that order.
 - [ ] **Cross-scope source batches** (not built): items in different software units refuse with `ScopeMismatch`. Each unit has its own external-source group and namespace, and the batch shares one scope selector. Lift this only with per-item scope selection and a native run.
+
+## Temporary external sources removed (8 December)
+
+On a field project `source_upsert` and `type_source_upsert` had left their temporary external source
+(`TiaMcp_<changeId>`, a batch item `TiaMcp_<changeId>_NNN`) in the PLC's External source files after every apply,
+34 in one project, one of them from a type generation that failed on a syntax error. Both kinds now delete it right after
+generation, also when generation fails, and record the outcome (readback role `temporary-external-source`, stage
+`temporary_source_removed` or `temporary_source_left_in_project`;
+[guide](guides/engineering-workflows.md#temporary-external-source), CHANGELOG). Offline tests only.
+
+- [ ] **Native check of the source removal** on an owned scratch project, each with `compile: true` and save:
+  1. A `source_upsert` of one SCL FC applies; External source files hold no `TiaMcp_` source afterwards, also after a reopen, and the stage is `temporary_source_removed`.
+  2. A two-item `source_upsert` batch: both `TiaMcp_<changeId>_000` and `_001` are gone, with one row per item.
+  3. A `type_source_upsert` with a syntax error ends `recovery_required` with TIA's own error, and its source is gone from the project in memory.
+  4. A source the user created before the change stays.
+  5. The generated blocks and types keep compiling after their source is deleted, and the `source-refresh-comparison` of an unchanged refresh is unchanged.
 
 ## Missing library blocks after a compile (30 November)
 
