@@ -349,6 +349,50 @@
       "description": "Checkpointed compilation of one device's hardware and software, `compile=true`; no other mutation. Findings carry `location`, `hardwarePath` and `parameters`, grouped per module in `messageGroups` ([compile warnings per axis](drives.md#compile-warnings-per-axis)).",
       "source": "docs/guides/engineering-workflows.md#supported-payloads"
     },
+    "drive_activation_set": {
+      "featureId": "change.drive_activation_set",
+      "title": "Activate, deactivate or deactivate-and-mark-not-present drive objects (commissioning)",
+      "qualification": "unverified",
+      "documented": true,
+      "payload": "`hardwarePath` plus `driveObjectNumber` or `driveObjectIndex`, `state` (`active`, `inactive`, `deactivatedAndNotPresent`), optional `expectedState`, `acknowledgeCommissioningEffect`; or `items` (1..32 such rows) beside `acknowledgeCommissioningEffect`",
+      "fields": [
+        "hardwarePath",
+        "driveObjectNumber",
+        "driveObjectIndex",
+        "state",
+        "active",
+        "inactive",
+        "deactivatedAndNotPresent",
+        "expectedState",
+        "acknowledgeCommissioningEffect",
+        "items"
+      ],
+      "description": "Requires Startdrive. Changes each drive object's activation state through `DriveObjectActivation.ChangeActivationState`. Every row is resolved and checked before the first write; a stale `expectedState` refuses, rows already in the requested state are not written. Apply reads every state back and reports the other drive objects of the touched containers whose state changed (cascade) and each target's telegrams before and after. Drive objects with a PROFIsafe telegram refuse with `SafetyBoundary`. See [activation](drives.md#activate-drive-objects-and-functions-commissioning).",
+      "source": "docs/guides/drives.md#activate-drive-objects-and-functions-commissioning"
+    },
+    "drive_function_in_use_set": {
+      "featureId": "change.drive_function_in_use_set",
+      "title": "Activate or deactivate a Startdrive function in use (basic positioner, technology controller) on drive objects",
+      "qualification": "unverified",
+      "documented": true,
+      "payload": "`hardwarePath` plus `driveObjectNumber` or `driveObjectIndex`, `function` (`BasicPositioner`, `TechnologyController`), `state` (`active`, `inactive`), optional `expectedState`, `acknowledgeCommissioningEffect`; or `items` (1..32 such rows) beside `acknowledgeCommissioningEffect`",
+      "fields": [
+        "hardwarePath",
+        "driveObjectNumber",
+        "driveObjectIndex",
+        "function",
+        "BasicPositioner",
+        "TechnologyController",
+        "state",
+        "active",
+        "inactive",
+        "expectedState",
+        "acknowledgeCommissioningEffect",
+        "items"
+      ],
+      "description": "Requires Startdrive. Calls `FunctionInUse.Activate` or `Deactivate` with the V21 `FunctionKeys` member on third-generation drives. Safety Integrated names refuse with `SafetyBoundary`, other names with `UnsupportedCapability`. Every row is preflighted; apply reads each function's state back and records every parameter the switch changed, and fails when a Safety Integrated parameter changed. See [activation](drives.md#activate-drive-objects-and-functions-commissioning).",
+      "source": "docs/guides/drives.md#activate-drive-objects-and-functions-commissioning"
+    },
     "drive_motor_configure": {
       "featureId": "change.drive_motor_configure",
       "title": "Project a motor without a Siemens code number into one drive data set",

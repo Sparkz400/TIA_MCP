@@ -28,6 +28,8 @@
   "db_snapshot_create",
   "db_snapshot_load_actual",
   "device_compile",
+  "drive_activation_set",
+  "drive_function_in_use_set",
   "drive_motor_configure",
   "drive_parameter_copy",
   "drive_parameter_set",
@@ -2450,6 +2452,291 @@
    "examples": [
     {
      "devicePath": "/projects/Fixture/devices/Station_1"
+    }
+   ]
+  },
+  "drive_activation_set": {
+   "oneOf": [
+    {
+     "allOf": [
+      {
+       "$ref": "#/$defs/common.driveObject"
+      }
+     ],
+     "type": "object",
+     "properties": {
+      "hardwarePath": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 4096,
+       "description": "hardwarePath from drive_observe."
+      },
+      "driveObjectNumber": {
+       "type": "integer"
+      },
+      "driveObjectIndex": {
+       "type": "integer"
+      },
+      "state": {
+       "enum": [
+        "active",
+        "inactive",
+        "deactivatedAndNotPresent"
+       ]
+      },
+      "expectedState": {
+       "enum": [
+        "active",
+        "inactive",
+        "deactivatedAndNotPresent"
+       ],
+       "description": "Optional stale-preview guard: the state an earlier preview reported; a difference refuses."
+      },
+      "acknowledgeCommissioningEffect": {
+       "const": true
+      }
+     },
+     "required": [
+      "hardwarePath",
+      "state",
+      "acknowledgeCommissioningEffect"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "items": {
+       "type": "array",
+       "minItems": 1,
+       "maxItems": 32,
+       "items": {
+        "allOf": [
+         {
+          "$ref": "#/$defs/common.driveObject"
+         }
+        ],
+        "type": "object",
+        "properties": {
+         "hardwarePath": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096,
+          "description": "hardwarePath from drive_observe."
+         },
+         "driveObjectNumber": {
+          "type": "integer"
+         },
+         "driveObjectIndex": {
+          "type": "integer"
+         },
+         "state": {
+          "enum": [
+           "active",
+           "inactive",
+           "deactivatedAndNotPresent"
+          ]
+         },
+         "expectedState": {
+          "enum": [
+           "active",
+           "inactive",
+           "deactivatedAndNotPresent"
+          ],
+          "description": "Optional stale-preview guard: the state an earlier preview reported; a difference refuses."
+         }
+        },
+        "required": [
+         "hardwarePath",
+         "state"
+        ],
+        "additionalProperties": false
+       }
+      },
+      "acknowledgeCommissioningEffect": {
+       "const": true
+      }
+     },
+     "required": [
+      "items",
+      "acknowledgeCommissioningEffect"
+     ],
+     "additionalProperties": false
+    }
+   ],
+   "description": "Changes the activation state of one drive object (DriveObjectActivation.ChangeActivationState), or a batch: items (1..32 drive objects, no object twice) beside acknowledgeCommissioningEffect, every row preflighted before the first write.",
+   "examples": [
+    {
+     "hardwarePath": "/projects/Fixture/devices/Drive/items/Drive_control",
+     "driveObjectNumber": 2,
+     "state": "inactive",
+     "expectedState": "active",
+     "acknowledgeCommissioningEffect": true
+    },
+    {
+     "acknowledgeCommissioningEffect": true,
+     "items": [
+      {
+       "hardwarePath": "/projects/Fixture/devices/Axis_1/items/Drive_control",
+       "driveObjectNumber": 2,
+       "state": "deactivatedAndNotPresent"
+      },
+      {
+       "hardwarePath": "/projects/Fixture/devices/Axis_2/items/Drive_control",
+       "driveObjectIndex": 0,
+       "state": "active"
+      }
+     ]
+    }
+   ]
+  },
+  "drive_function_in_use_set": {
+   "oneOf": [
+    {
+     "allOf": [
+      {
+       "$ref": "#/$defs/common.driveObject"
+      }
+     ],
+     "type": "object",
+     "properties": {
+      "hardwarePath": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 4096,
+       "description": "hardwarePath from drive_observe."
+      },
+      "driveObjectNumber": {
+       "type": "integer"
+      },
+      "driveObjectIndex": {
+       "type": "integer"
+      },
+      "state": {
+       "enum": [
+        "active",
+        "inactive"
+       ]
+      },
+      "expectedState": {
+       "enum": [
+        "active",
+        "inactive"
+       ],
+       "description": "Optional stale-preview guard: the state an earlier preview reported; a difference refuses."
+      },
+      "function": {
+       "enum": [
+        "BasicPositioner",
+        "TechnologyController"
+       ],
+       "description": "A V21 FunctionKeys member; Safety Integrated names refuse with SafetyBoundary, others with UnsupportedCapability."
+      },
+      "acknowledgeCommissioningEffect": {
+       "const": true
+      }
+     },
+     "required": [
+      "hardwarePath",
+      "state",
+      "function",
+      "acknowledgeCommissioningEffect"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "items": {
+       "type": "array",
+       "minItems": 1,
+       "maxItems": 32,
+       "items": {
+        "allOf": [
+         {
+          "$ref": "#/$defs/common.driveObject"
+         }
+        ],
+        "type": "object",
+        "properties": {
+         "hardwarePath": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096,
+          "description": "hardwarePath from drive_observe."
+         },
+         "driveObjectNumber": {
+          "type": "integer"
+         },
+         "driveObjectIndex": {
+          "type": "integer"
+         },
+         "state": {
+          "enum": [
+           "active",
+           "inactive"
+          ]
+         },
+         "expectedState": {
+          "enum": [
+           "active",
+           "inactive"
+          ],
+          "description": "Optional stale-preview guard: the state an earlier preview reported; a difference refuses."
+         },
+         "function": {
+          "enum": [
+           "BasicPositioner",
+           "TechnologyController"
+          ],
+          "description": "A V21 FunctionKeys member; Safety Integrated names refuse with SafetyBoundary, others with UnsupportedCapability."
+         }
+        },
+        "required": [
+         "hardwarePath",
+         "state",
+         "function"
+        ],
+        "additionalProperties": false
+       }
+      },
+      "acknowledgeCommissioningEffect": {
+       "const": true
+      }
+     },
+     "required": [
+      "items",
+      "acknowledgeCommissioningEffect"
+     ],
+     "additionalProperties": false
+    }
+   ],
+   "description": "Activates or deactivates a Startdrive function in use (FunctionInUse.Activate/Deactivate with FunctionKeys) on one drive object, or a batch: items (1..32 rows, each naming a drive object and function; no row twice) beside acknowledgeCommissioningEffect, every row preflighted before the first write.",
+   "examples": [
+    {
+     "hardwarePath": "/projects/Fixture/devices/Drive/items/Drive_control",
+     "driveObjectNumber": 1,
+     "function": "BasicPositioner",
+     "state": "active",
+     "expectedState": "inactive",
+     "acknowledgeCommissioningEffect": true
+    },
+    {
+     "acknowledgeCommissioningEffect": true,
+     "items": [
+      {
+       "hardwarePath": "/projects/Fixture/devices/Axis_1/items/Drive_control",
+       "driveObjectNumber": 1,
+       "function": "TechnologyController",
+       "state": "inactive"
+      },
+      {
+       "hardwarePath": "/projects/Fixture/devices/Axis_2/items/Drive_control",
+       "driveObjectNumber": 1,
+       "function": "TechnologyController",
+       "state": "inactive"
+      }
+     ]
     }
    ]
   },
