@@ -74,9 +74,12 @@ The Host reads at most 2 MiB of UTF-8 text (a BOM is dropped), inlines it as `so
 Every change result and `change_status` carry `progress`:
 
 - `projectEditComplete`, true once the change is applied and saved, or restored
-- `milestones`: prepared, checkpoint saved, recovery archive created, project changed, readback verified, compiled, compiler succeeded, saved; each `done`, `notReached`, `skipped`, `pending` or, for the compiler, `yes`/`no`/`unknown`. `readbackVerified` is `done` when the change recorded a verified readback stage: `attribute_readback_verified` after an attribute write such as `tag_set`, or a stage ending in `_verified` or `_verified_after_save`. On an applied change it is `skipped` for a compile-only kind, which writes nothing to read back, and `notRecorded` for a kind that checks its result inside the mutation without recording a stage; `notRecorded` does not mean the check was left out
+- `milestones`: prepared, checkpoint saved, recovery archive created, project changed, readback verified, compiled, compiler succeeded, saved; each `done`, `notReached`, `skipped`, `pending` or, for the compiler, `yes`/`no`/`unknown`; `readbackVerified` can also be `notRecorded`, `differs` or `exportFailed`. `readbackVerified` is `done` when the change recorded a verified readback stage: `attribute_readback_verified` after an attribute write such as `tag_set`, or a stage ending in `_verified` or `_verified_after_save`. On an applied change it is `skipped` for a compile-only kind, which writes nothing to read back, and `notRecorded` for a kind that checks its result inside the mutation without recording a stage, or for `block_import_xml` applied without `compile: true` (its content readback runs only after a compile); `notRecorded` does not mean the check was left out.
+  - `block_import_xml` compares every imported block with its re-export after the compile ([content readback](#block-import-content-readback)). An equal readback is `done`. `differs` means TIA exported a block that is not the supplied one. `exportFailed` means no exported block differs, but TIA refused to export at least one block, which was therefore not compared. Either way the milestone's `blocks` lists each block with its `firstDifference` or `exportFailure` (at most 10, `blocksOmitted` counts the rest), and `summary` names the first one. The change itself stays applied: TIA imported and compiled it.
 - a one-line `summary`
 - `notCovered`, a reminder that repository work, MCP qualification and the running build are separate questions
+
+`change_status` of a change the worker no longer holds, after a worker restart for example, rebuilds `progress` from the saved journal. It leaves `progress` out while the journal shows `checkpointing`, `applying` or `restoring`, because the outcome of such an attempt is unknown.
 
 `change_status` with `progressOnly: true` reads the progress receipt while a change runs. It reports `currentPhase` with its elapsed time, and a `phaseFingerprint` that changes only when the state or a phase changes. An unchanged fingerprint means there is nothing new to tell the user.
 
@@ -95,6 +98,17 @@ Concise reports keep these apart, for example:
 - "The fix is merged and a new bundle is built, but this Host still runs the earlier build (`runningMatchesDisk` false); restart it to use the fix."
 
 Natively checked on 7 November 2026 (`local.progress.reporting.20261107`).
+
+### Block import content readback
+
+After the compile, `block_import_xml` exports every supplied block again without `DocumentInfo`. It compares each export with the supplied SimaticML and records the result in the readback with role `block-import-content`. One row per block holds `equal`, `firstDifference` or `exportFailure`, and the re-export as `artifact`. The comparison ignores:
+
+- export provenance (`DocumentInfo`)
+- multilingual texts whose texts are all empty, and whitespace inside `ObjectList` containers
+- formatting, attribute order and ID numbering
+- the comments of `Informative` interface members, such as the start information `Initial_Call` and `Remanence` of an OB
+
+TIA writes its own text into those comments when it creates an OB. `Blocks.Import` keeps none of them: not the exported text, not a changed one. It does keep the comment of an ordinary member. This was observed natively for an SCL OB and a LAD OB on 8 December 2026 ([record](../verification/block-import-informative-comments-20261208.md)). The row's `informativeCommentsNotKept` names the members whose supplied comment the import dropped. Everything else must be equal. The `readbackVerified` milestone reports the outcome ([reporting progress](#reporting-progress)), and the readback never fails a change that TIA imported and compiled.
 
 ### Confirmed intent
 

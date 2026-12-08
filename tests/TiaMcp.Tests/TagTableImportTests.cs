@@ -1,5 +1,6 @@
 using System.Xml.Linq;
 using Newtonsoft.Json.Linq;
+using TiaMcp.Core.Engineering;
 using TiaMcp.Openness.V21;
 using TagException = TiaMcp.Openness.V21.BridgeException;
 
@@ -280,6 +281,111 @@ internal static class TagTableImportTests
         Check.Equal("notReached", Readback(failed));
         Check.Equal("notReached", Readback(ChangeMilestoneRules.From("recovery_required", Stages([.. head, "compile_only_requested", "compile_finished", "change_finished_with_failure"]), new JObject { ["compilerSucceeded"] = false })));
         Check.Equal("pending", Readback(prepared));
+        return Task.CompletedTask;
+    }
+
+    // An unequal block_import_xml content readback is its own outcome, named with the block and the first difference, in the
+    // live view, in a journal read after a worker restart, and in the Host's summary.
+    internal static Task BlockImportReadbackMilestones()
+    {
+        static JArray Stages(params string[] s) => new(s);
+        string[] applied = ["prechange_project_saved", "recovery_archive_created", "baseline_compile_finished", "mutation_applied", "compile_finished", "changed_project_saved"];
+        var compiled = new JObject { ["compilerSucceeded"] = true };
+        const string Difference = "/SW.Blocks.OB/AttributeList[0]/Interface[5]/Sections[0]/Section[0]/Member[0]: 1 child elements supplied, 0 exported";
+        static JObject Block(string name, string? difference = null, string? exportFailure = null)
+        {
+            var row = new JObject { ["block"] = name, ["equal"] = difference == null && exportFailure == null };
+            if (difference != null) row["firstDifference"] = difference;
+            if (exportFailure != null) row["exportFailure"] = exportFailure;
+            return row;
+        }
+        static JArray Content(params JObject[] blocks) => new(new JObject
+        {
+            ["role"] = "block-import-content", ["blocks"] = new JArray(blocks.Cast<object>().ToArray()),
+            ["equal"] = blocks.All(b => b.Value<bool>("equal")), ["rule"] = "..."
+        });
+        static JObject Milestone(JObject progress) => (JObject)progress["milestones"]!.Single(m => m.Value<string>("milestone") == "readbackVerified");
+
+        // Equal: the stage decides, nothing is added to the summary.
+        var equal = ChangeMilestoneRules.From("applied", Stages([.. applied, "block_import_content_verified"]), compiled, Content(Block("Main")));
+        Check.Equal("done", Milestone(equal).Value<string>("status"));
+        Check.Equal("The project edit is applied and saved.", equal.Value<string>("summary"));
+
+        // A difference: its own status, the block and its first difference in the milestone and the summary.
+        var differs = ChangeMilestoneRules.From("applied", Stages(applied), compiled, Content(Block("Main", Difference)));
+        var row = Milestone(differs);
+        Check.Equal("differs", row.Value<string>("status"));
+        Check.Equal("Main", row["blocks"]![0]!.Value<string>("block"));
+        Check.Equal(Difference, row["blocks"]![0]!.Value<string>("firstDifference"));
+        Check.Equal(true, row.Value<string>("reason")!.Contains("found a difference in block 'Main': " + Difference, StringComparison.Ordinal));
+        Check.Equal("The project edit is applied and saved. The content readback found a difference in block 'Main': " + Difference + ".", differs.Value<string>("summary"));
+        Check.Equal(true, differs.Value<bool>("projectEditComplete"));
+
+        // An export TIA refused: a different status and wording, nothing claims a difference.
+        var refused = ChangeMilestoneRules.From("applied", Stages(applied), compiled, Content(Block("Main", exportFailure: "The block is inconsistent.")));
+        Check.Equal("exportFailed", Milestone(refused).Value<string>("status"));
+        Check.Equal("The block is inconsistent.", Milestone(refused)["blocks"]![0]!.Value<string>("exportFailure"));
+        Check.Equal(true, refused.Value<string>("summary")!.Contains("could not export block 'Main' (The block is inconsistent.), so its content was not compared.", StringComparison.Ordinal));
+        Check.Equal(false, refused.Value<string>("summary")!.Contains("difference", StringComparison.Ordinal));
+
+        // One block equal, one refused: still exportFailed, naming only the refused block.
+        var partly = ChangeMilestoneRules.From("applied", Stages(applied), compiled, Content(Block("Equal"), Block("Refused", exportFailure: "refused")));
+        Check.Equal("exportFailed", Milestone(partly).Value<string>("status"));
+        Check.Equal("Refused", Milestone(partly)["blocks"]!.Single()!.Value<string>("block"));
+
+        // Both: the difference leads, the refused export is counted.
+        var mixed = ChangeMilestoneRules.From("applied", Stages(applied), compiled, Content(Block("Main", Difference), Block("Other", exportFailure: "refused")));
+        Check.Equal("differs", Milestone(mixed).Value<string>("status"));
+        Check.Equal(2, ((JArray)Milestone(mixed)["blocks"]!).Count);
+        Check.Equal(true, mixed.Value<string>("summary")!.EndsWith(Difference + ". 1 block(s) could not be exported.", StringComparison.Ordinal));
+
+        // Another verified stage of the same change does not hide an unequal content readback.
+        Check.Equal("differs", Milestone(ChangeMilestoneRules.From("applied", Stages([.. applied, "attribute_readback_verified"]), compiled, Content(Block("Main", Difference)))).Value<string>("status"));
+
+        // No readback (compile: false): notRecorded, and its reason no longer speaks of a difference or a refused export.
+        var uncompiled = Milestone(ChangeMilestoneRules.From("applied", Stages("prechange_project_saved", "recovery_archive_created", "mutation_applied", "changed_project_saved"), null));
+        Check.Equal("notRecorded", uncompiled.Value<string>("status"));
+        Check.Equal(true, uncompiled.Value<string>("reason")!.Contains("only after a compile", StringComparison.Ordinal));
+        Check.Equal(false, uncompiled.Value<string>("reason")!.Contains("difference", StringComparison.Ordinal));
+
+        // A change that stopped keeps its step status; the summary does not repeat the readback.
+        var stopped = ChangeMilestoneRules.From("recovery_required", Stages([.. applied[..^1], "change_finished_with_failure"]), compiled, Content(Block("Main", Difference)));
+        Check.Equal("notReached", Milestone(stopped).Value<string>("status"));
+        Check.Equal(false, stopped.Value<string>("summary")!.Contains("content readback", StringComparison.Ordinal));
+
+        // Long texts and many blocks stay below the summary's 1 KiB string bound and 50-item array bound.
+        var many = Enumerable.Range(0, 12).Select(i => Block("B" + i + new string('n', 300), "/SW.Blocks.FB" + new string('x', 5000))).ToArray();
+        var large = ChangeMilestoneRules.From("applied", Stages(applied), compiled, Content(many));
+        Check.Equal(10, ((JArray)Milestone(large)["blocks"]!).Count);
+        Check.Equal(2, Milestone(large).Value<int>("blocksOmitted"));
+        Check.Equal(true, large.Value<string>("summary")!.Length < ChangeResultCompaction.MaxString);
+        Check.Equal(true, Milestone(large).Value<string>("reason")!.Length < ChangeResultCompaction.MaxString);
+        Check.Equal(true, Milestone(large)["blocks"]!.All(b => b.Value<string>("firstDifference")!.Length < ChangeResultCompaction.MaxString && b.Value<string>("block")!.Length < ChangeResultCompaction.MaxString));
+        Check.Equal(true, large.Value<string>("summary")!.Contains("11 more block(s) differ.", StringComparison.Ordinal));
+
+        // change_status after a worker restart reads the journal: the same progress, none for a step the journal shows in flight.
+        var journal = new JObject { ["changeId"] = "c1", ["kind"] = "block_import_xml", ["state"] = "applied", ["stages"] = Stages(applied), ["compile"] = compiled, ["readbacks"] = Content(Block("Main", Difference)) };
+        Check.Equal("differs", Milestone(ChangeMilestoneRules.FromJournal(journal)!).Value<string>("status"));
+        foreach (var inFlight in new[] { "checkpointing", "applying", "restoring" })
+            Check.Equal(null, ChangeMilestoneRules.FromJournal(new JObject { ["state"] = inFlight, ["stages"] = Stages(applied) }));
+        Check.Equal(null, ChangeMilestoneRules.FromJournal(new JObject { ["stages"] = Stages(applied) }));
+        Check.Equal("notReached", Milestone(ChangeMilestoneRules.FromJournal(new JObject { ["state"] = "rolled_back" })!).Value<string>("status"));
+
+        // The Host's summary drops readbacks to a count; the difference survives in progress, for a live view and a journal envelope.
+        foreach (var view in new[]
+        {
+            new JObject { ["changeId"] = "c1", ["state"] = "applied", ["preview"] = new JObject { ["kind"] = "block_import_xml" }, ["progress"] = differs, ["readbacks"] = Content(Block("Main", Difference)) },
+            new JObject { ["changeId"] = "c1", ["journal"] = journal, ["recoveredFromDisk"] = true, ["progress"] = ChangeMilestoneRules.FromJournal(journal) },
+        })
+        {
+            var summary = ChangeResultCompaction.Compact(System.Text.Json.Nodes.JsonNode.Parse(view.ToString()))!;
+            Check.Equal("summary", summary["responseDetail"]!.GetValue<string>());
+            var milestone = summary["progress"]!["milestones"]!.AsArray().Single(m => m!["milestone"]!.GetValue<string>() == "readbackVerified")!;
+            Check.Equal("differs", milestone["status"]!.GetValue<string>());
+            Check.Equal("Main", milestone["blocks"]![0]!["block"]!.GetValue<string>());
+            Check.Equal(Difference, milestone["blocks"]![0]!["firstDifference"]!.GetValue<string>());
+            Check.Equal(true, summary["progress"]!["summary"]!.GetValue<string>().Contains(Difference, StringComparison.Ordinal));
+        }
         return Task.CompletedTask;
     }
 
