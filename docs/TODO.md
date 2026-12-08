@@ -622,10 +622,23 @@ owned-fixture journals only).
   not in `BridgeClient.LongOperations`, so they get `--timeout-seconds` instead of `--long-timeout-seconds`
   ([record](verification/late-reply-settlement-20261208.md#not-covered)). Decide whether they should, then change the
   bridge and the [Host options](guides/deployment.md#host-options).
-- [ ] **Stale cancellation expectations in two harnesses:** `scripts/qualify_reliability.py` (mode `cancel`, and
-  `BridgeFaulted` after a timeout) and the `apply-cancel` case of `scripts/qualify_interruption.py` still expect
+- [x] **Stale cancellation expectations in two harnesses:** `scripts/qualify_reliability.py` (mode `cancel`, and
+  `BridgeFaulted` after a timeout) and the `apply-cancel` case of `scripts/qualify_interruption.py` still expected
   `BridgeFaulted` after an interrupted call; since 7 November (PR 217) the bridge stays usable and answers
-  `PreviousOperationRunning` until the worker finishes. Update them before their next run.
+  `PreviousOperationRunning` until the worker finishes. Done 8 December. The fake-worker modes `eof`,
+  `partial-frame`, `wrong-id`, `malformed` and `kill-worker` were stale too: since 20 November a fresh worker serves
+  the next call. `timeout`/`cancel` now assert the refusals while the test worker holds the request, the settlement by
+  its late reply and the same worker afterwards. The five lost-connection modes assert `outcomeUnknown`, a fresh
+  worker and `ResourceBusy` for the retried write. 11/11 modes pass
+  ([record](verification/session-reliability.md#recorded-local-result--8-december-2026)). `apply-cancel` passed
+  natively on an owned scratch (`artifacts/ic08-report.json`, main checkout): `PreviousOperationRunning` after the
+  cancellation, the admission `outcomeUnknown` once the Host closed, reconciliation from a fresh Host released it
+  (project `verifiedApplied`).
+- [ ] **A lost worker's lease release starts its replacement:** after `WorkerDisconnected`, `ProtocolMismatch` or
+  `InvalidResponse` on `mutation_dispatch`, `ForwardAdmitted`'s `finally` sends `mutation_end`. The faulted bridge
+  then waits up to 5 s for the old worker to exit and starts a fresh worker for it, which refuses the unknown lease
+  (`MutationLeaseRequired`, ignored). Seen in the five lost-connection modes of `qualify_reliability.py`. Decide whether
+  the release should be skipped once the worker that issued the lease is gone.
 - [ ] **Classic decision summary on a live apply:** apply a Classic screen change on an owned RT Advanced fixture and
   compare the default `change_apply` and `change_status` answers with `detail=standard` and `full`.
 
