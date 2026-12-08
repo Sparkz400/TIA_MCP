@@ -127,7 +127,9 @@ The fix is not confirmed against the actual trigger, which did not reproduce her
 - The other readers of the same object links: `call_graph`, `symbol_trace`, `change_impact`, `instance_lookup` and
   the safety reads (`AddAnalysisSources`), `hmi_references` (`HmiCrossReferenceSources`) and the library update edges
   (`AddLibraryUpdateReferenceEdges`) still read `UnderlyingObject` or `ReferencedAs`; the IL guard lists them by name.
-  `call_graph` on `XrBig` and `XrHw` answered in r3 and r5. They are a follow-up in the TODO.
+  `AddAnalysisSources` reads `SourceObject.UnderlyingObject` on every source, member sources included, so these tools
+  carry the same risk on a large global DB. `call_graph` on `XrBig` and `XrHw` answered in r3 and r5, which proves no
+  more than the headless `xref_query` runs did. They are a follow-up in the TODO.
 
 ## Siemens
 
