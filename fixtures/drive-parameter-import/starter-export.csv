@@ -1,0 +1,9 @@
+CF_EXP_DRVGRID_SYMBOL
+Parameter;Parametertext;Offlinewert SERVO_02;Einheit;Offlinewert SERVO_03;Einheit
+p1120[0];Hochlaufzeit;10,5;s;8;s
+p2038;Bitmaske;0010H;;00FFH;
+p840[0];EIN/AUS (AUS1);SERVO_02: r722.0;;SERVO_03: r722.0;
+p2079.3;Steuerwort Bit 3;1;;0;
+r2;Betriebsanzeige;0;;0;
+p1082[0];Maximaldrehzahl;3000;1/min;;1/min
+1234;Ohne Präfix;1;;1;

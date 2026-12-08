@@ -1,0 +1,45 @@
+{
+  "DeviceType": "SINAMICS S120",
+  "FirmwareVersion": "5.2",
+  "DOClass": "CU_S120",
+  "UserDefinedLists": [
+    {
+      "Body": [
+        {
+          "DoNumber": 2,
+          "DoClass": "SERVO",
+          "DoName": "SERVO_02",
+          "ParameterNumber": 1120,
+          "ParameterIndex": "0",
+          "ParameterBit": "",
+          "RootRow": false,
+          "UserDefinedValue": "3"
+        }
+      ]
+    },
+    {
+      "Body": [
+        {
+          "DoNumber": 3,
+          "DoClass": "SERVO",
+          "DoName": "SERVO_03",
+          "ParameterNumber": 1120,
+          "ParameterIndex": "0",
+          "ParameterBit": "",
+          "RootRow": false,
+          "UserDefinedValue": "4"
+        },
+        {
+          "DoNumber": 3,
+          "DoClass": "SERVO",
+          "DoName": "SERVO_03",
+          "ParameterNumber": 1121,
+          "ParameterIndex": "0",
+          "ParameterBit": "",
+          "RootRow": false,
+          "UserDefinedValue": 5.25
+        }
+      ]
+    }
+  ]
+}
