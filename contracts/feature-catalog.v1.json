@@ -6769,6 +6769,91 @@
       ]
     },
     {
+      "featureId": "routine_run",
+      "domain": "changes",
+      "title": "Run an ordered routine of existing change kinds with one final save",
+      "mcpTools": [
+        "routine_run"
+      ],
+      "changeKind": null,
+      "api": {
+        "status": "available",
+        "reasons": [
+          "Orchestration over this repository's change_prepare, change_apply, project_save and tia_session_status; no further Siemens API."
+        ]
+      },
+      "implementation": {
+        "status": "implemented",
+        "limitations": [
+          "contracts/routine.v1.schema.json: 1..200 steps of kinds listed in contracts/change-kinds.v1.json, unique ids (ignoring case), at most 4 MiB; no command, shell or read step; payload members named like passwords, secrets or tokens and absolute file paths outside the artifact directory are refused. Payload content is checked by the worker at change_prepare.",
+          "Each step runs change_prepare (with the Host gates: --enable-safety-changes and the rest) and change_apply with checkpointSave=true, save=false and idempotency key <runId>/<stepId>, sequentially in the one attached session. change_apply's mandatory checkpoint saves the earlier in-memory edits before its recovery archive, so with N applied steps the first N-1 are on disk before the final save; the summary reports each step's persistence.",
+          "continueOnFailure per step or as routine default (false); a failed step whose policy stops the run skips the remaining steps and the final save. RecoveryRequired, ResourceBusy, a recovery_required or unknown apply outcome and other session refusals always stop the run. Nothing is retried or restored automatically.",
+          "save \"once\" ends with one project_save, admitted only in a worker-owned instance (refused before any step in an attached user-owned TIA: use noSave or save \"never\"). One routine at a time per Host; other client calls are not locked out between steps.",
+          "Journal routines/<runId>/journal.jsonl (flushed per record), the exact routine bytes and summary.json are retained. Also the Host verb --routine with --attach/--open, --routine-dry-run, --no-save, --continue-on-failure and --routine-json; exit 0, 1 (failed step, save or session) or 2 (invalid routine or options, contradiction with the session). No --change-directory: steps prepare under <artifacts>/changes."
+        ]
+      },
+      "qualification": {
+        "status": "unverified",
+        "evidenceIds": []
+      },
+      "availability": {
+        "status": "conditional",
+        "reasons": [
+          "Catalog entry is not a current-target authorization or availability result."
+        ]
+      },
+      "prerequisites": [
+        "TIA V21 and authorized Windows user for native operations",
+        "An attached session with the routine's project open; save \"once\" needs a worker-owned instance (tia_start + project_open, or the CLI's --open)",
+        "Each step's own prerequisites, launch options and acknowledgements, as for change_prepare/change_apply"
+      ],
+      "acceptanceCriteria": [
+        "AC-identity",
+        "AC-preview",
+        "AC-recovery",
+        "AC-evidence"
+      ]
+    },
+    {
+      "featureId": "routine_status",
+      "domain": "changes",
+      "title": "Read a retained routine run from its journal",
+      "mcpTools": [
+        "routine_status"
+      ],
+      "changeKind": null,
+      "api": {
+        "status": "available",
+        "reasons": [
+          "Reads the Host's own retained routine journal; no Siemens API."
+        ]
+      },
+      "implementation": {
+        "status": "implemented",
+        "limitations": [
+          "Returns the final summary of a finished run, or for an interrupted run the steps its journal recorded, with a change that was dispatched but not finished marked outcomeUnknown (inspect it with change_status). A cut last journal line is reported, earlier damage refuses.",
+          "Without runId lists the newest runs (1..200). Never resumes, retries or recovers a run."
+        ]
+      },
+      "qualification": {
+        "status": "unverified",
+        "evidenceIds": []
+      },
+      "availability": {
+        "status": "conditional",
+        "reasons": [
+          "Requires a run retained under this Host's artifact directory."
+        ]
+      },
+      "prerequisites": [
+        "Compatible .NET Host and bounded writable artifact storage"
+      ],
+      "acceptanceCriteria": [
+        "AC-recovery",
+        "AC-evidence"
+      ]
+    },
+    {
       "featureId": "simulation_provision_status",
       "domain": "simulation",
       "title": "List provisioning attempts with their stage and the next calls",

@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "name": "nightly-drive-refresh",
+  "description": "A tag table, a tag in it and a drive ramp-up time, saved once at the end.",
+  "project": { "projectName": "Plant", "plcPath": "PLC_1" },
+  "save": "once",
+  "continueOnFailure": false,
+  "steps": [
+    { "id": "table", "kind": "tag_table_create", "payload": { "tagTableName": "RoutineTags" } },
+    { "id": "tag", "kind": "tag_create", "payload": { "tagTableName": "RoutineTags", "name": "RoutineReady", "dataTypeName": "Bool", "logicalAddress": "%M100.0" },
+      "note": "Needs the table of the previous step." },
+    { "id": "ramp", "kind": "drive_parameter_set", "continueOnFailure": true,
+      "payload": { "hardwarePath": "/devices/Drive_1/Drive_1Item", "driveObjectIndex": 0,
+                   "parameters": [ { "name": "p1120", "expected": { "kind": "scalar", "text": "10" }, "value": 12.5 } ] } }
+  ]
+}

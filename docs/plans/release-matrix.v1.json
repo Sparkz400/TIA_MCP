@@ -4,7 +4,7 @@
   "frozenFrom": {
     "catalog": "contracts/feature-catalog.v1.json",
     "catalogVersion": "0.5.5",
-    "catalogSha256": "6438f2fcbf5c269a39389f726024967b96c9d98bb3988a47753b8b549eb4f140",
+    "catalogSha256": "129a3cb1824e5ccc60aad62af113ea45a45c8eeacdaeb778667a5a4229c0ce45",
     "ledger": "docs/plans/release-obligations-20261015.json",
     "ledgerSha256": "5ad6d7bbf56bafce83a0016aaa5e48d0fda369dce536f7e1d1c7ec696ba1146d"
   },
@@ -12,19 +12,19 @@
     21
   ],
   "summary": {
-    "features": 503,
+    "features": 505,
     "support": {
       "descoped": 1,
       "limited": 347,
       "shipped": 116,
       "unavailable_target": 12,
-      "unqualified": 27
+      "unqualified": 29
     },
     "cells": {
       "blocked": 72,
       "bound": 2105,
       "descoped": 3,
-      "open": 87
+      "open": 93
     },
     "openCellsByOwner": {
       "D06": {
@@ -50,6 +50,10 @@
       "D16": {
         "role": "Physical runtime",
         "open": 3
+      },
+      "F03": {
+        "role": "Integration and recovery",
+        "open": 6
       },
       "L02": {
         "role": "Libraries and components",
@@ -662,6 +666,66 @@
           "evidenceIds": [
             "local.platform.lifecycle.20261126"
           ]
+        }
+      ]
+    },
+    {
+      "featureId": "routine_run",
+      "domain": "changes",
+      "mcpTools": [
+        "routine_run"
+      ],
+      "changeKind": null,
+      "support": "unqualified",
+      "owners": [
+        "F03"
+      ],
+      "evidenceIds": [],
+      "cells": [
+        {
+          "gate": "AC-identity",
+          "status": "open",
+          "evidenceIds": []
+        },
+        {
+          "gate": "AC-preview",
+          "status": "open",
+          "evidenceIds": []
+        },
+        {
+          "gate": "AC-recovery",
+          "status": "open",
+          "evidenceIds": []
+        },
+        {
+          "gate": "AC-evidence",
+          "status": "open",
+          "evidenceIds": []
+        }
+      ]
+    },
+    {
+      "featureId": "routine_status",
+      "domain": "changes",
+      "mcpTools": [
+        "routine_status"
+      ],
+      "changeKind": null,
+      "support": "unqualified",
+      "owners": [
+        "F03"
+      ],
+      "evidenceIds": [],
+      "cells": [
+        {
+          "gate": "AC-recovery",
+          "status": "open",
+          "evidenceIds": []
+        },
+        {
+          "gate": "AC-evidence",
+          "status": "open",
+          "evidenceIds": []
         }
       ]
     },
