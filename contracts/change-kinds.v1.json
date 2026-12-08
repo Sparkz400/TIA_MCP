@@ -1464,7 +1464,7 @@
         "patch",
         "items"
       ],
-      "description": "Creates or updates the explicitly declared FB/FC/OB/DB set through a temporary external source, which is deleted again right after generation ([temporary external source](#temporary-external-source)). Existing block languages must be preserved. Absolute references overlapping owned F-I/O refuse before generation because TIA may create implicit safety tags; the lexical scan conservatively includes comments and quoted text. A `patch` edits one SCL/STL code block's generated source by line ([patch a block's source](#patch-a-blocks-source)); `items` carries several sources of one software scope, each generated into its own group, under one checkpoint, compile and rollback ([several sources in one change](#several-sources-in-one-change)).",
+      "description": "Creates or updates the explicitly declared FB/FC/OB/DB set through a temporary external source, which is deleted again right after generation ([temporary external source](#temporary-external-source)). Existing block languages must be preserved. Absolute references overlapping owned F-I/O refuse before generation because TIA may create implicit safety tags; the lexical scan conservatively includes comments and quoted text. A `patch` edits one SCL/STL code block's generated source by line ([patch a block's source](#patch-a-blocks-source)); `items` carries several sources of one software scope, each generated into its own group, under one checkpoint, compile and rollback ([several sources in one change](#several-sources-in-one-change)). An SCL source that declares a reserved word unquoted refuses with `SclReservedIdentifier` ([reserved words](#reserved-words-in-scl-sources)).",
       "source": "docs/guides/engineering-workflows.md#supported-payloads"
     },
     "tag_create": {
@@ -1740,7 +1740,7 @@
         "source",
         "expectedTypeNames"
       ],
-      "description": "SCL source containing only complete `TYPE` declarations, generated through a temporary external source that is deleted again ([temporary external source](#temporary-external-source)).",
+      "description": "SCL source containing only complete `TYPE` declarations, generated through a temporary external source that is deleted again ([temporary external source](#temporary-external-source)). A reserved word declared unquoted refuses with `SclReservedIdentifier` ([reserved words](#reserved-words-in-scl-sources)).",
       "source": "docs/guides/engineering-workflows.md#supported-payloads"
     },
     "umac_role_set": {
