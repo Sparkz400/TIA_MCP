@@ -136,7 +136,9 @@ def qualify_late_reply(client, mode, request_id, arguments, artifacts, case_dir,
     # The bridge collects the late response on the next call, delivers the held lease release and continues on the same worker.
     capabilities = client.tool("tia_capabilities")
     require(capabilities["testDouble"] and capabilities["workerPid"] == committed["pid"], "The bridge did not continue on the same worker")
-    late, cleanup = host_records(client, "bridgeLateResponse"), host_records(client, "bridgeDeferredCleanup")
+    # stderr has its own reader thread: the lines logged during that call may land just after its response.
+    late = wait_for(lambda: host_records(client, "bridgeLateResponse"), "The Host did not log the late response")
+    cleanup = wait_for(lambda: host_records(client, "bridgeDeferredCleanup"), "The Host did not log the held lease release")
     require([(r["operation"], r["succeeded"]) for r in late] == [("mutation_dispatch", True)], "Unexpected late response: " + json.dumps(late))
     require([(r["operation"], r["errorCode"]) for r in cleanup] == [("mutation_end", None)], "Held lease release not delivered: " + json.dumps(cleanup))
     reconcile = require_error(client.raw_tool("engineering_admission_reconcile", {"admissionId": admission_id}), "InvalidOperationState")

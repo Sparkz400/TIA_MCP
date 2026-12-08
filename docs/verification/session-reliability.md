@@ -26,7 +26,7 @@ In the stalled-response and cancellation cases, the test worker holds the reques
 
 MCP cancellation can suppress delivery of the original cancelled response. The cancellation case therefore takes the admission from the Host's durable store and does not assume the cancelled response is delivered. It proves the refusals while the worker holds the request, the single dispatch, and a settlement whose `interruptedCode` is `CancelledOutcomeUnknown`, so a Host timeout cannot pass for the cancellation. The C# `BridgeClient` tests additionally verify the exact `CancelledOutcomeUnknown` exception, active/queued cancellation, serialized requests, bounded framing and protocol validation.
 
-In the five lost-connection cases, the failed call's own lease release (`mutation_end`) is the first request the fresh worker receives. The real worker refuses that unknown lease with `MutationLeaseRequired`, and the Host ignores the refusal. The harness records these requests and asserts that no `mutation_dispatch` reaches the fresh worker. This harness does not exercise an interrupted call whose connection is then lost before the late reply. In that case, the bridge answers `BridgeFaulted` once and then recovers.
+In the five lost-connection cases, the failed call's own lease release (`mutation_end`) is the first request the fresh worker receives. The test worker accepts it. From the source, the real worker would refuse that unknown lease with `MutationLeaseRequired`, which the Host ignores; this was not observed natively. The harness records these requests and asserts that no `mutation_dispatch` reaches the fresh worker. No case produces `BridgeFaulted` any more. That code remains only for an interrupted call whose connection is lost before the late reply, which this harness does not exercise. From `BridgeClient`, the first call after that loss answers `BridgeFaulted`, and the next call starts a fresh worker.
 
 ## Running without TIA
 
@@ -78,7 +78,7 @@ The preceding `artifacts/reliability-first.json` is retained as failed environme
 
 ### Recorded local result — 8 December 2026
 
-The updated harness ran with a Debug Host built from `09d96164` (the late-reply settlement), fake worker only. Two consecutive runs passed **11/11 cases**; the second is `artifacts/rq08/reliability.json` in the main checkout. Before the update, the same Host failed the seven interrupted cases only on the old `BridgeFaulted` expectation. `scripts/test_reliability.py` passes its 15 guard tests. No Siemens API was called.
+The updated harness ran with a Debug Host built from `09d96164` (the late-reply settlement), fake worker only. Two consecutive runs passed **11/11 cases**; the second is `artifacts/rq08/reliability.json` in the main checkout, with its case directories (event logs, results, fake journals) beside it. All 11 cases also passed against the Debug Host of `claude/brave-noether-d751fa` (`cf83bb7e`, admitted writes get the long deadline), with that branch's `--long-timeout-seconds 5` added to the timeout case. Before the update, the same Host failed the seven interrupted cases only on the old `BridgeFaulted` expectation. `scripts/test_reliability.py` passes its 15 guard tests. No Siemens API was called.
 
 ## Actual SSH checkpoint recovery
 
