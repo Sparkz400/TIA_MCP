@@ -287,16 +287,21 @@ partial read is never taken for complete evidence.
 
 On 8 December 2026, on an owned RT Advanced fixture (four screens, two tag tables, one
 with a tag bound to an instance of a PLC UDT), reading both tables took 0.55 to 0.59 s
-(the first call 0.98 s; about 0.4 s of it resolves the HMI) against 1.46 to 1.57 s for
-the full capture in the same TIA. The structured tag returned its connection, PLC tag,
-data type, acquisition cycle and all five member paths. Both artifacts had the
-capture's `contentSha256`, and an unknown or case-mismatched name refused before any
-export. TIA's own export gives the members a name, scaling and start values but no
-link list, so no data type, connection or PLC tag of their own. The tag was imported
-into the open fixture copy and read from there; that import change itself was not
-saved. A capture exports every screen and table and this tool only the tables named,
-so the gap should widen on a large HMI, but RT Comfort/Basic, array tags and large HMIs
-are not measured yet ([TODO](../TODO.md)).
+against 1.46 to 1.57 s for the full capture in the same TIA, about 2.7 times less. Of
+the worker's 0.52 to 0.56 s, the two exports took 0.15 to 0.17 s and resolving the HMI
+the rest; the first call took 0.98 s, 0.80 s of it resolving. The structured tag
+returned its connection, PLC tag, data type, acquisition cycle and all five member
+paths. Both artifacts had the capture's `contentSha256`, and an unknown or
+case-mismatched name refused before any export. TIA's own export gives the members a
+name, scaling and start values but no link list, so no data type, connection or PLC
+tag of their own. The tag got into the fixture through `hmi_classic_import` with
+synthesized members; TIA imported it but added those member attributes, so the change
+ended `recovery_required` with `NativePreservationMismatch` and was never saved. Every
+read above is of the open, unsaved fixture copy. The fixture is too small for
+`maxBytes` to cut anything, so truncation is tested offline only. A capture exports
+every screen and table and this tool only the tables named, so the gap should widen on
+a large HMI, but RT Comfort/Basic, array tags and large HMIs are not measured yet
+([TODO](../TODO.md)).
 
 ### Broken tag references and renames
 
