@@ -219,8 +219,14 @@ def hardware_checks(h, plc, main_names, report, boundaries):
         require(result["guarantees"]["serviceRequested"] is True and "SoftwareContainer" in result["nativeType"], "Unexpected service result: %s" % summary(result))
         return summary(result)
     report["softwareContainer"] = h.stage("object_service_probe SoftwareContainer of the CPU item", software_container)
-    report["serviceNotReported"] = h.stage("object_service_probe DriveObjectContainer on the CPU refuses with ServiceNotReported", lambda: expect_error(
-        h, "object_service_probe", {"selectors": selectors, "serviceType": DRIVE_CONTAINER}, "ServiceNotReported", "not reported"))
+    # A device item's GetServiceInfos lists the services of its class (the CPU lists the drive services too, 9 December),
+    # so a reported, allowlisted type can still be absent: GetService returns null and the probe says ServiceUnavailable.
+    if DRIVE_CONTAINER in services:
+        report["reportedButNull"] = h.stage("object_service_probe DriveObjectContainer, reported by the CPU item, answers ServiceUnavailable", lambda: expect_error(
+            h, "object_service_probe", {"selectors": selectors, "serviceType": DRIVE_CONTAINER}, "ServiceUnavailable", "reported but null"))
+    absent = next(s for s in sorted(ALLOWLIST) if s not in services)
+    report["serviceNotReported"] = h.stage("object_service_probe of an allowlisted service the CPU item does not report refuses with ServiceNotReported",
+                                           lambda: dict(expect_error(h, "object_service_probe", {"selectors": selectors, "serviceType": absent}, "ServiceNotReported", "not reported"), serviceType=absent))
     other = next((s for s in services if s not in ALLOWLIST), None)
     if other:
         report["serviceNotAllowlisted"] = h.stage("object_service_probe of a reported service outside the allowlist refuses with ServiceNotAllowlisted",
@@ -275,7 +281,10 @@ def axis_checks(h, plc, report, boundaries):
     for service in schema_row["services"]:
         if service in ALLOWLIST:
             def probe(service=service):
-                result = h.tool("object_service_probe", {"selectors": selectors, "serviceType": service})
+                error, result = outcome(h, "object_service_probe", {"selectors": selectors, "serviceType": service})
+                if error is not None:  # A reported type the object does not provide answers ServiceUnavailable.
+                    require(error.get("code") == "ServiceUnavailable", "%s: unexpected refusal %s" % (service, error))
+                    return {"code": error["code"], "message": error.get("message")}
                 unmodified(result, service)
                 return summary(result)
             report.setdefault("axisServices", {})[service] = h.stage("object_service_probe %s of the axis" % service.rsplit(".", 1)[1], probe)
