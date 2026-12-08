@@ -48,7 +48,9 @@ SCENARIOS = {
     "library-apply-kill": ("change_apply", "worker", lambda j: j.get("state") == "applying", None),
     "library-restore-kill": ("change_restore", "worker", lambda j: any(r.get("state") == "dispatching"
                              for a in (j.get("recoveryAttempts") or []) for r in a.get("resources", [])), None),
-    # MCP cancellation while the native apply runs: the Host gives up, the worker finishes its call.
+    # MCP cancellation while the native apply runs: the Host gives up and refuses the next call with PreviousOperationRunning
+    # (PR 217). The Host is then closed at once, which drops the pipe before the worker's late reply can settle the admission
+    # (qualify_cancellation.py keeps the Host open for that); the worker finishes alone and a fresh Host reconciles.
     "apply-cancel": ("change_apply", "cancel", lambda j: j.get("state") == "applying", None),
     # Boundaries that must refuse before any admission: a stale preview, a concurrent change from a second Host
     # attached to the same TIA, and an apply after the owned TIA disappeared.
@@ -458,9 +460,14 @@ class Scenario:
         if mode == "cancel":
             client.notify("notifications/cancelled", {"requestId": request, "reason": "Qualification cancellation during apply"})
             following = decoded(client.raw_tool("tia_capabilities")).get("error", {}).get("code")
-            require(following == "BridgeFaulted", "After cancellation the bridge must refuse further calls")
+            require(following == "PreviousOperationRunning", "While the worker still runs the cancelled apply the bridge must refuse the next "
+                    f"call with PreviousOperationRunning, got {following} (an apply that already finished leaves nothing to interrupt)")
             client.close()
-            return {"terminated": None, "cancelled": True, "followingCallError": following, **self.wait_exit(tia_pid)}
+            # Closing the Host dropped the pipe: the admission is outcomeUnknown (lost late reply) or, if the Host was stopped before
+            # it wrote that, still dispatchIntent. A returned one means the reply won the race and nothing was interrupted.
+            states = [a["state"] for a in admissions(self.root, "change_apply")]
+            require(states in (["outcomeUnknown"], ["dispatchIntent"]), f"Expected one unsettled change_apply admission after the close, found {states}")
+            return {"terminated": None, "cancelled": True, "followingCallError": following, "admissionStatesAtClose": states, **self.wait_exit(tia_pid)}
         if mode == "worker":
             terminate_owned_test_worker(workers[0], self.worker)
             tia_exited_alone = not alive(tia_pid)

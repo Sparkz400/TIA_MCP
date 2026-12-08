@@ -2,25 +2,31 @@
 
 `scripts/qualify_reliability.py` exercises the real packaged stdio MCP host against a deliberately faulty named-pipe worker. The default run makes no Siemens API calls. Its dependency-free worker lives in `scripts/native/ReliabilityWorker`; it is a test helper, not a production worker or a replacement for native qualification.
 
-The harness distinguishes an acknowledged operation failure from an interrupted call whose outcome is unknown. It deliberately commits a small durable test journal **before** breaking the connection or losing the response. Every interrupted mutation must appear exactly once in the worker event log. Further calls on the same bridge must return `BridgeFaulted`, without restarting the worker or dispatching the mutation again. A separate fresh MCP host then reads the persisted journal without reapplying the change.
+The harness distinguishes an acknowledged operation failure from an interrupted call whose outcome is unknown. It deliberately commits a small durable test journal **before** breaking the connection or losing the response. Every interrupted mutation must appear exactly once in the worker event log, and the Host must never send it again. A retry of the same `change_apply` is refused before dispatch: with `PreviousOperationRunning` while the worker still holds the request, and with `ResourceBusy` from the unresolved admission once the connection is lost. Each case expects an exact number of worker starts, so a hidden restart fails it. A separate fresh MCP host then reads the persisted journal without reapplying the change.
+
+Until 7 November 2026 (PR 217, an interrupted request keeps running) and 20 November 2026 (a broken pipe no longer ends the session), the bridge faulted after an interrupted call and these cases expected `BridgeFaulted`. They were updated on 8 December 2026, together with the late-reply settlement of an interrupted admission. A Host older than those changes fails the seven interrupted cases.
 
 ## Host boundary matrix
 
 | Case | Expected result |
 | --- | --- |
 | Worker exits before connecting | `WorkerExited`; nothing was sent, so the next call starts a fresh worker (`WorkerExited` again); no mutation dispatched |
-| Worker closes after committing | `WorkerDisconnected`; the durable outcome remains committed |
-| Worker sends an incomplete response then closes | `WorkerDisconnected`; no replay |
-| Wrong response identity | `ProtocolMismatch`; no replay |
-| Malformed response | `InvalidResponse`; no replay |
-| Mutation committed, response stalls | `TimeoutOutcomeUnknown`; same session is terminal |
-| Helper-owned worker forcibly exits after commit | `WorkerDisconnected`; fresh-host journal inspection succeeds |
+| Worker closes after committing | `WorkerDisconnected`; the admission is `outcomeUnknown`. The next call runs on a fresh worker once the old one has exited (`bridgeRecovered`). The same `change_apply` retried there is refused with `ResourceBusy` naming that admission and never dispatched |
+| Worker sends an incomplete response then closes | `WorkerDisconnected`; then as for a closed worker |
+| Wrong response identity | `ProtocolMismatch`; the Host drops the connection; then as for a closed worker |
+| Malformed response | `InvalidResponse`; the Host drops the connection; then as for a closed worker |
+| Mutation committed, response stalls past the Host timeout | `TimeoutOutcomeUnknown`; the admission stays `dispatchIntent` with `awaitingWorkerReply: true`. While the worker holds the request, `tia_capabilities`, the same `change_apply` and `engineering_admission_reconcile` are refused with `PreviousOperationRunning`, and none of them reaches the worker. When the harness releases it, the worker's late reply settles the admission `returned` (`returned.json`) before any further call. The next call then continues on the same worker: the late response is recorded, the held `mutation_end` is delivered, and reconciliation is refused with `InvalidOperationState` |
+| Helper-owned worker forcibly exits after commit | `WorkerDisconnected`; then as for a closed worker; fresh-host journal inspection succeeds |
 | Helper-owned MCP host forcibly exits after commit | Worker observes EOF; fresh-host journal inspection succeeds |
-| MCP request cancellation after commit | Subsequent request sees terminal `BridgeFaulted`; cancelled mutation appears once |
+| MCP request cancellation after commit | As for the stalled response, with `interruptedCode: CancelledOutcomeUnknown` in the Host's settlement record; the cancelled mutation appears once |
 | Worker rejects a block operation normally | `ProtectedBlock`; the session remains usable |
 | MCP stdin closes normally | Host and worker release their connection cleanly |
 
-MCP cancellation can suppress delivery of the original cancelled response. The cancellation case therefore proves the observable subsequent terminal state and durable single-dispatch evidence, rather than assuming a cancelled response must be delivered. The existing C# `BridgeClient` tests additionally verify the exact `CancelledOutcomeUnknown` exception, active/queued cancellation, serialized requests, bounded framing and protocol validation.
+In the stalled-response and cancellation cases, the test worker holds the request until the harness writes a `release` file in the case directory. It then replies with its journal on the intact pipe. In the forced-exit cases, it holds the request until it or the Host is terminated.
+
+MCP cancellation can suppress delivery of the original cancelled response. The cancellation case therefore takes the admission from the Host's durable store and does not assume the cancelled response is delivered. It proves the refusals while the worker holds the request, the single dispatch, and a settlement whose `interruptedCode` is `CancelledOutcomeUnknown`, so a Host timeout cannot pass for the cancellation. The C# `BridgeClient` tests additionally verify the exact `CancelledOutcomeUnknown` exception, active/queued cancellation, serialized requests, bounded framing and protocol validation.
+
+In the five lost-connection cases, the failed call's own lease release (`mutation_end`) is the first request the fresh worker receives. The real worker refuses that unknown lease with `MutationLeaseRequired`, and the Host ignores the refusal. The harness records these requests and asserts that no `mutation_dispatch` reaches the fresh worker. This harness does not exercise an interrupted call whose connection is then lost before the late reply. In that case, the bridge answers `BridgeFaulted` once and then recovers.
 
 ## Running without TIA
 
@@ -31,7 +37,7 @@ python scripts/test_reliability.py
 python scripts/qualify_reliability.py --build-worker --host "C:\bundle\host\TiaMcp.Host.exe" --report artifacts/reliability.json
 ```
 
-`--build-worker` builds only the isolated test helper. It does not build or modify shared host/worker binaries. Without `--host`, the runner uses the recorded v0.3 release bundle in repository artifacts. Use `--modes timeout kill-worker kill-host` to rerun only affected cases. The host must be allowed to create current-user named pipes; a restricted application-container token can prevent the helper from connecting even on the same account. Such a connection failure is a failed qualification run, not a successful no-replay test.
+`--build-worker` builds only the isolated test helper. It does not build or modify shared host/worker binaries. Without `--host`, the runner uses the recorded v0.3 release bundle in repository artifacts. That bundle predates the interrupted-call behavior above and fails its seven cases, so pass a current Host, for example `src/TiaMcp.Host/bin/Debug/net10.0-windows/TiaMcp.Host.exe`. Use `--modes timeout kill-worker kill-host` to rerun only affected cases. The host must be allowed to create current-user named pipes; a restricted application-container token can prevent the helper from connecting even on the same account. Such a connection failure is a failed qualification run, not a successful no-replay test.
 
 ## Native owned-copy qualification
 
@@ -69,6 +75,10 @@ Each run retains a top-level JSON report, individual case results, worker event 
 `artifacts/reliability-native-first.json` records **11/11 actual MCP host fault cases and all 10 recorded native lifecycle/recovery steps passing** against the stable `tia-mcp-v21_20261008_064849_e96b6805` bundle. Both owned checkpoint retrievals and the observer attachment test completed; the source archive SHA-256 remained unchanged. The separate pure guard suite has **15 passing tests**.
 
 The preceding `artifacts/reliability-first.json` is retained as failed environment evidence: the restricted application-container token prevented current-user pipe connections. The successful run used the normal Windows token. These local results do not qualify a VM or any network interruption scenario.
+
+### Recorded local result — 8 December 2026
+
+The updated harness ran with a Debug Host built from `09d96164` (the late-reply settlement), fake worker only. Two consecutive runs passed **11/11 cases**; the second is `artifacts/rq08/reliability.json` in the main checkout. Before the update, the same Host failed the seven interrupted cases only on the old `BridgeFaulted` expectation. `scripts/test_reliability.py` passes its 15 guard tests. No Siemens API was called.
 
 ## Actual SSH checkpoint recovery
 
