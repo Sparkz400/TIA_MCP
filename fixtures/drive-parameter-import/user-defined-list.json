@@ -1,0 +1,92 @@
+{
+  "DeviceType": "SINAMICS G120C PN",
+  "FirmwareVersion": "V4.7.14",
+  "DOClass": "SERVO",
+  "UserDefinedLists": [
+    {
+      "Name": "Commissioning",
+      "Body": [
+        {
+          "DoNumber": 1,
+          "DoClass": "SERVO",
+          "DoName": "Drive_1",
+          "ParameterNumber": 1120,
+          "ParameterIndex": "",
+          "ParameterBit": "",
+          "RootRow": true,
+          "UserDefinedValue": ""
+        },
+        {
+          "DoNumber": 1,
+          "DoClass": "SERVO",
+          "DoName": "Drive_1",
+          "ParameterNumber": 1120,
+          "ParameterIndex": "0",
+          "ParameterBit": "",
+          "RootRow": false,
+          "UserDefinedValue": "12,5"
+        },
+        {
+          "DoNumber": 1,
+          "DoClass": "SERVO",
+          "DoName": "Drive_1",
+          "ParameterNumber": 1120,
+          "ParameterIndex": "1",
+          "ParameterBit": "",
+          "RootRow": false,
+          "UserDefinedValue": "11"
+        },
+        {
+          "DoNumber": 1,
+          "DoClass": "SERVO",
+          "DoName": "Drive_1",
+          "ParameterNumber": "2000",
+          "ParameterIndex": null,
+          "ParameterBit": null,
+          "RootRow": true,
+          "UserDefinedValue": "1500.0"
+        },
+        {
+          "DoNumber": 1,
+          "DoClass": "SERVO",
+          "DoName": "Drive_1",
+          "ParameterNumber": 2079,
+          "ParameterIndex": "",
+          "ParameterBit": "3",
+          "RootRow": false,
+          "UserDefinedValue": "1"
+        },
+        {
+          "DoNumber": 1,
+          "DoClass": "SERVO",
+          "DoName": "Drive_1",
+          "ParameterNumber": 1121,
+          "ParameterIndex": "0",
+          "ParameterBit": "",
+          "RootRow": false,
+          "UserDefinedValue": ""
+        },
+        {
+          "DoNumber": 1,
+          "DoClass": "SERVO",
+          "DoName": "Drive_1",
+          "ParameterNumber": 840,
+          "ParameterIndex": "0",
+          "ParameterBit": "",
+          "RootRow": false,
+          "UserDefinedValue": "Drive_1: r2090.0"
+        },
+        {
+          "DoNumber": 1,
+          "DoClass": "SERVO",
+          "DoName": "Drive_1",
+          "ParameterNumber": "x12",
+          "ParameterIndex": "",
+          "ParameterBit": "",
+          "RootRow": false,
+          "UserDefinedValue": "3"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,114 @@
+{
+  "schemaVersion": "drive-parameter-import-preview.v1",
+  "source": {
+    "artifactRef": "upload:golden",
+    "fileName": "compare-drives-single-axis.csv",
+    "sha256": "043e3ede75206dff6c2b19c11283df5cc65efe9db73394ba8cdccb25f6350291",
+    "bytes": 211
+  },
+  "format": "compareDrivesCsv",
+  "encoding": "utf-8",
+  "separator": ",",
+  "zipEntry": null,
+  "starterMarker": null,
+  "metadata": {
+    "deviceType": null,
+    "firmwareVersion": null,
+    "doClass": null,
+    "note": "File metadata is supplied text, never drive identity; a target pre-check compares it as a warning only."
+  },
+  "axes": [
+    {
+      "name": "Drive_1",
+      "kind": "value",
+      "column": "Value (Drive_1)",
+      "unitColumn": "Unit (Drive_1)"
+    }
+  ],
+  "selectedAxis": {
+    "name": "Drive_1",
+    "kind": "value",
+    "column": "Value (Drive_1)",
+    "unitColumn": "Unit (Drive_1)"
+  },
+  "summary": {
+    "dataRows": 4,
+    "importedRows": 4,
+    "skippedRows": 0,
+    "blankLines": 1,
+    "skipCategories": {},
+    "maxBytes": 8388608,
+    "maxRows": 100000
+  },
+  "truncated": false,
+  "truncatedAtRow": null,
+  "digest": "d543d92d2f44bdeaf1f6d8e50fbdc9a22b8081949822f41966d4e295680588a1",
+  "offset": 0,
+  "maxItems": 500,
+  "totalRows": 4,
+  "totalSkipped": 0,
+  "nextOffset": null,
+  "rows": [
+    {
+      "name": "p1120[0]",
+      "number": 1120,
+      "index": 0,
+      "bit": null,
+      "value": "2.5",
+      "valueKind": "decimal",
+      "rawValue": "2,5",
+      "normalization": "decimalComma",
+      "sourceRow": 2,
+      "sourceColumn": "Value (Drive_1)",
+      "unit": "s",
+      "axis": "Drive_1"
+    },
+    {
+      "name": "p1121[0]",
+      "number": 1121,
+      "index": 0,
+      "bit": null,
+      "value": "3",
+      "valueKind": "integer",
+      "rawValue": "3",
+      "normalization": null,
+      "sourceRow": 3,
+      "sourceColumn": "Value (Drive_1)",
+      "unit": "s",
+      "axis": "Drive_1"
+    },
+    {
+      "name": "p1001[0]",
+      "number": 1001,
+      "index": 0,
+      "bit": null,
+      "value": "100",
+      "valueKind": "integer",
+      "rawValue": "100",
+      "normalization": null,
+      "sourceRow": 4,
+      "sourceColumn": "Value (Drive_1)",
+      "unit": "rpm",
+      "axis": "Drive_1"
+    },
+    {
+      "name": "p2000",
+      "number": 2000,
+      "index": null,
+      "bit": null,
+      "value": "1500.0",
+      "valueKind": "decimal",
+      "rawValue": "1500.0",
+      "normalization": null,
+      "sourceRow": 6,
+      "sourceColumn": "Value (Drive_1)",
+      "unit": "rpm",
+      "axis": "Drive_1"
+    }
+  ],
+  "skipped": [],
+  "warnings": [],
+  "nativeWrite": false,
+  "valuesValidated": false,
+  "note": "Parsing is not validation and not a native write. Values are file text; only a target pre-check reads the drive, and only change_prepare/change_apply of drive_parameter_set writes."
+}

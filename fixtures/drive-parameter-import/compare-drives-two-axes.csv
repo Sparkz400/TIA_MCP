@@ -1,0 +1,16 @@
+﻿Number;Parameter text;Reference value (Axis_Ref);Reference unit (Axis_Ref);Value (Axis_A);Unit (Axis_A);Value (Axis_B);Unit (Axis_B)
+;Setpoint channel;;;;;;
+1120[0];Ramp-function generator ramp-up time;10,000;s;12,5;s;8,000;s
+r2;Drive operating display;31;;31;;31;
+1121[0];Ramp-function generator ramp-down time;10;s;;s;5;s
+1135[0];OFF3 ramp-down time;;;;;;
+2103[0].1;Acknowledge faults bit 1;0;;1;;0;
+840[0];ON/OFF (OFF1);r722.0;;Axis_A: r2090.0;;r2090.0;
+1082[0];"Maximum speed; limit ""n_max""";1500;rpm;"1450,5";rpm;1500;rpm
+XYZ;Not a parameter;1;;1;;1;
+1080[0];Minimum speed;0;rpm;15;rpm;0;rpm
+1080[0];Minimum speed;0;rpm;15;rpm;0;rpm
+1800[0];Pulse frequency setpoint;4;kHz;4;kHz;4;kHz
+1800[0];Pulse frequency setpoint;4;kHz;8;kHz;4;kHz
+Number;Parameter text;Reference value (Axis_Ref);Reference unit (Axis_Ref);Value (Axis_A);Unit (Axis_A);Value (Axis_B);Unit (Axis_B)
+1001[0];Fixed speed setpoint 1;0;rpm;-1,5E+02;rpm;0;rpm
