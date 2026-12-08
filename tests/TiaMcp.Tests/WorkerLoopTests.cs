@@ -67,6 +67,14 @@ namespace TiaMcp.Tests
             Check.Equal(false, WorkerLoop.ShouldCollect("bridge_info", ref light));
             Check.Equal(true, WorkerLoop.ShouldCollect("project_inventory", ref light));
             Check.Equal(0, light);
+            // mutation_begin leaves its collection to the dispatch or end that follows it, and does not count as a light call.
+            Check.Equal(false, WorkerLoop.ShouldCollect("session_status", ref light));
+            Check.Equal(false, WorkerLoop.ShouldCollect("mutation_begin", ref light));
+            Check.Equal(1, light);
+            Check.Equal(true, WorkerLoop.ShouldCollect("mutation_dispatch", ref light));
+            Check.Equal(false, WorkerLoop.ShouldCollect("mutation_begin", ref light));
+            Check.Equal(true, WorkerLoop.ShouldCollect("mutation_end", ref light));
+            Check.Equal(0, light);
             return Task.CompletedTask;
         }
 
