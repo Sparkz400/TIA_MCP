@@ -6097,6 +6097,26 @@
         "Null totals (a truncated library walk, an incomplete hmi_references scope, the project_snapshot_search hit cap) are not provoked natively; they are covered offline.",
         "Host-side pagers are covered by the offline Host harnesses only."
       ]
+    },
+    {
+      "id": "local.routine.20261208",
+      "status": "passed",
+      "profile": {
+        "tiaVersion": 21,
+        "machine": "DESKTOP-8ANVMF8",
+        "sourceCommit": "7075fd488f08b7da1dbcffa82af66ec623df480f",
+        "passedScope": "scripts/qualify_routine.py on Debug builds of 7075fd48 in one owned TIA V21 scratch (CPU 1511-1 PN) with a SINAMICS G120C PN (OrderNumber:6SL3210-1KE21-3AF1/4.7.14): routine_run of tag_table_create, tag_create and drive_parameter_set p1120[0], each with its own changeId and key runId/stepId, then one project_save (saved, project unmodified afterwards; steps 1 and 2 persisted by the next step's checkpoint, step 3 by the final save), change_status applied, keys in each change journal, readbacks and routine_status equal to the run; a failing middle step (ParameterNotFound) with continueOnFailure true continued and saved once, with false halted, skipped the last step and the save and left the first step unsaved; a dry run prepared only; a drive_observe step (InvalidRoutine) and a project not open (RoutineProjectMismatch) were refused before any step. TiaMcp.Host.exe --routine --open: exit 0 with one save, exit 1 on a failing required step without a save (the detach discarded the applied step), exit 2 on an invalid routine without a worker; the reopened project showed the CLI's saved state."
+      },
+      "artifacts": [
+        "evidence/local.routine.20261208.json",
+        "docs/verification/routine-20261208.md"
+      ],
+      "limitations": [
+        "The routines use tag_table_create, tag_create and drive_parameter_set only; other change kinds run through the same change_prepare/change_apply path but were not exercised in a routine.",
+        "The failing step fails at change_prepare (ParameterNotFound). A step failing during change_apply and a Host or worker crash during a run are covered by offline tests only.",
+        "The CLI ran against a worker-owned instance (--open); --attach to a user-owned TIA is covered by offline tests only.",
+        "Offline engineering only; no online values, download or RAM-to-ROM."
+      ]
     }
   ],
   "features": [
@@ -6793,8 +6813,10 @@
         ]
       },
       "qualification": {
-        "status": "unverified",
-        "evidenceIds": []
+        "status": "verified",
+        "evidenceIds": [
+          "local.routine.20261208"
+        ]
       },
       "availability": {
         "status": "conditional",
@@ -6836,8 +6858,10 @@
         ]
       },
       "qualification": {
-        "status": "unverified",
-        "evidenceIds": []
+        "status": "verified",
+        "evidenceIds": [
+          "local.routine.20261208"
+        ]
       },
       "availability": {
         "status": "conditional",

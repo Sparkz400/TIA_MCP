@@ -297,8 +297,8 @@
     },
     {
       "path": "contracts/feature-catalog.v1.json",
-      "sha256": "129a3cb1824e5ccc60aad62af113ea45a45c8eeacdaeb778667a5a4229c0ce45",
-      "bytes": 2003409
+      "sha256": "7a80724f32a5b5d47eb0af94c855b6d26e0d530e1e2e3a7788d510e0e3071a09",
+      "bytes": 2005601
     },
     {
       "path": "contracts/fixture-manifest.schema.json",
@@ -146146,7 +146146,16 @@
       ],
       "schemaBindings": [],
       "schemaReview": "unresolved",
-      "evidenceRefs": [],
+      "evidenceRefs": [
+        {
+          "id": "local.routine.20261208",
+          "profileSha256": "969206fc1bf8614ebf11f4ebbe1b0408e28d983030bc9a425d0a944e74be7269",
+          "artifacts": [
+            "evidence/local.routine.20261208.json",
+            "docs/verification/routine-20261208.md"
+          ]
+        }
+      ],
       "reviewState": "partial",
       "gaps": [
         "Transitive receiver/overload resolution is not proven; unknown source/schema changes invalidate all feature bindings.",
@@ -146227,7 +146236,16 @@
       ],
       "schemaBindings": [],
       "schemaReview": "unresolved",
-      "evidenceRefs": [],
+      "evidenceRefs": [
+        {
+          "id": "local.routine.20261208",
+          "profileSha256": "969206fc1bf8614ebf11f4ebbe1b0408e28d983030bc9a425d0a944e74be7269",
+          "artifacts": [
+            "evidence/local.routine.20261208.json",
+            "docs/verification/routine-20261208.md"
+          ]
+        }
+      ],
       "reviewState": "partial",
       "gaps": [
         "Transitive receiver/overload resolution is not proven; unknown source/schema changes invalidate all feature bindings.",
@@ -157554,6 +157572,11 @@
       "sha256": "21838de6774f413575981d8e8036ccb3f6b03aee62217b95cd9d194907318b76"
     },
     {
+      "path": "docs/verification/routine-20261208.md",
+      "state": "observed",
+      "sha256": "5b9e2d75a2f63fd3380523a9d098f093df83603c2338c8aa2ba62ba48ae4e87d"
+    },
+    {
       "path": "docs/verification/testsuite-application-20261030.md",
       "state": "observed",
       "sha256": "660dcb066bf79657004b3377444db85813facb755e4a587c88a034bd90d55329"
@@ -158637,6 +158660,11 @@
       "path": "evidence/local.reviews.20261024.json",
       "state": "observed",
       "sha256": "d62a359b0463abcdf2ce2b3a54b4ba492368c6b900ac8842fbaac3610c637cc0"
+    },
+    {
+      "path": "evidence/local.routine.20261208.json",
+      "state": "observed",
+      "sha256": "d4f52ab62bde4569c5df7091d3ed3a7d6b9c69bf6b9cb6461e41b862323e160c"
     },
     {
       "path": "evidence/local.runtime.frozen.20261024.json",
@@ -160070,6 +160098,10 @@
     {
       "id": "local.reviews.20261024",
       "profileSha256": "c86c85871f443223a9aea4a868db995ae482f6341168ae39fc0382099dc2ad1d"
+    },
+    {
+      "id": "local.routine.20261208",
+      "profileSha256": "969206fc1bf8614ebf11f4ebbe1b0408e28d983030bc9a425d0a944e74be7269"
     },
     {
       "id": "local.runtime.frozen.20261024",

@@ -4,7 +4,7 @@
   "frozenFrom": {
     "catalog": "contracts/feature-catalog.v1.json",
     "catalogVersion": "0.5.5",
-    "catalogSha256": "129a3cb1824e5ccc60aad62af113ea45a45c8eeacdaeb778667a5a4229c0ce45",
+    "catalogSha256": "7a80724f32a5b5d47eb0af94c855b6d26e0d530e1e2e3a7788d510e0e3071a09",
     "ledger": "docs/plans/release-obligations-20261015.json",
     "ledgerSha256": "5ad6d7bbf56bafce83a0016aaa5e48d0fda369dce536f7e1d1c7ec696ba1146d"
   },
@@ -16,15 +16,15 @@
     "support": {
       "descoped": 1,
       "limited": 347,
-      "shipped": 116,
+      "shipped": 118,
       "unavailable_target": 12,
-      "unqualified": 29
+      "unqualified": 27
     },
     "cells": {
       "blocked": 72,
-      "bound": 2105,
+      "bound": 2111,
       "descoped": 3,
-      "open": 93
+      "open": 87
     },
     "openCellsByOwner": {
       "D06": {
@@ -50,10 +50,6 @@
       "D16": {
         "role": "Physical runtime",
         "open": 3
-      },
-      "F03": {
-        "role": "Integration and recovery",
-        "open": 6
       },
       "L02": {
         "role": "Libraries and components",
@@ -676,31 +672,41 @@
         "routine_run"
       ],
       "changeKind": null,
-      "support": "unqualified",
+      "support": "shipped",
       "owners": [
         "F03"
       ],
-      "evidenceIds": [],
+      "evidenceIds": [
+        "local.routine.20261208"
+      ],
       "cells": [
         {
           "gate": "AC-identity",
-          "status": "open",
-          "evidenceIds": []
+          "status": "bound",
+          "evidenceIds": [
+            "local.routine.20261208"
+          ]
         },
         {
           "gate": "AC-preview",
-          "status": "open",
-          "evidenceIds": []
+          "status": "bound",
+          "evidenceIds": [
+            "local.routine.20261208"
+          ]
         },
         {
           "gate": "AC-recovery",
-          "status": "open",
-          "evidenceIds": []
+          "status": "bound",
+          "evidenceIds": [
+            "local.routine.20261208"
+          ]
         },
         {
           "gate": "AC-evidence",
-          "status": "open",
-          "evidenceIds": []
+          "status": "bound",
+          "evidenceIds": [
+            "local.routine.20261208"
+          ]
         }
       ]
     },
@@ -711,21 +717,27 @@
         "routine_status"
       ],
       "changeKind": null,
-      "support": "unqualified",
+      "support": "shipped",
       "owners": [
         "F03"
       ],
-      "evidenceIds": [],
+      "evidenceIds": [
+        "local.routine.20261208"
+      ],
       "cells": [
         {
           "gate": "AC-recovery",
-          "status": "open",
-          "evidenceIds": []
+          "status": "bound",
+          "evidenceIds": [
+            "local.routine.20261208"
+          ]
         },
         {
           "gate": "AC-evidence",
-          "status": "open",
-          "evidenceIds": []
+          "status": "bound",
+          "evidenceIds": [
+            "local.routine.20261208"
+          ]
         }
       ]
     },
@@ -31811,6 +31823,25 @@
         {
           "path": "evidence/local.reviews.20261024.json",
           "sha256": "d62a359b0463abcdf2ce2b3a54b4ba492368c6b900ac8842fbaac3610c637cc0"
+        }
+      ],
+      "notRetained": []
+    },
+    {
+      "id": "local.routine.20261208",
+      "status": "passed",
+      "profile": {
+        "tiaVersion": 21
+      },
+      "sourceCommit": "7075fd488f08b7da1dbcffa82af66ec623df480f",
+      "retained": [
+        {
+          "path": "evidence/local.routine.20261208.json",
+          "sha256": "d4f52ab62bde4569c5df7091d3ed3a7d6b9c69bf6b9cb6461e41b862323e160c"
+        },
+        {
+          "path": "docs/verification/routine-20261208.md",
+          "sha256": "5b9e2d75a2f63fd3380523a9d098f093df83603c2338c8aa2ba62ba48ae4e87d"
         }
       ],
       "notRetained": []
