@@ -558,36 +558,65 @@ the code, offline tests only; the causes below are hypotheses until the native c
 
 On a field project, `xref_query` with `blockName` set to a large global DB with nested UDT members and `maxItems:400` but no `memberPath` returned `EngineeringError` with
 `Siemens.Engineering.NonRecoverableException`, and the TIA Portal process ended. Nothing was lost: the project had
-been saved before. Six seconds earlier the same DB with `memberPath` had answered normally. Both routes make the same
-native `GetCrossReferences(CrossReferenceFilter.AllObjects)` call (`OpennessSession.cs`, the xref query), so the crash
-is either in the walk of `AddSources` (it reads `UnderlyingObject` and `ReferencedAs` on every source, reference and
-location; the `memberPath` walk does not read the same properties) or in a second native query on the same block
-shortly after the first. That is a hypothesis, not yet checked.
+been saved before. Six seconds earlier the same DB with `memberPath` had answered normally. TIA's own diagnostic
+report names the cause: the whole-query walk (`AddSources`) read `SourceObject.UnderlyingObject` of a source, and
+TIA's cross-reference service failed inside that getter (`ArgumentNullException`, passed on as
+`NonRecoverableException`). Fixed on 8 December: both walks read text properties only, and the IL guard refuses the
+object-link reads in the worker outside three listed readers
+([record](verification/xref-whole-db-20261208.md)). Reaches the live Host only after `Package.ps1` and the elevated
+`Setup-TiaMcp.ps1`.
 
-- [ ] **Reproduce on an owned fixture:** a global DB with nested UDTs and a few hundred users; run `xref_query`
-  without `memberPath` twice, then with `memberPath`, with and without a pause in between. Record which call ends
-  TIA. If it is the walk, drop the `UnderlyingObject`/`ReferencedAs` reads from `AddSources` (or read them only on
-  request) and retest.
-- [ ] **Guard until then:** decide whether `xref_query` on a DB target without `memberPath` warns, refuses above a
-  member count, or keeps a smaller default `maxItems`. A crash ends the user's TIA session, so a refusal with a hint
-  to pass `memberPath` is cheaper than the crash.
+- [ ] **Reproduce on an owned fixture:** done headless on 8 December without a crash: a global DB with nested UDTs
+  and 300 users, whole queries twice, with `memberPath`, with and without a pause, up to `maxItems` 2000, members
+  added and removed in the session, bit slices, `HW_IOSYSTEM`/`HW_SUBMODULE`/`TON_TIME` members; 741 member sources
+  read `UnderlyingObject` as `null` without an exception ([record](verification/xref-whole-db-20261208.md)). Still
+  open: the same sequence in a Portal with user interface (the field Portal had one), and a member bounded by a
+  constant (`Array[1.."N"] of "UDT"`). If one of them ends TIA on a worker built before 8 December, rerun it on the
+  current worker to confirm the fix.
+- [x] **Guard:** decided on 8 December: no refusal or smaller default by member count. The field crash came within
+  400 rows, while one owned query read 741 object-less sources without failing, so a count does not separate a safe
+  query from a crashing one. The guard is the removal of the read plus `WorkerSafetyGuard.VerifyCrossReferenceObjectReads`
+  (`--verify-worker`, offline tests). The whole-query note now says that the budget runs out among unused members and
+  to pass `memberPath`.
+- [ ] **The other readers of the same object links:** `AddAnalysisSources` (`call_graph`, `symbol_trace`,
+  `change_impact`, `instance_lookup`, the safety reads), `HmiCrossReferenceSources` (`hmi_references`) and
+  `AddLibraryUpdateReferenceEdges` still read `UnderlyingObject` or `ReferencedAs`; the IL guard lists them by name.
+  Check for each whether it can resolve the object it needs from the native text instead, or read the link only on
+  the DB or block source (which has an engineering object), and shrink the guard's list. `call_graph` on the fixture
+  DBs answered headless.
+- [ ] **`Declaration` rows in `memberPath` results:** a UDT-typed member lists its UDT as a reference with access
+  `Declaration`. The filter counts that row as `container` (`Unit.Cell.Speed`) or `exact` (`Unit`), although it is
+  the type, not a user. Leave it out of `matchCounts` or give it its own `memberMatch`, with an offline test.
+- [ ] **Whole-DB budget spent on unused members:** V21 lists every member of a global DB as a source, used or not, so
+  a whole query on a large DB returns unused array elements until `maxItems` runs out (2,000 rows reached
+  `Inputs.Sensors[22]` of the fixture, none of the later members). Decide whether the whole query should skip member
+  sources without references in the budget, or list them only as a count.
 - [x] **memberPath on nested UDT members:** in the same session `memberPath:"IN.Sensors"` on that DB returned no
   match of any kind, although blocks of the project write members below it. Fixed offline on 7 December with the
   array-element false negative below (same cause: the walk quoted V21's qualified source names again);
-  `CrossReferenceMemberFilterTests` covers members two levels deep. Native confirmation is the item below.
+  `CrossReferenceMemberFilterTests` covers members two levels deep. Found natively on the branch build of 8 December; the merged-build run is the item below.
 - [ ] **memberPath false negative on array elements (7 December), native confirmation:** on a field project,
   `memberPath` `Bit[44..49]`, `Bit[50..53]` and `Bit` on a small global DB with `Bit : Array of Bool` returned 0 rows
-  with `complete: true`, although several FCs write those bits. A whole-DB query on the same small DB showed the
-  shape: member sources named with their full symbolic text (`"DB".Bit` below the DB source, `"DB".Bit[45]` below
-  the array source, path ending in the array) and an empty `referencedAsName`. Fixed offline: qualified source names
-  are used as they are, and an empty result is complete only when a native source names the member
-  (`incompleteReason` `memberNotSeen`, `unparsedNativeText`, `truncated`). Still to do on an owned scratch project
-  with the V21 worker built from this change: a global DB with a Bool array and a two-level UDT member, an SCL FC
-  writing `Bit[45]` and `Bit[46]` by constant index, one writing `Bit[#i]`, and one passing the whole array. Expect
-  `exact` for `Bit[45]`, `Bit[44..49]` and `Bit`, `indirect` and `wholeArray` rows, nothing for `Bit[50..53]` with
-  `complete: true`, and `memberNotSeen` for a misspelled member. Record what V21 puts in `referencedAsName`, which
-  this fix leaves deciding when it is not empty but which no native run has shown filled. Reaches the live Host only
-  after `Package.ps1` and the elevated `Setup-TiaMcp.ps1`.
+  with `complete: true`, although several FCs write those bits. Fixed offline: qualified source names are used as
+  they are, and an empty result is complete only when a native source names the member (`incompleteReason`
+  `memberNotSeen`, `unparsedNativeText`, `truncated`). A run on the branch build of 8 December met every expectation
+  below and found `referencedAsName` empty on every location
+  ([record](verification/xref-whole-db-20261208.md#memberpath-on-array-elements-and-nested-members-fixed-worker-m2)).
+  Still to do once on the merged build, on an owned scratch project only: build the fixture with
+  `python -u scripts/probe_xref_whole_db.py build --artifacts <short dir>` (global DB `XrBits` with `Bit` and
+  `Spot : Array[0..63] of Bool` and `Unit : "XrUnit"`; `XrConst` writes `Bit[45]`, `Bit[46]`, `Spot[45]`, `Spot[46]`
+  and `Unit.Cell.Speed`; `XrVar` writes `Bit[#i]`; `XrWhole` passes `Bit` whole), then the `member` phase on a copy of
+  the saved project. Expected (`exact`/`indirect`/`wholeArray`/`container`): `Bit[45]` 1/1/1/0, `Bit[44..49]` 2/1/1/0,
+  `Bit` 4/0/0/0, `Bit[50..53]` 0/1/1/0 and `Spot[50..53]` 0/0/0/0 with `complete: true`, `Spot[44..49]` 2/0/0/0,
+  `Bitt` `complete: false` with `memberNotSeen`, `Unit.Cell.Speed` 1/0/0/1. The `Declaration` rows are the item
+  above.
+- [ ] **Native check of the crash fix on the merged build:** `--verify-worker` passes on the merged worker. Then, on a
+  copy of the same fixture project, in one owned Portal: `python -u scripts/probe_xref_whole_db.py run --artifacts
+  <short dir> --project <copy> --steps "member:Inputs.Sensors,sleep:6,whole,whole,whole:2000,apply:hw,db:XrHw,whole:2000"`.
+  Expected: every step answers and the Portal stays up; whole `XrBig` with `maxItems` 400 lists 141 sources and 130
+  references, with 2000 it lists 742 sources and 629 references, truncated at `"XrBig".Inputs.Sensors[22].History[*]`;
+  `XrHw` lists 41 sources and 14 references; no row carries `hasEngineeringObject` or `hasReferencedAsObject`.
+  Keep artifact directories short: TIA refuses project paths over 143 characters.
 
 ## Change apply time on a field project (7 December)
 
