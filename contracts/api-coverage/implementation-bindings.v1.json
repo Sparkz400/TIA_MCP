@@ -297,8 +297,8 @@
     },
     {
       "path": "contracts/feature-catalog.v1.json",
-      "sha256": "6438f2fcbf5c269a39389f726024967b96c9d98bb3988a47753b8b549eb4f140",
-      "bytes": 1998906
+      "sha256": "bcd0d77febbe1d230f9eee3a9e9b9656292415e7d9a92767d9df2911ab52c561",
+      "bytes": 2002762
     },
     {
       "path": "contracts/fixture-manifest.schema.json",
@@ -129815,6 +129815,13 @@
           ]
         },
         {
+          "id": "local.bridge.late-settlement.20261208",
+          "profileSha256": "5cebde2813465eb748e07242734e9c7eeb68931880f643eb6155713217682424",
+          "artifacts": [
+            "evidence/local.bridge.late-settlement.20261208.json"
+          ]
+        },
+        {
           "id": "local.safety.drive-tags.20261107",
           "profileSha256": "2f994d3c35e65fd7bfc311d02d73508708074d960d8e952936d68f9adad7fc4f",
           "artifacts": [
@@ -134790,6 +134797,13 @@
           "profileSha256": "d817b47df1ee488a8dccaf0702d8ea127ed27f8e6990bcfe6b8c63521bfa8b7c",
           "artifacts": [
             "evidence/local.bridge.cancellation.20261107.json"
+          ]
+        },
+        {
+          "id": "local.bridge.late-settlement.20261208",
+          "profileSha256": "5cebde2813465eb748e07242734e9c7eeb68931880f643eb6155713217682424",
+          "artifacts": [
+            "evidence/local.bridge.late-settlement.20261208.json"
           ]
         }
       ],
@@ -153759,6 +153773,11 @@
       "sha256": "3aa2e2c4788e14ebd29c01e5cad89804c7f13cfc49083a7272b04ab285a9f57c"
     },
     {
+      "path": "evidence/local.bridge.late-settlement.20261208.json",
+      "state": "observed",
+      "sha256": "206dab9c75edb68530ad1136b9598ced0be23bcd53d3cb323a250527b614525e"
+    },
+    {
       "path": "evidence/local.catalog.20261024.json",
       "state": "observed",
       "sha256": "a9fda326ba917fe5ba9f2acf6db952fec9cfb0dda5bbaf0618f492379e1bfdf6"
@@ -155395,6 +155414,10 @@
     {
       "id": "local.bridge.cancellation.20261107",
       "profileSha256": "d817b47df1ee488a8dccaf0702d8ea127ed27f8e6990bcfe6b8c63521bfa8b7c"
+    },
+    {
+      "id": "local.bridge.late-settlement.20261208",
+      "profileSha256": "5cebde2813465eb748e07242734e9c7eeb68931880f643eb6155713217682424"
     },
     {
       "id": "local.catalog.20261024",
