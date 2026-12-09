@@ -4,7 +4,7 @@
   "frozenFrom": {
     "catalog": "contracts/feature-catalog.v1.json",
     "catalogVersion": "0.5.5",
-    "catalogSha256": "f9b4bb99f6c8bfc39365ed51b72e279cd93a7ad7fbfd5ac0bd67b02aea4bc19d",
+    "catalogSha256": "dc26435e1500b13ac03aa264b62a503e12404150a33dc9b581b454acbdf9842f",
     "ledger": "docs/plans/release-obligations-20261015.json",
     "ledgerSha256": "5ad6d7bbf56bafce83a0016aaa5e48d0fda369dce536f7e1d1c7ec696ba1146d"
   },
@@ -12,19 +12,19 @@
     21
   ],
   "summary": {
-    "features": 531,
+    "features": 533,
     "support": {
       "descoped": 1,
       "limited": 363,
       "shipped": 119,
       "unavailable_target": 12,
-      "unqualified": 36
+      "unqualified": 38
     },
     "cells": {
       "blocked": 72,
       "bound": 2190,
       "descoped": 3,
-      "open": 111
+      "open": 117
     },
     "openCellsByOwner": {
       "D06": {
@@ -37,7 +37,7 @@
       },
       "D10": {
         "role": "Drives",
-        "open": 27
+        "open": 33
       },
       "D12": {
         "role": "Security and web",
@@ -26980,6 +26980,67 @@
             "local.drives.index.20261101",
             "local.drives.index-status.20261101"
           ]
+        }
+      ]
+    },
+    {
+      "featureId": "drive_advanced_parameters_probe",
+      "domain": "drives",
+      "mcpTools": [
+        "drive_advanced_parameters_probe"
+      ],
+      "changeKind": null,
+      "support": "unqualified",
+      "owners": [
+        "D10"
+      ],
+      "evidenceIds": [],
+      "cells": [
+        {
+          "gate": "AC-identity",
+          "status": "open",
+          "evidenceIds": []
+        },
+        {
+          "gate": "AC-completeness",
+          "status": "open",
+          "evidenceIds": []
+        },
+        {
+          "gate": "AC-evidence",
+          "status": "open",
+          "evidenceIds": []
+        }
+      ]
+    },
+    {
+      "featureId": "drives.non_public.advanced_parameters",
+      "domain": "drives",
+      "mcpTools": [
+        "drive_observe",
+        "drive_advanced_parameters_probe"
+      ],
+      "changeKind": null,
+      "support": "unqualified",
+      "owners": [
+        "D10"
+      ],
+      "evidenceIds": [],
+      "cells": [
+        {
+          "gate": "AC-identity",
+          "status": "open",
+          "evidenceIds": []
+        },
+        {
+          "gate": "AC-completeness",
+          "status": "open",
+          "evidenceIds": []
+        },
+        {
+          "gate": "AC-evidence",
+          "status": "open",
+          "evidenceIds": []
         }
       ]
     },
