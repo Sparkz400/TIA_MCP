@@ -206,8 +206,8 @@ records; they were not re-run on those days.
 
 ### G-007: Project motor and encoder data on a SINAMICS G120C
 
-- **Status:** acknowledged (2026-12-09): to be clarified in a separate support request
-- **Siemens reply (2026-12-09):** Needs a closer look; Siemens asks whether the calls are made at the right place. We asked for a separate request and will send the exact call path and a code sample there.
+- **Status:** acknowledged (2026-12-09): awaiting Siemens' check
+- **Siemens reply (2026-12-09):** Needs a closer look; Siemens asks whether the calls are made at the right place. Our answer of 2026-12-09 gave the call path (offline, read-only `HardwareProjection.GetCurrentMotorConfiguration` and `GetCurrentEncoderConfiguration` on the drive object; the same calls read motor data sets 0 and 1 on a G220) and asked for a support statement if the G120C is not supported.
 - **Area:** Drives
 - **Found:** 2026-11-08, TIA Portal V21, `Siemens.Engineering.Startdrive` (`Siemens.Engineering.MC.Drives.DFI.HardwareProjection`)
 - **Missing:** Motor and encoder projection for a SINAMICS G120C PN (6SL3210-1KE21-3AF1,
@@ -232,8 +232,8 @@ records; they were not re-run on those days.
 
 ### G-008: Load a safety program into PLCSIM Advanced through the generated memory card
 
-- **Status:** acknowledged (2026-12-09): to be clarified in a separate support request
-- **Siemens reply (2026-12-09):** A direct download through Openness is deliberately blocked for safety. For PLCSIM Advanced, Siemens points to a download to the card reader (file system) through Openness and copying its content into the instance. That is the route recorded under Evidence, and it fails with the safety download error; we asked for a separate request to clarify it.
+- **Status:** acknowledged (2026-12-09): route questioned
+- **Siemens reply (2026-12-09):** A direct download through Openness is deliberately blocked for safety. For PLCSIM Advanced, Siemens points to a download to the card reader (file system) through Openness and copying its content into the instance. That is the route recorded under Evidence, and it fails with the safety download error; our answer of 2026-12-09 reported that and asked whether there is another route for F-CPUs, or for a separate request.
 - **Area:** Safety
 - **Found:** 2026-11-01, TIA Portal V21, `Siemens.Engineering` (`Siemens.Engineering.Download.DownloadProvider`), PLCSIM Advanced V8
 - **Missing:** A route that loads an F-CPU's safety program into a simulated CPU.
@@ -299,7 +299,7 @@ records; they were not re-run on those days.
 ### G-010: Force values on a PLC or a simulated PLC
 
 - **Status:** acknowledged (2026-12-09): new requirement requested
-- **Siemens reply (2026-12-09):** To be filed as a new requirement. Siemens asks for the role and the use case with its benefit; our answer was drafted 2026-12-09 (see [Submissions](#submissions)).
+- **Siemens reply (2026-12-09):** To be filed as a new requirement. Siemens asks for the role and the use case with its benefit; our answer was sent 2026-12-09 (see [Submissions](#submissions)).
 - **Area:** PLC
 - **Found:** 2026-10-30, TIA Portal V21 Openness, PLCSIM Advanced V8 Runtime API, S7-1500 Web API, S7-1500 OPC UA server
 - **Missing:** Any member that starts or stops forcing of a PLC address. Writes are
@@ -372,8 +372,8 @@ records; they were not re-run on those days.
 
 ### G-012: Compile PLC software completely ("rebuild all")
 
-- **Status:** acknowledged (2026-12-09): question from Siemens
-- **Siemens reply (2026-12-09):** Siemens asks what need there is to compile everything instead of the changes only. Our answer (complete warning reports for reviews and releases) was drafted 2026-12-09 (see [Submissions](#submissions)).
+- **Status:** acknowledged (2026-12-09): Siemens question answered
+- **Siemens reply (2026-12-09):** Siemens asks what need there is to compile everything instead of the changes only. Our answer (complete warning reports for reviews and releases) was sent 2026-12-09 (see [Submissions](#submissions)).
 - **Area:** PLC compile
 - **Found:** 2026-11-30, TIA Portal V21, `Siemens.Engineering.Base`
 - **Missing:** A complete compile of PLC software. `ICompilable.Compile()` is the only
@@ -447,7 +447,7 @@ records; they were not re-run on those days.
 ### G-014: Calculate motor and controller data of a drive offline
 
 - **Status:** acknowledged (2026-12-09): new requirement requested
-- **Siemens reply (2026-12-09):** To be filed as a new requirement with role and use case; our answer was drafted 2026-12-09 (see [Submissions](#submissions)).
+- **Siemens reply (2026-12-09):** To be filed as a new requirement with role and use case; our answer was sent 2026-12-09 (see [Submissions](#submissions)).
 - **Area:** Drives
 - **Found:** 2026-12-01, TIA Portal V21 with SINAMICS Startdrive V21, `Siemens.Engineering.Startdrive`
 - **Missing:** A call that runs Startdrive's offline "calculate controller data"
@@ -504,7 +504,7 @@ records; they were not re-run on those days.
 ### G-015: Compile the safety program on its own
 
 - **Status:** acknowledged (2026-12-09)
-- **Siemens reply (2026-12-09):** F-blocks can be compiled through Openness (a safety login is required); the collective F-signatures can be read through Openness from V21. We asked which member compiles F-blocks, since none was found in the V21 metadata ([TODO](../TODO.md#siemens-reply-to-the-openness-gap-submission-9-december)).
+- **Siemens reply (2026-12-09):** F-blocks can be compiled through Openness (a safety login is required); the collective F-signatures can be read through Openness from V21. This means the safety program compiles with the normal `ICompilable.Compile()` after a safety login, as this project already does; F-blocks are not compiled one by one. No follow-up question was asked. What stays open is a compile of the safety program without the standard program; if the editor does not offer that either ([TODO](../TODO.md#siemens-reply-to-the-openness-gap-submission-9-december)), withdraw this entry.
 - **Area:** Safety
 - **Found:** 2026-12-01, TIA Portal V21, `Siemens.Engineering.Safety`, `Siemens.Engineering.Base`
 - **Missing:** A way to compile only the safety program of an F-CPU and to read its
@@ -586,7 +586,7 @@ records; they were not re-run on those days.
 ### G-017: Read and write the drive parameters of a SIMATIC MICRO-DRIVE F-TM ServoDrive
 
 - **Status:** acknowledged (2026-12-09): new requirement requested
-- **Siemens reply (2026-12-09):** To be filed as a new requirement with role and use case; our answer was drafted 2026-12-09 (see [Submissions](#submissions)).
+- **Siemens reply (2026-12-09):** To be filed as a new requirement with role and use case; our answer was sent 2026-12-09 (see [Submissions](#submissions)).
 - **Area:** Drives (ET 200SP technology module)
 - **Found:** 2026-12-01, TIA Portal V21 with Startdrive, `Siemens.Engineering.Base`, `Siemens.Engineering.Startdrive`
 - **Missing:** Any public access to the drive parameters of the ET 200SP SIMATIC MICRO-DRIVE
@@ -637,4 +637,4 @@ records; they were not re-run on those days.
 | Date | Sent to | Entries | Reference / reply |
 |---|---|---|---|
 | by 2026-12-03 | Siemens support request (feature-request PDF) | G-001 to G-015, G-017 (16) | Submitted; no reference recorded |
-| 2026-12-09 | Reply from Siemens technical support with the product manager's answers | G-001 to G-015, G-017 (16) | Answers recorded per entry. Siemens asked for role and use case of G-010, G-012, G-014 and G-017; our answer, with separate requests asked for G-007 and G-008, drafted 2026-12-09, not yet recorded as sent |
+| 2026-12-09 | Reply from Siemens technical support with the product manager's answers | G-001 to G-015, G-017 (16) | Answers recorded per entry. Siemens asked for role and use case of G-010, G-012, G-014 and G-017; our answer with role and use case, the G-007 call path and the G-008 route question was sent 2026-12-09 |
