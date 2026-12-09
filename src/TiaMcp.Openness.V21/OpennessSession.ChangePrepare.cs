@@ -45,6 +45,7 @@ namespace TiaMcp.Openness.V21
             // hardware_port_connect handles its own items (a cabling list, PnTopologyRules): the shared batch takes one software scope.
             // The drive activation kinds preflight their own items (DriveActivationRules).
             if (change.Kind != "hardware_port_connect" && change.Kind != DriveActivationRules.ActivationKind && change.Kind != DriveActivationRules.FunctionKind
+                && change.Kind != DriveSafetyChecksumRules.Kind // preflights its own items (DriveSafetyChecksumRules)
                 && ChangeBatchRules.IsBatch(change.Kind, change.Payload)) return PrepareChangeBatch(change, project);
             var payload = change.Payload;
             var preview = new JObject { ["effects"] = new JArray(), ["warnings"] = new JArray() };
@@ -350,6 +351,9 @@ namespace TiaMcp.Openness.V21
                 case "drive_activation_set":
                 case "drive_function_in_use_set":
                     PrepareDriveActivationKind(change, project, preview);
+                    break;
+                case "drive_safety_checksum_recalculate":
+                    PrepareDriveSafetyChecksum(change, project, preview);
                     break;
                 case "certificate_create":
                 case "certificate_import":

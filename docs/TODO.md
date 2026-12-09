@@ -663,6 +663,25 @@ the compile because its drive control runs in isochronous mode (`local.drives.de
 - [ ] **Copies of a source on an IO system through a second IO connector (shared device):** refused today; decide
   whether a copy should repeat that assignment.
 
+## Safety Integrated checksum recalculation (9 December, #353)
+
+`drive_safety_checksum_recalculate` calls Startdrive's public `SafetyCommissioning.UpdateCheckSums()` on
+third-generation drive objects behind `--enable-safety-changes`
+([drives](guides/drives.md#recalculate-safety-integrated-checksums-drive_safety_checksum_recalculate),
+[record](verification/drive-safety-checksum-20261208.md)). The checksum route exists; it is a feature, not an Openness
+gap, and gets no register entry. [G-014](reference/openness-gaps.md#g-014-calculate-motor-and-controller-data-of-a-drive-offline)
+(the motor and controller data calculation) stays open: this kind calculates no motor data.
+
+- [ ] **A drive with configured Safety Integrated functions:** natively the call returned `true` on G220, S210, S200
+  and S220 drives whose safety functions were never configured, and no parameter changed. Qualify on a copy of a
+  project whose third-generation drive has configured safety functions (configured in the Startdrive editor; the
+  public API offers no route) and record which checksum parameters change; until then the checksum set
+  (`DriveSafetyChecksumRules.ChecksumNumbers`) is pinned by parameter text, not by an observed change.
+- [ ] **G120C PN and SafetyCommissioning:** the G120C PN answers `SafetyCommissioning` with an object, and the owned
+  TIA ended during or after two previews that read it (other runs lost TIA without such a read, so the cause is open).
+  The kind no longer reads it on drive objects without `FunctionInUse`. Find out on an isolated TIA whether reading
+  it there ends the process, and what `UpdateCheckSums()` does on a second-generation drive.
+
 ## Audit follow-ups (25 November)
 
 A check of the repository, the installed server and CI on 25 November. Fixed the same day, offline tests only: the

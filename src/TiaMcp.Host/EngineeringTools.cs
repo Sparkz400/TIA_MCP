@@ -341,6 +341,8 @@ public sealed partial class TiaTools
     }
 
     private static bool IsSafetyWrite(string kind, JsonElement payload) => kind is "safety_import_xml" or "safety_fparameter_set" or "safety_drive_tags" or "safety_fio_status_block_generate"
+        // Recalculating a drive's Safety Integrated checksums changes its safety data, so it is gated like a safety write (#353).
+        || kind is "drive_safety_checksum_recalculate"
         // Every generic safety edit is asked for with safetyAcknowledged: a tag_set that renames or moves a safety-program tag, an F-module
         // address change through hardware_address_set, and an F-block change through
         // graphical_operand_set, graphical_network_patch, graphical_network_insert, call_parameter_set, block_import_xml or block_delete.
