@@ -434,7 +434,7 @@
     "drive_safety_checksum_recalculate": {
       "featureId": "change.drive_safety_checksum_recalculate",
       "title": "Recalculate the offline Safety Integrated checksums of drive objects (recalculation only, not commissioning or acceptance)",
-      "qualification": "unverified",
+      "qualification": "verified",
       "documented": true,
       "payload": "`hardwarePath` plus `driveObjectNumber` or `driveObjectIndex`, optional `emptyAcknowledged`; or `items` (1..32 such rows, no drive object twice) beside the optional `emptyAcknowledged`",
       "fields": [

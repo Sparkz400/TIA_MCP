@@ -82,8 +82,8 @@
     },
     {
       "path": "contracts/change-kinds.v1.json",
-      "sha256": "a59fb1ee977b4a6d706dfd55c31cf8ead7866ff2728482f1ea601cb2e2b7621c",
-      "bytes": 113834
+      "sha256": "d9210cc1e760db2e0b7ffaea34dfcaa235c93c24f5e48bda0d843f65e774c1dd",
+      "bytes": 113832
     },
     {
       "path": "contracts/change-payloads.v1.schema.json",
@@ -302,8 +302,8 @@
     },
     {
       "path": "contracts/feature-catalog.v1.json",
-      "sha256": "448b88700f06f5ecaaf96df4d3c398a97c91601b77be8904838187aba4d064ee",
-      "bytes": 2056080
+      "sha256": "967642f6a73dc78ffa85967a171b074d8007fc60f1fa154462b34971b7b73cc5",
+      "bytes": 2060010
     },
     {
       "path": "contracts/fixture-manifest.schema.json",
@@ -129453,7 +129453,15 @@
       ],
       "schemaBindings": [],
       "schemaReview": "unresolved",
-      "evidenceRefs": [],
+      "evidenceRefs": [
+        {
+          "id": "local.drives.safety-checksum.20261208",
+          "profileSha256": "fee9b1dce2142ecda0ab92334c90f6acc959e43215f52cc043aac1c28ca970c5",
+          "artifacts": [
+            "evidence/local.drives.safety-checksum.20261208.json"
+          ]
+        }
+      ],
       "reviewState": "partial",
       "gaps": [
         "Transitive receiver/overload resolution is not proven; unknown source/schema changes invalidate all feature bindings.",
@@ -160551,6 +160559,11 @@
       "sha256": "04ecd11b7a9581451818e1f08ec50bf0ff2bed78e49c78ef09b43ba9fe0ad232"
     },
     {
+      "path": "evidence/local.drives.safety-checksum.20261208.json",
+      "state": "observed",
+      "sha256": "e1f9032ac0f2bfd910f35148e512c71e2ba11f4fd4e3a878287755417ce4942d"
+    },
+    {
       "path": "evidence/local.drives.servo-calls.20261107.json",
       "state": "observed",
       "sha256": "830754d4c26498a5b872f6562ce89b5e068d48922725cf2b15ae287c16fc34e3"
@@ -162195,6 +162208,10 @@
     {
       "id": "local.drives.probe.20261030",
       "profileSha256": "13897a38fa6cd81281613af53057718e5e035aadb29ccacde7de54be03adc466"
+    },
+    {
+      "id": "local.drives.safety-checksum.20261208",
+      "profileSha256": "fee9b1dce2142ecda0ab92334c90f6acc959e43215f52cc043aac1c28ca970c5"
     },
     {
       "id": "local.drives.servo-calls.20261107",

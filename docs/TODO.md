@@ -672,11 +672,11 @@ third-generation drive objects behind `--enable-safety-changes`
 gap, and gets no register entry. [G-014](reference/openness-gaps.md#g-014-calculate-motor-and-controller-data-of-a-drive-offline)
 (the motor and controller data calculation) stays open: this kind calculates no motor data.
 
-- [ ] **A drive with configured Safety Integrated functions:** natively the call returned `true` on G220, S210, S200
-  and S220 drives whose safety functions were never configured, and no parameter changed. Qualify on a copy of a
-  project whose third-generation drive has configured safety functions (configured in the Startdrive editor; the
-  public API offers no route) and record which checksum parameters change; until then the checksum set
-  (`DriveSafetyChecksumRules.ChecksumNumbers`) is pinned by parameter text, not by an observed change.
+- [ ] **A drive with configured Safety Integrated functions:** natively the call returned `true` and changed nothing on
+  catalog G220, S210, S200 and S220 drives, and changed exactly p9729, p9799, p9829 and p9899 on an S210 whose
+  safety enable p9604 a qualification build had set. Qualify on a copy of a project whose third-generation drive has
+  configured safety functions (monitoring functions, F-DI, PROFIsafe) and record which checksum parameters change;
+  the rest of `DriveSafetyChecksumRules.ChecksumNumbers` is pinned by parameter text only.
 - [ ] **G120C PN and SafetyCommissioning:** the G120C PN answers `SafetyCommissioning` with an object, and the owned
   TIA ended during or after two previews that read it (other runs lost TIA without such a read, so the cause is open).
   The kind no longer reads it on drive objects without `FunctionInUse`. Find out on an isolated TIA whether reading
@@ -838,7 +838,7 @@ scripts/CI clean-up). Nothing here was qualified natively: the changes are cover
 
 ### Open matrix rows by owner
 
-Catalog `0.5.5` (the matrix's `frozenFrom.catalogVersion`, read on 26 November): 91 open cells in 28 `unqualified` rows, each row under its first owner (the matrix summary counts a shared row once per owner, so it also lists X08 with 9, L02 with 3 and L06 with 3); the matrix has 2,151 bound, 72 blocked and 3 descoped cells (the descoped cells were deferred until 25 November). Blocked rows are not listed, the descoped row is under [deferred rows](#deferred-rows). The blocker named is the one the catalog records (availability and limitations). The 29 October runs are in the [verification record](verification/native-reruns-20261029.md). Counted from `docs/plans/release-matrix.v1.json` by script on 26 November, after the [native runs of 26 November](verification/native-runs-20261126.md) bound 25 cells (the rows added from 14 to 20 November had none before); the 10 November reconciliation (catalog `0.4.180`, 28 open cells in 6 rows) is superseded by the rows added since, none of them with catalog evidence.
+Catalog `0.5.5` (the matrix's `frozenFrom.catalogVersion`, read on 26 November): 91 open cells in 28 `unqualified` rows, each row under its first owner (the matrix summary counts a shared row once per owner, so it also lists X08 with 9, L02 with 3 and L06 with 3); the matrix has 2,157 bound, 72 blocked and 3 descoped cells (the descoped cells were deferred until 25 November). Blocked rows are not listed, the descoped row is under [deferred rows](#deferred-rows). The blocker named is the one the catalog records (availability and limitations). The 29 October runs are in the [verification record](verification/native-reruns-20261029.md). Counted from `docs/plans/release-matrix.v1.json` by script on 26 November, after the [native runs of 26 November](verification/native-runs-20261126.md) bound 25 cells (the rows added from 14 to 20 November had none before); the 10 November reconciliation (catalog `0.4.180`, 28 open cells in 6 rows) is superseded by the rows added since, none of them with catalog evidence.
 
 | Owner | Open cells | Rows | Blocker |
 | --- | --- | --- | --- |
