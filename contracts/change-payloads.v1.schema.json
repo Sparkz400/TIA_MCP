@@ -29,6 +29,7 @@
   "db_snapshot_load_actual",
   "device_compile",
   "drive_motor_configure",
+  "drive_parameter_connect",
   "drive_parameter_copy",
   "drive_parameter_set",
   "drive_telegram_set",
@@ -2576,6 +2577,281 @@
      "items"
     ]
    }
+  },
+  "drive_parameter_connect": {
+   "description": "BICO write and reconnect (OpennessSession.DriveBico.cs, DriveBicoRules.cs): one row { target, source } or 1..64 rows in items; no target twice. Every row is checked before the first write; readback compares the reference identity.",
+   "oneOf": [
+    {
+     "type": "object",
+     "properties": {
+      "target": {
+       "allOf": [
+        {
+         "$ref": "#/$defs/common.driveObject"
+        }
+       ],
+       "type": "object",
+       "properties": {
+        "hardwarePath": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 4096,
+         "description": "hardwarePath from drive_observe."
+        },
+        "driveObjectNumber": {
+         "type": "integer"
+        },
+        "driveObjectIndex": {
+         "type": "integer"
+        },
+        "name": {
+         "type": "string",
+         "pattern": "^[pc][0-9]{1,5}(\\[[0-9]{1,5}\\])?(\\.[0-9]{1,2})?$",
+         "description": "Target BICO sink, an adjustable parameter of DriveObject.Parameters exactly as drive_observe names it: p840[0], p1055[0], or c1055[0] (a command data set parameter of a G220)."
+        }
+       },
+       "required": [
+        "hardwarePath",
+        "name"
+       ],
+       "additionalProperties": false
+      },
+      "source": {
+       "description": "A source parameter (interconnection), { constant } (a fixed value; 0 or 1 for a binector input) or { disconnect: true } (the constant 0 on a target that holds an interconnection).",
+       "oneOf": [
+        {
+         "allOf": [
+          {
+           "$ref": "#/$defs/common.driveObject"
+          }
+         ],
+         "type": "object",
+         "properties": {
+          "hardwarePath": {
+           "type": "string",
+           "minLength": 1,
+           "maxLength": 4096,
+           "description": "hardwarePath from drive_observe."
+          },
+          "driveObjectNumber": {
+           "type": "integer"
+          },
+          "driveObjectIndex": {
+           "type": "integer"
+          },
+          "name": {
+           "type": "string",
+           "pattern": "^[prc][0-9]{1,5}(\\[[0-9]{1,5}\\])?(\\.[0-9]{1,2})?$",
+           "description": "Source parameter of DriveObject.Parameters on the same device, exactly as drive_observe names it: r722.0, r2090.3, r2050[0].7."
+          }
+         },
+         "required": [
+          "hardwarePath",
+          "name"
+         ],
+         "additionalProperties": false
+        },
+        {
+         "type": "object",
+         "properties": {
+          "constant": {
+           "type": "number"
+          }
+         },
+         "required": [
+          "constant"
+         ],
+         "additionalProperties": false
+        },
+        {
+         "type": "object",
+         "properties": {
+          "disconnect": {
+           "const": true
+          }
+         },
+         "required": [
+          "disconnect"
+         ],
+         "additionalProperties": false
+        }
+       ]
+      }
+     },
+     "required": [
+      "target",
+      "source"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "items": {
+       "type": "array",
+       "minItems": 1,
+       "maxItems": 64,
+       "items": {
+        "type": "object",
+        "properties": {
+         "target": {
+          "allOf": [
+           {
+            "$ref": "#/$defs/common.driveObject"
+           }
+          ],
+          "type": "object",
+          "properties": {
+           "hardwarePath": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096,
+            "description": "hardwarePath from drive_observe."
+           },
+           "driveObjectNumber": {
+            "type": "integer"
+           },
+           "driveObjectIndex": {
+            "type": "integer"
+           },
+           "name": {
+            "type": "string",
+            "pattern": "^[pc][0-9]{1,5}(\\[[0-9]{1,5}\\])?(\\.[0-9]{1,2})?$",
+            "description": "Target BICO sink, an adjustable parameter of DriveObject.Parameters exactly as drive_observe names it: p840[0], p1055[0], or c1055[0] (a command data set parameter of a G220)."
+           }
+          },
+          "required": [
+           "hardwarePath",
+           "name"
+          ],
+          "additionalProperties": false
+         },
+         "source": {
+          "description": "A source parameter (interconnection), { constant } (a fixed value; 0 or 1 for a binector input) or { disconnect: true } (the constant 0 on a target that holds an interconnection).",
+          "oneOf": [
+           {
+            "allOf": [
+             {
+              "$ref": "#/$defs/common.driveObject"
+             }
+            ],
+            "type": "object",
+            "properties": {
+             "hardwarePath": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096,
+              "description": "hardwarePath from drive_observe."
+             },
+             "driveObjectNumber": {
+              "type": "integer"
+             },
+             "driveObjectIndex": {
+              "type": "integer"
+             },
+             "name": {
+              "type": "string",
+              "pattern": "^[prc][0-9]{1,5}(\\[[0-9]{1,5}\\])?(\\.[0-9]{1,2})?$",
+              "description": "Source parameter of DriveObject.Parameters on the same device, exactly as drive_observe names it: r722.0, r2090.3, r2050[0].7."
+             }
+            },
+            "required": [
+             "hardwarePath",
+             "name"
+            ],
+            "additionalProperties": false
+           },
+           {
+            "type": "object",
+            "properties": {
+             "constant": {
+              "type": "number"
+             }
+            },
+            "required": [
+             "constant"
+            ],
+            "additionalProperties": false
+           },
+           {
+            "type": "object",
+            "properties": {
+             "disconnect": {
+              "const": true
+             }
+            },
+            "required": [
+             "disconnect"
+            ],
+            "additionalProperties": false
+           }
+          ]
+         }
+        },
+        "required": [
+         "target",
+         "source"
+        ],
+        "additionalProperties": false
+       }
+      }
+     },
+     "required": [
+      "items"
+     ],
+     "additionalProperties": false
+    }
+   ],
+   "examples": [
+    {
+     "target": {
+      "hardwarePath": "/projects/Fixture/devices/DriveA/items/DriveAItem",
+      "driveObjectIndex": 0,
+      "name": "p1055[0]"
+     },
+     "source": {
+      "hardwarePath": "/projects/Fixture/devices/DriveA/items/DriveAItem",
+      "driveObjectIndex": 0,
+      "name": "r722.3"
+     }
+    },
+    {
+     "items": [
+      {
+       "target": {
+        "hardwarePath": "/projects/Fixture/devices/DriveA/items/DriveAItem",
+        "driveObjectIndex": 0,
+        "name": "p2103[0]"
+       },
+       "source": {
+        "hardwarePath": "/projects/Fixture/devices/DriveB/items/DriveBItem",
+        "driveObjectIndex": 0,
+        "name": "r722.2"
+       }
+      },
+      {
+       "target": {
+        "hardwarePath": "/projects/Fixture/devices/DriveA/items/DriveAItem",
+        "driveObjectIndex": 0,
+        "name": "p1056[0]"
+       },
+       "source": {
+        "constant": 1
+       }
+      },
+      {
+       "target": {
+        "hardwarePath": "/projects/Fixture/devices/DriveB/items/DriveBItem",
+        "driveObjectIndex": 0,
+        "name": "p1035[0]"
+       },
+       "source": {
+        "disconnect": true
+       }
+      }
+     ]
+    }
+   ]
   },
   "drive_parameter_copy": {
    "type": "object",

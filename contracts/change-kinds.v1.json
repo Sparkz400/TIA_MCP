@@ -355,6 +355,26 @@
       "qualification": "verified",
       "documented": false
     },
+    "drive_parameter_connect": {
+      "featureId": "change.drive_parameter_connect",
+      "title": "Connect, set or remove BICO interconnections of offline drive parameters",
+      "qualification": "unverified",
+      "documented": true,
+      "payload": "`target` (`hardwarePath`, `driveObjectNumber` or `driveObjectIndex`, `name` such as `p1055[0]` or `c1055[0]`) and `source` (the same with an r- or p-parameter such as `r722.3`, `{ \"constant\": n }` or `{ \"disconnect\": true }`), or 1..64 such rows in `items`",
+      "fields": [
+        "target",
+        "hardwarePath",
+        "driveObjectNumber",
+        "driveObjectIndex",
+        "name",
+        "p1055",
+        "c1055",
+        "source",
+        "items"
+      ],
+      "description": "Requires Startdrive. Writes BICO interconnections, constants or disconnections on offline drive objects of one device per row; every row is preflighted (exact names in `DriveObject.Parameters`, protected and safety numbers as target, source or current source, the target's `Value` access, same device, constant type and limits) before the first write; readback compares the reference identity, not display text. See [drives](drives.md#connect-bico-interconnections-drive_parameter_connect).",
+      "source": "docs/guides/engineering-workflows.md#supported-payloads"
+    },
     "drive_parameter_copy": {
       "featureId": "change.drive_parameter_copy",
       "title": "Copy motor data and controller parameters from a reference drive object to other drive objects",

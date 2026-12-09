@@ -689,6 +689,7 @@ count += SafetyEditChecks.Run();
 count += SafetyIoChecks.Run();
 count += DriveObjectChecks.Run();
 count += DriveMotorDataChecks.Run();
+count += DriveBicoChecks.Run();
 count += SafetyDriveGuardChecks.Run();
 count += ChangeArgumentsChecks.Run();
 count += ProfileRowPathChecks.Run();

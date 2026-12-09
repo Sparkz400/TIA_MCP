@@ -28787,6 +28787,58 @@
       ]
     },
     {
+      "featureId": "change.drive_parameter_connect",
+      "domain": "drives",
+      "title": "Connect, set or remove BICO interconnections of offline drive parameters",
+      "mcpTools": [
+        "change_prepare",
+        "change_apply",
+        "change_status",
+        "change_restore"
+      ],
+      "changeKind": "drive_parameter_connect",
+      "api": {
+        "status": "available",
+        "reasons": [
+          "V21 Startdrive Openness offline write (documented BICO example): DriveObject.Parameters.Find(string), DriveParameter.Bits, the DriveParameter.Value getter and setter (a source DriveParameter creates the interconnection, a number sets a fixed value), MinValue/MaxValue and IEngineeringObject.GetAttributeInfos() for the Value access."
+        ]
+      },
+      "implementation": {
+        "status": "partial",
+        "limitations": [
+          "One row { target, source } or 1..64 rows in items, on one or more drive objects; no target twice. Each end names hardwarePath, exactly one drive object handle as drive_observe reports it and an exact name pXXXX[i][.b] (cXXXX for a G220 command data set parameter, rXXXX for a source) without leading zeros. source is a parameter, { constant: n } or { disconnect: true } (the constant 0 on a target that holds an interconnection).",
+          "Only the public DriveObject.Parameters composition is used: a name it lacks refuses (ParameterNotFound), a source listed only by ReadParameters refuses (UnsupportedParameterValue), the undocumented advanced parameter composition is never used.",
+          "Every row is preflighted before the first write: protected and Safety Integrated numbers as target, source or current source (SafetyBoundary), exactly one readable and writable Value declaration of the target, its current value, a source on the same device (Startdrive refuses another device at the setter), the constant's type and declared limits. One refused row refuses the change.",
+          "The identities of every named drive object, every target's current value with its source identity and every source are part of the change fingerprint. Apply writes every row, restores the earlier writes when a native setter fails (recovery then required), reads every target back comparing the reference identity (hardware path, driveId, name, number, array index, bit), never display text, and records per drive object every other parameter whose value changed. No dependency graph is modeled.",
+          "A connection between two drive objects of one device is not qualified: every drive the owned fixtures can add (G120C PN, G220, G130/G150/S120/S150 CU320-2) has one drive object, and Startdrive V21 cannot add one (G-005). compile=true compiles every project device that has a compiler service; the drives are listed under notCompiled. No online write, download or RAM-to-ROM."
+        ]
+      },
+      "qualification": {
+        "status": "unverified",
+        "evidenceIds": []
+      },
+      "availability": {
+        "status": "conditional",
+        "reasons": [
+          "Requires SINAMICS Startdrive V21 Openness, an offline project and drive objects exposed through DriveObjectContainer."
+        ]
+      },
+      "prerequisites": [
+        "TIA V21 and authorized Windows user for native operations",
+        "SINAMICS Startdrive V21 installed with its Openness assembly",
+        "Applicable native services and project protection state",
+        "A verified recovery checkpoint; compile=true to save"
+      ],
+      "acceptanceCriteria": [
+        "AC-identity",
+        "AC-preserve",
+        "AC-preview",
+        "AC-native",
+        "AC-recovery",
+        "AC-evidence"
+      ]
+    },
+    {
       "featureId": "change.drive_telegram_set",
       "domain": "drives",
       "title": "Change, insert or erase one telegram of an offline drive object",
