@@ -33,6 +33,7 @@
   "drive_motor_configure",
   "drive_parameter_copy",
   "drive_parameter_set",
+  "drive_safety_checksum_recalculate",
   "drive_telegram_set",
   "graph_import",
   "graphical_network_insert",
@@ -2964,6 +2965,104 @@
       },
       {
        "hardwarePath": "/projects/Fixture/devices/Station/items/Rack_0/items/Axis_4",
+       "driveObjectIndex": 0
+      }
+     ]
+    }
+   ]
+  },
+  "drive_safety_checksum_recalculate": {
+   "oneOf": [
+    {
+     "allOf": [
+      {
+       "$ref": "#/$defs/common.driveObject"
+      }
+     ],
+     "type": "object",
+     "properties": {
+      "hardwarePath": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 4096,
+       "description": "hardwarePath from drive_observe."
+      },
+      "driveObjectNumber": {
+       "type": "integer"
+      },
+      "driveObjectIndex": {
+       "type": "integer"
+      },
+      "emptyAcknowledged": {
+       "type": "boolean",
+       "description": "true admits a selection without eligible drive object: the preview lists it and apply makes no native call."
+      }
+     },
+     "required": [
+      "hardwarePath"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "items": {
+       "type": "array",
+       "minItems": 1,
+       "maxItems": 32,
+       "items": {
+        "allOf": [
+         {
+          "$ref": "#/$defs/common.driveObject"
+         }
+        ],
+        "type": "object",
+        "properties": {
+         "hardwarePath": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096,
+          "description": "hardwarePath from drive_observe."
+         },
+         "driveObjectNumber": {
+          "type": "integer"
+         },
+         "driveObjectIndex": {
+          "type": "integer"
+         }
+        },
+        "required": [
+         "hardwarePath"
+        ],
+        "additionalProperties": false
+       }
+      },
+      "emptyAcknowledged": {
+       "type": "boolean",
+       "description": "true admits a selection without eligible drive object."
+      }
+     },
+     "required": [
+      "items"
+     ],
+     "additionalProperties": false
+    }
+   ],
+   "description": "Recalculates the offline Safety Integrated checksums of one drive object (DriveFunctionInterface.SafetyCommissioning.UpdateCheckSums()), or a batch: items (1..32 drive objects, no object twice), every row resolved before the first call. Recalculation only, never commissioning, acceptance or validation; the Host admits it only with --enable-safety-changes.",
+   "examples": [
+    {
+     "hardwarePath": "/projects/Fixture/devices/S210/items/S210_drive",
+     "driveObjectNumber": 1
+    },
+    {
+     "emptyAcknowledged": true,
+     "items": [
+      {
+       "hardwarePath": "/projects/Fixture/devices/Axis_1/items/Drive",
+       "driveObjectNumber": 1
+      },
+      {
+       "hardwarePath": "/projects/Fixture/devices/Axis_2/items/Drive",
        "driveObjectIndex": 0
       }
      ]

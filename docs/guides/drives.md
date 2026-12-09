@@ -370,6 +370,63 @@ the G220's basic positioner switched on and off with readback; two batches whose
 Startdrive refuses were left `recovery_required` and restored from their checkpoints. A
 container with several drive objects (and so a real cascade) was not available: V21 cannot
 create drive objects (G-005).
+
+## Recalculate Safety Integrated checksums: `drive_safety_checksum_recalculate`
+
+This prepared change asks Startdrive to recalculate the offline Safety Integrated checksums
+of drive objects whose safety parameters are already configured, as the Startdrive UI does
+when you click the checksum recalculation. It is a **recalculation only**: it does not
+configure, commission, accept or validate any safety function, writes no parameter, compiles
+no PLC or safety program and downloads nothing. A recalculated checksum is not a validated
+safety function; the safety acceptance test of the machine stays with the person responsible
+for it. The Host admits the kind only when it is started with `--enable-safety-changes`;
+otherwise `change_prepare` refuses with `SafetyChangesDisabled` before the worker is called.
+
+| Kind | Payload | Effect |
+| --- | --- | --- |
+| `drive_safety_checksum_recalculate` | `hardwarePath` plus `driveObjectNumber` or `driveObjectIndex`, optional `emptyAcknowledged`; or `items` (1..32 such rows, no drive object twice) beside the optional `emptyAcknowledged` | Requires Startdrive and a Host started with `--enable-safety-changes`. Calls `DriveFunctionInterface.SafetyCommissioning.UpdateCheckSums()` once per eligible drive object after the checkpoint; the preview only probes the service. Success only for a native `true`; a `false`, a missing service or an exception fails the change (`SafetyChecksumNotRecalculated`, recovery with `change_restore`). Every parameter of the touched drives is compared before and after; a change outside the checksum state fails with `MutationVerificationFailed`. Apply takes `compile=false`. Recalculation only, never commissioning or acceptance. See [checksums](drives.md#recalculate-safety-integrated-checksums-drive_safety_checksum_recalculate). |
+
+The public V21 members, from the installed `Siemens.Engineering.Startdrive.xml`:
+`DriveFunctionInterface.SafetyCommissioning` ("Execute CRC Calculation for 3rd Gen Drives")
+and `bool SafetyCommissioning.UpdateCheckSums()` ("Perform CRC Calculation for all 3rd Gen
+Drives"). Nothing else of the class is used.
+
+How the change behaves:
+
+- **Preview.** Every row is resolved by the handle `drive_observe` reports before anything
+  else; an unknown handle refuses (`DriveObjectNotFound`, `HardwareNotFound`), a drive object
+  named twice refuses with `InvalidRequest`. `preview.safetyChecksum.rows` lists each row with
+  its identity, `typeIdentifier`, `thirdGeneration`, `serviceAvailable`, `eligible`, `reason`
+  and `checksumState` (the listed reference and actual checksum parameters before the change,
+  as evidence; not a gate). A drive object is eligible when its `DriveFunctionInterface`
+  exposes `FunctionInUse` (the other member Startdrive documents for third-generation drives)
+  and `SafetyCommissioning`; this is probed per drive object, never assumed per family.
+  `SafetyCommissioning` is not even read on other drive objects: a G120C PN answers it with an
+  object, and in two native runs the owned TIA process ended during or seconds after a preview
+  that read it there (the cause is not established: other runs lost TIA without such a read, and other TIA
+  instances on the machine ended in the same minutes).
+  The preview never calls `UpdateCheckSums()`.
+- **Empty selection.** When no row is eligible the change refuses with
+  `UnsupportedCapability` and every row's reason, unless `emptyAcknowledged: true`: then the
+  preview says so and apply creates the checkpoint and makes no native call. In a mixed batch
+  the ineligible rows are listed with their reasons and skipped.
+- **Fingerprint.** It covers each row's identity, the hardware item's type identifier, the
+  service availability and a SHA-256 of all the drive object's parameter values, so a preview
+  becomes stale (`StaleRevision`) after any parameter change of a target.
+- **Apply.** The checkpoint archive is created first. Apply reads every parameter of every
+  drive object of the touched containers, calls `UpdateCheckSums()` once per eligible row in
+  order and stops at the first `false` or exception (the rows after it are `notAttempted`),
+  then reads everything again. The readback (role `drive-safety-checksum-readback`) carries
+  each row's `nativeResult` and `outcome` and, per drive object, the checksum parameters that
+  changed and every other change. Only the checksum state may change: the reference and
+  actual checksums and the change-control checksum and time stamp
+  (`checksumParameterNumbers`). Anything else, or a parameter list that could not be read
+  completely, fails with `MutationVerificationFailed`. Every failure leaves the change
+  `recovery_required`; `change_restore` returns the project to the checkpoint.
+- **Compile and save.** Apply requires `compile=false`: Startdrive drive devices have no
+  compiler service, and a project compile would compile PLCs and their safety programs.
+  `save=true` saves the project.
+
 ## Copy a drive device: `hardware_copy_device`
 
 A prepared change that copies one whole device, such as a configured SINAMICS drive, into

@@ -29221,6 +29221,57 @@
       ]
     },
     {
+      "featureId": "change.drive_safety_checksum_recalculate",
+      "domain": "drives",
+      "title": "Recalculate the offline Safety Integrated checksums of drive objects (recalculation only, not commissioning or acceptance)",
+      "mcpTools": [
+        "change_prepare",
+        "change_apply",
+        "change_status",
+        "change_restore"
+      ],
+      "changeKind": "drive_safety_checksum_recalculate",
+      "api": {
+        "status": "available",
+        "reasons": [
+          "V21 Startdrive Openness (Siemens.Engineering.Startdrive.xml): DriveFunctionInterface.SafetyCommissioning (\"Execute CRC Calculation for 3rd Gen Drives\") and bool SafetyCommissioning.UpdateCheckSums() (\"Perform CRC Calculation for all 3rd Gen Drives\")."
+        ]
+      },
+      "implementation": {
+        "status": "partial",
+        "limitations": [
+          "Not natively qualified yet: offline tests cover the payload rules, eligibility, emptyAcknowledged, the native-result verdicts, the parameter comparison and the Host gate.",
+          "The Host admits the kind only with --enable-safety-changes (SafetyChangesDisabled otherwise, before the worker). A single row or items (1..32), each with hardwarePath and exactly one drive object handle as drive_observe reports it; a drive object named twice refuses. A drive object is eligible when its DriveFunctionInterface exposes SafetyCommissioning, probed per drive object; a selection without eligible row refuses with UnsupportedCapability unless emptyAcknowledged: true. The preview never calls UpdateCheckSums().",
+          "Identity, hardware type identifier, service availability and a SHA-256 of all parameter values of every target are part of the change fingerprint. Apply creates the checkpoint first, calls UpdateCheckSums() once per eligible row and stops at the first false or exception (SafetyChecksumNotRecalculated, recovery with change_restore); it compares every parameter of every drive object of the touched containers before and after and fails (MutationVerificationFailed) when anything other than the checksum state changed or a read was incomplete. compile=false is required: Startdrive drives have no compiler and a project compile would compile the safety program.",
+          "Recalculation only: it configures, commissions, accepts and validates no safety function, writes no parameter, compiles no PLC or safety program and downloads nothing. A recalculated checksum is not a validated safety function. Offline project only."
+        ]
+      },
+      "qualification": {
+        "status": "unverified",
+        "evidenceIds": []
+      },
+      "availability": {
+        "status": "conditional",
+        "reasons": [
+          "Requires SINAMICS Startdrive V21 Openness, an offline project, a Host started with --enable-safety-changes and a drive object whose DriveFunctionInterface exposes SafetyCommissioning (third-generation drives; probed, never assumed)."
+        ]
+      },
+      "prerequisites": [
+        "TIA V21 and authorized Windows user for native operations",
+        "SINAMICS Startdrive V21 installed with its Openness assembly",
+        "Host launched with --enable-safety-changes",
+        "A verified recovery checkpoint; compile=false"
+      ],
+      "acceptanceCriteria": [
+        "AC-identity",
+        "AC-preserve",
+        "AC-preview",
+        "AC-native",
+        "AC-recovery",
+        "AC-evidence"
+      ]
+    },
+    {
       "featureId": "change.drive_telegram_set",
       "domain": "drives",
       "title": "Change, insert or erase one telegram of an offline drive object",
