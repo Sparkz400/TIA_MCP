@@ -90,10 +90,13 @@ Mass Operation Tool V2.1 reader accepts, not invented: the TIA Portal Compare dr
 TIA Portal user-defined list JSON (or its ZIP) and the SINAMICS STARTER / SIMOTION SCOUT CSV.
 `drive_parameter_import_preview` parses them read-only into `drive_parameter_set` rows
 ([drives guide](../../guides/drives.md#importing-parameter-exports-drive_parameter_import_preview),
-`contracts/drive-parameter-import.v1.schema.json`); compatibility with genuine exports still
-needs files supplied by a maintainer. The public V21 Startdrive API cannot produce either TIA file
-([G-018](../../reference/openness-gaps.md#g-018-export-a-drives-user-defined-parameter-list-or-a-drive-comparison-as-a-file)),
-so they are exported by hand from an owned fixture (`scripts/qualify_drive_parameter_import.py --export-instructions`). Export (writing such files) and STARTER/SCOUT XML remain
+`contracts/drive-parameter-import.v1.schema.json`). Genuine exports from the TIA Portal V21 editor
+showed that V21 saves the user-defined list as CSV, not JSON, and that the parameter view saved as CSV is
+a fourth format; both are read and natively qualified (English and German UI). A multi-drive Compare
+drives CSV could not be produced offline in V21, and genuine STARTER/SCOUT files are still missing. The
+public V21 Startdrive API cannot produce the TIA files
+([G-019](../../reference/openness-gaps.md#g-019-export-a-drives-user-defined-parameter-list-or-parameter-view-as-a-file)),
+so they are saved by hand from an owned fixture (`scripts/qualify_drive_parameter_import.py --export-instructions`). Export (writing such files) and STARTER/SCOUT XML remain
 out of scope. The portable observation schema of `drive_profile_review` stays explicitly our
 own. Unresolved routes remain open rather than invented or removed.
 

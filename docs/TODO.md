@@ -999,20 +999,21 @@ it) and a SCOUT/STARTER parameter CSV from an upload, and emits a `drive_paramet
 against golden files written for this repository, and a native run on an owned G120C scratch project carried
 rows from both TIA formats through `change_prepare`/`change_apply` and read them back with `drive_observe`
 ([record](verification/drive-parameter-import-20261208.md), `local.drives.import.20261208`). Every input file was
-written by hand from the format descriptions; none came from TIA Portal or STARTER. The catalog row
-`drive.parameter_import` therefore stays unverified.
+written by hand from the format descriptions; none came from TIA Portal or STARTER. Genuine V21 files followed on
+9 December (below).
 
-- [ ] **Qualify against genuine exports (needs the maintainer):** supply one export of each kind, made by the
-  tools themselves: a Compare Drives CSV (online/offline or offline/offline, two axes), a user-defined list JSON
-  and its ZIP, and a STARTER (or SCOUT) parameter CSV in German and English. Run each through the preview and
-  compare the column names, separator, encoding, BICO text, bit-parameter notation and decimal separator with the
-  assumptions listed in the guide; fix the parser where they differ and add each file (or a cut-down copy without
-  customer data) as a golden file. Then bind `drive.parameter_import`. Since 9 December the public V21 Startdrive
-  API is known to offer neither export (G-018), so the TIA files are made by hand: an owned fixture with two
-  G120C PN is kept at `C:\lq\359\export-fixture` on the qualification machine, and `C:\lq\359\EXPORT-HERE.txt`
-  says which project to open and which two files to save into `C:\lq\359\exports`; then
-  `qualify_drive_parameter_import.py --genuine-exports C:\lq\359\exports` parses and applies them on a fresh
-  scratch.
+- [x] **Genuine TIA Portal V21 exports (9 December):** a person saved the user-defined list and the parameter view of
+  the owned fixture (`C:\lq\359\export-fixture`) with the V21 editor in English and German UI. V21 saves the list as
+  CSV, not JSON/ZIP, and the parameter view as CSV is a fourth format; both are read (`userDefinedListCsv`,
+  `parameterViewCsv`), kept as scrubbed golden files and natively applied and read back
+  ([record](verification/drive-parameter-import-v21-20261209.md), `local.drives.import.v21.20261209`). The public V21
+  Startdrive API offers no access to either file (G-019).
+- [ ] **Genuine Compare Drives CSV and user-defined list JSON (needs the maintainer):** the V21 editor offered no
+  offline multi-drive comparison (the parameter view compares only with the factory setting, and Tools > Compare does
+  not accept drives) and saves the list only as CSV. If a `Value (<drive>)` comparison file appears from an online
+  comparison or another tool, or a JSON/ZIP list from another version, run it with
+  `qualify_drive_parameter_import.py --genuine-exports` (it uses `compare-drives.csv` when present) and add a scrubbed
+  golden copy.
 - [x] **Several drive objects in one hand-off (9 December):** `targets` hands off one `drive_parameter_set` items
   batch; natively applied on two G120C PN ([record](verification/drive-parameter-import-20261209.md),
   `local.drives.import.20261209`). A STARTER CSV (synthetic, code page 1252) was applied natively in the same run.
