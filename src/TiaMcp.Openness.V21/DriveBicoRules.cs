@@ -136,7 +136,7 @@ namespace TiaMcp.Openness.V21
         internal static void RequireNotProtected(Row row, int targetNumber, int? sourceNumber, int? currentSourceNumber)
         {
             if (DriveWriteRules.Protected(targetNumber))
-                throw new BridgeException("SafetyBoundary", row.Label + ": " + row.Target.Name.Text + " is a Safety Integrated, commissioning, reset, save, identification or telegram selection parameter; it needs a dedicated workflow. Nothing was written.");
+                throw new BridgeException("SafetyBoundary", row.Label + ": " + row.Target.Name.Text + " is a Safety Integrated, commissioning, reset, save, identification or telegram selection parameter; it needs a dedicated workflow. Nothing was written." + DriveWriteRules.DedicatedRoute(targetNumber));
             if (sourceNumber != null && DriveWriteRules.Protected(sourceNumber.Value))
                 throw new BridgeException("SafetyBoundary", row.Label + ": the source " + row.Source.Name.Text + " is a protected (Safety Integrated or commissioning) parameter; safety interconnections stay in the safety workflow. Nothing was written.");
             if (currentSourceNumber != null && DriveWriteRules.Protected(currentSourceNumber.Value))
