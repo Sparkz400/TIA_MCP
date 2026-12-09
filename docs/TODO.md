@@ -645,6 +645,23 @@ Issue #355: change kind `to_copy` copies one technology object 1..32 times throu
   `artifacts/evidence/local.technology.copy.20261208/`.
 - [ ] **Not exercised natively:** measuring-input children, `TO_Cam` on a technology CPU, other TO families and a
   safety TO's refusal on an F-CPU fixture.
+## Bulk drive-device copy (8 December)
+
+`hardware_copy_device` (#354) copies one device without PLC software into 1..256 named, addressed and networked
+copies through a temporary master copy ([drives](guides/drives.md#copy-a-drive-device-hardware_copy_device)). It passed
+natively on SINAMICS G120C PN copies in an owned scratch, plus one G220 copy; an S210 copy onto the IO system failed
+the compile because its drive control runs in isochronous mode (`local.drives.device-copy.20261208`, [record](verification/drive-device-copy-20261208.md)).
+
+- [ ] **Create device user groups:** no MCP route creates a device user group, so copies can only target an existing
+  one; the qualifier created its group through `DeviceUserGroupComposition.Create` in a qualification build. Offer a
+  group-create change kind (or a `createTargetGroup` option) if routines need it.
+- [ ] **S210 copies on an IO system:** a copy of an S210 joined to the CPU's IO system needs an isochronous cycle OB
+  (MC-Servo) before the station compiles. Check whether such a project accepts the copy, or whether the copy should
+  keep the source's IO system state only.
+- [ ] **Other drive families:** G115D, S120 and drives inside an ET 200SP station are not exercised; the Siemens
+  changelog lists copy defects for G115D and G220 in other tools, so qualify each family before claiming it.
+- [ ] **Copies of a source on an IO system through a second IO connector (shared device):** refused today; decide
+  whether a copy should repeat that assignment.
 
 ## Audit follow-ups (25 November)
 
@@ -802,7 +819,7 @@ scripts/CI clean-up). Nothing here was qualified natively: the changes are cover
 
 ### Open matrix rows by owner
 
-Catalog `0.5.5` (the matrix's `frozenFrom.catalogVersion`, read on 26 November): 91 open cells in 28 `unqualified` rows, each row under its first owner (the matrix summary counts a shared row once per owner, so it also lists X08 with 9, L02 with 3 and L06 with 3); the matrix has 2,145 bound, 72 blocked and 3 descoped cells (the descoped cells were deferred until 25 November). Blocked rows are not listed, the descoped row is under [deferred rows](#deferred-rows). The blocker named is the one the catalog records (availability and limitations). The 29 October runs are in the [verification record](verification/native-reruns-20261029.md). Counted from `docs/plans/release-matrix.v1.json` by script on 26 November, after the [native runs of 26 November](verification/native-runs-20261126.md) bound 25 cells (the rows added from 14 to 20 November had none before); the 10 November reconciliation (catalog `0.4.180`, 28 open cells in 6 rows) is superseded by the rows added since, none of them with catalog evidence.
+Catalog `0.5.5` (the matrix's `frozenFrom.catalogVersion`, read on 26 November): 91 open cells in 28 `unqualified` rows, each row under its first owner (the matrix summary counts a shared row once per owner, so it also lists X08 with 9, L02 with 3 and L06 with 3); the matrix has 2,151 bound, 72 blocked and 3 descoped cells (the descoped cells were deferred until 25 November). Blocked rows are not listed, the descoped row is under [deferred rows](#deferred-rows). The blocker named is the one the catalog records (availability and limitations). The 29 October runs are in the [verification record](verification/native-reruns-20261029.md). Counted from `docs/plans/release-matrix.v1.json` by script on 26 November, after the [native runs of 26 November](verification/native-runs-20261126.md) bound 25 cells (the rows added from 14 to 20 November had none before); the 10 November reconciliation (catalog `0.4.180`, 28 open cells in 6 rows) is superseded by the rows added since, none of them with catalog evidence.
 
 | Owner | Open cells | Rows | Blocker |
 | --- | --- | --- | --- |

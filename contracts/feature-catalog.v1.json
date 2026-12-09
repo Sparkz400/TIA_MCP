@@ -6210,6 +6210,23 @@
         "Synthetic export files written for this repository (Compare Drives CSV and user-defined list ZIP with G120C PN parameter numbers), not genuine TIA Portal or STARTER/SCOUT exports; qualification against genuine exports needs files supplied by a maintainer.",
         "One SINAMICS G120C PN with one index-addressed drive object; floating-point setpoint and ramp parameters of drive data set 0; offline values only."
       ]
+    },
+    {
+      "id": "local.drives.device-copy.20261208",
+      "status": "passed",
+      "profile": {
+        "tiaVersion": 21,
+        "machine": "DESKTOP-8ANVMF8",
+        "sourceCommit": "2c5029d7971a7d1eadaa5ec1228be869e0bd4dc8",
+        "passedScope": "scripts/qualify_device_copy.py on Debug builds of the committed branch, two owned scratch CPU 1511-1 PN V4.1 projects with a SINAMICS G120C PN (OrderNumber:6SL3210-1KE21-3AF1/4.7.14) on the subnet DriveNet and the CPU's IO system DriveIoSystem. Run A (shipped worker): refusals DeviceCopyCountOutOfRange (0, 257), InvalidIpAddress (missing, broadcast), AddressConflict, AddressInUse, DuplicateCopyName, SubnetNotFound, IoSystemNotFound, GroupNotFound, ObjectExists and InvalidRequest (replacing the source, an item path) with device_inventory and master copies unchanged; three copies applied with checkpoint, compile and save and read back through the change, device_inventory, hardware_inspect and drive_observe, master copy deleted, source unchanged; a collision refused, then replaced with replaceExisting and restored; one G220 (V6.6) copy onto subnet and IO system applied; one S210 (V6.4) copy onto the IO system failed the compile (isochronous mode needs an isochronous cycle OB) and was restored. Run B (DeviceCopyQualification build): one copy into a device user group created by that build, and a failure injected after the second of three copies (DeviceCopyIncomplete, master copy deleted) restored from its checkpoint."
+      },
+      "artifacts": [
+        "evidence/local.drives.device-copy.20261208.json"
+      ],
+      "limitations": [
+        "G120C PN copies with one G220 copy and one S210 attempt (compile refused in isochronous mode); other families are not exercised.",
+        "The device user group and the injected failure exist only in a DeviceCopyQualification worker build; Startdrive drives are listed under notCompiled; offline engineering only."
+      ]
     }
   ],
   "features": [
@@ -11325,6 +11342,61 @@
       "prerequisites": [
         "TIA V21 and authorized Windows user for native operations",
         "Applicable native services and project protection state"
+      ],
+      "acceptanceCriteria": [
+        "AC-identity",
+        "AC-preserve",
+        "AC-preview",
+        "AC-native",
+        "AC-recovery",
+        "AC-evidence"
+      ]
+    },
+    {
+      "featureId": "change.hardware_copy_device",
+      "domain": "drives",
+      "title": "Copy a drive device into named, addressed and networked copies through a temporary master copy",
+      "mcpTools": [
+        "change_prepare",
+        "change_apply",
+        "change_status",
+        "change_restore"
+      ],
+      "changeKind": "hardware_copy_device",
+      "api": {
+        "status": "available",
+        "reasons": [
+          "V21 Openness (Siemens.Engineering.Base): Device implements IMasterCopySource; Project.ProjectLibrary.MasterCopyFolder.MasterCopies (MasterCopyComposition.Create(IMasterCopySource)), MasterCopy.Delete(); DeviceComposition.CreateFrom(MasterCopy) on Project.Devices, Project.UngroupedDevicesGroup.Devices and DeviceUserGroup.Devices; HardwareObject.Name of the device and of its head module (DeviceItem.Classification HM); NetworkInterface.Nodes and IoConnectors with Node.ConnectToSubnet/DisconnectFromSubnet, IoConnector.ConnectToIoSystem/DisconnectFromIoSystem and the node's Address attribute."
+        ]
+      },
+      "implementation": {
+        "status": "partial",
+        "limitations": [
+          "Natively qualified in owned scratch CPU 1511-1 PN V4.1 projects (local.drives.device-copy.20261208): three copies of a SINAMICS G120C PN (OrderNumber:6SL3210-1KE21-3AF1/4.7.14) on one subnet and the CPU's IO system, read back through the change, device_inventory, hardware_inspect and drive_observe (listed parameters equal to the source's), source unchanged; typed refusals changed nothing; a name collision refused, then replaced with replaceExisting (the preview listing the deleted device) and restored from its checkpoint; one SINAMICS G220 (V6.6) copy onto the subnet and IO system applied with readback, while one S210 (V6.4) copy onto the IO system failed the compile (its drive control runs in isochronous mode, which needs an isochronous cycle OB in the CPU) and was restored. A DeviceCopyQualification worker build, which is not shipped, copied into a device user group it created and, with a failure injected after the second of three copies, reported both created devices, deleted the master copy and restored the checkpoint. G115D, S120 and drives inside an ET 200SP station are not exercised; no MCP route creates device user groups.",
+          "Same project only. The source is one exact device path without PLC software (a SINAMICS drive device, for example); a device item path, a device with PLC software or without exactly one head module, and a device without exactly one interface that can be an IO device (one node, at least one IO connector) refuse at prepare. The copy joins the IO system through the first IO connector (network_io_assign connectorIndex 0); a source assigned through another connector (shared device) refuses.",
+          "1..256 copies, each explicit: name, headModuleName, ipAddress (never guessed), subnetName (an existing project subnet) and optional ioSystemName (an existing IO system on that subnet). The copies land in the source's container or in an existing device user group (targetGroupPath). Names repeated in the request, invalid, reserved, repeated or used IPv4 addresses and unknown subnets, IO systems or groups refuse before the first write.",
+          "A copy whose name or head-module name collides with an existing device refuses with ObjectExists unless replaceExisting is true; then the preview lists every device the change deletes first. The source, a device with PLC software or F-I/O and a device of another head-module type are never replaced.",
+          "Apply creates one project-library master copy of the source, one Devices.CreateFrom per copy, renames the device and its head module, connects subnet and IO system, writes the address, and deletes the master copy in every case. A failure after the first write stops the change with DeviceCopyIncomplete, naming the created and deleted devices; change_restore returns to the checkpoint. Every copy is read back (names, head-module type, address, subnet and IO system identity, device_inventory rows) and the source and every other configured hardware row must be unchanged.",
+          "Copying reproduces the source's configuration: IO addresses and telegrams of the copies are not renumbered, so conflicts surface in the compile. Safety settings of a drive are copied as configured, not accepted. compile=true compiles every project device that has a compiler service; Startdrive drives are listed under notCompiled."
+        ]
+      },
+      "qualification": {
+        "status": "verified",
+        "evidenceIds": [
+          "local.drives.device-copy.20261208"
+        ]
+      },
+      "availability": {
+        "status": "conditional",
+        "reasons": [
+          "Requires TIA V21 Openness and, for drive devices, SINAMICS Startdrive V21 installed with its hardware catalog."
+        ]
+      },
+      "prerequisites": [
+        "TIA V21 and authorized Windows user for native operations",
+        "Applicable native services and project protection state",
+        "An existing subnet (and IO system) for the copies, for example from network_configure and network_io_assign",
+        "A verified recovery checkpoint; compile=true to save"
       ],
       "acceptanceCriteria": [
         "AC-identity",

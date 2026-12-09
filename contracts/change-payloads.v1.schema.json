@@ -46,6 +46,7 @@
   "hardware_address_set",
   "hardware_attributes",
   "hardware_channel_attributes",
+  "hardware_copy_device",
   "hardware_cpu_memory_bytes",
   "hardware_cpu_parameters",
   "hardware_delete",
@@ -4316,6 +4317,99 @@
      "items"
     ]
    }
+  },
+  "hardware_copy_device": {
+   "type": "object",
+   "description": "Copies one device without PLC software (a SINAMICS drive device, for example) through a temporary project-library master copy into 1..256 named copies, each renamed with its head module, addressed and connected to an existing subnet and optionally an IO system on it. The master copy is always deleted.",
+   "properties": {
+    "sourceHardwarePath": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 4096,
+     "description": "Exact device path (/projects/<p>/devices/<d> or /projects/<p>/groups/<g>/devices/<d>), never an item path."
+    },
+    "targetGroupPath": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 4096,
+     "description": "Existing device user group (/projects/<p>/groups/<g>, nested groups with /groups/<g2>); default: the source's own container."
+    },
+    "replaceExisting": {
+     "type": "boolean",
+     "description": "Delete each existing device whose name or head-module name collides with a copy; the preview lists every deletion. Default false: a collision refuses with ObjectExists."
+    },
+    "copies": {
+     "type": "array",
+     "minItems": 1,
+     "maxItems": 256,
+     "items": {
+      "type": "object",
+      "properties": {
+       "name": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128
+       },
+       "headModuleName": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128
+       },
+       "ipAddress": {
+        "type": "string",
+        "minLength": 7,
+        "maxLength": 15,
+        "description": "Explicit IPv4 address; none is guessed."
+       },
+       "subnetName": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128,
+        "description": "Exact name of an existing project subnet."
+       },
+       "ioSystemName": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128,
+        "description": "Exact name of an existing IO system on that subnet; omit to leave the copy unassigned."
+       }
+      },
+      "required": [
+       "name",
+       "headModuleName",
+       "ipAddress",
+       "subnetName"
+      ],
+      "additionalProperties": false
+     }
+    }
+   },
+   "required": [
+    "sourceHardwarePath",
+    "copies"
+   ],
+   "additionalProperties": false,
+   "examples": [
+    {
+     "sourceHardwarePath": "/projects/Line/devices/Drive_1",
+     "copies": [
+      {
+       "name": "Drive_2",
+       "headModuleName": "Axis_2",
+       "ipAddress": "192.168.0.32",
+       "subnetName": "PN/IE_1",
+       "ioSystemName": "PROFINET IO-System"
+      },
+      {
+       "name": "Drive_3",
+       "headModuleName": "Axis_3",
+       "ipAddress": "192.168.0.33",
+       "subnetName": "PN/IE_1",
+       "ioSystemName": "PROFINET IO-System"
+      }
+     ]
+    }
+   ]
   },
   "hardware_cpu_memory_bytes": {
    "type": "object",
