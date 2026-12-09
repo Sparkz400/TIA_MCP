@@ -1066,10 +1066,11 @@ whether an entry narrows, resolves or is withdrawn:
 - [ ] **G-009 editor claim:** check in the editor whether `FOB_RTG1` shows cross-references; Siemens says it does not.
 - [ ] **G-013 language:** compile the owned fixture with an undefined block under a German UI and record whether
   `CompilerResultMessage.Description` is English; if so, `UnresolvedSymbolRules` works on every UI language.
-- [ ] **G-015 F-block compile:** find the member Siemens means for compiling F-blocks (with safety login) and qualify
-  it on an owned F-CPU scratch.
-- [ ] **Separate support requests:** G-007 (G120C PN motor/encoder read) and G-008 (safety program to the PLCSIM card
-  reader) were asked to be opened as their own requests; attach the call path and a code sample when Siemens opens them.
+- [ ] **G-015 safety-only compile:** check on an owned F-CPU scratch whether the editor offers a compile of the safety
+  program without the standard program (for example in the Safety Administration editor); if not, withdraw G-015.
+- [ ] **Open questions with Siemens:** G-007 (G120C PN motor/encoder read: call path sent, support statement asked)
+  and G-008 (safety program to the PLCSIM card reader: another route for F-CPUs or a separate request asked). Record the
+  answers in the register; send a code sample if Siemens asks for one.
 
 ## Audit follow-ups (25 November)
 
