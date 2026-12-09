@@ -2862,8 +2862,8 @@
     },
     {
       "path": "src/TiaMcp.Openness.V21/DeviceIdentityRules.cs",
-      "sha256": "49869545e1e940407acf67b05b36622726f37e35841b9a772c4079c42741591a",
-      "bytes": 33748
+      "sha256": "6bfbf0729e0df2ee111dda9f19e7ade04834a2eac3165c02dfb4f3c7c49332d0",
+      "bytes": 34207
     },
     {
       "path": "src/TiaMcp.Openness.V21/DeviceInventoryRules.cs",

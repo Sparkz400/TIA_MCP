@@ -12,6 +12,12 @@ each target's identity (names, IP address, PROFINET device name, device number, 
 start addresses, p1082 equal to the reference's, the reference and the PLC tags unchanged and no master copy left. The change is
 then restored from its checkpoint.
 
+Run C (the standard Debug worker) proves the identity writes: a padding drive DrvPad joins the IO system before T1 and T2 and is
+deleted again, so the lowest free IP address, device number and telegram addresses are no longer the targets' own; T1 and T2
+get 192.0.2.57 and .58 and PROFINET device names set directly (generation off). The replacement must write each target's IP
+address, PROFINET device name and its generation mode, device number and telegram start addresses (restore rows "written") and
+read them back equal, so TIA's own assignment on paste cannot coincidentally match. Then the change is restored.
+
 Run B (a DriveReplaceQualification=true build of the worker, --qualification-worker): with
 TIAMCP_DRIVE_REPLACE_FAIL_AFTER_DELETE=2 the change fails right after deleting T2: DriveReplaceIncomplete with per-target
 outcomes, recovery_required, no master copy left, and change_restore returns the project to its state before the change.
@@ -29,7 +35,10 @@ from qualify_device_copy import g120c, hardware, interface, master_copies, outco
 SUBNET = "DriveNet"
 IO_SYSTEM = "DriveIoSystem"
 KIND = "drive_replace_from_reference"
-REF, T1, T2, OTHER = "DrvRef", "DrvT1", "DrvT2", "DrvOther"
+REF, T1, T2, OTHER, PAD = "DrvRef", "DrvT1", "DrvT2", "DrvOther", "DrvPad"
+# Run C: the targets' own identity values, none of which TIA hands out next once DrvPad (192.0.2.21) is deleted.
+IDENTITY = {T1: ("192.0.2.57", "axis-left"), T2: ("192.0.2.58", "axis-right")}
+IDENTITY_WRITES = ("node.Address", "node.PnDeviceNameAutoGeneration", "node.PnDeviceName", "connector.PnDeviceNumber", "telegrams[0/0].startAddresses")
 TABLE = "DriveTags"
 LIMITATIONS = [
     "SINAMICS G120C PN drives in owned scratch CPU 1511-1 PN V4.1 projects; G220, S210 and other families are not claimed.",
@@ -99,9 +108,10 @@ def add_drive(h, root, name, type_identifier, ip, plc, controller, create_io_sys
     change(h, "network_io_assign", assign, {"plcPath": plc})
 
 
-def setup(h, label, other=False):
+def setup(h, label, other=False, identity=False):
     """Owned scratch, subnet, IO system, T1, T2 and Ref (in that order, so the reference's grown range stays free), port cabling,
-    tags on T1's and T2's main telegram inputs and T1's output, then the reference's telegram 20 and p1082. Returns the fixture."""
+    tags on T1's and T2's main telegram inputs and T1's output, then the reference's telegram 20 and p1082. Returns the fixture.
+    identity (run C): DrvPad first, T1 and T2 at IDENTITY's addresses with directly set PROFINET device names, DrvPad deleted."""
     plc = h.owned_scratch(label)
     h.watch_owned_tia()
     root = "/projects/%s" % h.tool("tia_session_status")["projects"][0]["name"]
@@ -111,7 +121,10 @@ def setup(h, label, other=False):
     change(h, "network_configure", {"hardwarePath": controller["path"], "nodeName": controller["network"]["nodes"][0]["name"], "subnetName": SUBNET,
                                     "attributes": {"Address": "192.0.2.10", "SubnetMask": "255.255.255.0"}}, {}, compile=False)
     controller = interface(h, devices + "ScratchStation")["path"]
-    for n, (name, ip) in enumerate(((T1, "192.0.2.21"), (T2, "192.0.2.22"), (REF, "192.0.2.20"))):
+    order = ((T1, "192.0.2.21"), (T2, "192.0.2.22"), (REF, "192.0.2.20"))
+    if identity:
+        order = ((PAD, "192.0.2.21"), (T1, IDENTITY[T1][0]), (T2, IDENTITY[T2][0]), (REF, "192.0.2.20"))
+    for n, (name, ip) in enumerate(order):
         add_drive(h, root, name, drive_type, ip, plc, controller, n == 0)
     if other:
         entries = h.tool("hardware_catalog_search", {"filter": "G120C PN", "maxItems": 200})["entries"]
@@ -123,6 +136,14 @@ def setup(h, label, other=False):
         add_drive(h, root, OTHER, others[0], None, plc, controller, False)
     for (a, pa), (b, pb) in (((devices + "ScratchStation", 1), (devices + T1, 1)), ((devices + T1, 2), (devices + T2, 1)), ((devices + T2, 2), (devices + REF, 1))):
         change(h, "hardware_port_connect", {"hardwarePath": port(h, a, pa), "partnerHardwarePath": port(h, b, pb)}, {})
+    pad = None
+    if identity:
+        for name, (_, pn_name) in IDENTITY.items():
+            row = interface(h, devices + name)
+            change(h, "network_configure", {"hardwarePath": row["path"], "nodeName": row["network"]["nodes"][0]["name"],
+                                            "attributes": {"PnDeviceNameAutoGeneration": False, "PnDeviceName": pn_name}}, {}, compile=False)
+        pad = {"network": network_view(h, devices + PAD), "telegrams": drive(h, devices + PAD)["telegrams"]}
+        change(h, "hardware_delete", {"hardwarePath": devices + PAD}, {})
     t1, t2 = drive(h, devices + T1), drive(h, devices + T2)
     _, t1_in, t1_out = main_input(t1["telegrams"])
     _, t2_in, _ = main_input(t2["telegrams"])
@@ -142,7 +163,7 @@ def setup(h, label, other=False):
     h.report["parameterRows"] = ref["parameters"]
     value = 1234.5 if (before or {}).get("text") != "1234.5" else 1500.0
     change(h, "drive_parameter_set", {"hardwarePath": ref["hardwarePath"], **ref["handle"], "parameters": [{"name": name, "expected": before, "value": value}]}, {})
-    return {"plc": plc, "root": root, "devices": devices, "parameter": name, "value": value}
+    return {"plc": plc, "root": root, "devices": devices, "parameter": name, "value": value, "pad": pad}
 
 
 def state(h, fx, names):
@@ -209,28 +230,74 @@ def body_standard(h):
                            "compile": {"notCompiled": [x.get("target") for x in (applied.get("compile") or {}).get("notCompiled") or []],
                                        "errorCount": (applied.get("compile") or {}).get("errorCount")}}
 
-    def verify():
-        after = state(h, fx, (REF, T1, T2))
-        for name in (T1, T2):
-            require(after["network"][name] == before["network"][name], "%s network identity differs: %s vs %s" % (name, after["network"][name], before["network"][name]))
-            require(after["drives"][name]["telegrams"] == before["drives"][name]["telegrams"], "%s telegrams differ: %s" % (name, after["drives"][name]["telegrams"]))
-            require(after["drives"][name]["parameters"][fx["parameter"]] == before["drives"][REF]["parameters"][fx["parameter"]], "%s %s differs from the reference" % (name, fx["parameter"]))
-        require(after["network"][REF] == before["network"][REF] and after["drives"][REF] == before["drives"][REF], "The reference changed")
-        require(after["tags"] == before["tags"], "PLC tags changed: %s" % after["tags"])
-        require(after["masterCopies"] == before["masterCopies"], "A master copy was left: %s" % after["masterCopies"])
-        inventory = {p: r for p, r in after["inventory"].items() if r != before["inventory"].get(p)}
-        missing = sorted(set(before["inventory"]) - set(after["inventory"]))
-        require(not inventory and not missing, "device_inventory differs: changed %s, missing %s" % (inventory, missing))
-        constants = {k: [before["constants"].get(k), v] for k, v in after["constants"].items() if before["constants"].get(k) != v}
-        return {"targets": {n: {"network": after["network"][n], "telegrams": after["drives"][n]["telegrams"], "parameters": after["drives"][n]["parameters"]} for n in (T1, T2)},
-                "systemConstantsChanged": constants, "systemConstantsMissing": sorted(set(before["constants"]) - set(after["constants"]))}
-    h.report["verified"] = h.stage("hardware_inspect, drive_observe, software_inspect and device_inventory read the targets back", verify)
+    h.report["verified"] = h.stage("hardware_inspect, drive_observe, software_inspect and device_inventory read the targets back", lambda: read_back(h, fx, before))
+    restore_and_compare(h, fx, prepared, before)
 
+
+def restore_and_compare(h, fx, prepared, before):
     restored = h.stage("restore the replacement from its checkpoint", lambda: h.tool("change_restore", {"changeId": prepared["changeId"], "previewHash": prepared["previewHash"]}))
     require(restored["state"] == "restored" and "configured_hardware_recovery_verified" in restored["stages"], "Restore: %s" % restored["stages"])
     back = h.stage("read the restored fixture", lambda: state(h, fx, (REF, T1, T2)))
     require(back["inventory"] == before["inventory"] and back["drives"] == before["drives"] and back["network"] == before["network"] and back["tags"] == before["tags"], "The restored project differs from the state before the replacement")
     h.report["restored"] = {"state": restored["state"], "stages": restored["stages"]}
+
+
+def read_back(h, fx, before):
+    """Independent reads after a replacement: each target's identity and telegrams equal to before, the parameter equal to the
+    reference's, the reference, PLC tags, master copies and device inventory unchanged; system constant changes reported."""
+    after = state(h, fx, (REF, T1, T2))
+    for name in (T1, T2):
+        require(after["network"][name] == before["network"][name], "%s network identity differs: %s vs %s" % (name, after["network"][name], before["network"][name]))
+        require(after["drives"][name]["telegrams"] == before["drives"][name]["telegrams"], "%s telegrams differ: %s" % (name, after["drives"][name]["telegrams"]))
+        require(after["drives"][name]["parameters"][fx["parameter"]] == before["drives"][REF]["parameters"][fx["parameter"]], "%s %s differs from the reference" % (name, fx["parameter"]))
+    require(after["network"][REF] == before["network"][REF] and after["drives"][REF] == before["drives"][REF], "The reference changed")
+    require(after["tags"] == before["tags"], "PLC tags changed: %s" % after["tags"])
+    require(after["masterCopies"] == before["masterCopies"], "A master copy was left: %s" % after["masterCopies"])
+    inventory = {p: r for p, r in after["inventory"].items() if r != before["inventory"].get(p)}
+    missing = sorted(set(before["inventory"]) - set(after["inventory"]))
+    require(not inventory and not missing, "device_inventory differs: changed %s, missing %s" % (inventory, missing))
+    constants = {k: [before["constants"].get(k), v] for k, v in after["constants"].items() if before["constants"].get(k) != v}
+    return {"targets": {n: {"network": after["network"][n], "telegrams": after["drives"][n]["telegrams"], "parameters": after["drives"][n]["parameters"]} for n in (T1, T2)},
+            "systemConstantsChanged": constants, "systemConstantsMissing": sorted(set(before["constants"]) - set(after["constants"]))}
+
+
+def body_identity(h):
+    fx = setup(h, "drive replace identity", identity=True)
+    devices = fx["devices"]
+    before = h.report["before"] = h.stage("capture the fixture before the replacement", lambda: state(h, fx, (REF, T1, T2)))
+    pad = fx["pad"]
+    pad_number = pad["network"]["connectors"][0]["attributes"].get("PnDeviceNumber")
+    _, pad_in, pad_out = main_input(pad["telegrams"])
+    own = {}
+    for name, (ip, pn_name) in IDENTITY.items():
+        view = before["network"][name]
+        _, start_in, start_out = main_input(before["drives"][name]["telegrams"])
+        own[name] = {"Address": view["node"].get("Address"), "PnDeviceNameAutoGeneration": view["node"].get("PnDeviceNameAutoGeneration"),
+                     "PnDeviceName": view["node"].get("PnDeviceName"), "PnDeviceNumber": view["connectors"][0]["attributes"].get("PnDeviceNumber"),
+                     "input": start_in, "output": start_out}
+        require(own[name]["Address"] == ip and own[name]["PnDeviceName"] == pn_name and own[name]["PnDeviceNameAutoGeneration"] is False,
+                "%s does not carry its own identity: %s" % (name, own[name]))
+        require(own[name]["PnDeviceNumber"] != pad_number and start_in != pad_in and start_out != pad_out, "%s shares a value with the deleted DrvPad: %s" % (name, own[name]))
+    h.report["nonDefaultIdentity"] = {"targets": own, "freedByPad": {"Address": pad["network"]["node"].get("Address"), "PnDeviceNumber": pad_number, "input": pad_in, "output": pad_out}}
+
+    prepared = h.prepare(KIND, {"referenceHardwarePath": devices + REF, "targetHardwarePaths": [devices + T1, devices + T2], "acknowledgeReplace": True,
+                                "compareParameters": [fx["parameter"]]})
+    applied = h.apply_prepared(KIND, prepared)
+    rows = [r for r in applied["readbacks"] if r["role"] == "drive-replace-readback"]
+    require(len(rows) == 1, "Expected one drive-replace-readback")
+    result = rows[0]["replace"]
+    require([t["outcome"] for t in result["outcomes"]] == ["replaced", "replaced"] and result["reference"]["unchanged"] and result["masterCopy"]["deleted"],
+            "Readback: %s" % {k: result[k] for k in ("outcomes", "reference", "masterCopy")})
+    writes = {}
+    for target in result["targets"]:
+        restore = {r["item"]: r for r in target["restore"]}
+        writes[target["devicePath"]] = {item: restore.get(item) for item in IDENTITY_WRITES}
+        require(all((restore.get(item) or {}).get("result") == "written" for item in IDENTITY_WRITES), "Identity not written for %s: %s" % (target["devicePath"], writes[target["devicePath"]]))
+        require(not target["identity"].get("mismatches"), "Identity read back differs for %s: %s" % (target["devicePath"], target["identity"].get("mismatches")))
+    require(all(p["equal"] for p in result["parameters"]) and len(result["parameters"]) == 2, "Parameters: %s" % result["parameters"])
+    h.report["replace"] = {"changeId": prepared["changeId"], "identityWrites": writes, "readback": result, "stages": applied["stages"]}
+    h.report["verified"] = h.stage("hardware_inspect, drive_observe, software_inspect and device_inventory read the written identity back", lambda: read_back(h, fx, before))
+    restore_and_compare(h, fx, prepared, before)
 
 
 def body_qualification(h):
@@ -275,11 +342,15 @@ if __name__ == "__main__":
     parser.add_argument("--artifacts", type=Path, required=True)
     parser.add_argument("--timeout", type=int, default=900)
     parser.add_argument("--run-native", action="store_true")
-    parser.add_argument("--skip-standard", action="store_true", help="Run only run B")
+    parser.add_argument("--skip-standard", action="store_true", help="Skip run A")
+    parser.add_argument("--skip-identity", action="store_true", help="Skip run C")
     args = parser.parse_args()
     args.runner = __file__
     if not args.skip_standard:
         Harness(args, "dr_", "#372 drive_replace_from_reference with SINAMICS G120C PN drives in one owned scratch CPU 1511-1 PN", LIMITATIONS, []).run(body_standard)
+    if not args.skip_identity:
+        Harness(args, "di_", "#372 drive_replace_from_reference writes non-default target identity (IP, PROFINET name and number, telegram start addresses)",
+                LIMITATIONS, []).run(body_identity)
     if args.qualification_worker:
         os.environ["TIAMCP_DRIVE_REPLACE_FAIL_AFTER_DELETE"] = "2"
         args.worker = args.qualification_worker

@@ -99,7 +99,10 @@ namespace TiaMcp.Openness.V21
                 foreach (string name in NodeWriteOrder)
                 {
                     if (attributes[name] == null) continue;
-                    Add("node." + name, attributes[name], nodeWritable.Contains(name), "The template's node does not declare " + name + " readable and writable.");
+                    // A node declares PnDeviceName writable only while the name is not generated: a name set directly is restored
+                    // after PnDeviceNameAutoGeneration is restored to false, even though a generating template does not declare it.
+                    bool writable = nodeWritable.Contains(name) || (name == "PnDeviceName" && attributes.Value<bool?>("PnDeviceNameAutoGeneration") == false && nodeWritable.Contains("PnDeviceNameAutoGeneration"));
+                    Add("node." + name, attributes[name], writable, "The template's node does not declare " + name + " readable and writable.");
                 }
                 foreach (string name in Names(node["unreadable"]).OrderBy(name => name, StringComparer.Ordinal))
                     Add("node." + name, null, false, "The replaced device's node declares " + name + " readable but refused to read it, so its value is unknown.");

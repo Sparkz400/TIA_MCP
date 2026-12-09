@@ -695,6 +695,25 @@ the compile because its drive control runs in isochronous mode (`local.drives.de
 - [ ] **Copies of a source on an IO system through a second IO connector (shared device):** refused today; decide
   whether a copy should repeat that assignment.
 
+## Drive replacement from a reference (9 December, #372)
+
+`drive_replace_from_reference` deletes and recreates 1..64 drives from a reference drive while each keeps its identity
+([drives](guides/drives.md#replace-drives-from-a-reference-drive_replace_from_reference)); the identity capture and
+restore helper (`DeviceIdentityRules`, `OpennessSession.DeviceIdentity.cs`) is meant for reuse.
+
+- [ ] **Generation and firmware change (#368):** move that route onto the identity helper (template = the new device).
+- [ ] **Safety drives:** the PROFIsafe destination restore (`Failsafe_FDestinationAddress`) is implemented but not
+  natively qualified; qualify it on a drive with a PROFIsafe telegram before claiming it.
+- [ ] **Other families:** only the SINAMICS G120C PN is exercised; G220, S210 (isochronous OB), S120 and drives inside
+  an ET 200SP station are not.
+- [ ] **Hardware identifiers:** TIA Portal assigns new hardware identifiers to the recreated items, so system constants
+  of the targets can change. Report the changed constants in the preview, and find out whether any public member can
+  keep them.
+- [ ] **Technology objects:** a target connected to a technology object is refused; consider disconnecting and
+  reconnecting it inside the change (`to_connect` qualified in #361).
+- [ ] **Telegram ranges without a controller:** telegram addresses are not in `DeviceItem.Addresses`, so their
+  overlap check ignores the owning IO controller (any byte overlap counts) and the tag report scans every PLC.
+
 ## Technology connection sets (8 December, #361)
 
 `to_connect` takes `connections` (1..16 slots in one checkpoint), `sensorActivation`, `sensorChannel` and
