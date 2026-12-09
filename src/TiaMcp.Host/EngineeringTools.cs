@@ -199,6 +199,11 @@ public sealed partial class TiaTools
     public Task<CallToolResult> TechnologyRead(CancellationToken cancellationToken, string? technologyName = null, string? technologyPath = null, string? projectName = null, string? plcPath = null, int maxItems = 500, string? parameterPrefix = null, bool exportXml = false)
         => Call("technology_read", new { technologyName, technologyPath, projectName, plcPath, parameterPrefix, exportXml, maxItems = Limit(maxItems), artifactDirectory = ExportDirectory }, cancellationToken);
 
+    [McpServerTool(Name = "technology_connection_catalog", ReadOnly = true, Destructive = false, OpenWorld = false)]
+    [Description("Read-only connection catalog of one PLC: one row per connection slot (actor, sensor[n], torque, encoder, measuringInput, outputCam) of every technology object, built from the rows technology_read reports, with state connected/unconnected/ambiguous/unreadable/notExposed and the target identity; and the reverse index drive object -> TO slots by exact address match (slot InputAddress/OutputAddress bits = Startdrive telegram byte start x 8; no name matching). maxItems bounds the scan. Observation only, not proof of compatibility.")]
+    public Task<CallToolResult> TechnologyConnectionCatalog(CancellationToken cancellationToken, string? projectName = null, string? plcPath = null, int maxItems = 2000)
+        => Call("technology_connection_catalog", new { projectName, plcPath, maxItems = Limit(maxItems) }, cancellationToken);
+
     [McpServerTool(Name = "plc_alarm_inspect", ReadOnly = true, Destructive = false, OpenWorld = false)]
     [Description("Read offline PLC alarm configuration for one PLC and its software units: user/system alarm text lists (name, ID, range, comment per culture) and the native exports of user text-list entries, alarm instance texts, global ProDiag supervisions, project alarm classes and ProDiag settings. Exports are retained with SHA-256; worksheet rows are bounded by maxItems. A missing service, option or empty list is reported per part with the native message. scopePath narrows to one software unit.")]
     public Task<CallToolResult> PlcAlarmInspect(CancellationToken cancellationToken, string? projectName = null, string? plcPath = null, string? scopePath = null, int maxItems = 500)
@@ -341,6 +346,8 @@ public sealed partial class TiaTools
     }
 
     private static bool IsSafetyWrite(string kind, JsonElement payload) => kind is "safety_import_xml" or "safety_fparameter_set" or "safety_drive_tags" or "safety_fio_status_block_generate"
+        // Recalculating a drive's Safety Integrated checksums changes its safety data, so it is gated like a safety write (#353).
+        || kind is "drive_safety_checksum_recalculate"
         // Every generic safety edit is asked for with safetyAcknowledged: a tag_set that renames or moves a safety-program tag, an F-module
         // address change through hardware_address_set, and an F-block change through
         // graphical_operand_set, graphical_network_patch, graphical_network_insert, call_parameter_set, block_import_xml or block_delete.
@@ -353,7 +360,8 @@ public sealed partial class TiaTools
         [Description(DetailDescription)] string? detail = null)
         => Compacted(await Call("change_apply", new { changeId, previewHash, idempotencyKey, checkpointSave, compile, save }, cancellationToken), Level(detail, includeDetails));
 
-    private const string DetailDescription = "summary (default), standard (the full view with HMI preservation artifact maps reduced to a count and hash) or full (everything, as includeDetails=true).";
+    private const string DetailDescription = "summary (default; for hmi_classic_screen_edit only the decision facts), standard (the full view with HMI preservation artifact maps reduced to a count and hash; " +
+        "for hmi_classic_screen_edit the worker's receipt) or full (everything, as includeDetails=true; the complete hmi_classic_screen_edit view comes from change_status).";
 
     // A bad level is a client error before any native work.
     private static string Level(string? detail, bool includeDetails)
@@ -363,15 +371,19 @@ public sealed partial class TiaTools
     }
 
     // Summary by default: the full view echoes whole sources/XML and every compiler message. A failure's change view is summarized too.
+    // full returns the worker's view unchanged; only a Classic screen receipt (the worker's own reduced view) is labeled as such.
     private static CallToolResult Compacted(CallToolResult result, string level)
     {
-        if (level == "full" || result.StructuredContent is not JsonElement content || content.ValueKind != JsonValueKind.Object) return result;
+        if (result.StructuredContent is not JsonElement content || content.ValueKind != JsonValueKind.Object) return result;
         var node = System.Text.Json.Nodes.JsonNode.Parse(content.GetRawText())!.AsObject();
+        static bool Unchanged(System.Text.Json.Nodes.JsonObject view, string level) =>
+            level == "full" && !TiaMcp.Core.Engineering.ClassicScreenSummary.IsWorkerReceipt(view);
         if (result.IsError == true)
         {
-            if (node["error"]?["details"] is not System.Text.Json.Nodes.JsonObject details) return result;
+            if (node["error"]?["details"] is not System.Text.Json.Nodes.JsonObject details || Unchanged(details, level)) return result;
             node["error"]!["details"] = TiaMcp.Core.Engineering.ChangeResultCompaction.AtLevel(details.DeepClone(), level);
         }
+        else if (Unchanged(node, level)) return result;
         else node = TiaMcp.Core.Engineering.ChangeResultCompaction.AtLevel(node, level)!.AsObject();
         return Result(node.ToJsonString(BridgeProtocol.Json), result.IsError == true);
     }

@@ -1,0 +1,38 @@
+{
+  "origin": "software_inspect include=tags compact=true maxItems=2000, the same call plc_tag_usage makes",
+  "completeness": {
+    "truncated": false
+  },
+  "tagTables": [
+    {
+      "name": "Standard-Variablentabelle",
+      "tags": [
+        {
+          "name": "Tag__639323201480535511",
+          "dataType": "Bool",
+          "logicalAddress": "%M10.1"
+        }
+      ]
+    },
+    {
+      "name": "MwTags",
+      "tags": [
+        {
+          "name": "MwFlag",
+          "dataType": "Bool",
+          "logicalAddress": "%M10.0"
+        },
+        {
+          "name": "MwWord",
+          "dataType": "Word",
+          "logicalAddress": "%MW12"
+        },
+        {
+          "name": "MwByte",
+          "dataType": "Byte",
+          "logicalAddress": "%MB13"
+        }
+      ]
+    }
+  ]
+}

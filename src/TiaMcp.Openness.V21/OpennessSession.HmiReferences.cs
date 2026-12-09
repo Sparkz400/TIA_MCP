@@ -264,7 +264,7 @@ namespace TiaMcp.Openness.V21
                     {
                         var service = (provider as IEngineeringServiceProvider)?.GetService<CrossReferenceService>();
                         if (service == null) { capture.Diagnostics.Add(new JObject { ["code"] = "HmiNativeReferenceProviderUnavailable", ["nativeType"] = provider.GetType().FullName }); continue; }
-                        HmiCrossReferenceSources(service.GetCrossReferences(CrossReferenceFilter.AllObjects).Sources, known, capture, edges, 0);
+                        HmiCrossReferenceSources(service.GetCrossReferences(CrossReferenceFilter.AllObjects).Sources, known, capture, edges, 0, true, provider is PlcSoftware);
                     }
                     catch (Exception error) { capture.Diagnostics.Add(HmiDiagnostic("CrossReferenceService", error)); capture.Status = "unavailable"; }
                 }
@@ -272,17 +272,22 @@ namespace TiaMcp.Openness.V21
             catch (Exception error) { capture.Diagnostics.Add(HmiDiagnostic("PLC identity traversal", error)); capture.Status = "unavailable"; capture.CandidateScopesComplete = false; }
         }
 
-        private static void HmiCrossReferenceSources(IEnumerable<SourceObject> sources, List<HmiNativeEntry> known, HmiCapture capture, JArray edges, int depth)
+        // objectLevel: the sources here may be asked for their engineering object. Below a PLC provider's top level, and below a PLC
+        // object anywhere, they are block or tag members, which may have none (CrossReferenceSourceObject); nested HMI sources
+        // (screen items, HMI tag members) are still asked unless their name is member text.
+        private static void HmiCrossReferenceSources(IEnumerable<SourceObject> sources, List<HmiNativeEntry> known, HmiCapture capture, JArray edges, int depth, bool objectLevel, bool plcProvider)
         {
             if (depth > 32) { capture.Budget.Truncated = true; return; }
             foreach (var source in sources)
             {
                 if (!capture.Budget.Take()) return;
-                var sourceMatches = source.UnderlyingObject == null ? new List<HmiNativeEntry>() : known.Where(e => Equals(e.Native, source.UnderlyingObject)).ToList();
+                var sourceObject = CrossReferenceSourceObject(source, objectLevel);
+                var sourceMatches = sourceObject == null ? new List<HmiNativeEntry>() : known.Where(e => Equals(e.Native, sourceObject)).ToList();
                 foreach (var reference in source.References)
                 {
                     if (!capture.Budget.Take()) return;
-                    var targetMatches = reference.UnderlyingObject == null ? new List<HmiNativeEntry>() : known.Where(e => Equals(e.Native, reference.UnderlyingObject)).ToList();
+                    var targetObject = CrossReferenceTargetObject(reference);
+                    var targetMatches = targetObject == null ? new List<HmiNativeEntry>() : known.Where(e => Equals(e.Native, targetObject)).ToList();
                     if (!sourceMatches.Any(e => e.Identity.Value<string>("kind").StartsWith("hmi", StringComparison.Ordinal)) && !targetMatches.Any(e => e.Identity.Value<string>("kind").StartsWith("hmi", StringComparison.Ordinal))) continue;
                     var edge = HmiInspectionRules.Reference(sourceMatches.Count == 1 ? sourceMatches[0].Identity.Value<string>("objectPath") : null,
                         "hmiNativeCrossReference", "CrossReferenceService.UnderlyingObject", reference.Name, targetMatches.Select(e => e.Identity), false);
@@ -300,7 +305,8 @@ namespace TiaMcp.Openness.V21
                     }
                     edge["locations"] = locations; HmiAddRelationship(capture, edges, edge);
                 }
-                HmiCrossReferenceSources(source.Children, known, capture, edges, depth + 1);
+                bool nestedObjects = objectLevel && !plcProvider && !sourceMatches.Any(e => !e.Identity.Value<string>("kind").StartsWith("hmi", StringComparison.Ordinal));
+                HmiCrossReferenceSources(source.Children, known, capture, edges, depth + 1, nestedObjects, plcProvider);
             }
         }
     }

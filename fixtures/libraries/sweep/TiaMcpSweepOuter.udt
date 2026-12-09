@@ -1,0 +1,7 @@
+TYPE "TiaMcpSweepOuter"
+VERSION : 0.1
+STRUCT
+    Inner : "TiaMcpSweepInner";
+    Count : Int;
+END_STRUCT;
+END_TYPE

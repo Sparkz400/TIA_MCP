@@ -2,7 +2,7 @@
 
 Current deployment/reliability work and its exact evidence are tracked in [deployment-reliability-status.md](../verification/deployment-reliability-status.md). New releases use isolated source builds and write `<bundle>.mcp.json` beside the immutable bundle; regenerate that external configuration after relocation. The detailed launch/verification procedure is in [remote-qualification.md](remote-qualification.md).
 
-Run `scripts/Package.ps1` to produce a versioned bundle and ZIP under `artifacts/releases`, named `tia-mcp-v21-<version>_<UTC time>_<id>` (`tia-mcp-offline-…` with `-Offline`); `<version>` is the product version from `Directory.Build.props`, which `manifest.json` records as `productVersion` and `Verify-TiaMcpBundle.ps1` checks against the bundled Host. `<id>` is random, not a commit: the manifest records the commit the isolated build copied as `sourceCommit`, with `sourceTreeDirty` true when the working tree had changes beside it (both null without git), and `host_build_identity` reports them. It contains the MCP host, isolated engineering/simulator workers, launcher, configuration generator, dependency license notices and SHA-256 manifest. Siemens binaries and licenses are excluded. Copy or extract the entire bundle to the Windows machine running TIA V21.
+Run `scripts/Package.ps1` to produce a versioned bundle and ZIP under `%LOCALAPPDATA%\TiaMcp\releases` (`artifacts/releases` of the checkout with `-Offline`; `-OutputRoot <folder>` chooses another folder, see [where bundles are written](#where-bundles-are-written)), named `tia-mcp-v21-<version>_<UTC time>_<id>` (`tia-mcp-offline-…` with `-Offline`); `<version>` is the product version from `Directory.Build.props`, which `manifest.json` records as `productVersion` and `Verify-TiaMcpBundle.ps1` checks against the bundled Host. `<id>` is random, not a commit: the manifest records the commit the isolated build copied as `sourceCommit`, with `sourceTreeDirty` true when the working tree had changes beside it (both null without git), and `host_build_identity` reports them. It contains the MCP host, isolated engineering/simulator workers, launcher, configuration generator, dependency license notices and SHA-256 manifest. Siemens binaries and licenses are excluded. Copy or extract the entire bundle to the Windows machine running TIA V21.
 
 That full bundle requires the Siemens SDK build environment. On a workstation
 with no Siemens products, use the [Host-only build and offline workflows](../../README.md#working-without-any-siemens-installation).
@@ -50,6 +50,28 @@ Keep each run's reports, exact manifest snapshots and referenced native checkpoi
 
 Every MCP client connection owns separate workers and session state. Do not point concurrent editing clients at the same project. Bridge interruptions have uncertain outcomes and are never replayed automatically; inspect the change journal and TIA state before resuming.
 
+## Where bundles are written
+
+`Package.ps1` writes the bundle, its `.zip`, `.zip.sha256` and `.mcp.json` into one folder. An engineering bundle
+goes to `%LOCALAPPDATA%\TiaMcp\releases` by default, next to the `%LOCALAPPDATA%\TiaMcp\artifacts` that
+`Start-TiaMcp.ps1` uses; a portable bundle (`-Offline`) stays in the checkout's `artifacts/releases`, where CI and the
+release workflow collect it. `-OutputRoot <folder>` overrides both; a relative path is taken from the current
+PowerShell location.
+
+The engineering bundle is kept out of the checkout because of Windows integrity levels. Sandboxed tools can give
+their working folder an explicit Low mandatory label (`icacls <checkout>` shows `Mandatory Label\Low Mandatory
+Level:(OI)(CI)(NW)`), and files created below it inherit that label. Windows starts an executable that carries a
+Low label at Low integrity, so a Host and worker from such a bundle run at Low. TIA Portal runs at Medium, and from
+Low the Openness `TiaPortal.GetProcesses()` returns no process: `tia_discover` lists no TIA Portal although one is
+running, while the same worker started at Medium lists it.
+
+A file keeps the label it inherited until inheritance is reapplied. Moving an existing bundle within the same drive
+keeps the Low label (a copy or an extracted ZIP takes the destination's), so package again or extract the ZIP at the
+destination instead of moving a bundle out of the checkout. Every new location
+needs the elevated `Setup-TiaMcp.ps1` again, because the Openness registration names the worker's path
+([setup and approved updates](openness-application-registration.md#setup-and-approved-updates)), and a client
+configuration that points at the new bundle.
+
 ## Host options
 
 `TiaMcp.Host.exe` accepts these options ([`HostOptions.cs`](../../src/TiaMcp.Host/HostOptions.cs)); an unknown option or a missing value stops startup. The last column names the parameter of `scripts/Start-TiaMcp.ps1` and `scripts/New-McpConfiguration.ps1` that sets it.
@@ -63,10 +85,10 @@ Every MCP client connection owns separate workers and session state. Do not poin
 | `--api-dir <dir>` | The V21 PublicAPI path Siemens registers, else the setup default below `C:\Program Files` | TIA Openness PublicAPI directory for the engineering worker and native translation import | `-TiaApiDirectory` |
 | `--sim-api-dir <dir>` | The worker's own lookup | PLCSIM Advanced API directory, forwarded to both workers | `-SimulatorApiDirectory` |
 | `--timeout-seconds <n>` | `120` (launcher: `300`) | Deadline of one ordinary native worker call; 5 to 3600 seconds (a decimal is rounded up). Simulator waits must end 5 s before it ([simulation](simulation.md#operations)) | `-TimeoutSeconds` |
-| `--long-timeout-seconds <n>` | `900` | Deadline of the long operations (`attach`, `tia_start`, `project_open`, `project_open_copy`, `project_copy`, `project_archive`, `project_upgrade`, `project_retrieve`, `change_apply`, `change_restore`, `tia_create_scratch`, `simulation_download`, `simulation_provision_scratch_credential`, `plc_station_upload`, `plc_online_compare`): the larger of this and `--timeout-seconds`; same range. A call that outlasts it still ends as `TimeoutOutcomeUnknown` and is never replayed | None |
+| `--long-timeout-seconds <n>` | `900` | Deadline of the long operations: `attach`, `tia_start`, `project_open`, `project_open_copy`, `project_archive`, `plc_online_compare` and the admitted writes `change_apply`, `change_restore`, `project_copy`, `project_upgrade`, `project_retrieve`, `tia_create_scratch`, `simulation_download`, `simulation_provision_scratch_credential` and `plc_station_upload` ([record](../verification/long-deadline-20261208.md)); the larger of this and `--timeout-seconds`; same range. For longer applies raise either option; the launchers pass only `--timeout-seconds` (`-TimeoutSeconds`). A call that outlasts its deadline still ends as `TimeoutOutcomeUnknown` and is never replayed; an admitted write is then settled by the worker's own reply | None |
 | `--queue-timeout-seconds <n>` | `--timeout-seconds` | How long a call waits behind a running one before `QueueTimeout`; nothing was sent; same range. Applies to engineering tools too, which queue in the Host before the bridge | None |
 | `--toolsets <groups>` | `core` (plus the always-advertised `base`) | Comma-separated [tool groups](../reference/mcp-surface.md#tool-groups---toolsets), or `all` for every tool; once | `-Toolsets` |
-| `--enable-safety-changes` | Off | Admits `change_prepare` of the safety writes `safety_import_xml`, `safety_fparameter_set`, `safety_drive_tags`, `safety_fio_status_block_generate` and of any payload that carries `safetyAcknowledged` (a safety tag rename or address change, an F-module address change through `hardware_address_set`, and the F-block changes of `graphical_operand_set`, `graphical_network_patch`, `graphical_network_insert`, `call_parameter_set`, `block_import_xml` and `block_delete`, see [editing the safety program](engineering-workflows.md#editing-the-safety-program)); otherwise they are refused with `SafetyChangesDisabled` before the worker is called. It never accepts or signs a safety program. The launcher passes it with `Start-TiaMcp.ps1 -EnableSafetyChanges`, which `Setup-TiaMcp.ps1 -EnableSafetyChanges` and `New-McpConfiguration.ps1 -EnableSafetyChanges` write into the client configuration. V21 only | None |
+| `--enable-safety-changes` | Off | Admits `change_prepare` of the safety writes `safety_import_xml`, `safety_fparameter_set`, `safety_drive_tags`, `safety_fio_status_block_generate`, of the drive Safety Integrated checksum recalculation `drive_safety_checksum_recalculate` ([drives](drives.md#recalculate-safety-integrated-checksums-drive_safety_checksum_recalculate)) and of any payload that carries `safetyAcknowledged` (a safety tag rename or address change, an F-module address change through `hardware_address_set`, and the F-block changes of `graphical_operand_set`, `graphical_network_patch`, `graphical_network_insert`, `call_parameter_set`, `block_import_xml` and `block_delete`, see [editing the safety program](engineering-workflows.md#editing-the-safety-program)); otherwise they are refused with `SafetyChangesDisabled` before the worker is called. It never accepts or signs a safety program. The launcher passes it with `Start-TiaMcp.ps1 -EnableSafetyChanges`, which `Setup-TiaMcp.ps1 -EnableSafetyChanges` and `New-McpConfiguration.ps1 -EnableSafetyChanges` write into the client configuration. V21 only | None |
 | `--git-executable <exe>` | None; VCI Git tools refuse with `GitNotConfigured` | Absolute path of an installed Git | `-GitExecutable` |
 | `--git-remote <repo>` | None; `vci_push` and `vci_fetch` refuse with `GitRemoteNotConfigured` | The one [Git remote](../reference/vci-host-workflow.md#remote-delivery): an absolute path or `file:///` URL of a bare repository; requires `--git-executable`; once | None |
 | `--git-allow-network-remote` | Off | Lets `--git-remote` be a credential-free `https://` URL; no credentials, user names or other transports | None |
@@ -99,7 +121,13 @@ Qualification-only options register gated test tools and interruption points for
 | `--hmi-text-list-qualification <profile>` | Its own sequential Host; `unified-comfort` or `unified-pc`. The worker admits change kind `hmi_text_list_import` for that profile only in a project it created or retrieved itself; production admits only profiles whose native qualification passed |
 | `--hmi-change-qualification <profile>` | Its own sequential Host, not with `--hmi-text-list-qualification`; `classic-comfort`, `classic-rt-advanced`, `classic-basic`, `unified-comfort` or `unified-pc`. The worker admits change kind `hmi_classic_import` (`classic-comfort`, `classic-rt-advanced`, `classic-basic`), `hmi_external_tag_create`, `hmi_screen_create`, `hmi_dynamization_create` or `hmi_event_handler_create` (`unified-comfort`, `unified-pc`) for that profile only in a project it created or retrieved itself; production already admits these qualified profiles, so the flag only matters for qualification runs |
 
-As the first argument, `--credential-store` and `--ua-identity-store` run the [protected credential](../reference/protected-credentials.md) and OPC UA identity commands instead of the server. `--session-relay-server` and `--session-relay-client` are internal to `Start-TiaMcp.ps1 -InteractiveSession`.
+### Choosing the Openness API directory
+
+`--api-dir` and `--tia-version` must name an API directory of the family the worker is built against: the V21 worker compiles against the modular V21 API (`Siemens.Engineering.Base.dll` and the product assemblies in `PublicAPI\V21\net48`), the V19 worker against the monolithic `Siemens.Engineering.dll`. Since 8 December 2026 the base tool `openness_installations` lists every Openness API Siemens registered on the machine (both registry views), with family, assembly versions and whether the directory is complete, and checks the Host's own configuration (`hostConfiguration`): when `valid` is false, `reasonCode` says why (`ApiDirectoryMissing`, `FamilyMismatch`, `SentinelMissing`, `AssemblyVersionMismatch`, `ApiDirectoryIncomplete`, ...) and `suggestedApiDirectories` names the fitting directories to pass with `--api-dir`. It needs no worker and no TIA, so it also answers with `--no-native-workers` or a worker that fails to start. `host_build_identity` reports the same check as `opennessConfiguration`.
+
+A TIA V20 installation registers PublicAPI 17, 18, 19 and 20 under `Openness\20.0`; the older ones are compatibility APIs of V20 (`compatibilityApi: true`) and are not suggested for `--tia-version 19`, which needs a TIA V19 installation. V21 registers `Openness\21.0\PublicAPI\21.0.0.0\net48` in the 64-bit view only.
+
+As the first argument, `--credential-store` and `--ua-identity-store` run the [protected credential](../reference/protected-credentials.md) and OPC UA identity commands instead of the server. `--session-relay-server` and `--session-relay-client` are internal to `Start-TiaMcp.ps1 -InteractiveSession`. `--routine <file>` runs one [routine](routine.md#command-line) instead of the server. It needs `--open <project.ap21>` (a worker-owned TIA) or `--attach <processId|projectName>`, and takes `--routine-dry-run`, `--no-save`, `--continue-on-failure` and `--routine-json` together with the normal Host options. It prints a JSON summary and exits 0 (completed), 1 (failed) or 2 (invalid routine or arguments).
 
 ## Developer checkout route
 
@@ -143,7 +171,7 @@ Copy that entry into the client's MCP configuration. Other details:
 - `--artifacts` defaults to the checkout's `artifacts` folder, the Host's own default. Pass `-ArtifactsDirectory "$env:LOCALAPPDATA\TiaMcp\artifacts"`, the release launcher's default, to keep reading the release Host's change journals and to keep project paths short.
 - `-TiaApiDirectory`, `-SimulatorApiDirectory`, `-GitExecutable` and `-UaClientIdentity` become the matching Host options ([Host options](#host-options)).
 - The server keeps the name `tia-v21`, so tool names and client permission rules stay the same. `-ServerName 'tia-v21-dev'` keeps a release server beside it.
-- Set the client's tool timeout above `--timeout-seconds`. Long operations get `--long-timeout-seconds` (default 900) instead.
+- Set the client's tool timeout above `--timeout-seconds`, and above `--long-timeout-seconds` (default 900) for the long operations, `change_apply` among them, unless the client waits on progress notifications ([Host options](#host-options)).
 - The generator warns about executables that are not built yet.
 
 To rebuild:

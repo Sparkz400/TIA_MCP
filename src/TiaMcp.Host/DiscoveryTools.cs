@@ -31,6 +31,23 @@ public sealed partial class TiaTools
         => Call("target_capabilities", ObjectArguments(selectors), cancellationToken);
 
     [McpServerTool(Name = "host_build_identity", ReadOnly = true, Destructive = false, OpenWorld = false)]
-    [Description("Report which build this Host is running: process start time, product version, SHA-256 of the Host and worker executables at start and now and, from a package, the bundle manifest hash with sourceCommit and sourceTreeDirty. changedOnDisk marks a binary replaced after start (runningMatchesDisk false); never describe a newly built or packaged binary as loaded until the Host was restarted and reports it. Starts no worker and changes nothing.")]
-    public CallToolResult HostBuildIdentity() => ToolResult.Of(BuildIdentity.Report(options.WorkerPath, options.SimulatorWorkerPath));
+    [Description("Report which build this Host is running and the Openness API its worker resolves (opennessConfiguration): process start time, product version, SHA-256 of the Host and worker executables at start and now and, from a package, the bundle manifest hash with sourceCommit and sourceTreeDirty. changedOnDisk marks a binary replaced after start (runningMatchesDisk false); never describe a newly built or packaged binary as loaded until the Host was restarted and reports it. Starts no worker and changes nothing.")]
+    public CallToolResult HostBuildIdentity()
+    {
+        var report = BuildIdentity.Report(options.WorkerPath, options.SimulatorWorkerPath);
+        // #363: the Openness API this Host's worker resolves; openness_installations has the full list.
+        var configuration = OpennessInstallations.Configuration(options.TiaVersion, options.ApiDirectory, options.WorkerPath);
+        report["opennessConfiguration"] = new System.Text.Json.Nodes.JsonObject
+        {
+            ["tiaVersion"] = configuration.TiaVersion,
+            ["apiDirectory"] = configuration.ApiDirectory,
+            ["apiDirectorySource"] = configuration.ApiDirectorySource,
+            ["family"] = configuration.Family,
+            ["sentinelAssemblyVersion"] = configuration.SentinelAssemblyVersion,
+            ["valid"] = configuration.Valid,
+            ["reasonCode"] = configuration.ReasonCode,
+            ["reason"] = configuration.Reason,
+        };
+        return ToolResult.Of(report);
+    }
 }

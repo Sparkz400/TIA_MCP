@@ -110,6 +110,11 @@ namespace TiaMcp.Openness.V21
                 if (change.Kind == "opcua_server_settings_set") change.Preview["fingerprintScope"] += " OPC UA server settings additionally cover every device item's pinned OPC UA server attribute values (server, port, automatic certificate acceptance, purchased license, alarms and conditions).";
                 if (change.Kind == "webserver_page_set") change.Preview["fingerprintScope"] += " Web page settings additionally cover every web-capable CPU's WebserverActivate value, system web page flag and web application names, types and default flags.";
                 if (change.Kind == "drive_parameter_set" || change.Kind == "drive_telegram_set" || change.Kind == "drive_motor_configure" || change.Kind == "drive_parameter_copy") change.Preview["fingerprintScope"] += " Drive kinds additionally cover the selected drive object's identity (hardware path, driveId, drive object count of its container, order number, firmware and parameter count) and the listed parameter values, the drive object's telegram rows or the data set's motor configuration entries; drive_parameter_copy covers the source and every target drive object.";
+                if (change.Kind == "to_copy") change.Preview["fingerprintScope"] += " to_copy additionally covers the connection rows of the source and its children, every DB number in use (blocks of every scope) with its block path, the blocks holding a requested copy name and the technology group paths.";
+                if (change.Kind == DriveActivationRules.ActivationKind || change.Kind == DriveActivationRules.FunctionKind) change.Preview["fingerprintScope"] += DriveActivationRules.FingerprintScope(change.Kind);
+                if (change.Kind == DriveSafetyChecksumRules.Kind) change.Preview["fingerprintScope"] += DriveSafetyChecksumRules.FingerprintScope;
+                if (change.Kind == DeviceCopyRules.Kind) change.Preview["fingerprintScope"] += " hardware_copy_device additionally covers every device path with its name and head module name and type, every subnet with its IO systems, every device user group path and the number of project-library master copies; the configured-hardware manifest covers every item.";
+                if (change.Kind == "drive_parameter_connect") change.Preview["fingerprintScope"] += " drive_parameter_connect covers, per row, the target and source drive objects' identities, the target's current value (a BICO reference with its source identity) and the source parameter's identity.";
                 if (change.Kind == "umac_role_set") change.Preview["fingerprintScope"] += " UMAC role changes additionally cover all custom and system roles with engineering and device function rights, and the role assignments and activation state of project, anonymous and UMC principals.";
                 change.Preview["fingerprintCoverage"] = change.FingerprintCoverage?.DeepClone();
                 change.Preview["targetScopePath"] = change.ScopePath;
@@ -172,7 +177,10 @@ namespace TiaMcp.Openness.V21
             if (!compile && IsCompileOnlyKind(change.Kind)) throw new BridgeException("InvalidRequest", "Compilation changes require compile=true.");
             if (!compile && change.Kind == "graphical_typed_edit") throw new BridgeException("InvalidRequest", "Typed graphical edits always require native compilation.");
             if (!compile && change.Kind == "source_upsert" && change.Payload.Value<string>("language")?.ToUpperInvariant() == "SIMATIC_SD") throw new BridgeException("InvalidRequest", "Native graphical document imports require compilation.");
-            if (save && !compile) throw new BridgeException("InvalidRequest", "Saving applied changes requires compile=true.");
+            // The checksum recalculation never compiles: Startdrive drives have no compiler and a project compile would compile the safety program.
+            if (compile && change.Kind == DriveSafetyChecksumRules.Kind)
+                throw new BridgeException("InvalidRequest", DriveSafetyChecksumRules.Kind + " requires compile=false: Startdrive drive devices have no compiler service and a project compile would compile PLCs and their safety programs. save=true saves the recalculated project.");
+            if (save && !compile && change.Kind != DriveSafetyChecksumRules.Kind) throw new BridgeException("InvalidRequest", "Saving applied changes requires compile=true.");
             if (IsHmiChangeKind(change.Kind) && (!compile || !save))
                 throw new BridgeException("InvalidRequest", "HMI engineering requires compile=true and save=true; native readback and preservation remain mandatory.");
             if (change.Kind == "db_snapshot_load_actual" && (compile || save))
@@ -196,7 +204,9 @@ namespace TiaMcp.Openness.V21
             if (!compile && (change.Kind == FioStatusBlockKind || IsSafetyReviewedChange(change))) throw new BridgeException("InvalidRequest", "Safety changes require compile=true: the safety program is compiled with the change, so the safety signatures after the change are current.");
             if (change.Kind == "cax_import") RequireCaxImportRoute();
             var project = ProjectForChange(change);
-            EnsureProjectOffline(project);
+            // Reuses the offline proof of this lease's mutation_begin (EnsureAdmittedProjectOffline), then drops it.
+            EnsureAdmittedProjectOffline(project, change, "apply");
+            _leaseOfflineProject = null;
             using (SharedMutationExclusive("TIA MCP: checkpoint and apply " + change.Kind))
             {
                 string currentFingerprint = MeasureChange(change, "stale-revision-fingerprint", () => EngineeringFingerprint(change, project));
@@ -231,6 +241,7 @@ namespace TiaMcp.Openness.V21
                     safetyLoggedOn = SafetyLogin(change);
                     InvalidateHmiObservations();
                     change.UnsavedEditsAtCheckpoint = AssessUnsavedEdits(project, "checkpoint");
+                    if (change.Kind == "hmi_classic_screen_edit") change.SaveStateBeforeCheckpoint = ReadSaveState(project);
                     MeasureChange(change, "checkpoint-save", () => { project.Save(); return true; });
                     change.Stages.Add("prechange_project_saved");
                     change.ArchivePath = Path.Combine(change.Directory, "before.zap21");
@@ -372,6 +383,7 @@ namespace TiaMcp.Openness.V21
                         ? ClassicScreenCapturedFingerprint(change, project, change.HmiEvidence["after-save"] as JObject)
                         : MeasureChange(change, "after-fingerprint", () => EngineeringFingerprint(change, project));
                     change.State = "applied";
+                    change.AppliedHmiSessionGeneration = _hmiSessionGeneration;
                     RecordToolLeftSaveState(project, "change_apply", change.Id, change.Kind);
                     WriteChangeJournal(change);
                 }
@@ -428,6 +440,8 @@ namespace TiaMcp.Openness.V21
             var result = Envelope();
             result["changeId"] = id; result["journal"] = data; result["journalPath"] = journal;
             result["recoveredFromDisk"] = true; result["automaticRetryAllowed"] = false;
+            // The same milestones (and a readback difference) as a live change; none for a step the journal shows in flight.
+            if (ChangeMilestoneRules.FromJournal(data) is JObject progress) result["progress"] = progress;
             result["note"] = "Journal records the last durable observation. A crashed applying/checkpointing state has an uncertain outcome and must not be replayed.";
             return data.Value<string>("kind") == "hmi_classic_screen_edit" && args.Value<bool?>("includeDetails") != true ? ClassicScreenReceipts.Compact(result) : result;
         }
@@ -626,7 +640,7 @@ namespace TiaMcp.Openness.V21
             if (change.BatchProgress != null) view["batchProgress"] = change.BatchProgress.DeepClone();
             view["fingerprintContent"] = FingerprintContentView(change);
             view["progressPath"] = Path.Combine(change.Directory, "progress.json");
-            view["progress"] = ChangeMilestoneRules.From(change.State, change.Stages, change.Compilation);
+            view["progress"] = ChangeMilestoneRules.From(change.State, change.Stages, change.Compilation, change.Readbacks);
             view["projectSave"] = ProjectSaveView(change, (JObject)view["progress"]);
             return change.Kind == "hmi_classic_screen_edit" && !includeDetails ? ClassicScreenReceipts.Compact(view) : view;
         }
@@ -744,6 +758,10 @@ namespace TiaMcp.Openness.V21
             internal string BlockNumberKey;
             // A batch change: the item progress of the phase running now or finished last (ChangeBatchRules.ItemProgress).
             internal JObject BatchProgress;
+            // hmi_classic_screen_edit only (ClassicScreenReuseRules): the save state right before the checkpoint save, and the
+            // HMI session generation the change was applied in. In memory only; never part of the preview or the journal.
+            internal FingerprintSaveState SaveStateBeforeCheckpoint;
+            internal string AppliedHmiSessionGeneration;
         }
     }
 }

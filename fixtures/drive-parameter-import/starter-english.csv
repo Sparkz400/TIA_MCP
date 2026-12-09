@@ -1,0 +1,3 @@
+Parameter,Parameter text,Offline value DRIVE_1,Unit
+p1120[0],Ramp-up time,4.5,s
+p1121[0],Ramp-down time,0AH,s

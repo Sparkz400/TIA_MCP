@@ -66,6 +66,7 @@ $ManagedSuiteSeconds = @{
     'TiaMcp.PlcLibraryIntegration.Tests' = 8.4
     'TiaMcp.ProjectModel.Tests' = 5.0
     'TiaMcp.PublicCertificates.Tests' = 1.4
+    'TiaMcp.Routines.Tests' = 2.0
     'TiaMcp.SafetyEvidence.Tests' = 3.6
     'TiaMcp.SoftwareUnits.Tests' = 1.8
     'TiaMcp.TechnologyProfiles.Tests' = 12.4
@@ -208,7 +209,8 @@ try {
         'TiaMcp.CapturedStorage.Tests', 'TiaMcp.ProjectModel.Tests',
         'TiaMcp.Hmi.Tests', 'TiaMcp.Hmi.Engineering.Tests',
         'TiaMcp.Hmi.Model.Tests', 'TiaMcp.HardwareEngineering.Tests',
-        'TiaMcp.CompilationEvidence.Tests', 'TiaMcp.EncoderEvidence.Tests'
+        'TiaMcp.CompilationEvidence.Tests', 'TiaMcp.EncoderEvidence.Tests',
+        'TiaMcp.Routines.Tests'
     )
     # Suites whose runs need retained native inputs (Test-RetainedFixtures.ps1) but which compile shared sources;
     # they are built in shard 0 so those sources cannot break them unnoticed. test_offline_runner.py requires every
@@ -269,6 +271,8 @@ try {
                     dotnet run --no-build --project "tests/$managedSuite/$managedSuite.csproj" --configuration $Configuration --artifacts-path $buildOutput -- (Join-Path $output 'public-certificates')
                 } elseif ($managedSuite -eq 'TiaMcp.Access.Tests') {
                     dotnet run --no-build --project "tests/$managedSuite/$managedSuite.csproj" --configuration $Configuration --artifacts-path $buildOutput -- (Join-Path $output 'access')
+                } elseif ($managedSuite -eq 'TiaMcp.Routines.Tests') {
+                    dotnet run --no-build --project "tests/$managedSuite/$managedSuite.csproj" --configuration $Configuration --artifacts-path $buildOutput -- (Join-Path $output 'routines')
                 } elseif ($managedSuite -eq 'TiaMcp.DriveProfiles.Tests') {
                     dotnet run --no-build --project "tests/$managedSuite/$managedSuite.csproj" --configuration $Configuration --artifacts-path $buildOutput -- (Join-Path $output 'drive-profiles')
                 } elseif ($managedSuite -eq 'TiaMcp.TechnologyProfiles.Tests') {
