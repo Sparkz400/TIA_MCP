@@ -84,9 +84,12 @@ def master_copies(h):
     return sorted(x.get("masterCopyPath") or x.get("name") for x in h.query(h.project_library())["items"] if x.get("kind") == "masterCopy")
 
 
-def parameters(h, device):
-    # drive_observe takes a drive item path; the device's drives are those under its path.
-    error, result = outcome(h, "drive_observe", {"maxItems": 2000, "parameterNumbers": PARAMETERS})
+def parameters(h, device, head):
+    """Listed parameters of the drive objects under one device. drive_observe takes a drive item path: the head module's,
+    else (when that item holds no drive objects) every drive of the project, filtered by the device path."""
+    error, result = outcome(h, "drive_observe", {"maxItems": 2000, "hardwarePath": device + "/items/" + head, "parameterNumbers": PARAMETERS})
+    if error and error.get("code") in ("HardwareNotFound", "InvalidRequest", "UnsupportedCapability"):
+        error, result = outcome(h, "drive_observe", {"maxItems": 2000, "parameterNumbers": PARAMETERS})
     require(error is None, "drive_observe failed: %s" % error)
     rows = {}
     for drive in result["drives"]:
@@ -165,7 +168,7 @@ def verify_copies(h, root, source, rows, source_before, parameters_before, group
             require(node["address"] == row["ipAddress"] and node["subnet"] == row["subnetName"], "%s network differs: %s" % (path, node))
             # The first IO connector joins the IO system; the others (a G120C PN has a shared-device one) stay unassigned.
             require(node["ioSystems"][:1] == [row.get("ioSystemName")] and not any(node["ioSystems"][1:]), "%s IO system differs: %s" % (path, node))
-            observed = parameters(h, path)
+            observed = parameters(h, path, row["headModuleName"])
             require(observed == parameters_before, "%s parameters differ from the source: %s vs %s" % (path, observed, parameters_before))
             result[path] = {"node": node, "parameters": observed}
         require(interface_view(h, source) == source_before, "The source device changed: %s" % interface_view(h, source))
@@ -177,7 +180,7 @@ def body_standard(h):
     root, plc, source = setup(h)
     h.report["source"] = source
     source_before = h.report["sourceBefore"] = interface_view(h, source)
-    parameters_before = h.report["sourceParameters"] = h.stage("drive_observe the source parameters", lambda: parameters(h, source))
+    parameters_before = h.report["sourceParameters"] = h.stage("drive_observe the source parameters", lambda: parameters(h, source, DEVICE + "Item"))
     require(parameters_before, "drive_observe read no parameter of the source")
     masters_before = h.report["masterCopiesBefore"] = master_copies(h)
 
@@ -290,7 +293,7 @@ def body_qualification(h):
     root, plc, source = setup(h)
     h.report["source"] = source
     source_before = interface_view(h, source)
-    parameters_before = h.stage("drive_observe the source parameters", lambda: parameters(h, source))
+    parameters_before = h.stage("drive_observe the source parameters", lambda: parameters(h, source, DEVICE + "Item"))
     group = root + "/groups/" + GROUP
 
     # Scenario 4: one copy into a device user group (the fixture group is created by this qualification build).
