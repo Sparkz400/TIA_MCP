@@ -34,6 +34,70 @@ internal static class WorkerSafetyGuard
         VerifyNoExportCall(path, "Siemens.Engineering.Hmi.TextGraphicList.GraphicList");
         VerifyNoSafetyWeakening(path);
         VerifyCrossReferenceObjectReads(path);
+        VerifyDriveOnlineCalls(path);
+    }
+
+    // Online drive functions, in metadata. The worker never asks a drive for a factory reset and never reads its security
+    // (UMAC, data protection) settings online; the two calls that persist or import a drive's state each have one caller, lambdas
+    // inside it included: the RAM-to-ROM copy (drive_online_ram_to_rom) and the parameter upload (drive_online_upload).
+    internal static readonly string[] DriveNamespaces = ["Siemens.Engineering.MC.Drives.DFI.", "Siemens.Engineering.MC.Drives.", "Siemens.Engineering.Upload."];
+
+    internal static readonly string[] DriveCallsForbidden = ["DriveDomainFunctions.PerformFactoryReset", "OnlineDriveObject.get_Security"];
+
+    internal static readonly (string Method, string Call)[] DriveCallersAllowed =
+    [
+        ("TiaMcp.Openness.V21.OpennessSession.DriveOnlineRamToRom", "DriveDomainFunctions.PerformRAMtoROMCopyAllDriveObject"),
+        ("TiaMcp.Openness.V21.OpennessSession.DriveOnlineUpload", "ParameterUploadProvider.ParameterUpload"),
+    ];
+
+    internal static void VerifyDriveOnlineCalls(string path) => VerifyDriveOnlineCalls(path, "TiaMcp.Openness.V21.", DriveNamespaces, DriveCallersAllowed);
+
+    /// <summary>A call under scope to a member of DriveCallsForbidden, or to a member of DriveCallersAllowed from a method that is not
+    /// allowed it, on a type in nativeNamespaces, is a violation.</summary>
+    internal static void VerifyDriveOnlineCalls(string path, string scope, IReadOnlyCollection<string> nativeNamespaces, IReadOnlyCollection<(string Method, string Call)> allowed)
+    {
+        var violations = new List<string>();
+        var restricted = DriveCallersAllowed.Select(a => a.Call).Distinct(StringComparer.Ordinal).ToArray();
+        foreach (var (root, method, description) in ScopedCalls(path, scope))
+        {
+            bool Calls(string member) => nativeNamespaces.Any(space => description.StartsWith(space + member + "(", StringComparison.Ordinal));
+            foreach (var member in DriveCallsForbidden.Where(Calls)) violations.Add(method + " calls " + member + ", which the worker never calls");
+            foreach (var member in restricted.Where(Calls))
+                if (!allowed.Contains((root, member))) violations.Add(method + " calls " + member + " outside its one reviewed caller");
+        }
+        if (violations.Count > 0)
+            throw new InvalidOperationException("The worker reaches drive functions outside their reviewed callers:" + Environment.NewLine + string.Join(Environment.NewLine, violations));
+    }
+
+    /// <summary>Every call made by the methods of the types under scope: the method it belongs to (a lambda or local function named
+    /// for its outer method), the calling method itself and the call target's description.</summary>
+    private static List<(string Root, string Method, string Description)> ScopedCalls(string path, string scope)
+    {
+        using var stream = File.OpenRead(path);
+        using var pe = new PEReader(stream);
+        var metadata = pe.GetMetadataReader();
+        var names = new TypeNames(metadata);
+        var calls = new List<(string, string, string)>();
+        foreach (var typeHandle in metadata.TypeDefinitions)
+        {
+            var owner = names.Name(typeHandle);
+            if (!owner.StartsWith(scope, StringComparison.Ordinal)) continue;
+            foreach (var methodHandle in metadata.GetTypeDefinition(typeHandle).GetMethods())
+            {
+                var method = metadata.GetMethodDefinition(methodHandle);
+                if (method.RelativeVirtualAddress == 0) continue;
+                var name = metadata.GetString(method.Name);
+                var outer = name.StartsWith('<') && name.IndexOf('>') > 1 ? name[1..name.IndexOf('>')] : name;
+                var last = owner.LastIndexOf('+');
+                var root = last > 0 && owner[(last + 1)..].StartsWith('<') ? owner[..last] : owner;
+                foreach (var instruction in TokenInstructions(pe.GetMethodBody(method.RelativeVirtualAddress).GetILBytes() ?? []))
+                {
+                    var target = names.Describe(instruction.Handle);
+                    if (target.MethodName is not null) calls.Add((root + "." + outer, owner + "." + name, target.Description));
+                }
+            }
+        }
+        return calls;
     }
 
     // TIA V21 ends its own process when a cross-reference source with no engineering object behind it is asked for one: its
@@ -379,6 +443,44 @@ internal static class WorkerSafetyGuard
         Check.Equal(false, CrossReferenceObjectReadersAllowed.Any(a => a.Read == "Location.get_ReferencedAs"));
     }
 
+    private const string DriveNative = "TiaMcp.Tests.DriveOnlineFixtures+Native+";
+
+    internal static Task DriveGuardAcceptsReviewedCallers()
+    {
+        var path = Assembly.GetExecutingAssembly().Location;
+        VerifyDriveOnlineCalls(path, "TiaMcp.Tests.DriveOnlineFixtures+Reads", [DriveNative], []);
+        // The allowed caller may copy RAM to ROM, also from a lambda the compiler moved into a display class.
+        VerifyDriveOnlineCalls(path, "TiaMcp.Tests.DriveOnlineFixtures+Allowed", [DriveNative],
+            [("TiaMcp.Tests.DriveOnlineFixtures+Allowed.Copy", "DriveDomainFunctions.PerformRAMtoROMCopyAllDriveObject")]);
+        return Task.CompletedTask;
+    }
+
+    internal static async Task DriveGuardRejectsUnreviewedCalls()
+    {
+        var path = Assembly.GetExecutingAssembly().Location;
+        (string, string)[] copyOnly = [("TiaMcp.Tests.DriveOnlineFixtures+Allowed.Copy", "DriveDomainFunctions.PerformRAMtoROMCopyAllDriveObject"),
+            ("TiaMcp.Tests.DriveOnlineFixtures+FactoryReset.Copy", "DriveDomainFunctions.PerformRAMtoROMCopyAllDriveObject")];
+        foreach (var (scope, allowed, text) in new (string, (string, string)[], string)[]
+        {
+            ("FactoryReset", copyOnly, "PerformFactoryReset, which the worker never calls"), ("Security", copyOnly, "OnlineDriveObject.get_Security, which the worker never calls"),
+            ("OtherCopy", copyOnly, "PerformRAMtoROMCopyAllDriveObject outside its one reviewed caller"), ("Allowed", [], "PerformRAMtoROMCopyAllDriveObject outside its one reviewed caller"),
+            ("Upload", copyOnly, "ParameterUploadProvider.ParameterUpload outside its one reviewed caller"),
+        })
+        {
+            var error = await Check.ThrowsAsync<InvalidOperationException>(() =>
+            {
+                VerifyDriveOnlineCalls(path, "TiaMcp.Tests.DriveOnlineFixtures+" + scope, [DriveNative], allowed);
+                return Task.CompletedTask;
+            });
+            Check.Equal(true, error.Message.Contains(text, StringComparison.Ordinal));
+        }
+        // Production: one worker method each, no factory reset or online security read anywhere.
+        Check.Equal(true, DriveCallersAllowed.All(a => a.Method.StartsWith("TiaMcp.Openness.V21.OpennessSession.", StringComparison.Ordinal)));
+        Check.Equal(2, DriveCallersAllowed.Length);
+        Check.Equal(2, DriveCallersAllowed.Select(a => a.Call).Distinct(StringComparer.Ordinal).Count());
+        Check.Equal(true, DriveCallsForbidden.Contains("DriveDomainFunctions.PerformFactoryReset") && DriveCallsForbidden.Contains("OnlineDriveObject.get_Security"));
+    }
+
     private static void VerifyOwnedFixture(Type owner) => Verify(Assembly.GetExecutingAssembly().Location,
         typeof(SafetyFixtures.Safe).FullName!, typeof(SafetyFixtures.ProcessDescriptor).FullName!, false,
         owner.FullName!, typeof(SafetyFixtures.Portal).FullName!);
@@ -597,6 +699,56 @@ internal static class CrossReferenceFixtures
     internal static class OtherRead
     {
         public static bool Walk(Native.SourceObject source, Native.ReferenceObject reference) => source.UnderlyingObject != null && reference.UnderlyingObject != null;
+    }
+}
+internal static class DriveOnlineFixtures
+{
+    internal static class Native
+    {
+        internal sealed class DriveDomainFunctions
+        {
+            public bool PerformFactoryReset(int mode) => throw new InvalidOperationException("Metadata only: " + mode);
+            public bool PerformRAMtoROMCopyAllDriveObject() => throw new InvalidOperationException("Metadata only.");
+        }
+        internal sealed class OnlineDriveObject
+        {
+            public int DriveObjectNumber => 1;
+            public object? Security => throw new InvalidOperationException("Metadata only.");
+        }
+        internal sealed class ParameterUploadProvider
+        {
+            public object? ParameterUpload(object configuration) => throw new InvalidOperationException("Metadata only: " + configuration);
+        }
+    }
+
+    internal static class Reads
+    {
+        public static int Read(Native.OnlineDriveObject driveObject) => driveObject.DriveObjectNumber;
+    }
+
+    internal static class Allowed
+    {
+        public static Func<bool> Copy(Native.DriveDomainFunctions functions) => () => functions.PerformRAMtoROMCopyAllDriveObject();
+    }
+
+    internal static class OtherCopy
+    {
+        public static bool Copy(Native.DriveDomainFunctions functions) => functions.PerformRAMtoROMCopyAllDriveObject();
+    }
+
+    internal static class FactoryReset
+    {
+        public static bool Copy(Native.DriveDomainFunctions functions) => functions.PerformRAMtoROMCopyAllDriveObject() && functions.PerformFactoryReset(0);
+    }
+
+    internal static class Security
+    {
+        public static bool Read(Native.OnlineDriveObject driveObject) => driveObject.Security != null;
+    }
+
+    internal static class Upload
+    {
+        public static object? Run(Native.ParameterUploadProvider provider) => provider.ParameterUpload(new object());
     }
 }
 #pragma warning restore CA1822

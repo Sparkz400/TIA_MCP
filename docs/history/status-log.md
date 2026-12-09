@@ -20,6 +20,12 @@ challenge. Offline tests only; bench qualification (B05) stays open
 drive online behind the new `--physical-drive-online` Host option, gated in the Host like the real-PLC tools and
 separate from them ([real drives](../reference/physical-drive-online.md)). Fake-bridge and rules tests only.
 
+**Online drive writes (SD-07):** `drive_online_parameter_set`, `drive_online_activation_set`, `drive_online_ram_to_rom`,
+`drive_online_download` and `drive_online_upload` behind the same option. Writes name the expected current value, are
+sent once and read back, and are never retried or restored; RAM-to-ROM is its own call, and the worker's IL guard allows
+it and the parameter upload from one operation each and refuses a factory reset or an online security read. Safety
+Integrated, reset and save parameters are never written online. Fake-bridge, rules and IL-guard tests only.
+
 ## 26 November 2026
 
 **Quality pass (evening):** CA1822 (non-public members), CA1825 and CA1310 are build errors; `src/TiaMcp.Core` and

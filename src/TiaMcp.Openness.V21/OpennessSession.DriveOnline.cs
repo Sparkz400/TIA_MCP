@@ -109,11 +109,35 @@ namespace TiaMcp.Openness.V21
         {
             RequirePhysicalDriveOnline();
             var selection = DriveOnlineRules.ParameterSelection(args);
+            var budget = new ScanBudget(Limit(args, 500));
+            var report = DriveOnlineConnected(args, "online drive read", "DriveOnlineReadFailed", (online, numbers, result) =>
+            {
+                result["stage"] = "readOnline";
+                var rows = new JArray();
+                foreach (var onlineObject in online)
+                {
+                    if (selection.DriveObjects != null && !selection.DriveObjects.Contains(onlineObject.DriveObjectNumber)) continue;
+                    rows.Add(DriveOnlineObject(onlineObject, selection, budget));
+                }
+                result["objects"] = rows;
+                result["missingDriveObjects"] = selection.DriveObjects == null ? new JArray() : new JArray(selection.DriveObjects.Where(n => !numbers.Contains(n)));
+                result["truncated"] = budget.Truncated;
+            });
+            report["note"] = "Values were read online and the drive was taken offline again; nothing was written. Not qualified on a physical drive yet: check the values in the TIA Portal.";
+            return report;
+        }
+
+        // The shared online session of drive_online_read and the online writes: the drive's device name is checked, the route
+        // configured and the drive taken online; body receives the online drive objects (with driveObjects, the comparison
+        // with the project's, already in the report), and the drive goes offline again in every case. A failure throws with
+        // the report as details.
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private JObject DriveOnlineConnected(JObject args, string purpose, string failureCode, Action<List<OnlineDriveObject>, List<int>, JObject> body)
+        {
             var target = DriveOnlineTargetOf(args);
             DriveOnlineRules.RequireDeviceName(args.Value<string>("expectedDeviceName"), target.Device.Name);
             EnsureProjectOffline(target.Project, write: false);
-            var budget = new ScanBudget(Limit(args, 500));
-            var report = DriveOnlineReport(target, args, "online drive read");
+            var report = DriveOnlineReport(target, args, purpose);
             var provider = target.Provider ?? throw new BridgeException("UnsupportedCapability", "Neither the selected drive's item nor its parent items offer OnlineProvider.");
             if (provider.State != OnlineState.Offline) throw new BridgeException("OfflineRequired", "The selected drive must be offline before a route is configured.");
             var offline = DriveOnlineOfflineObjects(target.Host);
@@ -131,25 +155,17 @@ namespace TiaMcp.Openness.V21
                 var state = provider.GoOnline();
                 if (challenges.Failure != null) throw challenges.Failure;
                 if (state != OnlineState.Online) throw new BridgeException("PhysicalOnlineFailed", "The drive connection did not reach Online (state " + state + ").");
-                report["stage"] = "readOnline";
+                report["stage"] = "online";
                 var container = DriveOnlineContainer(target, report) ?? throw new BridgeException("UnsupportedCapability", "Online, but neither the drive's item nor its parent items offer OnlineDriveObjectContainer.");
                 var online = container.OnlineDriveObjects.Take(DriveOnlineRules.MaxDriveObjects + 1).ToList();
                 var numbers = online.Take(DriveOnlineRules.MaxDriveObjects).Select(o => (int)o.DriveObjectNumber).ToList();
                 var compared = DriveOnlineRules.CompareObjects(offline.Select(o => o.Number).ToList(), numbers);
                 compared["onlineTruncated"] = online.Count > DriveOnlineRules.MaxDriveObjects;
                 report["driveObjects"] = compared;
-                var rows = new JArray();
-                foreach (var onlineObject in online.Take(DriveOnlineRules.MaxDriveObjects))
-                {
-                    if (selection.DriveObjects != null && !selection.DriveObjects.Contains(onlineObject.DriveObjectNumber)) continue;
-                    rows.Add(DriveOnlineObject(onlineObject, selection, budget));
-                }
-                report["objects"] = rows;
-                report["missingDriveObjects"] = selection.DriveObjects == null ? new JArray() : new JArray(selection.DriveObjects.Where(n => !numbers.Contains(n)));
-                report["truncated"] = budget.Truncated;
+                body(online.Take(DriveOnlineRules.MaxDriveObjects).ToList(), numbers, report);
                 if (challenges.Failure != null) throw challenges.Failure;
             }
-            catch (Exception ex) { failure = PhysicalFailure(report, challenges, ex, "DriveOnlineReadFailed"); }
+            catch (Exception ex) { failure = PhysicalFailure(report, challenges, ex, failureCode); }
             finally
             {
                 if (connectAttempted) failure = PhysicalGoOffline(provider, report, failure);
@@ -158,7 +174,6 @@ namespace TiaMcp.Openness.V21
             }
             if (failure != null) throw new BridgeException(failure.Code, failure.Message, report);
             report["completed"] = true;
-            report["note"] = "Values were read online and the drive was taken offline again; nothing was written. Not qualified on a physical drive yet: check the values in the TIA Portal.";
             return report;
         }
 

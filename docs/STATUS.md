@@ -6,9 +6,9 @@ started with `--physical-plc-online` and is not yet qualified on physical hardwa
 
 | | |
 | --- | --- |
-| Feature catalog | `0.5.5` (26 November): 523 features, 479 verified, 44 unverified; 351 MCP tools ([catalog](../contracts/feature-catalog.v1.json)) |
-| Release matrix rows | 119 shipped, 360 limited, 31 unqualified, 12 unavailable on V21, 1 descoped (out of 1.0 scope) |
-| Matrix cells | 2,172 bound, **99 open**, 72 blocked, 3 descoped ([matrix](plans/release-matrix.v1.json)) |
+| Feature catalog | `0.5.5` (26 November): 528 features, 479 verified, 49 unverified; 356 MCP tools ([catalog](../contracts/feature-catalog.v1.json)) |
+| Release matrix rows | 119 shipped, 360 limited, 36 unqualified, 12 unavailable on V21, 1 descoped (out of 1.0 scope) |
+| Matrix cells | 2,172 bound, **111 open**, 72 blocked, 3 descoped ([matrix](plans/release-matrix.v1.json)) |
 | Release obligations | 0 of 44 accepted; the [TODO](TODO.md) was reconciled on 24 November against catalog `0.4.189` ([ledger](plans/release-obligations-20261015.md), [acceptance rules](plans/release-acceptance.md), [earlier review](verification/release-readiness-20261103.md)) |
 
 Release scope: every feasible capability ships before 1.0; missing prerequisites and
@@ -73,9 +73,9 @@ names every row with an open cell.
 - **Maintainer decision of 9 December:** the project boundary that kept physical download, upload, going online and
   online drive writes out of the MCP is removed. Online access to real PLCs and drives is in scope, behind off-by-default
   Host options and the guards listed in [real PLCs](reference/physical-plc-online.md#guards); the Host now refuses the
-  `plc_physical_*` operations itself without `--physical-plc-online`. Online reads of real drives (`drive_online_*`,
-  SD-06) follow behind `--physical-drive-online` ([real drives](reference/physical-drive-online.md)); their two catalog
-  rows are new and unqualified. The 1.0 scope disposition of `drives.engineering` of 25 November is unchanged.
+  `plc_physical_*` operations itself without `--physical-plc-online`. Online access to real drives (`drive_online_*`,
+  SD-06 and SD-07: reads, writes, activation, RAM-to-ROM, download, upload) follows behind `--physical-drive-online`
+  ([real drives](reference/physical-drive-online.md)); its seven catalog rows are new and unqualified. The 1.0 scope disposition of `drives.engineering` of 25 November is unchanged.
 - **Maintainer decisions of 25 November:** per-attempt TLS trust stays, a PLCSIM network-mode switch tool is to be
   built, fingerprint reuse stays off by default, the three lost library reports get a reviewer disposition and the
   missing native recheck of the watch-owned Test Suite reopen is a stated limitation; obligation acceptance is still

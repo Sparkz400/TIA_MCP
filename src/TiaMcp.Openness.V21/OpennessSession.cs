@@ -172,6 +172,11 @@ namespace TiaMcp.Openness.V21
                 case "drive_observe": return Startdrive(() => DriveObserve(arguments));
                 case "drive_online_targets": return Startdrive(() => DriveOnlineTargets(arguments));
                 case "drive_online_read": return Startdrive(() => DriveOnlineRead(arguments));
+                case "drive_online_parameter_set": return Startdrive(() => DriveOnlineParameterSet(arguments));
+                case "drive_online_activation_set": return Startdrive(() => DriveOnlineActivationSet(arguments));
+                case "drive_online_ram_to_rom": return Startdrive(() => DriveOnlineRamToRom(arguments));
+                case "drive_online_download": return Startdrive(() => DriveOnlineDownload(arguments));
+                case "drive_online_upload": return Startdrive(() => DriveOnlineUpload(arguments));
                 case "safety_inspect": return SafetyInspect(arguments);
                 case "safety_review": return SafetyReview(arguments);
                 case "access_inspect": return AccessInspect(arguments);
@@ -264,7 +269,7 @@ namespace TiaMcp.Openness.V21
                 Capability("simulation_discovery_baseline", "conditional", "PLCSIM discovery before any instance registration; may start the Runtime Manager. Lets the next provisioning attempt in the same session, project and PLC, within five minutes, exclude only the single exact all-zero Runtime Manager entry from the same process."),
                 Capability("runtime_values", "conditional", "Separate PLCSIM Advanced V8 adapter provides typed values and bounded test scenarios; installed runtime license and compatible CPU/program are required."),
                 Capability("physical_plc", "conditional", "Online compare, station upload and download to a real PLC are refused unless the Host was started with --physical-plc-online (off by default; plc_physical_* tools), and are not qualified on physical hardware. Runtime value writes, forces and CPU mode control are not exposed."),
-                Capability("physical_drive", "conditional", "Online parameter reads of a real SINAMICS drive are refused unless the Host was started with --physical-drive-online (off by default; drive_online_* tools), and are not qualified on physical hardware. Online writes, drive download, upload, RAM-to-ROM and online activation are not exposed."));
+                Capability("physical_drive", "conditional", "Online parameter reads and writes, online activation, RAM-to-ROM, drive download and parameter upload of a real SINAMICS drive are refused unless the Host was started with --physical-drive-online (off by default; drive_online_* tools), and are not qualified on physical hardware. Safety Integrated parameters, factory reset and drive security settings are not exposed."));
         }
 
         private static JObject Capability(string name, string status, string reason) => new JObject { ["name"] = name, ["status"] = status, ["reason"] = reason };

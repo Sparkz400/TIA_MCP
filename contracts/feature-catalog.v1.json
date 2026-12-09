@@ -29711,6 +29711,230 @@
       ]
     },
     {
+      "featureId": "drive_online_parameter_set",
+      "domain": "drives",
+      "title": "Write named parameters of a real drive online with expected values",
+      "mcpTools": [
+        "drive_online_parameter_set"
+      ],
+      "changeKind": null,
+      "api": {
+        "status": "available",
+        "reasons": [
+          "OnlineDriveObject.Parameters.Find and the public DriveParameter.Value setter, read back through DriveParameter.Value."
+        ]
+      },
+      "implementation": {
+        "status": "partial",
+        "limitations": [
+          "Registered only with --physical-drive-online, and without it the Host refuses the operation before the worker (PhysicalOnlineGate). Not qualified on a physical drive: no drive was available when it was written.",
+          "Needs expectedDeviceName, an explicit route (PG/PC interface, target interface, expectedAddress configured on the drive's device) and acknowledgeLiveTarget; logins and passwords are never answered; TLS is trusted only for a user-supplied certificate SHA-256.",
+          "Refused when the drive's online drive objects differ from the project's. 1..32 rows of p-parameters; every row's expected value (as drive_online_read returned it) is checked before the first write; Safety Integrated, commissioning, reset, save and identification parameters (the drive_parameter_set protected numbers) are refused by name and again by the resolved number.",
+          "Each write is sent once and read back; the first row not confirmed stops the rest (outcome written, notWritten, outcomeUnknown or notAttempted). Nothing is retried or restored; restoreRows lists the inverse rows. Values stay in RAM: no implicit RAM-to-ROM, and the offline project is not changed."
+        ]
+      },
+      "qualification": {
+        "status": "unverified",
+        "evidenceIds": []
+      },
+      "availability": {
+        "status": "conditional",
+        "reasons": [
+          "Catalog entry is not a current-target authorization or availability result."
+        ]
+      },
+      "prerequisites": [
+        "TIA V21 and authorized Windows user for native operations",
+        "SINAMICS Startdrive V21 installed with its Openness assembly",
+        "Host started with --physical-drive-online",
+        "A worker-owned instance started with tia_start",
+        "A physical SINAMICS drive reachable through a named PG/PC interface"
+      ],
+      "acceptanceCriteria": [
+        "AC-identity",
+        "AC-preserve",
+        "AC-evidence"
+      ]
+    },
+    {
+      "featureId": "drive_online_activation_set",
+      "domain": "drives",
+      "title": "Change the activation state of a drive object of a real drive online",
+      "mcpTools": [
+        "drive_online_activation_set"
+      ],
+      "changeKind": null,
+      "api": {
+        "status": "available",
+        "reasons": [
+          "OnlineDriveObject.GetService<OnlineDriveFunctionInterface>().DriveObjectFunctions.DriveObjectActivation: ActivationState and ChangeActivationState(DriveObjectActivationState)."
+        ]
+      },
+      "implementation": {
+        "status": "partial",
+        "limitations": [
+          "Registered only with --physical-drive-online, and without it the Host refuses the operation before the worker (PhysicalOnlineGate). Not qualified on a physical drive: no drive was available when it was written.",
+          "Needs expectedDeviceName, an explicit route (PG/PC interface, target interface, expectedAddress configured on the drive's device) and acknowledgeLiveTarget; logins and passwords are never answered; TLS is trusted only for a user-supplied certificate SHA-256. Also acknowledgeCommissioningEffect.",
+          "One drive object; the current state must equal expectedState; refused when the drive's drive objects differ from the project's. ChangeActivationState's result and the state read back must both confirm; nothing is retried. Persistence after power-off without RAM-to-ROM is unobserved."
+        ]
+      },
+      "qualification": {
+        "status": "unverified",
+        "evidenceIds": []
+      },
+      "availability": {
+        "status": "conditional",
+        "reasons": [
+          "Catalog entry is not a current-target authorization or availability result."
+        ]
+      },
+      "prerequisites": [
+        "TIA V21 and authorized Windows user for native operations",
+        "SINAMICS Startdrive V21 installed with its Openness assembly",
+        "Host started with --physical-drive-online",
+        "A worker-owned instance started with tia_start",
+        "A physical SINAMICS drive reachable through a named PG/PC interface"
+      ],
+      "acceptanceCriteria": [
+        "AC-identity",
+        "AC-evidence"
+      ]
+    },
+    {
+      "featureId": "drive_online_ram_to_rom",
+      "domain": "drives",
+      "title": "Copy RAM to ROM for every drive object of a real drive",
+      "mcpTools": [
+        "drive_online_ram_to_rom"
+      ],
+      "changeKind": null,
+      "api": {
+        "status": "available",
+        "reasons": [
+          "OnlineDriveFunctionInterface.DriveDomainFunctions.PerformRAMtoROMCopyAllDriveObject()."
+        ]
+      },
+      "implementation": {
+        "status": "partial",
+        "limitations": [
+          "Registered only with --physical-drive-online, and without it the Host refuses the operation before the worker (PhysicalOnlineGate). Not qualified on a physical drive: no drive was available when it was written.",
+          "Needs expectedDeviceName, an explicit route (PG/PC interface, target interface, expectedAddress configured on the drive's device) and acknowledgeLiveTarget; logins and passwords are never answered; TLS is trusted only for a user-supplied certificate SHA-256. Also acknowledgeRamToRom.",
+          "Its own call, never part of a write, activation or download; the IL guard allows the copy from this operation only. Refused when the drive's drive objects differ from the project's. A false result is a failure; nothing is retried. Which online drive object the drive-wide call must go through is unobserved (the first is used and reported)."
+        ]
+      },
+      "qualification": {
+        "status": "unverified",
+        "evidenceIds": []
+      },
+      "availability": {
+        "status": "conditional",
+        "reasons": [
+          "Catalog entry is not a current-target authorization or availability result."
+        ]
+      },
+      "prerequisites": [
+        "TIA V21 and authorized Windows user for native operations",
+        "SINAMICS Startdrive V21 installed with its Openness assembly",
+        "Host started with --physical-drive-online",
+        "A worker-owned instance started with tia_start",
+        "A physical SINAMICS drive reachable through a named PG/PC interface"
+      ],
+      "acceptanceCriteria": [
+        "AC-identity",
+        "AC-evidence"
+      ]
+    },
+    {
+      "featureId": "drive_online_download",
+      "domain": "drives",
+      "title": "Download the saved project's drive to a real drive",
+      "mcpTools": [
+        "drive_online_download"
+      ],
+      "changeKind": null,
+      "api": {
+        "status": "available",
+        "reasons": [
+          "DownloadProvider.Download(IConfiguration, pre, post, DownloadOptions) on the drive's item or its nearest parent item; Startdrive download configurations AcceptDownloadOfUnencryptedSensitiveData, StartDriveDownloadCheckConfiguration, ReplaceDownloadedData; StopModules and StartModules."
+        ]
+      },
+      "implementation": {
+        "status": "partial",
+        "limitations": [
+          "Registered only with --physical-drive-online, and without it the Host refuses the operation before the worker (PhysicalOnlineGate). Not qualified on a physical drive: no drive was available when it was written.",
+          "Needs expectedDeviceName, an explicit route (PG/PC interface, target interface, expectedAddress configured on the drive's device) and acknowledgeLiveTarget; logins and passwords are never answered; TLS is trusted only for a user-supplied certificate SHA-256.",
+          "Needs a saved project; scope hardwareAndSoftware (default) or software. Unencrypted sensitive data needs acknowledgeUnencryptedSensitiveData, a stop acknowledgeStop; StartDriveDownloadCheckConfiguration, ReplaceDownloadedData, passwords and any other question decline the download (checks left unchecked, a stop answered NoAction).",
+          "Requests no RAM-to-ROM; whether a drive keeps downloaded values after power-off, and which download options a drive family needs, are unobserved."
+        ]
+      },
+      "qualification": {
+        "status": "unverified",
+        "evidenceIds": []
+      },
+      "availability": {
+        "status": "conditional",
+        "reasons": [
+          "Catalog entry is not a current-target authorization or availability result."
+        ]
+      },
+      "prerequisites": [
+        "TIA V21 and authorized Windows user for native operations",
+        "SINAMICS Startdrive V21 installed with its Openness assembly",
+        "Host started with --physical-drive-online",
+        "A worker-owned instance started with tia_start",
+        "A physical SINAMICS drive reachable through a named PG/PC interface"
+      ],
+      "acceptanceCriteria": [
+        "AC-identity",
+        "AC-evidence"
+      ]
+    },
+    {
+      "featureId": "drive_online_upload",
+      "domain": "drives",
+      "title": "Upload a real drive's parameters into the open project",
+      "mcpTools": [
+        "drive_online_upload"
+      ],
+      "changeKind": null,
+      "api": {
+        "status": "available",
+        "reasons": [
+          "ParameterUploadProvider.ParameterUpload(IConfiguration, ConfigurationAddress, UploadConfigurationDelegate) on the drive's item or its nearest parent item; Startdrive upload configurations OverwriteOfflineConfiguration and OverrideTelegramMismatch."
+        ]
+      },
+      "implementation": {
+        "status": "partial",
+        "limitations": [
+          "Registered only with --physical-drive-online, and without it the Host refuses the operation before the worker (PhysicalOnlineGate). Not qualified on a physical drive: no drive was available when it was written.",
+          "Needs expectedDeviceName, an explicit route and acknowledgeOverwriteOffline; a telegram mismatch needs acknowledgeTelegramMismatch; any other question fails the upload. Logins and passwords are never answered.",
+          "Writes nothing to the drive. Needs a saved project and never saves it: the upload is kept with project_save or discarded by closing without saving (projectModifiedAfter). The IL guard allows ParameterUpload from this operation only. Which configuration address ParameterUpload expects is unobserved."
+        ]
+      },
+      "qualification": {
+        "status": "unverified",
+        "evidenceIds": []
+      },
+      "availability": {
+        "status": "conditional",
+        "reasons": [
+          "Catalog entry is not a current-target authorization or availability result."
+        ]
+      },
+      "prerequisites": [
+        "TIA V21 and authorized Windows user for native operations",
+        "SINAMICS Startdrive V21 installed with its Openness assembly",
+        "Host started with --physical-drive-online",
+        "A worker-owned instance started with tia_start",
+        "A physical SINAMICS drive reachable through a named PG/PC interface"
+      ],
+      "acceptanceCriteria": [
+        "AC-identity",
+        "AC-preserve",
+        "AC-evidence"
+      ]
+    },
+    {
       "featureId": "drive_inventory",
       "domain": "drives",
       "title": "Read a joined drive, telegram, tag and technology-object inventory",

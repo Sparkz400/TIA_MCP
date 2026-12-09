@@ -48,6 +48,7 @@ public sealed class BridgeClient(BridgeOptions options) : IBridgeClient, IAsyncD
         "change_apply", "change_restore", "scratch_create", "simulation_download", "simulation_provision_scratch_credential", "plc_station_upload", "plc_online_compare",
         "library_compare_sweep_input", "project_estate_inventory_input",
         "plc_physical_online_compare", "plc_physical_station_upload", "plc_physical_download", "drive_online_read",
+        "drive_online_parameter_set", "drive_online_activation_set", "drive_online_ram_to_rom", "drive_online_download", "drive_online_upload",
     };
     private const int RecoveryExitGraceSeconds = 5;
     private readonly SemaphoreSlim _gate = new(1, 1);

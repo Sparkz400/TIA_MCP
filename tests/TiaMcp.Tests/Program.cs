@@ -300,6 +300,8 @@ internal static partial class Program
             ("IL safety guard rejects explicit, using, nested disposal and descriptor escape", WorkerSafetyGuard.TestsRejectUnsafe),
             ("IL guard accepts cross-reference walks that read native text properties only", WorkerSafetyGuard.CrossReferenceGuardAcceptsTextReads),
             ("IL guard rejects cross-reference object-link reads outside the listed readers, lambdas included", WorkerSafetyGuard.CrossReferenceGuardRejectsObjectReads),
+            ("IL guard accepts drive RAM-to-ROM from its one reviewed caller, lambdas included", WorkerSafetyGuard.DriveGuardAcceptsReviewedCallers),
+            ("IL guard rejects drive factory reset, online security reads and unreviewed RAM-to-ROM or upload callers", WorkerSafetyGuard.DriveGuardRejectsUnreviewedCalls),
             ("Offline analysis respects native call access and reference direction", OfflineEvidenceTests.NativeCallsAndDirection),
             ("Offline analysis separates reads, writes and unknown access", OfflineEvidenceTests.NativeReadWriteClassification),
             ("I/O address analysis preserves bit/byte widths and rejects unsupported areas", OfflineEvidenceTests.NativeIoAddressWidths),
