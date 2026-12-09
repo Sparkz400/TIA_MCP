@@ -48,7 +48,7 @@ namespace TiaMcp.Openness.V21
                 {
                     var parameter = DriveParameterByName(target, name, "targets[" + t + "]");
                     if (DriveParameterProtected(parameter.Number))
-                        throw new BridgeException("SafetyBoundary", "Safety Integrated, commissioning, reset, save, motor identification and telegram selection parameters require dedicated workflows: " + name);
+                        throw new BridgeException("SafetyBoundary", "Safety Integrated, commissioning, reset, save, motor identification and telegram selection parameters require dedicated workflows: " + name + "." + DriveWriteRules.DedicatedRoute(parameter.Number));
                     var current = DriveValue(parameter, out object before);
                     string status = DriveMotorDataRules.CopyStatus(name, sourceValues[name].Value, current);
                     if (status == "write")
