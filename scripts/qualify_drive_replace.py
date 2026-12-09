@@ -138,10 +138,11 @@ def setup(h, label, other=False, identity=False):
         change(h, "hardware_port_connect", {"hardwarePath": port(h, a, pa), "partnerHardwarePath": port(h, b, pb)}, {})
     pad = None
     if identity:
+        # Two changes: network_configure checks writability at prepare, and PnDeviceName is writable only once generation is off.
         for name, (_, pn_name) in IDENTITY.items():
-            row = interface(h, devices + name)
-            change(h, "network_configure", {"hardwarePath": row["path"], "nodeName": row["network"]["nodes"][0]["name"],
-                                            "attributes": {"PnDeviceNameAutoGeneration": False, "PnDeviceName": pn_name}}, {}, compile=False)
+            for attributes in ({"PnDeviceNameAutoGeneration": False}, {"PnDeviceName": pn_name}):
+                row = interface(h, devices + name)
+                change(h, "network_configure", {"hardwarePath": row["path"], "nodeName": row["network"]["nodes"][0]["name"], "attributes": attributes}, {}, compile=False)
         pad = {"network": network_view(h, devices + PAD), "telegrams": drive(h, devices + PAD)["telegrams"]}
         change(h, "hardware_delete", {"hardwarePath": devices + PAD}, {})
     t1, t2 = drive(h, devices + T1), drive(h, devices + T2)
