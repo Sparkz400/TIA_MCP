@@ -307,8 +307,8 @@
     },
     {
       "path": "contracts/feature-catalog.v1.json",
-      "sha256": "dc26435e1500b13ac03aa264b62a503e12404150a33dc9b581b454acbdf9842f",
-      "bytes": 2149472
+      "sha256": "74f9d1ba2ef2a2620751c8ea0798a9bc4b7155a6c863e3beb75ddfdb88c4bcbf",
+      "bytes": 2152676
     },
     {
       "path": "contracts/fixture-manifest.schema.json",
@@ -148667,7 +148667,15 @@
       ],
       "schemaBindings": [],
       "schemaReview": "unresolved",
-      "evidenceRefs": [],
+      "evidenceRefs": [
+        {
+          "id": "local.drives.advanced-parameters.20261209",
+          "profileSha256": "7ad2f42a9806983d7c16ee5285e40f63ca096ebd66fbb167708fed1c6cb2e171",
+          "artifacts": [
+            "evidence/local.drives.advanced-parameters.20261209.json"
+          ]
+        }
+      ],
       "reviewState": "partial",
       "gaps": [
         "Transitive receiver/overload resolution is not proven; unknown source/schema changes invalidate all feature bindings.",
@@ -149195,7 +149203,15 @@
       ],
       "schemaBindings": [],
       "schemaReview": "unresolved",
-      "evidenceRefs": [],
+      "evidenceRefs": [
+        {
+          "id": "local.drives.advanced-parameters.20261209",
+          "profileSha256": "7ad2f42a9806983d7c16ee5285e40f63ca096ebd66fbb167708fed1c6cb2e171",
+          "artifacts": [
+            "evidence/local.drives.advanced-parameters.20261209.json"
+          ]
+        }
+      ],
       "reviewState": "partial",
       "gaps": [
         "Transitive receiver/overload resolution is not proven; unknown source/schema changes invalidate all feature bindings.",
@@ -169714,6 +169730,11 @@
       "sha256": "ce3204369593c4cdd2c22bf8c6fcac3cac3798b3c86c31cfb8c0cefcf962206a"
     },
     {
+      "path": "evidence/local.drives.advanced-parameters.20261209.json",
+      "state": "observed",
+      "sha256": "1518741838ad4c0f97ef18cf2366b3bd79bfed4c0437d670eb5fe96ad825f810"
+    },
+    {
       "path": "evidence/local.drives.bico.20261208.json",
       "state": "observed",
       "sha256": "427305f923555e6b3db73e99c1b296fa6aee6f1f512bda0ea0604b0c7c57c105"
@@ -171414,6 +171435,10 @@
     {
       "id": "local.drives.activation.20261208",
       "profileSha256": "50f455fc6ae5c77f4ee7b215366c9963674da12b3bf61c8c3ca459aa3329547a"
+    },
+    {
+      "id": "local.drives.advanced-parameters.20261209",
+      "profileSha256": "7ad2f42a9806983d7c16ee5285e40f63ca096ebd66fbb167708fed1c6cb2e171"
     },
     {
       "id": "local.drives.bico.20261208",
