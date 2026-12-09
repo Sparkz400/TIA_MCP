@@ -11692,6 +11692,59 @@
       ]
     },
     {
+      "featureId": "change.drive_address_band_move",
+      "domain": "drives",
+      "title": "Move drive telegram start addresses into a free IO address band (re-verified, ordered, read back)",
+      "mcpTools": [
+        "change_prepare",
+        "change_apply",
+        "change_status",
+        "change_restore"
+      ],
+      "changeKind": "drive_address_band_move",
+      "api": {
+        "status": "available",
+        "reasons": [
+          "V21 Openness (Siemens.Engineering.Base): Address.StartAddress through GetAttributeInfos/GetAttribute/SetAttribute when declared readable and writable; DeviceItem.Addresses and Address.AddressControllers for the band.",
+          "V21 Startdrive Openness (Siemens.Engineering.Startdrive): DriveObject.Telegrams and Telegram.Addresses."
+        ]
+      },
+      "implementation": {
+        "status": "partial",
+        "limitations": [
+          "Not yet natively qualified.",
+          "1..256 moves of Startdrive telegram address ranges (hardwarePath, drive object handle, telegram and address ids as drive_observe reports them, expectedStartAddress, startAddress) with acceptAddressChange: true. PROFIsafe telegrams are refused (SafetyBoundary); a telegram address must declare StartAddress readable and writable.",
+          "Every planned range is checked against every configured Input and Output range of the project (device items and drive telegrams; same I/O type, shared or unresolved owning PLC) at prepare and again at apply (AddressBandConflict). The writes follow an order in which no write lands on a range that has not moved yet; moves that trade places refuse (cycle). PLC tags on an old or new range must be listed exactly in acknowledgedTags (AddressReferenced); a technology object connected to a moved drive refuses (TechnologyObjectConnected). Tags, program accesses, HMI connections and technology objects are never changed.",
+          "Apply plans again (PreviewStale on any difference), writes in order and reads the whole band back: moved ranges at their new start, every other range unchanged, no overlap with a moved range. A failure after the first write stops with AddressMovePartial listing every move as moved, failed or skipped; change_restore returns the checkpoint. compile=true compiles every device with a compiler service (Startdrive drives are listed under notCompiled).",
+          "Drive restart and the safety-parameter copy of #370 are not part of this kind; they need a real drive online and remain open."
+        ]
+      },
+      "qualification": {
+        "status": "unverified",
+        "evidenceIds": []
+      },
+      "availability": {
+        "status": "conditional",
+        "reasons": [
+          "Requires TIA V21 Openness and SINAMICS Startdrive V21 Openness; drives on an IO system so their telegrams have addresses."
+        ]
+      },
+      "prerequisites": [
+        "TIA V21 and authorized Windows user for native operations",
+        "SINAMICS Startdrive V21 installed with its Openness assembly",
+        "Drives on a PLC's IO system",
+        "A verified recovery checkpoint; compile=true to save"
+      ],
+      "acceptanceCriteria": [
+        "AC-identity",
+        "AC-preserve",
+        "AC-preview",
+        "AC-native",
+        "AC-recovery",
+        "AC-evidence"
+      ]
+    },
+    {
       "featureId": "change.hardware_plug",
       "domain": "hardware",
       "title": "Plug a catalog-selected module into a valid slot",
@@ -29830,6 +29883,50 @@
         "TIA V21 and authorized Windows user for native operations",
         "SINAMICS Startdrive V21 installed with its Openness assembly",
         "Applicable native services and project protection state"
+      ],
+      "acceptanceCriteria": [
+        "AC-identity",
+        "AC-completeness",
+        "AC-evidence"
+      ]
+    },
+    {
+      "featureId": "drive_io_address_band_plan",
+      "domain": "drives",
+      "title": "Verify the IO address band of drives and propose a free range",
+      "mcpTools": [
+        "drive_io_address_band_plan"
+      ],
+      "changeKind": null,
+      "api": {
+        "status": "available",
+        "reasons": [
+          "V21 Openness (Siemens.Engineering.Base): DeviceItem.Addresses with Address.IoType, StartAddress, Length and AddressControllers; SoftwareContainer.Software (PlcSoftware) for the owning CPU.",
+          "V21 Startdrive Openness (Siemens.Engineering.Startdrive): DriveObjectContainer.DriveObjects, DriveObject.Telegrams, Telegram.Type/TelegramNumber/Addresses. SINAMICS SDC's IoSystem.GetIoAddresses is a helper-library extension, not in the public SDK; the band is computed from these public address rows instead."
+        ]
+      },
+      "implementation": {
+        "status": "partial",
+        "limitations": [
+          "Not yet natively qualified.",
+          "Read-only. Every configured Input and Output range of the project (DeviceItem.Addresses of every item, Telegram.Addresses of every Startdrive drive object) with start byte, length in bits and owning PLCs; merged bands per I/O type; every overlap of two ranges of one I/O type that share an owning PLC or of which either owner is unresolved; the drives in an overlap. plcPath keeps one PLC's ranges and those with an unresolved owner.",
+          "With driveHardwarePaths: per I/O type the lowest free range of the requested size (default: the drives' telegram ranges packed in order) at a power-of-two alignment within searchStart..searchEnd (default 0..32767, an S7-1500 I/O area), ignoring the selected drives' own ranges and ranges owned only by other PLCs; a planned start per telegram address and a drive_address_band_move changePayload. Nothing is reserved, no device state is changed (no IsIoDevice flip).",
+          "Without Startdrive the drive telegram ranges are unavailable and reported so; a request naming drives then refuses."
+        ]
+      },
+      "qualification": {
+        "status": "unverified",
+        "evidenceIds": []
+      },
+      "availability": {
+        "status": "conditional",
+        "reasons": [
+          "Requires TIA V21 Openness; drive telegram ranges require SINAMICS Startdrive V21 Openness."
+        ]
+      },
+      "prerequisites": [
+        "TIA V21 and authorized Windows user for native operations",
+        "SINAMICS Startdrive V21 installed with its Openness assembly for drive telegram ranges"
       ],
       "acceptanceCriteria": [
         "AC-identity",

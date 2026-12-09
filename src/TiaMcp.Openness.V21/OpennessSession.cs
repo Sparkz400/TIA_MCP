@@ -166,6 +166,7 @@ namespace TiaMcp.Openness.V21
                 case "cax_export": return CaxExport(arguments);
                 case "technology_read": return TechnologyRead(arguments);
                 case "technology_connection_catalog": return TechnologyConnectionCatalog(arguments);
+                case "drive_io_address_band_plan": return DriveIoAddressBandPlan(arguments);
                 case "plc_alarm_inspect": return PlcAlarmInspect(arguments);
                 case "opcua_engineering_inspect": return OpcUaEngineeringInspect(arguments);
                 case "opcua_engineering_export": return OpcUaEngineeringExport(arguments);
