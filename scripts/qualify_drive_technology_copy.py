@@ -134,7 +134,11 @@ def body(h):
     mode = "shared"
     if attempt["outcome"] != "applied":
         mode = "otherDriveOnly"
-        fallback = c.change("connect DtShared to DtOther only", {"technologyPath": shared, "role": "actor", **main(d_other)})
+        # V21 refused the encoder on the source drive's telegram addresses; DtShared then reads its encoder from TM 1 channel 1,
+        # so it compiles and belongs to DtOther only.
+        fallback = c.change("connect DtShared to DtOther only", {"connections": [
+            {"technologyPath": shared, "role": "actor", **main(d_other)},
+            {"technologyPath": shared, "role": "sensor", "sensorIndex": 0, "hardwarePath": owners[("DtEnc1", 1)], **CH, "channelNumber": 1, "sensorActivation": True}]})
         require(fallback["outcome"] == "applied", "DtShared could not be connected: %s" % fallback)
     h.report["fixture"]["sharedMode"] = mode
     axes = [pos, shared, virtual]
@@ -254,13 +258,18 @@ def body(h):
     torque = {"technologyPath": pos, "role": "torque", "hardwarePath": copy_host(4), **{k: v for k, v in d_source.items() if k != "hardwarePath"},
               "telegramType": "MainTelegram", "connectOption": "AllowAllModules"}
     failing = change("an injected failure in the second copy", {"sourceHardwarePath": drive, "copies": [
-        {**copy(3), "technologyConnections": [sensor("DtEnc1", 1)]}, {**copy(4), "technologyConnections": [sensor("DtEnc2", 0), torque]}]})
+        {**copy(3), "technologyConnections": [sensor("DtEnc2", 0)]}, {**copy(4), "technologyConnections": [sensor("DtEnc2", 1), torque]}]})
     if failing["outcome"] == "failedAtApply":
         require(failing["restored"] == "restored", "The failed change was not restored: %s" % failing)
         error = failing["error"]
         require(error["code"] in ("DriveTechnologyCopyIncomplete", "MutationVerificationFailed"), "Unexpected failure code: %s" % error)
-        progress = (error.get("details") or {}).get("progress") or next((r for r in failing["readbacks"] if r["role"] == "drive-technology-copy-progress"), None)
-        require(progress and progress.get("outcome") == "failed" and len(progress["copies"]) == 2, "No per-copy progress: %s" % progress)
+        # The failed change's details are the change view (details.progress is the project-edit progress); the per-copy report is
+        # the drive-technology-copy-progress readback, which change_status and details.readbacks both carry.
+        progress = next((r for r in failing["readbacks"] if r["role"] == "drive-technology-copy-progress"), None)
+        require(progress and progress.get("outcome") == "failed" and len(progress["copies"]) == 2 and progress.get("failure"), "No per-copy progress: %s" % progress)
+        require(any(r.get("role") == "drive-technology-copy-progress" for r in (error.get("details") or {}).get("readbacks") or []), "The error does not carry the per-copy progress")
+        require(all(copy_row["name"] in error["message"] for copy_row in progress["copies"]), "The error message does not name every copy: %s" % error["message"])
+        failing["failure"] = progress["failure"]
         failing["perCopy"] = [{"name": row["name"], "device": row["device"], "technologyObjects": row["technologyObjects"]} for row in progress["copies"]]
         restored_state = h.stage("state after restore", snapshot)
         require(restored_state == after_first, "The restored project differs from the state before the failed change")
