@@ -128,6 +128,18 @@ CASES = [
         "bindingSha256": "a" * 64, "cipherSha256": "b" * 64}}, False),
     ("block_delete", {"blockName": "F_Old", "safetyAcknowledged": True, "safetyCredential": "plaintext"}, False),
     ("block_import_xml", {"xml": "<Document />", "expectedBlockNames": ["F_Main"], "safetyAcknowledged": True}, True),
+    # Drive commissioning kinds (DriveActivationRules.Parse): acknowledged, one handle, pinned states and FunctionKeys, items beside the acknowledgement.
+    ("drive_activation_set", {"hardwarePath": "/d", "driveObjectNumber": 2, "state": "inactive", "acknowledgeCommissioningEffect": True}, True),
+    ("drive_activation_set", {"hardwarePath": "/d", "driveObjectNumber": 2, "state": "inactive"}, False),
+    ("drive_activation_set", {"hardwarePath": "/d", "driveObjectNumber": 2, "state": "inactive", "acknowledgeCommissioningEffect": False}, False),
+    ("drive_activation_set", {"hardwarePath": "/d", "driveObjectNumber": 2, "state": "off", "acknowledgeCommissioningEffect": True}, False),
+    ("drive_activation_set", {"hardwarePath": "/d", "driveObjectNumber": 2, "driveObjectIndex": 0, "state": "active", "acknowledgeCommissioningEffect": True}, False),
+    ("drive_activation_set", {"acknowledgeCommissioningEffect": True, "items": [{"hardwarePath": "/d", "driveObjectIndex": 0, "state": "deactivatedAndNotPresent", "expectedState": "active"}]}, True),
+    ("drive_activation_set", {"items": [{"hardwarePath": "/d", "driveObjectIndex": 0, "state": "active"}]}, False),
+    ("drive_activation_set", {"acknowledgeCommissioningEffect": True, "items": [{"hardwarePath": "/d", "driveObjectIndex": 0, "state": "active", "acknowledgeCommissioningEffect": True}]}, False),
+    ("drive_function_in_use_set", {"hardwarePath": "/d", "driveObjectNumber": 1, "function": "BasicPositioner", "state": "active", "acknowledgeCommissioningEffect": True}, True),
+    ("drive_function_in_use_set", {"hardwarePath": "/d", "driveObjectNumber": 1, "function": "SafeTorqueOff", "state": "active", "acknowledgeCommissioningEffect": True}, False),
+    ("drive_function_in_use_set", {"hardwarePath": "/d", "driveObjectNumber": 1, "function": "TechnologyController", "state": "deactivatedAndNotPresent", "acknowledgeCommissioningEffect": True}, False),
 ]
 
 # Inline kinds without an example yet, each with the reason. A kind leaves this list by getting an example.

@@ -33,6 +33,7 @@
     <Compile Include="../../src/TiaMcp.Openness.V21/DriveObjectRules.cs" Link="DriveObjectRules.cs" />
     <Compile Include="../../src/TiaMcp.Openness.V21/DriveMotorDataRules.cs" Link="DriveMotorDataRules.cs" />
     <Compile Include="../../src/TiaMcp.Openness.V21/TechnologyCopyRules.cs" Link="TechnologyCopyRules.cs" />
+    <Compile Include="../../src/TiaMcp.Openness.V21/DriveActivationRules.cs" Link="DriveActivationRules.cs" />
     <Compile Include="../../src/TiaMcp.Openness.V21/HardwareServiceProbeRules.cs" Link="HardwareServiceProbeRules.cs" />
     <Compile Include="../../src/TiaMcp.Openness.V21/ObjectSchemaRules.cs" Link="ObjectSchemaRules.cs" />
     <Compile Include="../../src/TiaMcp.Openness.V21/CompileMessageRules.cs" Link="CompileMessageRules.cs" />
