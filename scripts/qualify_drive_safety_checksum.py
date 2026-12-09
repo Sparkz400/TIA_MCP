@@ -360,8 +360,9 @@ if __name__ == "__main__":
         Harness(args, "sc_", "#353 drive_safety_checksum_recalculate on SINAMICS G220, S210, S200, S220, S120 Integrated and G120C PN in one owned scratch CPU 1511-1 PN",
                 LIMITATIONS, []).run(body)
     if args.qualification_worker:
-        os.environ["TIAMCP_SAFETY_CHECKSUM_FAIL_BEFORE_CALL"] = "/devices/DrvS210/"
-        os.environ["TIAMCP_SAFETY_CHECKSUM_FIXTURE"] = "/devices/DrvG220/|/devices/DrvS210/|/devices/DrvS220/|/devices/DrvS200/|" + args.fixture
+        # The injected failure and the fixture name different drives: a worker with the fault armed fails every apply on its target.
+        os.environ["TIAMCP_SAFETY_CHECKSUM_FAIL_BEFORE_CALL"] = "/devices/DrvS200/"
+        os.environ["TIAMCP_SAFETY_CHECKSUM_FIXTURE"] = "/devices/DrvG220/|/devices/DrvS210/|/devices/DrvS220/|" + args.fixture
         args.worker = args.qualification_worker
         Harness(args, "sq_", "#353 drive_safety_checksum_recalculate interruption and Safety Integrated fixture (DriveSafetyChecksumQualification build)",
                 LIMITATIONS, []).run(body_qualification)
