@@ -3929,6 +3929,27 @@
       ]
     },
     {
+      "id": "local.technology.copy.20261208",
+      "status": "passed",
+      "profile": {
+        "tiaVersion": 21,
+        "machine": "DESKTOP-8ANVMF8",
+        "sourceCommit": "be74ab961d96f844a75bb81418dd8e05aa54521e",
+        "passedScope": "scripts/qualify_technology_copy.py on Debug builds of be74ab96 (worktree claude/issue-355-to-copy) in an owned scratch CPU 1511-1 PN V4.1 with a SINAMICS G120C PN (OrderNumber:6SL3210-1KE21-3AF1/4.7.14) on the CPU's IO system, 45/45 steps. New: change kind to_copy (#355). Fixture: virtual TO_PositioningAxis CpAxis 10.0 (Modulo.Length 720) with a TO_OutputCam child, and a real TO_SpeedAxis CpSpeed 10.0 (DB 4) whose actor was connected to the drive's MainTelegram through to_connect. Three copies of CpSpeed (301 and 305 requested, 5 allocated) applied with compile=false: CreateFrom(Rename) from a temporary project-library master copy, renamed, AutoNumber=false and the previewed numbers read back, 24 sampled parameters equal to the source, the actor disconnected (technology_read IsConnected=false, the source still connected), the master copy deleted; change_restore removed them. keepDriveConnection with acknowledgement applied with the copy's actor still connected, then restored. Two copies of CpAxis into a new technology group CpLine (createTargetGroup; 5 allocated, 320 requested) with their output cams numbered 6 and 7, PLC compile (0 errors, 0 warnings) and save, Modulo parameters equal through technology_read. A copy of the output cam inside CpAxis (DB 8), compiled and saved. replaceExisting deleted CpLine/CpAxis_3 and copied CpAxis over it with DB 320 and both children renumbered, compiled and saved. Refused at prepare with nothing changed: a name a technology object or a block (MC_Servo) uses (ObjectExists), the source's DB number (BlockNumberCollision), duplicate names, an empty copy list and a child into a group (InvalidRequest), keepDriveConnection without acknowledgement (SharedConnectionNotAcknowledged), a missing group (GroupNotFound). Interruption: the exact worker (and the owned TIA) was terminated once the journal showed copy 0 verified; the progress row read copy 0 completed, copy 1 dispatching, copy 2 pending and the master copy created; a fresh Host released the admission once without replay, and the checkpoint archive retrieved by its hash held the nine technology objects of before and no copy."
+      },
+      "artifacts": [
+        "evidence/local.technology.copy.20261208.json"
+      ],
+      "limitations": [
+        "One owned scratch CPU 1511-1 PN V4.1 with one G120C PN (not commissioned in Startdrive); TO_SpeedAxis, TO_PositioningAxis (virtual) and TO_OutputCam 10.0 only. Other CPUs, TO types and versions, TO_Cam (needs a technology CPU), measuring inputs and safety TOs (refused by rule, no F-CPU fixture) are not exercised natively.",
+        "The copied speed axes were not compiled: a real axis does not compile unconnected, and connecting each copy to its own drive is a separate to_connect.",
+        "Parameter equality is a sample (24 or 25 scalars per axis, one array element and one non-scalar value), not every parameter.",
+        "The master-copy cleanup after a failing copy is covered offline only; natively the interruption left the master copy in the unsaved project, which the checkpoint recovery discards.",
+        "The raw report was not copied into the main checkout's artifacts/evidence store; it stays in the run's artifacts directory.",
+        "Engineering only; nothing is downloaded and no axis moves; the drive is never compiled."
+      ]
+    },
+    {
       "id": "local.library.drive_compile.20261030",
       "status": "passed",
       "profile": {
@@ -11728,6 +11749,7 @@
       "implementation": {
         "status": "partial",
         "limitations": [
+          "Natively qualified in an owned scratch CPU 1511-1 PN V4.1 with a G120C PN (local.technology.copy.20261208): three copies of a drive-connected TO_SpeedAxis with requested and allocated numbers, disconnected and restored; a kept connection; two copies of a virtual TO_PositioningAxis with its output cam into a new technology group, compiled and saved; a child output-cam copy; replaceExisting; typed refusals; an interrupted apply recovered from its checkpoint. Other CPUs, TO types and versions, measuring inputs and safety objects are not exercised natively.",
           "Source: one existing technology object by exact technologyPath or unique name (top level, or an output cam/measuring input child, which is copied inside its owner). Safety objects (F-types, safety TO types, F-languages) refuse with SafetyBoundary, know-how protected sources with ProtectedObject; to_create's technology version profiles do not apply because the copy keeps the source's own type and version.",
           "copies: 1..32 PLC-unique names; a name used by a block, a child or the source refuses (ObjectExists), one used by another top-level technology object only with replaceExisting (deleted first; children and safety objects never replaced). DB numbers 1..59999: a requested number that a DB or technology object holds refuses with BlockNumberCollision; the others take the lowest free numbers in payload order, the copied children's numbers following each copy. The preview lists every number; a changed number inventory makes apply refuse PreviewStale.",
           "Apply: one temporary project-library master copy, CreateFrom per copy (Rename), rename, AutoNumber=false and the listed numbers on the copy and its children, a sampled parameter comparison with the source, then Disconnect of every connected slot unless keepDriveConnection (with acknowledgeSharedDriveConnection) and IsConnected=false read back. The master copy is deleted in every case and the master-copy list must read back unchanged; the journal's progress row says which copies were created.",
@@ -11735,8 +11757,10 @@
         ]
       },
       "qualification": {
-        "status": "unverified",
-        "evidenceIds": []
+        "status": "verified",
+        "evidenceIds": [
+          "local.technology.copy.20261208"
+        ]
       },
       "availability": {
         "status": "conditional",

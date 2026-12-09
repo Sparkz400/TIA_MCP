@@ -4,7 +4,7 @@
   "frozenFrom": {
     "catalog": "contracts/feature-catalog.v1.json",
     "catalogVersion": "0.5.5",
-    "catalogSha256": "e37c6b45c1dbdb767512640147da098288897c523c8ec7c3d85b70a9a1480992",
+    "catalogSha256": "503ac7770dee6a0048f074e39153d95531a43aa3ea60963335c05d3513edfe7f",
     "ledger": "docs/plans/release-obligations-20261015.json",
     "ledgerSha256": "5ad6d7bbf56bafce83a0016aaa5e48d0fda369dce536f7e1d1c7ec696ba1146d"
   },
@@ -15,16 +15,16 @@
     "features": 504,
     "support": {
       "descoped": 1,
-      "limited": 347,
+      "limited": 348,
       "shipped": 116,
       "unavailable_target": 12,
-      "unqualified": 28
+      "unqualified": 27
     },
     "cells": {
       "blocked": 72,
-      "bound": 2105,
+      "bound": 2111,
       "descoped": 3,
-      "open": 93
+      "open": 87
     },
     "openCellsByOwner": {
       "D06": {
@@ -42,10 +42,6 @@
       "D12": {
         "role": "Security and web",
         "open": 10
-      },
-      "D13": {
-        "role": "Technology and drives",
-        "open": 6
       },
       "D14": {
         "role": "Safety",
@@ -5788,41 +5784,55 @@
         "change_restore"
       ],
       "changeKind": "to_copy",
-      "support": "unqualified",
+      "support": "limited",
       "owners": [
         "D13"
       ],
-      "evidenceIds": [],
+      "evidenceIds": [
+        "local.technology.copy.20261208"
+      ],
       "cells": [
         {
           "gate": "AC-identity",
-          "status": "open",
-          "evidenceIds": []
+          "status": "bound",
+          "evidenceIds": [
+            "local.technology.copy.20261208"
+          ]
         },
         {
           "gate": "AC-preserve",
-          "status": "open",
-          "evidenceIds": []
+          "status": "bound",
+          "evidenceIds": [
+            "local.technology.copy.20261208"
+          ]
         },
         {
           "gate": "AC-preview",
-          "status": "open",
-          "evidenceIds": []
+          "status": "bound",
+          "evidenceIds": [
+            "local.technology.copy.20261208"
+          ]
         },
         {
           "gate": "AC-native",
-          "status": "open",
-          "evidenceIds": []
+          "status": "bound",
+          "evidenceIds": [
+            "local.technology.copy.20261208"
+          ]
         },
         {
           "gate": "AC-recovery",
-          "status": "open",
-          "evidenceIds": []
+          "status": "bound",
+          "evidenceIds": [
+            "local.technology.copy.20261208"
+          ]
         },
         {
           "gate": "AC-evidence",
-          "status": "open",
-          "evidenceIds": []
+          "status": "bound",
+          "evidenceIds": [
+            "local.technology.copy.20261208"
+          ]
         }
       ]
     },
@@ -32375,6 +32385,21 @@
         {
           "path": "evidence/local.tag-table.scoped-restore.20261107.json",
           "sha256": "2f80c8c479044df29d7e1a7b5d8e47039f399f48cae57ef57d4ea82b0f2a5af5"
+        }
+      ],
+      "notRetained": []
+    },
+    {
+      "id": "local.technology.copy.20261208",
+      "status": "passed",
+      "profile": {
+        "tiaVersion": 21
+      },
+      "sourceCommit": "be74ab961d96f844a75bb81418dd8e05aa54521e",
+      "retained": [
+        {
+          "path": "evidence/local.technology.copy.20261208.json",
+          "sha256": "1e6ef39bf540dd5b723f1341a5f1288323f179f58da4bda1292c470fc912b755"
         }
       ],
       "notRetained": []
