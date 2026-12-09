@@ -75,13 +75,16 @@ def add_drives(h):
 
 
 def drives(h, **arguments):
-    """drive_observe of every drive, keyed by device name."""
-    result = h.tool("drive_observe", {"maxItems": 2000, **arguments})
-    found = {}
-    for drive in result["drives"]:
-        for name in DRIVES:
-            if drive["devicePath"].endswith("/devices/" + name):
-                found[name] = drive
+    """drive_observe of every drive (all drive pages), keyed by device name; without parameterNumbers only p1001 is read."""
+    found, offset = {}, 0
+    arguments = {"parameterNumbers": [1001], "includeComponents": False, "includeReadParameters": False, **arguments}
+    while offset is not None:
+        result = h.tool("drive_observe", {"maxItems": 2000, "driveOffset": offset, **arguments})
+        for drive in result["drives"]:
+            for name in DRIVES:
+                if drive["devicePath"].endswith("/devices/" + name):
+                    found[name] = drive
+        offset = (result.get("discovery") or {}).get("nextDriveOffset")
     return found
 
 
@@ -152,10 +155,12 @@ def apply_handoff(h, label, handoff):
     payload = handoff["changePrepare"]["payload"]
     rows = [r for item in payload.get("items", [payload]) for r in item["parameters"]]
     prepared = h.prepare("drive_parameter_set", payload)
-    changes = prepared["preview"]["parameterChanges"]
-    if "items" in payload:  # a batch preview lists one row per item, each with its own parameterChanges
-        require([c["hardwarePath"] for c in changes] == [i["hardwarePath"] for i in payload["items"]], "The batch preview lists other drive objects: %s" % changes)
-        changes = [c for item in changes for c in item["parameterChanges"]]
+    if "items" in payload:  # a batch preview lists one row per item under items, each with its own parameterChanges
+        items = prepared["preview"]["items"]
+        require([c["hardwarePath"] for c in items] == [i["hardwarePath"] for i in payload["items"]], "The batch preview lists other drive objects: %s" % items)
+        changes = [c for item in items for c in item["parameterChanges"]]
+    else:
+        changes = prepared["preview"]["parameterChanges"]
     require([c["name"] for c in changes] == [r["name"] for r in rows], "change_prepare did not take the hand-off rows unchanged: %s" % prepared["preview"])
     applied = h.apply_prepared("drive_parameter_set", prepared)
     compiled = h.stage(label + ": the device compile lists only the drives as not compiled", lambda: receipt(applied))
@@ -189,6 +194,16 @@ def batch(h, label, upload_ref, targets, refs, fmt="auto"):
             "The batch preview gave no complete hand-off: %s" % handoff)
     items = handoff["changePrepare"]["payload"]["items"]
     require(len(items) == len(handoff["itemTargets"]) and len({i["hardwarePath"] for i in items}) == len(items), "One item per drive object expected: %s" % items)
+    guard = None
+    if len(items) > 1:  # the existing guard still applies to an import batch: a protected number in the last item refuses the whole change
+        forged = json.loads(json.dumps(handoff["changePrepare"]["payload"]))
+        forged["items"][-1]["parameters"].append({"name": "p9301", "expected": forged["items"][-1]["parameters"][0]["expected"], "value": 1})
+
+        def refused():
+            error = h.call_error("change_prepare", {"kind": "drive_parameter_set", "payload": forged})
+            require("items[%d]" % (len(items) - 1) in error.get("message", ""), "The refusal does not name the item: %s" % error)
+            return error
+        guard = h.stage(label + ": a Safety Integrated number added to the last item refuses the whole batch", refused)
     _, applied = apply_handoff(h, label, handoff)
     readback = {}
     for item, index in zip(items, handoff["itemTargets"]):
@@ -200,7 +215,7 @@ def batch(h, label, upload_ref, targets, refs, fmt="auto"):
     again = h.stage(label + ": a second batch preview has nothing left to write", lambda: h.tool(PREVIEW, arguments))
     require(again["handoff"]["complete"] is False and all(r["status"] != "ready" for t in again["targets"] if t["target"] for r in t["target"]["rows"]),
             "The second batch preview still proposes writes: %s" % again["handoff"])
-    return {"preview": batch_summary(preview), "applied": applied, "readback": readback, "afterwards": batch_summary(again)}
+    return {"preview": batch_summary(preview), "guardRefusal": guard, "applied": applied, "readback": readback, "afterwards": batch_summary(again)}
 
 
 def setup(h):
