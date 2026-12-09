@@ -1240,7 +1240,9 @@ record (`safety-program-review.v1`) is `safety-review.json` with a readable
   PROFIsafe telegram), `fProfisafeFrame` (in the status/control byte or CRC behind the
   user data), `standardModule` (in a standard module or GSD submodule; critical, the
   item is named), `unassigned` (in no configured range), `straddles` (across two items,
-  or user data and frame) or `fModuleSplitUndetermined`. The user data of an F-module
+  or user data and frame) or `fModuleSplitUndetermined`. A drive listed by several
+  items (an S210's drive control, motor, measuring system and encoder evaluation) is
+  one drive with one telegram range ([which drives](drives.md#which-drives-it-finds)). The user data of an F-module
   is derived, not read: the range length minus the PROFIsafe trailer of its
   `Failsafe_F_CRC_Length` (1 status/control byte plus a 3- or 4-byte CRC); without a
   readable CRC length the verdict is `fModuleSplitUndetermined`. A drive's PROFIsafe

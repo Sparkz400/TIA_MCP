@@ -63,9 +63,27 @@ not fully observed; pass it as `driveOffset` to continue. Each drive row has
 `complete`.
 
 Several items of one drive (for example its drive control, motor and encoder items) can
-expose containers that list the same drive objects. Each drive object is reported once, at
-the first item; the other items list no objects and name that item in
-`driveObjectsListedAt`.
+expose containers that list the same drive objects; a SINAMICS S210 (`System:Rack.S210-3`)
+can list its one drive object at up to four: drive control, motor, measuring system and
+encoder evaluation (the owned fixture of 8 December 2026 showed drive control and motor). Each drive object is reported once, at the first item in hardware order. Two
+listings are one drive object when Startdrive's own `DriveObject.Equals` says so, or when
+they sit in the same device with the same readable drive object number and the same
+telegrams and address ranges; names are never compared, and nothing merges across devices
+or when the number or telegrams cannot be read. Without `hardwarePath`, an item whose every
+drive object is listed at another item is folded into that item's row: the row names it in
+`driveObjectsAlsoListedAt`, `discovery.driveItemsFolded` counts such items, and
+`drivesDiscovered` and `driveOffset` count drives, not items. An item that lists some
+objects of its own and some listed elsewhere keeps its row and names the other item in
+`driveObjectsListedAt`. With `hardwarePath` set to any of the items, the row reports every
+object of that item's own container.
+
+The same rule decides which drive objects `technology_connection_catalog` indexes
+(`driveIndex` has one row per telegram, not one per item) and which PROFIsafe telegrams
+`safety_inspect` `fioTagCheck`, `safety_review` and the F-I/O address guards read. Before
+9 December 2026 the safety reads did not deduplicate: an S210's telegram 30 was one range
+per item, and a correct status bit such as `%I10000.0` was reported as a critical
+`FIoOperand.straddles` across "four drives" (its `lengthBits: 1` is the operand's own
+length, a Bool, and never caused it).
 
 `discovery.components` (with `includeComponents`, the default) lists items without drive
 objects that expose another Startdrive drive service (`DriveItemHardwareModule`,
