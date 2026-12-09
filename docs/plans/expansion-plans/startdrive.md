@@ -91,7 +91,9 @@ TIA Portal user-defined list JSON (or its ZIP) and the SINAMICS STARTER / SIMOTI
 `drive_parameter_import_preview` parses them read-only into `drive_parameter_set` rows
 ([drives guide](../../guides/drives.md#importing-parameter-exports-drive_parameter_import_preview),
 `contracts/drive-parameter-import.v1.schema.json`); compatibility with genuine exports still
-needs files supplied by a maintainer. Export (writing such files) and STARTER/SCOUT XML remain
+needs files supplied by a maintainer. The public V21 Startdrive API cannot produce either TIA file
+([G-018](../../reference/openness-gaps.md#g-018-export-a-drives-user-defined-parameter-list-or-a-drive-comparison-as-a-file)),
+so they are exported by hand from an owned fixture (`scripts/qualify_drive_parameter_import.py --export-instructions`). Export (writing such files) and STARTER/SCOUT XML remain
 out of scope. The portable observation schema of `drive_profile_review` stays explicitly our
 own. Unresolved routes remain open rather than invented or removed.
 
