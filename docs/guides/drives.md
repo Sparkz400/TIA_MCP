@@ -280,7 +280,15 @@ API does not offer ([G-005](../reference/openness-gaps.md#g-005-create-a-drive-o
   configured, not accepted. Startdrive drives have no device compiler, so every compile lists
   them under `notCompiled`.
 
-Not natively qualified yet.
+Natively qualified on 8 December 2026 in owned scratch projects
+([record](../verification/drive-device-copy-20261208.md)): three copies of a SINAMICS G120C PN
+(firmware 4.7.14) on one subnet and IO system, read back through the change, `device_inventory`,
+`hardware_inspect` and `drive_observe`; every refusal above; a replacement and its restore; a
+copy into a device user group and an injected failure with its restore (both only in a
+qualification build of the worker). One G220 (V6.6) copy onto the subnet and IO system applied.
+One S210 (V6.4) copy onto the IO system failed the compile and was restored: its drive control
+runs in isochronous mode, which needs an isochronous cycle OB (such as MC-Servo) in the CPU, so
+copy an S210 onto the subnet only, or provide that OB first. Other families are not exercised.
 
 ## Compile warnings per axis
 

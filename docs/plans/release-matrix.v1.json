@@ -4,7 +4,7 @@
   "frozenFrom": {
     "catalog": "contracts/feature-catalog.v1.json",
     "catalogVersion": "0.5.5",
-    "catalogSha256": "7e054a883114ded4f77f68afa8e99bc343055418c78a3a2ddc816893d6f527a7",
+    "catalogSha256": "d788aee6fc8c5492d835ef2f17eb524fd01355fa46f7e5e5ca6cae781d4ebca9",
     "ledger": "docs/plans/release-obligations-20261015.json",
     "ledgerSha256": "5ad6d7bbf56bafce83a0016aaa5e48d0fda369dce536f7e1d1c7ec696ba1146d"
   },
@@ -15,16 +15,16 @@
     "features": 504,
     "support": {
       "descoped": 1,
-      "limited": 347,
+      "limited": 348,
       "shipped": 116,
       "unavailable_target": 12,
-      "unqualified": 28
+      "unqualified": 27
     },
     "cells": {
       "blocked": 72,
-      "bound": 2105,
+      "bound": 2111,
       "descoped": 3,
-      "open": 93
+      "open": 87
     },
     "openCellsByOwner": {
       "D06": {
@@ -37,7 +37,7 @@
       },
       "D10": {
         "role": "Drives",
-        "open": 12
+        "open": 6
       },
       "D12": {
         "role": "Security and web",
@@ -85,7 +85,7 @@
       },
       "X10": {
         "role": "Hardware and remote IO",
-        "open": 9
+        "open": 3
       },
       "X11": {
         "role": "PLC and typed",
@@ -5002,42 +5002,56 @@
         "change_restore"
       ],
       "changeKind": "hardware_copy_device",
-      "support": "unqualified",
+      "support": "limited",
       "owners": [
         "D10",
         "X10"
       ],
-      "evidenceIds": [],
+      "evidenceIds": [
+        "local.drives.device-copy.20261208"
+      ],
       "cells": [
         {
           "gate": "AC-identity",
-          "status": "open",
-          "evidenceIds": []
+          "status": "bound",
+          "evidenceIds": [
+            "local.drives.device-copy.20261208"
+          ]
         },
         {
           "gate": "AC-preserve",
-          "status": "open",
-          "evidenceIds": []
+          "status": "bound",
+          "evidenceIds": [
+            "local.drives.device-copy.20261208"
+          ]
         },
         {
           "gate": "AC-preview",
-          "status": "open",
-          "evidenceIds": []
+          "status": "bound",
+          "evidenceIds": [
+            "local.drives.device-copy.20261208"
+          ]
         },
         {
           "gate": "AC-native",
-          "status": "open",
-          "evidenceIds": []
+          "status": "bound",
+          "evidenceIds": [
+            "local.drives.device-copy.20261208"
+          ]
         },
         {
           "gate": "AC-recovery",
-          "status": "open",
-          "evidenceIds": []
+          "status": "bound",
+          "evidenceIds": [
+            "local.drives.device-copy.20261208"
+          ]
         },
         {
           "gate": "AC-evidence",
-          "status": "open",
-          "evidenceIds": []
+          "status": "bound",
+          "evidenceIds": [
+            "local.drives.device-copy.20261208"
+          ]
         }
       ]
     },
@@ -28939,6 +28953,21 @@
         {
           "path": "evidence/local.device_inventory.online.20261101.json",
           "sha256": "c78df72164b0b37f319cffb33ca1080eae2762838a325846b1e5fc0cf1123a9e"
+        }
+      ],
+      "notRetained": []
+    },
+    {
+      "id": "local.drives.device-copy.20261208",
+      "status": "passed",
+      "profile": {
+        "tiaVersion": 21
+      },
+      "sourceCommit": "2c5029d7971a7d1eadaa5ec1228be869e0bd4dc8",
+      "retained": [
+        {
+          "path": "evidence/local.drives.device-copy.20261208.json",
+          "sha256": "f9caf283974a86e759d93c799bf4098b35181c5889ade3f9c4081df23cbd48d5"
         }
       ],
       "notRetained": []
