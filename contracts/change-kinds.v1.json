@@ -497,13 +497,15 @@
       "title": "Write explicit scalar parameters on one offline drive object",
       "qualification": "verified",
       "documented": true,
-      "payload": "`hardwarePath`, `driveObjectNumber`, `parameters: [{ name, expected, value }]`",
+      "payload": "`hardwarePath`, `driveObjectNumber` or `driveObjectIndex`, `parameters: [{ name, expected, value }]`, or 1..100 such payloads in `items`",
       "fields": [
         "hardwarePath",
         "driveObjectNumber",
-        "parameters"
+        "driveObjectIndex",
+        "parameters",
+        "items"
       ],
-      "description": "Requires Startdrive. Writes 1..200 scalar parameters on one offline drive object; each `expected` must equal the value object `drive_observe` reports. BICO, Safety Integrated and commissioning/reset/identification parameters are refused; listed parameters are read back, dependent recalculation is not. See [drives](drives.md).",
+      "description": "Requires Startdrive. Writes 1..200 scalar parameters on one offline drive object; each `expected` must equal the value object `drive_observe` reports. BICO, Safety Integrated and commissioning/reset/identification parameters are refused; listed parameters are read back, dependent recalculation is not. `items` (one drive object each) writes several drive objects under one fingerprint check, checkpoint, compile and save; every item is checked before the first write. See [drives](drives.md#write-parameters-drive_parameter_set).",
       "source": "docs/guides/engineering-workflows.md#supported-payloads"
     },
     "drive_replace_from_reference": {
