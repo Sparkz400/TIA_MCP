@@ -168,10 +168,11 @@ namespace TiaMcp.Openness.V21
             bool option = false; string status;
             try
             {
-                var process = TiaPortal.GetProcesses().FirstOrDefault(p => p.Id == _processId);
-                option = process != null && process.InstalledSoftware.Any(product => product.Name.IndexOf("DCC", StringComparison.OrdinalIgnoreCase) >= 0
-                    || (product.Options ?? Enumerable.Empty<TiaPortalProduct>()).Any(o => o.Name.IndexOf("DCC", StringComparison.OrdinalIgnoreCase) >= 0));
-                status = process == null ? "processNotFound" : "read";
+                // Through PortalProcesses: the worker lifecycle guard forbids raw TiaPortalProcess use anywhere else.
+                var software = _processId.HasValue ? PortalProcesses.InstalledSoftware(_processId.Value, 200) : null;
+                option = software != null && software.Products.Any(product => product.Name?.IndexOf("DCC", StringComparison.OrdinalIgnoreCase) >= 0
+                    || product.Options.Any(o => o.Name?.IndexOf("DCC", StringComparison.OrdinalIgnoreCase) >= 0));
+                status = software == null ? "processNotFound" : software.ProductsError != null ? "readError: " + software.ProductsError : "read";
             }
             catch (Exception error) { status = "readError: " + error.GetType().Name; }
             var services = new JArray();

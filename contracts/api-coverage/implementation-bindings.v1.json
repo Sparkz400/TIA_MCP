@@ -3332,8 +3332,8 @@
     },
     {
       "path": "src/TiaMcp.Openness.V21/OpennessSession.DeviceGeneration.cs",
-      "sha256": "8b3b2ba9d590105b98929fe4b09b6c29afd2894d27e3a4c293f5813d8b030028",
-      "bytes": 41658
+      "sha256": "01d6d38af2ff4cf448b38e4464b46c92d599307fabc6bf9bf0c774c08865103f",
+      "bytes": 41827
     },
     {
       "path": "src/TiaMcp.Openness.V21/OpennessSession.DeviceIdentity.cs",
