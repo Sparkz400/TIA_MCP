@@ -161,6 +161,14 @@ CASES = [
     ("drive_function_in_use_set", {"hardwarePath": "/d", "driveObjectNumber": 1, "function": "BasicPositioner", "state": "active", "acknowledgeCommissioningEffect": True}, True),
     ("drive_function_in_use_set", {"hardwarePath": "/d", "driveObjectNumber": 1, "function": "SafeTorqueOff", "state": "active", "acknowledgeCommissioningEffect": True}, False),
     ("drive_function_in_use_set", {"hardwarePath": "/d", "driveObjectNumber": 1, "function": "TechnologyController", "state": "deactivatedAndNotPresent", "acknowledgeCommissioningEffect": True}, False),
+    # Safety checksum recalculation (DriveSafetyChecksumRules.Parse): one handle, items beside emptyAcknowledged, no parameter list.
+    ("drive_safety_checksum_recalculate", {"hardwarePath": "/d", "driveObjectNumber": 1}, True),
+    ("drive_safety_checksum_recalculate", {"hardwarePath": "/d", "driveObjectIndex": 0, "emptyAcknowledged": True}, True),
+    ("drive_safety_checksum_recalculate", {"hardwarePath": "/d"}, False),
+    ("drive_safety_checksum_recalculate", {"hardwarePath": "/d", "driveObjectNumber": 1, "parameters": ["p9601"]}, False),
+    ("drive_safety_checksum_recalculate", {"items": [{"hardwarePath": "/d", "driveObjectNumber": 1}], "emptyAcknowledged": False}, True),
+    ("drive_safety_checksum_recalculate", {"items": [{"hardwarePath": "/d", "driveObjectNumber": 1, "emptyAcknowledged": True}]}, False),
+    ("drive_safety_checksum_recalculate", {"items": []}, False),
 ]
 
 # Inline kinds without an example yet, each with the reason. A kind leaves this list by getting an example.

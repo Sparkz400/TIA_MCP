@@ -46,7 +46,9 @@ namespace TiaMcp.Openness.V21
             // The drive activation kinds (DriveActivationRules) and drive_parameter_connect (BICO rows) preflight their own items
             // before the first write, so they never take the shared batch.
             if (change.Kind != "hardware_port_connect" && change.Kind != DriveActivationRules.ActivationKind && change.Kind != DriveActivationRules.FunctionKind
-                && change.Kind != "drive_parameter_connect" && ChangeBatchRules.IsBatch(change.Kind, change.Payload)) return PrepareChangeBatch(change, project);
+                && change.Kind != "drive_parameter_connect"
+                && change.Kind != DriveSafetyChecksumRules.Kind // preflights its own items (DriveSafetyChecksumRules)
+                && ChangeBatchRules.IsBatch(change.Kind, change.Payload)) return PrepareChangeBatch(change, project);
             var payload = change.Payload;
             var preview = new JObject { ["effects"] = new JArray(), ["warnings"] = new JArray() };
             var effects = (JArray)preview["effects"];
@@ -358,6 +360,9 @@ namespace TiaMcp.Openness.V21
                 case "drive_activation_set":
                 case "drive_function_in_use_set":
                     PrepareDriveActivationKind(change, project, preview);
+                    break;
+                case "drive_safety_checksum_recalculate":
+                    PrepareDriveSafetyChecksum(change, project, preview);
                     break;
                 case "certificate_create":
                 case "certificate_import":
