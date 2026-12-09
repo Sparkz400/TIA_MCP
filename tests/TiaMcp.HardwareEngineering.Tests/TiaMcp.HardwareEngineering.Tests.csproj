@@ -3,6 +3,7 @@
   <ItemGroup>
     <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
     <Compile Include="../../src/TiaMcp.Openness.V21/HardwareEngineeringRules.cs" Link="HardwareEngineeringRules.cs" />
+    <Compile Include="../../src/TiaMcp.Openness.V21/DeviceCopyRules.cs" Link="DeviceCopyRules.cs" />
     <Compile Include="../../src/TiaMcp.Openness.V21/HardwarePathRules.cs" Link="HardwarePathRules.cs" />
     <Compile Include="../../src/TiaMcp.Openness.V21/PnTopologyRules.cs" Link="PnTopologyRules.cs" />
     <Compile Include="../../src/TiaMcp.Openness.V21/RemoteIoCompanionContract.cs" Link="RemoteIoCompanionContract.cs" />
@@ -39,7 +40,7 @@
     <Compile Include="../../src/TiaMcp.Openness.V21/CompileMessageRules.cs" Link="CompileMessageRules.cs" />
     <Compile Include="../../src/TiaMcp.Openness.V21/DeviceInventoryRules.cs" Link="DeviceInventoryRules.cs" />
     <Compile Include="../../src/TiaMcp.Openness.V21/SafetyDriveGuardRules.cs" Link="SafetyDriveGuardRules.cs" />
-    <Compile Include="../../tests/TiaMcp.PlcLibraryIntegration.Tests/BridgeException.cs" Link="BridgeException.cs" />
+    <Compile Include="../../src/TiaMcp.Openness.V21/BridgeException.cs" Link="BridgeException.cs" />
     <None Update="Fixtures/*.json" CopyToOutputDirectory="PreserveNewest" />
     <EmbeddedResource Include="../../contracts/hardware-catalog-profiles.v1.json" LogicalName="TiaMcp.HardwareCatalogProfiles.v1.json" />
   </ItemGroup>

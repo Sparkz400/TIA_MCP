@@ -249,6 +249,7 @@ namespace TiaMcp.Openness.V21
                 snapshot["technologyConnections"] = TechnologyConnections(entry.Item, connectionBudget, new JArray(), entry.Path, out _, new TechnologyReferenceReader(plc.Project, plc.Path));
                 if (connectionBudget.Truncated) throw new BridgeException("TraversalLimit", "Cannot establish a complete technology connection fingerprint within the scan bound.");
             }
+            if (change.Kind == DeviceCopyRules.Kind) snapshot["deviceCopy"] = DeviceCopyFingerprint(project);
             if (change.Kind == "drive_motor_configure") snapshot["driveMotor"] = Startdrive(() => DriveMotorFingerprint(change, project));
             if (change.Kind == "drive_parameter_set" || change.Kind == "drive_telegram_set" || change.Kind == "drive_motor_configure" || change.Kind == "safety_drive_tags") snapshot["driveObject"] = Startdrive(() => DriveObjectFingerprint(change, project));
             if (change.Kind == "drive_parameter_set") snapshot["driveParameters"] = Startdrive(() => DriveParameterFingerprint(change, project));

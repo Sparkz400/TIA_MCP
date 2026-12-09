@@ -1,0 +1,147 @@
+{
+  "schema": "tia-mcp.evidence-summary.v1",
+  "evidenceId": "local.drives.device-copy.20261208",
+  "outcome": "passed",
+  "recordedAtUtc": "2026-12-09T00:17:25+00:00",
+  "source": {
+    "commit": "2c5029d7971a7d1eadaa5ec1228be869e0bd4dc8",
+    "dirty": false
+  },
+  "environment": {
+    "machine": "DESKTOP-8ANVMF8",
+    "os": "Windows-11-10.0.26100-SP0",
+    "tiaVersion": 21
+  },
+  "scope": "scripts/qualify_device_copy.py on Debug builds of commit 2c5029d7 in two owned scratch CPU 1511-1 PN V4.1 projects, each with a SINAMICS G120C PN (OrderNumber:6SL3210-1KE21-3AF1/4.7.14, newest catalog entry with a firmware suffix) on the subnet DriveNet and the CPU's IO system DriveIoSystem. Run A (shipped worker): 14 typed refusals (DeviceCopyCountOutOfRange for 0 and 257, InvalidIpAddress missing and broadcast, AddressConflict, AddressInUse, DuplicateCopyName, SubnetNotFound, IoSystemNotFound, GroupNotFound, ObjectExists for the source name and a collision, InvalidRequest for replacing the source and for an item path) left device_inventory and the project-library master copies unchanged; three copies Copy_1..3 (192.0.2.31..33) applied with checkpoint, compile (station compiled, drives notCompiled, 0 errors), configured-hardware preservation and save, read back through the change, device_inventory, hardware_inspect and drive_observe (p1120, p1121, p1082, p922 equal to the source), master copy created and deleted, source unchanged; replaceExisting deleted Copy_1 as previewed and was restored from its checkpoint; one SINAMICS G220 (V6.6) copy onto DriveNet and DriveIoSystem applied with readback; one S210 (V6.4) copy onto the IO system failed the compile (isochronous mode needs an isochronous cycle OB) and was restored. Run B (DeviceCopyQualification worker build in C:/lq/354/worker-qual): a copy into a device user group created by that build, read back as the group's only device; a failure injected after the second of three copies returned DeviceCopyIncomplete with both created devices, the master copy deleted, and change_restore returned the project to its prior state.",
+  "limitations": [
+    "G120C PN copies plus one G220 and one S210 attempt; G115D, S120 and ET 200SP-hosted drives are not exercised.",
+    "The device user group and the injected failure exist only in the DeviceCopyQualification worker build; the shipped worker has neither.",
+    "Offline engineering only; Startdrive drives have no device compiler and are listed under notCompiled."
+  ],
+  "binaries": [
+    {
+      "name": "net10.0-windows",
+      "files": 26,
+      "sha256": "8b761673b0ec4858c67d1b1914f5e29d3f71983e1f0902a8d3d2bf3769fb7fd7"
+    },
+    {
+      "name": "net48",
+      "files": 6,
+      "sha256": "0e8096dd7ce8f04d389c2e0283ba6b3f0648f2fe964ed8e399db37686e772d0d"
+    },
+    {
+      "name": "worker-qual",
+      "files": 6,
+      "sha256": "ba14324129afb743643372a4b309c3d68fafae165cf7f9fdfa0c0158733b5255"
+    }
+  ],
+  "runs": [
+    {
+      "report": "qualification.json",
+      "sha256": "988ca8a19471536f3f2e3ad8300f25ce71376bda160c1ad166e66cbce59787f4",
+      "bytes": 504387,
+      "completed": true,
+      "steps": [
+        "start owned TIA device copy",
+        "create owned scratch device copy",
+        "prepare network_configure",
+        "apply network_configure without compile",
+        "prepare hardware_add",
+        "apply hardware_add without compile",
+        "prepare network_configure",
+        "apply network_configure without compile",
+        "prepare network_io_assign",
+        "apply network_io_assign",
+        "drive_observe the source parameters",
+        "refuse: no copy",
+        "refuse: 257 copies",
+        "refuse: a copy without ipAddress",
+        "refuse: the subnet's broadcast address",
+        "refuse: two copies with one address",
+        "refuse: the CPU's address",
+        "refuse: two copies with one name",
+        "refuse: an unknown subnet",
+        "refuse: an unknown IO system",
+        "refuse: an unknown device user group",
+        "refuse: a copy named like the source",
+        "refuse: replacing the source",
+        "refuse: a device item as source",
+        "prepare hardware_copy_device",
+        "apply hardware_copy_device",
+        "device_inventory, hardware_inspect and drive_observe read the copies back",
+        "refuse: a copy named like an earlier copy",
+        "prepare hardware_copy_device",
+        "apply hardware_copy_device",
+        "device_inventory, hardware_inspect and drive_observe read the copies back",
+        "restore the replacement from its checkpoint"
+      ],
+      "toolsPassed": [
+        "change_apply",
+        "change_prepare",
+        "change_restore",
+        "change_status",
+        "device_inventory",
+        "drive_observe",
+        "hardware_catalog_search",
+        "hardware_inspect",
+        "library_open",
+        "library_query",
+        "project_inventory",
+        "tia_create_scratch",
+        "tia_detach",
+        "tia_session_status",
+        "tia_start"
+      ],
+      "toolsRejected": [
+        "change_apply",
+        "change_prepare"
+      ]
+    },
+    {
+      "report": "qualification.json",
+      "sha256": "10d7d278613aace46dc87f8f6f888668dd3cc0d28ef4bcf23358fb0dae55c329",
+      "bytes": 310899,
+      "completed": true,
+      "steps": [
+        "start owned TIA device copy",
+        "create owned scratch device copy",
+        "prepare network_configure",
+        "apply network_configure without compile",
+        "prepare hardware_add",
+        "apply hardware_add without compile",
+        "prepare network_configure",
+        "apply network_configure without compile",
+        "prepare network_io_assign",
+        "apply network_io_assign",
+        "drive_observe the source parameters",
+        "prepare hardware_copy_device",
+        "apply hardware_copy_device",
+        "device_inventory, hardware_inspect and drive_observe read the copies back",
+        "device user group membership",
+        "prepare hardware_copy_device",
+        "apply with a failure injected after the second copy",
+        "restore the failed copy from its checkpoint"
+      ],
+      "toolsPassed": [
+        "change_apply",
+        "change_prepare",
+        "change_restore",
+        "change_status",
+        "device_inventory",
+        "drive_observe",
+        "hardware_catalog_search",
+        "hardware_inspect",
+        "library_open",
+        "library_query",
+        "project_inventory",
+        "tia_create_scratch",
+        "tia_detach",
+        "tia_session_status",
+        "tia_start"
+      ],
+      "toolsRejected": [
+        "change_apply"
+      ]
+    }
+  ]
+}

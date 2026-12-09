@@ -370,6 +370,68 @@ the G220's basic positioner switched on and off with readback; two batches whose
 Startdrive refuses were left `recovery_required` and restored from their checkpoints. A
 container with several drive objects (and so a real cascade) was not available: V21 cannot
 create drive objects (G-005).
+## Copy a drive device: `hardware_copy_device`
+
+A prepared change that copies one whole device, such as a configured SINAMICS drive, into
+1..256 copies in one checkpointed change. Each copy is named, gets its own head-module name
+and IPv4 address, and joins an existing subnet and, optionally, an IO system on it. This is
+object copy, not parameter copy (`drive_parameter_copy` writes values between existing drive
+objects), and not the creation of a drive object inside a control unit, which the public
+API does not offer ([G-005](../reference/openness-gaps.md#g-005-create-a-drive-object-in-a-drive-control-unit)).
+
+```json
+{ "sourceHardwarePath": "/projects/P/devices/Drive_1",
+  "copies": [
+    { "name": "Drive_2", "headModuleName": "Axis_2", "ipAddress": "192.168.0.32", "subnetName": "PN/IE_1", "ioSystemName": "PROFINET IO-System" },
+    { "name": "Drive_3", "headModuleName": "Axis_3", "ipAddress": "192.168.0.33", "subnetName": "PN/IE_1", "ioSystemName": "PROFINET IO-System" } ] }
+```
+
+- The source is an exact device path (from `device_inventory` or `hardware_inspect`), never
+  a display name or an item path. A device with PLC software, without exactly one head
+  module, or without exactly one interface that can be an IO device (one node, at least one
+  IO connector) refuses with `SoftwareBearingHardware` or `UnsupportedCapability`. The copy
+  joins the IO system through the first IO connector, as `network_io_assign` with
+  `connectorIndex` 0 does; a G120C PN has a second one for a shared device, and a source
+  assigned through it refuses.
+- Every copy is explicit; there is no name pattern and no address guessing. A missing or
+  invalid address (not a dotted IPv4 quad, 0.x, 127.x, multicast and above, or the subnet's
+  network or broadcast address under the source's mask) refuses with `InvalidIpAddress`; two
+  copies with one address with `AddressConflict`; an address already used on the target
+  subnet with `AddressInUse`; repeated names with `DuplicateCopyName`; an unknown subnet, IO
+  system or group with `SubnetNotFound`, `IoSystemNotFound` or `GroupNotFound`; 0 or more
+  than 256 copies with `DeviceCopyCountOutOfRange`. All checks run before the first write.
+- The copies land next to the source (the same device container) or in an existing device
+  user group (`targetGroupPath`, `/projects/<p>/groups/<g>`). No MCP route creates device
+  groups yet.
+- A copy whose name or head-module name equals an existing device's refuses with
+  `ObjectExists`. With `replaceExisting: true` the preview lists every device it deletes
+  under `preview.deviceCopy.deletions` (path, name, head module and which copy collides);
+  the source, a device with PLC software or F-I/O and a device of another head-module type
+  are never replaced.
+- Apply deletes the listed devices, creates one master copy of the source in the project
+  library, creates each copy with `Devices.CreateFrom`, renames the device and its head
+  module, connects the subnet and IO system and writes the address, and deletes the master
+  copy in every case. The readback (role `device-copy-readback`) lists per copy the names,
+  head-module type, address, subnet and IO system (identity-checked against the requested
+  ones) and the copy's `device_inventory` rows; the source and every other configured
+  hardware row must be unchanged, otherwise the change fails into recovery.
+- A failure after the first write stops the change with `DeviceCopyIncomplete`: its details
+  name the created and deleted devices, the master-copy cleanup and the failed copy. Call
+  `change_restore` with the change id before anything else.
+- A copy reproduces the source's configuration: IO addresses and telegrams are not
+  renumbered, so overlaps surface in the compile. A drive's safety settings are copied as
+  configured, not accepted. Startdrive drives have no device compiler, so every compile lists
+  them under `notCompiled`.
+
+Natively qualified on 8 December 2026 in owned scratch projects
+([record](../verification/drive-device-copy-20261208.md)): three copies of a SINAMICS G120C PN
+(firmware 4.7.14) on one subnet and IO system, read back through the change, `device_inventory`,
+`hardware_inspect` and `drive_observe`; every refusal above; a replacement and its restore; a
+copy into a device user group and an injected failure with its restore (both only in a
+qualification build of the worker). One G220 (V6.6) copy onto the subnet and IO system applied.
+One S210 (V6.4) copy onto the IO system failed the compile and was restored: its drive control
+runs in isochronous mode, which needs an isochronous cycle OB (such as MC-Servo) in the CPU, so
+copy an S210 onto the subnet only, or provide that OB first. Other families are not exercised.
 
 ## Compile warnings per axis
 
