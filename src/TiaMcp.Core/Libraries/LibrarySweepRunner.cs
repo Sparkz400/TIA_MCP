@@ -18,7 +18,9 @@ public sealed class LibrarySweepRunner(IBridgeClient bridge, string artifactsRoo
         var resolution = LibrarySweep.ResolveInputs(request.Inputs, request.Folder, request.Pattern, request.Recursive, request.MaxInputs);
         var referenceResult = await bridge.CallAsync("library_compare_sweep_reference", new
         {
-            libraryId = request.ReferenceLibraryId, includeMasterCopyDescriptions = request.IncludeMasterCopyDescriptions, maxRows = request.RowBudget,
+            libraryId = request.ReferenceLibraryId,
+            includeMasterCopyDescriptions = request.IncludeMasterCopyDescriptions,
+            maxRows = request.RowBudget,
         }, cancellationToken);
         var reference = JsonNode.Parse(referenceResult.GetRawText())!.AsObject();
         var referenceFacts = reference["facts"] as JsonObject ?? throw new BridgeException("InvalidResponse", "The worker answered the sweep reference without library metadata.");
@@ -47,8 +49,11 @@ public sealed class LibrarySweepRunner(IBridgeClient bridge, string artifactsRoo
                 {
                     var result = await bridge.CallAsync("library_compare_sweep_input", new
                     {
-                        referenceLibraryId = request.ReferenceLibraryId, path, includeMasterCopyDescriptions = request.IncludeMasterCopyDescriptions,
-                        maxRows = request.RowBudget, artifactDirectory = workDirectory,
+                        referenceLibraryId = request.ReferenceLibraryId,
+                        path,
+                        includeMasterCopyDescriptions = request.IncludeMasterCopyDescriptions,
+                        maxRows = request.RowBudget,
+                        artifactDirectory = workDirectory,
                     }, cancellationToken);
                     LibrarySweep.Compared(entry, JsonNode.Parse(result.GetRawText())!.AsObject(), referenceFacts, request);
                 }

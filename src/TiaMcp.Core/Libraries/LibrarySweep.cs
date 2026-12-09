@@ -157,8 +157,13 @@ public static partial class LibrarySweep
             throw new BridgeException("SweepLimitExceeded", $"{paths.Count} inputs resolved, more than maxInputs {maxInputs} (at most {MaxInputsLimit}). Nothing was opened; raise maxInputs or split the sweep.");
         var report = new JsonObject
         {
-            ["explicitInputs"] = inputs.Count, ["folder"] = folder is null ? null : Path.GetFullPath(folder), ["pattern"] = folder is null ? null : pattern,
-            ["recursive"] = folder is null ? null : recursive, ["folderMatches"] = matched, ["ignoredFiles"] = ignored, ["duplicates"] = duplicates,
+            ["explicitInputs"] = inputs.Count,
+            ["folder"] = folder is null ? null : Path.GetFullPath(folder),
+            ["pattern"] = folder is null ? null : pattern,
+            ["recursive"] = folder is null ? null : recursive,
+            ["folderMatches"] = matched,
+            ["ignoredFiles"] = ignored,
+            ["duplicates"] = duplicates,
             ["resolved"] = new JsonArray([.. paths.Select(p => (JsonNode)p)]),
         };
         return new Resolution(paths, report);
@@ -190,7 +195,8 @@ public static partial class LibrarySweep
         bool observed = before["status"]?.GetValue<string>() == "observed" && after["status"]?.GetValue<string>() == "observed";
         return new JsonObject
         {
-            ["before"] = before.DeepClone(), ["after"] = after.DeepClone(),
+            ["before"] = before.DeepClone(),
+            ["after"] = after.DeepClone(),
             ["unchanged"] = observed ? Key(before) == Key(after) : null,
         };
     }
@@ -264,14 +270,24 @@ public static partial class LibrarySweep
             var iGuids = i is null ? [] : Versions(i).Select(v => Str(v, "versionGuid")).ToHashSet(StringComparer.OrdinalIgnoreCase);
             rows.Add(new JsonObject
             {
-                ["typePath"] = Str(i ?? r, "path"), ["typeName"] = Str(i ?? r, "name"), ["typeGuid"] = guid,
-                ["referenceTypeName"] = Str(r, "name"), ["inputTypeName"] = Str(i, "name"),
-                ["referenceDefaultVersion"] = Str(rd, "version"), ["referenceDefaultVersionGuid"] = Str(rd, "versionGuid"), ["referenceLatestVersion"] = Str(LatestVersion(r), "version"),
-                ["inputDefaultVersion"] = Str(id, "version"), ["inputDefaultVersionGuid"] = Str(id, "versionGuid"), ["inputLatestVersion"] = Str(LatestVersion(i), "version"),
-                ["referenceVersions"] = r is null ? null : Versions(r).Count(), ["inputVersions"] = i is null ? null : Versions(i).Count(),
+                ["typePath"] = Str(i ?? r, "path"),
+                ["typeName"] = Str(i ?? r, "name"),
+                ["typeGuid"] = guid,
+                ["referenceTypeName"] = Str(r, "name"),
+                ["inputTypeName"] = Str(i, "name"),
+                ["referenceDefaultVersion"] = Str(rd, "version"),
+                ["referenceDefaultVersionGuid"] = Str(rd, "versionGuid"),
+                ["referenceLatestVersion"] = Str(LatestVersion(r), "version"),
+                ["inputDefaultVersion"] = Str(id, "version"),
+                ["inputDefaultVersionGuid"] = Str(id, "versionGuid"),
+                ["inputLatestVersion"] = Str(LatestVersion(i), "version"),
+                ["referenceVersions"] = r is null ? null : Versions(r).Count(),
+                ["inputVersions"] = i is null ? null : Versions(i).Count(),
                 ["inputInWork"] = i is null ? null : Versions(i).Any(v => Str(v, "state") == "InWork"),
-                ["referenceConsistency"] = Str(r, "status"), ["inputConsistency"] = Str(i, "status"),
-                ["versionStatus"] = status, ["versionsDiffer"] = status != "equal",
+                ["referenceConsistency"] = Str(r, "status"),
+                ["inputConsistency"] = Str(i, "status"),
+                ["versionStatus"] = status,
+                ["versionsDiffer"] = status != "equal",
                 ["versionSetsDiffer"] = r is not null && i is not null ? !rGuids.SetEquals(iGuids) : null,
             });
         }
@@ -321,13 +337,22 @@ public static partial class LibrarySweep
                     string referenceStatus = SideStatus(Str(dependency, "version"), Str(dependency, "versionGuid"), referenceType);
                     rows.Add(new JsonObject
                     {
-                        ["typePath"] = Str(type, "path"), ["typeName"] = Str(type, "name"), ["typeGuid"] = Str(type, "typeGuid"),
-                        ["version"] = Str(version, "version"), ["versionGuid"] = Str(version, "versionGuid"), ["versionState"] = Str(version, "state"),
+                        ["typePath"] = Str(type, "path"),
+                        ["typeName"] = Str(type, "name"),
+                        ["typeGuid"] = Str(type, "typeGuid"),
+                        ["version"] = Str(version, "version"),
+                        ["versionGuid"] = Str(version, "versionGuid"),
+                        ["versionState"] = Str(version, "state"),
                         ["isDefault"] = version["isDefault"]?.GetValue<bool>() == true,
-                        ["dependency"] = Str(dependency, "typeName"), ["dependencyTypeGuid"] = guid,
-                        ["requiredVersion"] = Str(dependency, "version"), ["requiredVersionGuid"] = Str(dependency, "versionGuid"),
-                        ["inputDefault"] = Str(DefaultVersion(inputType), "version"), ["referenceDefault"] = Str(DefaultVersion(referenceType), "version"),
-                        ["inputStatus"] = inputStatus, ["referenceStatus"] = referenceStatus, ["status"] = DependencyStatus(inputStatus, referenceStatus),
+                        ["dependency"] = Str(dependency, "typeName"),
+                        ["dependencyTypeGuid"] = guid,
+                        ["requiredVersion"] = Str(dependency, "version"),
+                        ["requiredVersionGuid"] = Str(dependency, "versionGuid"),
+                        ["inputDefault"] = Str(DefaultVersion(inputType), "version"),
+                        ["referenceDefault"] = Str(DefaultVersion(referenceType), "version"),
+                        ["inputStatus"] = inputStatus,
+                        ["referenceStatus"] = referenceStatus,
+                        ["status"] = DependencyStatus(inputStatus, referenceStatus),
                     });
                 }
         return rows;
@@ -357,11 +382,16 @@ public static partial class LibrarySweep
                 : rc == ic ? "descriptionsEqual" : "contentDescriptionsDiffer";
             rows.Add(new JsonObject
             {
-                ["path"] = Str(i ?? r, "path"), ["name"] = Str(i ?? r, "name"), ["status"] = status,
-                ["referenceContents"] = r is null ? null : rc, ["inputContents"] = i is null ? null : ic,
-                ["referenceCreationDate"] = Str(r, "creationDate"), ["inputCreationDate"] = Str(i, "creationDate"),
+                ["path"] = Str(i ?? r, "path"),
+                ["name"] = Str(i ?? r, "name"),
+                ["status"] = status,
+                ["referenceContents"] = r is null ? null : rc,
+                ["inputContents"] = i is null ? null : ic,
+                ["referenceCreationDate"] = Str(r, "creationDate"),
+                ["inputCreationDate"] = Str(i, "creationDate"),
                 ["creationDateDiffers"] = r is not null && i is not null ? Str(r, "creationDate") != Str(i, "creationDate") : null,
-                ["referenceContentsDetail"] = r?["contents"]?.DeepClone(), ["inputContentsDetail"] = i?["contents"]?.DeepClone(),
+                ["referenceContentsDetail"] = r?["contents"]?.DeepClone(),
+                ["inputContentsDetail"] = i?["contents"]?.DeepClone(),
             });
         }
         return rows;
@@ -381,12 +411,17 @@ public static partial class LibrarySweep
         var outdated = findings.OfType<JsonObject>().Where(r => Str(r, "status") == "outdated").ToArray();
         return new JsonObject
         {
-            ["equal"] = Native("ObjectsIdentical"), ["differing"] = Native("ObjectsDifferent"),
-            ["leftMissing"] = Native("LeftMissing"), ["rightMissing"] = Native("RightMissing"),
-            ["containersIdentical"] = Native("ContainerContentsIdentical"), ["containersDifferent"] = Native("ContainerContentsDifferent"),
+            ["equal"] = Native("ObjectsIdentical"),
+            ["differing"] = Native("ObjectsDifferent"),
+            ["leftMissing"] = Native("LeftMissing"),
+            ["rightMissing"] = Native("RightMissing"),
+            ["containersIdentical"] = Native("ContainerContentsIdentical"),
+            ["containersDifferent"] = Native("ContainerContentsDifferent"),
             ["outdated"] = outdated.Length,
             ["outdatedTypeVersions"] = outdated.Select(r => Str(r, "versionGuid")).Distinct(StringComparer.OrdinalIgnoreCase).Count(),
-            ["types"] = Counts(typeRows, "versionStatus"), ["dependencies"] = Counts(findings, "status"), ["masterCopies"] = Counts(masterRows, "status"),
+            ["types"] = Counts(typeRows, "versionStatus"),
+            ["dependencies"] = Counts(findings, "status"),
+            ["masterCopies"] = Counts(masterRows, "status"),
         };
     }
 
@@ -455,30 +490,46 @@ public static partial class LibrarySweep
             totals[key] = all.Sum(e => e["summary"]?[key]?.GetValue<int>() ?? 0);
         return new JsonObject
         {
-            ["schemaVersion"] = 1, ["kind"] = "libraryCompareSweep", ["reportId"] = reportId,
-            ["startedUtc"] = started.UtcDateTime.ToString("O"), ["finishedUtc"] = finished.UtcDateTime.ToString("O"),
+            ["schemaVersion"] = 1,
+            ["kind"] = "libraryCompareSweep",
+            ["reportId"] = reportId,
+            ["startedUtc"] = started.UtcDateTime.ToString("O"),
+            ["finishedUtc"] = finished.UtcDateTime.ToString("O"),
             ["elapsedSeconds"] = Math.Round((finished - started).TotalSeconds, 1),
             ["reference"] = (reference["reference"] as JsonObject)?.DeepClone() is JsonObject identity ? With(identity, new JsonObject
             {
-                ["types"] = Objects(referenceFacts, "types").Count(), ["masterCopies"] = Objects(referenceFacts, "masterCopies").Count(),
+                ["types"] = Objects(referenceFacts, "types").Count(),
+                ["masterCopies"] = Objects(referenceFacts, "masterCopies").Count(),
                 ["metadataTruncated"] = referenceFacts["truncated"]?.GetValue<bool>() == true,
             }) : null,
             ["direction"] = new JsonObject
             {
-                ["left"] = "reference", ["right"] = "input",
-                ["leftMissing"] = "only in the input", ["rightMissing"] = "only in the reference",
+                ["left"] = "reference",
+                ["right"] = "input",
+                ["leftMissing"] = "only in the input",
+                ["rightMissing"] = "only in the reference",
                 ["typeStatus"] = "referenceNewer/inputNewer compare the default versions; equal means the same default version GUID.",
             },
             ["options"] = new JsonObject
             {
-                ["includeOutdatedDependencies"] = request.IncludeOutdatedDependencies, ["includeMasterCopyDescriptions"] = request.IncludeMasterCopyDescriptions,
-                ["report"] = request.ReportFormat, ["maxInputs"] = request.MaxInputs, ["rowBudget"] = request.RowBudget, ["maxSeconds"] = request.MaxSeconds,
+                ["includeOutdatedDependencies"] = request.IncludeOutdatedDependencies,
+                ["includeMasterCopyDescriptions"] = request.IncludeMasterCopyDescriptions,
+                ["report"] = request.ReportFormat,
+                ["maxInputs"] = request.MaxInputs,
+                ["rowBudget"] = request.RowBudget,
+                ["maxSeconds"] = request.MaxSeconds,
             },
             ["resolution"] = resolution.DeepClone(),
-            ["complete"] = reasons.Count == 0, ["incompleteReasons"] = reasons, ["stoppedReason"] = stopped,
+            ["complete"] = reasons.Count == 0,
+            ["incompleteReasons"] = reasons,
+            ["stoppedReason"] = stopped,
             ["aggregate"] = new JsonObject
             {
-                ["inputs"] = all.Length, ["compared"] = Status("compared"), ["failed"] = Status("failed"), ["notRun"] = Status("notRun"), ["outcomeUnknown"] = Status("outcomeUnknown"),
+                ["inputs"] = all.Length,
+                ["compared"] = Status("compared"),
+                ["failed"] = Status("failed"),
+                ["notRun"] = Status("notRun"),
+                ["outcomeUnknown"] = Status("outcomeUnknown"),
                 ["failedInputs"] = new JsonArray([.. all.Where(e => Str(e, "status") is "failed" or "outcomeUnknown").Select(e => (JsonNode)new JsonObject
                     { ["index"] = e["index"]?.GetValue<int>(), ["path"] = Str(e, "path"), ["code"] = Str(e["error"], "code") })]),
                 ["notRunInputs"] = new JsonArray([.. all.Where(e => Str(e, "status") == "notRun").Select(e => (JsonNode)e["index"]!.GetValue<int>())]),
@@ -486,7 +537,9 @@ public static partial class LibrarySweep
             },
             ["readOnly"] = new JsonObject
             {
-                ["saved"] = false, ["compiled"] = false, ["upgraded"] = false,
+                ["saved"] = false,
+                ["compiled"] = false,
+                ["upgraded"] = false,
                 ["inputsLeftOpen"] = new JsonArray(leftOpen),
                 ["sourcesChanged"] = new JsonArray([.. all.Where(e => e["sourceState"]?["unchanged"] is JsonValue v && v.GetValue<bool>() == false).Select(e => (JsonNode)Str(e, "path")!)]),
             },
@@ -506,7 +559,8 @@ public static partial class LibrarySweep
         result["artifacts"] = artifacts.DeepClone();
         result["paging"] = new JsonObject
         {
-            ["tool"] = "library_compare_sweep", ["request"] = new JsonObject { ["reportId"] = report["reportId"]?.DeepClone(), ["section"] = "typeRows", ["inputIndex"] = 0, ["rowOffset"] = 0, ["maxRows"] = DefaultPageRows },
+            ["tool"] = "library_compare_sweep",
+            ["request"] = new JsonObject { ["reportId"] = report["reportId"]?.DeepClone(), ["section"] = "typeRows", ["inputIndex"] = 0, ["rowOffset"] = 0, ["maxRows"] = DefaultPageRows },
             ["sections"] = new JsonArray([.. RowSections.Prepend("inputs").Select(s => (JsonNode)s)]),
             ["note"] = "Rows are not in this result. Page them from the retained report (exact, never re-opened), or read the artifacts with artifact_read.",
         };
@@ -614,11 +668,19 @@ public static partial class LibrarySweep
         int next = page.RowOffset + rows.Count;
         return new JsonObject
         {
-            ["schemaVersion"] = 1, ["reportId"] = page.ReportId, ["section"] = page.Section, ["inputIndex"] = page.InputIndex,
-            ["inputPath"] = Str(entry, "path"), ["inputStatus"] = Str(entry, "status"),
-            ["rowOffset"] = page.RowOffset, ["maxRows"] = page.MaxRows, ["totalRows"] = source.Count, ["rows"] = rows,
+            ["schemaVersion"] = 1,
+            ["reportId"] = page.ReportId,
+            ["section"] = page.Section,
+            ["inputIndex"] = page.InputIndex,
+            ["inputPath"] = Str(entry, "path"),
+            ["inputStatus"] = Str(entry, "status"),
+            ["rowOffset"] = page.RowOffset,
+            ["maxRows"] = page.MaxRows,
+            ["totalRows"] = source.Count,
+            ["rows"] = rows,
             ["nextRowOffset"] = next < source.Count ? next : null,
-            ["truncatedAtCapture"] = entry?["truncated"]?.DeepClone(), ["reportComplete"] = report["complete"]?.DeepClone(),
+            ["truncatedAtCapture"] = entry?["truncated"]?.DeepClone(),
+            ["reportComplete"] = report["complete"]?.DeepClone(),
         };
     }
 }

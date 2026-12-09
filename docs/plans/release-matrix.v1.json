@@ -4,7 +4,7 @@
   "frozenFrom": {
     "catalog": "contracts/feature-catalog.v1.json",
     "catalogVersion": "0.5.5",
-    "catalogSha256": "232737b4481f46fd6ea65f96375c9ee9a3eadac110b8dd19c53d7cdd4c728649",
+    "catalogSha256": "c9e34916a07009d10aade03b68b77ae650441467897a23b4a87b13e54fa277ad",
     "ledger": "docs/plans/release-obligations-20261015.json",
     "ledgerSha256": "5ad6d7bbf56bafce83a0016aaa5e48d0fda369dce536f7e1d1c7ec696ba1146d"
   },
@@ -12,17 +12,17 @@
     21
   ],
   "summary": {
-    "features": 515,
+    "features": 516,
     "support": {
       "descoped": 1,
-      "limited": 356,
+      "limited": 357,
       "shipped": 118,
       "unavailable_target": 12,
       "unqualified": 28
     },
     "cells": {
       "blocked": 72,
-      "bound": 2151,
+      "bound": 2154,
       "descoped": 3,
       "open": 91
     },
@@ -29030,6 +29030,45 @@
           ]
         }
       ]
+    },
+    {
+      "featureId": "library_compare_sweep",
+      "domain": "libraries",
+      "mcpTools": [
+        "library_compare_sweep"
+      ],
+      "changeKind": null,
+      "support": "limited",
+      "owners": [
+        "X02",
+        "L02"
+      ],
+      "evidenceIds": [
+        "local.library.compare-sweep.20261208"
+      ],
+      "cells": [
+        {
+          "gate": "AC-identity",
+          "status": "bound",
+          "evidenceIds": [
+            "local.library.compare-sweep.20261208"
+          ]
+        },
+        {
+          "gate": "AC-completeness",
+          "status": "bound",
+          "evidenceIds": [
+            "local.library.compare-sweep.20261208"
+          ]
+        },
+        {
+          "gate": "AC-evidence",
+          "status": "bound",
+          "evidenceIds": [
+            "local.library.compare-sweep.20261208"
+          ]
+        }
+      ]
     }
   ],
   "evidence": [
@@ -30855,6 +30894,21 @@
         {
           "path": "evidence/local.library.branching-scale.20261109.json",
           "sha256": "f8e336580b28d0721bcac9d244ff37669025c2635aa0b2656f4042adc3c20cd7"
+        }
+      ],
+      "notRetained": []
+    },
+    {
+      "id": "local.library.compare-sweep.20261208",
+      "status": "passed",
+      "profile": {
+        "tiaVersion": 21
+      },
+      "sourceCommit": "b729f98f04f8c1bd216ab34927d64c41da07cd2f",
+      "retained": [
+        {
+          "path": "evidence/local.library.compare-sweep.20261208.json",
+          "sha256": "e24f01c01b03f7776a0fc88a0c102d58db6e7d10cdad12dc68c0f93a2bae48f7"
         }
       ],
       "notRetained": []
