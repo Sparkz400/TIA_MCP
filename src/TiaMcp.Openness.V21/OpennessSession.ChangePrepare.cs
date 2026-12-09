@@ -198,6 +198,9 @@ namespace TiaMcp.Openness.V21
                 case "hardware_copy_device":
                     PrepareDeviceCopy(change, project, preview);
                     break;
+                case DriveTechnologyCopyRules.Kind:
+                    PrepareDriveTechnologyCopy(change, project, preview);
+                    break;
                 case "hardware_address_set":
                     PrepareHardwareAddress(change, project, preview);
                     break;

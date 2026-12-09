@@ -186,6 +186,9 @@ namespace TiaMcp.Openness.V21
                 case "hardware_copy_device":
                     change.Readbacks.Add(new JObject { ["role"] = "device-copy-readback", ["copy"] = ApplyDeviceCopy(change, project) });
                     break;
+                case DriveTechnologyCopyRules.Kind:
+                    ApplyDriveTechnologyCopy(change, project);
+                    break;
                 case "hardware_plug":
                     ApplyHardwarePlug(project, payload);
                     break;
