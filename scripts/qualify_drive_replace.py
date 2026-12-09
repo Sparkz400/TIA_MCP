@@ -12,8 +12,9 @@ each target's identity (names, IP address, PROFINET device name, device number, 
 start addresses, p1082 equal to the reference's, the reference and the PLC tags unchanged and no master copy left. The change is
 then restored from its checkpoint.
 
-Run C (the standard Debug worker) proves the identity writes: a padding drive DrvPad joins the IO system before T1 and T2 and is
-deleted again, so the lowest free IP address, device number and telegram addresses are no longer the targets' own; T1 and T2
+Run C (the standard Debug worker) proves the identity writes: a padding drive DrvPad joins the IO system before T1 and T2 and
+leaves it again (network_io_assign disconnect; hardware_delete deletes pluggable items, not devices), so the lowest free device
+number and telegram addresses are no longer the targets' own; T1 and T2
 get 192.0.2.57 and .58 and PROFINET device names set directly (generation off). The replacement must write each target's IP
 address, PROFINET device name and its generation mode, device number and telegram start addresses (restore rows "written") and
 read them back equal, so TIA's own assignment on paste cannot coincidentally match. Then the change is restored.
@@ -36,7 +37,7 @@ SUBNET = "DriveNet"
 IO_SYSTEM = "DriveIoSystem"
 KIND = "drive_replace_from_reference"
 REF, T1, T2, OTHER, PAD = "DrvRef", "DrvT1", "DrvT2", "DrvOther", "DrvPad"
-# Run C: the targets' own identity values, none of which TIA hands out next once DrvPad (192.0.2.21) is deleted.
+# Run C: the targets' own identity values, none of which TIA hands out next once DrvPad has left the IO system.
 IDENTITY = {T1: ("192.0.2.57", "axis-left"), T2: ("192.0.2.58", "axis-right")}
 IDENTITY_WRITES = ("node.Address", "node.PnDeviceNameAutoGeneration", "node.PnDeviceName", "connector.PnDeviceNumber", "telegrams[0/0].startAddresses")
 TABLE = "DriveTags"
@@ -111,7 +112,7 @@ def add_drive(h, root, name, type_identifier, ip, plc, controller, create_io_sys
 def setup(h, label, other=False, identity=False):
     """Owned scratch, subnet, IO system, T1, T2 and Ref (in that order, so the reference's grown range stays free), port cabling,
     tags on T1's and T2's main telegram inputs and T1's output, then the reference's telegram 20 and p1082. Returns the fixture.
-    identity (run C): DrvPad first, T1 and T2 at IDENTITY's addresses with directly set PROFINET device names, DrvPad deleted."""
+    identity (run C): DrvPad first, T1 and T2 at IDENTITY's addresses with directly set PROFINET device names, DrvPad off the IO system."""
     plc = h.owned_scratch(label)
     h.watch_owned_tia()
     root = "/projects/%s" % h.tool("tia_session_status")["projects"][0]["name"]
@@ -144,7 +145,7 @@ def setup(h, label, other=False, identity=False):
                 row = interface(h, devices + name)
                 change(h, "network_configure", {"hardwarePath": row["path"], "nodeName": row["network"]["nodes"][0]["name"], "attributes": attributes}, {}, compile=False)
         pad = {"network": network_view(h, devices + PAD), "telegrams": drive(h, devices + PAD)["telegrams"]}
-        change(h, "hardware_delete", {"hardwarePath": devices + PAD}, {})
+        change(h, "network_io_assign", {"hardwarePath": interface(h, devices + PAD)["path"], "connectorIndex": 0, "disconnect": True}, {"plcPath": plc})
     t1, t2 = drive(h, devices + T1), drive(h, devices + T2)
     _, t1_in, t1_out = main_input(t1["telegrams"])
     _, t2_in, _ = main_input(t2["telegrams"])
@@ -278,7 +279,7 @@ def body_identity(h):
                      "input": start_in, "output": start_out}
         require(own[name]["Address"] == ip and own[name]["PnDeviceName"] == pn_name and own[name]["PnDeviceNameAutoGeneration"] is False,
                 "%s does not carry its own identity: %s" % (name, own[name]))
-        require(own[name]["PnDeviceNumber"] != pad_number and start_in != pad_in and start_out != pad_out, "%s shares a value with the deleted DrvPad: %s" % (name, own[name]))
+        require(own[name]["PnDeviceNumber"] != pad_number and start_in != pad_in and start_out != pad_out, "%s shares a value with DrvPad: %s" % (name, own[name]))
     h.report["nonDefaultIdentity"] = {"targets": own, "freedByPad": {"Address": pad["network"]["node"].get("Address"), "PnDeviceNumber": pad_number, "input": pad_in, "output": pad_out}}
 
     prepared = h.prepare(KIND, {"referenceHardwarePath": devices + REF, "targetHardwarePaths": [devices + T1, devices + T2], "acknowledgeReplace": True,
