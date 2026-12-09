@@ -186,7 +186,7 @@ def single(h, label, ref, upload_ref, arguments):
     rows = handoff["changePrepare"]["payload"]["parameters"]
     statuses = {r["name"]: r for r in targeted["target"]["rows"]}
     _, applied = apply_handoff(h, label, handoff)
-    readback = h.stage(label + ": drive_observe reads every written value back", lambda: read_back(h, ref, rows, {n: s["type"] for n, s in statuses.items()}))
+    readback = h.stage(label + ": drive_observe reads every written value back", lambda: read_back(h, ref, rows, {n: s.get("type") for n, s in statuses.items()}))
     again = h.stage(label + ": a second preview reports the written rows unchanged", lambda: h.tool(PREVIEW, {"uploadRef": upload_ref, "handoff": True, **arguments, **ref}))
     require(all(statuses[r["name"]]["status"] == "ready" for r in rows) and all(r["status"] != "ready" for r in again["target"]["rows"])
             and again["handoff"]["complete"] is False, "The second preview still proposes writes: %s" % again["target"]["rows"])
@@ -371,7 +371,7 @@ def selected_rows(h, label, ref, upload_ref, fmt, names):
     handoff = json.loads(json.dumps(next(page["handoff"] for page in targeted if any(r["name"] in names for r in page["handoff"]["changePrepare"]["payload"]["parameters"]))))
     handoff["changePrepare"]["payload"]["parameters"] = chosen  # the hand-off rows themselves, unchanged; only other ready rows are left out
     _, applied = apply_handoff(h, label, handoff)
-    readback = h.stage(label + ": drive_observe reads every written value back", lambda: read_back(h, ref, chosen, {n: s["type"] for n, s in statuses.items()}))
+    readback = h.stage(label + ": drive_observe reads every written value back", lambda: read_back(h, ref, chosen, {n: s.get("type") for n, s in statuses.items()}))
     again = pages(h, label + ": a second preview reports the written rows unchanged", {**arguments, **ref})
     after = {r["name"]: r["status"] for page in again for r in target_rows(page)}
     require(all(after[n] == "unchanged" for n in names), "The second preview does not report %s unchanged: %s" % (names, {n: after.get(n) for n in names}))
