@@ -28,9 +28,13 @@
   "db_snapshot_create",
   "db_snapshot_load_actual",
   "device_compile",
+  "drive_activation_set",
+  "drive_function_in_use_set",
   "drive_motor_configure",
+  "drive_parameter_connect",
   "drive_parameter_copy",
   "drive_parameter_set",
+  "drive_safety_checksum_recalculate",
   "drive_telegram_set",
   "graph_import",
   "graphical_network_insert",
@@ -44,6 +48,7 @@
   "hardware_address_set",
   "hardware_attributes",
   "hardware_channel_attributes",
+  "hardware_copy_device",
   "hardware_cpu_memory_bytes",
   "hardware_cpu_parameters",
   "hardware_delete",
@@ -129,6 +134,7 @@
   "testsuite_system_import",
   "to_child_create",
   "to_connect",
+  "to_copy",
   "to_create",
   "to_delete",
   "to_disconnect",
@@ -2453,6 +2459,291 @@
     }
    ]
   },
+  "drive_activation_set": {
+   "oneOf": [
+    {
+     "allOf": [
+      {
+       "$ref": "#/$defs/common.driveObject"
+      }
+     ],
+     "type": "object",
+     "properties": {
+      "hardwarePath": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 4096,
+       "description": "hardwarePath from drive_observe."
+      },
+      "driveObjectNumber": {
+       "type": "integer"
+      },
+      "driveObjectIndex": {
+       "type": "integer"
+      },
+      "state": {
+       "enum": [
+        "active",
+        "inactive",
+        "deactivatedAndNotPresent"
+       ]
+      },
+      "expectedState": {
+       "enum": [
+        "active",
+        "inactive",
+        "deactivatedAndNotPresent"
+       ],
+       "description": "Optional stale-preview guard: the state an earlier preview reported; a difference refuses."
+      },
+      "acknowledgeCommissioningEffect": {
+       "const": true
+      }
+     },
+     "required": [
+      "hardwarePath",
+      "state",
+      "acknowledgeCommissioningEffect"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "items": {
+       "type": "array",
+       "minItems": 1,
+       "maxItems": 32,
+       "items": {
+        "allOf": [
+         {
+          "$ref": "#/$defs/common.driveObject"
+         }
+        ],
+        "type": "object",
+        "properties": {
+         "hardwarePath": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096,
+          "description": "hardwarePath from drive_observe."
+         },
+         "driveObjectNumber": {
+          "type": "integer"
+         },
+         "driveObjectIndex": {
+          "type": "integer"
+         },
+         "state": {
+          "enum": [
+           "active",
+           "inactive",
+           "deactivatedAndNotPresent"
+          ]
+         },
+         "expectedState": {
+          "enum": [
+           "active",
+           "inactive",
+           "deactivatedAndNotPresent"
+          ],
+          "description": "Optional stale-preview guard: the state an earlier preview reported; a difference refuses."
+         }
+        },
+        "required": [
+         "hardwarePath",
+         "state"
+        ],
+        "additionalProperties": false
+       }
+      },
+      "acknowledgeCommissioningEffect": {
+       "const": true
+      }
+     },
+     "required": [
+      "items",
+      "acknowledgeCommissioningEffect"
+     ],
+     "additionalProperties": false
+    }
+   ],
+   "description": "Changes the activation state of one drive object (DriveObjectActivation.ChangeActivationState), or a batch: items (1..32 drive objects, no object twice) beside acknowledgeCommissioningEffect, every row preflighted before the first write.",
+   "examples": [
+    {
+     "hardwarePath": "/projects/Fixture/devices/Drive/items/Drive_control",
+     "driveObjectNumber": 2,
+     "state": "inactive",
+     "expectedState": "active",
+     "acknowledgeCommissioningEffect": true
+    },
+    {
+     "acknowledgeCommissioningEffect": true,
+     "items": [
+      {
+       "hardwarePath": "/projects/Fixture/devices/Axis_1/items/Drive_control",
+       "driveObjectNumber": 2,
+       "state": "deactivatedAndNotPresent"
+      },
+      {
+       "hardwarePath": "/projects/Fixture/devices/Axis_2/items/Drive_control",
+       "driveObjectIndex": 0,
+       "state": "active"
+      }
+     ]
+    }
+   ]
+  },
+  "drive_function_in_use_set": {
+   "oneOf": [
+    {
+     "allOf": [
+      {
+       "$ref": "#/$defs/common.driveObject"
+      }
+     ],
+     "type": "object",
+     "properties": {
+      "hardwarePath": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 4096,
+       "description": "hardwarePath from drive_observe."
+      },
+      "driveObjectNumber": {
+       "type": "integer"
+      },
+      "driveObjectIndex": {
+       "type": "integer"
+      },
+      "state": {
+       "enum": [
+        "active",
+        "inactive"
+       ]
+      },
+      "expectedState": {
+       "enum": [
+        "active",
+        "inactive"
+       ],
+       "description": "Optional stale-preview guard: the state an earlier preview reported; a difference refuses."
+      },
+      "function": {
+       "enum": [
+        "BasicPositioner",
+        "TechnologyController"
+       ],
+       "description": "A V21 FunctionKeys member; Safety Integrated names refuse with SafetyBoundary, others with UnsupportedCapability."
+      },
+      "acknowledgeCommissioningEffect": {
+       "const": true
+      }
+     },
+     "required": [
+      "hardwarePath",
+      "state",
+      "function",
+      "acknowledgeCommissioningEffect"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "items": {
+       "type": "array",
+       "minItems": 1,
+       "maxItems": 32,
+       "items": {
+        "allOf": [
+         {
+          "$ref": "#/$defs/common.driveObject"
+         }
+        ],
+        "type": "object",
+        "properties": {
+         "hardwarePath": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096,
+          "description": "hardwarePath from drive_observe."
+         },
+         "driveObjectNumber": {
+          "type": "integer"
+         },
+         "driveObjectIndex": {
+          "type": "integer"
+         },
+         "state": {
+          "enum": [
+           "active",
+           "inactive"
+          ]
+         },
+         "expectedState": {
+          "enum": [
+           "active",
+           "inactive"
+          ],
+          "description": "Optional stale-preview guard: the state an earlier preview reported; a difference refuses."
+         },
+         "function": {
+          "enum": [
+           "BasicPositioner",
+           "TechnologyController"
+          ],
+          "description": "A V21 FunctionKeys member; Safety Integrated names refuse with SafetyBoundary, others with UnsupportedCapability."
+         }
+        },
+        "required": [
+         "hardwarePath",
+         "state",
+         "function"
+        ],
+        "additionalProperties": false
+       }
+      },
+      "acknowledgeCommissioningEffect": {
+       "const": true
+      }
+     },
+     "required": [
+      "items",
+      "acknowledgeCommissioningEffect"
+     ],
+     "additionalProperties": false
+    }
+   ],
+   "description": "Activates or deactivates a Startdrive function in use (FunctionInUse.Activate/Deactivate with FunctionKeys) on one drive object, or a batch: items (1..32 rows, each naming a drive object and function; no row twice) beside acknowledgeCommissioningEffect, every row preflighted before the first write.",
+   "examples": [
+    {
+     "hardwarePath": "/projects/Fixture/devices/Drive/items/Drive_control",
+     "driveObjectNumber": 1,
+     "function": "BasicPositioner",
+     "state": "active",
+     "expectedState": "inactive",
+     "acknowledgeCommissioningEffect": true
+    },
+    {
+     "acknowledgeCommissioningEffect": true,
+     "items": [
+      {
+       "hardwarePath": "/projects/Fixture/devices/Axis_1/items/Drive_control",
+       "driveObjectNumber": 1,
+       "function": "TechnologyController",
+       "state": "inactive"
+      },
+      {
+       "hardwarePath": "/projects/Fixture/devices/Axis_2/items/Drive_control",
+       "driveObjectNumber": 1,
+       "function": "TechnologyController",
+       "state": "inactive"
+      }
+     ]
+    }
+   ]
+  },
   "drive_motor_configure": {
    "allOf": [
     {
@@ -2577,6 +2868,281 @@
     ]
    }
   },
+  "drive_parameter_connect": {
+   "description": "BICO write and reconnect (OpennessSession.DriveBico.cs, DriveBicoRules.cs): one row { target, source } or 1..64 rows in items; no target twice. Every row is checked before the first write; readback compares the reference identity.",
+   "oneOf": [
+    {
+     "type": "object",
+     "properties": {
+      "target": {
+       "allOf": [
+        {
+         "$ref": "#/$defs/common.driveObject"
+        }
+       ],
+       "type": "object",
+       "properties": {
+        "hardwarePath": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 4096,
+         "description": "hardwarePath from drive_observe."
+        },
+        "driveObjectNumber": {
+         "type": "integer"
+        },
+        "driveObjectIndex": {
+         "type": "integer"
+        },
+        "name": {
+         "type": "string",
+         "pattern": "^[pc][0-9]{1,5}(\\[[0-9]{1,5}\\])?(\\.[0-9]{1,2})?$",
+         "description": "Target BICO sink, an adjustable parameter of DriveObject.Parameters exactly as drive_observe names it: p840[0], p1055[0], or c1055[0] (a command data set parameter of a G220)."
+        }
+       },
+       "required": [
+        "hardwarePath",
+        "name"
+       ],
+       "additionalProperties": false
+      },
+      "source": {
+       "description": "A source parameter (interconnection), { constant } (a fixed value; 0 or 1 for a binector input) or { disconnect: true } (the constant 0 on a target that holds an interconnection).",
+       "oneOf": [
+        {
+         "allOf": [
+          {
+           "$ref": "#/$defs/common.driveObject"
+          }
+         ],
+         "type": "object",
+         "properties": {
+          "hardwarePath": {
+           "type": "string",
+           "minLength": 1,
+           "maxLength": 4096,
+           "description": "hardwarePath from drive_observe."
+          },
+          "driveObjectNumber": {
+           "type": "integer"
+          },
+          "driveObjectIndex": {
+           "type": "integer"
+          },
+          "name": {
+           "type": "string",
+           "pattern": "^[prc][0-9]{1,5}(\\[[0-9]{1,5}\\])?(\\.[0-9]{1,2})?$",
+           "description": "Source parameter of DriveObject.Parameters on the same device, exactly as drive_observe names it: r722.0, r2090.3, r2050[0].7."
+          }
+         },
+         "required": [
+          "hardwarePath",
+          "name"
+         ],
+         "additionalProperties": false
+        },
+        {
+         "type": "object",
+         "properties": {
+          "constant": {
+           "type": "number"
+          }
+         },
+         "required": [
+          "constant"
+         ],
+         "additionalProperties": false
+        },
+        {
+         "type": "object",
+         "properties": {
+          "disconnect": {
+           "const": true
+          }
+         },
+         "required": [
+          "disconnect"
+         ],
+         "additionalProperties": false
+        }
+       ]
+      }
+     },
+     "required": [
+      "target",
+      "source"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "items": {
+       "type": "array",
+       "minItems": 1,
+       "maxItems": 64,
+       "items": {
+        "type": "object",
+        "properties": {
+         "target": {
+          "allOf": [
+           {
+            "$ref": "#/$defs/common.driveObject"
+           }
+          ],
+          "type": "object",
+          "properties": {
+           "hardwarePath": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096,
+            "description": "hardwarePath from drive_observe."
+           },
+           "driveObjectNumber": {
+            "type": "integer"
+           },
+           "driveObjectIndex": {
+            "type": "integer"
+           },
+           "name": {
+            "type": "string",
+            "pattern": "^[pc][0-9]{1,5}(\\[[0-9]{1,5}\\])?(\\.[0-9]{1,2})?$",
+            "description": "Target BICO sink, an adjustable parameter of DriveObject.Parameters exactly as drive_observe names it: p840[0], p1055[0], or c1055[0] (a command data set parameter of a G220)."
+           }
+          },
+          "required": [
+           "hardwarePath",
+           "name"
+          ],
+          "additionalProperties": false
+         },
+         "source": {
+          "description": "A source parameter (interconnection), { constant } (a fixed value; 0 or 1 for a binector input) or { disconnect: true } (the constant 0 on a target that holds an interconnection).",
+          "oneOf": [
+           {
+            "allOf": [
+             {
+              "$ref": "#/$defs/common.driveObject"
+             }
+            ],
+            "type": "object",
+            "properties": {
+             "hardwarePath": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096,
+              "description": "hardwarePath from drive_observe."
+             },
+             "driveObjectNumber": {
+              "type": "integer"
+             },
+             "driveObjectIndex": {
+              "type": "integer"
+             },
+             "name": {
+              "type": "string",
+              "pattern": "^[prc][0-9]{1,5}(\\[[0-9]{1,5}\\])?(\\.[0-9]{1,2})?$",
+              "description": "Source parameter of DriveObject.Parameters on the same device, exactly as drive_observe names it: r722.0, r2090.3, r2050[0].7."
+             }
+            },
+            "required": [
+             "hardwarePath",
+             "name"
+            ],
+            "additionalProperties": false
+           },
+           {
+            "type": "object",
+            "properties": {
+             "constant": {
+              "type": "number"
+             }
+            },
+            "required": [
+             "constant"
+            ],
+            "additionalProperties": false
+           },
+           {
+            "type": "object",
+            "properties": {
+             "disconnect": {
+              "const": true
+             }
+            },
+            "required": [
+             "disconnect"
+            ],
+            "additionalProperties": false
+           }
+          ]
+         }
+        },
+        "required": [
+         "target",
+         "source"
+        ],
+        "additionalProperties": false
+       }
+      }
+     },
+     "required": [
+      "items"
+     ],
+     "additionalProperties": false
+    }
+   ],
+   "examples": [
+    {
+     "target": {
+      "hardwarePath": "/projects/Fixture/devices/DriveA/items/DriveAItem",
+      "driveObjectIndex": 0,
+      "name": "p1055[0]"
+     },
+     "source": {
+      "hardwarePath": "/projects/Fixture/devices/DriveA/items/DriveAItem",
+      "driveObjectIndex": 0,
+      "name": "r722.3"
+     }
+    },
+    {
+     "items": [
+      {
+       "target": {
+        "hardwarePath": "/projects/Fixture/devices/DriveA/items/DriveAItem",
+        "driveObjectIndex": 0,
+        "name": "p2103[0]"
+       },
+       "source": {
+        "hardwarePath": "/projects/Fixture/devices/DriveB/items/DriveBItem",
+        "driveObjectIndex": 0,
+        "name": "r722.2"
+       }
+      },
+      {
+       "target": {
+        "hardwarePath": "/projects/Fixture/devices/DriveA/items/DriveAItem",
+        "driveObjectIndex": 0,
+        "name": "p1056[0]"
+       },
+       "source": {
+        "constant": 1
+       }
+      },
+      {
+       "target": {
+        "hardwarePath": "/projects/Fixture/devices/DriveB/items/DriveBItem",
+        "driveObjectIndex": 0,
+        "name": "p1035[0]"
+       },
+       "source": {
+        "disconnect": true
+       }
+      }
+     ]
+    }
+   ]
+  },
   "drive_parameter_copy": {
    "type": "object",
    "description": "Copies exact p-parameters from the source drive object to every target whose value differs; drive_observe's comparison lists copyCandidates per target.",
@@ -2675,6 +3241,104 @@
       },
       {
        "hardwarePath": "/projects/Fixture/devices/Station/items/Rack_0/items/Axis_4",
+       "driveObjectIndex": 0
+      }
+     ]
+    }
+   ]
+  },
+  "drive_safety_checksum_recalculate": {
+   "oneOf": [
+    {
+     "allOf": [
+      {
+       "$ref": "#/$defs/common.driveObject"
+      }
+     ],
+     "type": "object",
+     "properties": {
+      "hardwarePath": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 4096,
+       "description": "hardwarePath from drive_observe."
+      },
+      "driveObjectNumber": {
+       "type": "integer"
+      },
+      "driveObjectIndex": {
+       "type": "integer"
+      },
+      "emptyAcknowledged": {
+       "type": "boolean",
+       "description": "true admits a selection without eligible drive object: the preview lists it and apply makes no native call."
+      }
+     },
+     "required": [
+      "hardwarePath"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "items": {
+       "type": "array",
+       "minItems": 1,
+       "maxItems": 32,
+       "items": {
+        "allOf": [
+         {
+          "$ref": "#/$defs/common.driveObject"
+         }
+        ],
+        "type": "object",
+        "properties": {
+         "hardwarePath": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096,
+          "description": "hardwarePath from drive_observe."
+         },
+         "driveObjectNumber": {
+          "type": "integer"
+         },
+         "driveObjectIndex": {
+          "type": "integer"
+         }
+        },
+        "required": [
+         "hardwarePath"
+        ],
+        "additionalProperties": false
+       }
+      },
+      "emptyAcknowledged": {
+       "type": "boolean",
+       "description": "true admits a selection without eligible drive object."
+      }
+     },
+     "required": [
+      "items"
+     ],
+     "additionalProperties": false
+    }
+   ],
+   "description": "Recalculates the offline Safety Integrated checksums of one drive object (DriveFunctionInterface.SafetyCommissioning.UpdateCheckSums()), or a batch: items (1..32 drive objects, no object twice), every row resolved before the first call. Recalculation only, never commissioning, acceptance or validation; the Host admits it only with --enable-safety-changes.",
+   "examples": [
+    {
+     "hardwarePath": "/projects/Fixture/devices/S210/items/S210_drive",
+     "driveObjectNumber": 1
+    },
+    {
+     "emptyAcknowledged": true,
+     "items": [
+      {
+       "hardwarePath": "/projects/Fixture/devices/Axis_1/items/Drive",
+       "driveObjectNumber": 1
+      },
+      {
+       "hardwarePath": "/projects/Fixture/devices/Axis_2/items/Drive",
        "driveObjectIndex": 0
       }
      ]
@@ -4028,6 +4692,99 @@
      "items"
     ]
    }
+  },
+  "hardware_copy_device": {
+   "type": "object",
+   "description": "Copies one device without PLC software (a SINAMICS drive device, for example) through a temporary project-library master copy into 1..256 named copies, each renamed with its head module, addressed and connected to an existing subnet and optionally an IO system on it. The master copy is always deleted.",
+   "properties": {
+    "sourceHardwarePath": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 4096,
+     "description": "Exact device path (/projects/<p>/devices/<d> or /projects/<p>/groups/<g>/devices/<d>), never an item path."
+    },
+    "targetGroupPath": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 4096,
+     "description": "Existing device user group (/projects/<p>/groups/<g>, nested groups with /groups/<g2>); default: the source's own container."
+    },
+    "replaceExisting": {
+     "type": "boolean",
+     "description": "Delete each existing device whose name or head-module name collides with a copy; the preview lists every deletion. Default false: a collision refuses with ObjectExists."
+    },
+    "copies": {
+     "type": "array",
+     "minItems": 1,
+     "maxItems": 256,
+     "items": {
+      "type": "object",
+      "properties": {
+       "name": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128
+       },
+       "headModuleName": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128
+       },
+       "ipAddress": {
+        "type": "string",
+        "minLength": 7,
+        "maxLength": 15,
+        "description": "Explicit IPv4 address; none is guessed."
+       },
+       "subnetName": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128,
+        "description": "Exact name of an existing project subnet."
+       },
+       "ioSystemName": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128,
+        "description": "Exact name of an existing IO system on that subnet; omit to leave the copy unassigned."
+       }
+      },
+      "required": [
+       "name",
+       "headModuleName",
+       "ipAddress",
+       "subnetName"
+      ],
+      "additionalProperties": false
+     }
+    }
+   },
+   "required": [
+    "sourceHardwarePath",
+    "copies"
+   ],
+   "additionalProperties": false,
+   "examples": [
+    {
+     "sourceHardwarePath": "/projects/Line/devices/Drive_1",
+     "copies": [
+      {
+       "name": "Drive_2",
+       "headModuleName": "Axis_2",
+       "ipAddress": "192.168.0.32",
+       "subnetName": "PN/IE_1",
+       "ioSystemName": "PROFINET IO-System"
+      },
+      {
+       "name": "Drive_3",
+       "headModuleName": "Axis_3",
+       "ipAddress": "192.168.0.33",
+       "subnetName": "PN/IE_1",
+       "ioSystemName": "PROFINET IO-System"
+      }
+     ]
+    }
+   ]
   },
   "hardware_cpu_memory_bytes": {
    "type": "object",
@@ -8023,146 +8780,543 @@
     }
    ]
   },
-  "to_connect": {
-   "allOf": [
-    {
-     "$ref": "#/$defs/common.technologySelector"
+  "to_copy": {
+   "type": "object",
+   "description": "Copies one existing technology object (with its output cams and measuring inputs) 1..32 times in the same PLC through a temporary project-library master copy and CreateFrom: each copy is renamed, set to AutoNumber=false and given the DB number listed in the preview (requested, else the lowest free one in payload order); hardware connections are removed unless keepDriveConnection; safety objects refuse.",
+   "properties": {
+    "technologyPath": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 4096,
+     "description": "Exact source path from technology_read (a top-level object or a child under <owner>/children/<composition>/)."
     },
-    {
-     "if": {
+    "name": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 128,
+     "pattern": "^[^\\s\"](?:[^\"\\u0000-\\u001f]*[^\\s\"])?$",
+     "description": "Unique source name instead of technologyPath; the worker binds the exact path into the reviewed payload."
+    },
+    "copies": {
+     "type": "array",
+     "minItems": 1,
+     "maxItems": 32,
+     "items": {
+      "type": "object",
       "properties": {
-       "role": {
-        "const": "sensor"
+       "name": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128,
+        "pattern": "^[^\\s\"](?:[^\"\\u0000-\\u001f]*[^\\s\"])?$",
+        "description": "PLC-unique name of the copy; no block, technology object or child may hold it (replaceExisting may replace a technology object of that name)."
+       },
+       "number": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 59999,
+        "description": "Requested DB number; omitted, the lowest free number is allocated in payload order."
        }
       },
       "required": [
-       "role"
+       "name"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "targetGroupPath": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 4096,
+     "description": "<plcPath>/technology or <plcPath>/technology/groups/<escaped>/...; default the source's group. Not for a child source."
+    },
+    "createTargetGroup": {
+     "type": "boolean",
+     "description": "Create the last segment of targetGroupPath as a new technology group under its existing parent."
+    },
+    "keepDriveConnection": {
+     "type": "boolean",
+     "description": "Keep the source's hardware connections on every copy (several objects share one drive); needs acknowledgeSharedDriveConnection."
+    },
+    "acknowledgeSharedDriveConnection": {
+     "type": "boolean"
+    },
+    "replaceExisting": {
+     "type": "boolean",
+     "description": "Delete a standard top-level technology object that holds a copy's name before the copies are created."
+    },
+    "compareParameters": {
+     "type": "array",
+     "minItems": 1,
+     "maxItems": 64,
+     "uniqueItems": true,
+     "items": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+     },
+     "description": "Parameter names compared between source and each copy; default a sample chosen in native order."
+    }
+   },
+   "required": [
+    "copies"
+   ],
+   "oneOf": [
+    {
+     "required": [
+      "technologyPath"
+     ]
+    },
+    {
+     "required": [
+      "name"
+     ]
+    }
+   ],
+   "allOf": [
+    {
+     "if": {
+      "properties": {
+       "createTargetGroup": {
+        "const": true
+       }
+      },
+      "required": [
+       "createTargetGroup"
       ]
      },
      "then": {
       "required": [
-       "sensorIndex"
+       "targetGroupPath"
+      ]
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "keepDriveConnection": {
+        "const": true
+       }
+      },
+      "required": [
+       "keepDriveConnection"
       ]
      },
-     "else": {
-      "not": {
-       "required": [
-        "sensorIndex"
-       ]
-      }
+     "then": {
+      "properties": {
+       "acknowledgeSharedDriveConnection": {
+        "const": true
+       }
+      },
+      "required": [
+       "acknowledgeSharedDriveConnection"
+      ]
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "acknowledgeSharedDriveConnection": {
+        "const": true
+       }
+      },
+      "required": [
+       "acknowledgeSharedDriveConnection"
+      ]
+     },
+     "then": {
+      "properties": {
+       "keepDriveConnection": {
+        "const": true
+       }
+      },
+      "required": [
+       "keepDriveConnection"
+      ]
      }
     }
    ],
-   "type": "object",
-   "properties": {
-    "role": {
-     "enum": [
-      "actor",
-      "sensor",
-      "torque",
-      "encoder",
-      "measuringInput",
-      "outputCam"
+   "additionalProperties": false,
+   "examples": [
+    {
+     "technologyPath": "/projects/Fixture/devices/Station/items/PLC_1/plc/PLC_1/technology/Axis_1",
+     "copies": [
+      {
+       "name": "Axis_2",
+       "number": 301
+      },
+      {
+       "name": "Axis_3",
+       "number": 305
+      },
+      {
+       "name": "Axis_4"
+      }
      ]
     },
-    "sensorIndex": {
-     "type": "integer",
-     "minimum": 0,
-     "maximum": 2147483647
-    },
-    "hardwarePath": {
-     "type": "string",
-     "minLength": 1,
-     "maxLength": 4096,
-     "description": "hardwarePath from device_inventory."
-    },
-    "channelIndex": {
-     "type": "integer",
-     "minimum": 0
-    },
-    "telegramType": {
-     "enum": [
-      "MainTelegram",
-      "SupplementaryTelegram",
-      "TorqueTelegram"
+    {
+     "technologyPath": "/projects/Fixture/devices/Station/items/PLC_1/plc/PLC_1/technology/Axis_1",
+     "targetGroupPath": "/projects/Fixture/devices/Station/items/PLC_1/plc/PLC_1/technology/groups/Line",
+     "createTargetGroup": true,
+     "copies": [
+      {
+       "name": "Axis_5"
+      },
+      {
+       "name": "Axis_6",
+       "number": 320
+      }
      ]
-    },
-    "tagName": {
-     "type": "string",
-     "minLength": 1,
-     "maxLength": 128
-    },
-    "inputHardwarePath": {
-     "type": "string",
-     "minLength": 1,
-     "maxLength": 4096,
-     "description": "hardwarePath from device_inventory."
-    },
-    "outputHardwarePath": {
-     "type": "string",
-     "minLength": 1,
-     "maxLength": 4096,
-     "description": "hardwarePath from device_inventory."
-    },
-    "dbMemberPath": {
-     "type": "string",
-     "minLength": 1,
-     "maxLength": 1024
-    },
-    "inputAddress": {
-     "type": "integer",
-     "minimum": 0,
-     "maximum": 2147483647
-    },
-    "outputAddress": {
-     "type": "integer",
-     "minimum": 0,
-     "maximum": 2147483647
-    },
-    "connectOption": {
-     "enum": [
-      "Default",
-      "AllowAllModules"
-     ]
-    },
-    "channelType": {
-     "type": "string",
-     "minLength": 1,
-     "maxLength": 64
-    },
-    "channelIoType": {
-     "type": "string",
-     "minLength": 1,
-     "maxLength": 64
-    },
-    "channelNumber": {
-     "type": "integer",
-     "minimum": 0,
-     "maximum": 2147483647
-    },
-    "driveObjectNumber": {
-     "type": "integer"
-    },
-    "driveObjectIndex": {
-     "type": "integer",
-     "minimum": 0,
-     "maximum": 2147483647
     }
-   },
-   "required": [
-    "role"
+   ]
+  },
+  "to_connect": {
+   "description": "One slot, or connections: 1..16 slot rows applied atomically in one checkpoint. A slot row names exactly one connection target (hardwarePath, optionally with channel fields, channelIndex, or telegramType plus a drive object handle; tagName; inputHardwarePath with outputHardwarePath; dbMemberPath; or inputAddress/outputAddress), unless it only sets sensorActivation or sensorChannel; sensorActivation false takes no target. sensorIndex for role sensor only. A connected slot moves only with replaceConnected. Array rows refuse unknown fields and inherit technologyPath/name from the top level.",
+   "type": "object",
+   "oneOf": [
+    {
+     "allOf": [
+      {
+       "$ref": "#/$defs/common.technologySelector"
+      },
+      {
+       "if": {
+        "properties": {
+         "role": {
+          "const": "sensor"
+         }
+        },
+        "required": [
+         "role"
+        ]
+       },
+       "then": {
+        "required": [
+         "sensorIndex"
+        ]
+       },
+       "else": {
+        "not": {
+         "required": [
+          "sensorIndex"
+         ]
+        }
+       }
+      }
+     ],
+     "properties": {
+      "role": {
+       "enum": [
+        "actor",
+        "sensor",
+        "torque",
+        "encoder",
+        "measuringInput",
+        "outputCam"
+       ]
+      },
+      "sensorIndex": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 2147483647
+      },
+      "hardwarePath": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 4096,
+       "description": "hardwarePath from device_inventory."
+      },
+      "channelIndex": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "telegramType": {
+       "enum": [
+        "MainTelegram",
+        "SupplementaryTelegram",
+        "TorqueTelegram"
+       ]
+      },
+      "tagName": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 128
+      },
+      "inputHardwarePath": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 4096,
+       "description": "hardwarePath from device_inventory."
+      },
+      "outputHardwarePath": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 4096,
+       "description": "hardwarePath from device_inventory."
+      },
+      "dbMemberPath": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 1024
+      },
+      "inputAddress": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 2147483647
+      },
+      "outputAddress": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 2147483647
+      },
+      "connectOption": {
+       "enum": [
+        "Default",
+        "AllowAllModules"
+       ]
+      },
+      "channelType": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 64
+      },
+      "channelIoType": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 64
+      },
+      "channelNumber": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 2147483647
+      },
+      "driveObjectNumber": {
+       "type": "integer"
+      },
+      "driveObjectIndex": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 2147483647
+      },
+      "sensorActivation": {
+       "type": "boolean",
+       "description": "Sensor and encoder slots: writes Sensor[n].Existent (Sensor.Existent for an external encoder) before connecting. false disconnects a connected slot and takes no target."
+      },
+      "sensorChannel": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 2,
+       "description": "Sensor and encoder slots: writes Sensor[n].Interface.Number, the encoder number within the connected telegram, after connecting."
+      },
+      "replaceConnected": {
+       "type": "boolean",
+       "description": "Required to move an already connected slot to another target; the preview names the previous target."
+      }
+     },
+     "required": [
+      "role"
+     ],
+     "not": {
+      "anyOf": [
+       {
+        "required": [
+         "items"
+        ]
+       },
+       {
+        "required": [
+         "connections"
+        ]
+       }
+      ]
+     },
+     "dependentRequired": {
+      "telegramType": [
+       "hardwarePath"
+      ]
+     }
+    },
+    {
+     "properties": {
+      "technologyPath": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 4096
+      },
+      "name": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 128
+      },
+      "connections": {
+       "type": "array",
+       "minItems": 1,
+       "maxItems": 16,
+       "items": {
+        "type": "object",
+        "allOf": [
+         {
+          "if": {
+           "properties": {
+            "role": {
+             "const": "sensor"
+            }
+           },
+           "required": [
+            "role"
+           ]
+          },
+          "then": {
+           "required": [
+            "sensorIndex"
+           ]
+          },
+          "else": {
+           "not": {
+            "required": [
+             "sensorIndex"
+            ]
+           }
+          }
+         }
+        ],
+        "properties": {
+         "role": {
+          "enum": [
+           "actor",
+           "sensor",
+           "torque",
+           "encoder",
+           "measuringInput",
+           "outputCam"
+          ]
+         },
+         "sensorIndex": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647
+         },
+         "hardwarePath": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096,
+          "description": "hardwarePath from device_inventory."
+         },
+         "channelIndex": {
+          "type": "integer",
+          "minimum": 0
+         },
+         "telegramType": {
+          "enum": [
+           "MainTelegram",
+           "SupplementaryTelegram",
+           "TorqueTelegram"
+          ]
+         },
+         "tagName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+         },
+         "inputHardwarePath": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096,
+          "description": "hardwarePath from device_inventory."
+         },
+         "outputHardwarePath": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096,
+          "description": "hardwarePath from device_inventory."
+         },
+         "dbMemberPath": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024
+         },
+         "inputAddress": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647
+         },
+         "outputAddress": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647
+         },
+         "connectOption": {
+          "enum": [
+           "Default",
+           "AllowAllModules"
+          ]
+         },
+         "channelType": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+         },
+         "channelIoType": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+         },
+         "channelNumber": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647
+         },
+         "driveObjectNumber": {
+          "type": "integer"
+         },
+         "driveObjectIndex": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647
+         },
+         "sensorActivation": {
+          "type": "boolean",
+          "description": "Sensor and encoder slots: writes Sensor[n].Existent (Sensor.Existent for an external encoder) before connecting. false disconnects a connected slot and takes no target."
+         },
+         "sensorChannel": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2,
+          "description": "Sensor and encoder slots: writes Sensor[n].Interface.Number, the encoder number within the connected telegram, after connecting."
+         },
+         "replaceConnected": {
+          "type": "boolean",
+          "description": "Required to move an already connected slot to another target; the preview names the previous target."
+         },
+         "technologyPath": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+         },
+         "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+         }
+        },
+        "required": [
+         "role"
+        ],
+        "additionalProperties": false,
+        "dependentRequired": {
+         "telegramType": [
+          "hardwarePath"
+         ]
+        }
+       }
+      }
+     },
+     "required": [
+      "connections"
+     ],
+     "additionalProperties": false
+    }
    ],
-   "description": "Exactly one connection target: hardwarePath (optionally with channel fields, channelIndex, or telegramType plus a drive object handle), tagName, inputHardwarePath with outputHardwarePath, dbMemberPath, or inputAddress/outputAddress. sensorIndex for role sensor only.",
-   "not": {
-    "required": [
-     "items"
-    ]
-   },
-   "dependentRequired": {
-    "telegramType": [
-     "hardwarePath"
-    ]
-   },
    "examples": [
     {
      "name": "Axis_1",
@@ -8176,6 +9330,42 @@
      "sensorIndex": 0,
      "hardwarePath": "/projects/Fixture/devices/Station_1/items/Module_1",
      "telegramType": "MainTelegram"
+    },
+    {
+     "technologyPath": "/projects/Fixture/devices/Station_1/items/PLC_1/plc/PLC_1/technology/Axis_1",
+     "role": "sensor",
+     "sensorIndex": 1,
+     "sensorActivation": false
+    },
+    {
+     "connections": [
+      {
+       "technologyPath": "/projects/Fixture/devices/Station_1/items/PLC_1/plc/PLC_1/technology/Axis_1",
+       "role": "actor",
+       "hardwarePath": "/projects/Fixture/devices/Drive_1/items/Drive_1Item",
+       "driveObjectIndex": 0,
+       "telegramType": "MainTelegram"
+      },
+      {
+       "technologyPath": "/projects/Fixture/devices/Station_1/items/PLC_1/plc/PLC_1/technology/Axis_1",
+       "role": "sensor",
+       "sensorIndex": 1,
+       "hardwarePath": "/projects/Fixture/devices/Station_1/items/Module_1",
+       "channelType": "Technology",
+       "channelIoType": "Complex",
+       "channelNumber": 1,
+       "sensorActivation": true,
+       "sensorChannel": 1
+      },
+      {
+       "technologyPath": "/projects/Fixture/devices/Station_1/items/PLC_1/plc/PLC_1/technology/Axis_2",
+       "role": "actor",
+       "hardwarePath": "/projects/Fixture/devices/Drive_2/items/Drive_2Item",
+       "driveObjectIndex": 0,
+       "telegramType": "MainTelegram",
+       "replaceConnected": true
+      }
+     ]
     }
    ]
   },

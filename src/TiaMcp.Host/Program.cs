@@ -11,6 +11,8 @@ try
     if (args.Length > 0 && args[0] == "--ua-identity-store") return UaClientIdentityCommand.Run(args[1..]);
     if (args.Length > 0 && args[0].StartsWith("--session-relay-", StringComparison.Ordinal))
         return await SessionRelay.RunAsync(args);
+    // A routine runs ordered change steps in one session and exits; it never starts the MCP server (RoutineCommand).
+    if (args.Length > 0 && args[0] == "--routine") return await RoutineCommand.RunAsync(args[1..], Console.Out, Console.Error);
     var options = TiaMcp.Host.HostOptions.Parse(args);
     var registration = options.NoNativeWorkers ? null : OpennessRegistration.Inspect(options.WorkerPath, options.TiaVersion);
     if (options.CheckOpennessRegistration)
@@ -20,22 +22,7 @@ try
     }
     if (registration is { Status: not "registered" })
         Console.Error.WriteLine($"OpennessRegistration [{registration.Status}]: {registration.Message}");
-    var workerArguments = new List<string>();
-    // The V19 adapter takes no V21 worker options (HostOptions refuses the qualification and library ones for it).
-    if (options.TiaVersion == 21 && options.SimulatorApiDirectory is not null) workerArguments.AddRange(["--sim-api-dir", options.SimulatorApiDirectory]);
-    if (options.ComponentQualification) workerArguments.Add("--component-qualification");
-    if (options.TiaVersion == 21 && options.PhysicalPlcOnline) workerArguments.Add("--physical-plc-online");
-    if (options.TestSuiteScopeProbe) workerArguments.Add("--testsuite-scope-probe");
-    if (options.TranslationQualification) workerArguments.Add("--translation-qualification");
-    if (options.HmiTextListQualificationProfile is { } profile) workerArguments.AddRange(["--hmi-text-list-qualification", profile]);
-    if (options.HmiChangeQualificationProfile is { } changeProfile) workerArguments.AddRange(["--hmi-change-qualification", changeProfile]);
-    if (options.TiaVersion == 21 && options.LibraryIntegrateApply) workerArguments.Add("--enable-library-integrate-apply");
-    if (options.TiaVersion == 21 && options.FingerprintReuse) workerArguments.Add("--enable-fingerprint-reuse");
-#if TESTSUITE_QUALIFICATION
-    if (options.TestSuiteQualification) workerArguments.Add("--testsuite-qualification");
-#endif
-    var bridge = new BridgeClient(new BridgeOptions(options.WorkerPath, options.ApiDirectory, options.TimeoutSeconds,
-        workerArguments, Disabled: options.NoNativeWorkers, QueueTimeoutSeconds: options.QueueTimeoutSeconds, LongTimeoutSeconds: options.LongTimeoutSeconds));
+    var bridge = HostBridge.Create(options);
     var simulator = new SimulatorClient(options);
     try
     {
@@ -76,10 +63,7 @@ try
             builder.Services.AddSingleton<OpcUaRuntimeSessions>();
             builder.Services.AddSingleton(services => new RuntimeCaptures(services.GetRequiredService<PhysicalRuntimeSessions>(), options, TimeProvider.System, simulator.Bridge));
             builder.Services.AddSingleton<TiaMcp.Core.Inventory.IInventoryIdentityFactory, TiaMcp.Core.Inventory.SiemensWebIdentityFactory>();
-            IBridgeClient native = new CredentialRoute(options.WatchQualificationPoint is null ? bridge : new WatchQualificationBridge(bridge, options));
-            builder.Services.AddSingleton<IBridgeClient>(new TiaMcp.Core.WatchTables.WatchTableDispatcher(native, options.ArtifactsDirectory,
-                allowUnqualifiedDocumentEdits: options.WatchQualificationPoint is not null, allowComponentQualification: options.ComponentQualification,
-                queueTimeout: TimeSpan.FromSeconds(options.QueueTimeoutSeconds ?? options.TimeoutSeconds)));
+            builder.Services.AddSingleton(HostBridge.Engineering(bridge, options));
             builder.Services.AddSingleton(simulator);
             builder.Services.AddSingleton<PlcsimTargets>();
             builder.Services.PostConfigure<ModelContextProtocol.Server.McpServerOptions>(server => ToolSurface.Apply(server, options));
@@ -116,6 +100,7 @@ try
                 .WithTools<MultiuserTools>()
                 .WithTools<TeamcenterTools>()
                 .WithTools<ReviewRecordTools>()
+                .WithTools<RoutineTools>()
                 .WithResources<ProjectExplorerResources>().WithRequestFilters(ProjectExplorerResources.Configure)
                 .WithResources<TiaResources>().WithResources<ContractResources>().WithResources<OutputSchemaResources>().WithCompleteHandler(TiaResources.Complete).WithSetLoggingLevelHandler(clientLogging.SetLevel);
             if (options.WatchQualificationPoint is not null) mcp.WithTools<WatchQualificationTools>();

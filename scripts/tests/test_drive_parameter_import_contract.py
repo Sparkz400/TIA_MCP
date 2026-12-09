@@ -1,0 +1,93 @@
+"""contracts/drive-parameter-import.v1.schema.json against the golden previews of fixtures/drive-parameter-import/expected (written by
+tests/TiaMcp.DriveProfiles.Tests from the synthetic export files), and its hand-off against the drive_parameter_set payload schema."""
+import copy
+import json
+import pathlib
+import unittest
+
+from jsonschema import Draft202012Validator
+
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+SCHEMA = json.loads((ROOT / "contracts/drive-parameter-import.v1.schema.json").read_text(encoding="utf-8"))
+PAYLOADS = json.loads((ROOT / "contracts/change-payloads.v1.schema.json").read_text(encoding="utf-8"))
+EXPECTED = sorted((ROOT / "fixtures/drive-parameter-import/expected").glob("*.json"))
+
+
+def validator(definition):
+    return Draft202012Validator({**SCHEMA, "$ref": "#/$defs/" + definition})
+
+
+def load(name):
+    return json.loads((ROOT / "fixtures/drive-parameter-import/expected" / name).read_text(encoding="utf-8"))
+
+
+class DriveParameterImportContract(unittest.TestCase):
+    def test_schema_is_valid(self):
+        Draft202012Validator.check_schema(SCHEMA)
+
+    def test_every_golden_preview_validates(self):
+        self.assertGreaterEqual(len(EXPECTED), 11)
+        for path in EXPECTED:
+            with self.subTest(path.name):
+                validator("preview").validate(json.loads(path.read_text(encoding="utf-8")))
+
+    def test_every_data_row_is_imported_or_skipped(self):
+        for path in EXPECTED:
+            preview = json.loads(path.read_text(encoding="utf-8"))
+            summary = preview["summary"]
+            with self.subTest(path.name):
+                self.assertEqual(summary["dataRows"], summary["importedRows"] + summary["skippedRows"])
+                self.assertEqual(summary["skippedRows"], sum(summary["skipCategories"].values()))
+
+    def test_flags_cannot_claim_a_write_or_validation(self):
+        preview = load("compare-drives-two-axes.Axis_A.json")
+        for flag in ("nativeWrite", "valuesValidated"):
+            changed = copy.deepcopy(preview)
+            changed[flag] = True
+            self.assertFalse(validator("preview").is_valid(changed), flag)
+        changed = copy.deepcopy(preview)
+        changed["rows"][0]["name"] = "r2"
+        self.assertFalse(validator("preview").is_valid(changed), "an r parameter is never an imported row")
+        changed = copy.deepcopy(preview)
+        changed["skipped"][0]["category"] = "ignored"
+        self.assertFalse(validator("preview").is_valid(changed), "skip categories are closed")
+
+    def test_complete_handoff_is_a_drive_parameter_set_payload(self):
+        handoff = load("compare-drives-two-axes.Axis_A.target.json")["handoff"]
+        self.assertTrue(handoff["complete"])
+        validator("handoff").validate(handoff)
+        payloads = Draft202012Validator({**PAYLOADS, "$ref": "#/$defs/drive_parameter_set"})
+        payloads.validate(handoff["changePrepare"]["payload"])
+        incomplete = copy.deepcopy(handoff)
+        incomplete["changePrepare"]["payload"]["parameters"][0]["expected"] = None
+        self.assertFalse(validator("handoff").is_valid(incomplete), "a complete hand-off carries every expected value")
+
+    def test_skeleton_is_not_complete(self):
+        preview = load("compare-drives-two-axes.Axis_A.skeleton.json")
+        handoff = preview["handoff"]
+        self.assertFalse(handoff["complete"])
+        self.assertIsNone(preview["target"])
+        self.assertFalse(preview["targetChecked"])
+        self.assertTrue(all(row["expected"] is None for row in handoff["changePrepare"]["payload"]["parameters"]))
+        claimed = copy.deepcopy(handoff)
+        claimed["complete"] = True
+        self.assertFalse(validator("handoff").is_valid(claimed), "a skeleton cannot be marked complete")
+
+    def test_request_rules(self):
+        check = validator("request")
+        ref = "upload:" + "a" * 32
+        check.validate({"uploadRef": ref})
+        check.validate({"uploadRef": ref, "format": "starterCsv", "sourceDriveName": "SERVO_02", "hardwarePath": "/p", "driveObjectIndex": 0, "handoff": True, "maxItems": 200})
+        for bad in [{"uploadRef": ref, "sourceDriveName": "A", "referenceDriveName": "B"},
+                    {"uploadRef": ref, "driveObjectIndex": 0},
+                    {"uploadRef": ref, "hardwarePath": "/p"},
+                    {"uploadRef": ref, "hardwarePath": "/p", "driveObjectIndex": 0, "driveObjectNumber": 1},
+                    {"uploadRef": ref, "handoff": True, "maxItems": 201},
+                    {"uploadRef": ref, "format": "xml"},
+                    {"uploadRef": "upload:x"}]:
+            with self.subTest(bad):
+                self.assertFalse(check.is_valid(bad))
+
+
+if __name__ == "__main__":
+    unittest.main()
