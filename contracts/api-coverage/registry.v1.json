@@ -3779,6 +3779,18 @@
       ]
     },
     {
+      "featureId": "drive_online_targets",
+      "obligations": [
+        "D10"
+      ]
+    },
+    {
+      "featureId": "drive_online_read",
+      "obligations": [
+        "D10"
+      ]
+    },
+    {
       "featureId": "drive_inventory",
       "obligations": [
         "D10"

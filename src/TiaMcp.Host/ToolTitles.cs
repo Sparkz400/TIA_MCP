@@ -143,6 +143,8 @@ internal static class ToolTitles
         ["plc_physical_online_compare"] = "Compare with a real PLC online",
         ["plc_physical_station_upload"] = "Upload a station from a real PLC",
         ["plc_physical_download"] = "Download to a real PLC",
+        ["drive_online_targets"] = "List routes to a real drive",
+        ["drive_online_read"] = "Read parameters of a real drive online",
         ["project_archive"] = "Archive a project",
         ["project_copy"] = "Copy a project",
         ["project_open_copy"] = "Open a temporary project copy",

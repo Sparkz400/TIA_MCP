@@ -17,6 +17,7 @@ public static class PhysicalOnlineGate
     public static readonly IReadOnlyList<(string Prefix, string Option, string Code)> Rules =
     [
         ("plc_physical_", "--physical-plc-online", "PhysicalOnlineDisabled"),
+        ("drive_online_", "--physical-drive-online", "PhysicalDriveOnlineDisabled"),
     ];
 
     /// <summary>The rule an operation falls under, or null for an operation that reaches no physical target.</summary>
@@ -30,6 +31,7 @@ public static class PhysicalOnlineGate
     public static bool Admits(string option, HostOptions options) => option switch
     {
         "--physical-plc-online" => options.PhysicalPlcOnline,
+        "--physical-drive-online" => options.PhysicalDriveOnline,
         _ => false,
     };
 

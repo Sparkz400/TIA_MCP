@@ -41,7 +41,7 @@ namespace TiaMcp.Openness.V21
             observedChallenges == 0 && System.Array.IndexOf(ConnectingStages, stage) >= 0
                 ? "TIA raised no online challenge (no TLS certificate question) before this failure, so trustedCertificateSha256 could not take effect. " +
                   "A field report of 20 November saw a physical download end this way although the TIA Portal editor asked for the certificate of the same PLC; " +
-                  "that finding is open and not reproduced on an owned PLC (docs/TODO.md). Check the connection to this PLC in the TIA Portal."
+                  "that finding is open and not reproduced on an owned PLC (docs/TODO.md). Check the connection to this device in the TIA Portal."
                 : null;
 
         internal static string Remedy(string refusal)
