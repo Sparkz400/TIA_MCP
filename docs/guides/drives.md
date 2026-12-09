@@ -225,7 +225,8 @@ offline project:
   [`drive_parameter_connect`](#connect-bico-interconnections-drive_parameter_connect)), unavailable values, Safety Integrated
   parameters (p9300..p10999) and commissioning, reset, save and motor
   identification parameters (p0009, p0010, p0970..p0972, p0976, p0977, p1900,
-  p1910, p1960, p3900).
+  p1910, p1960, p3900), and drive object activation (p0105), which goes through
+  [`drive_activation_set`](#activate-drive-objects-and-functions-commissioning).
 - Apply writes every value, then reads each back; a difference fails with
   `MutationVerificationFailed`. A read-only parameter fails at the native setter.
   Both leave the change in recovery with the usual checkpoint archive.

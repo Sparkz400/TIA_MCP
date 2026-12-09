@@ -53,8 +53,9 @@ The [guards of the real-PLC tools](physical-plc-online.md#guards) apply, and for
 - **Expected current value.** Every parameter write names the value it replaces, as `drive_online_read` returned it;
   activation names the state it changes (`expectedState`).
 - **No Safety Integrated parameters online.** The protected numbers of `drive_parameter_set` (Safety Integrated, the
-  commissioning filters, reset `p0970`/`p0972`/`p0976`, save `p0971`/`p0977`, motor identification) are refused by
-  the name's number and again by the resolved parameter's number, so a save or reset cannot be written as a parameter.
+  commissioning filters, reset `p0970`/`p0972`/`p0976`, save `p0971`/`p0977`, drive object activation `p0105`, motor
+  identification) are refused by the name's number and again by the resolved parameter's number, so a save, reset or
+  activation cannot be written as a parameter; `p0105` goes through `drive_online_activation_set`.
 - **No implicit RAM-to-ROM.** Only `drive_online_ram_to_rom` copies RAM to ROM; the worker's IL guard
   (`WorkerSafetyGuard`) allows that call from this one operation, and `ParameterUpload` from `drive_online_upload`.
 - **No logins or passwords.** A drive's UMAC login is never answered. Credentials reach the worker only through the

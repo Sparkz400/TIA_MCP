@@ -96,6 +96,11 @@ namespace TiaMcp.Openness.V21
             internal int Index, DriveObject, Number; internal string Name; internal JObject Expected; internal JToken Value;
         }
 
+        /// <summary>The refusal for a protected drive parameter written online, naming the online route that writes it instead.</summary>
+        internal static BridgeException ProtectedRefusal(string name, int number) =>
+            new BridgeException("SafetyBoundary", "Safety Integrated, commissioning, reset, save, activation and motor identification parameters are never written online: " + name + "."
+                + (number == 105 ? " Drive object activation (p105) goes through drive_online_activation_set." : ""));
+
         /// <summary>The rows of drive_online_parameter_set: 1..32 rows of exactly driveObjectNumber, name (a p-parameter, with
         /// its index for an array element), expected (the scalar value object drive_online_read returned) and value. Protected
         /// numbers (Safety Integrated, commissioning, reset, save, identification) are refused here by the number in the name;
@@ -117,8 +122,7 @@ namespace TiaMcp.Openness.V21
                 if (match == null || !match.Success)
                     throw new BridgeException("InvalidRequest", "parameters[" + i + "].name must be the exact name of a p-parameter, such as p1121 or p1001[2]; r-parameters cannot be written.");
                 int number = int.Parse(match.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture);
-                if (DriveWriteRules.Protected(number))
-                    throw new BridgeException("SafetyBoundary", "Safety Integrated, commissioning, reset, save and motor identification parameters are never written online: " + name);
+                if (DriveWriteRules.Protected(number)) throw ProtectedRefusal(name, number);
                 if (!(row["expected"] is JObject expected) || expected.Value<string>("kind") != "scalar" || expected["type"]?.Type != JTokenType.String || expected["text"]?.Type != JTokenType.String || expected.Count != 3)
                     throw new BridgeException("InvalidRequest", "parameters[" + i + "].expected must be the scalar value object drive_online_read returned: kind scalar, type and text.");
                 var value = row["value"];
@@ -213,8 +217,12 @@ namespace TiaMcp.Openness.V21
             bool matches = offline.Count == online.Count && (!readable || offlineOnly.Count == 0 && onlineOnly.Count == 0);
             return new JObject
             {
-                ["matches"] = matches, ["offlineCount"] = offline.Count, ["onlineCount"] = online.Count, ["offlineNumbersReadable"] = readable,
-                ["offlineOnly"] = new JArray(offlineOnly), ["onlineOnly"] = new JArray(onlineOnly),
+                ["matches"] = matches,
+                ["offlineCount"] = offline.Count,
+                ["onlineCount"] = online.Count,
+                ["offlineNumbersReadable"] = readable,
+                ["offlineOnly"] = new JArray(offlineOnly),
+                ["onlineOnly"] = new JArray(onlineOnly),
                 ["basis"] = readable ? "Drive object numbers of the project and of the drive."
                     : "Count only: Startdrive cannot read a drive object number of this drive in the project, so the numbers are not compared.",
             };

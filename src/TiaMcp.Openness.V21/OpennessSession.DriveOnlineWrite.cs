@@ -49,8 +49,7 @@ namespace TiaMcp.Openness.V21
                     var parameter = driveObject.Parameters.Find(row.Name);
                     if (parameter == null || !string.Equals(parameter.Name, row.Name, StringComparison.Ordinal))
                         throw new BridgeException("ParameterNotFound", "Drive object " + row.DriveObject + " has no parameter named exactly " + row.Name + "; nothing was written.");
-                    if (DriveParameterProtected(parameter.Number))
-                        throw new BridgeException("SafetyBoundary", "Safety Integrated, commissioning, reset, save and motor identification parameters are never written online: " + row.Name);
+                    if (DriveParameterProtected(parameter.Number)) throw DriveOnlineRules.ProtectedRefusal(row.Name, parameter.Number);
                     var current = DriveValue(parameter, out object before);
                     if (current.Value<string>("kind") != "scalar")
                         throw new BridgeException("UnsupportedParameterValue", "Only scalar values are written online; BICO interconnections and unreadable values are refused: " + row.Name);
@@ -74,8 +73,14 @@ namespace TiaMcp.Openness.V21
                 BridgeException stop = null;
                 foreach (var (row, parameter, value, before) in plan)
                 {
-                    var entry = new JObject { ["driveObjectNumber"] = row.DriveObject, ["name"] = row.Name, ["number"] = parameter.Number, ["before"] = before,
-                        ["requested"] = new JObject { ["kind"] = "scalar", ["type"] = value.GetType().FullName, ["text"] = DriveText(value) } };
+                    var entry = new JObject
+                    {
+                        ["driveObjectNumber"] = row.DriveObject,
+                        ["name"] = row.Name,
+                        ["number"] = parameter.Number,
+                        ["before"] = before,
+                        ["requested"] = new JObject { ["kind"] = "scalar", ["type"] = value.GetType().FullName, ["text"] = DriveText(value) }
+                    };
                     written.Add(entry);
                     if (stop != null) { entry["outcome"] = "notAttempted"; continue; }
                     Exception setter = null;
