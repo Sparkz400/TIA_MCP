@@ -2852,8 +2852,8 @@
     },
     {
       "path": "src/TiaMcp.Openness.V21/DriveSafetyChecksumRules.cs",
-      "sha256": "921b3633a101c615d21b6d2a6730aac06ce5b31f49fb7d96b0a12ed5355a744a",
-      "bytes": 16066
+      "sha256": "c91d61caf6984c9e4227f9dc5d6a86e354627eac111635bda3b5e1a9058faaee",
+      "bytes": 17619
     },
     {
       "path": "src/TiaMcp.Openness.V21/EngineeringFingerprintRules.cs",
@@ -3242,8 +3242,8 @@
     },
     {
       "path": "src/TiaMcp.Openness.V21/OpennessSession.DriveSafetyChecksum.cs",
-      "sha256": "391f6bc844bb22badb3745dcca578845beaf84b3a9df301e3fd2bf55e1214bee",
-      "bytes": 18257
+      "sha256": "39f47881ef11d1e71021df8addabc5562ec1c849404b8c81204444e62e54d243",
+      "bytes": 18708
     },
     {
       "path": "src/TiaMcp.Openness.V21/OpennessSession.Drives.cs",
