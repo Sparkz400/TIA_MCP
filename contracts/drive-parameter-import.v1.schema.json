@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://tia-mcp.local/contracts/drive-parameter-import.v1.schema.json",
-  "title": "drive_parameter_import_preview request, preview and drive_parameter_set hand-off; parsing is not validation and never writes",
-  "$ref": "#/$defs/preview",
+  "title": "drive_parameter_import_preview request, preview (one column) or batch preview (targets) and drive_parameter_set hand-off; parsing is not validation and never writes",
+  "anyOf": [ { "$ref": "#/$defs/preview" }, { "$ref": "#/$defs/batchPreview" } ],
   "$defs": {
     "text": {
       "type": "string",
@@ -15,7 +15,7 @@
       ]
     },
     "format": {
-      "enum": ["compareDrivesCsv", "userDefinedListJson", "starterCsv"]
+      "enum": ["compareDrivesCsv", "userDefinedListJson", "starterCsv", "userDefinedListCsv", "parameterViewCsv"]
     },
     "request": {
       "type": "object",
@@ -23,7 +23,7 @@
       "required": ["uploadRef"],
       "properties": {
         "uploadRef": { "type": "string", "pattern": "^upload:[a-f0-9]{32}$" },
-        "format": { "enum": ["auto", "compareDrivesCsv", "userDefinedListJson", "starterCsv"] },
+        "format": { "enum": ["auto", "compareDrivesCsv", "userDefinedListJson", "starterCsv", "userDefinedListCsv", "parameterViewCsv"] },
         "sourceDriveName": { "type": "string", "minLength": 1 },
         "referenceDriveName": { "type": "string", "minLength": 1 },
         "hardwarePath": { "type": "string", "minLength": 1 },
@@ -32,7 +32,14 @@
         "projectName": { "type": "string" },
         "handoff": { "type": "boolean" },
         "offset": { "type": "integer", "minimum": 0 },
-        "maxItems": { "type": "integer", "minimum": 1, "maximum": 500 }
+        "maxItems": { "type": "integer", "minimum": 1, "maximum": 500 },
+        "targets": {
+          "description": "Batch: 1..32 drive objects, each taking one value column (sourceDriveName or referenceDriveName; neither for a single-column file). Excludes the single-target arguments and a nonzero offset.",
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": { "$ref": "#/$defs/batchTargetRequest" }
+        }
       },
       "not": { "required": ["sourceDriveName", "referenceDriveName"] },
       "dependentRequired": {
@@ -48,8 +55,31 @@
         {
           "if": { "required": ["handoff"], "properties": { "handoff": { "const": true } } },
           "then": { "properties": { "maxItems": { "maximum": 200 } } }
+        },
+        {
+          "if": { "required": ["targets"] },
+          "then": {
+            "not": { "anyOf": [ { "required": ["sourceDriveName"] }, { "required": ["referenceDriveName"] }, { "required": ["hardwarePath"] },
+                                { "required": ["driveObjectNumber"] }, { "required": ["driveObjectIndex"] }, { "required": ["projectName"] } ] },
+            "properties": { "offset": { "const": 0 } }
+          }
         }
       ]
+    },
+    "batchTargetRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["hardwarePath"],
+      "properties": {
+        "sourceDriveName": { "type": "string", "minLength": 1 },
+        "referenceDriveName": { "type": "string", "minLength": 1 },
+        "hardwarePath": { "type": "string", "minLength": 1 },
+        "driveObjectNumber": { "type": "integer" },
+        "driveObjectIndex": { "type": "integer", "minimum": 0 },
+        "projectName": { "type": "string", "minLength": 1 }
+      },
+      "not": { "required": ["sourceDriveName", "referenceDriveName"] },
+      "oneOf": [ { "required": ["driveObjectNumber"] }, { "required": ["driveObjectIndex"] } ]
     },
     "axis": {
       "type": "object",
@@ -78,7 +108,7 @@
         "value": { "type": "string", "minLength": 1 },
         "valueKind": { "enum": ["integer", "decimal", "text"] },
         "rawValue": { "type": "string", "minLength": 1 },
-        "normalization": { "enum": [null, "decimalComma", "hexSuffix"] },
+        "normalization": { "enum": [null, "decimalComma", "hexSuffix", "enumText", "bitText"] },
         "sourceRow": { "type": "integer", "minimum": 1 },
         "sourceColumn": { "$ref": "#/$defs/text" },
         "unit": { "$ref": "#/$defs/optionalText" },
@@ -93,7 +123,7 @@
         "row": { "type": "integer", "minimum": 1 },
         "category": {
           "enum": ["readOnlyParameter", "emptyValue", "outsideSelectedAxis", "headerRow", "unrecognizedName", "bicoReference",
-                   "duplicate", "duplicateConflict", "malformedRow", "rootRow"]
+                   "duplicate", "duplicateConflict", "malformedRow", "rootRow", "ambiguousNumber", "bitOfImportedWord"]
         },
         "detail": { "type": "string", "minLength": 1 },
         "name": { "$ref": "#/$defs/optionalText" },
@@ -268,11 +298,27 @@
         "metadata": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["deviceType", "firmwareVersion", "doClass", "note"],
+          "required": ["deviceType", "firmwareVersion", "doClass", "orderNumber", "locale", "contextParameters", "note"],
           "properties": {
             "deviceType": { "$ref": "#/$defs/optionalText" },
             "firmwareVersion": { "$ref": "#/$defs/optionalText" },
             "doClass": { "$ref": "#/$defs/optionalText" },
+            "orderNumber": { "$ref": "#/$defs/optionalText" },
+            "locale": { "description": "The UI language a V21 CSV was saved in; it fixes the decimal separator.", "enum": ["en", "de", null] },
+            "contextParameters": {
+              "description": "Unit-system parameters (p100, p505, p595) a V21 user-defined list states; context, never rows to write.",
+              "type": ["array", "null"],
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["name", "label", "value"],
+                "properties": {
+                  "name": { "$ref": "#/$defs/parameterName" },
+                  "label": { "$ref": "#/$defs/optionalText" },
+                  "value": { "$ref": "#/$defs/text" }
+                }
+              }
+            },
             "note": { "type": "string" }
           }
         },
@@ -314,6 +360,140 @@
         { "if": { "properties": { "truncated": { "const": true } } }, "then": { "properties": { "truncatedAtRow": { "type": "integer" } } } },
         { "if": { "properties": { "targetChecked": { "const": false } } }, "then": { "properties": { "target": { "type": "null" } } } }
       ]
+    },
+    "batchTarget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["index", "selection", "driveObject", "selectedAxis", "summary", "digest", "totalRows", "totalSkipped", "nextSkippedOffset", "rows", "skipped",
+                   "warnings", "targetChecked", "target"],
+      "properties": {
+        "index": { "type": "integer", "minimum": 0, "maximum": 31 },
+        "selection": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["sourceDriveName", "referenceDriveName"],
+          "properties": { "sourceDriveName": { "$ref": "#/$defs/optionalText" }, "referenceDriveName": { "$ref": "#/$defs/optionalText" } }
+        },
+        "driveObject": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["hardwarePath", "projectName"],
+          "properties": {
+            "hardwarePath": { "type": "string", "minLength": 1 },
+            "projectName": { "$ref": "#/$defs/optionalText" },
+            "driveObjectNumber": { "type": "integer" },
+            "driveObjectIndex": { "type": "integer", "minimum": 0 }
+          },
+          "oneOf": [ { "required": ["driveObjectNumber"] }, { "required": ["driveObjectIndex"] } ]
+        },
+        "selectedAxis": { "$ref": "#/$defs/axis" },
+        "summary": { "$ref": "#/$defs/preview/properties/summary" },
+        "digest": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "totalRows": { "type": "integer", "minimum": 0, "maximum": 500 },
+        "totalSkipped": { "type": "integer", "minimum": 0 },
+        "nextSkippedOffset": {
+          "description": "500 when more skipped rows exist than are listed; page them with the single-column preview (sourceDriveName or referenceDriveName, and offset).",
+          "enum": [500, null]
+        },
+        "rows": { "type": "array", "maxItems": 500, "items": { "$ref": "#/$defs/row" } },
+        "skipped": { "type": "array", "maxItems": 500, "items": { "$ref": "#/$defs/skip" } },
+        "warnings": { "type": "array", "items": { "$ref": "#/$defs/warning" } },
+        "targetChecked": { "type": "boolean" },
+        "target": { "anyOf": [ { "$ref": "#/$defs/target" }, { "type": "null" } ] }
+      },
+      "if": { "properties": { "targetChecked": { "const": false } } },
+      "then": { "properties": { "target": { "type": "null" } } }
+    },
+    "batchHandoff": {
+      "description": "One drive_parameter_set payload with items (the batch branch of contracts/change-payloads.v1.schema.json), one item per target with ready rows.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "complete", "changePrepare", "itemTargets", "excluded", "targetsWithoutRows", "missing", "note"],
+      "properties": {
+        "kind": { "const": "drive_parameter_set" },
+        "complete": { "type": "boolean" },
+        "changePrepare": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["kind", "payload"],
+              "properties": {
+                "kind": { "const": "drive_parameter_set" },
+                "payload": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["items"],
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "minItems": 1,
+                      "maxItems": 32,
+                      "items": {
+                        "allOf": [
+                          { "$ref": "#/$defs/driveParameterSetPayload" },
+                          { "properties": { "hardwarePath": { "type": "string", "minLength": 1 }, "parameters": { "minItems": 1, "items": { "properties": { "expected": { "$ref": "#/$defs/scalarValue" } } } } } }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            { "type": "null" }
+          ]
+        },
+        "itemTargets": { "description": "The target index of each item, in item order.", "type": "array", "maxItems": 32, "items": { "type": "integer", "minimum": 0, "maximum": 31 } },
+        "excluded": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["target", "name", "sourceRow", "status", "reason"],
+            "properties": {
+              "target": { "type": "integer", "minimum": 0, "maximum": 31 },
+              "name": { "$ref": "#/$defs/parameterName" },
+              "sourceRow": { "type": "integer", "minimum": 1 },
+              "status": { "enum": ["unchanged", "notFound", "notWritable", "typeMismatch", "outsideLimits"] },
+              "reason": { "type": ["string", "null"] }
+            }
+          }
+        },
+        "targetsWithoutRows": { "type": "array", "maxItems": 32, "items": { "type": "integer", "minimum": 0, "maximum": 31 } },
+        "missing": { "type": "array", "maxItems": 0 },
+        "note": { "type": "string" }
+      },
+      "if": { "properties": { "complete": { "const": true } } },
+      "then": { "properties": { "changePrepare": { "type": "object" } } },
+      "else": { "properties": { "changePrepare": { "type": "null" } } }
+    },
+    "batchPreview": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "mode", "source", "format", "encoding", "separator", "zipEntry", "starterMarker", "metadata", "axes", "truncated", "truncatedAtRow",
+                   "digest", "targets", "warnings", "targetChecked", "handoff", "nativeWrite", "valuesValidated", "note"],
+      "properties": {
+        "schemaVersion": { "const": "drive-parameter-import-preview.v1" },
+        "mode": { "const": "batch" },
+        "source": { "$ref": "#/$defs/preview/properties/source" },
+        "format": { "$ref": "#/$defs/format" },
+        "encoding": { "$ref": "#/$defs/preview/properties/encoding" },
+        "separator": { "$ref": "#/$defs/preview/properties/separator" },
+        "zipEntry": { "$ref": "#/$defs/preview/properties/zipEntry" },
+        "starterMarker": { "$ref": "#/$defs/preview/properties/starterMarker" },
+        "metadata": { "$ref": "#/$defs/preview/properties/metadata" },
+        "axes": { "$ref": "#/$defs/preview/properties/axes" },
+        "truncated": { "type": "boolean" },
+        "truncatedAtRow": { "type": ["integer", "null"], "minimum": 1 },
+        "digest": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "targets": { "type": "array", "minItems": 1, "maxItems": 32, "items": { "$ref": "#/$defs/batchTarget" } },
+        "warnings": { "type": "array", "items": { "$ref": "#/$defs/warning" } },
+        "targetChecked": { "type": "boolean" },
+        "handoff": { "anyOf": [ { "$ref": "#/$defs/batchHandoff" }, { "type": "null" } ] },
+        "nativeWrite": { "const": false },
+        "valuesValidated": { "const": false },
+        "note": { "type": "string" }
+      }
     }
   }
 }

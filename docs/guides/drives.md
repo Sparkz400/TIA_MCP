@@ -167,6 +167,52 @@ To compare two states, put one snapshot in `before` and another in `after` of a
 `drive-profile-review-request.v2` with the same `hardwarePath`, upload it and call
 `drive_profile_review`.
 
+### Non-public advanced parameters (unsupported, experimental)
+
+Siemens' own drive tools reach the expert parameter list of a drive object through a
+composition named `AdvancedParameters`, requested with the public method
+`GetComposition(string)`. That name is not in the V21 Openness SDK metadata
+([gap G-018](../reference/openness-gaps.md#g-018-document-the-advancedparameters-composition-of-a-drive-object-or-the-route-siemens-tools-use)).
+This route is **not supported**. It may change or disappear with any TIA Portal or
+Startdrive update, and no default workflow uses it.
+
+It is off unless the Host is started with `--enable-non-public-composition` (V21 only;
+the launcher scripts do not pass it). The V21 worker refuses it as well without that option.
+Without the option the Host refuses every request for it with `NonPublicCompositionDisabled`
+before the worker is called, and `drive_advanced_parameters_probe` is not registered.
+An ordinary `drive_observe` is unchanged either way.
+
+- **Read:** `drive_observe` with `advancedParameters` (1..64 exact names, for example
+  `p307[0]` and `p972`), `allowNonPublicComposition: true` and one `hardwarePath`.
+  Each drive object then gets `advancedParameters`: `probe`, `reason`, `parameters`, `missing`
+  (names `Find` did not find) and `errors`. Every row carries `provenance: nonPublicComposition`
+  and `source: AdvancedParameters`. These rows stay out of the snapshot and `parameterSources`,
+  and `offlineWriteCandidate` is always false.
+- **Probe:** `drive_advanced_parameters_probe` reports per drive object whether the
+  composition is `available`, `absent` (`GetComposition` returned null) or an `error`, with
+  the exact reason and its `Count`. With `parameterNames` it also reports which names `Find`
+  finds. It reads no value. `tia_capabilities` lists the row
+  `nonPublicComposition.advancedParameters` as `disabled`, `notProbed` or the last probe's result.
+- **Limits:** the worker calls `GetComposition("AdvancedParameters")` at most once per drive
+  object in a request. It never tries another name. When no drive object of the path has the composition, `drive_observe` fails
+  with `UnsupportedCapability`, giving each object's probe result. Nothing is written and the
+  composition is never listed in full. Safety Integrated numbers (p9300..p10999) are refused
+  with `SafetyBoundary`. Protected numbers such as `p972` can be read and are marked
+  `protectedNumber: true`. Writes stay with the features that own them.
+
+**Native result (9 December 2026):** on V21, the name is refused on an **offline** `DriveObject`
+(tested on three drive families). Online drive objects are untested, because no physical drive
+was attached. On the offline drive objects of a G120C PN, an S120 CU320-2 PN and an S210,
+`GetComposition("AdvancedParameters")` threw `EngineeringNotSupportedException`
+("'AdvancedParameters' is not supported by type 'Siemens.Engineering.MC.Drives.DriveObject'").
+The probe reports `error` with that text, `drive_observe` refuses with `UnsupportedCapability`,
+and no value has ever been read through the fallback. The fallback covers offline drive objects
+only. `drive_online_read` does not use it, although `OnlineDriveObject` documents the same
+`GetComposition`; probing it on a bench drive is open in [TODO](../TODO.md). The public compositions already give the
+two example names: `ReadParameters` lists `p972` on all three drives and `p307[0]` on the G120C,
+and the S210 lists `r307[0]` in `Parameters`. Try `drive_observe` with `parameterNumbers` first
+([native record](../verification/drive-advanced-parameters-20261209.md)).
+
 ## Drive inventory: `drive_inventory`
 
 `drive_inventory` joins what several reads report into one view of the open project, and changes nothing:
@@ -339,10 +385,34 @@ Upload the file with `artifact_upload_begin` / `artifact_upload_chunk` / `artifa
 
 | `format` | Where the file comes from | Accepted shape |
 | --- | --- | --- |
-| `compareDrivesCsv` | TIA Portal: Compare drives, save as CSV | Header with `Number` and `Parameter text` (English column names); one `Value (<drive>)` or `Reference value (<drive>)` column per compared drive, with `Unit (<drive>)` / `Reference unit (<drive>)` (or one `Unit` column). A numeric `Number` is a p parameter (`1120[0]` → `p1120[0]`). |
-| `userDefinedListJson` | TIA Portal: user-defined list, export as JSON, or the ZIP holding it | `{ DeviceType, FirmwareVersion, DOClass, UserDefinedLists: [ { Body: [ { DoNumber, DoClass, DoName, ParameterNumber, ParameterIndex, ParameterBit, RootRow, UserDefinedValue } ] } ] }`; the name is rebuilt as `p<Number>[<Index>].<Bit>` (index and bit omitted when empty). A ZIP must hold exactly one entry, `UserDefinedList.json`; any other shape refuses with `DriveImportZipShape`. Each `DoName` is one value column. |
+| `userDefinedListCsv` | TIA Portal V21: parameter view of a drive, user-defined parameter list, saved "with values" (V21 offers only CSV) | A UTF-8 BOM, `///*****CheckSum (Not to be modified)*****` and a checksum line (not verified), a General Information block between `///*****General Information starts*****` and `///*****General Information ends*****` with localized keys (Author/Autor, Device name/Gerätename, Device type/Gerätetyp, Order number/Artikelnummer, Firmware version/Firmware-Version) and the lines of p100, p505 and p595, then the table `Number,Label,Value,Unit,`. One value column, named after the device. |
+| `parameterViewCsv` | TIA Portal V21: parameter view of a drive, saved as CSV, alone or compared with the factory setting | An optional device preamble (`Project,Device,Type,Order number,Firmware version,` or `Projekt,Gerät,Typ,Artikelnummer,Firmware-Version,`, the drive unit and power module lines), a blank line and the table `Number,Label,Value,Unit,` or, compared, `Number,Label,Value,ValueCompare,DefaultValue,DefaultValueUnit,`. Only `Value` is imported, never `DefaultValue`; `ValueCompare` (equal/unequal, gleich/ungleich) is not used, because the target pre-check reports unchanged rows itself. |
+| `compareDrivesCsv` | A drive comparison saved as CSV with one column per drive (layout as documented; no genuine file seen yet) | Header with `Number` and `Parameter text` (English column names); one `Value (<drive>)` or `Reference value (<drive>)` column per compared drive, with `Unit (<drive>)` / `Reference unit (<drive>)` (or one `Unit` column). A numeric `Number` is a p parameter (`1120[0]` → `p1120[0]`). |
+| `userDefinedListJson` | A user-defined list as JSON, or the ZIP holding it (layout as documented; TIA Portal V21 saves the list as CSV instead, so this variant is unverified on V21) | `{ DeviceType, FirmwareVersion, DOClass, UserDefinedLists: [ { Body: [ { DoNumber, DoClass, DoName, ParameterNumber, ParameterIndex, ParameterBit, RootRow, UserDefinedValue } ] } ] }`; the name is rebuilt as `p<Number>[<Index>].<Bit>` (index and bit omitted when empty). A ZIP must hold exactly one entry, `UserDefinedList.json`; any other shape refuses with `DriveImportZipShape`. Each `DoName` is one value column. |
 | `starterCsv` | SIMOTION SCOUT / SINAMICS STARTER parameter export | Optional first line `CF_EXP_DRVGRID_SYMBOL`; header with `Parameter` and `Parametertext` (or `Parameter text`), one `Offlinewert <drive>` or `Offline value <drive>` column per drive object and `Einheit` / `Unit` columns. Values with a trailing `H` are hex and become decimal. STARTER/SCOUT XML is not accepted. |
-| `auto` (default) | | A ZIP or a JSON object is a user-defined list; the marker or the STARTER header is STARTER; the `Number` / `Parameter text` header is Compare Drives. Otherwise `DriveImportFormatUnknown`. |
+| `auto` (default) | | A ZIP or a JSON object is a user-defined list; a leading `///*****CheckSum` or General Information line is a V21 user-defined list CSV; the marker or the STARTER header is STARTER; the `Number` / `Parameter text` header is Compare Drives; a `Number,Label,Value` header is a V21 parameter view. Otherwise `DriveImportFormatUnknown`. |
+
+Genuine V21 files (English and German UI) showed how the editor writes them. The table header is the same English
+`Number,Label,Value,...` in both languages, but the UI language fixes the decimal separator: German writes `123,500`,
+English `123.500`. The preview reports it as `metadata.locale` (`en`, `de`, or `null` when the file does not show it) and
+skips a number with the other language's separator as `ambiguousNumber` rather than guess between a decimal and a
+thousands separator; without a locale only integers import. Every data field is quoted, but quotes inside a field are not
+doubled (`"[12] Operation - RFG frozen, set "RFG start" = "1""`), so these two formats read one record per line: a
+quoted field ends at a quote followed by the separator and then a quote, the line end or an unquoted field. Enum
+values (`[7] Fieldbus with data set changeover`) import their number (`normalization: enumText`), hex words (`202H`)
+their decimal value; the bit rows the view lists under a word (`p612[0].1`, ` 1=Yes`) skip as `bitOfImportedWord` when
+the word itself imports, and otherwise import `0` or `1` (`bitText`). Rows labelled as BICO inputs (`BI:`, `CI:`) and
+signal-source values (`r52.3 CO/BO: ...`) skip as `bicoReference`. The order number in the file (`metadata.orderNumber`)
+is what the target pre-check compares, and the unit-system lines of a user-defined list (p100, p505, p595) are reported
+as `metadata.contextParameters`: the values are in that unit system, so check the target's before applying them.
+A whole parameter view also lists rows the drive object does not offer for writing: on a G120C PN, p10 was
+`notWritable` (a protected number) and p15, p505, p922 and 31 other rows `notFound` (drive_observe lists no parameter
+of that exact name on the drive object); neither status is handed off.
+
+A multi-drive Compare Drives CSV (`Value (<drive>)` columns) could not be produced offline in TIA Portal V21: the
+parameter view compares only with the factory setting, and the project compare editor (Tools > Compare >
+Offline/offline) does not accept drives on its Software or Hardware tab. That layout may come from an online
+comparison or another tool; `compareDrivesCsv` keeps the documented layout and is checked with synthetic files only.
 
 Text rules: UTF-8 with or without BOM and UTF-16 with BOM; a file that is not valid UTF-8 is read as code page 1252.
 The separator is `;`, `,` or tab, whichever makes the header match; quoted fields may hold separators, doubled quotes
@@ -364,20 +434,23 @@ Every row that is not imported is listed under `skipped` with its line and categ
 | `outsideSelectedAxis` | a value only in another column (or another drive object of a user-defined list) |
 | `headerRow` | a repeated header, or a heading or group row without a parameter |
 | `unrecognizedName` | the name is not p/r, number, optional `[index]` and `.bit` |
-| `bicoReference` | BICO text such as `r722.0` or `drive: r2090.0`; `drive_parameter_set` writes scalar values only |
+| `bicoReference` | BICO text such as `r722.0` or `drive: r2090.0`, a V21 signal source (`r52.3 CO/BO: ...`) or a row labelled `BI:` / `CI:`; `drive_parameter_set` writes scalar values only |
 | `duplicate` | the same name again with the same value; the first row is kept |
 | `duplicateConflict` | the same name with different values; neither value is imported |
-| `malformedRow` | content beyond the header's columns |
+| `malformedRow` | content beyond the header's columns, or (V21 CSV) a quoted field that never ends |
+| `ambiguousNumber` | (V21 CSV) a number with the separator of the other UI language, or with a separator when the file shows no language |
+| `bitOfImportedWord` | (V21 parameter view) a bit row of a word that is imported whole from its own row |
 | `rootRow` | a user-defined list root row whose indexed rows carry the values |
 
 Rows and skips page together with `offset` and `maxItems` (up to 500). File metadata (`DeviceType`,
-`FirmwareVersion`) is supplied text, never drive identity.
+`FirmwareVersion`, a V21 file's order number, locale and unit-system lines) is supplied text, never drive identity.
 
 **Target pre-check.** With `hardwarePath` and the drive object handle `drive_observe` reports (`driveObjectNumber` or
 `driveObjectIndex`), the preview reads the page's parameter numbers through `drive_observe` (read-only) and reports
 per row `exists`, `writable` (drive_observe's offline write candidate), `type`, `current`, the value converted to that
 type and a `status`: `ready`, `unchanged`, `notFound`, `notWritable` (r, BICO, protected numbers), `typeMismatch` or
-`outsideLimits`. A file firmware or device type that differs from the target is a warning, not a compatibility proof.
+`outsideLimits`. A file firmware or device type (a V21 file's order number) that differs from the target is a warning, not a
+compatibility proof.
 Startdrive lists no separate bit parameters, so a `p1234.5` row is `notFound` with the hint to set `p1234` instead.
 
 **Hand-off.** `handoff: true` (with `maxItems` up to 200, `drive_parameter_set`'s limit) adds `handoff.changePrepare`,
@@ -387,10 +460,35 @@ it, each with the observed value as `expected`; every other row is under `exclud
 `change_prepare` with it: the existing guard (expected values, protected numbers, BICO, type conversion, declared limits)
 applies unchanged, and nothing was written before.
 
+**Several drive objects.** `targets` (1..32 entries of `sourceDriveName` or `referenceDriveName`, `hardwarePath`,
+`driveObjectNumber` or `driveObjectIndex`, optional `projectName`) previews one value column per drive object, for
+example each drive column of a Compare Drives export, or one column for several drives. It replaces the single-target
+arguments and does not page: a target takes at most 500 imported rows, each target lists all its rows and up to 500
+skipped rows (`nextSkippedOffset` says when more exist; page those with the single-column preview), and every target
+is pre-checked through `drive_observe` as above. With `handoff: true` the hand-off is one `drive_parameter_set` batch,
+`{ "items": [...] }` with one item per drive object that has ready rows ([several drive objects in one
+change](#several-drive-objects-in-one-change)): one fingerprint check, checkpoint, compile and save, and one refused
+item refuses the whole change. `itemTargets` names the target of each item, `excluded` rows name their target, and
+targets without a ready row are listed under `targetsWithoutRows`. The same drive object twice is refused
+(`InvalidRequest`), a multi-column file without a column for a target refuses with `DriveImportAxisAmbiguous` naming
+`targets[n]`, and an item with more than 200 ready rows refuses the hand-off (preview without `handoff`, then hand
+that column off page by page).
+
 Natively checked on one G120C PN with synthetic exports written for this repository
 ([record](../verification/drive-parameter-import-20261208.md), `local.drives.import.20261208`): the preview's hand-off
-was prepared and applied unchanged and `drive_observe` read every value back. Compatibility with genuine TIA Portal or
-STARTER/SCOUT exports is not yet qualified; that needs exports supplied by a maintainer.
+was prepared and applied unchanged and `drive_observe` read every value back. On 9 December the same on two G120C PN
+([record](../verification/drive-parameter-import-20261209.md), `local.drives.import.20261209`): a two-drive Compare
+Drives CSV as one `targets` batch, a user-defined list ZIP and a code page 1252 STARTER CSV, all synthetic. With
+genuine V21 exports ([record](../verification/drive-parameter-import-v21-20261209.md),
+`local.drives.import.v21.20261209`): a user-defined list CSV and a parameter view CSV compared with the factory setting,
+both saved in the English UI from an owned fixture, were applied to two drives of a fresh scratch project (p1001[0],
+p1002[0], p1120[0], p1121[0], p1003[0]) and read back, and the German UI files and the uncompared view then reported
+the same rows unchanged. Genuine STARTER/SCOUT, Compare Drives and user-defined list JSON files are not qualified. The
+files can only be saved in the editor: the public Startdrive API offers no access to the list or the view
+([G-019](../reference/openness-gaps.md#g-019-export-a-drives-user-defined-parameter-list-or-parameter-view-as-a-file)).
+`scripts/qualify_drive_parameter_import.py --export-instructions <file>` keeps its saved scratch project as a fixture and
+writes which files to save from it; `--genuine-exports <folder>` then parses and applies them on a fresh scratch.
+
 ## Copy the axis technology object: `to_copy`
 
 The PLC side of an axis copy is the change kind `to_copy`: 1..32 copies of one technology
@@ -835,6 +933,66 @@ failure after a deletion (qualification build only) reported `DriveReplaceIncomp
 restored. G220, S210, safety drives and `telegrams: "reference"` applied are not yet qualified.
 `UseIpProtocol`, `IpProtocolSelection`, `SubnetMask` and `UseRouter` are not declared writable
 on a recreated G120C PN node and stay `notRestored` (they read back equal in these runs).
+
+## IO address bands for drives: `drive_io_address_band_plan`, `drive_address_band_move`
+
+Before drives are copied or replaced in bulk, their telegram addresses should sit in a band of
+the PLC's I/O area that nothing else uses. Two steps do that (#370, part 3): a read-only check of
+the whole address band, and a prepared change that moves selected telegram start addresses into
+a free range.
+
+`drive_io_address_band_plan(projectName?, plcPath?, driveHardwarePaths?, requestedInputBytes?,
+requestedOutputBytes?, alignment?, searchStart?, searchEnd?, maxItems)` reads every configured
+Input and Output range of the project: `DeviceItem.Addresses` of every hardware item and
+`Telegram.Addresses` of every Startdrive drive object (Startdrive telegram ranges are not listed
+in `DeviceItem.Addresses`). Each range has its start byte, length in bits, the owning PLCs
+(`Address.AddressControllers`, resolved to the CPU's software path) and, for a telegram, the
+drive item path, drive object handle, telegram and address ids `drive_observe` uses. It returns
+the merged `bands` per I/O type and every `overlaps` pair: two ranges of one I/O type whose bytes
+overlap and that share an owning PLC, or of which either owner is unresolved (the rule
+`drive_replace_from_reference` uses). `conflictingDrives` names the drives in an overlap.
+`plcPath` limits the band to one PLC (ranges with an unresolved owner stay in). No overlap could
+be produced natively for the [record](../verification/drive-address-band-20261209.md): TIA Portal V21 refused the overlapping write itself, so
+the overlap listing is covered by the offline checks only.
+
+With `driveHardwarePaths` (device or drive item paths) it also proposes, per I/O type, the
+lowest free range at `alignment` (a power of two, default 1) between `searchStart` and
+`searchEnd` (default 0..32767) of `requestedInputBytes`/`requestedOutputBytes` (default: the
+drives' telegram ranges packed in the listed order, each start aligned). The selected drives'
+own ranges count as free (they move), ranges owned only by other PLCs do not block. `layout`
+gives each telegram address its planned start, and `changePayload` holds the
+`drive_address_band_move` payload for every address that moves. Nothing is reserved: the plan is
+a read. No device state is changed to block addresses (no `IsIoDevice` flip).
+
+| Kind | Payload | Effect |
+| --- | --- | --- |
+| `drive_address_band_move` | `moves` (1..256 rows of `hardwarePath`, `driveObjectNumber` or `driveObjectIndex`, `telegram`, `address`, `expectedStartAddress`, `startAddress`), `acceptAddressChange: true`, optional `acknowledgedTags` | Requires Startdrive. Writes each telegram address's start through its `StartAddress` attribute. Every planned range is checked against every configured Input and Output range at prepare and again at apply (`AddressBandConflict`), in an order where no write lands on a range that has not moved yet; a cycle refuses. Requires `compile=true`. PLC tags on an old or new range need `acknowledgedTags` (`AddressReferenced`); tags, programs and technology objects are never changed. A failure after the first write stops with `AddressMovePartial`; restore the checkpoint. See [IO address bands](drives.md#io-address-bands-for-drives-drive_io_address_band_plan-drive_address_band_move). |
+
+- **Refused before any write.** No `acceptAddressChange` (`AddressChangeNotAccepted`); a
+  `expectedStartAddress` that is not the current start (`ExpectedValueMismatch`, at apply
+  `PreviewStale`); a planned range on another range or on another planned range
+  (`AddressBandConflict`); moves that trade places, so no write order keeps the band free of
+  overlaps (`AddressBandConflict`, "cycle": move one of them to a free range first, in its own
+  change); a PROFIsafe telegram (`SafetyBoundary`); a telegram address that does not declare
+  `StartAddress` writable (`AttributeNotWritable`); PLC tags on an old or new range that
+  `acknowledgedTags` does not list exactly (`AddressReferenced`); a technology object connected
+  to a moved drive (`TechnologyObjectConnected`: disconnect, move, connect again).
+- **Order.** `preview.addressBandMove.writeOrder` lists the moves in write order: a move whose
+  new bytes are still occupied by another move's current range waits until that one has moved
+  ("move the conflicting drives first"). `overlapsResolvedByMove` lists the existing overlaps
+  the change removes. The order matters natively: TIA Portal V21 itself refuses a start
+  address whose bytes another range of the same IO system already uses ("address already in
+  use", with the next free address), so a write in the wrong order would fail halfway.
+- **Apply.** It plans again and refuses any difference from the preview (`PreviewStale`), writes
+  the start addresses in order, then reads the whole band back: every moved range at its new
+  start with its length, every other range unchanged, no moved range overlapping anything
+  (readback role `drive-address-band-readback`). A failed write stops with
+  `AddressMovePartial`, whose details list every move as `moved`, `failed` or `skipped`;
+  `change_restore` returns the checkpoint. The mandatory compile then checks the configuration.
+- **Not done.** No download, no change of PLC tags, program accesses, HMI connections or
+  technology objects; safety telegrams stay with the safety workflow. Drive restart and the
+  safety-parameter copy of #370 need a real drive online and remain open
+  ([TODO](../TODO.md)).
 
 ## Connect BICO interconnections: `drive_parameter_connect`
 

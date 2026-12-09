@@ -387,6 +387,9 @@ namespace TiaMcp.Openness.V21
                 case "drive_replace_from_reference":
                     PrepareDriveReplace(change, project, preview);
                     break;
+                case "drive_address_band_move":
+                    PrepareDriveAddressBandMove(change, project, preview);
+                    break;
                 case "certificate_create":
                 case "certificate_import":
                 case "certificate_assign":

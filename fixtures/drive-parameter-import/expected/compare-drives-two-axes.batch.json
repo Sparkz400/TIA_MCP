@@ -1,0 +1,764 @@
+{
+  "schemaVersion": "drive-parameter-import-preview.v1",
+  "mode": "batch",
+  "source": {
+    "artifactRef": "upload:golden",
+    "fileName": "compare-drives-two-axes.csv",
+    "sha256": "a5ef1875d43f65a60565405cd6bf0519674bc0d34e1e78dbda8b37010363ef73",
+    "bytes": 950
+  },
+  "format": "compareDrivesCsv",
+  "encoding": "utf-8-bom",
+  "separator": ";",
+  "zipEntry": null,
+  "starterMarker": null,
+  "metadata": {
+    "deviceType": null,
+    "firmwareVersion": null,
+    "doClass": null,
+    "orderNumber": null,
+    "locale": null,
+    "contextParameters": null,
+    "note": "File metadata is supplied text, never drive identity; a target pre-check compares it as a warning only."
+  },
+  "axes": [
+    {
+      "name": "Axis_Ref",
+      "kind": "reference",
+      "column": "Reference value (Axis_Ref)",
+      "unitColumn": "Reference unit (Axis_Ref)"
+    },
+    {
+      "name": "Axis_A",
+      "kind": "value",
+      "column": "Value (Axis_A)",
+      "unitColumn": "Unit (Axis_A)"
+    },
+    {
+      "name": "Axis_B",
+      "kind": "value",
+      "column": "Value (Axis_B)",
+      "unitColumn": "Unit (Axis_B)"
+    }
+  ],
+  "truncated": false,
+  "truncatedAtRow": null,
+  "digest": "b3f72ac80e82238a6e2e0e8b43c0da84d6a9b230733726a91b4774919fa98614",
+  "targets": [
+    {
+      "index": 0,
+      "selection": {
+        "sourceDriveName": "Axis_A",
+        "referenceDriveName": null
+      },
+      "driveObject": {
+        "hardwarePath": "/projects/P/devices/D/items/D",
+        "projectName": null,
+        "driveObjectIndex": 0
+      },
+      "selectedAxis": {
+        "name": "Axis_A",
+        "kind": "value",
+        "column": "Value (Axis_A)",
+        "unitColumn": "Unit (Axis_A)"
+      },
+      "summary": {
+        "dataRows": 15,
+        "importedRows": 5,
+        "skippedRows": 10,
+        "blankLines": 0,
+        "skipCategories": {
+          "bicoReference": 1,
+          "duplicate": 1,
+          "duplicateConflict": 2,
+          "emptyValue": 1,
+          "headerRow": 2,
+          "outsideSelectedAxis": 1,
+          "readOnlyParameter": 1,
+          "unrecognizedName": 1
+        },
+        "maxBytes": 8388608,
+        "maxRows": 100000
+      },
+      "digest": "746ebe46c1fd57ffd5a020fa37abc77bfe2a72e610e29afb8ada236746221d43",
+      "totalRows": 5,
+      "totalSkipped": 10,
+      "nextSkippedOffset": null,
+      "rows": [
+        {
+          "name": "p1120[0]",
+          "number": 1120,
+          "index": 0,
+          "bit": null,
+          "value": "12.5",
+          "valueKind": "decimal",
+          "rawValue": "12,5",
+          "normalization": "decimalComma",
+          "sourceRow": 3,
+          "sourceColumn": "Value (Axis_A)",
+          "unit": "s",
+          "axis": "Axis_A"
+        },
+        {
+          "name": "p2103[0].1",
+          "number": 2103,
+          "index": 0,
+          "bit": 1,
+          "value": "1",
+          "valueKind": "integer",
+          "rawValue": "1",
+          "normalization": null,
+          "sourceRow": 7,
+          "sourceColumn": "Value (Axis_A)",
+          "unit": null,
+          "axis": "Axis_A"
+        },
+        {
+          "name": "p1082[0]",
+          "number": 1082,
+          "index": 0,
+          "bit": null,
+          "value": "1450.5",
+          "valueKind": "decimal",
+          "rawValue": "1450,5",
+          "normalization": "decimalComma",
+          "sourceRow": 9,
+          "sourceColumn": "Value (Axis_A)",
+          "unit": "rpm",
+          "axis": "Axis_A"
+        },
+        {
+          "name": "p1080[0]",
+          "number": 1080,
+          "index": 0,
+          "bit": null,
+          "value": "15",
+          "valueKind": "integer",
+          "rawValue": "15",
+          "normalization": null,
+          "sourceRow": 11,
+          "sourceColumn": "Value (Axis_A)",
+          "unit": "rpm",
+          "axis": "Axis_A"
+        },
+        {
+          "name": "p1001[0]",
+          "number": 1001,
+          "index": 0,
+          "bit": null,
+          "value": "-1.5E\u002B02",
+          "valueKind": "decimal",
+          "rawValue": "-1,5E\u002B02",
+          "normalization": "decimalComma",
+          "sourceRow": 16,
+          "sourceColumn": "Value (Axis_A)",
+          "unit": "rpm",
+          "axis": "Axis_A"
+        }
+      ],
+      "skipped": [
+        {
+          "row": 2,
+          "category": "headerRow",
+          "detail": "No parameter in column Number; a heading, group or unit row.",
+          "name": null,
+          "column": "Number",
+          "value": null
+        },
+        {
+          "row": 4,
+          "category": "readOnlyParameter",
+          "detail": "r2 is a display (r) parameter and cannot be written.",
+          "name": "r2",
+          "column": "Number",
+          "value": null
+        },
+        {
+          "row": 5,
+          "category": "outsideSelectedAxis",
+          "detail": "p1121[0] has a value only in column Reference value (Axis_Ref), not in the selected column Value (Axis_A).",
+          "name": "p1121[0]",
+          "column": "Reference value (Axis_Ref)",
+          "value": "10"
+        },
+        {
+          "row": 6,
+          "category": "emptyValue",
+          "detail": "No value for p1135[0] in column Value (Axis_A).",
+          "name": "p1135[0]",
+          "column": "Value (Axis_A)",
+          "value": null
+        },
+        {
+          "row": 8,
+          "category": "bicoReference",
+          "detail": "p840[0] holds the BICO source \u0027Axis_A: r2090.0\u0027; drive_parameter_set writes scalar values only.",
+          "name": "p840[0]",
+          "column": "Value (Axis_A)",
+          "value": "Axis_A: r2090.0"
+        },
+        {
+          "row": 10,
+          "category": "unrecognizedName",
+          "detail": "\u0027XYZ\u0027 in column Number is not a parameter name (p/r, number, optional [index] and .bit).",
+          "name": "XYZ",
+          "column": "Number",
+          "value": null
+        },
+        {
+          "row": 12,
+          "category": "duplicate",
+          "detail": "Repeats p1080[0] of row 11 with the same value; the first row is kept.",
+          "name": "p1080[0]",
+          "column": "Value (Axis_A)",
+          "value": "15"
+        },
+        {
+          "row": 13,
+          "category": "duplicateConflict",
+          "detail": "p1800[0] appears with different values (row 13 = \u00274\u0027, row 14 = \u00278\u0027); no value is imported for it.",
+          "name": "p1800[0]",
+          "column": "Value (Axis_A)",
+          "value": "4"
+        },
+        {
+          "row": 14,
+          "category": "duplicateConflict",
+          "detail": "p1800[0] appears with different values (row 13 = \u00274\u0027, row 14 = \u00278\u0027); no value is imported for it.",
+          "name": "p1800[0]",
+          "column": "Value (Axis_A)",
+          "value": "8"
+        },
+        {
+          "row": 15,
+          "category": "headerRow",
+          "detail": "A repeated header row.",
+          "name": null,
+          "column": "Number",
+          "value": null
+        }
+      ],
+      "warnings": [],
+      "targetChecked": true,
+      "target": {
+        "hardwarePath": "/projects/P/devices/D/items/D",
+        "driveObjectIndex": 0,
+        "identity": {
+          "driveId": "DO@0",
+          "orderNumber": "6SL3210-1KE21-3AF1",
+          "firmware": "4.7.13"
+        },
+        "statusCounts": {
+          "notFound": 2,
+          "outsideLimits": 1,
+          "ready": 2
+        },
+        "rows": [
+          {
+            "name": "p1120[0]",
+            "sourceRow": 3,
+            "exists": true,
+            "writable": true,
+            "type": "System.Single",
+            "current": {
+              "kind": "scalar",
+              "type": "System.Single",
+              "text": "10"
+            },
+            "unit": "s",
+            "converted": 12.5,
+            "status": "ready"
+          },
+          {
+            "name": "p2103[0].1",
+            "sourceRow": 7,
+            "exists": false,
+            "writable": false,
+            "status": "notFound",
+            "reason": "The drive object lists no parameter named exactly p2103[0].1."
+          },
+          {
+            "name": "p1082[0]",
+            "sourceRow": 9,
+            "exists": true,
+            "writable": true,
+            "type": "System.Single",
+            "current": {
+              "kind": "scalar",
+              "type": "System.Single",
+              "text": "1500"
+            },
+            "unit": "s",
+            "converted": 1450.5,
+            "status": "ready"
+          },
+          {
+            "name": "p1080[0]",
+            "sourceRow": 11,
+            "exists": false,
+            "writable": false,
+            "status": "notFound",
+            "reason": "The drive object lists no parameter named exactly p1080[0]."
+          },
+          {
+            "name": "p1001[0]",
+            "sourceRow": 16,
+            "exists": true,
+            "writable": true,
+            "type": "System.Single",
+            "current": {
+              "kind": "scalar",
+              "type": "System.Single",
+              "text": "0"
+            },
+            "unit": "s",
+            "converted": -150,
+            "status": "outsideLimits",
+            "reason": "The value -150 is below the declared minimum 0."
+          }
+        ],
+        "warnings": [],
+        "note": "Read-only pre-check through drive_observe: exists, writable (drive_observe\u0027s offline write candidate), type, conversion and declared limits. It is not a guarantee: change_prepare rechecks every row natively."
+      }
+    },
+    {
+      "index": 1,
+      "selection": {
+        "sourceDriveName": "Axis_B",
+        "referenceDriveName": null
+      },
+      "driveObject": {
+        "hardwarePath": "/projects/P/devices/D2/items/D2",
+        "projectName": null,
+        "driveObjectIndex": 0
+      },
+      "selectedAxis": {
+        "name": "Axis_B",
+        "kind": "value",
+        "column": "Value (Axis_B)",
+        "unitColumn": "Unit (Axis_B)"
+      },
+      "summary": {
+        "dataRows": 15,
+        "importedRows": 7,
+        "skippedRows": 8,
+        "blankLines": 0,
+        "skipCategories": {
+          "bicoReference": 1,
+          "duplicate": 2,
+          "emptyValue": 1,
+          "headerRow": 2,
+          "readOnlyParameter": 1,
+          "unrecognizedName": 1
+        },
+        "maxBytes": 8388608,
+        "maxRows": 100000
+      },
+      "digest": "002a7b408a4b56e65ff567e851d7c913977d1553466d3f75fcc13f480285d719",
+      "totalRows": 7,
+      "totalSkipped": 8,
+      "nextSkippedOffset": null,
+      "rows": [
+        {
+          "name": "p1120[0]",
+          "number": 1120,
+          "index": 0,
+          "bit": null,
+          "value": "8.000",
+          "valueKind": "decimal",
+          "rawValue": "8,000",
+          "normalization": "decimalComma",
+          "sourceRow": 3,
+          "sourceColumn": "Value (Axis_B)",
+          "unit": "s",
+          "axis": "Axis_B"
+        },
+        {
+          "name": "p1121[0]",
+          "number": 1121,
+          "index": 0,
+          "bit": null,
+          "value": "5",
+          "valueKind": "integer",
+          "rawValue": "5",
+          "normalization": null,
+          "sourceRow": 5,
+          "sourceColumn": "Value (Axis_B)",
+          "unit": "s",
+          "axis": "Axis_B"
+        },
+        {
+          "name": "p2103[0].1",
+          "number": 2103,
+          "index": 0,
+          "bit": 1,
+          "value": "0",
+          "valueKind": "integer",
+          "rawValue": "0",
+          "normalization": null,
+          "sourceRow": 7,
+          "sourceColumn": "Value (Axis_B)",
+          "unit": null,
+          "axis": "Axis_B"
+        },
+        {
+          "name": "p1082[0]",
+          "number": 1082,
+          "index": 0,
+          "bit": null,
+          "value": "1500",
+          "valueKind": "integer",
+          "rawValue": "1500",
+          "normalization": null,
+          "sourceRow": 9,
+          "sourceColumn": "Value (Axis_B)",
+          "unit": "rpm",
+          "axis": "Axis_B"
+        },
+        {
+          "name": "p1080[0]",
+          "number": 1080,
+          "index": 0,
+          "bit": null,
+          "value": "0",
+          "valueKind": "integer",
+          "rawValue": "0",
+          "normalization": null,
+          "sourceRow": 11,
+          "sourceColumn": "Value (Axis_B)",
+          "unit": "rpm",
+          "axis": "Axis_B"
+        },
+        {
+          "name": "p1800[0]",
+          "number": 1800,
+          "index": 0,
+          "bit": null,
+          "value": "4",
+          "valueKind": "integer",
+          "rawValue": "4",
+          "normalization": null,
+          "sourceRow": 13,
+          "sourceColumn": "Value (Axis_B)",
+          "unit": "kHz",
+          "axis": "Axis_B"
+        },
+        {
+          "name": "p1001[0]",
+          "number": 1001,
+          "index": 0,
+          "bit": null,
+          "value": "0",
+          "valueKind": "integer",
+          "rawValue": "0",
+          "normalization": null,
+          "sourceRow": 16,
+          "sourceColumn": "Value (Axis_B)",
+          "unit": "rpm",
+          "axis": "Axis_B"
+        }
+      ],
+      "skipped": [
+        {
+          "row": 2,
+          "category": "headerRow",
+          "detail": "No parameter in column Number; a heading, group or unit row.",
+          "name": null,
+          "column": "Number",
+          "value": null
+        },
+        {
+          "row": 4,
+          "category": "readOnlyParameter",
+          "detail": "r2 is a display (r) parameter and cannot be written.",
+          "name": "r2",
+          "column": "Number",
+          "value": null
+        },
+        {
+          "row": 6,
+          "category": "emptyValue",
+          "detail": "No value for p1135[0] in column Value (Axis_B).",
+          "name": "p1135[0]",
+          "column": "Value (Axis_B)",
+          "value": null
+        },
+        {
+          "row": 8,
+          "category": "bicoReference",
+          "detail": "p840[0] holds the BICO source \u0027r2090.0\u0027; drive_parameter_set writes scalar values only.",
+          "name": "p840[0]",
+          "column": "Value (Axis_B)",
+          "value": "r2090.0"
+        },
+        {
+          "row": 10,
+          "category": "unrecognizedName",
+          "detail": "\u0027XYZ\u0027 in column Number is not a parameter name (p/r, number, optional [index] and .bit).",
+          "name": "XYZ",
+          "column": "Number",
+          "value": null
+        },
+        {
+          "row": 12,
+          "category": "duplicate",
+          "detail": "Repeats p1080[0] of row 11 with the same value; the first row is kept.",
+          "name": "p1080[0]",
+          "column": "Value (Axis_B)",
+          "value": "0"
+        },
+        {
+          "row": 14,
+          "category": "duplicate",
+          "detail": "Repeats p1800[0] of row 13 with the same value; the first row is kept.",
+          "name": "p1800[0]",
+          "column": "Value (Axis_B)",
+          "value": "4"
+        },
+        {
+          "row": 15,
+          "category": "headerRow",
+          "detail": "A repeated header row.",
+          "name": null,
+          "column": "Number",
+          "value": null
+        }
+      ],
+      "warnings": [],
+      "targetChecked": true,
+      "target": {
+        "hardwarePath": "/projects/P/devices/D2/items/D2",
+        "driveObjectIndex": 0,
+        "identity": {
+          "driveId": "DO@0",
+          "orderNumber": "6SL3210-1KE21-3AF1",
+          "firmware": "4.7.13"
+        },
+        "statusCounts": {
+          "notFound": 3,
+          "ready": 2,
+          "unchanged": 2
+        },
+        "rows": [
+          {
+            "name": "p1120[0]",
+            "sourceRow": 3,
+            "exists": true,
+            "writable": true,
+            "type": "System.Single",
+            "current": {
+              "kind": "scalar",
+              "type": "System.Single",
+              "text": "10"
+            },
+            "unit": "s",
+            "converted": 8.000,
+            "status": "ready"
+          },
+          {
+            "name": "p1121[0]",
+            "sourceRow": 5,
+            "exists": true,
+            "writable": true,
+            "type": "System.Single",
+            "current": {
+              "kind": "scalar",
+              "type": "System.Single",
+              "text": "10"
+            },
+            "unit": "s",
+            "converted": 5,
+            "status": "ready"
+          },
+          {
+            "name": "p2103[0].1",
+            "sourceRow": 7,
+            "exists": false,
+            "writable": false,
+            "status": "notFound",
+            "reason": "The drive object lists no parameter named exactly p2103[0].1."
+          },
+          {
+            "name": "p1082[0]",
+            "sourceRow": 9,
+            "exists": true,
+            "writable": true,
+            "type": "System.Single",
+            "current": {
+              "kind": "scalar",
+              "type": "System.Single",
+              "text": "1500"
+            },
+            "unit": "s",
+            "converted": 1500,
+            "status": "unchanged",
+            "reason": "The current value already equals the imported value."
+          },
+          {
+            "name": "p1080[0]",
+            "sourceRow": 11,
+            "exists": false,
+            "writable": false,
+            "status": "notFound",
+            "reason": "The drive object lists no parameter named exactly p1080[0]."
+          },
+          {
+            "name": "p1800[0]",
+            "sourceRow": 13,
+            "exists": false,
+            "writable": false,
+            "status": "notFound",
+            "reason": "The drive object lists no parameter named exactly p1800[0]."
+          },
+          {
+            "name": "p1001[0]",
+            "sourceRow": 16,
+            "exists": true,
+            "writable": true,
+            "type": "System.Single",
+            "current": {
+              "kind": "scalar",
+              "type": "System.Single",
+              "text": "0"
+            },
+            "unit": "s",
+            "converted": 0,
+            "status": "unchanged",
+            "reason": "The current value already equals the imported value."
+          }
+        ],
+        "warnings": [],
+        "note": "Read-only pre-check through drive_observe: exists, writable (drive_observe\u0027s offline write candidate), type, conversion and declared limits. It is not a guarantee: change_prepare rechecks every row natively."
+      }
+    }
+  ],
+  "warnings": [],
+  "targetChecked": true,
+  "handoff": {
+    "kind": "drive_parameter_set",
+    "complete": true,
+    "changePrepare": {
+      "kind": "drive_parameter_set",
+      "payload": {
+        "items": [
+          {
+            "hardwarePath": "/projects/P/devices/D/items/D",
+            "driveObjectIndex": 0,
+            "parameters": [
+              {
+                "name": "p1120[0]",
+                "expected": {
+                  "kind": "scalar",
+                  "type": "System.Single",
+                  "text": "10"
+                },
+                "value": 12.5
+              },
+              {
+                "name": "p1082[0]",
+                "expected": {
+                  "kind": "scalar",
+                  "type": "System.Single",
+                  "text": "1500"
+                },
+                "value": 1450.5
+              }
+            ]
+          },
+          {
+            "hardwarePath": "/projects/P/devices/D2/items/D2",
+            "driveObjectIndex": 0,
+            "parameters": [
+              {
+                "name": "p1120[0]",
+                "expected": {
+                  "kind": "scalar",
+                  "type": "System.Single",
+                  "text": "10"
+                },
+                "value": 8.000
+              },
+              {
+                "name": "p1121[0]",
+                "expected": {
+                  "kind": "scalar",
+                  "type": "System.Single",
+                  "text": "10"
+                },
+                "value": 5
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "itemTargets": [
+      0,
+      1
+    ],
+    "excluded": [
+      {
+        "target": 0,
+        "name": "p2103[0].1",
+        "sourceRow": 7,
+        "status": "notFound",
+        "reason": "The drive object lists no parameter named exactly p2103[0].1."
+      },
+      {
+        "target": 0,
+        "name": "p1080[0]",
+        "sourceRow": 11,
+        "status": "notFound",
+        "reason": "The drive object lists no parameter named exactly p1080[0]."
+      },
+      {
+        "target": 0,
+        "name": "p1001[0]",
+        "sourceRow": 16,
+        "status": "outsideLimits",
+        "reason": "The value -150 is below the declared minimum 0."
+      },
+      {
+        "target": 1,
+        "name": "p2103[0].1",
+        "sourceRow": 7,
+        "status": "notFound",
+        "reason": "The drive object lists no parameter named exactly p2103[0].1."
+      },
+      {
+        "target": 1,
+        "name": "p1082[0]",
+        "sourceRow": 9,
+        "status": "unchanged",
+        "reason": "The current value already equals the imported value."
+      },
+      {
+        "target": 1,
+        "name": "p1080[0]",
+        "sourceRow": 11,
+        "status": "notFound",
+        "reason": "The drive object lists no parameter named exactly p1080[0]."
+      },
+      {
+        "target": 1,
+        "name": "p1800[0]",
+        "sourceRow": 13,
+        "status": "notFound",
+        "reason": "The drive object lists no parameter named exactly p1800[0]."
+      },
+      {
+        "target": 1,
+        "name": "p1001[0]",
+        "sourceRow": 16,
+        "status": "unchanged",
+        "reason": "The current value already equals the imported value."
+      }
+    ],
+    "targetsWithoutRows": [],
+    "missing": [],
+    "note": "Review, then call change_prepare with changePrepare: one drive_parameter_set batch (items, one per drive object) under one fingerprint check, checkpoint, compile and save; every item is rechecked natively and one refused item refuses the whole change. Nothing was written."
+  },
+  "nativeWrite": false,
+  "valuesValidated": false,
+  "note": "Parsing is not validation and not a native write. Each target was read through drive_observe only; only change_prepare/change_apply of drive_parameter_set writes."
+}

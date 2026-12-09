@@ -15,6 +15,9 @@
     "deviceType": "SINAMICS G120C PN",
     "firmwareVersion": "V4.7.14",
     "doClass": "SERVO",
+    "orderNumber": null,
+    "locale": null,
+    "contextParameters": null,
     "note": "File metadata is supplied text, never drive identity; a target pre-check compares it as a warning only."
   },
   "axes": [

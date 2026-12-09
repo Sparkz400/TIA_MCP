@@ -1,0 +1,104 @@
+{
+  "schema": "tia-mcp.evidence-summary.v1",
+  "evidenceId": "local.drives.import.v21.20261209",
+  "outcome": "passed",
+  "recordedAtUtc": "2026-12-09T17:00:07+00:00",
+  "source": {
+    "commit": "75aab216ad207840e9e2e9f715ddbb0e4036967b",
+    "dirty": false
+  },
+  "environment": {
+    "machine": "DESKTOP-8ANVMF8",
+    "os": "Windows-11-10.0.26100-SP0",
+    "tiaVersion": 21
+  },
+  "scope": "scripts/qualify_drive_parameter_import.py --genuine-exports (75aab216) on Debug builds of 521ce542 in one owned TIA V21 scratch, 46/46 steps: two SINAMICS G120C PN (OrderNumber:6SL3210-1KE21-3AF1/4.7.14, devices TiaMcpDrive and TiaMcpDrive2, driveObjectIndex 0 each) added to the scratch CPU 1511-1 PN. Five genuine files saved by a person with the TIA Portal V21 editor from the owned fixture project were uploaded and read by uploadRef, each detected by format auto. UserDefinedList.csv (English UI, utf-8-bom, locale en, order number 6SL3210-1KE21-3AF1) gave 5 rows, all ready on TiaMcpDrive without warnings. param-view-compare.csv (English UI, compared with the factory setting) gave 212 rows and 789 skipped (716 readOnlyParameter, 32 bitOfImportedWord, 24 bicoReference, 17 emptyValue, none malformed or ambiguous) over four pages; on TiaMcpDrive2 5 rows were ready, 166 unchanged, 6 notWritable (p10 among them) and 35 notFound (rows drive_observe does not list on the drive object, e.g. p15, p505, p922). For each file the complete hand-off rows p1001[0], p1002[0], p1120[0], p1121[0], p1003[0] went unchanged through change_prepare/change_apply as drive_parameter_set (save, checkpoint, baseline compile, write, compile, save; both drives under notCompiled), drive_observe read 123.5, -234.25, 12.5, 7.75 and 345.5 back on each drive, and a second preview reported the five rows unchanged. UserDefinedList.de.csv and param-view-compare.de.csv (German UI, decimal comma, locale de) and param-view.csv (no compare) then reported the same rows unchanged (5 unchanged; 171 unchanged, 6 notWritable, 35 notFound). The owned TIA exited.",
+  "limitations": [
+    "Genuine V21 user-defined list and parameter view CSV only; no genuine Compare Drives CSV (the V21 editor offered no offline multi-drive comparison), user-defined list JSON/ZIP or SCOUT/STARTER export was read.",
+    "Two G120C PN of a fresh scratch project, five floating-point parameters of drive data set 0 per applied file, offline values only. The raw exports are kept only in the raw evidence store with their SHA-256; the repository holds scrubbed copies (author replaced, parameter views cut to an excerpt)."
+  ],
+  "binaries": [
+    {
+      "name": "net10.0-windows",
+      "files": 26,
+      "sha256": "9e4cd12115a2d8250599b242ab602808e8f2baba91c9116258cbafb03db625a3"
+    },
+    {
+      "name": "net48",
+      "files": 6,
+      "sha256": "ecbe3bb91eb0daae94cd4d27ce4b404b6e4f628be2fdcafb1f80773e2a10573f"
+    }
+  ],
+  "runs": [
+    {
+      "report": "qualification.json",
+      "sha256": "663147f2c7c2173b444e1eef74a1a0b63e4c36720b22a3508ae468a040a9b387",
+      "bytes": 3873042,
+      "completed": true,
+      "steps": [
+        "start owned TIA drive parameter import",
+        "create owned scratch drive parameter import",
+        "prepare hardware_add",
+        "apply hardware_add TiaMcpDrive without compile or save",
+        "prepare hardware_add",
+        "apply hardware_add TiaMcpDrive2 without compile or save",
+        "prepare project_compile",
+        "apply project_compile",
+        "drive_observe after compile and save",
+        "upload UserDefinedList.csv",
+        "V21 user-defined list CSV (English UI) on TiaMcpDrive: preview without a target (offset 0)",
+        "V21 user-defined list CSV (English UI) on TiaMcpDrive: preview with the drive object as target (offset 0)",
+        "prepare drive_parameter_set",
+        "apply drive_parameter_set",
+        "V21 user-defined list CSV (English UI) on TiaMcpDrive: the device compile lists only the drives as not compiled",
+        "V21 user-defined list CSV (English UI) on TiaMcpDrive: drive_observe reads every written value back",
+        "V21 user-defined list CSV (English UI) on TiaMcpDrive: a second preview reports the written rows unchanged (offset 0)",
+        "upload param-view-compare.csv",
+        "V21 parameter view CSV compared (English UI) on TiaMcpDrive2: preview without a target (offset 0)",
+        "V21 parameter view CSV compared (English UI) on TiaMcpDrive2: preview without a target (offset 200)",
+        "V21 parameter view CSV compared (English UI) on TiaMcpDrive2: preview without a target (offset 400)",
+        "V21 parameter view CSV compared (English UI) on TiaMcpDrive2: preview without a target (offset 600)",
+        "V21 parameter view CSV compared (English UI) on TiaMcpDrive2: preview with the drive object as target (offset 0)",
+        "V21 parameter view CSV compared (English UI) on TiaMcpDrive2: preview with the drive object as target (offset 200)",
+        "V21 parameter view CSV compared (English UI) on TiaMcpDrive2: preview with the drive object as target (offset 400)",
+        "V21 parameter view CSV compared (English UI) on TiaMcpDrive2: preview with the drive object as target (offset 600)",
+        "prepare drive_parameter_set",
+        "apply drive_parameter_set",
+        "V21 parameter view CSV compared (English UI) on TiaMcpDrive2: the device compile lists only the drives as not compiled",
+        "V21 parameter view CSV compared (English UI) on TiaMcpDrive2: drive_observe reads every written value back",
+        "V21 parameter view CSV compared (English UI) on TiaMcpDrive2: a second preview reports the written rows unchanged (offset 0)",
+        "V21 parameter view CSV compared (English UI) on TiaMcpDrive2: a second preview reports the written rows unchanged (offset 200)",
+        "V21 parameter view CSV compared (English UI) on TiaMcpDrive2: a second preview reports the written rows unchanged (offset 400)",
+        "V21 parameter view CSV compared (English UI) on TiaMcpDrive2: a second preview reports the written rows unchanged (offset 600)",
+        "upload UserDefinedList.de.csv",
+        "UserDefinedList.de.csv against TiaMcpDrive: the written rows are unchanged (offset 0)",
+        "upload param-view-compare.de.csv",
+        "param-view-compare.de.csv against TiaMcpDrive2: the written rows are unchanged (offset 0)",
+        "param-view-compare.de.csv against TiaMcpDrive2: the written rows are unchanged (offset 200)",
+        "param-view-compare.de.csv against TiaMcpDrive2: the written rows are unchanged (offset 400)",
+        "param-view-compare.de.csv against TiaMcpDrive2: the written rows are unchanged (offset 600)",
+        "upload param-view.csv",
+        "param-view.csv against TiaMcpDrive2: the written rows are unchanged (offset 0)",
+        "param-view.csv against TiaMcpDrive2: the written rows are unchanged (offset 200)",
+        "param-view.csv against TiaMcpDrive2: the written rows are unchanged (offset 400)",
+        "param-view.csv against TiaMcpDrive2: the written rows are unchanged (offset 600)"
+      ],
+      "toolsPassed": [
+        "artifact_upload_begin",
+        "artifact_upload_chunk",
+        "artifact_upload_commit",
+        "change_apply",
+        "change_prepare",
+        "drive_observe",
+        "drive_parameter_import_preview",
+        "hardware_catalog_search",
+        "project_inventory",
+        "tia_create_scratch",
+        "tia_detach",
+        "tia_session_status",
+        "tia_start"
+      ],
+      "toolsRejected": []
+    }
+  ]
+}

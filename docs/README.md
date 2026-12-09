@@ -94,6 +94,7 @@ a current blocker. Use [TODO](TODO.md) for the current order of work.
 - [Typed LAD/FBD plan](plans/typed-lad-fbd-builders-plan.md), [typed acceptance backlog](plans/typed-lad-fbd-todo.md)
 - [Project explorer plan](plans/project-explorer-plan.md), [runtime real-server plan](plans/runtime-real-server-plan.md)
 - [X13 interface feasibility](plans/x13-feasibility.md), [contract freeze policy](plans/contract-freeze-policy.md)
+- Decision records: [renumbered insertion IDs](plans/insertion-id-renumbering-decision-20261025.md), [Openness loading model (#374)](plans/openness-loading-decision-20261209.md)
 
 ## Verification
 
