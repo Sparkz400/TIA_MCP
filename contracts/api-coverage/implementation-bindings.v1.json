@@ -2157,8 +2157,8 @@
     },
     {
       "path": "src/TiaMcp.Host/DriveImportTools.cs",
-      "sha256": "f7336762250767d293a67a58a080b2ec1e939c635bdcb3de616a472ba7036451",
-      "bytes": 2314
+      "sha256": "c5f0efd2988ada141c3ab0599849403adbfb8e81446fce1cf0e5f6756133fa67",
+      "bytes": 1962
     },
     {
       "path": "src/TiaMcp.Host/DriveProfileTools.cs",
@@ -2167,8 +2167,8 @@
     },
     {
       "path": "src/TiaMcp.Host/DriveReadTools.cs",
-      "sha256": "1df2ca6fbded35c646dd72db16ca964df120aee651d3587fb3051f516d6dde62",
-      "bytes": 3616
+      "sha256": "681d632ce5f61fccabe9ba9e9ab5f2c931ed218bd976943959ebf8e18cc3730a",
+      "bytes": 3424
     },
     {
       "path": "src/TiaMcp.Host/EngineeringTools.cs",
