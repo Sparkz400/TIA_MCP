@@ -358,7 +358,7 @@
     "drive_parameter_connect": {
       "featureId": "change.drive_parameter_connect",
       "title": "Connect, set or remove BICO interconnections of offline drive parameters",
-      "qualification": "unverified",
+      "qualification": "verified",
       "documented": true,
       "payload": "`target` (`hardwarePath`, `driveObjectNumber` or `driveObjectIndex`, `name` such as `p1055[0]` or `c1055[0]`) and `source` (the same with an r- or p-parameter such as `r722.3`, `{ \"constant\": n }` or `{ \"disconnect\": true }`), or 1..64 such rows in `items`",
       "fields": [

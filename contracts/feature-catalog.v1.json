@@ -6097,6 +6097,23 @@
         "Null totals (a truncated library walk, an incomplete hmi_references scope, the project_snapshot_search hit cap) are not provoked natively; they are covered offline.",
         "Host-side pagers are covered by the offline Host harnesses only."
       ]
+    },
+    {
+      "id": "local.drives.bico.20261208",
+      "status": "passed",
+      "profile": {
+        "tiaVersion": 21,
+        "machine": "DESKTOP-8ANVMF8",
+        "sourceCommit": "daf14ceb4be7551f12e9b3f1ac8eb7da6386f4ac",
+        "passedScope": "scripts/qualify_drive_bico.py on Debug builds of commit daf14ceb, one owned scratch with two SINAMICS G120C PN (OrderNumber:6SL3210-1KE21-3AF1/4.7.14) and one G220 (OrderNumber:6SL41xx-0xxxx-xxFx/V6.6/G220): same-drive-object connect p1055[0] from r722.3, a batch of constant (p2103[0]=1), disconnect (p2104[0]) and connect (p1056[0] from r722.4), and on the G220 c1055[0] from r722.3 with c2103[0] disconnected; each applied with checkpoint and compile, read back by reference identity, confirmed by change_status and drive_observe and restored from its checkpoint. Refused before any write: p922 target and a Safety Integrated r9716 source (SafetyBoundary), an r-parameter target (ReadOnlyParameter), a non-parameter source, an unknown parameter and bit, a disconnect without interconnection, the wrong handle, a batch with one protected row, a stale preview (StaleRevision), and a source on another device (G120C to G120C and G120C to G220)."
+      },
+      "artifacts": [
+        "evidence/local.drives.bico.20261208.json"
+      ],
+      "limitations": [
+        "No connection between two drive objects of one device: every drive the fixture can add has one drive object and Startdrive V21 cannot add one (G-005).",
+        "The cross-device refusal is the worker's preflight; Startdrive's own setter refusal ('should be under the same device') was observed in an earlier uncurated run (C:/lq/367/bc_d2316652, dirty build)."
+      ]
     }
   ],
   "features": [
@@ -28806,6 +28823,7 @@
       "implementation": {
         "status": "partial",
         "limitations": [
+          "Natively qualified on two SINAMICS G120C PN (4.7.14) and one G220 (V6.6) in an owned scratch (local.drives.bico.20261208): same-drive-object connect, constant, disconnect and a three-row batch, each applied with checkpoint, read back by reference identity, confirmed by drive_observe and restored from its checkpoint; protected and safety numbers, r-parameter targets, unknown names and bits, a disconnect without interconnection, the wrong handle, a stale preview and a source on another device refused before any write. A G220 names its command data set parameters cXXXX (c1055[0]).",
           "One row { target, source } or 1..64 rows in items, on one or more drive objects; no target twice. Each end names hardwarePath, exactly one drive object handle as drive_observe reports it and an exact name pXXXX[i][.b] (cXXXX for a G220 command data set parameter, rXXXX for a source) without leading zeros. source is a parameter, { constant: n } or { disconnect: true } (the constant 0 on a target that holds an interconnection).",
           "Only the public DriveObject.Parameters composition is used: a name it lacks refuses (ParameterNotFound), a source listed only by ReadParameters refuses (UnsupportedParameterValue), the undocumented advanced parameter composition is never used.",
           "Every row is preflighted before the first write: protected and Safety Integrated numbers as target, source or current source (SafetyBoundary), exactly one readable and writable Value declaration of the target, its current value, a source on the same device (Startdrive refuses another device at the setter), the constant's type and declared limits. One refused row refuses the change.",
@@ -28814,8 +28832,10 @@
         ]
       },
       "qualification": {
-        "status": "unverified",
-        "evidenceIds": []
+        "status": "verified",
+        "evidenceIds": [
+          "local.drives.bico.20261208"
+        ]
       },
       "availability": {
         "status": "conditional",
