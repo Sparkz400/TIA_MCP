@@ -42,7 +42,7 @@ options. `--toolsets` still applies on top of the V19 surface.
 
 ## Tools
 
-The Host advertises the base tools (`feature_catalog`, `host_build_identity`, `artifact_*`) and these twelve, with
+The Host advertises the base tools (`feature_catalog`, `host_build_identity`, `openness_installations`, `artifact_*`) and these twelve, with
 V19 descriptions; every other tool is neither listed nor callable, and no prompts are offered.
 
 | Tool | V19 behavior |
