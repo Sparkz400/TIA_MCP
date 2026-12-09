@@ -82,8 +82,8 @@
     },
     {
       "path": "contracts/change-kinds.v1.json",
-      "sha256": "abc89ddcee87c25bdd4005c2017a94262985509f83a3fdb3ba2b52e06eb5afac",
-      "bytes": 118127
+      "sha256": "8f841707ff3963fcc2e9dc4f59b9073602e63baf3875d58d6285a1afc90dddb6",
+      "bytes": 118125
     },
     {
       "path": "contracts/change-payloads.v1.schema.json",
