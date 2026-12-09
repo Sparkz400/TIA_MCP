@@ -1158,6 +1158,20 @@ whether an entry narrows, resolves or is withdrawn:
   and G-008 (safety program to the PLCSIM card reader: another route for F-CPUs or a separate request asked). Record the
   answers in the register; send a code sample if Siemens asks for one.
 
+## Openness loading model (9 December, #374)
+
+A spike compared the worker's `HintPath` references and own resolver with Siemens' Openness reference packages and
+resolver package; all three started natively on V21 Upd3. The recommendation is to keep the status quo
+([decision](plans/openness-loading-decision-20261209.md), [record](verification/openness-resolver-spike-20261209.md)).
+
+- [ ] **V21.1:** once TIA Portal V21.1 is installed, record its registry key, installation folder and facade assembly
+  and file versions (`openness_installations`), then start the unchanged worker against it (`tia_start`,
+  `tia_create_scratch`) with and without `--api-dir`. Decide from that whether the worker's default needs the new key
+  and whether the decision above changes
+  ([questions](plans/openness-loading-decision-20261209.md#v21x-tolerance)).
+- [ ] **Version guard in the worker's resolver:** `ResolveSiemens` matches by simple name only
+  (`ReferenceMatchesDefinition` on .NET Framework), so it hands any requested `Siemens.Engineering.*` version the
+  installed file. Keep that while V21.1 is open; afterwards decide whether to refuse other major versions there too.
 ## Audit follow-ups (25 November)
 
 A check of the repository, the installed server and CI on 25 November. Fixed the same day, offline tests only: the
@@ -1563,7 +1577,7 @@ target-identity, acknowledgement, credential and worker-ownership guards stay
 
 Collected on 24 November from the items named in each box; the options are the ones recorded there unless a box
 names another source. The maintainer decided six of the seven on 25 November (moved under Decided below); one is
-open.
+open. The Openness loading model was added on 9 December.
 
 - [ ] **Obligation acceptance, F00–C04.** None of the 44 obligations is accepted; only the maintainer sets
   `releaseAccepted: true`. Per obligation, the options under the acceptance
@@ -1571,7 +1585,12 @@ open.
   hold, with its work outside the matrix closed or accepted as a stated limitation, or leave it open. The candidate
   list there (2 November) predates catalog `0.4.189`: L03, X01, X07, X08, X13, D09 and D12 now own open cells as well.
   This box closes with the five boxes under [obligation acceptance](#obligation-acceptance), which record each group.
-
+- [ ] **Openness loading model (#374, added 9 December).** Keep the `HintPath` references and the worker's own resolver
+  (recommended), adopt Siemens' resolver package for loading, or adopt the reference packages and the resolver. The
+  resolver and its `Siemens.Collaboration.Net*` dependencies are object code whose licence grants use but not
+  distribution, so options 2 and 3 would put Siemens DLLs into every bundle, against the README policy and the
+  `Package.ps1` guard; they also need written permission from Siemens first
+  ([decision](plans/openness-loading-decision-20261209.md#licence-and-bundling)).
 Decided:
 
 - [x] Bind first-use TLS trust for provisioning to an approved certificate hash? Decided on 25 November: option (b),
