@@ -44,11 +44,14 @@ internal static class SafetyDriveGuardChecks
         Refuse(() => FirstSafety(tip), "TraversalLimit", "an ancestor chain deeper than 64 refuses");
 
         // Drive parameter block-list.
-        foreach (int blocked in new[] { 9, 10, 15, 340, 802, 803, 804, 922, 970, 971, 972, 976, 977, 1900, 1910, 1960, 3900, 8920, 8923, 8925, 9300, 10000, 10999, 60022 })
+        foreach (int blocked in new[] { 9, 10, 15, 105, 340, 802, 803, 804, 922, 970, 971, 972, 976, 977, 1900, 1910, 1960, 3900, 8920, 8923, 8925, 9300, 10000, 10999, 60022 })
             Check(DriveWriteRules.Protected(blocked), "p" + blocked + " is protected");
         // The parameters the evidence writes (p1082, p1120; motor entries p133, p304..p311, p322, p335, p601) stay writable.
         foreach (int open in new[] { 133, 304, 305, 307, 308, 310, 311, 322, 335, 601, 1082, 1120, 8919, 8926, 11000, 801, 805 })
             Check(!DriveWriteRules.Protected(open), "p" + open + " stays writable (verified or outside the block-list)");
+        // p105 names its own route; other protected numbers add nothing.
+        Check(DriveWriteRules.DedicatedRoute(105).Contains("drive_activation_set") && DriveWriteRules.DedicatedRoute(9300) == "" && DriveWriteRules.DedicatedRoute(1082) == "",
+            "p105's refusal names drive_activation_set; other numbers add no route");
 
         // Limits: only a provable violation refuses.
         DriveWriteRules.RequireWithinLimits("p1082", 12.5f, 0f, 210000f); count++; Console.WriteLine("PASS a value inside the limits is admitted (the verified p1082 write)");
