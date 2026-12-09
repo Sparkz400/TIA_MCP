@@ -342,6 +342,8 @@ One `to_connect` with `connections` connects up to 16 slots (actors, encoders wi
 `sensorActivation`/`sensorChannel`) of several axes in one checkpoint, and
 `technology_connection_catalog` maps each drive telegram to the TO slots on its exact
 address ([technology connections](engineering-workflows.md#technology-connections)).
+To copy a drive and its axes in one change, rebinding each copy to its own drive, use
+[`drive_copy_with_technology_objects`](#copy-a-drive-with-its-technology-objects-drive_copy_with_technology_objects).
 ## Activate drive objects and functions (commissioning)
 
 Two prepared changes switch what Startdrive treats as present and in use on the offline
@@ -554,7 +556,82 @@ copy into a device user group and an injected failure with its restore (both onl
 qualification build of the worker). One G220 (V6.6) copy onto the subnet and IO system applied.
 One S210 (V6.4) copy onto the IO system failed the compile and was restored: its drive control
 runs in isochronous mode, which needs an isochronous cycle OB (such as MC-Servo) in the CPU, so
-copy an S210 onto the subnet only, or provide that OB first. Other families are not exercised.
+copy an S210 onto the subnet only, or provide that OB first. Other families are not exercised. To copy a drive together with its
+technology objects and rebind them, use [`drive_copy_with_technology_objects`](#copy-a-drive-with-its-technology-objects-drive_copy_with_technology_objects).
+
+## Copy a drive with its technology objects: `drive_copy_with_technology_objects`
+
+One prepared change that copies a drive device N times together with the technology objects
+connected to it, and binds each copy's objects to the copy's own drive: the drive copy of
+[`hardware_copy_device`](#copy-a-drive-device-hardware_copy_device), the object copies of
+[`to_copy`](engineering-workflows.md#copy-a-technology-object-to_copy) and the connection sets
+of [`to_connect`](engineering-workflows.md#technology-connections), planned together, applied
+under one checkpoint and read back as a whole.
+
+```json
+{ "sourceHardwarePath": "/projects/P/devices/Drive_1",
+  "copies": [
+    { "name": "Drive_2", "headModuleName": "Axis_2", "ipAddress": "192.168.0.32", "subnetName": "PN/IE_1", "ioSystemName": "PROFINET IO-System",
+      "technologyConnections": [ { "technologyPath": "<plcPath>/technology/PositionAxis", "role": "sensor", "sensorIndex": 0,
+        "hardwarePath": "<TM PosInput item>", "channelType": "Technology", "channelIoType": "Complex", "channelNumber": 1 } ] } ] }
+```
+
+- **Relation graph.** Prepare reads every technology object of the PLC the way
+  `technology_connection_catalog` does: a top-level object belongs to the source drive when one
+  of its slots (or a child's) is connected, by exact input and output address, to exactly one
+  Startdrive telegram of the source device. Names are never compared. The preview
+  (`preview.driveTechnologyCopy`) lists the graph with every slot's relation (`sourceDrive`,
+  `otherDrive`, `nonDrive`, `unconnected`, `ambiguous`, `unreadable`, `unsupportedTelegram`,
+  `notExposed`), the selected and the skipped objects with reasons, per copy the planned objects
+  with names, DB numbers and expected slots and parameters, and the steps.
+- **What is copied.** By default every associated object that can be copied; `technologyObjects`
+  names exact paths instead, and a named object that would be skipped refuses with the skip's
+  code; one not connected to the source drive refuses with `TechnologyObjectNotAssociated`. Skipped and reported: safety objects (`safety`), know-how protected objects, objects with
+  an unresolved slot (`unresolvedConnection`), objects whose child is connected
+  (`connectedChildObject`; copied children get names TIA chooses), objects also connected to
+  another drive (`sharedWithOtherDrive`) and objects with a slot on a target that is not a drive
+  telegram and no explicit target (`connectionTargetRequired`). Nothing connected to the drive
+  refuses with `NoAssociatedTechnologyObjects`; use `hardware_copy_device` for a drive alone.
+- **Shared objects.** An object connected to the source drive and another drive is copied only
+  with `includeSharedTo: true` and an entry in `sharedToTargetCopy` naming the copies that get
+  it; otherwise naming it refuses with `SharedTechnologyObjectNotMapped`. The copy keeps the
+  source drive's slot (rebound to its own drive) and loses the other drive's connection (an
+  encoder there is switched off); the source object and the other drive are never touched.
+- **Connections.** A slot on the source drive is bound to the same drive object
+  (`driveObjectNumber` or `driveObjectIndex`) and telegram type of the copy's drive, keeping
+  `Sensor[n].Existent` and `Sensor[n].Interface.Number` (to_connect's `sensorActivation` and
+  `sensorChannel`). A slot on a TM channel, module, tag, DB member or address needs one explicit
+  `to_connect` row per copy in `copies[].technologyConnections`, naming the source
+  `technologyPath`; an encoder row keeps the source's activation and channel unless it names its
+  own. A target for some copies only refuses with `ConnectionTargetRequired`. Every other slot
+  of a copy stays disconnected.
+- **Names and numbers.** Each copy's object is `<source name>_<copy name>` unless
+  `copies[].technologyNames` maps the source path to another name; names already used and two
+  copies with one name refuse (`ObjectExists`, `DuplicateCopyName`). DB numbers (children
+  included) are allocated across all steps and written into the reviewed step payloads.
+- **Apply.** One checkpoint, then the steps through their own apply paths: `hardware_copy_device`
+  (the copied telegrams must exist at the planned drive objects, alone at their addresses, before
+  any connection), one `to_copy` per object (its plan must equal the reviewed one), and
+  `to_connect` in steps of at most 16 rows. Progress per step and per copy is journalled
+  (`drive-technology-copy-progress`); the readback `drive-technology-copy-readback` reads the
+  whole graph again: each copy's slots matched to exactly its own drive's planned telegram,
+  explicit rows connected, nothing else connected, encoder parameters as expected, every object
+  that existed before and the source drive's telegrams unchanged. Requires `compile=true`.
+- **Failure.** A failure after the first write stops with `DriveTechnologyCopyIncomplete` (or
+  `MutationVerificationFailed` for a readback difference) whose message names each copy's
+  progress; the `drive-technology-copy-progress` readback (in `change_status` and the error's
+  `details.readbacks`) holds the per-copy progress, the failed step, its stage and cause. Call
+  `change_restore` with the change id first.
+- Existing objects are never deleted, renamed or disconnected (there is no `replaceExisting`);
+  drive firmware, other drive parameters and PLC program blocks are not changed. A routine
+  ([routine](routine.md)) can run this kind as one step.
+
+Natively qualified on a CPU 1511T-1 PN with two G120C PN copies: the typed refusals, the copy with
+exact-address readback and a clean compile, and an apply failure restored from its checkpoint
+([record](../verification/drive-technology-copy-20261209.md)). Shared, safety, child-connected
+and know-how protected objects are covered offline only: the G120C main telegram carries no
+encoder, so no object could be connected to two drives.
+
 ## Connect BICO interconnections: `drive_parameter_connect`
 
 A prepared change that writes BICO (BiCo) interconnections on offline drive objects: it connects a target

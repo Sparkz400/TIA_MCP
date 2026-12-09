@@ -1290,6 +1290,14 @@
       ]
     },
     {
+      "featureId": "change.drive_copy_with_technology_objects",
+      "obligations": [
+        "D10",
+        "D13",
+        "X10"
+      ]
+    },
+    {
       "featureId": "change.hardware_copy_device",
       "obligations": [
         "D10",
