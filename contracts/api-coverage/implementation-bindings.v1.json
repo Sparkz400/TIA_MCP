@@ -3337,8 +3337,8 @@
     },
     {
       "path": "src/TiaMcp.Openness.V21/OpennessSession.EstateInventory.cs",
-      "sha256": "7d1b3894cf23366811ba33bc44540b09c41e7942bc5c3df5dfb423c8ea41f339",
-      "bytes": 22325
+      "sha256": "f7fa5cadc70258aea9c7f17f4abfbff8eebe199cc2402bd519af817210ac21f1",
+      "bytes": 22468
     },
     {
       "path": "src/TiaMcp.Openness.V21/OpennessSession.HardwareCopy.cs",
@@ -3952,8 +3952,8 @@
     },
     {
       "path": "src/TiaMcp.Openness.V21/PortalProcesses.cs",
-      "sha256": "b51557eb292747f8ccd570299c4730e17dd9bc8314eacdfbf300c38d662f448a",
-      "bytes": 5084
+      "sha256": "bcec28e772092bd4a670913f956ca9e63dc4b9f4c60d83a59942860b84555363",
+      "bytes": 7193
     },
     {
       "path": "src/TiaMcp.Openness.V21/Program.cs",

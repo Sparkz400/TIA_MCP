@@ -42,15 +42,14 @@ namespace TiaMcp.Openness.V21
             string processPath = null;
             try
             {
-                var process = TiaPortal.GetProcesses().FirstOrDefault(p => p.Id == _processId);
-                processPath = process?.Path?.FullName;
-                foreach (var product in process?.InstalledSoftware ?? Enumerable.Empty<TiaPortalProduct>())
-                {
-                    if (products.Count >= 200) break;
+                // TiaPortalProcess.Dispose ends TIA, so the process is read only inside PortalProcesses, into plain views.
+                var software = _processId.HasValue ? PortalProcesses.InstalledSoftware(_processId.Value, 200) : null;
+                processPath = software?.ExecutablePath;
+                foreach (var product in software?.Products ?? new List<PortalProductView>())
                     products.Add(new JObject { ["name"] = product.Name, ["version"] = product.Version,
-                        ["options"] = new JArray((product.Options ?? Enumerable.Empty<TiaPortalProduct>()).Take(200).Select(o => new JObject { ["name"] = o.Name, ["version"] = o.Version })) });
-                }
-                result["productsStatus"] = process == null ? "processNotFound" : "read";
+                        ["options"] = new JArray(product.Options.Select(o => new JObject { ["name"] = o.Name, ["version"] = o.Version })) });
+                if (software?.ProductsError != null) { result["productsStatus"] = "readError"; result["productsError"] = software.ProductsError; }
+                else result["productsStatus"] = software == null ? "processNotFound" : "read";
             }
             catch (Exception error) when (!(error is BridgeException)) { result["productsStatus"] = "readError"; result["productsError"] = error.Message; }
             result["portal"] = new JObject { ["processId"] = _processId, ["ownsPortal"] = _ownsPortal, ["path"] = processPath, ["installedSoftware"] = products,
