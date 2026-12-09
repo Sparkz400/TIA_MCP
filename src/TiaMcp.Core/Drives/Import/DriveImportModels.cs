@@ -32,6 +32,12 @@ public sealed class ImportParse
     public string? DeviceType { get; init; }
     public string? FirmwareVersion { get; init; }
     public string? DoClass { get; init; }
+    /// <summary>The order number a V21 CSV names (General Information or device preamble); compared with the target's instead of the device type.</summary>
+    public string? OrderNumber { get; init; }
+    /// <summary>en or de: the UI language a V21 CSV was saved in, which fixes its decimal separator; null when the file does not show it.</summary>
+    public string? Locale { get; init; }
+    /// <summary>The unit-system parameters (p100, p505, p595) a V21 user-defined list states in its General Information block.</summary>
+    public IReadOnlyList<ImportContextParameter>? ContextParameters { get; init; }
     public required IReadOnlyList<ImportAxis> Axes { get; init; }
     public required ImportAxis SelectedAxis { get; init; }
     public required List<ImportedRow> Rows { get; init; }
@@ -41,6 +47,9 @@ public sealed class ImportParse
     public bool Truncated { get; init; }
     public int? TruncatedAtRow { get; init; }
 }
+
+/// <summary>A parameter a file states as context (the unit system its values are written in), never a row to write.</summary>
+public sealed record ImportContextParameter(string Name, string? Label, string Value);
 
 /// <summary>The limits every parser enforces.</summary>
 public static class DriveImportLimits

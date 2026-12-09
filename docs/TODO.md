@@ -999,20 +999,21 @@ it) and a SCOUT/STARTER parameter CSV from an upload, and emits a `drive_paramet
 against golden files written for this repository, and a native run on an owned G120C scratch project carried
 rows from both TIA formats through `change_prepare`/`change_apply` and read them back with `drive_observe`
 ([record](verification/drive-parameter-import-20261208.md), `local.drives.import.20261208`). Every input file was
-written by hand from the format descriptions; none came from TIA Portal or STARTER. The catalog row
-`drive.parameter_import` therefore stays unverified.
+written by hand from the format descriptions; none came from TIA Portal or STARTER. Genuine V21 files followed on
+9 December (below).
 
-- [ ] **Qualify against genuine exports (needs the maintainer):** supply one export of each kind, made by the
-  tools themselves: a Compare Drives CSV (online/offline or offline/offline, two axes), a user-defined list JSON
-  and its ZIP, and a STARTER (or SCOUT) parameter CSV in German and English. Run each through the preview and
-  compare the column names, separator, encoding, BICO text, bit-parameter notation and decimal separator with the
-  assumptions listed in the guide; fix the parser where they differ and add each file (or a cut-down copy without
-  customer data) as a golden file. Then bind `drive.parameter_import`. Since 9 December the public V21 Startdrive
-  API is known to offer neither export (G-019), so the TIA files are made by hand: an owned fixture with two
-  G120C PN is kept at `C:\lq\359\export-fixture` on the qualification machine, and `C:\lq\359\EXPORT-HERE.txt`
-  says which project to open and which two files to save into `C:\lq\359\exports`; then
-  `qualify_drive_parameter_import.py --genuine-exports C:\lq\359\exports` parses and applies them on a fresh
-  scratch.
+- [x] **Genuine TIA Portal V21 exports (9 December):** a person saved the user-defined list and the parameter view of
+  the owned fixture (`C:\lq\359\export-fixture`) with the V21 editor in English and German UI. V21 saves the list as
+  CSV, not JSON/ZIP, and the parameter view as CSV is a fourth format; both are read (`userDefinedListCsv`,
+  `parameterViewCsv`), kept as scrubbed golden files and natively applied and read back
+  ([record](verification/drive-parameter-import-v21-20261209.md), `local.drives.import.v21.20261209`). The public V21
+  Startdrive API offers no access to either file (G-019).
+- [ ] **Genuine Compare Drives CSV and user-defined list JSON (needs the maintainer):** the V21 editor offered no
+  offline multi-drive comparison (the parameter view compares only with the factory setting, and Tools > Compare does
+  not accept drives) and saves the list only as CSV. If a `Value (<drive>)` comparison file appears from an online
+  comparison or another tool, or a JSON/ZIP list from another version, run it with
+  `qualify_drive_parameter_import.py --genuine-exports` (it uses `compare-drives.csv` when present) and add a scrubbed
+  golden copy.
 - [x] **Several drive objects in one hand-off (9 December):** `targets` hands off one `drive_parameter_set` items
   batch; natively applied on two G120C PN ([record](verification/drive-parameter-import-20261209.md),
   `local.drives.import.20261209`). A STARTER CSV (synthetic, code page 1252) was applied natively in the same run.
@@ -1363,7 +1364,7 @@ scripts/CI clean-up). Nothing here was qualified natively: the changes are cover
 
 ### Open matrix rows by owner
 
-Catalog `0.5.5` (the matrix's `frozenFrom.catalogVersion`, read on 26 November): 117 open cells in 38 `unqualified` rows, each row under its first owner (the matrix summary counts a shared row once per owner, so it also lists X08 with 9, L02 with 3 and L06 with 3); the matrix has 2,199 bound, 72 blocked and 3 descoped cells (the descoped cells were deferred until 25 November). Blocked rows are not listed, the descoped row is under [deferred rows](#deferred-rows). The blocker named is the one the catalog records (availability and limitations). The 29 October runs are in the [verification record](verification/native-reruns-20261029.md). Counted from `docs/plans/release-matrix.v1.json` by script on 26 November, after the [native runs of 26 November](verification/native-runs-20261126.md) bound 25 cells (the rows added from 14 to 20 November had none before); the 10 November reconciliation (catalog `0.4.180`, 28 open cells in 6 rows) is superseded by the rows added since, none of them with catalog evidence.
+Catalog `0.5.5` (the matrix's `frozenFrom.catalogVersion`, read on 26 November): 113 open cells in 37 `unqualified` rows, each row under its first owner (the matrix summary counts a shared row once per owner, so it also lists X08 with 9, L02 with 3 and L06 with 3); the matrix has 2,203 bound, 72 blocked and 3 descoped cells (the descoped cells were deferred until 25 November). Blocked rows are not listed, the descoped row is under [deferred rows](#deferred-rows). The blocker named is the one the catalog records (availability and limitations). The 29 October runs are in the [verification record](verification/native-reruns-20261029.md). Counted from `docs/plans/release-matrix.v1.json` by script on 26 November, after the [native runs of 26 November](verification/native-runs-20261126.md) bound 25 cells (the rows added from 14 to 20 November had none before); the 10 November reconciliation (catalog `0.4.180`, 28 open cells in 6 rows) is superseded by the rows added since, none of them with catalog evidence.
 
 | Owner | Open cells | Rows | Blocker |
 | --- | --- | --- | --- |
@@ -1375,7 +1376,7 @@ Catalog `0.5.5` (the matrix's `frozenFrom.catalogVersion`, read on 26 November):
 | D16 Physical runtime | 3 | `runtime.physical_plc` | Owned physical PLC |
 | L04 Explorer and integration | 3 | `plc_tag_references` | Not natively run yet: generated-source text, compiler message wording and the DB and type exports of a restructured PLC (see the entry below) |
 | L05 Qualification and libraries | 3 | `deployment.vm_qualification` | VMware guest |
-| D10 Drives | 33 | `change.drive_parameter_copy`, `drive.parameter_import` | `change.drive_parameter_copy`: not natively run yet, needs two drive objects of one type (see [ET 200SP-hosted drives](#field-findings-from-et-200sp-hosted-drives-1-december)); `drive.parameter_import`: genuine TIA Portal and STARTER exports supplied by a maintainer (see [drive parameter export import](#drive-parameter-export-import-8-december-359)) |
+| D10 Drives | 29 | `change.drive_parameter_copy`, `drive.parameter_import` | `change.drive_parameter_copy`: not natively run yet, needs two drive objects of one type (see [ET 200SP-hosted drives](#field-findings-from-et-200sp-hosted-drives-1-december)); `drive.parameter_import`: genuine TIA Portal and STARTER exports supplied by a maintainer (see [drive parameter export import](#drive-parameter-export-import-8-december-359)) |
 | X02 Libraries | 3 | `library_locate` | Not natively run yet |
 | X10 Hardware | 3 | `hardware_service_probe` | Not natively run yet: a discovery aid for the MICRO-DRIVE modules of G-017 (see [ET 200SP-hosted drives](#field-findings-from-et-200sp-hosted-drives-1-december)) |
 | D14 Safety | 9 | `safety_review`, `change.safety_fio_status_block_generate` | Not natively run yet: needs an owned F-CPU fixture with F-modules, a standard module and a drive with PROFIsafe telegram 30 (see [safety program review](#safety-program-review-and-f-io-addresses-1-december)) |

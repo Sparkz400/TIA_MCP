@@ -6322,6 +6322,23 @@
       ]
     },
     {
+      "id": "local.drives.import.v21.20261209",
+      "status": "passed",
+      "profile": {
+        "tiaVersion": 21,
+        "machine": "DESKTOP-8ANVMF8",
+        "sourceCommit": "75aab216ad207840e9e2e9f715ddbb0e4036967b",
+        "passedScope": "scripts/qualify_drive_parameter_import.py --genuine-exports (75aab216) on Debug builds of 521ce542 in one owned TIA V21 scratch, 46/46 steps: two SINAMICS G120C PN (OrderNumber:6SL3210-1KE21-3AF1/4.7.14, devices TiaMcpDrive and TiaMcpDrive2, driveObjectIndex 0 each) added to the scratch CPU 1511-1 PN. Five genuine files saved by a person with the TIA Portal V21 editor from the owned fixture project were uploaded and read by uploadRef, each detected by format auto. UserDefinedList.csv (English UI, utf-8-bom, locale en, order number 6SL3210-1KE21-3AF1) gave 5 rows, all ready on TiaMcpDrive without warnings. param-view-compare.csv (English UI, compared with the factory setting) gave 212 rows and 789 skipped (716 readOnlyParameter, 32 bitOfImportedWord, 24 bicoReference, 17 emptyValue, none malformed or ambiguous) over four pages; on TiaMcpDrive2 5 rows were ready, 166 unchanged, 6 notWritable (p10 among them) and 35 notFound (rows drive_observe does not list on the drive object, e.g. p15, p505, p922). For each file the complete hand-off rows p1001[0], p1002[0], p1120[0], p1121[0], p1003[0] went unchanged through change_prepare/change_apply as drive_parameter_set (save, checkpoint, baseline compile, write, compile, save; both drives under notCompiled), drive_observe read 123.5, -234.25, 12.5, 7.75 and 345.5 back on each drive, and a second preview reported the five rows unchanged. UserDefinedList.de.csv and param-view-compare.de.csv (German UI, decimal comma, locale de) and param-view.csv (no compare) then reported the same rows unchanged (5 unchanged; 171 unchanged, 6 notWritable, 35 notFound). The owned TIA exited."
+      },
+      "artifacts": [
+        "evidence/local.drives.import.v21.20261209.json"
+      ],
+      "limitations": [
+        "Genuine files saved by a person with the TIA Portal V21 editor (English and German UI) from an owned fixture project: the user-defined parameter list as CSV and the parameter view as CSV, alone and compared with the factory setting. No genuine Compare Drives CSV (the V21 editor offered no offline multi-drive comparison), user-defined list JSON/ZIP or SCOUT/STARTER export was read.",
+        "Two G120C PN of a fresh scratch project, five floating-point parameters of drive data set 0 per file applied (the other ready rows of the parameter view were left out of the hand-off), offline values only."
+      ]
+    },
+    {
       "id": "local.drives.device-copy.20261208",
       "status": "passed",
       "profile": {
@@ -30512,7 +30529,7 @@
           "Read-only: it never writes, and the upload store already retains the original with its SHA-256. Parsing is not validation: without a target nothing is claimed about the values, and the hand-off is a skeleton without hardwarePath, handle or expected values.",
           "The target pre-check covers one page (maxItems) of rows: exact name present, drive_observe's offline write candidate (p parameter of Parameters, scalar, not a protected number), conversion of the file text to the observed CLR type, declared limits and an unchanged current value. Only rows that pass enter the complete hand-off, with the observed value as expected; change_prepare rechecks every row natively.",
           "targets (1..32 of a value column and a drive object) pre-checks each drive object the same way and hands off one drive_parameter_set items batch (one item per drive object with ready rows). A batch does not page: at most 500 imported rows per target and 200 ready rows per item; the same drive object twice is refused.",
-          "File metadata (DeviceType, FirmwareVersion) is compared with the target's order number and firmware as warnings only, never as identity.",
+          "File metadata (DeviceType, FirmwareVersion, or a V21 CSV's order number) is compared with the target's order number and firmware as warnings only, never as identity; a V21 CSV's locale and unit-system lines (p100, p505, p595) are reported, not checked.",
           "Bit rows (p1234.5) are imported but Startdrive lists no separate bit parameters, so the pre-check reports them notFound; BICO text is skipped because drive_parameter_set writes scalar values only."
         ]
       },
@@ -30520,7 +30537,8 @@
         "status": "verified",
         "evidenceIds": [
           "local.drives.import.20261208",
-          "local.drives.import.20261209"
+          "local.drives.import.20261209",
+          "local.drives.import.v21.20261209"
         ]
       },
       "availability": {
@@ -30544,7 +30562,7 @@
     {
       "featureId": "drive.parameter_import",
       "domain": "drives",
-      "title": "Import TIA Compare Drives CSV, user-defined list JSON/ZIP and SCOUT/STARTER CSV parameter exports",
+      "title": "Import TIA Portal V21 user-defined list and parameter view CSV, Compare Drives CSV, user-defined list JSON/ZIP and SCOUT/STARTER CSV parameter exports",
       "mcpTools": [
         "drive_parameter_import_preview"
       ],
@@ -30552,21 +30570,24 @@
       "api": {
         "status": "available",
         "reasons": [
-          "Pure file parsing on the Host; no native API. The formats are the column shapes the Siemens Mass Operation Tool V2.1 reader accepts (docs/guides/drives.md#importing-parameter-exports-drive_parameter_import_preview)."
+          "Pure file parsing on the Host; no native API. The V21 user-defined list and parameter view CSV follow genuine files saved with the TIA Portal V21 editor; the other formats are the column shapes the Siemens Mass Operation Tool V2.1 reader accepts (docs/guides/drives.md#importing-parameter-exports-drive_parameter_import_preview)."
         ]
       },
       "implementation": {
         "status": "partial",
         "limitations": [
+          "TIA Portal V21 CSV (English or German UI): userDefinedListCsv (checksum and General Information block with localized keys, then Number,Label,Value,Unit) and parameterViewCsv (optional device preamble, then Number,Label,Value,Unit or, compared with the factory setting, Number,Label,Value,ValueCompare,DefaultValue,DefaultValueUnit; only Value is imported, never DefaultValue). One record per line, quotes inside a quoted field are text; the UI language fixes the decimal separator and a number with the other separator is skipped as ambiguousNumber. Enum text and hex words import their number; bits of an imported word, BICO inputs (BI:, CI:) and signal sources are skipped.",
           "Compare Drives CSV: English Number and Parameter text headers, Value (<drive>) / Reference value (<drive>) columns with Unit (<drive>) / Reference unit (<drive>); a numeric Number is a p parameter. User-defined list: the JSON export or a ZIP whose only entry is UserDefinedList.json; names rebuilt as p<Number>[<Index>].<Bit>. STARTER/SCOUT: optional CF_EXP_DRVGRID_SYMBOL marker, Parameter/Parametertext, Offlinewert/Offline value <drive> and Einheit/Unit columns, trailing-H hex normalized. STARTER/SCOUT XML is not accepted.",
           "UTF-8 (with or without BOM) and UTF-16 with BOM; invalid UTF-8 is read as code page 1252. ';', ',' or tab separators, quoted fields, CRLF/LF/CR. A decimal comma becomes a point; grouping separators are not interpreted. 8 MiB per file (also per expanded ZIP entry) and 100,000 data rows (truncated is reported).",
-          "Every row that is not imported has a skip category (readOnlyParameter, emptyValue, outsideSelectedAxis, headerRow, unrecognizedName, bicoReference, duplicate, duplicateConflict, malformedRow, rootRow); conflicting duplicates import neither value.",
-          "Compatibility with genuine TIA Portal and STARTER/SCOUT exports is not qualified: the golden and native files are synthetic, written for this repository from the documented column rules."
+          "Every row that is not imported has a skip category (readOnlyParameter, emptyValue, outsideSelectedAxis, headerRow, unrecognizedName, bicoReference, duplicate, duplicateConflict, malformedRow, rootRow, ambiguousNumber, bitOfImportedWord); conflicting duplicates import neither value.",
+          "Verified with genuine files for the V21 user-defined list and parameter view CSV only (scrubbed golden copies, native run). The Compare Drives CSV, the user-defined list JSON/ZIP (V21 saves the list as CSV) and the SCOUT/STARTER CSV are checked with synthetic files written for this repository; the V21 editor offered no offline multi-drive comparison to save."
         ]
       },
       "qualification": {
-        "status": "unverified",
-        "evidenceIds": []
+        "status": "verified",
+        "evidenceIds": [
+          "local.drives.import.v21.20261209"
+        ]
       },
       "availability": {
         "status": "conditional",

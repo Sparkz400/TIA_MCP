@@ -16,6 +16,9 @@
     "deviceType": null,
     "firmwareVersion": null,
     "doClass": null,
+    "orderNumber": null,
+    "locale": null,
+    "contextParameters": null,
     "note": "File metadata is supplied text, never drive identity; a target pre-check compares it as a warning only."
   },
   "axes": [
