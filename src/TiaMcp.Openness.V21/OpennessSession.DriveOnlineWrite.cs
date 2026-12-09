@@ -231,9 +231,14 @@ namespace TiaMcp.Openness.V21
                 var messages = new JArray(); var budget = new ScanBudget(2000);
                 SimulationDownloadMessages(result.Messages, messages, budget, 0);
                 report["download"] = new JObject { ["state"] = result.State.ToString(), ["errors"] = result.ErrorCount, ["warnings"] = result.WarningCount, ["messages"] = messages, ["truncated"] = budget.Truncated };
+                bool succeeded = CompilationEvidenceRules.IsSuccessfulTarget((JObject)report["download"], "errors", "truncated");
+                report["downloadReportedSuccessful"] = succeeded;
                 if (challenges.Failure != null) throw challenges.Failure;
+                // A declined question does not prove that nothing was downloaded: when TIA still reports success, say so.
+                if (callbackFailure != null && succeeded)
+                    callbackFailure = new BridgeException(callbackFailure.Code, callbackFailure.Message + " TIA nevertheless reported the download as successful, so the drive may hold the downloaded configuration; check it in the TIA Portal before running the machine.");
                 if (callbackFailure != null) throw callbackFailure;
-                if (!CompilationEvidenceRules.IsSuccessfulTarget((JObject)report["download"], "errors", "truncated"))
+                if (!succeeded)
                     throw new BridgeException("DriveDownloadFailed", "TIA reported download errors or incomplete diagnostics. The drive may hold a partial download; check it in the TIA Portal before running the machine.");
             }
             catch (Exception ex) { failure = PhysicalFailure(report, challenges, callbackFailure ?? ex, "DriveDownloadFailed"); }
@@ -293,9 +298,13 @@ namespace TiaMcp.Openness.V21
                 var messages = new JArray(); var budget = new ScanBudget(10000);
                 StationUploadMessages(upload.Messages, messages, budget, 0);
                 report["upload"] = new JObject { ["state"] = upload.State.ToString(), ["errors"] = upload.ErrorCount, ["warnings"] = upload.WarningCount, ["messages"] = messages, ["truncated"] = budget.Truncated };
+                bool succeeded = CompilationEvidenceRules.IsSuccessfulTarget((JObject)report["upload"], "errors", "truncated");
+                report["uploadReportedSuccessful"] = succeeded;
                 if (challenges.Failure != null) throw challenges.Failure;
+                if (callbackFailure != null && succeeded)
+                    callbackFailure = new BridgeException(callbackFailure.Code, callbackFailure.Message + " TIA nevertheless reported the upload as successful, so the open project may hold it (projectModifiedAfter); close it without saving to discard it.");
                 if (callbackFailure != null) throw callbackFailure;
-                if (!CompilationEvidenceRules.IsSuccessfulTarget((JObject)report["upload"], "errors", "truncated"))
+                if (!succeeded)
                     throw new BridgeException("DriveUploadFailed", "TIA reported upload errors or incomplete messages; the project in memory may hold part of the upload. Close it without saving to discard it.");
             }
             catch (Exception ex) { failure = PhysicalFailure(report, challenges, callbackFailure ?? ex, "DriveUploadFailed"); }

@@ -44,7 +44,8 @@ The [guards of the real-PLC tools](physical-plc-online.md#guards) apply, and for
   (`expectedDeviceName`, compared exactly with the project) and its address (`expectedAddress`, one the project
   configures on that device). A mismatch stops before anything goes online (`TargetMismatch`). The parameter write,
   activation and RAM-to-ROM are refused, before anything is changed, when the drive's online drive objects differ from
-  the project's.
+  the project's. Where Startdrive cannot read the project's drive object numbers (as on a G120C PN offline), that
+  comparison is by count only (`driveObjects.basis`), so the device name and address carry the identity.
 - **Per-call acknowledgement.** Every call that changes the drive needs `acknowledgeLiveTarget: true`; activation also
   `acknowledgeCommissioningEffect`, RAM-to-ROM `acknowledgeRamToRom`, a download that stops the drive
   `acknowledgeStop`, unencrypted sensitive data `acknowledgeUnencryptedSensitiveData`, an upload
@@ -114,7 +115,8 @@ are answered only from acknowledgements:
 | Start modules | Start with `startAfterDownload`, otherwise no action |
 | `StartDriveDownloadCheckConfiguration`, `ReplaceDownloadedData`, a password, anything else | Declined; download in the TIA Portal |
 
-The route requests no RAM-to-ROM. Whether a drive keeps downloaded values after power-off is not observed.
+A declined question fails the call. If TIA still reports the download as successful (`downloadReportedSuccessful`),
+the failure says the drive may hold the download. The route requests no RAM-to-ROM. Whether a drive keeps downloaded values after power-off is not observed.
 
 ## Upload
 

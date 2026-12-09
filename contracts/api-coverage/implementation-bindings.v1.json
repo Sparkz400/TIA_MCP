@@ -302,8 +302,8 @@
     },
     {
       "path": "contracts/feature-catalog.v1.json",
-      "sha256": "6f633cc4f9c037c3188fb868c4838e3f7cb2503cc08ce8c53c11b147f053e856",
-      "bytes": 2119535
+      "sha256": "6c8cf6134ee3e4042e8d293f10b7c22aa522ee62e3a7cc3e1e036418dee16da3",
+      "bytes": 2119625
     },
     {
       "path": "contracts/fixture-manifest.schema.json",
@@ -3342,8 +3342,8 @@
     },
     {
       "path": "src/TiaMcp.Openness.V21/OpennessSession.DriveOnlineWrite.cs",
-      "sha256": "e0a1ae128ac772c7cfaac68bf0c625728873bac500de15eb875da5e09797b73a",
-      "bytes": 25814
+      "sha256": "7461d91dec428912f70f4164d0725bb8ecd11a45625b4a382f6abfbfe71b5e6a",
+      "bytes": 26801
     },
     {
       "path": "src/TiaMcp.Openness.V21/OpennessSession.DriveSafetyChecksum.cs",
