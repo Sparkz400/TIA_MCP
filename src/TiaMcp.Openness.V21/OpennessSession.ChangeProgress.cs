@@ -23,6 +23,24 @@ namespace TiaMcp.Openness.V21
                 catch (Exception error) when (failed) { entry["progressWriteFailure"] = error.Message; }
             }
         }
+        // A phase timed before the change writes anything (shared-mutation admission): kept in memory and written with the next
+        // progress or journal write. A null change times nothing.
+        private static T TimeChangePhase<T>(EngineeringChange change, string phase, Func<T> body, JObject extra = null)
+        {
+            if (change == null) return body();
+            var started = DateTime.UtcNow; var clock = Stopwatch.StartNew(); string state = "failed";
+            try { T value = body(); state = "completed"; return value; }
+            finally { RecordChangePhase(change, phase, started, clock.ElapsedMilliseconds, state, extra); }
+        }
+
+        private static void RecordChangePhase(EngineeringChange change, string phase, DateTime startedUtc, long elapsedMilliseconds, string state = "completed", JObject extra = null)
+        {
+            var entry = new JObject { ["phase"] = phase, ["startedAtUtc"] = startedUtc.ToString("O"), ["state"] = state,
+                ["elapsedMilliseconds"] = elapsedMilliseconds, ["finishedAtUtc"] = startedUtc.AddMilliseconds(elapsedMilliseconds).ToString("O") };
+            if (extra != null) foreach (var property in extra.Properties()) entry[property.Name] = property.Value.DeepClone();
+            change.PhaseTimings.Add(entry);
+        }
+
         private static void SaveChangeProgress(EngineeringChange change)
         {
             string path = Path.Combine(change.Directory, "progress.json"), temporary = path + ".new";

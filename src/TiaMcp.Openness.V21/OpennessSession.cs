@@ -63,6 +63,8 @@ namespace TiaMcp.Openness.V21
                     (arguments?["arguments"] as JObject)?["changeId"]?.Type == JTokenType.String ? arguments["arguments"].Value<string>("changeId") : null,
                     _sharedMutationOperation, _sharedMutationArguments?["changeId"]?.Type == JTokenType.String ? _sharedMutationArguments.Value<string>("changeId") : null))
                 _projectContent.Clear();
+            // A kept screen capture survives only the reads of the capture workflow (ClassicScreenReuseRules.KeepsCapture).
+            if (!TiaMcp.Model.ClassicScreenReuseRules.KeepsCapture(operation)) _classicScreenCapture = null;
             try { return Dispatch(operation, arguments); }
             // TIA refuses exports and other writes in a secondary (read-only) project; report that as the typed read-only refusal.
             catch (EngineeringTargetInvocationException ex) when (ex.Message.IndexOf("read-only context", StringComparison.OrdinalIgnoreCase) >= 0
@@ -133,6 +135,7 @@ namespace TiaMcp.Openness.V21
                 case "hmi_content_fingerprint": return HmiContentFingerprint(arguments);
                 case "hmi_classic_screen_compose": return ClassicScreenCompose(arguments);
                 case "hmi_classic_tag_references": return ClassicTagReferences(arguments);
+                case "hmi_classic_tag_tables": return ClassicTagTablesRead(arguments);
                 case "plc_tag_references": return PlcTagReferences(arguments);
                 case "hmi_references": return HmiReferences(arguments);
                 case "hmi_capabilities": return HmiCapabilities(arguments);
@@ -167,6 +170,13 @@ namespace TiaMcp.Openness.V21
                 case "opcua_engineering_inspect": return OpcUaEngineeringInspect(arguments);
                 case "opcua_engineering_export": return OpcUaEngineeringExport(arguments);
                 case "drive_observe": return Startdrive(() => DriveObserve(arguments));
+                case "drive_online_targets": return Startdrive(() => DriveOnlineTargets(arguments));
+                case "drive_online_read": return Startdrive(() => DriveOnlineRead(arguments));
+                case "drive_online_parameter_set": return Startdrive(() => DriveOnlineParameterSet(arguments));
+                case "drive_online_activation_set": return Startdrive(() => DriveOnlineActivationSet(arguments));
+                case "drive_online_ram_to_rom": return Startdrive(() => DriveOnlineRamToRom(arguments));
+                case "drive_online_download": return Startdrive(() => DriveOnlineDownload(arguments));
+                case "drive_online_upload": return Startdrive(() => DriveOnlineUpload(arguments));
                 case "safety_inspect": return SafetyInspect(arguments);
                 case "safety_review": return SafetyReview(arguments);
                 case "access_inspect": return AccessInspect(arguments);
@@ -258,7 +268,8 @@ namespace TiaMcp.Openness.V21
                 Capability("simulation_provision_scratch_credential", "conditional", "Existing generated scratch credential provisioning only for a ticket-bound owned local PLCSIM instance over isolated Softbus; runtime qualification is separate."),
                 Capability("simulation_discovery_baseline", "conditional", "PLCSIM discovery before any instance registration; may start the Runtime Manager. Lets the next provisioning attempt in the same session, project and PLC, within five minutes, exclude only the single exact all-zero Runtime Manager entry from the same process."),
                 Capability("runtime_values", "conditional", "Separate PLCSIM Advanced V8 adapter provides typed values and bounded test scenarios; installed runtime license and compatible CPU/program are required."),
-                Capability("physical_plc", "conditional", "Online compare, station upload and download to a real PLC are refused unless the Host was started with --physical-plc-online (off by default; plc_physical_* tools), and are not qualified on physical hardware. Runtime value writes, forces and CPU mode control are not exposed."));
+                Capability("physical_plc", "conditional", "Online compare, station upload and download to a real PLC are refused unless the Host was started with --physical-plc-online (off by default; plc_physical_* tools), and are not qualified on physical hardware. Runtime value writes, forces and CPU mode control are not exposed."),
+                Capability("physical_drive", "conditional", "Online parameter reads and writes, online activation, RAM-to-ROM, drive download and parameter upload of a real SINAMICS drive are refused unless the Host was started with --physical-drive-online (off by default; drive_online_* tools), and are not qualified on physical hardware. Safety Integrated parameters, factory reset and drive security settings are not exposed."));
         }
 
         private static JObject Capability(string name, string status, string reason) => new JObject { ["name"] = name, ["status"] = status, ["reason"] = reason };
@@ -645,7 +656,7 @@ namespace TiaMcp.Openness.V21
                 AddSources(native.Sources, rows, budget, 0);
                 result["completeness"] = new JObject { ["complete"] = !budget.Truncated, ["truncated"] = budget.Truncated, ["maxItems"] = max,
                     ["scope"] = "Native offline cross-reference results for the target, including child sources.",
-                    ["note"] = "Rows without a native engineering object preserve the native textual identity. Indirect runtime accesses and call-instance propagation are not resolved. Pass memberPath to list the users of selected members or array elements only." };
+                    ["note"] = "Rows carry TIA's native text identities (name, path, address, type); engineering objects are not resolved. Every member of the block is listed as a source, used or not, so the budget runs out early on a large DB: pass memberPath to list the users of selected members or array elements only. Indirect runtime accesses and call-instance propagation are not resolved." };
             }
             result["project"] = ProjectInfo(project);
             result["targetPath"] = target;
@@ -699,7 +710,7 @@ namespace TiaMcp.Openness.V21
                             }
                             locations = new JArray();
                             references.Add(new JObject { ["name"] = reference.Name, ["path"] = reference.Path, ["device"] = reference.Device,
-                                ["typeName"] = reference.TypeName, ["hasEngineeringObject"] = reference.UnderlyingObject != null, ["locations"] = locations });
+                                ["typeName"] = reference.TypeName, ["locations"] = locations });
                         }
                         locations.Add(new JObject { ["memberMatch"] = kind, ["access"] = location.Access.ToString(), ["address"] = location.Address,
                             ["name"] = location.Name, ["referenceLocation"] = location.ReferenceLocation, ["referenceType"] = location.ReferenceType.ToString(),
@@ -711,6 +722,10 @@ namespace TiaMcp.Openness.V21
             }
         }
 
+        // Both walks read TIA's text properties only. A source with no engineering object behind it can end the TIA process when
+        // its UnderlyingObject is read (TIA's own report of 3 December 2026: XRefSourceObjectBrowsable.get_UnderlyingObject,
+        // ArgumentNullException, NonRecoverableException in the client; docs/verification/xref-whole-db-20261208.md), so no
+        // object link is read here. WorkerSafetyGuard.VerifyCrossReferenceObjectReads keeps it that way.
         private static void AddSources(IEnumerable<SourceObject> sources, JArray rows, ScanBudget budget, int depth)
         {
             if (depth > 64) { budget.Truncated = true; return; }
@@ -718,7 +733,7 @@ namespace TiaMcp.Openness.V21
             {
                 if (!budget.Take()) return;
                 var sourceInfo = new JObject { ["name"] = source.Name, ["path"] = source.Path, ["device"] = source.Device,
-                    ["address"] = source.Address, ["typeName"] = source.TypeName, ["hasEngineeringObject"] = source.UnderlyingObject != null };
+                    ["address"] = source.Address, ["typeName"] = source.TypeName };
                 var references = new JArray();
                 rows.Add(new JObject { ["source"] = sourceInfo, ["references"] = references });
                 foreach (var reference in source.References)
@@ -726,20 +741,32 @@ namespace TiaMcp.Openness.V21
                     if (!budget.Take()) return;
                     var locations = new JArray();
                     references.Add(new JObject { ["name"] = reference.Name, ["path"] = reference.Path, ["device"] = reference.Device,
-                        ["address"] = reference.Address, ["typeName"] = reference.TypeName, ["hasEngineeringObject"] = reference.UnderlyingObject != null, ["locations"] = locations });
+                        ["address"] = reference.Address, ["typeName"] = reference.TypeName, ["locations"] = locations });
                     foreach (var location in reference.Locations)
                     {
                         if (!budget.Take()) return;
                         locations.Add(new JObject { ["access"] = location.Access.ToString(), ["address"] = location.Address,
                             ["name"] = location.Name, ["referenceLocation"] = location.ReferenceLocation, ["referenceType"] = location.ReferenceType.ToString(),
-                            ["referencedAsName"] = location.ReferencedAsName, ["typeName"] = location.TypeName,
-                            ["hasReferencedAsObject"] = location.ReferencedAs != null });
+                            ["referencedAsName"] = location.ReferencedAsName, ["typeName"] = location.TypeName });
                     }
                 }
                 AddSources(source.Children, rows, budget, depth + 1);
                 if (budget.Truncated) return;
             }
         }
+
+        // The worker's only reads of cross-reference object links (WorkerSafetyGuard.CrossReferenceObjectReadersAllowed); the analysis
+        // tools, hmi_references and the library update edges ask through them. TIA's text decides first: a link is read only where TIA
+        // always has an object behind it, never on a member source (see AddSources). Location.ReferencedAs is not read at all.
+        // A source is asked only at the top of its walk (the queried block or type itself, or an object of a provider's top level):
+        // the nested sources of a block are its members, whose names V21 may also give bare (Bit, Bit[45]).
+        private static IEngineeringObject CrossReferenceSourceObject(SourceObject source, bool objectLevel) =>
+            objectLevel && !CrossReferenceMemberFilter.IsMemberText(source.Name) ? source.UnderlyingObject : null;
+
+        // A reference is asked unless its name is member, local, operand or element text. In every owned run the references were the
+        // blocks that use the queried object and the types it declares, and each had an object.
+        private static IEngineeringObject CrossReferenceTargetObject(ReferenceObject reference) =>
+            CrossReferenceMemberFilter.IsMemberText(reference.Name) ? null : reference.UnderlyingObject;
 
         private JObject CatalogQuery(JObject args)
         {

@@ -11,13 +11,17 @@ public sealed partial class WatchTableDispatcher(IBridgeClient native, string ar
     private readonly string root = Path.GetFullPath(artifactRoot);
     private readonly EngineeringOperationStore store = new(artifactRoot);
     private readonly SemaphoreSlim gate = new(1, 1);
+    // When the call holding the gate entered CallAsync; written only by that call, after it acquired the gate.
+    private DateTime callQueuedAtUtc;
     public async Task<JsonElement> CallAsync(string operation, object? arguments = null, CancellationToken cancellationToken = default)
     {
+        var queued = DateTime.UtcNow;
         // This gate is held for the whole native call, so a second call waits here and never reaches the bridge's own
         // queue: without a bound it waited as long as the running call (a change_apply: the long timeout). Nothing was
         // sent for a call that gives up here, as with the bridge's QueueTimeout.
         if (!await gate.WaitAsync(queueTimeout ?? Timeout.InfiniteTimeSpan, cancellationToken))
             throw new BridgeException("QueueTimeout", $"{operation} waited {(int)queueTimeout!.Value.TotalSeconds} s for the engineering worker: another engineering call is still running; nothing was sent.");
+        callQueuedAtUtc = queued;
         try
         {
             var args = JsonSerializer.SerializeToNode(arguments ?? new { }, BridgeProtocol.Json)!.AsObject();
@@ -33,7 +37,7 @@ public sealed partial class WatchTableDispatcher(IBridgeClient native, string ar
                 "watch_recover" => Element(await Recover(args, cancellationToken)),
                 "watch_reconcile_recovery" => Element(await ReconcileRecovery(args, cancellationToken)),
                 "watch_reconcile_interrupted" => Element(await ReconcileInterrupted(args, cancellationToken)),
-                "engineering_operation_status" => ReadEngineeringStatus(Text(args, "operationId")),
+                "engineering_operation_status" => await ReadEngineeringStatusAsync(Text(args, "operationId")),
                 "simulation_provision_reconcile" => Element(await ReconcileProvision(args, cancellationToken)),
                 "engineering_admission_reconcile" => Element(await ReconcileAdmission(args, cancellationToken)),
                 "qualification_watch_fixture_seed" when allowUnqualifiedDocumentEdits => await ForwardAdmitted("watch_fixture_seed", arguments, cancellationToken),

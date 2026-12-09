@@ -13,7 +13,8 @@ Both entries use the same Core executor (`RoutineExecutor`) and return the same 
 The runner only orchestrates. It adds no change kind and no worker capability, and no step can get past a gate:
 
 - safety payloads still need `--enable-safety-changes` and `safetyAcknowledged`;
-- the online kinds still need `--physical-plc-online`.
+- online access to real PLCs (`plc_physical_*`) is no change kind, so no step reaches it, and the Host refuses those
+  operations without `--physical-plc-online` for the routine verb as for the MCP server.
 
 A composite kind is one step. For example, [`drive_copy_with_technology_objects`](drives.md#copy-a-drive-with-its-technology-objects-drive_copy_with_technology_objects) copies a drive with its technology objects and rebinds their connections under its own single checkpoint, whereas a routine of `hardware_copy_device`, `to_copy` and `to_connect` steps would need the copies' paths before they exist and takes one checkpoint per step.
 

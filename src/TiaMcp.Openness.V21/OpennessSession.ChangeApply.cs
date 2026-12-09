@@ -348,14 +348,34 @@ namespace TiaMcp.Openness.V21
                 VerifyExpectedBlocksExist(change, plc);
                 return;
             }
-            // Batch members share the change id; each item's external source gets its own name.
-            string sourceName = "TiaMcp_" + change.Id + (change.BatchIndex is int index ? "_" + index.ToString("000") : "");
-            var source = MutationSources(change, plc).ExternalSources.CreateFromFile(sourceName, change.InputPath);
-            change.Stages.Add("external_source_imported");
+            // Batch members share the change id; each item's external source gets its own name. The source is removed again
+            // right after generation, also when generation fails (TemporarySourceRules).
+            string sourceName = TemporarySourceRules.Name(change.Id, change.BatchIndex);
+            // Every listing reads the composition again from the group, as GenerateSourceFile does.
+            var sources = MutationSources(change, plc);
             var group = MutationBlockGroup(change, plc);
-            if (group is PlcBlockUserGroup userGroup) source.GenerateBlocksFromSource(userGroup, GenerateBlockOption.None);
-            else source.GenerateBlocksFromSource();
+            TemporarySourceRules.Run<PlcExternalSource>(sourceName, () => sources.ExternalSources, source => source.Name, source => source.Delete(), () =>
+            {
+                var source = sources.ExternalSources.CreateFromFile(sourceName, change.InputPath);
+                change.Stages.Add("external_source_imported");
+                if (group is PlcBlockUserGroup userGroup) source.GenerateBlocksFromSource(userGroup, GenerateBlockOption.None);
+                else source.GenerateBlocksFromSource();
+            }, row => RecordTemporarySource(change, row));
             VerifyExpectedBlocksExist(change, plc);
+        }
+
+        // The row joins the change's readbacks. A batch member's rows reach the parent with their index (WriteBatchItems),
+        // which records the stage for all items; any other change records it here.
+        private static void RecordTemporarySource(EngineeringChange change, JObject row)
+        {
+            change.Readbacks.Add(row);
+            if (change.BatchIndex == null) RecordTemporarySourceStage(change);
+        }
+
+        private static void RecordTemporarySourceStage(EngineeringChange change)
+        {
+            string stage = TemporarySourceRules.Stage(change.Readbacks);
+            if (stage != null) change.Stages.Add(stage);
         }
 
         private void ApplyBlockXmlImport(EngineeringChange change)
@@ -373,7 +393,8 @@ namespace TiaMcp.Openness.V21
         // Content readback of block_import_xml after compile (an imported block is exported reliably only once it is consistent):
         // every supplied block is exported again without DocumentInfo and compared by EngineeringSources.ImportedBlockDifference.
         // Equal blocks record block_import_content_verified (readbackVerified done). A difference, or an export TIA refuses, is
-        // recorded in the readback row and leaves the milestone notRecorded; it never fails a change that TIA imported and compiled.
+        // recorded in the readback row; the milestone then reports differs or exportFailed with the block and the first difference
+        // (ChangeMilestoneRules). It never fails a change that TIA imported and compiled.
         private void ReadBackImportedBlocks(EngineeringChange change)
         {
             var plc = SelectPlc(change.Selector);
@@ -395,6 +416,8 @@ namespace TiaMcp.Openness.V21
                     string difference = exported == null ? "The export holds no block." : EngineeringSources.ImportedBlockDifference(supplied[index], exported);
                     row["equal"] = difference == null;
                     if (difference != null) row["firstDifference"] = difference;
+                    var notKept = exported == null ? Array.Empty<string>() : EngineeringSources.InformativeCommentsNotKept(supplied[index], exported);
+                    if (notKept.Length > 0) row["informativeCommentsNotKept"] = new JArray(notKept);
                 }
                 catch (Exception error) when (error is EngineeringException || error is IOException || error is System.Xml.XmlException || error is BridgeException)
                 {
@@ -404,8 +427,8 @@ namespace TiaMcp.Openness.V21
                 equal &= row.Value<bool>("equal");
                 rows.Add(row);
             }
-            change.Readbacks.Add(new JObject { ["role"] = "block-import-content", ["blocks"] = rows, ["equal"] = equal,
-                ["rule"] = "Export provenance (DocumentInfo), empty multilingual texts, formatting, attribute order and ID numbering are ignored; everything else must be equal." });
+            change.Readbacks.Add(new JObject { ["role"] = ChangeMilestoneRules.ContentReadbackRole, ["blocks"] = rows, ["equal"] = equal,
+                ["rule"] = "Export provenance (DocumentInfo), empty multilingual texts, comments of Informative interface members (an OB's start information, whose comment TIA does not import; informativeCommentsNotKept names them), formatting, attribute order and ID numbering are ignored; everything else must be equal." });
             if (equal) change.Stages.Add("block_import_content_verified");
             WriteChangeJournal(change);
         }
@@ -413,10 +436,16 @@ namespace TiaMcp.Openness.V21
         private void ApplyTypeSourceUpsert(EngineeringChange change)
         {
             var plc = SelectPlc(change.Selector);
-            var source = MutationSources(change, plc).ExternalSources.CreateFromFile("TiaMcp_" + change.Id, change.InputPath);
+            string sourceName = TemporarySourceRules.Name(change.Id, null);
+            var sources = MutationSources(change, plc);
             var group = MutationTypeGroup(change, plc);
-            if (group is PlcTypeUserGroup userGroup) source.GenerateBlocksFromSource(userGroup, GenerateBlockOption.None);
-            else source.GenerateBlocksFromSource();
+            TemporarySourceRules.Run<PlcExternalSource>(sourceName, () => sources.ExternalSources, source => source.Name, source => source.Delete(), () =>
+            {
+                var source = sources.ExternalSources.CreateFromFile(sourceName, change.InputPath);
+                change.Stages.Add("external_source_imported");
+                if (group is PlcTypeUserGroup userGroup) source.GenerateBlocksFromSource(userGroup, GenerateBlockOption.None);
+                else source.GenerateBlocksFromSource();
+            }, row => RecordTemporarySource(change, row));
             VerifyExpectedTypesExist(change, plc);
         }
 

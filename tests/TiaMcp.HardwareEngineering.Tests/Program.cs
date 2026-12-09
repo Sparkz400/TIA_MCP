@@ -692,6 +692,7 @@ count += DriveMotorDataChecks.Run();
 count += TechnologyCopyChecks.Run();
 count += TechnologyConnectionChecks.Run();
 count += DriveActivationChecks.Run();
+count += DriveOnlineChecks.Run();
 count += DriveSafetyChecksumChecks.Run();
 count += DeviceCopyChecks.Run();
 count += DriveTechnologyCopyChecks.Run();

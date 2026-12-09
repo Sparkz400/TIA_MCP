@@ -786,17 +786,20 @@ namespace TiaMcp.Openness.V21
                 ["allRequiredUsesProven"] = true, ["completeReferenceGraphClaimed"] = false, ["nativeCleanupDisabled"] = false, ["runtimeReachabilityClaimed"] = false };
         }
 
+        // Each query is on one block or type: the source at the top is that object, and the nested sources are its members, whose
+        // engineering object is never asked for (CrossReferenceSourceObject). They add no edge, as TIA gave them no object in every
+        // owned run; a missing edge can only refuse the update, never let it delete a used object.
         private static void AddLibraryUpdateReferenceEdges(IEnumerable<SourceObject> sources, Dictionary<IEngineeringObject, string> paths, HashSet<string> changedCallers, List<LibraryReferenceEdge> edges, HashSet<string> edgeKeys, ScanBudget budget, int depth)
         {
             if (depth > 64) { budget.Truncated = true; return; }
             foreach (var source in sources)
             {
                 if (!budget.Take()) return;
-                string from = LibraryReferenceOwnerPath(source.UnderlyingObject, paths);
+                string from = LibraryReferenceOwnerPath(CrossReferenceSourceObject(source, depth == 0), paths);
                 foreach (var reference in source.References)
                 {
                     if (!budget.Take()) return;
-                    string to = LibraryReferenceOwnerPath(reference.UnderlyingObject, paths);
+                    string to = LibraryReferenceOwnerPath(CrossReferenceTargetObject(reference), paths);
                     foreach (var location in reference.Locations)
                     {
                         if (!budget.Take()) return;

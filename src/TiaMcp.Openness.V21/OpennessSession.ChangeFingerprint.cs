@@ -61,6 +61,13 @@ namespace TiaMcp.Openness.V21
             return new FingerprintSaveState(_processId, project.Path?.FullName, saved.ToString("O") + "|" + saved.Kind, project.IsModified);
         }
 
+        // For the reuse rules: an unreadable save state is no state, and every rule then reads again.
+        private FingerprintSaveState ReadSaveState(Project project)
+        {
+            try { return ProjectSaveState(project); }
+            catch (Exception error) when (!(error is OutOfMemoryException)) { return null; }
+        }
+
         private static bool HasSafetySignatureCoverage(JObject safetyState)
         {
             var safetySignatures = safetyState["signatures"] as JArray;

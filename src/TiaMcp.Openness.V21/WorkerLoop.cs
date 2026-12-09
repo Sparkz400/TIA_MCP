@@ -30,6 +30,7 @@ namespace TiaMcp.Openness.V21
                     {
                         string line = ReadBoundedLine(reader);
                         if (line == null) { writer.PeerEofReceived = true; break; }
+                        RequestReadUtc = DateTime.UtcNow;
                         JObject response;
                         string id = null, operation = null;
                         try
@@ -54,20 +55,34 @@ namespace TiaMcp.Openness.V21
                         // TIA caps live Openness object instances per Portal (500,000); proxies release them only when
                         // finalized, so large library walks accumulated until EngineeringOutOfMemoryException (scale run).
                         // Only the calls that cannot have created many proxies skip it, and never more than a few in a row.
-                        if (ShouldCollect(operation, ref lightSinceCollect)) { GC.Collect(); GC.WaitForPendingFinalizers(); GC.Collect(); }
+                        if (ShouldCollect(operation, ref lightSinceCollect))
+                        {
+                            var clock = System.Diagnostics.Stopwatch.StartNew();
+                            GC.Collect(); GC.WaitForPendingFinalizers(); GC.Collect();
+                            LastCollectOperation = operation; LastCollectMilliseconds = clock.ElapsedMilliseconds;
+                        }
                     }
                 }
             }
             return 0;
         }
 
+        /// <summary>When the request being executed was read; admission timings measure the Host's share against it.</summary>
+        internal static DateTime RequestReadUtc = DateTime.UtcNow;
+        /// <summary>The last collection after an operation, which delays reading the next request (change phase worker-queue).</summary>
+        internal static string LastCollectOperation;
+        internal static long LastCollectMilliseconds;
+
         // Status-style calls read a few objects at most; collecting after each of them only delays the next real request.
         private static readonly HashSet<string> LightOperations = new HashSet<string>(StringComparer.Ordinal) { "bridge_info", "session_status", "discover", "change_status" };
         internal const int LightOperationsPerCollect = 10;
 
         // Collect after every operation except a run of light ones; the counter makes sure a collect still happens regularly.
+        // A successful mutation_begin is followed by mutation_dispatch or mutation_end, both collected after (after a refused one,
+        // the next collected operation does it), so its own collection would only delay the dispatch while the Host and the exclusive-access lease wait.
         internal static bool ShouldCollect(string operation, ref int lightSinceCollect)
         {
+            if (operation == "mutation_begin") return false;
             if (operation != null && LightOperations.Contains(operation) && lightSinceCollect < LightOperationsPerCollect) { lightSinceCollect++; return false; }
             lightSinceCollect = 0;
             return true;

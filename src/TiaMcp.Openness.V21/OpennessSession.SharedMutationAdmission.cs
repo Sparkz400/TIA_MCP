@@ -37,12 +37,16 @@ namespace TiaMcp.Openness.V21
             var arguments = args["arguments"] as JObject ?? throw new BridgeException("InvalidRequest", "Exact mutation arguments are required.");
             _sharedMutationOperation = operation; _sharedMutationArguments = (JObject)arguments.DeepClone();
             _sharedMutationToken = Guid.NewGuid().ToString("N"); _sharedMutationDispatched = false; _sharedMutationDestinations.Clear();
+            DateTime received = WorkerLoop.RequestReadUtc;
             try
             {
-                _sharedMutationLease = _portal.ExclusiveAccess("TIA MCP: shared resource admission " + operation);
+                var timed = AdmissionTimedChange(operation, arguments);
+                if (timed != null) RecordHostQueue(timed, args["host"] as JObject, received);
+                TimeChangePhase(timed, "admission-exclusive-access", () => _sharedMutationLease = _portal.ExclusiveAccess("TIA MCP: shared resource admission " + operation));
                 if (operation == "change_apply" && _changes.TryGetValue(arguments.Value<string>("changeId") ?? "", out var observedChange)
                     && observedChange.Kind == "hmi_classic_screen_edit") _hmiLeaseObservations = new TiaMcp.Model.HmiLeaseObservations();
                 _sharedMutationScope = SharedMutationResolve();
+                _sharedMutationBegunUtc = DateTime.UtcNow;
                 var begun = new JObject { ["leaseToken"] = _sharedMutationToken, ["scope"] = _sharedMutationScope.DeepClone(),
                     ["nativeDispatched"] = false, ["nativeQualified"] = false };
                 // Public slots only; the Host validates each reference against its vault binding before admission.
@@ -59,6 +63,10 @@ namespace TiaMcp.Openness.V21
             if (_sharedMutationDispatched) throw new BridgeException("OutcomeUnknown", "This lease has already attempted dispatch; it cannot be replayed.");
             if (args.Value<string>("scopeSha256") != _sharedMutationScope.Value<string>("scopeSha256"))
                 throw new BridgeException("StaleMutationScope", "Dispatch does not bind the admitted native scope.");
+            // The Host's durable admission record and both pipe transfers: from this worker's begin reply to reading the dispatch.
+            if (AdmissionTimedChange(_sharedMutationOperation, _sharedMutationArguments) is EngineeringChange timed && _sharedMutationBegunUtc is DateTime begun)
+                RecordChangePhase(timed, "admission-record", begun, Math.Max(0L, (long)(WorkerLoop.RequestReadUtc - begun).TotalMilliseconds), "completed",
+                    new JObject { ["hostSentAtUtc"] = (args["host"] as JObject)?["sentAtUtc"]?.DeepClone() });
             var fresh = SharedMutationResolve();
             if (!JToken.DeepEquals(fresh, _sharedMutationScope)) throw new BridgeException("StaleMutationScope", "Native resources or prepared content changed before dispatch.");
             if (_sharedMutationOperation == "component_window_step") ComponentWindowAuthorizeDispatch(args);
@@ -104,7 +112,7 @@ namespace TiaMcp.Openness.V21
         private void SharedMutationRelease()
         {
             var lease = _sharedMutationLease; _sharedMutationLease = null; _sharedMutationToken = null;
-            _hmiLeaseObservations = null;
+            _hmiLeaseObservations = null; _leaseOfflineProject = null; _sharedMutationBegunUtc = null;
             _sharedMutationArguments = null; _sharedMutationScope = null; _sharedMutationOperation = null;
             _sharedMutationDispatched = false; _sharedMutationDestinations.Clear(); ClearRoutedCredentials(); lease?.Dispose();
         }
@@ -125,7 +133,44 @@ namespace TiaMcp.Openness.V21
             public void Dispose() { owner._hmiLeaseObservations = null; native.Dispose(); }
         }
         private T HmiLeaseRead<T>(string key, Func<T> read) => _hmiLeaseObservations == null ? read() : _hmiLeaseObservations.Get(key, read);
+        private T HmiLeaseTopology<T>(string key, Func<T> read, Func<T, bool> alive) where T : class
+            => _hmiLeaseObservations == null ? read() : _hmiLeaseObservations.Topology(key, read, alive);
         private void InvalidateHmiObservations() => _hmiLeaseObservations?.Invalidate();
+
+        // mutation_begin walks every device item to prove the project offline. Its own dispatch and the apply that dispatch starts
+        // reuse that proof instead of walking twice more: while the lease is held the worker accepts only mutation_dispatch and
+        // mutation_end, ExclusiveAccess blocks the TIA editor, and between begin and dispatch the Host only writes its admission
+        // record. The apply consumes the proof; any later check in it walks again. Each check is timed (<prefix>-offline-check).
+        private string _leaseOfflineProject;
+        private DateTime? _sharedMutationBegunUtc;
+        private void EnsureAdmittedProjectOffline(Project project, EngineeringChange timed, string prefix)
+        {
+            string path = project.Path?.FullName;
+            bool reuse = _sharedMutationLease != null && _sharedMutationScope != null && path != null && project.IsPrimary
+                && string.Equals(_leaseOfflineProject, path, StringComparison.OrdinalIgnoreCase);
+            TimeChangePhase(timed, prefix + "-offline-check", () => { if (!reuse) EnsureProjectOffline(project); return true; },
+                new JObject { ["reusedAdmissionProof"] = reuse });
+            if (_sharedMutationLease != null && path != null) _leaseOfflineProject = path;
+        }
+
+        // Admission timings are kept for prepared engineering change_apply calls only, in memory until the apply's first progress write.
+        private EngineeringChange AdmissionTimedChange(string operation, JObject arguments)
+        {
+            string id = operation == "change_apply" ? arguments?["changeId"]?.Type == JTokenType.String ? arguments.Value<string>("changeId") : null : null;
+            return id != null && !id.StartsWith("lib-", StringComparison.Ordinal) && _changes.TryGetValue(id, out var change) && change.State == "prepared" ? change : null;
+        }
+
+        // The Host's own share before this worker read mutation_begin (host.queuedAtUtc/sentAtUtc): its dispatcher queue, and the
+        // wait until this worker read the request, which includes the collection after the worker's previous operation.
+        private static void RecordHostQueue(EngineeringChange change, JObject host, DateTime received)
+        {
+            if (!DateTime.TryParse(host?.Value<string>("queuedAtUtc"), null, System.Globalization.DateTimeStyles.RoundtripKind, out var queued)
+                || !DateTime.TryParse(host?.Value<string>("sentAtUtc"), null, System.Globalization.DateTimeStyles.RoundtripKind, out var sent)) return;
+            queued = queued.ToUniversalTime(); sent = sent.ToUniversalTime();
+            RecordChangePhase(change, "host-queue", queued, Math.Max(0L, (long)(sent - queued).TotalMilliseconds));
+            RecordChangePhase(change, "worker-queue", sent, Math.Max(0L, (long)(received - sent).TotalMilliseconds), "completed",
+                new JObject { ["previousOperation"] = WorkerLoop.LastCollectOperation, ["previousCollectMilliseconds"] = WorkerLoop.LastCollectMilliseconds });
+        }
 
         private string SharedMutationPlannedDestination(string role, Func<string> legacyFactory)
         {
@@ -265,9 +310,13 @@ namespace TiaMcp.Openness.V21
                         bool returnedApply = operation == "change_apply" && change.IdempotencyKey == ChangeText(args, "idempotencyKey", 128) && ChangeMilestoneRules.IsResolvedOutcome(change.State);
                         if (operation == "change_apply" && change.IdempotencyKey != null && !returnedApply)
                             throw new BridgeException("RecoveryRequired", "The earlier engineering attempt cannot be replayed with this key/state.");
-                        var project = ProjectForChange(change); EnsureProjectOffline(project);
+                        // Timed into the change (never into this hashed scope): begin as admission-*, dispatch as dispatch-*.
+                        var timed = operation == "change_apply" && change.State == "prepared" ? change : null;
+                        string timing = _sharedMutationScope == null ? "admission" : "dispatch";
+                        var project = ProjectForChange(change); EnsureAdmittedProjectOffline(project, timed, timing);
                         add("project", project.Path.FullName, operation == "change_apply" ? "checkpointMutationCompileSave" : "preserveAndRecover");
-                        observation["fingerprint"] = EngineeringFingerprint(change, project); observation["previewHash"] = change.PreviewHash; observation["idempotentReadback"] = returnedApply;
+                        observation["fingerprint"] = TimeChangePhase(timed, timing + "-fingerprint", () => EngineeringFingerprint(change, project));
+                        observation["previewHash"] = change.PreviewHash; observation["idempotentReadback"] = returnedApply;
                         string expected = operation == "change_apply" ? change.BaseFingerprint : change.AfterFingerprint;
                         // A scoped tag restore checks every captured table itself and never replaces the project (#218).
                         bool scopedRestore = operation == "change_restore" && change.Kind == TagTableImportRules.Kind;

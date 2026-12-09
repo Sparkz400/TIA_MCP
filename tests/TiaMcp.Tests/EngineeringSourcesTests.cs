@@ -398,6 +398,48 @@ namespace TiaMcp.Tests
             return Task.CompletedTask;
         }
 
+        // The native pairs of 8 December 2026 (fixtures/block-import-readback): TIA keeps no comment of an Informative OB member through
+        // Blocks.Import, neither its own text (ob-main-scl) nor a changed one (ob-lad-probe), but keeps an ordinary member's comment.
+        internal static Task ImportedBlockReadbackIgnoresInformativeMemberComments()
+        {
+            string? directory = null;
+            for (var current = new DirectoryInfo(AppContext.BaseDirectory); current != null && directory == null; current = current.Parent)
+            {
+                string path = Path.Combine(current.FullName, "fixtures", "block-import-readback");
+                if (Directory.Exists(path)) directory = path;
+            }
+            XElement Block(string name) => EngineeringSources.ReadXml(File.ReadAllText(Path.Combine(directory ?? throw new InvalidOperationException("Block import readback fixtures are missing."), name)))
+                .Root!.Elements().First(e => e.Name.LocalName.StartsWith("SW.Blocks.", StringComparison.Ordinal));
+            foreach (string pair in new[] { "ob-main-scl", "ob-lad-probe" })
+            {
+                XElement supplied = Block(pair + ".supplied.xml"), exported = Block(pair + ".exported.xml");
+                Check.Equal(null, EngineeringSources.ImportedBlockDifference(supplied, exported));
+                Check.Equal("Initial_Call,Remanence", string.Join(",", EngineeringSources.InformativeCommentsNotKept(supplied, exported)));
+                // A block compared with itself keeps every comment, so none is named.
+                Check.Equal(0, EngineeringSources.InformativeCommentsNotKept(supplied, supplied).Length);
+            }
+            XNamespace sections = "http://www.siemens.com/automation/Openness/SW/Interface/v5";
+            var ladSupplied = Block("ob-lad-probe.supplied.xml");
+            var ladExported = Block("ob-lad-probe.exported.xml");
+            // The ordinary member's comment still counts: losing it, or changing its text, is a difference.
+            Check.Equal("Probe control comment", ladExported.Descendants(sections + "Member").Single(m => (string?)m.Attribute("Name") == "probeTemp").Value.Trim());
+            var lost = new XElement(ladExported);
+            lost.Descendants(sections + "Member").Single(m => (string?)m.Attribute("Name") == "probeTemp").Elements(sections + "Comment").Remove();
+            string? difference = EngineeringSources.ImportedBlockDifference(ladSupplied, lost);
+            Check.Equal(true, difference != null && difference.Contains("/Section[1]/Member[0]: 1 child elements supplied, 0 exported", StringComparison.Ordinal));
+            var changed = new XElement(ladExported);
+            changed.Descendants(sections + "MultiLanguageText").Single(t => t.Value == "Probe control comment").Value = "Other text";
+            Check.Equal(true, EngineeringSources.ImportedBlockDifference(ladSupplied, changed) != null);
+            // Only Informative members are exempt: the same comment loss on a member without the attribute is reported.
+            var plain = new XElement(ladSupplied);
+            foreach (var member in plain.Descendants(sections + "Member").Where(m => (string?)m.Attribute("Informative") == "true")) member.SetAttributeValue("Informative", null);
+            var plainExported = new XElement(ladExported);
+            foreach (var member in plainExported.Descendants(sections + "Member").Where(m => (string?)m.Attribute("Informative") == "true")) member.SetAttributeValue("Informative", null);
+            Check.Equal(true, EngineeringSources.ImportedBlockDifference(plain, plainExported) != null);
+            Check.Equal(0, EngineeringSources.InformativeCommentsNotKept(plain, plainExported).Length);
+            return Task.CompletedTask;
+        }
+
         internal static async Task GraphicalFragmentsUseNativeDefaultNamespace()
         {
             var document = DecoratedGraphicalDocument("LAD");

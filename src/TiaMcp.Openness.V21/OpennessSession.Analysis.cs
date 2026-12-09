@@ -212,24 +212,26 @@ namespace TiaMcp.Openness.V21
             return analysis;
         }
 
+        // A nested source is part of the source above it (the members of a DB below the DB), and its engineering object is never asked
+        // for (CrossReferenceSourceObject). So member sources carry no object and no owner block, as TIA gave them none in every owned run.
         private static void AddAnalysisSources(IEnumerable<SourceObject> sources, NativeAnalysis analysis, int depth)
         {
             if (depth > 64) { analysis.Budget.Truncated = true; return; }
             foreach (var source in sources)
             {
                 if (!analysis.Budget.Take()) return;
-                var from = NativeIdentity(source.Name, source.Path, source.Address, source.Device, source.TypeName, source.UnderlyingObject, analysis);
+                var from = NativeIdentity(source.Name, source.Path, source.Address, source.Device, source.TypeName, CrossReferenceSourceObject(source, depth == 0), analysis);
                 foreach (var target in source.References)
                 {
                     if (!analysis.Budget.Take()) return;
-                    var to = NativeIdentity(target.Name, target.Path, target.Address, target.Device, target.TypeName, target.UnderlyingObject, analysis);
+                    var to = NativeIdentity(target.Name, target.Path, target.Address, target.Device, target.TypeName, CrossReferenceTargetObject(target), analysis);
                     foreach (var location in target.Locations)
                     {
                         if (!analysis.Budget.Take()) return;
                         var reference = new NativeReference { Id = "xref-" + analysis.References.Count.ToString(CultureInfo.InvariantCulture),
                             Source = from, Target = to, Access = location.Access, Relation = location.ReferenceType,
                             Location = location.ReferenceLocation, LocationName = location.Name, LocationAddress = location.Address,
-                            ReferencedAsName = location.ReferencedAsName, HasReferencedAsObject = location.ReferencedAs != null };
+                            ReferencedAsName = location.ReferencedAsName };
                         int direction = OfflineEvidence.DependencyDirection(reference.Relation.ToString());
                         if (direction > 0)
                         { reference.Actor = from; reference.Subject = to; }
@@ -300,8 +302,7 @@ namespace TiaMcp.Openness.V21
         { ["id"] = reference.Id, ["source"] = IdentityJson(reference.Source), ["target"] = IdentityJson(reference.Target),
             ["access"] = reference.Access.ToString(), ["referenceType"] = reference.Relation.ToString(),
             ["referenceLocation"] = reference.Location, ["locationName"] = reference.LocationName, ["locationAddress"] = reference.LocationAddress,
-            ["referencedAsName"] = reference.ReferencedAsName, ["hasReferencedAsObject"] = reference.HasReferencedAsObject,
-            ["directionResolved"] = reference.Actor != null };
+            ["referencedAsName"] = reference.ReferencedAsName, ["directionResolved"] = reference.Actor != null };
 
         private static bool IsNativeCall(Access access) => OfflineEvidence.IsCallAccess(access.ToString());
         private static bool IsNativeRead(Access access) => OfflineEvidence.IsReadAccess(access.ToString());
@@ -428,7 +429,6 @@ namespace TiaMcp.Openness.V21
         private sealed class NativeReference
         {
             internal string Id, Location, LocationName, LocationAddress, ReferencedAsName;
-            internal bool HasReferencedAsObject;
             internal AnalysisIdentity Source, Target, Actor, Subject;
             internal Access Access;
             internal ReferenceType Relation;

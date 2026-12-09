@@ -5,6 +5,27 @@ Dated delivery notes, newest first. Until 28 October 2026 they were the body of
 banners of the [documentation index](../README.md). Each entry keeps the counts
 and catalog version of its day; [STATUS](../STATUS.md) has the current ones.
 
+## 9 December 2026
+
+**Online access boundary removed:** the maintainer removed the project boundary that kept physical download, upload,
+going online and online drive writes out of the MCP. The safety and scope statements of README, SECURITY, STATUS, the
+wiki and [real PLCs](../reference/physical-plc-online.md) now describe online access as in scope behind off-by-default
+Host options, with explicit target identity, per-call acknowledgements, no logins or passwords and worker-owned TIA only.
+The Host refuses `plc_physical_*` without `--physical-plc-online` before the worker (`PhysicalOnlineGate`), the three
+online `plc_physical_*` operations take the long deadline, and a failed connection reports when TIA raised no online
+challenge. Offline tests only; bench qualification (B05) stays open
+([TODO](../TODO.md#online-access-to-real-plcs-and-drives-9-december)).
+
+**Online drive read (SD-06):** `drive_online_targets` and `drive_online_read` read named parameters of a real SINAMICS
+drive online behind the new `--physical-drive-online` Host option, gated in the Host like the real-PLC tools and
+separate from them ([real drives](../reference/physical-drive-online.md)). Fake-bridge and rules tests only.
+
+**Online drive writes (SD-07):** `drive_online_parameter_set`, `drive_online_activation_set`, `drive_online_ram_to_rom`,
+`drive_online_download` and `drive_online_upload` behind the same option. Writes name the expected current value, are
+sent once and read back, and are never retried or restored; RAM-to-ROM is its own call, and the worker's IL guard allows
+it and the parameter upload from one operation each and refuses a factory reset or an online security read. Safety
+Integrated, reset and save parameters are never written online. Fake-bridge, rules and IL-guard tests only.
+
 ## 26 November 2026
 
 **Quality pass (evening):** CA1822 (non-public members), CA1825 and CA1310 are build errors; `src/TiaMcp.Core` and

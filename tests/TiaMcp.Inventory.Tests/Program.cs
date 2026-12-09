@@ -756,11 +756,15 @@ Directory.Delete(link);
 // current-user vault created under the output directory, never the user's own vault.
 int beforeWrappers = checks;
 await PhysicalPlcToolChecks.Run(Check, Path.Combine(output, "physical-plc-host"));
+await PhysicalDriveToolChecks.Run(Check, Path.Combine(output, "physical-drive-host"));
 int afterPhysical = checks;
 await UnifiedRuntimeToolChecks.Run(Check, Path.Combine(output, "unified-vaults"));
 int afterUnified = checks;
 await WrapperToolChecks.Run(Check, Path.Combine(output, "wrapper-host"));
 Console.WriteLine($"PASS Host tool wrappers: {afterPhysical - beforeWrappers} plc_physical_*, {afterUnified - afterPhysical} runtime_unified_*, {checks - afterUnified} composite/drive checks.");
+int beforeMemory = checks;
+await MemoryWriterChecks.Run(Check, Path.Combine(output, "memory-writers"));
+Console.WriteLine($"PASS plc_tag_usage scope=memory: {checks - beforeMemory} checks over native V21 exports and hand-written cases.");
 int beforeDiscovery = checks;
 await OpennessDiscoveryChecks.Run(Check, Path.Combine(output, "openness-discovery"));
 Console.WriteLine($"PASS Openness discovery and object schema tools: {checks - beforeDiscovery} checks.");

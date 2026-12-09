@@ -24,7 +24,7 @@ The engineering worker and its TIA connection are reused across tool calls. Star
 
 ## Changes are recoverable, not transactional
 
-Native changes follow **prepare → preview → checkpoint → apply → verify**. A change can partially fail across Siemens calls; recovery uses its checkpoint and journal. The public simulation workflow works only on adapter-owned simulator instances: it can download a changed program online, set virtual time and inject interrupts there, but it does not expose physical PLC download, force or CPU control.
+Native changes follow **prepare → preview → checkpoint → apply → verify**. A change can partially fail across Siemens calls; recovery uses its checkpoint and journal. The public simulation workflow works only on adapter-owned simulator instances: it can download a changed program online, set virtual time and inject interrupts there. Online access to real PLCs (compare, station upload, download) is a separate route outside this workflow, because a change needs an offline project: it is off unless the Host is started with `--physical-plc-online`, which the Host checks before any such call reaches the worker ([real PLCs](https://github.com/Sparkz400/TIA_MCP/blob/main/docs/reference/physical-plc-online.md)); online access to real drives likewise needs `--physical-drive-online` ([real drives](https://github.com/Sparkz400/TIA_MCP/blob/main/docs/reference/physical-drive-online.md)). Force and CPU mode control are not exposed.
 
 A requested compile runs before and after the mutation over the same scope, so
 findings that were already in the project, such as another device's errors, are
@@ -80,6 +80,12 @@ covers the owned two-screen RT Advanced fixture, including native rollback,
 lost-response reconciliation and fresh reopen. Profile-wide and runtime
 qualification remain unverified.
 
+Within one mutation lease the worker checks once that the project is offline and keeps
+the HMI target's location; screen contents are read again after every compile, import
+and save. With `--enable-fingerprint-reuse` a screen edit also reuses the caller's
+capture, the previous final compile and the prepared capture while the project stays in
+one saved state ([where a screen change spends its time](https://github.com/Sparkz400/TIA_MCP/blob/main/docs/guides/hmi-engineering.md#where-a-screen-change-spends-its-time)).
+
 Batch reconciliation now requires a receipt for every member, and captured
 artifact reads reject symbolic links and junctions. The
 [workflow guide](https://github.com/Sparkz400/TIA_MCP/blob/main/docs/guides/hmi-engineering.md#capture-composition-and-batching)
@@ -90,6 +96,9 @@ prototypes. Composition supports blank layers, typed faceplate/navigation
 constants, multilingual captions and approximate previews. Compiler diagnostics
 and terminal progress are handled separately from unknown execution outcomes.
 See the [area workflow and evidence limits](https://github.com/Sparkz400/TIA_MCP/blob/main/docs/guides/hmi-engineering.md#area-authoring-and-previews).
+A `station` layout spec builds a whole device view from captured prototypes, bound
+to members of one captured structured tag; see
+[station views](https://github.com/Sparkz400/TIA_MCP/blob/main/docs/guides/hmi-engineering.md#station-views-from-a-layout-spec).
 The [4 November verification record](https://github.com/Sparkz400/TIA_MCP/blob/main/docs/verification/classic-screen-smoothing-20261104.md)
 separates synthetic/Host validation from the outstanding native regression run.
 

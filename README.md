@@ -1,19 +1,27 @@
 # TIA MCP
 
-![TIA MCP — Inspect. Preview. Change. Verify. MCP tooling for offline TIA Portal projects.](docs/assets/tia-mcp-banner.svg)
+![TIA MCP — Inspect. Preview. Change. Verify. MCP tooling for TIA Portal projects.](docs/assets/tia-mcp-banner.svg)
 
 [![Python and .NET validation](https://github.com/Sparkz400/TIA_MCP/actions/workflows/offline.yml/badge.svg?branch=main)](https://github.com/Sparkz400/TIA_MCP/actions/workflows/offline.yml)
 [![Explorer validation](https://github.com/Sparkz400/TIA_MCP/actions/workflows/playwright.yml/badge.svg?branch=main)](https://github.com/Sparkz400/TIA_MCP/actions/workflows/playwright.yml)
 
 A Windows MCP server that lets an MCP client inspect and make recoverable changes
-to offline **TIA Portal V21** projects, with simulation through **PLCSIM Advanced V8**.
+to offline **TIA Portal V21** projects, with simulation through **PLCSIM Advanced V8**
+and, behind an off-by-default Host option, online access to real PLCs.
 A .NET 10 host connects to isolated .NET Framework 4.8 workers. Siemens assemblies
 are loaded from your installed products and are not redistributed.
 
 > **Status and safety:** pre-1.0 and under active development. Offline tooling is
 > validated in CI; live TIA Portal and PLCSIM runtime qualification is incomplete
-> (see [Current status](docs/STATUS.md)). Use it only with offline projects, copies,
-> scratch projects and simulators you own, never with production PLCs or plants.
+> (see [Current status](docs/STATUS.md)). Engineering changes act on offline projects
+> and can be recovered from their checkpoints. Online access to a real PLC is off
+> unless the Host is started with `--physical-plc-online`: it acts on the machine at
+> once, cannot be undone from a project checkpoint and is not yet qualified on
+> physical hardware. Whoever enables it is responsible for that machine and confirms
+> a safe state before each call that changes it ([real PLCs](docs/reference/physical-plc-online.md)).
+> Online access to real drives has its own option, `--physical-drive-online`, off by
+> default; it admits online parameter writes, RAM-to-ROM, download and upload as well as
+> reads, with the same responsibility ([real drives](docs/reference/physical-drive-online.md)).
 > Independent project, not affiliated with Siemens ([trademarks](#license)).
 
 [Documentation](docs/README.md) · [Wiki](https://github.com/Sparkz400/TIA_MCP/wiki) ·
@@ -91,7 +99,8 @@ Every Host option, its default and range are listed under
 
 For a portable Windows package, run `./scripts/Package.ps1 -Offline`. This builds
 only the Host and portable libraries, creates a ZIP with hashes and dependency
-notices, and writes an external MCP configuration beside the bundle. The portable
+notices, and writes an external MCP configuration beside the bundle, all under
+`artifacts/releases` unless `-OutputRoot` names another folder. The portable
 binary always disables native workers, including direct launches. It requires the
 .NET 10 ASP.NET Core shared runtime; Git is separately installed and optional.
 See [portable deployment and validation](docs/guides/deployment.md#portable-package-without-siemens)
@@ -205,10 +214,17 @@ separate claims. Consult [current status](docs/STATUS.md), the
 Changes can partially fail and require recovery from their checkpoint; they are
 not transactions across Siemens calls. The simulation workflow operates on
 adapter-owned simulator instances. Online access to real PLCs (compare, station
-upload, download) exists only behind the off-by-default `--physical-plc-online`
-Host option, is not qualified on physical hardware and never answers logins or
-passwords; force and CPU mode control are not exposed
-([real PLCs](docs/reference/physical-plc-online.md)). Alarms of a WinCC Unified PC
+upload, download) is off by default: without `--physical-plc-online` the Host
+neither registers these tools nor sends their operations to the worker, and the
+worker refuses them as well. With it, every call runs in a worker-owned TIA
+instance, names its route and the PLC's expected address, and needs explicit
+acknowledgements for anything that changes the PLC; logins and passwords are never
+answered, and force and CPU mode control are not exposed. These tools are not yet
+qualified on physical hardware ([real PLCs](docs/reference/physical-plc-online.md)). Online reads of real
+SINAMICS drives (reads, parameter writes against their expected values, activation, RAM-to-ROM as its own call,
+download and upload) are gated the same way by their own option, `--physical-drive-online`, with the drive's device
+name, route and address named in every call; Safety Integrated parameters are never written online
+([real drives](docs/reference/physical-drive-online.md)). Alarms of a WinCC Unified PC
 Runtime can be read, and acknowledged only on a runtime on the same PC after an
 explicit acknowledgement ([Unified alarms](docs/reference/unified-runtime-alarms.md));
 nothing else is written to an HMI runtime. Keep project exports and credentials private.

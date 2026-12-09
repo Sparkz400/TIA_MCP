@@ -98,6 +98,52 @@ namespace TiaMcp.Openness.V21
         }
 
         internal static int CurrentId(TiaPortal portal) => portal.GetCurrentProcess().Id;
+
+        /// <summary>The executable path and installed TIA products of one Portal (at most limit products, each with at most limit
+        /// options), copied by index into plain views, or null when the process is gone. A failed product read keeps the path and
+        /// sets ProductsError.</summary>
+        internal static PortalSoftwareInfo InstalledSoftware(int processId, int limit)
+        {
+            var processes = TiaPortal.GetProcesses();
+            for (int i = 0; i < processes.Count; i++)
+            {
+                var process = processes[i];
+                if (process.Id != processId) continue;
+                var info = new PortalSoftwareInfo { ExecutablePath = process.Path?.FullName };
+                try
+                {
+                    var installed = process.InstalledSoftware;
+                    for (int p = 0; installed != null && p < installed.Count && info.Products.Count < limit; p++)
+                        info.Products.Add(Product(installed[p], limit));
+                }
+                catch (Exception error) { info.ProductsError = error.Message; }
+                return info;
+            }
+            return null;
+        }
+
+        private static PortalProductView Product(TiaPortalProduct product, int limit)
+        {
+            var view = new PortalProductView { Name = product.Name, Version = product.Version };
+            var options = product.Options;
+            for (int i = 0; options != null && i < options.Count && view.Options.Count < limit; i++)
+                view.Options.Add(new PortalProductView { Name = options[i].Name, Version = options[i].Version });
+            return view;
+        }
+    }
+
+    internal sealed class PortalSoftwareInfo
+    {
+        internal string ExecutablePath;
+        internal readonly List<PortalProductView> Products = new List<PortalProductView>();
+        internal string ProductsError;
+    }
+
+    internal sealed class PortalProductView
+    {
+        internal string Name;
+        internal string Version;
+        internal readonly List<PortalProductView> Options = new List<PortalProductView>();
     }
 
     internal sealed class PortalProcessInfo
