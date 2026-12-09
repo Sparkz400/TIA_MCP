@@ -705,6 +705,40 @@ records; they were not re-run on those days.
   `OnlineDriveObject.AdvancedParameters` property) as part of the Startdrive object model, saying which parameters
   it holds, which drive object types and states (offline, online) support it and whether writes through it are
   supported.
+### G-019: Export a drive's user-defined parameter list or a drive comparison as a file
+
+- **Status:** open
+- **Area:** Drives
+- **Found:** 2026-12-09, TIA Portal V21 Update 3 with Startdrive V21, `Siemens.Engineering.Startdrive`
+  (`PublicAPI/V21/net48`, SHA-256 `3f7536e3135829f79003b701ddbda41db72ba5050857ba145d6402be7c1ff7d7`)
+- **Missing:** Any public access to the drive editor's two parameter exchange files: the user-defined
+  parameter list of a drive (create, read, export as `UserDefinedList.json` or its ZIP, import) and the
+  result of a drive comparison (export as CSV). Neither the list nor the comparison is reachable as an
+  object or service.
+- **Editor equivalent:** Startdrive parameter view of a drive > user-defined parameter list > export;
+  Startdrive drive comparison (offline/offline or online/offline) > save the comparison as CSV.
+- **Evidence:** (1) The public metadata of the installed `Siemens.Engineering.Startdrive.dll` contains
+  no type or member name with "UserDefined", "Compare", "Export", "Import", "Csv" or "Json"
+  (`strings` over the assembly; the same names are absent from the 64 public types of
+  `Siemens.Engineering.Startdrive.xml`). The only file operations of `Siemens.Engineering.MC.Drives` are
+  `SafetyAcceptanceTestReport.CreateProtocol(FileInfo, FileOperations)` and
+  `TechnologyExtensionInstallationProvider.Install(FileInfo)`. (2) The generic compare of
+  `Siemens.Engineering.Base` (`CompareResult`, `CompareResultElement`) returns an object tree of
+  equal/different states, not the parameter values of two drives. Reproduction on an owned fixture: two
+  SINAMICS G120C PN in a scratch project (`scripts/qualify_drive_parameter_import.py
+  --export-instructions`), where both files can be saved only through the editor.
+- **Impact here:** `drive_parameter_import_preview` reads these files
+  ([guide](../guides/drives.md#importing-parameter-exports-drive_parameter_import_preview)), but neither
+  its qualification against genuine files nor any automated round trip can produce them: a person has
+  to open the project and export by hand. Parameter values themselves are readable through
+  `DriveObject.Parameters`, so the gap is the exchange format and the list, not the values.
+- **Benefit if added:** Scripted commissioning could keep a reviewed parameter list per drive type in
+  version control, export it from a reference drive and compare or apply it across a fleet without a
+  person in the editor; a comparison could be archived as evidence of the commissioned state.
+- **Workaround:** Read the parameters through `DriveObject.Parameters` (`drive_observe`) and compare them
+  in the client; import files that a person exported in the editor.
+- **Suggested API:** A `UserDefinedParameterList` composition on `DriveObject` with export/import to a
+  `FileInfo`, and a drive comparison service that returns or exports the compared values.
 
 ## Submissions
 

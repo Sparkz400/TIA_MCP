@@ -433,10 +433,30 @@ it, each with the observed value as `expected`; every other row is under `exclud
 `change_prepare` with it: the existing guard (expected values, protected numbers, BICO, type conversion, declared limits)
 applies unchanged, and nothing was written before.
 
+**Several drive objects.** `targets` (1..32 entries of `sourceDriveName` or `referenceDriveName`, `hardwarePath`,
+`driveObjectNumber` or `driveObjectIndex`, optional `projectName`) previews one value column per drive object, for
+example each drive column of a Compare Drives export, or one column for several drives. It replaces the single-target
+arguments and does not page: a target takes at most 500 imported rows, each target lists all its rows and up to 500
+skipped rows (`nextSkippedOffset` says when more exist; page those with the single-column preview), and every target
+is pre-checked through `drive_observe` as above. With `handoff: true` the hand-off is one `drive_parameter_set` batch,
+`{ "items": [...] }` with one item per drive object that has ready rows ([several drive objects in one
+change](#several-drive-objects-in-one-change)): one fingerprint check, checkpoint, compile and save, and one refused
+item refuses the whole change. `itemTargets` names the target of each item, `excluded` rows name their target, and
+targets without a ready row are listed under `targetsWithoutRows`. The same drive object twice is refused
+(`InvalidRequest`), a multi-column file without a column for a target refuses with `DriveImportAxisAmbiguous` naming
+`targets[n]`, and an item with more than 200 ready rows refuses the hand-off (preview without `handoff`, then hand
+that column off page by page).
+
 Natively checked on one G120C PN with synthetic exports written for this repository
 ([record](../verification/drive-parameter-import-20261208.md), `local.drives.import.20261208`): the preview's hand-off
-was prepared and applied unchanged and `drive_observe` read every value back. Compatibility with genuine TIA Portal or
-STARTER/SCOUT exports is not yet qualified; that needs exports supplied by a maintainer.
+was prepared and applied unchanged and `drive_observe` read every value back. On 9 December the same on two G120C PN
+([record](../verification/drive-parameter-import-20261209.md), `local.drives.import.20261209`): a two-drive Compare
+Drives CSV as one `targets` batch, a user-defined list ZIP and a code page 1252 STARTER CSV. Compatibility with genuine
+TIA Portal or STARTER/SCOUT exports is not yet qualified; that needs exports made in the editor (the public Startdrive
+API offers neither TIA export, [G-019](../reference/openness-gaps.md#g-019-export-a-drives-user-defined-parameter-list-or-a-drive-comparison-as-a-file)).
+`scripts/qualify_drive_parameter_import.py --export-instructions <file>` keeps its saved scratch project as a fixture and
+writes which two exports to save from it; `--genuine-exports <folder>` then parses and applies them on a fresh scratch.
+
 ## Copy the axis technology object: `to_copy`
 
 The PLC side of an axis copy is the change kind `to_copy`: 1..32 copies of one technology
