@@ -1,8 +1,8 @@
 ![TIA MCP — Inspect. Preview. Change. Verify.](https://raw.githubusercontent.com/Sparkz400/TIA_MCP/main/docs/assets/tia-mcp-banner.svg)
 
-TIA MCP is a Windows [Model Context Protocol](https://modelcontextprotocol.io) server that lets an MCP client inspect and make recoverable changes to offline **TIA Portal V21** projects, with simulation through **PLCSIM Advanced V8**.
+TIA MCP is a Windows [Model Context Protocol](https://modelcontextprotocol.io) server that lets an MCP client inspect and make recoverable changes to offline **TIA Portal V21** projects, with simulation through **PLCSIM Advanced V8** and, behind an off-by-default Host option, online access to real PLCs.
 
-> **Pre-1.0.** Offline tooling is validated in CI; live TIA Portal and PLCSIM runtime qualification is incomplete. Use it only with offline projects, copies, scratch projects and simulators you own, never with production PLCs or plants.
+> **Pre-1.0.** Offline tooling is validated in CI; live TIA Portal and PLCSIM runtime qualification is incomplete. Engineering changes act on offline projects and can be recovered from their checkpoints. Online access to a real PLC is off unless the Host is started with `--physical-plc-online`; it acts on the machine at once, cannot be undone from a checkpoint and is not yet qualified on physical hardware. Whoever enables it is responsible for that machine ([real PLCs](https://github.com/Sparkz400/TIA_MCP/blob/main/docs/reference/physical-plc-online.md)).
 
 ## Start here
 

@@ -7496,7 +7496,7 @@
       "implementation": {
         "status": "partial",
         "limitations": [
-          "Registered only with --physical-plc-online; not qualified on a physical PLC.",
+          "Registered only with --physical-plc-online, and without it the Host refuses the operation before the worker (PhysicalOnlineGate); not qualified on a physical PLC.",
           "PLCSIM interfaces are refused; logins and passwords are never answered; TLS is trusted only for a user-supplied certificate SHA-256.",
           "Nothing goes online."
         ]
@@ -7539,7 +7539,7 @@
       "implementation": {
         "status": "partial",
         "limitations": [
-          "Registered only with --physical-plc-online; not qualified on a physical PLC.",
+          "Registered only with --physical-plc-online, and without it the Host refuses the operation before the worker (PhysicalOnlineGate); not qualified on a physical PLC.",
           "PLCSIM interfaces are refused; logins and passwords are never answered; TLS is trusted only for a user-supplied certificate SHA-256.",
           "expectedAddress must be an address the project configures for the CPU."
         ]
@@ -7582,7 +7582,7 @@
       "implementation": {
         "status": "partial",
         "limitations": [
-          "Registered only with --physical-plc-online; not qualified on a physical PLC.",
+          "Registered only with --physical-plc-online, and without it the Host refuses the operation before the worker (PhysicalOnlineGate); not qualified on a physical PLC.",
           "PLCSIM interfaces are refused; logins and passwords are never answered; TLS is trusted only for a user-supplied certificate SHA-256.",
           "Uploads only into a new project in an empty owned instance; missing products are reported, not uploaded."
         ]
@@ -7625,7 +7625,7 @@
       "implementation": {
         "status": "partial",
         "limitations": [
-          "Registered only with --physical-plc-online; not qualified on a physical PLC.",
+          "Registered only with --physical-plc-online, and without it the Host refuses the operation before the worker (PhysicalOnlineGate); not qualified on a physical PLC.",
           "PLCSIM interfaces are refused; logins and passwords are never answered; TLS is trusted only for a user-supplied certificate SHA-256.",
           "Requires acknowledgeLiveTarget, expectedPlcName and a saved project; stop and data block reinitialization need explicit acknowledgements (PhysicalDownloadRules), every other question stops the download.",
           "The operating state after the download is not observed; a failed download can leave a partial program."

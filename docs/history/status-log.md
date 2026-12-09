@@ -5,6 +5,17 @@ Dated delivery notes, newest first. Until 28 October 2026 they were the body of
 banners of the [documentation index](../README.md). Each entry keeps the counts
 and catalog version of its day; [STATUS](../STATUS.md) has the current ones.
 
+## 9 December 2026
+
+**Online access boundary removed:** the maintainer removed the project boundary that kept physical download, upload,
+going online and online drive writes out of the MCP. The safety and scope statements of README, SECURITY, STATUS, the
+wiki and [real PLCs](../reference/physical-plc-online.md) now describe online access as in scope behind off-by-default
+Host options, with explicit target identity, per-call acknowledgements, no logins or passwords and worker-owned TIA only.
+The Host refuses `plc_physical_*` without `--physical-plc-online` before the worker (`PhysicalOnlineGate`), the three
+online `plc_physical_*` operations take the long deadline, and a failed connection reports when TIA raised no online
+challenge. Offline tests only; bench qualification (B05) stays open
+([TODO](../TODO.md#online-access-to-real-plcs-and-drives-9-december)).
+
 ## 26 November 2026
 
 **Quality pass (evening):** CA1822 (non-public members), CA1825 and CA1310 are build errors; `src/TiaMcp.Core` and

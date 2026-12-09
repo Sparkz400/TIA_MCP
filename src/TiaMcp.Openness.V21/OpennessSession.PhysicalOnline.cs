@@ -349,6 +349,8 @@ namespace TiaMcp.Openness.V21
             var failure = challenges.Failure ?? ex as BridgeException ?? new BridgeException(code, ex.Message);
             report["failure"] = new JObject { ["code"] = failure.Code, ["message"] = failure.Message, ["stage"] = report["stage"]?.DeepClone() };
             if (!(ex is BridgeException)) report["failure"]["nativeException"] = NativeFailureText.Chain(ex);
+            string note = PhysicalDownloadRules.NoChallengeNote(report.Value<string>("stage"), challenges.Observed.Count);
+            if (note != null) { report["failure"]["onlineChallengeRaised"] = false; report["failure"]["note"] = note; }
             return failure;
         }
 

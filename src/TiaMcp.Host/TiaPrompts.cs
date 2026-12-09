@@ -16,7 +16,8 @@ public sealed class TiaPrompts
         ["diagnose_fault"] = ["explorer", "diagnostics"],
     };
 
-    private const string OfflineOnly = "Work only on offline projects, copies, scratch projects and simulators I own; never on a production PLC or plant.";
+    // These workflows are offline ones: they name no online tool, so they never reach a real PLC or drive.
+    private const string OfflineOnly = "This workflow works on offline projects and owned simulators only; do not go online to a real PLC or drive in it.";
 
     [McpServerPrompt(Name = "safe_change", Title = "Make a recoverable engineering change")]
     [Description("Walk through prepare, preview, checkpoint, apply and verify for one offline TIA Portal change.")]

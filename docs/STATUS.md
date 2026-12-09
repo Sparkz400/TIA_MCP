@@ -1,7 +1,8 @@
 # Current status
 
-TIA MCP is pre-1.0; use it only with offline projects, copies, scratch projects and
-simulators you own (see the [README](../README.md)). Counts from catalog `0.5.5` (26 November 2026: the worker page totals cited; the follow-up checks of 14 to 25 November and a hardware smoke rerun; the V19 adapter requalified; the [native runs of 26 November](verification/native-runs-20261126.md) bound the project lifecycle, provisioning recovery, `sim_prune`, `sim_network_mode_set` and `hmi_content_fingerprint` rows; `0.5.0` was the MCP surface redesign of 0.9.0), computed from the catalog and the matrix on 26 November; backlog reconciled on 24 November, decisions of 25 November recorded:
+TIA MCP is pre-1.0. Engineering changes act on offline projects; online access to real PLCs is off unless the Host is
+started with `--physical-plc-online` and is not yet qualified on physical hardware (see the [README](../README.md) and
+[real PLCs](reference/physical-plc-online.md)). Counts from catalog `0.5.5` (26 November 2026: the worker page totals cited; the follow-up checks of 14 to 25 November and a hardware smoke rerun; the V19 adapter requalified; the [native runs of 26 November](verification/native-runs-20261126.md) bound the project lifecycle, provisioning recovery, `sim_prune`, `sim_network_mode_set` and `hmi_content_fingerprint` rows; `0.5.0` was the MCP surface redesign of 0.9.0), computed from the catalog and the matrix on 26 November; backlog reconciled on 24 November, decisions of 25 November recorded:
 
 | | |
 | --- | --- |
@@ -69,6 +70,11 @@ names every row with an open cell.
   maintainer on 25 November: online access, download/upload, activation, security and safety need a physical drive
   (B05). Its ledger disposition is a scope decision, not a V21 boundary; its cells are `descoped`, neither open nor
   deferred, and not a pass ([TODO](TODO.md#deferred-rows)). No row is `deferred`.
+- **Maintainer decision of 9 December:** the project boundary that kept physical download, upload, going online and
+  online drive writes out of the MCP is removed. Online access to real PLCs and drives is in scope, behind off-by-default
+  Host options and the guards listed in [real PLCs](reference/physical-plc-online.md#guards); the Host now refuses the
+  `plc_physical_*` operations itself without `--physical-plc-online`. The 1.0 scope disposition of `drives.engineering`
+  of 25 November is unchanged.
 - **Maintainer decisions of 25 November:** per-attempt TLS trust stays, a PLCSIM network-mode switch tool is to be
   built, fingerprint reuse stays off by default, the three lost library reports get a reviewer disposition and the
   missing native recheck of the watch-owned Test Suite reopen is a stated limitation; obligation acceptance is still
