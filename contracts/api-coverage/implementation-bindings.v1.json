@@ -82,8 +82,8 @@
     },
     {
       "path": "contracts/change-kinds.v1.json",
-      "sha256": "1d5225adbee85d36521affe60cb0eda24a08ec6d398e6a68577cc43cb27d9a80",
-      "bytes": 107663
+      "sha256": "abb6c1ad40f84d9ab6e6bcbe50dedd7a74ef185565339d5bc4cea094a81a8d1b",
+      "bytes": 107706
     },
     {
       "path": "contracts/change-payloads.v1.schema.json",
@@ -297,8 +297,8 @@
     },
     {
       "path": "contracts/feature-catalog.v1.json",
-      "sha256": "e37c6b45c1dbdb767512640147da098288897c523c8ec7c3d85b70a9a1480992",
-      "bytes": 2002472
+      "sha256": "503ac7770dee6a0048f074e39153d95531a43aa3ea60963335c05d3513edfe7f",
+      "bytes": 2006686
     },
     {
       "path": "contracts/fixture-manifest.schema.json",
@@ -130237,7 +130237,15 @@
       ],
       "schemaBindings": [],
       "schemaReview": "unresolved",
-      "evidenceRefs": [],
+      "evidenceRefs": [
+        {
+          "id": "local.technology.copy.20261208",
+          "profileSha256": "be97f49c68c801c601a55edb4a4a36b88835ad1e754cef4b1faf6abfb32d61af",
+          "artifacts": [
+            "evidence/local.technology.copy.20261208.json"
+          ]
+        }
+      ],
       "reviewState": "partial",
       "gaps": [
         "Transitive receiver/overload resolution is not proven; unknown source/schema changes invalidate all feature bindings.",
@@ -154734,6 +154742,11 @@
       "sha256": "2f80c8c479044df29d7e1a7b5d8e47039f399f48cae57ef57d4ea82b0f2a5af5"
     },
     {
+      "path": "evidence/local.technology.copy.20261208.json",
+      "state": "observed",
+      "sha256": "1e6ef39bf540dd5b723f1341a5f1288323f179f58da4bda1292c470fc912b755"
+    },
+    {
       "path": "evidence/local.technology.drive_telegram.20261108.json",
       "state": "observed",
       "sha256": "af8253d08ac73b61e1eba0c49a530ccb459bdecdf289381355765f9c5add6622"
@@ -156127,6 +156140,10 @@
     {
       "id": "local.tag-table.scoped-restore.20261107",
       "profileSha256": "b3bcff6ec85dffdd71adf0084a27431f0c18ad66d05822ac59b8f41844e8e8d6"
+    },
+    {
+      "id": "local.technology.copy.20261208",
+      "profileSha256": "be97f49c68c801c601a55edb4a4a36b88835ad1e754cef4b1faf6abfb32d61af"
     },
     {
       "id": "local.technology.drive_telegram.20261108",
