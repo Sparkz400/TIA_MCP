@@ -135,16 +135,22 @@ namespace TiaMcp.Openness.V21
         private void WriteBatchItems(EngineeringChange change, Project project)
         {
             var progress = new BatchItemReporter(change, "write", change.BatchMembers.Count);
-            for (int index = 0; index < change.BatchMembers.Count; index++)
+            try
             {
-                progress.Begin(index);
-                try { ApplyEngineeringMutation(change.BatchMembers[index], project); }
-                // Native TIA failures are wrapped too: the caller must learn which item failed and how many were written.
-                catch (Exception error)
+                for (int index = 0; index < change.BatchMembers.Count; index++)
                 {
-                    throw BatchItemFailure(error, index, index == 0 ? "No item was written before it." : "Items 0.." + (index - 1) + " were already written; recover from the checkpoint.");
+                    progress.Begin(index);
+                    try { ApplyEngineeringMutation(change.BatchMembers[index], project); }
+                    // Native TIA failures are wrapped too: the caller must learn which item failed and how many were written.
+                    catch (Exception error)
+                    {
+                        throw BatchItemFailure(error, index, index == 0 ? "No item was written before it." : "Items 0.." + (index - 1) + " were already written; recover from the checkpoint.");
+                    }
+                    // A source item's temporary external source, removed or left, is reported by the parent, also for the failed item.
+                    finally { TemporarySourceRules.Collect(change.BatchMembers[index].Readbacks, change.Readbacks, index); }
                 }
             }
+            finally { RecordTemporarySourceStage(change); }
             progress.Finish();
         }
 

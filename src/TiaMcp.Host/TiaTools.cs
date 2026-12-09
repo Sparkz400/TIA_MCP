@@ -213,9 +213,14 @@ public sealed partial class TiaTools(IBridgeClient bridge, HostOptions options)
     }
 
     [McpServerTool(Name = "plc_tag_usage", ReadOnly = true, Destructive = false, OpenWorld = false)]
-    [Description("Report which exported blocks read and write each I/Q PLC tag. index: index file(s) of a block_export run, comma-separated; XML scanned on disk, tags read from the offline project. unusedOnly=true returns only unreferenced tags; namePrefix narrows; absoluteAccesses lists direct %I/%Q operands. Static evidence only: protected/skipped blocks, TO/HMI use, hardware-identifier access and PEEK/POKE are unseen, so unused is not proven unused. No project changes.")]
-    public async Task<CallToolResult> PlcTagUsage(string index, CancellationToken cancellationToken, string? plcPath = null, string? projectName = null, bool unusedOnly = false, string? namePrefix = null)
+    [Description("Report which exported blocks read and write each I/Q PLC tag, or (scope=memory) which blocks write each global DB element and M tag, marked conflict, latch, review or single. index: block_export index file(s), comma-separated; XML scanned on disk, tags read offline. namePrefix narrows (tag, DB or %M address); unusedOnly (io) and multipleWritersOnly (memory) filter. Static only: protected/skipped blocks, HMI, pointers, PEEK/POKE and writes inside callees are unseen, so unused or a single writer is not proven. No project changes.")]
+    public async Task<CallToolResult> PlcTagUsage(string index, CancellationToken cancellationToken, string? plcPath = null, string? projectName = null, bool unusedOnly = false, string? namePrefix = null,
+        [Description("io (default): readers and writers of each I/Q tag. memory: writers of each global DB element (members, array elements, ranges, slices) and M tag.")] string? scope = null,
+        [Description("scope=memory only: keep elements written by two or more blocks, including possible writes through a variable index or an IN_OUT parameter.")] bool multipleWritersOnly = false)
     {
+        bool memory = scope?.ToLowerInvariant() switch { null or "io" => false, "memory" => true, _ => throw new McpException("scope must be io or memory.") };
+        if (memory && unusedOnly) throw new McpException("unusedOnly applies to scope=io only.");
+        if (!memory && multipleWritersOnly) throw new McpException("multipleWritersOnly applies to scope=memory only.");
         List<string> files, skipped;
         try { (files, skipped) = TagUsageScan.IndexFiles(options.ArtifactsDirectory, index); }
         catch (BridgeException error) { return Failure(error); }
@@ -223,6 +228,35 @@ public sealed partial class TiaTools(IBridgeClient bridge, HostOptions options)
         try
         {
             var software = await bridge.CallAsync("software_inspect", new { projectName, plcPath, maxItems = 2000, include = "tags", compact = true }, cancellationToken);
+            bool tagsCut = software.TryGetProperty("truncation", out _) || software.GetProperty("completeness").GetProperty("truncated").GetBoolean();
+            if (memory)
+            {
+                var blocks = new List<MemoryWriterScan.Block>();
+                foreach (string file in files.Distinct(StringComparer.OrdinalIgnoreCase))
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                    blocks.Add(MemoryWriterScan.Scan(TagUsageScan.Load(file)));
+                }
+                var (memoryTags, ioTags) = MemoryWriterScan.Tags(software);
+                var writers = MemoryWriterScan.Report(blocks, memoryTags, ioTags, namePrefix, multipleWritersOnly);
+                writers["blocksScanned"] = blocks.Count;
+                writers["blocksNotScanned"] = new System.Text.Json.Nodes.JsonArray([.. skipped.Select(name => (System.Text.Json.Nodes.JsonNode)name)]);
+                writers["completeness"] = new System.Text.Json.Nodes.JsonObject
+                {
+                    ["complete"] = false,
+                    ["tagsTruncated"] = tagsCut,
+                    ["scope"] = "Static writes in the exported block files of the given index: assignment targets, coils, set/reset coils and SR/RS boxes, call outputs, IN_OUT actuals (possible writes), MOVE_BLK/FILL_BLK ranges and FB calls on a global instance; the files are not checked against the current project state. A single writer is not proven: see notCovered.",
+                    ["notCovered"] = new System.Text.Json.Nodes.JsonArray(
+                        "Blocks not in the index and skipped (protected, inconsistent) blocks.",
+                        "Writes through pointers, ANY or VARIANT, PEEK/POKE, absolute DB addresses (%DB..DBX), AT overlays, HMI, OPC UA, the web server and technology objects.",
+                        "Writes a callee makes through its own formal parameters; an IN_OUT actual counts as a possible write, and a ':=' actual to a block outside the index is counted in unresolvedCallActuals; IN_OUT parameters of system instructions are not counted.",
+                        "An FB's own writes to its instance (#member) are not attributed to the instance DB; an FB call counts as a write of its whole global instance.",
+                        "Edge memory bits of P/N contacts, coils and P_TRIG/N_TRIG.",
+                        "An index by a named constant or an expression counts as indirect.",
+                        "With tagsTruncated, M tags beyond the tag cap are reported as DB names.")
+                };
+                return Result(writers.ToJsonString(BridgeProtocol.Json), false);
+            }
             var uses = new List<TagUsageScan.Use>();
             foreach (string file in files.Distinct(StringComparer.OrdinalIgnoreCase))
             {
@@ -231,7 +265,6 @@ public sealed partial class TiaTools(IBridgeClient bridge, HostOptions options)
             }
             var tags = IoMap.Tags(software).Where(tag => namePrefix is null || tag.Name.StartsWith(namePrefix, StringComparison.OrdinalIgnoreCase)).ToArray();
             var report = TagUsageScan.Report(tags, uses, unusedOnly);
-            bool tagsCut = software.TryGetProperty("truncation", out _) || software.GetProperty("completeness").GetProperty("truncated").GetBoolean();
             report["blocksScanned"] = files.Distinct(StringComparer.OrdinalIgnoreCase).Count();
             report["blocksNotScanned"] = new System.Text.Json.Nodes.JsonArray([.. skipped.Select(name => (System.Text.Json.Nodes.JsonNode)name)]);
             report["completeness"] = new System.Text.Json.Nodes.JsonObject

@@ -3801,6 +3801,48 @@
       ]
     },
     {
+      "featureId": "drive_online_targets",
+      "obligations": [
+        "D10"
+      ]
+    },
+    {
+      "featureId": "drive_online_read",
+      "obligations": [
+        "D10"
+      ]
+    },
+    {
+      "featureId": "drive_online_parameter_set",
+      "obligations": [
+        "D10"
+      ]
+    },
+    {
+      "featureId": "drive_online_activation_set",
+      "obligations": [
+        "D10"
+      ]
+    },
+    {
+      "featureId": "drive_online_ram_to_rom",
+      "obligations": [
+        "D10"
+      ]
+    },
+    {
+      "featureId": "drive_online_download",
+      "obligations": [
+        "D10"
+      ]
+    },
+    {
+      "featureId": "drive_online_upload",
+      "obligations": [
+        "D10"
+      ]
+    },
+    {
       "featureId": "drive_inventory",
       "obligations": [
         "D10"
@@ -4046,6 +4088,13 @@
     },
     {
       "featureId": "hmi_classic_tag_references",
+      "obligations": [
+        "X07",
+        "X08"
+      ]
+    },
+    {
+      "featureId": "hmi_classic_tag_tables",
       "obligations": [
         "X07",
         "X08"

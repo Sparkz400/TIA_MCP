@@ -53,7 +53,8 @@ namespace TiaMcp.Openness.V21
             if (change.Kind == "hmi_classic_screen_edit") RequireHmiEngineeringGate(gate, change.HmiEvidence);
             // Capture real native artifacts before rejecting a missing qualification.
             // An incomplete export is useful evidence, never a usable mutation hash.
-            change.HmiBeforeManifest = CaptureHmiEngineeringScope(change, project, "before");
+            change.HmiBeforeManifest = change.Kind == "hmi_classic_screen_edit" ? ClassicScreenBeforeCapture(change, project, target)
+                : CaptureHmiEngineeringScope(change, project, "before");
             change.HmiEvidence["baseline"] = change.HmiBeforeManifest.DeepClone();
             // Refuse a failed capture before any further native reads or target exports.
             RequireHmiScope(change, change.HmiBeforeManifest);
@@ -74,6 +75,79 @@ namespace TiaMcp.Openness.V21
                     : "hmi-family-specific-exact-v1; no PLC normalization; Classic export-time DocumentInfo.Created only" };
         }
 
+        // The "before" capture of a screen edit: with --enable-fingerprint-reuse, the copies of the caller's own capture of the
+        // expected content (ClassicScreenReuseRules.CaptureRefusal, CopyRefusal); otherwise, or when that is refused, a fresh capture.
+        private JObject ClassicScreenBeforeCapture(EngineeringChange change, Project project, HmiTargetSelection target)
+        {
+            if (!FingerprintReuse) return CaptureHmiEngineeringScope(change, project, "before");
+            var receipt = _classicScreenCapture;
+            string refusal = ClassicScreenReuseRules.CaptureRefusal(true, receipt, change.Payload.Value<string>("expectedContentHash"),
+                target.Path, target.Family, _hmiSessionGeneration, ReadSaveState(project));
+            JObject reused = null;
+            if (refusal == null) reused = MeasureChange(change, "capture-before-reused", () => CopyClassicScreenCapture(change, receipt, out refusal));
+            RecordReuse(change, "beforeCapture", refusal, refusal == null ? new JObject { ["source"] = receipt.Operation, ["capturedAtUtc"] = receipt.CapturedAtUtc,
+                ["value"] = ClassicScreenReuseRules.ReusedCaptureReceipt } : null);
+            return reused ?? CaptureHmiEngineeringScope(change, project, "before");
+        }
+
+        // Copies every export of the kept capture into this change (recovery reads only files below the change directory) and
+        // checks each copy's SHA-256 and the content hash they reproduce. A failed check removes the copies and refuses the reuse.
+        private JObject CopyClassicScreenCapture(EngineeringChange change, ClassicScreenReuseRules.CaptureReceipt receipt, out string refusal)
+        {
+            string directory = Path.Combine(change.Directory, "hmi-before-" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(directory);
+            var manifest = (JObject)receipt.Manifest.DeepClone();
+            var copied = new Dictionary<string, string>(StringComparer.Ordinal);
+            try
+            {
+                int index = 0;
+                foreach (var artifact in ((JObject)manifest["artifacts"]).Properties())
+                {
+                    string copy = Path.Combine(directory, "native-" + index++ + ".xml");
+                    File.Copy(artifact.Value.Value<string>("path"), copy);
+                    copied[artifact.Name] = ChangeFileHash(copy);
+                    artifact.Value["path"] = copy;
+                }
+                refusal = ClassicScreenReuseRules.CopyRefusal(manifest, copied);
+            }
+            catch (Exception error) when (error is IOException || error is UnauthorizedAccessException) { refusal = "The kept capture's exports could not be copied: " + error.Message; }
+            if (refusal != null)
+            {
+                try { Directory.Delete(directory, true); } catch (Exception error) when (error is IOException || error is UnauthorizedAccessException) { /* Unused copies only. */ }
+                return null;
+            }
+            manifest["reusedCapture"] = new JObject { ["operation"] = receipt.Operation, ["capturedAtUtc"] = receipt.CapturedAtUtc, ["sourceDirectory"] = receipt.Directory,
+                ["note"] = "Copied from this worker's own capture of the same content hash; the project kept that capture's saved state (same TIA process, path, save time and session generation, no unsaved edits). Every copy was hashed again." };
+            string path = Path.Combine(directory, "manifest.json");
+            File.WriteAllText(path, manifest.ToString(Formatting.Indented));
+            change.Readbacks.Add(new JObject { ["role"] = "hmi-before-preservation-manifest", ["artifact"] = ChangeArtifact(path) });
+            return manifest;
+        }
+
+        // hmiEvidence.reuse.<evidence>: whether this change used kept evidence and, if not, why. Recorded only with reuse on.
+        private void RecordReuse(EngineeringChange change, string evidence, string refusal, JObject detail = null)
+        {
+            if (!FingerprintReuse || change.HmiEvidence == null) return;
+            var reuse = change.HmiEvidence["reuse"] as JObject;
+            if (reuse == null) change.HmiEvidence["reuse"] = reuse = new JObject();
+            var row = new JObject { ["used"] = refusal == null };
+            if (refusal != null) row["reason"] = refusal;
+            if (detail != null) foreach (var property in detail.Properties()) row[property.Name] = property.Value.DeepClone();
+            reuse[evidence] = row;
+        }
+
+        // The last complete screen capture this worker took (ClassicScreenReuseRules.CaptureReceipt); dropped by Execute before
+        // every operation outside the capture workflow's reads (ClassicScreenReuseRules.KeepsCapture).
+        private ClassicScreenReuseRules.CaptureReceipt _classicScreenCapture;
+        private void KeepClassicScreenCapture(string operation, JObject manifest, string directory, FingerprintSaveState before, FingerprintSaveState after)
+        {
+            _classicScreenCapture = null;
+            if (!FingerprintReuse || !ClassicScreenReuseRules.Keeps(before, after, manifest)) return;
+            _classicScreenCapture = new ClassicScreenReuseRules.CaptureReceipt { ContentHash = manifest.Value<string>("contentHash"),
+                HmiPath = manifest.Value<string>("hmiPath"), Family = manifest.Value<string>("family"), SessionGeneration = _hmiSessionGeneration,
+                Directory = directory, Operation = operation, CapturedAtUtc = manifest.Value<string>("capturedAtUtc"), SavedState = after, Manifest = (JObject)manifest.DeepClone() };
+        }
+
         private static void RequireHmiEngineeringGate(JObject gate, JObject evidence)
         {
             if (!gate.Value<bool>("available")) throw new BridgeException(gate.Value<string>("reasonCode"), gate.Value<string>("reason"), HmiPreservationRemediation.With(evidence, HmiPreservationRemediation.Gate));
@@ -90,7 +164,8 @@ namespace TiaMcp.Openness.V21
             var target = ResolveHmiTarget(project, (JObject)change.Payload["target"]);
             // A Classic tag-table import leaves graphic lists out of its capture (HmiPreservationRules.ClassicTagTablePolicy);
             // decided from the resolved native object, never from the payload's declared kind.
-            bool withoutGraphicLists = change.Kind == "hmi_classic_import" && change.Payload.Value<string>("operation") == "classic_xml_import"
+            // classic_tag_table_create names the existing table it creates the new one beside, so it takes the same policy.
+            bool withoutGraphicLists = change.Kind == "hmi_classic_import" && HmiEngineeringRules.XmlOperations.Contains(change.Payload.Value<string>("operation"))
                 && IsClassicTagTable(HmiEngineeringObject(project, (JObject)change.Payload["target"]).Native);
             string directory = Path.Combine(change.Directory, "hmi-" + stage + "-" + Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(directory);
@@ -140,7 +215,7 @@ namespace TiaMcp.Openness.V21
         private JObject CaptureClassicScreenEditScope(EngineeringChange change, Project project, string stage)
         {
             string projectPath = project.Path.FullName;
-            var target = ResolveHmiTarget(project, (JObject)change.Payload["target"]);
+            var target = MeasureChange(change, "capture-" + stage + "-resolve-target", () => ResolveHmiTarget(project, (JObject)change.Payload["target"]));
             if (target.Family != "classic") throw new BridgeException("HmiMutationTargetUnsupported", "The bounded screen workflow requires Classic.");
             string directory = Path.Combine(change.Directory, "hmi-" + stage + "-" + Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(directory);
@@ -321,6 +396,7 @@ namespace TiaMcp.Openness.V21
         private JObject PrepareClassicEngineeringBody(EngineeringChange change, Siemens.Engineering.HW.Software software, IEngineeringObject native)
         {
             if (change.Payload.Value<string>("operation") == "classic_xml_import") return PrepareClassicXmlImport(change, software, native);
+            if (change.Payload.Value<string>("operation") == "classic_tag_table_create") return PrepareClassicTagTableCreate(change, software, native);
             if (change.Payload.Value<string>("operation") != "scalar_property_set" || !(native is Siemens.Engineering.Hmi.Screen.Screen screen))
                 throw new BridgeException("HmiOperationUnsupported", "Classic only has the export-preserving screen BackColor scalar candidate and whole-object classic_xml_import; typed item/tag creation/placement/binding adapters are unavailable.", change.HmiEvidence);
             HmiLibraryLink.RequireNoLink(screen);
@@ -512,16 +588,24 @@ namespace TiaMcp.Openness.V21
         {
             // Recompute the gate on the server at apply; never trust the serialized
             // preview, a client qualification flag, or a persisted availability bit.
-            var target = HmiResolveNativeTarget(project, (JObject)change.Payload["target"]);
-            var entry = HmiEngineeringObject(project, (JObject)change.Payload["target"]);
+            HmiDiscoveredTarget target = null; HmiNativeEntry entry = null;
+            MeasureChange(change, "resolve-hmi-target", () => {
+                target = HmiResolveNativeTarget(project, (JObject)change.Payload["target"]);
+                entry = HmiEngineeringObject(project, (JObject)change.Payload["target"]);
+                return true;
+            });
             RequireHmiEngineeringGate(HmiEngineeringGate(change, project, target.Family, target.Profile, entry), change.HmiEvidence);
             RequireHmiScope(change, change.HmiBeforeManifest);
             if (HmiEngineeringRules.IsAdmittedKind(change.Kind))
             {
+                bool screenEdit = change.Kind == "hmi_classic_screen_edit";
+                // With reuse on, a screen edit's baseline may be the final compile of the change that last saved this project.
+                var reusedBaseline = screenEdit ? ReusableBaselineCompile(change, project) : null;
                 // As the text list: the compile before the write is the reference for unchanged compiler problems,
                 // and preservation compares with the compiled state, so compiler effects are never attributed to the write.
-                change.HmiEvidence["baselineCompile"] = CompileHmiEngineeringChange(change, project);
-                if (change.Kind == "hmi_classic_screen_edit" && ClassicScreenCompileRules.IsTransientPathFailure(change.HmiEvidence["baselineCompile"] as JObject))
+                change.HmiEvidence["baselineCompile"] = reusedBaseline ?? CompileHmiEngineeringChange(change, project);
+                if (reusedBaseline != null) { change.Stages.Add(ClassicScreenReuseRules.BaselineReusedStage); WriteChangeJournal(change); }
+                else if (screenEdit && ClassicScreenCompileRules.IsTransientPathFailure(change.HmiEvidence["baselineCompile"] as JObject))
                 {
                     // Retry compilation once only, before dispatching any screen import,
                     // after proving that the failed compiler left the screen scope intact.
@@ -531,21 +615,36 @@ namespace TiaMcp.Openness.V21
                     change.Stages.Add("hmi_baseline_compile_retry"); WriteChangeJournal(change);
                     change.HmiEvidence["baselineCompile"] = CompileHmiEngineeringChange(change, project);
                 }
-                if (change.Kind == "hmi_classic_screen_edit" && !ClassicScreenCompileRules.Completed(change.HmiEvidence["baselineCompile"] as JObject))
+                if (screenEdit && !ClassicScreenCompileRules.Completed(change.HmiEvidence["baselineCompile"] as JObject))
                     throw new BridgeException("BaselineCompileUnavailable", "The compiler did not return complete recognized diagnostics. No candidate was imported; inspect baselineCompile.");
-                var compiled = CaptureHmiEngineeringScope(change, project, "pre-import");
-                RequireHmiScope(change, compiled);
-                change.HmiEvidence["preImport"] = compiled;
-                change.HmiEvidence["baselineCompileChangedCapture"] = compiled.Value<string>("contentHash") != change.HmiBeforeManifest.Value<string>("contentHash");
-                // A deferred admission proves the prepared content here, before any import. preImport is already set,
-                // so the failure path proves the scope untouched against this capture and reports not_applied.
-                string stale = change.Kind == "hmi_classic_screen_edit" ? ClassicScreenAdmissionRules.PreImportStaleReason(change.HmiEvidence.Value<string>("admissionContentProof"),
-                    change.HmiBeforeManifest.Value<string>("contentHash"), compiled.Value<string>("contentHash")) : null;
-                if (stale != null) throw new BridgeException("StaleRevision", stale);
+                bool skippedGeneration = reusedBaseline == null && ClassicScreenCompileRules.SkippedGeneration(change.HmiEvidence["baselineCompile"] as JObject);
+                // With reuse on, an unchanged project whose baseline generated nothing keeps the prepare capture as its reference.
+                string captureNeeded = screenEdit ? ClassicScreenReuseRules.PreImportRefusal(FingerprintReuse, change.HmiEvidence.Value<string>("admissionContentProof"),
+                    reusedBaseline != null, skippedGeneration, change.HmiEvidence["baselineCompileFirstAttempt"] != null, change.SaveStateBeforeCheckpoint, ReadSaveState(project)) : "";
+                if (screenEdit) RecordReuse(change, "preImportCapture", captureNeeded, captureNeeded == null ? new JObject { ["value"] = ClassicScreenReuseRules.SkippedPreImport,
+                    ["reference"] = "before", ["note"] = ClassicScreenReuseRules.PreImportSkipNote } : null);
+                if (captureNeeded == null)
+                {
+                    // Settled by the save state, not by a capture: say so instead of leaving "deferred-to-pre-import".
+                    change.HmiEvidence["admissionContentProof"] = ClassicScreenReuseRules.SaveStateProof;
+                    change.Stages.Add(ClassicScreenReuseRules.PreImportSkippedStage);
+                }
+                else
+                {
+                    var compiled = CaptureHmiEngineeringScope(change, project, "pre-import");
+                    RequireHmiScope(change, compiled);
+                    change.HmiEvidence["preImport"] = compiled;
+                    change.HmiEvidence["baselineCompileChangedCapture"] = compiled.Value<string>("contentHash") != change.HmiBeforeManifest.Value<string>("contentHash");
+                    // A deferred admission proves the prepared content here, before any import. preImport is already set,
+                    // so the failure path proves the scope untouched against this capture and reports not_applied.
+                    string stale = screenEdit ? ClassicScreenAdmissionRules.PreImportStaleReason(change.HmiEvidence.Value<string>("admissionContentProof"),
+                        change.HmiBeforeManifest.Value<string>("contentHash"), compiled.Value<string>("contentHash")) : null;
+                    if (stale != null) throw new BridgeException("StaleRevision", stale);
+                }
                 // Recorded, not refused: such a baseline is a valid diagnostics reference but did not exercise the generator.
-                if (change.Kind == "hmi_classic_screen_edit")
-                    change.HmiEvidence["baselineCompileSkippedGeneration"] = ClassicScreenCompileRules.SkippedGeneration(change.HmiEvidence["baselineCompile"] as JObject);
-                change.Stages.Add("hmi_baseline_compiled");
+                // A reused baseline ran no compile at all; hmiEvidence.reuse.baselineCompile says so instead.
+                if (screenEdit && reusedBaseline == null) change.HmiEvidence["baselineCompileSkippedGeneration"] = skippedGeneration;
+                if (reusedBaseline == null) change.Stages.Add("hmi_baseline_compiled");
                 WriteChangeJournal(change);
                 change.Stages.Add("hmi_native_write_started");
                 WriteChangeJournal(change);
@@ -555,6 +654,23 @@ namespace TiaMcp.Openness.V21
             else if (target.Family == "classic") ApplyClassicEngineeringBody(change, target.Software, (IEngineeringObject)entry.Native);
             else ApplyUnifiedEngineeringBody(change, project, (IEngineeringObject)entry.Native);
             change.Stages.Add("hmi_precise_readback_verified");
+        }
+
+        // With reuse on: the final compile of the applied screen edit this worker last left the project with, when the project is
+        // unchanged since (ClassicScreenReuseRules.BaselineRefusal); otherwise null and the baseline compiles as before.
+        private JObject ReusableBaselineCompile(EngineeringChange change, Project project)
+        {
+            if (!FingerprintReuse) return null;
+            _toolLeftSaveStates.TryGetValue(project.Path?.FullName ?? "", out var left);
+            var previous = left?.Source == "change_apply" && left.ChangeId != null && _changes.TryGetValue(left.ChangeId, out var found) ? found : null;
+            var applied = previous == null ? null : new ClassicScreenReuseRules.AppliedChange { ChangeId = previous.Id, Kind = previous.Kind, State = previous.State,
+                HmiPath = previous.Payload?["target"]?.Value<string>("hmiPath"), Family = previous.Payload?["target"]?.Value<string>("family"),
+                SessionGeneration = previous.AppliedHmiSessionGeneration, Compilation = previous.Compilation, LeftState = left.State };
+            var target = (JObject)change.Payload["target"];
+            string refusal = ClassicScreenReuseRules.BaselineRefusal(true, applied, left?.ChangeId, target.Value<string>("hmiPath"), target.Value<string>("family"),
+                _hmiSessionGeneration, change.SaveStateBeforeCheckpoint, ReadSaveState(project));
+            RecordReuse(change, "baselineCompile", refusal, refusal == null ? new JObject { ["value"] = ClassicScreenReuseRules.ReusedFinalCompile, ["fromChangeId"] = previous.Id } : null);
+            return refusal == null ? ClassicScreenReuseRules.ReusedBaseline(applied) : null;
         }
 
         // The compile after a screen import ended with the exact path failure: the compiler could not run, which says nothing about the
@@ -580,6 +696,7 @@ namespace TiaMcp.Openness.V21
         private static void ApplyClassicEngineeringBody(EngineeringChange change, Siemens.Engineering.HW.Software software, IEngineeringObject native)
         {
             if (change.Payload.Value<string>("operation") == "classic_xml_import") { ApplyClassicXmlImport(change, software, native); return; }
+            if (change.Payload.Value<string>("operation") == "classic_tag_table_create") { ApplyClassicTagTableCreate(change, software, native); return; }
             var screen = native as Siemens.Engineering.Hmi.Screen.Screen ?? throw new BridgeException("HmiTargetMismatch", "Classic screen identity changed.");
             string requested = ((JObject)change.Payload["properties"]).Value<string>("BackColor");
             HmiPreservationRules.ClassicColor(requested);
@@ -873,6 +990,77 @@ namespace TiaMcp.Openness.V21
             EngineeringSources.RequireNativePreservation(HmiPreservationRules.ReadXml(File.ReadAllText(change.InputPath)), HmiPreservationRules.ReadXml(File.ReadAllText(after)));
         }
 
+        // The new table's owning composition: the folder of the existing table named as target. Import(None) never overwrites.
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static Siemens.Engineering.Hmi.Tag.TagTableComposition ClassicTagTableCreateComposition(IEngineeringObject native)
+        {
+            var anchor = native as Siemens.Engineering.Hmi.Tag.TagTable ?? throw new BridgeException("HmiTargetMismatch", "classic_tag_table_create requires an existing Classic tag table as target; the new table is created beside it.");
+            if (anchor.Parent is Siemens.Engineering.Hmi.Tag.TagFolder root) return root.TagTables;
+            if (anchor.Parent is Siemens.Engineering.Hmi.Tag.TagUserFolder folder) return folder.TagTables;
+            throw new BridgeException("HmiDestinationUnsupported", "The target tag table's parent has no allowlisted tag-table composition.");
+        }
+
+        // The created table's capture path, derived from the payload only (the anchor's identity path and the document's table name).
+        private static string ClassicCreatedTablePath(JObject payload)
+        {
+            string anchor = payload["target"].Value<string>("objectPath");
+            string table = ClassicTagTableCreateRules.Describe(HmiPreservationRules.ReadXml(payload.Value<string>("xml"))).Table;
+            return ClassicTagTableCreateRules.SiblingPath(anchor, anchor.Substring(anchor.LastIndexOf('/') + 1), Segment(table));
+        }
+
+        // Every table and tag name of the HMI, through the same folder walk as the preservation capture.
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static string ClassicTagTableCreateConflict(Siemens.Engineering.HW.Software software, ClassicTagTableCreateRules.TableDocument document)
+        {
+            var hmi = (Siemens.Engineering.Hmi.HmiTarget)software;
+            var tables = ClassicTagTables(hmi.TagFolder.TagTables, hmi.TagFolder.Folders, "/tagTables", 0).Select(t => t.Item2).ToArray();
+            return ClassicTagTableCreateRules.Conflict(document, tables.Select(t => t.Name), tables.SelectMany(t => t.Tags.Select(tag => tag.Name)));
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private JObject PrepareClassicTagTableCreate(EngineeringChange change, Siemens.Engineering.HW.Software software, IEngineeringObject native)
+        {
+            ClassicTagTableCreateComposition(native);
+            var anchor = (Siemens.Engineering.Hmi.Tag.TagTable)native;
+            string xml = change.Payload.Value<string>("xml");
+            ClassicTagTableCreateRules.TableDocument document;
+            string createdPath;
+            try
+            {
+                document = ClassicTagTableCreateRules.Describe(HmiPreservationRules.ReadXml(xml));
+                if (!change.Payload["target"].Value<string>("objectPath").EndsWith("/" + Segment(anchor.Name), StringComparison.Ordinal))
+                    throw new ArgumentException("The target identity does not name the resolved tag table.");
+                createdPath = ClassicCreatedTablePath(change.Payload);
+            }
+            catch (ArgumentException error) { throw new BridgeException("XmlScopeMismatch", error.Message, change.HmiEvidence); }
+            string conflict = ClassicTagTableCreateConflict(software, document);
+            if (conflict != null) throw new BridgeException("HmiNameConflict", conflict, change.HmiEvidence);
+            change.InputPath = Path.Combine(change.Directory, "hmi-classic-expected.xml");
+            File.WriteAllText(change.InputPath, xml);
+            change.InputHash = ChangeFileHash(change.InputPath);
+            return new JObject { ["operation"] = "classic_tag_table_create", ["anchorPath"] = change.Payload["target"]["objectPath"].DeepClone(),
+                ["createdPath"] = createdPath, ["name"] = document.Table, ["tagCount"] = document.Tags.Length,
+                ["tags"] = new JArray(document.Tags.Take(64)), ["tagsTruncated"] = document.Tags.Length > 64, ["inputSha256"] = change.InputHash,
+                ["importOptions"] = "None",
+                ["declaredDelta"] = "One new tag table beside the target table. Its native re-export must equal the supplied document apart from DocumentInfo, export-local IDs and formatting; every other export in the declared preservation scope must stay identical." };
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static void ApplyClassicTagTableCreate(EngineeringChange change, Siemens.Engineering.HW.Software software, IEngineeringObject native)
+        {
+            var tables = ClassicTagTableCreateComposition(native);
+            var document = ClassicTagTableCreateRules.Describe(HmiPreservationRules.ReadXml(File.ReadAllText(change.InputPath)));
+            // The prepare-time check again, in the apply's own exclusive section: nothing may have taken a name since.
+            string conflict = ClassicTagTableCreateConflict(software, document);
+            if (conflict != null) throw new BridgeException("HmiNameConflict", conflict);
+            tables.Import(new FileInfo(change.InputPath), ImportOptions.None);
+            var created = tables.Find(document.Table) ?? throw new BridgeException("PreservationMismatch", "The native import did not create the named tag table in the target's folder.");
+            string after = Path.Combine(change.Directory, "hmi-classic-after.xml");
+            created.Export(new FileInfo(after), ExportOptions.WithDefaults);
+            change.Readbacks.Add(new JObject { ["role"] = "hmi-native-readback", ["artifact"] = ChangeArtifact(after) });
+            EngineeringSources.RequireNativePreservation(HmiPreservationRules.ReadXml(File.ReadAllText(change.InputPath)), HmiPreservationRules.ReadXml(File.ReadAllText(after)));
+        }
+
         [MethodImpl(MethodImplOptions.NoInlining)]
         private void ApplyUnifiedEngineeringBody(EngineeringChange change, Project project, IEngineeringObject native)
         {
@@ -1002,7 +1190,8 @@ namespace TiaMcp.Openness.V21
         private JObject CompileHmiEngineeringChangeCore(EngineeringChange change, Project project)
         {
             InvalidateHmiObservations();
-            var selected = ResolveHmiTarget(project, (JObject)change.Payload["target"]);
+            // Timed apart from the compile: on a large field project the device walk took longer than a cached compile.
+            var selected = MeasureChange(change, "compile-hmi-resolve-target", () => ResolveHmiTarget(project, (JObject)change.Payload["target"]));
             // Unified HmiSoftware is no IEngineeringServiceProvider; LibraryHmiCompiler compiles its owning device, Classic the HmiTarget.
             var scope = HmiTargetView(selected);
             var result = LibraryHmiCompiler(selected).Compile();
@@ -1083,6 +1272,9 @@ namespace TiaMcp.Openness.V21
                 // Tag creation changes the table's export files and adds the created tag's typed nodes, both keyed below its objectPath.
                 else if (operation == "tag_create" || operation == "external_tag_create")
                     HmiPreservationRules.RequireUnrelatedPreservedOutside(beforeHashes, afterHashes, changed + "/export/", changed + "/tags/" + Segment(change.Payload.Value<string>("name")));
+                // A created Classic tag table adds exactly its own export beside the target table; nothing else may change.
+                else if (operation == "classic_tag_table_create")
+                    HmiPreservationRules.RequireUnrelatedPreserved(beforeHashes, afterHashes, Array.Empty<string>(), new[] { ClassicCreatedTablePath(change.Payload) });
                 else if (operation == "connection_create" || operation == "object_create" || operation == "screen_create" || operation == "item_create" || operation == "dynamization_set" || operation == "event_handler_set")
                     HmiPreservationRules.RequireOnlyCreatedSubtree(beforeHashes, afterHashes, HmiCreatedPath(change.Payload));
                 else

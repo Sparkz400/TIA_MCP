@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://tia-mcp.local/contracts/hmi-engineering.v1.schema.json",
   "title": "Prepared HMI engineering payload",
-  "description": "Payload of change_prepare kind hmi_engineering, and of kind hmi_classic_screen_edit (classic_xml_import of an existing Classic RT Advanced regular screen, screen template or pop-up screen, with all regular screens, templates and pop-ups of that HMI compared and shared resources/other HMIs explicitly excluded), and of kinds hmi_classic_import (operations classic_xml_import and scalar_property_set on Classic), hmi_external_tag_create (operation external_tag_create on Unified), hmi_screen_create (operations screen_create and item_create on Unified), hmi_dynamization_create (operation dynamization_set on Unified) and hmi_event_handler_create (operation event_handler_set on Unified). All writes use existing change_apply/change_status/change_restore. Available native setters do not qualify a target; server-side exact-profile preservation and acceptance gates remain authoritative.",
+  "description": "Payload of change_prepare kind hmi_engineering, and of kind hmi_classic_screen_edit (classic_xml_import of an existing Classic RT Advanced regular screen, screen template or pop-up screen, with all regular screens, templates and pop-ups of that HMI compared and shared resources/other HMIs explicitly excluded), and of kinds hmi_classic_import (operations classic_xml_import, scalar_property_set and classic_tag_table_create on Classic; classic_tag_table_create names an existing tag table as target and imports the complete export document of a new table beside it), hmi_external_tag_create (operation external_tag_create on Unified), hmi_screen_create (operations screen_create and item_create on Unified), hmi_dynamization_create (operation dynamization_set on Unified) and hmi_event_handler_create (operation event_handler_set on Unified). All writes use existing change_apply/change_status/change_restore. Available native setters do not qualify a target; server-side exact-profile preservation and acceptance gates remain authoritative.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -31,7 +31,8 @@
         "screen_create",
         "item_create",
         "dynamization_set",
-        "event_handler_set"
+        "event_handler_set",
+        "classic_tag_table_create"
       ]
     },
     "target": {
@@ -324,7 +325,7 @@
     "xml": {
       "type": "string",
       "minLength": 1,
-      "description": "Complete native Classic export document for exactly the target object (same exported root type and Name). Its native re-export after Import(Override) must equal it apart from DocumentInfo and formatting."
+      "description": "Complete native Classic export document for exactly the target object (same exported root type and Name). Its native re-export after Import(Override) must equal it apart from DocumentInfo and formatting. For classic_tag_table_create: the complete export document of the new tag table (for example a renamed copy of an existing table's export), imported with ImportOptions.None beside the target table; its re-export must equal it the same way."
     },
     "bindings": {
       "type": "array",
@@ -918,7 +919,10 @@
       "if": {
         "properties": {
           "operation": {
-            "const": "classic_xml_import"
+            "enum": [
+              "classic_xml_import",
+              "classic_tag_table_create"
+            ]
           }
         }
       },

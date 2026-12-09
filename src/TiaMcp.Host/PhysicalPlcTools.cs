@@ -7,8 +7,9 @@ using TiaMcp.Core;
 
 namespace TiaMcp.Host;
 
-// Registered only when the Host is started with --physical-plc-online (and then in the "physical" tool group). Every tool
-// works in a worker-owned instance only, names its route explicitly and never answers a login or password challenge.
+// Registered only when the Host is started with --physical-plc-online (and then in the "physical" tool group). Each call also
+// passes PhysicalOnlineGate here and in the bridge chain, and the worker refuses without the same option. Every tool works in a
+// worker-owned instance only, names its route explicitly and never answers a login or password challenge.
 [McpServerToolType]
 public sealed class PhysicalPlcTools(IBridgeClient bridge, HostOptions options)
 {
@@ -69,7 +70,11 @@ public sealed class PhysicalPlcTools(IBridgeClient bridge, HostOptions options)
 
     private async Task<CallToolResult> Call(string operation, object? arguments, CancellationToken cancellationToken)
     {
-        try { return ToolResult.Of(await bridge.CallAsync(operation, arguments, cancellationToken)); }
+        try
+        {
+            PhysicalOnlineGate.Require(operation, options);
+            return ToolResult.Of(await bridge.CallAsync(operation, arguments, cancellationToken));
+        }
         catch (BridgeException error) { return ToolResult.Failure(error, "BridgeError"); }
     }
 

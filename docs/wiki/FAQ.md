@@ -12,9 +12,9 @@ Installed SDKs alone do not extend these support claims. The
 [workstation inventory](https://github.com/Sparkz400/TIA_MCP/blob/main/docs/verification/release-readiness-20261103.md)
 records the available CFC/DCC prerequisites and the native qualification still needed.
 
-## Can I use it on a production PLC or plant?
+## Can I use it on a real PLC or plant?
 
-No. Use it only with offline projects, copies, scratch projects and simulators you own. The simulation workflow operates on adapter-owned PLCSIM instances. Online compare, station upload and download to a real PLC exist only behind the off-by-default `--physical-plc-online` Host option, are not qualified on physical hardware and are meant for a commissioning bench or test rig you own, not a running plant ([real PLCs](https://github.com/Sparkz400/TIA_MCP/blob/main/docs/reference/physical-plc-online.md)). Force and CPU mode control are not exposed. WinCC Unified PC Runtime alarms can be read, and acknowledged only on a runtime on the same PC after an explicit acknowledgement ([Unified alarms](https://github.com/Sparkz400/TIA_MCP/blob/main/docs/reference/unified-runtime-alarms.md)).
+Engineering changes work on offline projects, and the simulation workflow on adapter-owned PLCSIM instances. Online compare, station upload and download to a real PLC are available since 9 December 2026 behind the off-by-default `--physical-plc-online` Host option: without it the Host neither lists these tools nor sends their operations to the worker. They act on the machine at once and cannot be undone from a project checkpoint, so whoever enables them is responsible for that machine and confirms a safe state before each call that changes it. Every call runs in a worker-owned TIA instance, names its route and the PLC's expected address and needs explicit acknowledgements; logins and passwords are never answered. They are not yet qualified on physical hardware ([real PLCs](https://github.com/Sparkz400/TIA_MCP/blob/main/docs/reference/physical-plc-online.md)). Force and CPU mode control are not exposed. Real SINAMICS drives have their own off-by-default option, `--physical-drive-online`: it admits online parameter reads and writes, activation, RAM-to-ROM as its own call, download and upload, with the drive's device name, route and address named in every call, writes against their expected current values and no Safety Integrated parameter written online ([real drives](https://github.com/Sparkz400/TIA_MCP/blob/main/docs/reference/physical-drive-online.md)). WinCC Unified PC Runtime alarms can be read, and acknowledged only on a runtime on the same PC after an explicit acknowledgement ([Unified alarms](https://github.com/Sparkz400/TIA_MCP/blob/main/docs/reference/unified-runtime-alarms.md)).
 
 ## Can it change the safety program?
 
@@ -60,6 +60,8 @@ The separate `hmi_classic_screen_edit` workflow compares every regular screen of
 ## The server cannot find TIA Portal or Openness
 
 Run `.\scripts\Probe-Environment.ps1` and follow [environment diagnostics](https://github.com/Sparkz400/TIA_MCP/blob/main/docs/guides/environment-diagnostics.md) and [Openness registration](https://github.com/Sparkz400/TIA_MCP/blob/main/docs/guides/openness-application-registration.md). Your Windows user needs the `Siemens TIA Openness` group, and `PlcSimUsers` for simulation.
+
+If `tia_discover` lists no TIA Portal although one is running, check where the bundle lives: one inside a folder with a Low integrity label (for example a checkout a sandboxed tool labelled) runs at Low integrity and cannot see TIA. Package it outside, as `Package.ps1` does by default for engineering bundles ([where bundles are written](https://github.com/Sparkz400/TIA_MCP/blob/main/docs/guides/deployment.md#where-bundles-are-written)).
 
 ## Why does TIA repeatedly ask to allow access?
 

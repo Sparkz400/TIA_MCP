@@ -1,13 +1,14 @@
 # Current status
 
-TIA MCP is pre-1.0; use it only with offline projects, copies, scratch projects and
-simulators you own (see the [README](../README.md)). Counts from catalog `0.5.5` (26 November 2026: the worker page totals cited; the follow-up checks of 14 to 25 November and a hardware smoke rerun; the V19 adapter requalified; the [native runs of 26 November](verification/native-runs-20261126.md) bound the project lifecycle, provisioning recovery, `sim_prune`, `sim_network_mode_set` and `hmi_content_fingerprint` rows; `0.5.0` was the MCP surface redesign of 0.9.0), computed from the catalog and the matrix on 26 November; backlog reconciled on 24 November, decisions of 25 November recorded:
+TIA MCP is pre-1.0. Engineering changes act on offline projects; online access to real PLCs is off unless the Host is
+started with `--physical-plc-online` and is not yet qualified on physical hardware (see the [README](../README.md) and
+[real PLCs](reference/physical-plc-online.md)). Counts from catalog `0.5.5` (26 November 2026: the worker page totals cited; the follow-up checks of 14 to 25 November and a hardware smoke rerun; the V19 adapter requalified; the [native runs of 26 November](verification/native-runs-20261126.md) bound the project lifecycle, provisioning recovery, `sim_prune`, `sim_network_mode_set` and `hmi_content_fingerprint` rows; `0.5.0` was the MCP surface redesign of 0.9.0), computed from the catalog and the matrix on 26 November; backlog reconciled on 24 November, decisions of 25 November recorded:
 
 | | |
 | --- | --- |
-| Feature catalog | `0.5.5` (26 November): 523 features, 482 verified, 41 unverified; 348 MCP tools ([catalog](../contracts/feature-catalog.v1.json)) |
-| Release matrix rows | 119 shipped, 363 limited, 28 unqualified, 12 unavailable on V21, 1 descoped (out of 1.0 scope) |
-| Matrix cells | 2,190 bound, **91 open**, 72 blocked, 3 descoped ([matrix](plans/release-matrix.v1.json)) |
+| Feature catalog | `0.5.5` (26 November): 531 features, 482 verified, 49 unverified; 356 MCP tools ([catalog](../contracts/feature-catalog.v1.json)) |
+| Release matrix rows | 119 shipped, 363 limited, 36 unqualified, 12 unavailable on V21, 1 descoped (out of 1.0 scope) |
+| Matrix cells | 2,190 bound, **111 open**, 72 blocked, 3 descoped ([matrix](plans/release-matrix.v1.json)) |
 | Release obligations | 0 of 44 accepted; the [TODO](TODO.md) was reconciled on 24 November against catalog `0.4.189` ([ledger](plans/release-obligations-20261015.md), [acceptance rules](plans/release-acceptance.md), [earlier review](verification/release-readiness-20261103.md)) |
 
 Release scope: every feasible capability ships before 1.0; missing prerequisites and
@@ -69,6 +70,12 @@ names every row with an open cell.
   maintainer on 25 November: online access, download/upload, activation, security and safety need a physical drive
   (B05). Its ledger disposition is a scope decision, not a V21 boundary; its cells are `descoped`, neither open nor
   deferred, and not a pass ([TODO](TODO.md#deferred-rows)). No row is `deferred`.
+- **Maintainer decision of 9 December:** the project boundary that kept physical download, upload, going online and
+  online drive writes out of the MCP is removed. Online access to real PLCs and drives is in scope, behind off-by-default
+  Host options and the guards listed in [real PLCs](reference/physical-plc-online.md#guards); the Host now refuses the
+  `plc_physical_*` operations itself without `--physical-plc-online`. Online access to real drives (`drive_online_*`,
+  SD-06 and SD-07: reads, writes, activation, RAM-to-ROM, download, upload) follows behind `--physical-drive-online`
+  ([real drives](reference/physical-drive-online.md)); its seven catalog rows are new and unqualified. The 1.0 scope disposition of `drives.engineering` of 25 November is unchanged.
 - **Maintainer decisions of 25 November:** per-attempt TLS trust stays, a PLCSIM network-mode switch tool is to be
   built, fingerprint reuse stays off by default, the three lost library reports get a reviewer disposition and the
   missing native recheck of the watch-owned Test Suite reopen is a stated limitation; obligation acceptance is still

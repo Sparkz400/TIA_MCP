@@ -31,8 +31,8 @@ can identify the affected code.
 ## Supported scope
 
 Relevant boundaries include MCP input validation, named-pipe and SSH access,
-artifact and library paths, project checkpoints, credential handling and owned
-simulator lifecycle. Native compilation and simulator results are target-specific;
+artifact and library paths, project checkpoints, credential handling, owned
+simulator lifecycle and the off-by-default gates of online access to real PLCs. Native compilation and simulator results are target-specific;
 passing offline CI is not evidence that an engineering change is safe to deploy.
 
 ## Handling sensitive material
@@ -42,7 +42,14 @@ Ignored files are not encrypted, and ignore rules do not remove previously
 committed content. If a credential is exposed, revoke or rotate it first.
 
 Exports, checkpoints and test reports may contain project source and identifiers.
-Share sanitized reproductions, retain recovery archives privately, and run live
-tests only on owned scratch projects and simulator instances. Consult the
+Share sanitized reproductions, retain recovery archives privately, and run
+qualification tests on owned scratch projects, simulator instances and bench
+hardware. A Host started with `--physical-plc-online` can go online to, upload
+from and download to the real PLCs its PG/PC interfaces reach; start it with that
+option only where that is intended, and restrict who can reach that Host
+([real PLCs](docs/reference/physical-plc-online.md)). The same holds for
+`--physical-drive-online` and the real drives those interfaces reach: it admits
+online parameter writes, RAM-to-ROM, download and upload
+([real drives](docs/reference/physical-drive-online.md)). Consult the
 [engineering workflow](docs/guides/engineering-workflows.md) and
 [deployment guide](docs/guides/deployment.md) for operational boundaries.

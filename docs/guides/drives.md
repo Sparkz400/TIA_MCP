@@ -29,8 +29,12 @@ offline drive objects of one device ([below](#connect-bico-interconnections-driv
 natively on two G120C PN and a G220. There is no encoder change kind: the G220 refuses `SetEncoder` the same way
 ([encoder projection](../verification/drive-motor-configure-20261108.md#encoder-projection)). The
 [Startdrive plan](../plans/expansion-plans/startdrive.md) lists the remaining
-work (PKW edits, TO connection, DRIVE-CLiQ, online access,
+work (PKW edits, TO connection, DRIVE-CLiQ, online writes,
 download, activation, security, safety).
+
+Online access to a real drive (`drive_online_*`: parameter reads and writes, activation, RAM-to-ROM,
+download and upload) works outside these offline tools, behind the off-by-default Host option
+`--physical-drive-online`; see [real drives](../reference/physical-drive-online.md).
 
 ## Observe drives: `drive_observe`
 
@@ -221,7 +225,8 @@ offline project:
   [`drive_parameter_connect`](#connect-bico-interconnections-drive_parameter_connect)), unavailable values, Safety Integrated
   parameters (p9300..p10999) and commissioning, reset, save and motor
   identification parameters (p0009, p0010, p0970..p0972, p0976, p0977, p1900,
-  p1910, p1960, p3900).
+  p1910, p1960, p3900), and drive object activation (p0105), which goes through
+  [`drive_activation_set`](#activate-drive-objects-and-functions-commissioning).
 - Apply writes every value, then reads each back; a difference fails with
   `MutationVerificationFailed`. A read-only parameter fails at the native setter.
   Both leave the change in recovery with the usual checkpoint archive.
@@ -393,7 +398,8 @@ How the changes behave:
 - **Compile.** `compile=true` compiles every project device. A deactivated drive object can
   drop out of the device compile and its telegrams out of the PLC's I/O view; the drive itself
   is listed under `notCompiled`, as for every Startdrive drive.
-- **Boundaries.** Offline project only: no online activation, download or RAM-to-ROM. Safety
+- **Boundaries.** Offline project only; online activation, download and RAM-to-ROM are the
+  `drive_online_*` tools ([real drives](../reference/physical-drive-online.md)). Safety
   functions and settings go through the safety workflows. Activating a function never moves
   an axis; a routine that does needs its own motion and bench admission.
 

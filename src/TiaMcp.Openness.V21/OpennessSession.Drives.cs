@@ -338,8 +338,9 @@ namespace TiaMcp.Openness.V21
                 {
                     name = source.Name;
                     IEngineeringObject parent = source.Parent;
-                    for (int depth = 0; depth < 4 && parent != null && !(parent is DriveObject); depth++) parent = parent.Parent;
+                    for (int depth = 0; depth < 4 && parent != null && !(parent is DriveObject) && !(parent is OnlineDriveObject); depth++) parent = parent.Parent;
                     if (parent is DriveObject driveObject) owner = "DO" + driveObject.DriveObjectNumber;
+                    else if (parent is OnlineDriveObject onlineObject) owner = "DO" + onlineObject.DriveObjectNumber;
                 }
                 catch (Exception) { }
                 return new JObject { ["kind"] = "reference", ["driveId"] = owner, ["parameterName"] = name,
@@ -496,7 +497,7 @@ namespace TiaMcp.Openness.V21
                 if (!names.Add(name)) throw new BridgeException("InvalidRequest", "Duplicate drive parameter: " + name);
                 var parameter = driveObject.Parameters.Find(name);
                 if (parameter == null || !string.Equals(parameter.Name, name, StringComparison.Ordinal)) throw new BridgeException("ParameterNotFound", "No drive parameter has the exact name: " + name);
-                if (DriveParameterProtected(parameter.Number)) throw new BridgeException("SafetyBoundary", "Safety Integrated, commissioning, reset, save and motor identification parameters require dedicated workflows: " + name);
+                if (DriveParameterProtected(parameter.Number)) throw new BridgeException("SafetyBoundary", "Safety Integrated, commissioning, reset, save and motor identification parameters require dedicated workflows: " + name + "." + DriveWriteRules.DedicatedRoute(parameter.Number));
                 var current = DriveValue(parameter, out object before);
                 if (current.Value<string>("kind") != "scalar") throw new BridgeException("UnsupportedParameterValue", "Only scalar drive parameter values can be written; BICO interconnections and unavailable values are refused: " + name);
                 if (!JToken.DeepEquals(current, row["expected"]))
