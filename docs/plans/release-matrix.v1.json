@@ -4,7 +4,7 @@
   "frozenFrom": {
     "catalog": "contracts/feature-catalog.v1.json",
     "catalogVersion": "0.5.5",
-    "catalogSha256": "7f750f15289c5fb61b55eb9adc15ca332037f739d0d1f2a47c103dbf3c801c00",
+    "catalogSha256": "5312822e964a814276eff1c41041e9f5417b118b331b704fbd4b80e212be4261",
     "ledger": "docs/plans/release-obligations-20261015.json",
     "ledgerSha256": "5ad6d7bbf56bafce83a0016aaa5e48d0fda369dce536f7e1d1c7ec696ba1146d"
   },
@@ -15,16 +15,16 @@
     "features": 519,
     "support": {
       "descoped": 1,
-      "limited": 358,
+      "limited": 359,
       "shipped": 119,
       "unavailable_target": 12,
-      "unqualified": 29
+      "unqualified": 28
     },
     "cells": {
       "blocked": 72,
-      "bound": 2163,
+      "bound": 2166,
       "descoped": 3,
-      "open": 94
+      "open": 91
     },
     "openCellsByOwner": {
       "D06": {
@@ -37,7 +37,7 @@
       },
       "D10": {
         "role": "Drives",
-        "open": 13
+        "open": 10
       },
       "D12": {
         "role": "Security and web",
@@ -69,7 +69,7 @@
       },
       "X01": {
         "role": "Platform",
-        "open": 5
+        "open": 2
       },
       "X02": {
         "role": "Libraries",
@@ -85,7 +85,7 @@
       },
       "X10": {
         "role": "Hardware and remote IO",
-        "open": 6
+        "open": 3
       },
       "X11": {
         "role": "PLC and typed",
@@ -29184,28 +29184,36 @@
         "project_estate_inventory"
       ],
       "changeKind": null,
-      "support": "unqualified",
+      "support": "limited",
       "owners": [
         "X01",
         "X10",
         "D10"
       ],
-      "evidenceIds": [],
+      "evidenceIds": [
+        "local.project.estate-inventory.20261208"
+      ],
       "cells": [
         {
           "gate": "AC-identity",
-          "status": "open",
-          "evidenceIds": []
+          "status": "bound",
+          "evidenceIds": [
+            "local.project.estate-inventory.20261208"
+          ]
         },
         {
           "gate": "AC-completeness",
-          "status": "open",
-          "evidenceIds": []
+          "status": "bound",
+          "evidenceIds": [
+            "local.project.estate-inventory.20261208"
+          ]
         },
         {
           "gate": "AC-evidence",
-          "status": "open",
-          "evidenceIds": []
+          "status": "bound",
+          "evidenceIds": [
+            "local.project.estate-inventory.20261208"
+          ]
         }
       ]
     }
@@ -32357,6 +32365,21 @@
         {
           "path": "evidence/local.progress.reporting.20261107.json",
           "sha256": "51d2d5edf169bddbaa2b82dc1cc3a13addba0b9eccb572f62f95b1cda81608e7"
+        }
+      ],
+      "notRetained": []
+    },
+    {
+      "id": "local.project.estate-inventory.20261208",
+      "status": "passed",
+      "profile": {
+        "tiaVersion": 21
+      },
+      "sourceCommit": "1280996e4580cb1c950fddb3b11e491bd2f9db45",
+      "retained": [
+        {
+          "path": "evidence/local.project.estate-inventory.20261208.json",
+          "sha256": "39fcad8a4a75e208c00f2f30fcc389056c2a537664879d6180db53ac6c781dde"
         }
       ],
       "notRetained": []

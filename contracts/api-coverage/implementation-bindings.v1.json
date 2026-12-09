@@ -302,8 +302,8 @@
     },
     {
       "path": "contracts/feature-catalog.v1.json",
-      "sha256": "7f750f15289c5fb61b55eb9adc15ca332037f739d0d1f2a47c103dbf3c801c00",
-      "bytes": 2079381
+      "sha256": "5312822e964a814276eff1c41041e9f5417b118b331b704fbd4b80e212be4261",
+      "bytes": 2082859
     },
     {
       "path": "contracts/fixture-manifest.schema.json",
@@ -442,8 +442,8 @@
     },
     {
       "path": "contracts/mcp-surface.v1.json",
-      "sha256": "6c6a9e9a5dfecbd7d676103f7c31e3067fc13ecbce456a9080e77f5dff52ed96",
-      "bytes": 1247258
+      "sha256": "9c25d70e042d10b765aea6eb21b35334efa7840aadff1da93aac3785af4ab331",
+      "bytes": 1247644
     },
     {
       "path": "contracts/multiuser-observations.v1.schema.json",
@@ -147938,7 +147938,15 @@
       ],
       "schemaBindings": [],
       "schemaReview": "unresolved",
-      "evidenceRefs": [],
+      "evidenceRefs": [
+        {
+          "id": "local.project.estate-inventory.20261208",
+          "profileSha256": "aa381814099bfc8dded10f069ed225bbc8e9999d8f2ea19f713482876d47ea0b",
+          "artifacts": [
+            "evidence/local.project.estate-inventory.20261208.json"
+          ]
+        }
+      ],
       "reviewState": "partial",
       "gaps": [
         "Transitive receiver/overload resolution is not proven; unknown source/schema changes invalidate all feature bindings.",
@@ -164164,6 +164172,11 @@
       "sha256": "51d2d5edf169bddbaa2b82dc1cc3a13addba0b9eccb572f62f95b1cda81608e7"
     },
     {
+      "path": "evidence/local.project.estate-inventory.20261208.json",
+      "state": "observed",
+      "sha256": "39fcad8a4a75e208c00f2f30fcc389056c2a537664879d6180db53ac6c781dde"
+    },
+    {
       "path": "evidence/local.project_index.20261028.json",
       "state": "observed",
       "sha256": "4d67417f23fd66146f0395efd16d2daa3d3b063d5789b821ec8d01c00233cb81"
@@ -165653,6 +165666,10 @@
     {
       "id": "local.progress.reporting.20261107",
       "profileSha256": "1f4a0b2f79248160135f33e8b2a4df73a5d53632e959c402d72ee1610acfa26a"
+    },
+    {
+      "id": "local.project.estate-inventory.20261208",
+      "profileSha256": "aa381814099bfc8dded10f069ed225bbc8e9999d8f2ea19f713482876d47ea0b"
     },
     {
       "id": "local.project_index.20261028",
