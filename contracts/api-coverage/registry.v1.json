@@ -906,6 +906,12 @@
       ]
     },
     {
+      "featureId": "technology_connection_catalog",
+      "obligations": [
+        "D13"
+      ]
+    },
+    {
       "featureId": "plc_alarm_inspect",
       "obligations": [
         "D11",

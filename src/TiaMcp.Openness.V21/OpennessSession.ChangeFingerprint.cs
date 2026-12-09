@@ -240,7 +240,9 @@ namespace TiaMcp.Openness.V21
                     ? (JToken)new JArray(change.BatchMembers.Select(member => (object)TechnologyParameterSnapshot(member)).ToArray())
                     : TechnologyParameterSnapshot(change);
             }
-            if (change.Kind == "to_connect" || change.Kind == "to_disconnect")
+            // to_connect: every row's object, drive telegram, encoder parameters and the PLC's actor writers (TechnologyConnectionSet.cs).
+            if (change.Kind == "to_connect") snapshot["technologyConnections"] = TechnologyConnectionFingerprint(change, project);
+            else if (change.Kind == "to_disconnect")
             {
                 // The identity rows below do not prove connection state; compare the selected TO's resolved connection observation.
                 var plc = SelectPlc(change.Selector);
@@ -257,12 +259,6 @@ namespace TiaMcp.Openness.V21
             if (change.Kind == "drive_activation_set" || change.Kind == "drive_function_in_use_set") snapshot["driveActivation"] = DriveActivationKindFingerprint(change, project);
             if (change.Kind == "drive_parameter_connect") snapshot["driveParameterConnect"] = Startdrive(() => DriveParameterConnectFingerprint(change, project));
             if (change.Kind == "drive_telegram_set") snapshot["driveTelegrams"] = Startdrive(() => DriveTelegramFingerprint(change, project));
-            // to_connect's telegram form connects to a drive's telegram, so the drive object and its telegrams join the fingerprint.
-            if (change.Kind == "to_connect" && change.Payload["telegramType"] != null)
-            {
-                snapshot["driveObject"] = Startdrive(() => DriveObjectFingerprint(change, project));
-                snapshot["driveTelegrams"] = Startdrive(() => DriveTelegramFingerprint(change, project));
-            }
             // to_copy: the source tree's connections, every DB number in use and the holders of the copy names (TechnologyCopy.cs).
             if (change.Kind == "to_copy") snapshot["technologyCopy"] = TechnologyCopyFingerprint(change);
             if (change.Kind.StartsWith("to_", StringComparison.Ordinal))
