@@ -644,18 +644,21 @@ records; they were not re-run on those days.
   for SINAMICS), or its drive parameters as module attributes, plus the offline controller
   calculation.
 
-### G-018: Export a drive's user-defined parameter list or a drive comparison as a file
+### G-019: Export a drive's user-defined parameter list or parameter view as a file
 
 - **Status:** open
 - **Area:** Drives
 - **Found:** 2026-12-09, TIA Portal V21 Update 3 with Startdrive V21, `Siemens.Engineering.Startdrive`
   (`PublicAPI/V21/net48`, SHA-256 `3f7536e3135829f79003b701ddbda41db72ba5050857ba145d6402be7c1ff7d7`)
-- **Missing:** Any public access to the drive editor's two parameter exchange files: the user-defined
-  parameter list of a drive (create, read, export as `UserDefinedList.json` or its ZIP, import) and the
-  result of a drive comparison (export as CSV). Neither the list nor the comparison is reachable as an
-  object or service.
-- **Editor equivalent:** Startdrive parameter view of a drive > user-defined parameter list > export;
-  Startdrive drive comparison (offline/offline or online/offline) > save the comparison as CSV.
+- **Missing:** Any public access to the drive editor's parameter exchange files: the user-defined
+  parameter list of a drive (create, read, save as CSV "with values", load) and the parameter view saved
+  as CSV, alone or compared with the factory setting. Neither the list nor the view nor its comparison is
+  reachable as an object or service.
+- **Editor equivalent:** Startdrive parameter view of a drive > user-defined parameter list > save
+  (V21 offers only "csv files (*.csv)"); parameter view > compare with the factory setting (the only
+  offline comparison the view offers) > save as CSV. The project compare editor (Tools > Compare >
+  Offline/offline) does not accept drives as compare objects on its Software or Hardware tab, so a
+  multi-drive comparison file could not be produced offline in V21.
 - **Evidence:** (1) The public metadata of the installed `Siemens.Engineering.Startdrive.dll` contains
   no type or member name with "UserDefined", "Compare", "Export", "Import", "Csv" or "Json"
   (`strings` over the assembly; the same names are absent from the 64 public types of
@@ -663,21 +666,24 @@ records; they were not re-run on those days.
   `SafetyAcceptanceTestReport.CreateProtocol(FileInfo, FileOperations)` and
   `TechnologyExtensionInstallationProvider.Install(FileInfo)`. (2) The generic compare of
   `Siemens.Engineering.Base` (`CompareResult`, `CompareResultElement`) returns an object tree of
-  equal/different states, not the parameter values of two drives. Reproduction on an owned fixture: two
+  equal/different states, not the parameter values of a drive. (3) Reproduction on an owned fixture: two
   SINAMICS G120C PN in a scratch project (`scripts/qualify_drive_parameter_import.py
-  --export-instructions`), where both files can be saved only through the editor.
+  --export-instructions`); a person saved the user-defined list and the parameter view (English and
+  German UI) in the editor, which is the only way to obtain them
+  ([record](../verification/drive-parameter-import-v21-20261209.md)).
 - **Impact here:** `drive_parameter_import_preview` reads these files
   ([guide](../guides/drives.md#importing-parameter-exports-drive_parameter_import_preview)), but neither
   its qualification against genuine files nor any automated round trip can produce them: a person has
-  to open the project and export by hand. Parameter values themselves are readable through
-  `DriveObject.Parameters`, so the gap is the exchange format and the list, not the values.
+  to open the project and save them by hand. Parameter values themselves are readable through
+  `DriveObject.Parameters`, so the gap is the exchange files and the list, not the values.
 - **Benefit if added:** Scripted commissioning could keep a reviewed parameter list per drive type in
-  version control, export it from a reference drive and compare or apply it across a fleet without a
-  person in the editor; a comparison could be archived as evidence of the commissioned state.
+  version control, save it from a reference drive and compare or apply it across a fleet without a
+  person in the editor; a saved parameter view could be archived as evidence of the commissioned state.
 - **Workaround:** Read the parameters through `DriveObject.Parameters` (`drive_observe`) and compare them
-  in the client; import files that a person exported in the editor.
-- **Suggested API:** A `UserDefinedParameterList` composition on `DriveObject` with export/import to a
-  `FileInfo`, and a drive comparison service that returns or exports the compared values.
+  in the client; import files that a person saved in the editor.
+- **Suggested API:** A `UserDefinedParameterList` composition on `DriveObject` with save/load to a
+  `FileInfo`, and a parameter view export (optionally compared with the factory setting or another
+  drive) to a `FileInfo` or as values.
 
 ## Submissions
 
