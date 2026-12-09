@@ -117,6 +117,12 @@ internal static class ImportTests
             "A bit name imports; r rows and names without p/r are skipped");
         var servo3 = Parse("starter-export.csv", source: "SERVO_03");
         Check(Values(servo3)["p2038"] == "255" && Categories(servo3, "p1082[0]").SequenceEqual(["outsideSelectedAxis"]), "The other drive object's column is selectable");
+        var nativeStarter = Parse("native-g120c-starter.csv");
+        Check(nativeStarter.Format == "starterCsv" && nativeStarter.Encoding == "windows-1252" && Values(nativeStarter) is { Count: 2 } ns && ns["p1003[0]"] == "100" && ns["p1004[0]"] == "-12.5"
+            && Categories(nativeStarter, "p840[0]").SequenceEqual(["bicoReference"]) && Categories(nativeStarter, "r2").SequenceEqual(["readOnlyParameter"]), "The native STARTER fixture: code page 1252, hex and decimal comma, BICO and r rows skipped");
+        var nativeTwo = Parse("native-g120c-compare-drives-two-drives.csv", source: "TiaMcpDrive2");
+        Check(Values(nativeTwo) is { Count: 3 } n2 && n2["p1001[0]"] == "50" && n2["p1120[0]"] == "7.5" && n2["p1121[0]"] == "6.25" && Categories(nativeTwo, "p1002[0]").SequenceEqual(["outsideSelectedAxis"])
+            && Values(Parse("native-g120c-compare-drives-two-drives.csv", source: "TiaMcpDrive")).Count == 4, "The native two-drive Compare Drives fixture gives each drive column its own rows");
         var english = Parse("starter-english.csv");
         Check(english.Format == "starterCsv" && !english.StarterMarker && Values(english)["p1121[0]"] == "10" && english.SelectedAxis.Name == "DRIVE_1", "English STARTER headers without the marker");
         Reject(() => Parse("starter-export.csv", "compareDrivesCsv"), "A STARTER file named as Compare Drives fails on the header rule", "DriveImportMalformed", "Number and Parameter text");
@@ -242,6 +248,79 @@ internal static class ImportTests
             "Both handles are refused", "InvalidRequest");
         Reject(() => DriveParameterImportPreview.PreviewUpload(root, null, new DriveImportRequest("upload:0123"), CancellationToken.None).GetAwaiter().GetResult(), "An unknown upload is refused", "InvalidRequest");
 
+        // Batch: several drive objects, each with its own column, checked read-only and handed off as one drive_parameter_set items batch.
+        var second = Target(); second["hardwarePath"] = "/projects/P/devices/D2/items/D2";
+        var pair = new FakeBridge(observed, second);
+        DriveImportTarget To(string? column, string path, string? reference = null, int? number = null, int? index = 0) => new(column, reference, path, number, index, null);
+        JsonObject Batch(IReadOnlyList<DriveImportTarget> targets, IBridgeClient? client, string reference = "", bool handoffOn = true, int offset = 0, string? topSource = null) =>
+            DriveParameterImportPreview.PreviewUpload(root, client, new DriveImportRequest(reference.Length == 0 ? uploadRef : reference, SourceDriveName: topSource, Handoff: handoffOn, Offset: offset, Targets: targets),
+                CancellationToken.None).GetAwaiter().GetResult();
+        var batch = Batch([To("Axis_A", "/projects/P/devices/D/items/D"), To("Axis_B", "/projects/P/devices/D2/items/D2")], pair);
+        var entries = batch["targets"]!.AsArray().OfType<JsonObject>().ToArray();
+        var items = batch["handoff"]!["changePrepare"]!["payload"]!["items"]!.AsArray().OfType<JsonObject>().ToArray();
+        Check((string?)batch["mode"] == "batch" && entries.Length == 2 && (string?)entries[0]["selectedAxis"]!["name"] == "Axis_A" && (string?)entries[1]["selectedAxis"]!["name"] == "Axis_B"
+            && entries.All(e => (bool)e["targetChecked"]!) && Snapshot() == before, "A batch selects one column per target and pre-checks each drive object read-only");
+        Check(items.Length == 2 && (string?)items[0]["hardwarePath"] == "/projects/P/devices/D/items/D" && (string?)items[1]["hardwarePath"] == "/projects/P/devices/D2/items/D2"
+            && items.All(i => i.Count == 3 && (int)i["driveObjectIndex"]! == 0 && i["parameters"]!.AsArray().Count > 0) && (bool)batch["handoff"]!["complete"]!,
+            "The hand-off is one drive_parameter_set payload with an item per drive object (hardwarePath, handle, parameters)");
+        Check(items[1]["parameters"]!.AsArray().Any(r => (string?)r!["name"] == "p1120[0]" && decimal.Parse(r["value"]!.ToJsonString(), System.Globalization.CultureInfo.InvariantCulture) == 8m)
+            && batch["handoff"]!["excluded"]!.AsArray().Any(r => (int)r!["target"]! == 1 && (string?)r["name"] == "p1082[0]" && (string?)r["status"] == "unchanged"),
+            "Each item carries its own column's values; excluded rows name their target");
+        string sha = Convert.ToHexStringLower(SHA256.HashData(two));
+        Check((string?)entries[0]["digest"] == DriveParameterImport.Digest(compare, sha) && (string?)entries[1]["digest"] == DriveParameterImport.Digest(Parse("compare-drives-two-axes.csv", source: "Axis_B"), sha)
+            && (string?)batch["digest"] != (string?)entries[0]["digest"], "Each target reports the digest of its own column's parse; the batch digest binds all of them");
+        var batchCopy = batch.DeepClone().AsObject(); batchCopy["source"]!["artifactRef"] = "upload:golden";
+        Golden(batchCopy, "compare-drives-two-axes.batch.json");
+        var same = Batch([To("Axis_A", "/projects/P/devices/D/items/D"), To("Axis_A", "/projects/P/devices/D2/items/D2")], pair);
+        Check(same["handoff"]!["changePrepare"]!["payload"]!["items"]!.AsArray().Count == 2, "One column may be handed to several drive objects");
+        var none = Batch([To("Axis_A", "/projects/P/devices/D/items/D"), To("Axis_A", "/projects/P/devices/D2/items/D2")], pair, handoffOn: false);
+        Check(none["handoff"] is null && (string?)none["digest"] == (string?)same["digest"], "Without handoff the batch preview has no hand-off and the same digest");
+        string allUnchanged = uploads.Upload(Encoding.UTF8.GetBytes("Number;Parameter text;Value (A);Value (B)\n1121[0];x;10;5\n"), "unchanged.csv");
+        var partial = Batch([To("A", "/projects/P/devices/D/items/D"), To("B", "/projects/P/devices/D2/items/D2")], pair, allUnchanged);
+        Check(partial["handoff"]!["changePrepare"]!["payload"]!["items"]!.AsArray().Count == 1 && partial["handoff"]!["targetsWithoutRows"]!.AsArray().Select(n => (int)n!).SequenceEqual([0])
+            && partial["handoff"]!["itemTargets"]!.AsArray().Select(n => (int)n!).SequenceEqual([1]), "A target without a ready row is left out of the batch and listed");
+        string noRows = uploads.Upload(Encoding.UTF8.GetBytes("Number;Parameter text;Value (A);Value (B)\n1121[0];x;;5\n"), "norows.csv");
+        var empty = Batch([To("A", "/projects/P/devices/D/items/D"), To("B", "/projects/P/devices/D2/items/D2")], pair, noRows);
+        Check(!(bool)empty["targets"]![0]!["targetChecked"]! && empty["warnings"]!.AsArray().Any(w => (string?)w!["code"] == "targetNotChecked"), "A target whose column has no row is not read");
+        Reject(() => Batch([To(null, "/projects/P/devices/D/items/D")], pair), "A batch target on a multi-column file needs its column", "DriveImportAxisAmbiguous", "targets[0]: ");
+        Reject(() => Batch([To("Axis_A", "/projects/P/devices/D/items/D"), To("Axis_C", "/projects/P/devices/D2/items/D2")], pair), "An unknown batch column names its target", "DriveImportAxisNotFound", "targets[1]: ");
+        Reject(() => Batch([To("Axis_A", "/projects/P/devices/D/items/D"), To("Axis_B", "/projects/P/devices/D/items/D")], pair), "The same drive object twice is refused", "InvalidRequest", "same drive object");
+        Reject(() => Batch([To("Axis_A", "/projects/P/devices/D/items/D", index: null)], pair), "A batch target needs a handle", "InvalidRequest", "exactly one");
+        Reject(() => Batch([To("Axis_A", "/projects/P/devices/D/items/D", number: 1)], pair), "A batch target with both handles is refused", "InvalidRequest", "exactly one");
+        Reject(() => Batch([To("Axis_A", "/projects/P/devices/D/items/D", reference: "Axis_Ref")], pair), "A batch target with both column selections is refused", "InvalidRequest", "not both");
+        Reject(() => Batch([To("Axis_A", "/projects/P/devices/D/items/D")], pair, topSource: "Axis_A"), "Single-target arguments beside targets are refused", "InvalidRequest", "inside each target");
+        Reject(() => Batch([To("Axis_A", "/projects/P/devices/D/items/D")], pair, offset: 1), "A batch does not page", "InvalidRequest", "offset");
+        Reject(() => Batch([], pair), "An empty batch is refused", "InvalidRequest", "1..32");
+        Reject(() => Batch([To("Axis_A", "/projects/P/devices/D/items/D")], null), "A batch pre-check needs the worker", "UnsupportedCapability");
+        var wide = new StringBuilder("Number;Parameter text;Value (A)\n");
+        for (int i = 0; i <= DriveParameterImportBatch.MaxTargetRows; i++) wide.Append(2000 + i).Append(";t;1\n");
+        string wideRef = uploads.Upload(Encoding.UTF8.GetBytes(wide.ToString()), "wide.csv");
+        Reject(() => Batch([To(null, "/projects/P/devices/D/items/D")], pair, wideRef), "A batch target over 500 imported rows is refused with the paging hint", "InvalidRequest", "offset paging");
+        var many = Target(); many["hardwarePath"] = "/projects/P/devices/D3/items/D3";
+        var manyRows = new StringBuilder("Number;Parameter text;Value (A)\n");
+        for (int i = 0; i <= DriveParameterImportTarget.MaxHandoffRows; i++)
+        {
+            many["parameters"]!.AsArray().Add((JsonNode)new JsonObject { ["name"] = "p" + (3000 + i), ["number"] = 3000 + i, ["arrayIndex"] = -1, ["parentName"] = null, ["unit"] = null, ["access"] = "unknown",
+                ["value"] = new JsonObject { ["kind"] = "scalar", ["type"] = "System.Single", ["text"] = "0" }, ["metadata"] = new JsonObject() });
+            many["parameterSources"]!["p" + (3000 + i)] = new JsonObject { ["kind"] = "p", ["source"] = "parameters", ["offlineWriteCandidate"] = true, ["reason"] = null };
+            manyRows.Append(3000 + i).Append(";t;1\n");
+        }
+        string manyRef = uploads.Upload(Encoding.UTF8.GetBytes(manyRows.ToString()), "many.csv");
+        var manyBridge = new FakeBridge(many);
+        Reject(() => Batch([To(null, "/projects/P/devices/D3/items/D3")], manyBridge, manyRef), "More than 200 ready rows of one drive object refuse the batch hand-off", "InvalidRequest", "page by page");
+        Check(Batch([To(null, "/projects/P/devices/D3/items/D3")], manyBridge, manyRef, handoffOn: false)["targets"]![0]!["target"]!["statusCounts"]!["ready"]!.GetValue<int>() == 201,
+            "Without handoff the same batch previews all of its rows");
+        JsonElement Json(string text) => JsonDocument.Parse(text).RootElement.Clone();
+        var parsedTargets = DriveParameterImportBatch.ParseTargets(Json("[{\"sourceDriveName\":\"A\",\"hardwarePath\":\"/p\",\"driveObjectIndex\":0},{\"referenceDriveName\":\"R\",\"hardwarePath\":\"/q\",\"driveObjectNumber\":2,\"projectName\":\"P\"}]"));
+        Check(parsedTargets.Count == 2 && parsedTargets[0] == new DriveImportTarget("A", null, "/p", null, 0, null) && parsedTargets[1] == new DriveImportTarget(null, "R", "/q", 2, null, "P"), "targets parse into drive object selections");
+        Reject(() => DriveParameterImportBatch.ParseTargets(Json("{}")), "targets must be an array", "InvalidRequest", "array");
+        Reject(() => DriveParameterImportBatch.ParseTargets(Json("[]")), "targets must not be empty", "InvalidRequest", "1..32");
+        Reject(() => DriveParameterImportBatch.ParseTargets(Json("[" + string.Join(",", Enumerable.Repeat("{\"hardwarePath\":\"/p\",\"driveObjectIndex\":0}", 33)) + "]")), "More than 32 targets are refused", "InvalidRequest", "1..32");
+        Reject(() => DriveParameterImportBatch.ParseTargets(Json("[{\"hardwarePath\":\"/p\",\"driveObjectIndex\":0,\"value\":1}]")), "Unknown target keys are refused", "InvalidRequest", "'value'");
+        Reject(() => DriveParameterImportBatch.ParseTargets(Json("[{\"driveObjectIndex\":0}]")), "A target needs hardwarePath", "InvalidRequest", "hardwarePath");
+        Reject(() => DriveParameterImportBatch.ParseTargets(Json("[{\"hardwarePath\":\"/p\",\"driveObjectIndex\":0.5}]")), "A handle must be an integer", "InvalidRequest", "integer");
+        Reject(() => DriveParameterImportBatch.ParseTargets(Json("[{\"hardwarePath\":\" \",\"driveObjectIndex\":0}]")), "A blank hardwarePath is refused", "InvalidRequest", "nonblank");
+
         System.IO.File.WriteAllText(Path.Combine(root, "verification.json"), JsonSerializer.Serialize(new { completed = true, nativeExecuted = false, count = checks.Count, checks }, BridgeProtocol.Json));
         Console.WriteLine($"PASS drive parameter import: {checks.Count} checks; synthetic golden files only.");
     }
@@ -307,7 +386,7 @@ internal static class ImportTests
     }
 
     /// <summary>drive_observe answers for one drive with one index-addressed drive object, split into pages of five parameters.</summary>
-    private sealed class FakeBridge(JsonObject target) : IBridgeClient
+    private sealed class FakeBridge(params JsonObject[] targets) : IBridgeClient
     {
         public List<JsonObject> Calls { get; } = [];
 
@@ -316,6 +395,7 @@ internal static class ImportTests
             if (operation != "drive_observe") throw new InvalidOperationException("Only drive_observe is read: " + operation);
             var args = JsonNode.Parse(JsonSerializer.Serialize(arguments, BridgeProtocol.Json))!.AsObject(); Calls.Add(args);
             int offset = (int)args["parameterOffset"]!;
+            var target = targets.FirstOrDefault(t => (string?)t["hardwarePath"] == (string?)args["hardwarePath"]) ?? targets[0];
             var all = target["parameters"]!.AsArray().OfType<JsonObject>().ToArray();
             var page = all.Skip(offset).Take(5).ToArray();
             var sources = new JsonObject();

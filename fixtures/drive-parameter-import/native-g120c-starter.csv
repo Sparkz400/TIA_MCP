@@ -1,0 +1,6 @@
+CF_EXP_DRVGRID_SYMBOL
+Parameter;Parametertext;Offlinewert TiaMcpDrive2;Einheit
+p1003[0];Drehzahlfestsollwert 3 (Größe);64H;1/min
+p1004[0];Drehzahlfestsollwert 4;-12,5;1/min
+p840[0];EIN/AUS (AUS1);TiaMcpDrive2: r2090.0;
+r2;Antrieb Betriebsanzeige;31;

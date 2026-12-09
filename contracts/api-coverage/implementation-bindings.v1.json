@@ -267,8 +267,8 @@
     },
     {
       "path": "contracts/drive-parameter-import.v1.schema.json",
-      "sha256": "7167b0e25778a3789e034bd8199ca06c693db8b4df651d66b2d6b863fa1c7b79",
-      "bytes": 14397
+      "sha256": "afc9de7ded7fe28fcdc5e881c5d3e381f4db2582a3925333bf27fecf3d0f0c7d",
+      "bytes": 23048
     },
     {
       "path": "contracts/drive-profile-review.v1.schema.json",
@@ -307,8 +307,8 @@
     },
     {
       "path": "contracts/feature-catalog.v1.json",
-      "sha256": "1f0eb62fbae33cc6e81c69d9f0b38adbfd315da061db2da9c6f73b35fa5e9266",
-      "bytes": 2153306
+      "sha256": "ae3e2adf7b58d5c40b2b703f7b6119aa646c2848bc7b94f9b14fe3f1171562c3",
+      "bytes": 2155130
     },
     {
       "path": "contracts/fixture-manifest.schema.json",
@@ -1191,9 +1191,14 @@
       "bytes": 9245
     },
     {
+      "path": "src/TiaMcp.Core/Drives/Import/DriveParameterImportBatch.cs",
+      "sha256": "02e3bf75933fa701f169b26d68caa589b60b10703d036054166b768324012301",
+      "bytes": 14735
+    },
+    {
       "path": "src/TiaMcp.Core/Drives/Import/DriveParameterImportPreview.cs",
-      "sha256": "181c383b865ab7f6d5cede4b9e46083ea7dd96eab78a3287d6fb485a5703ae87",
-      "bytes": 4033
+      "sha256": "7efa5cd10dbb04602969d36ce5150c8d333438ef1101ddc5aab10ba1caffa779",
+      "bytes": 4857
     },
     {
       "path": "src/TiaMcp.Core/Drives/Import/DriveParameterImportTarget.cs",
@@ -2147,8 +2152,8 @@
     },
     {
       "path": "src/TiaMcp.Host/DriveImportTools.cs",
-      "sha256": "8f3daec78015d140b0883c5407e1dd3ee7435971cf74006f536e5b7beb2f1735",
-      "bytes": 1830
+      "sha256": "c217a5733b7f6be2c6175055921b627c43ef54a7041ba8fe85ac2f43e8199558",
+      "bytes": 2201
     },
     {
       "path": "src/TiaMcp.Host/DriveProfileTools.cs",
@@ -24672,14 +24677,15 @@
       "host": {
         "path": "src/TiaMcp.Host/DriveImportTools.cs",
         "name": "DriveParameterImportPreviewRead",
-        "line": 13,
-        "endLine": 18,
-        "sha256": "d61d4d82eb0e9468d11f98857f7ff53f60f093abb9a11f4101224f3bb8be9e57"
+        "line": 14,
+        "endLine": 20,
+        "sha256": "bc2ba9ca08f72a59b7d73745539e2074f5063b3c1bd69506a13211ac63c44e6a"
       },
       "bridgeOperations": [],
       "localCallNames": [
         "DriveImportRequest",
         "GuardAsync",
+        "ParseTargets",
         "PreviewUpload",
         "async"
       ],
@@ -24687,9 +24693,9 @@
         {
           "path": "src/TiaMcp.Host/DriveImportTools.cs",
           "name": "DriveParameterImportPreviewRead",
-          "line": 13,
-          "endLine": 18,
-          "sha256": "d61d4d82eb0e9468d11f98857f7ff53f60f093abb9a11f4101224f3bb8be9e57"
+          "line": 14,
+          "endLine": 20,
+          "sha256": "bc2ba9ca08f72a59b7d73745539e2074f5063b3c1bd69506a13211ac63c44e6a"
         }
       ],
       "workerRoutes": [],
@@ -24702,11 +24708,18 @@
           "sha256": "9114900f8e7f8de79023090417262b726b4086550aba9ba11ed477908c410876"
         },
         {
+          "path": "src/TiaMcp.Core/Drives/Import/DriveParameterImportBatch.cs",
+          "name": "ParseTargets",
+          "line": 21,
+          "endLine": 51,
+          "sha256": "b52ae057e44e64aade4c13d52b07c883e4cdb4ca23e6b0ae5439294a0f725269"
+        },
+        {
           "path": "src/TiaMcp.Core/Drives/Import/DriveParameterImportPreview.cs",
           "name": "PreviewUpload",
-          "line": 14,
-          "endLine": 45,
-          "sha256": "3a8573349df65ee1ec230c703fcc6a0abbd5ac60e20fdeaf5d7070c09975c609"
+          "line": 16,
+          "endLine": 48,
+          "sha256": "1f00824ed77d107f55455091d71c289d3b56bf551bb43cc7a1710c514cd87535"
         },
         {
           "path": "src/TiaMcp.Host/CompositeEngineeringTools.cs",
@@ -148622,6 +148635,7 @@
       ],
       "changeKind": null,
       "sourceDependencies": [
+        "src/TiaMcp.Core/Drives/Import/DriveParameterImportBatch.cs",
         "src/TiaMcp.Core/Drives/Import/DriveParameterImportPreview.cs",
         "src/TiaMcp.Host/CompositeEngineeringTools.cs",
         "src/TiaMcp.Host/DriveImportTools.cs",
@@ -148972,6 +148986,7 @@
       ],
       "changeKind": null,
       "sourceDependencies": [
+        "src/TiaMcp.Core/Drives/Import/DriveParameterImportBatch.cs",
         "src/TiaMcp.Core/Drives/Import/DriveParameterImportPreview.cs",
         "src/TiaMcp.Host/CompositeEngineeringTools.cs",
         "src/TiaMcp.Host/DriveImportTools.cs",
@@ -148994,6 +149009,13 @@
           "profileSha256": "87870be6989d9afd31a268e30734724170f419e8cbae46bcaa8c98ec7eed73cf",
           "artifacts": [
             "evidence/local.drives.import.20261208.json"
+          ]
+        },
+        {
+          "id": "local.drives.import.20261209",
+          "profileSha256": "b67a56df16bd7d875d0bec1727c6de608c662ceb6e7bef1a7d69b89019e4ac92",
+          "artifacts": [
+            "evidence/local.drives.import.20261209.json"
           ]
         }
       ],
@@ -169760,6 +169782,11 @@
       "sha256": "7f19599e66ceb6c8149cde91bc6bf445cf82200c6e51e241e832b1c2d45d1acc"
     },
     {
+      "path": "evidence/local.drives.import.20261209.json",
+      "state": "observed",
+      "sha256": "fcaf7fe78b61f859e923c6e6a7c0634449790319b63d15e5a2649cf83924a911"
+    },
+    {
       "path": "evidence/local.drives.index-status.20261101.json",
       "state": "observed",
       "sha256": "c4ffc8df75cfcc4f76fa36e8644072b3248ed54f362f0b6cc6dfcd9ceb391c6d"
@@ -171459,6 +171486,10 @@
     {
       "id": "local.drives.import.20261208",
       "profileSha256": "87870be6989d9afd31a268e30734724170f419e8cbae46bcaa8c98ec7eed73cf"
+    },
+    {
+      "id": "local.drives.import.20261209",
+      "profileSha256": "b67a56df16bd7d875d0bec1727c6de608c662ceb6e7bef1a7d69b89019e4ac92"
     },
     {
       "id": "local.drives.index-status.20261101",

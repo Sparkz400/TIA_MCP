@@ -6305,6 +6305,23 @@
       ]
     },
     {
+      "id": "local.drives.import.20261209",
+      "status": "passed",
+      "profile": {
+        "tiaVersion": 21,
+        "machine": "DESKTOP-8ANVMF8",
+        "sourceCommit": "54a03ba61fc28f650c9b87dbf68979d478fa72b0",
+        "passedScope": "drive_parameter_import_preview on one owned scratch with two SINAMICS G120C PN (OrderNumber:6SL3210-1KE21-3AF1/4.7.14): a two-drive Compare Drives CSV refused without selection and with one drive object named twice, then previewed with targets (one column per drive) and handed off as one drive_parameter_set items batch; a forged row in items[1] refused the whole change at prepare; the unchanged batch applied as one change and drive_observe read all six values back on both drives. A user-defined list ZIP and a code page 1252 STARTER CSV (marker, hex, decimal comma) each applied through a complete single-target hand-off with readback; second previews reported every row unchanged."
+      },
+      "artifacts": [
+        "evidence/local.drives.import.20261209.json"
+      ],
+      "limitations": [
+        "Synthetic export files written for this repository; no genuine TIA Portal Compare drives, user-defined list or SCOUT/STARTER export was read.",
+        "Two G120C PN, floating-point parameters of drive data set 0, offline values only; the forged p9301 row was refused as ParameterNotFound (a G120C has no p9301), so the protected-number refusal was not reached natively."
+      ]
+    },
+    {
       "id": "local.drives.device-copy.20261208",
       "status": "passed",
       "profile": {
@@ -30376,6 +30393,7 @@
         "limitations": [
           "Read-only: it never writes, and the upload store already retains the original with its SHA-256. Parsing is not validation: without a target nothing is claimed about the values, and the hand-off is a skeleton without hardwarePath, handle or expected values.",
           "The target pre-check covers one page (maxItems) of rows: exact name present, drive_observe's offline write candidate (p parameter of Parameters, scalar, not a protected number), conversion of the file text to the observed CLR type, declared limits and an unchanged current value. Only rows that pass enter the complete hand-off, with the observed value as expected; change_prepare rechecks every row natively.",
+          "targets (1..32 of a value column and a drive object) pre-checks each drive object the same way and hands off one drive_parameter_set items batch (one item per drive object with ready rows). A batch does not page: at most 500 imported rows per target and 200 ready rows per item; the same drive object twice is refused.",
           "File metadata (DeviceType, FirmwareVersion) is compared with the target's order number and firmware as warnings only, never as identity.",
           "Bit rows (p1234.5) are imported but Startdrive lists no separate bit parameters, so the pre-check reports them notFound; BICO text is skipped because drive_parameter_set writes scalar values only."
         ]
@@ -30383,7 +30401,8 @@
       "qualification": {
         "status": "verified",
         "evidenceIds": [
-          "local.drives.import.20261208"
+          "local.drives.import.20261208",
+          "local.drives.import.20261209"
         ]
       },
       "availability": {
