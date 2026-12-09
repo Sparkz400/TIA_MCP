@@ -1,0 +1,26 @@
+﻿///*****CheckSum (Not to be modified)*****
+0x00A01EBDE7
+///*****General Information starts*****
+File type,User defined list
+File attributes,User defined parameter list with values
+Autor,EXPORT-AUTHOR
+Erstellungsdatum der Datei,09.12.2026 17:27:58
+Projekt,TiaMcpScratch_20261209_151955_1735ffde
+Gerätename,TiaMcpDriveItem
+Gerätetyp,G120C PN
+Artikelnummer,6SL3210-1KE21-3AF1
+Firmware-Version,4.7.14
+Power Module Typ,PM G120C
+Artikelnummer Power Module,6SL3210-1KE21-3AF1
+p100,Norm IEC/NEMA,0
+p505,Einheitensystem Auswahl,1
+p595,Technologische Einheit Auswahl,1
+///*****General Information ends*****
+
+Number,Label,Value,Unit,
+"p1001[0]","Drehzahlfestsollwert 1","123,500","1/min",
+"p1002[0]","Drehzahlfestsollwert 2","-234,250","1/min",
+"p1120[0]","Hochlaufgeber Hochlaufzeit","12,500","s",
+"p1121[0]","Hochlaufgeber Rücklaufzeit","7,750","s",
+"p1003[0]","Drehzahlfestsollwert 3","345,500","1/min",
+

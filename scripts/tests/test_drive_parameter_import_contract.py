@@ -27,7 +27,7 @@ class DriveParameterImportContract(unittest.TestCase):
         Draft202012Validator.check_schema(SCHEMA)
 
     def test_every_golden_preview_validates(self):
-        self.assertGreaterEqual(len(EXPECTED), 12)
+        self.assertGreaterEqual(len(EXPECTED), 17)
         for path in EXPECTED:
             preview = json.loads(path.read_text(encoding="utf-8"))
             with self.subTest(path.name):
@@ -97,10 +97,26 @@ class DriveParameterImportContract(unittest.TestCase):
         unmarked["complete"] = False
         self.assertFalse(validator("batchHandoff").is_valid(unmarked), "an incomplete batch hand-off has no change_prepare arguments")
 
+    def test_v21_csv_previews_report_their_language_and_import_value_only(self):
+        for name, locale in (("v21-user-defined-list.en.json", "en"), ("v21-user-defined-list.de.json", "de"),
+                             ("v21-parameter-view.en.json", "en"), ("v21-parameter-view-compare.en.json", "en"), ("v21-parameter-view-compare.de.json", "de")):
+            preview = load(name)
+            with self.subTest(name):
+                self.assertEqual(preview["metadata"]["locale"], locale)
+                self.assertEqual(preview["metadata"]["orderNumber"], "6SL3210-1KE21-3AF1")
+                self.assertEqual({r["sourceColumn"] for r in preview["rows"]}, {"Value"})
+                values = {r["name"]: r["value"] for r in preview["rows"]}
+                self.assertEqual((values["p1001[0]"], values["p1120[0]"], values["p1121[0]"]), ("123.500", "12.500", "7.750"))
+        changed = load("v21-user-defined-list.de.json")
+        changed["metadata"]["locale"] = "fr"
+        self.assertFalse(validator("preview").is_valid(changed), "the locale is en, de or null")
+
     def test_request_rules(self):
         check = validator("request")
         ref = "upload:" + "a" * 32
         check.validate({"uploadRef": ref})
+        for fmt in ("userDefinedListCsv", "parameterViewCsv"):
+            check.validate({"uploadRef": ref, "format": fmt})
         check.validate({"uploadRef": ref, "format": "starterCsv", "sourceDriveName": "SERVO_02", "hardwarePath": "/p", "driveObjectIndex": 0, "handoff": True, "maxItems": 200})
         check.validate({"uploadRef": ref, "handoff": True, "targets": [{"sourceDriveName": "A", "hardwarePath": "/p", "driveObjectIndex": 0},
                                                                        {"referenceDriveName": "R", "hardwarePath": "/q", "driveObjectNumber": 2, "projectName": "P"}]})

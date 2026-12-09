@@ -14,10 +14,15 @@ Default (synthetic exports of fixtures/drive-parameter-import, written for this 
 --export-instructions PATH (with the default mode) keeps the saved scratch project as a fixture for genuine exports and
 writes PATH: which project to open in the TIA Portal editor and which two exports to save.
 
---genuine-exports DIR reads the exports a person saved from that fixture in the TIA editor (compare-drives.csv and
-UserDefinedList.json or .zip; optional compare-drives.de.csv from a German user interface) and applies them to a fresh
-scratch project with the same two drive names. Value columns are matched to drives by name; a column that is too large
-for one batch is handed off page by page.
+--genuine-exports DIR reads the exports a person saved from that fixture with the TIA Portal V21 editor and applies them to a
+fresh scratch project with the same two drive names. V21 saves the user-defined list and the parameter view as CSV:
+- UserDefinedList.csv (English UI) is applied to TiaMcpDrive and param-view-compare.csv (English UI, compared with the
+  factory setting) to TiaMcpDrive2, each restricted to the rows p1001[0], p1002[0], p1120[0], p1121[0] and p1003[0] of its
+  complete hand-off, then read back; a second preview reports those rows unchanged;
+- the optional UserDefinedList.de.csv, param-view-compare.de.csv (German UI, decimal comma) and param-view.csv (no
+  compare) are previewed against the written drive and must report the same rows unchanged;
+- an optional compare-drives.csv (a multi-drive Compare Drives CSV, which the V21 editor did not offer offline) is matched
+  to the drives by column name and applied; a column too large for one batch is handed off page by page.
 """
 from __future__ import annotations
 
@@ -41,6 +46,9 @@ LIMITATIONS = [
     "parameters of drive data set 0; offline engineering values only (no online values, download or RAM-to-ROM).",
     "The drives are never compiled: Startdrive exposes no device compile service, so every device compile lists them under notCompiled.",
 ]
+GENUINE_LIMITATION = ("The genuine exports were saved by a person with the TIA Portal V21 editor from the owned fixture project; they are applied "
+                      "to a fresh scratch project. The V21 editor offered no offline multi-drive Compare Drives CSV, so that format is not part of this run "
+                      "unless compare-drives.csv is present.")
 SYNTHETIC_LIMITATION = ("The exports are synthetic files written for this repository from the documented column rules, not genuine TIA Portal "
                         "Compare drives / user-defined list or SCOUT/STARTER exports.")
 
@@ -178,7 +186,7 @@ def single(h, label, ref, upload_ref, arguments):
     rows = handoff["changePrepare"]["payload"]["parameters"]
     statuses = {r["name"]: r for r in targeted["target"]["rows"]}
     _, applied = apply_handoff(h, label, handoff)
-    readback = h.stage(label + ": drive_observe reads every written value back", lambda: read_back(h, ref, rows, {n: s["type"] for n, s in statuses.items()}))
+    readback = h.stage(label + ": drive_observe reads every written value back", lambda: read_back(h, ref, rows, {n: s.get("type") for n, s in statuses.items()}))
     again = h.stage(label + ": a second preview reports the written rows unchanged", lambda: h.tool(PREVIEW, {"uploadRef": upload_ref, "handoff": True, **arguments, **ref}))
     require(all(statuses[r["name"]]["status"] == "ready" for r in rows) and all(r["status"] != "ready" for r in again["target"]["rows"])
             and again["handoff"]["complete"] is False, "The second preview still proposes writes: %s" % again["target"]["rows"])
@@ -264,27 +272,22 @@ Drives in it (device names): {DRIVES[0]} and {DRIVES[1]}
   {DRIVES[0]}: p1001[0]=123.5, p1002[0]=-234.25, p1120[0]=12.5, p1121[0]=7.75, p1003[0]=345.5
   {DRIVES[1]}: p1001[0]=50, p1120[0]=7.5, p1121[0]=6.25, p1003[0]=100, p1004[0]=-12.5
 
-Before exporting, set the TIA Portal user interface language to English
-(Options > Settings > General > User interface language), because the Compare Drives
-column names the importer accepts are the English ones (Number, Parameter text, Value (...)).
-
-Save both files into:
+Save the files into:
   {exports}
 
-1. compare-drives.csv
-   Compare the two drives offline/offline with the Startdrive drive comparison
-   ("Compare drives" / parameter comparison of {DRIVES[0]} against {DRIVES[1]}).
-   If the editor offers a filter for differences only, use it (a short file is enough).
-   Save the comparison as CSV under exactly this name: compare-drives.csv
-
-2. UserDefinedList.json (or UserDefinedList.zip)
+1. UserDefinedList.csv
    Open the parameter view of {DRIVES[0]}, create a user-defined parameter list with
-   p1001[0], p1002[0], p1120[0], p1121[0] and p1003[0], and export it.
-   Keep the file name the editor proposes if it is UserDefinedList.json or a ZIP holding it;
-   otherwise rename it to UserDefinedList.json (or UserDefinedList.zip).
+   p1001[0], p1002[0], p1120[0], p1121[0] and p1003[0] and save it "with values".
+   TIA Portal V21 saves it as CSV only; keep the name UserDefinedList.csv.
 
-Optional: the same Compare Drives export with the German user interface, saved as
-compare-drives.de.csv, shows whether German column names must be supported too.
+2. param-view-compare.csv
+   In the parameter view of {DRIVES[0]}, compare with the factory setting (the only
+   offline comparison V21 offers there) and save the view as param-view-compare.csv.
+
+Optional, with the German user interface (Options > Settings > General > User interface
+language): the same two files as UserDefinedList.de.csv and param-view-compare.de.csv;
+and the parameter view without comparison as param-view.csv.
+A multi-drive Compare Drives CSV (compare-drives.csv) is used if present.
 
 Then close the project without changing anything else, close TIA Portal and tell the agent.
 It runs:
@@ -297,12 +300,16 @@ Drive object handles seen when the fixture was made: {json.dumps(refs)}
     return {"path": str(path), "exportsDirectory": str(exports), "project": project}
 
 
+GENUINE = {"udl": "UserDefinedList.csv", "view": "param-view-compare.csv", "udlDe": "UserDefinedList.de.csv",
+           "viewDe": "param-view-compare.de.csv", "viewPlain": "param-view.csv", "compare": "compare-drives.csv"}
+GENUINE_ROWS = ("p1001[0]", "p1002[0]", "p1120[0]", "p1121[0]", "p1003[0]")
+
+
 def genuine_files(directory):
-    compare = directory / "compare-drives.csv"
-    udl = next((directory / n for n in ("UserDefinedList.json", "UserDefinedList.zip") if (directory / n).is_file()), None)
-    require(compare.is_file() and udl is not None, "Expected compare-drives.csv and UserDefinedList.json or .zip in %s" % directory)
-    german = directory / "compare-drives.de.csv"
-    return compare, udl, german if german.is_file() else None
+    """The V21 exports in the directory: UserDefinedList.csv and param-view-compare.csv are required, the others optional."""
+    found = {key: directory / name for key, name in GENUINE.items() if (directory / name).is_file()}
+    require("udl" in found and "view" in found, "Expected %s and %s in %s" % (GENUINE["udl"], GENUINE["view"], directory))
+    return found
 
 
 def columns(h, upload_ref):
@@ -332,11 +339,76 @@ def paged(h, label, upload_ref, column, ref, fmt):
     return results
 
 
+def pages(h, label, arguments):
+    """Every page of a preview with handoff (at most 200 rows each, drive_parameter_set's limit), following nextOffset."""
+    result, offset = [], 0
+    while offset is not None:
+        page = h.stage("%s (offset %d)" % (label, offset), lambda: h.tool(PREVIEW, {**arguments, "offset": offset}))
+        result.append(page)
+        offset = page["nextOffset"]
+    return result
+
+
+def target_rows(page):
+    """The pre-checked rows of a page; a page that only lists skipped rows (rows and skips page together) checks no target."""
+    return (page.get("target") or {}).get("rows") or []
+
+
+def selected_rows(h, label, ref, upload_ref, fmt, names):
+    """Skeleton and targeted preview (auto-detected format, every page), then the complete hand-off rows of the named
+    parameters, applied unchanged as one drive_parameter_set, read back, and a second preview reporting them unchanged."""
+    arguments = {"uploadRef": upload_ref, "handoff": True, "maxItems": 200}
+    skeleton = pages(h, label + ": preview without a target", arguments)
+    require(all(s["format"] == fmt and s["targetChecked"] is False and s["handoff"]["complete"] is False for s in skeleton),
+            "Expected %s and a skeleton hand-off: %s" % (fmt, [s["format"] for s in skeleton]))
+    targeted = pages(h, label + ": preview with the drive object as target", {**arguments, **ref})
+    statuses = {r["name"]: r for page in targeted for r in target_rows(page)}
+    require(all(page["targetChecked"] is (len(page["rows"]) > 0) and page["digest"] == skeleton[0]["digest"] for page in targeted)
+            and all(statuses[n]["status"] == "ready" for n in names), "The rows %s are not all ready: %s" % (names, [statuses.get(n) for n in names]))
+    ready = [r for page in targeted if page["handoff"]["complete"] for r in page["handoff"]["changePrepare"]["payload"]["parameters"]]
+    chosen = [r for r in ready if r["name"] in names]
+    require(sorted(r["name"] for r in chosen) == sorted(names), "The hand-off does not carry %s" % (names,))
+    handoff = json.loads(json.dumps(next(page["handoff"] for page in targeted if any(r["name"] in names for r in page["handoff"]["changePrepare"]["payload"]["parameters"]))))
+    handoff["changePrepare"]["payload"]["parameters"] = chosen  # the hand-off rows themselves, unchanged; only other ready rows are left out
+    _, applied = apply_handoff(h, label, handoff)
+    readback = h.stage(label + ": drive_observe reads every written value back", lambda: read_back(h, ref, chosen, {n: s.get("type") for n, s in statuses.items()}))
+    again = pages(h, label + ": a second preview reports the written rows unchanged", {**arguments, **ref})
+    after = {r["name"]: r["status"] for page in again for r in target_rows(page)}
+    require(all(after[n] == "unchanged" for n in names), "The second preview does not report %s unchanged: %s" % (names, {n: after.get(n) for n in names}))
+    return {"skeleton": [summary(s) for s in skeleton], "targeted": [summary(s) for s in targeted], "applied": applied, "readback": readback,
+            "afterwards": [summary(s) for s in again], "otherReadyRows": [r["name"] for r in ready if r["name"] not in names]}
+
+
+def unchanged(h, label, ref, upload_ref, fmt, names, locale):
+    """A variant of a written file (another UI language or no compare) previewed against the written drive: the same rows are unchanged."""
+    previews = pages(h, label, {"uploadRef": upload_ref, "handoff": True, "maxItems": 200, **ref})
+    after = {r["name"]: r["status"] for page in previews for r in target_rows(page)}
+    require(all(p["format"] == fmt and p["metadata"]["locale"] == locale for p in previews) and all(after.get(n) == "unchanged" for n in names),
+            "%s: expected %s (%s) with %s unchanged: %s %s" % (label, fmt, locale, names, previews[0]["format"], {n: after.get(n) for n in names}))
+    return [summary(p) for p in previews]
+
+
 def genuine(h):
-    compare_path, udl_path, german_path = genuine_files(h.args.genuine_exports)
+    files = genuine_files(h.args.genuine_exports)
     refs = setup(h)
-    h.report["sources"] = [{"name": p.name, "sha256": hashlib.sha256(p.read_bytes()).hexdigest(), "bytes": p.stat().st_size, "genuineExport": True}
-                           for p in (compare_path, udl_path, german_path) if p is not None]
+    h.report["sources"] = [{"name": p.name, "sha256": hashlib.sha256(p.read_bytes()).hexdigest(), "bytes": p.stat().st_size, "genuineExport": True,
+                            "editor": "TIA Portal V21"} for p in files.values()]
+    h.report["userDefinedList"] = selected_rows(h, "V21 user-defined list CSV (English UI) on " + DRIVES[0], refs[DRIVES[0]], upload(h, files["udl"]),
+                                                "userDefinedListCsv", GENUINE_ROWS)
+    h.report["parameterView"] = selected_rows(h, "V21 parameter view CSV compared (English UI) on " + DRIVES[1], refs[DRIVES[1]], upload(h, files["view"]),
+                                              "parameterViewCsv", GENUINE_ROWS)
+    variants = {}
+    for key, fmt, drive, locale in (("udlDe", "userDefinedListCsv", DRIVES[0], "de"), ("viewDe", "parameterViewCsv", DRIVES[1], "de"),
+                                    ("viewPlain", "parameterViewCsv", DRIVES[1], "en")):
+        if key in files:
+            variants[files[key].name] = unchanged(h, "%s against %s: the written rows are unchanged" % (files[key].name, drive), refs[drive],
+                                                  upload(h, files[key]), fmt, GENUINE_ROWS, locale)
+    h.report["variants"] = variants
+    if "compare" in files:
+        compare_drives(h, files["compare"], refs)
+
+
+def compare_drives(h, compare_path, refs):
     compare = upload(h, compare_path)
     matched = h.stage("match the Compare Drives value columns to the drives", lambda: columns(h, compare))
     h.report["compareColumns"] = matched
@@ -356,21 +428,6 @@ def genuine(h):
     else:
         require(not result.get("isError"), "The batch preview failed: %s" % error)
         h.report["compareDrives"] = batch(h, "Compare Drives CSV", compare, targets, refs)
-    udl = upload(h, udl_path)
-    skeleton = h.stage("user-defined list: drive objects of the file", lambda: h.client.request("tools/call", {"name": PREVIEW, "arguments": {"uploadRef": udl, "format": "userDefinedListJson", "maxItems": 1}}))
-    content = skeleton.get("structuredContent") or {}
-    h.report["userDefinedListProbe"] = content.get("error") or {"axes": content.get("axes"), "metadata": content.get("metadata"), "summary": content.get("summary")}
-    axes = content.get("axes") or []
-    selection = {}
-    if skeleton.get("isError"):
-        require((content.get("error") or {}).get("code") == "DriveImportAxisAmbiguous", "The user-defined list failed: %s" % content.get("error"))
-        selection = {"sourceDriveName": DRIVES[0]}
-    name = next((a["name"] for a in axes if a["name"] in DRIVES), DRIVES[0])
-    h.report["userDefinedList"] = single(h, "user-defined list", refs[name], udl, {"format": "userDefinedListJson", **selection})
-    if german_path is not None:
-        german = upload(h, german_path)
-        outcome = h.client.request("tools/call", {"name": PREVIEW, "arguments": {"uploadRef": german, "maxItems": 5}})
-        h.report["germanCompare"] = (outcome.get("structuredContent") or {}).get("error") or summary(outcome["structuredContent"])
 
 
 def body(h):
@@ -384,14 +441,15 @@ if __name__ == "__main__":
     parser.add_argument("--artifacts", type=Path, required=True)
     parser.add_argument("--timeout", type=int, default=900)
     parser.add_argument("--run-native", action="store_true")
-    parser.add_argument("--genuine-exports", type=Path, help="Directory with compare-drives.csv and UserDefinedList.json or .zip saved in the TIA editor.")
+    parser.add_argument("--genuine-exports", type=Path, help="Directory with UserDefinedList.csv and param-view-compare.csv (optional: the .de.csv variants, "
+                        "param-view.csv, compare-drives.csv) saved with the TIA Portal V21 editor.")
     parser.add_argument("--export-instructions", type=Path, help="Keep the synthetic run's saved scratch as the export fixture and write instructions to this file.")
     args = parser.parse_args()
     require(not (args.genuine_exports and args.export_instructions), "--genuine-exports and --export-instructions exclude each other")
     args.runner = __file__
     args.host_args = ("--toolsets", "core,reviews")
-    inputs = list(genuine_files(args.genuine_exports)) if args.genuine_exports else list(SYNTHETIC.values())
-    limitations = LIMITATIONS + ([] if args.genuine_exports else [SYNTHETIC_LIMITATION])
+    inputs = list(genuine_files(args.genuine_exports).values()) if args.genuine_exports else list(SYNTHETIC.values())
+    limitations = LIMITATIONS + ([GENUINE_LIMITATION] if args.genuine_exports else [SYNTHETIC_LIMITATION])
     profile = ("#359 genuine TIA exports" if args.genuine_exports else "#359 synthetic exports") + \
         " through drive_parameter_import_preview into drive_parameter_set on two SINAMICS G120C PN in one owned scratch CPU 1511-1 PN"
-    Harness(args, "di_", profile, limitations, [p for p in inputs if p is not None]).run(body)
+    Harness(args, "di_", profile, limitations, inputs).run(body)

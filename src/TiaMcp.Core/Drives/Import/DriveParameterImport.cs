@@ -4,14 +4,16 @@ using System.Text.Json.Nodes;
 
 namespace TiaMcp.Core.Drives.Import;
 
-/// <summary>#359: parses a drive parameter export (Compare Drives CSV, user-defined list JSON/ZIP, STARTER/SCOUT CSV) into reviewable rows.
+/// <summary>#359: parses a drive parameter export (Compare Drives CSV, user-defined list JSON/ZIP, STARTER/SCOUT CSV, TIA Portal V21 user-defined
+/// list CSV and parameter view CSV) into reviewable rows.
 /// Parsing is not validation and never writes; values become native values only through drive_parameter_set's own conversion.</summary>
 public static class DriveParameterImport
 {
     public const string Auto = "auto";
     public const string SchemaVersion = "drive-parameter-import-preview.v1";
     public const int MaxPageItems = 500;
-    public static readonly IReadOnlyList<string> Formats = [Auto, CompareDrivesCsvParser.Format, StarterCsvParser.Format, UserDefinedListJsonParser.Format];
+    public static readonly IReadOnlyList<string> Formats = [Auto, CompareDrivesCsvParser.Format, StarterCsvParser.Format, UserDefinedListJsonParser.Format,
+        TiaParameterCsvParser.UserDefinedListFormat, TiaParameterCsvParser.ParameterViewFormat];
 
     /// <summary>Parses the bytes in the requested format (auto detects it) and applies the duplicate rule.</summary>
     public static ImportParse ParseExport(byte[] bytes, string format, ImportSelection selection)
@@ -34,20 +36,26 @@ public static class DriveParameterImport
         {
             CompareDrivesCsvParser.Format => CompareDrivesCsvParser.ParseCompareDrives(text, encoding, selection),
             StarterCsvParser.Format => StarterCsvParser.ParseStarterCsv(text, encoding, selection),
+            TiaParameterCsvParser.UserDefinedListFormat => TiaParameterCsvParser.ParseUserDefinedList(text, encoding, selection),
+            TiaParameterCsvParser.ParameterViewFormat => TiaParameterCsvParser.ParseParameterView(text, encoding, selection),
             _ => UserDefinedListJsonParser.ParseUserDefinedList(text, encoding, selection, zipEntry)
         };
         DriveImportAxes.Deduplicate(parse.Rows, parse.Skipped);
         return parse;
     }
 
-    /// <summary>JSON (an object) is a user-defined list; the STARTER marker or header is STARTER; a Number/Parameter text header is Compare Drives.</summary>
+    /// <summary>JSON (an object) is a user-defined list; a leading ///*****CheckSum or General Information line is a V21 user-defined list CSV; the
+    /// STARTER marker or header is STARTER; a Number/Parameter text header is Compare Drives; a Number,Label,Value header is a V21 parameter view.</summary>
     public static string Detect(string text)
     {
         if (text.TrimStart('﻿', ' ', '\t', '\r', '\n').StartsWith('{')) return UserDefinedListJsonParser.Format;
+        if (TiaParameterCsvParser.IsUserDefinedList(text)) return TiaParameterCsvParser.UserDefinedListFormat;
         if (StarterCsvParser.HasMarker(text) || DriveImportText.DetectSeparator(text, StarterCsvParser.IsHeader) is not null) return StarterCsvParser.Format;
         if (DriveImportText.DetectSeparator(text, CompareDrivesCsvParser.IsHeader) is not null) return CompareDrivesCsvParser.Format;
-        throw new BridgeException("DriveImportFormatUnknown", "The file is neither a user-defined list JSON (object), a STARTER/SCOUT CSV (" + StarterCsvParser.Marker +
-            " or a Parameter/Parametertext/Offlinewert header) nor a Compare Drives CSV (Number and Parameter text header). Name the format explicitly to see its header rule.");
+        if (TiaParameterCsvParser.IsParameterView(text)) return TiaParameterCsvParser.ParameterViewFormat;
+        throw new BridgeException("DriveImportFormatUnknown", "The file is neither a user-defined list JSON (object), a V21 user-defined list CSV (" + TiaParameterCsvParser.ChecksumMarker +
+            " line), a STARTER/SCOUT CSV (" + StarterCsvParser.Marker + " or a Parameter/Parametertext/Offlinewert header), a Compare Drives CSV (Number and Parameter text header)" +
+            " nor a V21 parameter view CSV (Number,Label,Value header). Name the format explicitly to see its header rule.");
     }
 
     public static JsonObject Row(ImportedRow row) => new()
@@ -120,6 +128,10 @@ public static class DriveParameterImport
                 ["deviceType"] = parse.DeviceType,
                 ["firmwareVersion"] = parse.FirmwareVersion,
                 ["doClass"] = parse.DoClass,
+                ["orderNumber"] = parse.OrderNumber,
+                ["locale"] = parse.Locale,
+                ["contextParameters"] = parse.ContextParameters is null ? null
+                    : new JsonArray(parse.ContextParameters.Select(c => (JsonNode)new JsonObject { ["name"] = c.Name, ["label"] = c.Label, ["value"] = c.Value }).ToArray()),
                 ["note"] = "File metadata is supplied text, never drive identity; a target pre-check compares it as a warning only."
             },
             ["axes"] = new JsonArray(parse.Axes.Select(a => (JsonNode)Axis(a)).ToArray()),

@@ -4,7 +4,7 @@
   "frozenFrom": {
     "catalog": "contracts/feature-catalog.v1.json",
     "catalogVersion": "0.5.5",
-    "catalogSha256": "eb561eb6efd7cff2d415f6aa55abf28178954af795b56652b88bca83500bd711",
+    "catalogSha256": "5fb9a35a4e006b3bef4bdc0797df25c04cc29f6da08dcc9e6bb03cba20d762e8",
     "ledger": "docs/plans/release-obligations-20261015.json",
     "ledgerSha256": "5ad6d7bbf56bafce83a0016aaa5e48d0fda369dce536f7e1d1c7ec696ba1146d"
   },
@@ -15,16 +15,16 @@
     "features": 535,
     "support": {
       "descoped": 1,
-      "limited": 365,
+      "limited": 366,
       "shipped": 119,
       "unavailable_target": 12,
-      "unqualified": 38
+      "unqualified": 37
     },
     "cells": {
       "blocked": 72,
-      "bound": 2199,
+      "bound": 2203,
       "descoped": 3,
-      "open": 117
+      "open": 113
     },
     "openCellsByOwner": {
       "D06": {
@@ -37,7 +37,7 @@
       },
       "D10": {
         "role": "Drives",
-        "open": 33
+        "open": 29
       },
       "D12": {
         "role": "Security and web",
@@ -27429,7 +27429,8 @@
       ],
       "evidenceIds": [
         "local.drives.import.20261208",
-        "local.drives.import.20261209"
+        "local.drives.import.20261209",
+        "local.drives.import.v21.20261209"
       ],
       "cells": [
         {
@@ -27437,7 +27438,8 @@
           "status": "bound",
           "evidenceIds": [
             "local.drives.import.20261208",
-            "local.drives.import.20261209"
+            "local.drives.import.20261209",
+            "local.drives.import.v21.20261209"
           ]
         },
         {
@@ -27445,7 +27447,8 @@
           "status": "bound",
           "evidenceIds": [
             "local.drives.import.20261208",
-            "local.drives.import.20261209"
+            "local.drives.import.20261209",
+            "local.drives.import.v21.20261209"
           ]
         },
         {
@@ -27453,7 +27456,8 @@
           "status": "bound",
           "evidenceIds": [
             "local.drives.import.20261208",
-            "local.drives.import.20261209"
+            "local.drives.import.20261209",
+            "local.drives.import.v21.20261209"
           ]
         },
         {
@@ -27461,7 +27465,8 @@
           "status": "bound",
           "evidenceIds": [
             "local.drives.import.20261208",
-            "local.drives.import.20261209"
+            "local.drives.import.20261209",
+            "local.drives.import.v21.20261209"
           ]
         }
       ]
@@ -27473,31 +27478,41 @@
         "drive_parameter_import_preview"
       ],
       "changeKind": null,
-      "support": "unqualified",
+      "support": "limited",
       "owners": [
         "D10"
       ],
-      "evidenceIds": [],
+      "evidenceIds": [
+        "local.drives.import.v21.20261209"
+      ],
       "cells": [
         {
           "gate": "AC-identity",
-          "status": "open",
-          "evidenceIds": []
+          "status": "bound",
+          "evidenceIds": [
+            "local.drives.import.v21.20261209"
+          ]
         },
         {
           "gate": "AC-completeness",
-          "status": "open",
-          "evidenceIds": []
+          "status": "bound",
+          "evidenceIds": [
+            "local.drives.import.v21.20261209"
+          ]
         },
         {
           "gate": "AC-preview",
-          "status": "open",
-          "evidenceIds": []
+          "status": "bound",
+          "evidenceIds": [
+            "local.drives.import.v21.20261209"
+          ]
         },
         {
           "gate": "AC-evidence",
-          "status": "open",
-          "evidenceIds": []
+          "status": "bound",
+          "evidenceIds": [
+            "local.drives.import.v21.20261209"
+          ]
         }
       ]
     },
@@ -30469,6 +30484,21 @@
         {
           "path": "evidence/local.drives.import.20261209.json",
           "sha256": "fcaf7fe78b61f859e923c6e6a7c0634449790319b63d15e5a2649cf83924a911"
+        }
+      ],
+      "notRetained": []
+    },
+    {
+      "id": "local.drives.import.v21.20261209",
+      "status": "passed",
+      "profile": {
+        "tiaVersion": 21
+      },
+      "sourceCommit": "75aab216ad207840e9e2e9f715ddbb0e4036967b",
+      "retained": [
+        {
+          "path": "evidence/local.drives.import.v21.20261209.json",
+          "sha256": "930ad73a11e82114f943ab291c1314b174188038b87f7f8b5f41b780ff5a4c94"
         }
       ],
       "notRetained": []

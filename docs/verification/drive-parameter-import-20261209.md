@@ -8,9 +8,10 @@
 was written by hand for this repository from the column rules in the
 [guide](../guides/drives.md#importing-parameter-exports-drive_parameter_import_preview). The public V21 Startdrive API
 offers no way to produce a Compare drives CSV or a user-defined list export
-([G-019](../reference/openness-gaps.md#g-019-export-a-drives-user-defined-parameter-list-or-a-drive-comparison-as-a-file)),
-so this run's saved scratch project is kept as the fixture from which a person exports both files in the TIA editor
-(below). `drive.parameter_import` stays unverified until those files have been run.
+([G-019](../reference/openness-gaps.md#g-019-export-a-drives-user-defined-parameter-list-or-parameter-view-as-a-file)),
+so this run's saved scratch project is kept as the fixture from which a person exports the files in the TIA editor
+(below). The genuine V21 exports made from it were run on the same day
+([record](drive-parameter-import-v21-20261209.md)).
 
 ## Setup
 

@@ -385,10 +385,34 @@ Upload the file with `artifact_upload_begin` / `artifact_upload_chunk` / `artifa
 
 | `format` | Where the file comes from | Accepted shape |
 | --- | --- | --- |
-| `compareDrivesCsv` | TIA Portal: Compare drives, save as CSV | Header with `Number` and `Parameter text` (English column names); one `Value (<drive>)` or `Reference value (<drive>)` column per compared drive, with `Unit (<drive>)` / `Reference unit (<drive>)` (or one `Unit` column). A numeric `Number` is a p parameter (`1120[0]` → `p1120[0]`). |
-| `userDefinedListJson` | TIA Portal: user-defined list, export as JSON, or the ZIP holding it | `{ DeviceType, FirmwareVersion, DOClass, UserDefinedLists: [ { Body: [ { DoNumber, DoClass, DoName, ParameterNumber, ParameterIndex, ParameterBit, RootRow, UserDefinedValue } ] } ] }`; the name is rebuilt as `p<Number>[<Index>].<Bit>` (index and bit omitted when empty). A ZIP must hold exactly one entry, `UserDefinedList.json`; any other shape refuses with `DriveImportZipShape`. Each `DoName` is one value column. |
+| `userDefinedListCsv` | TIA Portal V21: parameter view of a drive, user-defined parameter list, saved "with values" (V21 offers only CSV) | A UTF-8 BOM, `///*****CheckSum (Not to be modified)*****` and a checksum line (not verified), a General Information block between `///*****General Information starts*****` and `///*****General Information ends*****` with localized keys (Author/Autor, Device name/Gerätename, Device type/Gerätetyp, Order number/Artikelnummer, Firmware version/Firmware-Version) and the lines of p100, p505 and p595, then the table `Number,Label,Value,Unit,`. One value column, named after the device. |
+| `parameterViewCsv` | TIA Portal V21: parameter view of a drive, saved as CSV, alone or compared with the factory setting | An optional device preamble (`Project,Device,Type,Order number,Firmware version,` or `Projekt,Gerät,Typ,Artikelnummer,Firmware-Version,`, the drive unit and power module lines), a blank line and the table `Number,Label,Value,Unit,` or, compared, `Number,Label,Value,ValueCompare,DefaultValue,DefaultValueUnit,`. Only `Value` is imported, never `DefaultValue`; `ValueCompare` (equal/unequal, gleich/ungleich) is not used, because the target pre-check reports unchanged rows itself. |
+| `compareDrivesCsv` | A drive comparison saved as CSV with one column per drive (layout as documented; no genuine file seen yet) | Header with `Number` and `Parameter text` (English column names); one `Value (<drive>)` or `Reference value (<drive>)` column per compared drive, with `Unit (<drive>)` / `Reference unit (<drive>)` (or one `Unit` column). A numeric `Number` is a p parameter (`1120[0]` → `p1120[0]`). |
+| `userDefinedListJson` | A user-defined list as JSON, or the ZIP holding it (layout as documented; TIA Portal V21 saves the list as CSV instead, so this variant is unverified on V21) | `{ DeviceType, FirmwareVersion, DOClass, UserDefinedLists: [ { Body: [ { DoNumber, DoClass, DoName, ParameterNumber, ParameterIndex, ParameterBit, RootRow, UserDefinedValue } ] } ] }`; the name is rebuilt as `p<Number>[<Index>].<Bit>` (index and bit omitted when empty). A ZIP must hold exactly one entry, `UserDefinedList.json`; any other shape refuses with `DriveImportZipShape`. Each `DoName` is one value column. |
 | `starterCsv` | SIMOTION SCOUT / SINAMICS STARTER parameter export | Optional first line `CF_EXP_DRVGRID_SYMBOL`; header with `Parameter` and `Parametertext` (or `Parameter text`), one `Offlinewert <drive>` or `Offline value <drive>` column per drive object and `Einheit` / `Unit` columns. Values with a trailing `H` are hex and become decimal. STARTER/SCOUT XML is not accepted. |
-| `auto` (default) | | A ZIP or a JSON object is a user-defined list; the marker or the STARTER header is STARTER; the `Number` / `Parameter text` header is Compare Drives. Otherwise `DriveImportFormatUnknown`. |
+| `auto` (default) | | A ZIP or a JSON object is a user-defined list; a leading `///*****CheckSum` or General Information line is a V21 user-defined list CSV; the marker or the STARTER header is STARTER; the `Number` / `Parameter text` header is Compare Drives; a `Number,Label,Value` header is a V21 parameter view. Otherwise `DriveImportFormatUnknown`. |
+
+Genuine V21 files (English and German UI) showed how the editor writes them. The table header is the same English
+`Number,Label,Value,...` in both languages, but the UI language fixes the decimal separator: German writes `123,500`,
+English `123.500`. The preview reports it as `metadata.locale` (`en`, `de`, or `null` when the file does not show it) and
+skips a number with the other language's separator as `ambiguousNumber` rather than guess between a decimal and a
+thousands separator; without a locale only integers import. Every data field is quoted, but quotes inside a field are not
+doubled (`"[12] Operation - RFG frozen, set "RFG start" = "1""`), so these two formats read one record per line: a
+quoted field ends at a quote followed by the separator and then a quote, the line end or an unquoted field. Enum
+values (`[7] Fieldbus with data set changeover`) import their number (`normalization: enumText`), hex words (`202H`)
+their decimal value; the bit rows the view lists under a word (`p612[0].1`, ` 1=Yes`) skip as `bitOfImportedWord` when
+the word itself imports, and otherwise import `0` or `1` (`bitText`). Rows labelled as BICO inputs (`BI:`, `CI:`) and
+signal-source values (`r52.3 CO/BO: ...`) skip as `bicoReference`. The order number in the file (`metadata.orderNumber`)
+is what the target pre-check compares, and the unit-system lines of a user-defined list (p100, p505, p595) are reported
+as `metadata.contextParameters`: the values are in that unit system, so check the target's before applying them.
+A whole parameter view also lists rows the drive object does not offer for writing: on a G120C PN, p10 was
+`notWritable` (a protected number) and p15, p505, p922 and 31 other rows `notFound` (drive_observe lists no parameter
+of that exact name on the drive object); neither status is handed off.
+
+A multi-drive Compare Drives CSV (`Value (<drive>)` columns) could not be produced offline in TIA Portal V21: the
+parameter view compares only with the factory setting, and the project compare editor (Tools > Compare >
+Offline/offline) does not accept drives on its Software or Hardware tab. That layout may come from an online
+comparison or another tool; `compareDrivesCsv` keeps the documented layout and is checked with synthetic files only.
 
 Text rules: UTF-8 with or without BOM and UTF-16 with BOM; a file that is not valid UTF-8 is read as code page 1252.
 The separator is `;`, `,` or tab, whichever makes the header match; quoted fields may hold separators, doubled quotes
@@ -410,20 +434,23 @@ Every row that is not imported is listed under `skipped` with its line and categ
 | `outsideSelectedAxis` | a value only in another column (or another drive object of a user-defined list) |
 | `headerRow` | a repeated header, or a heading or group row without a parameter |
 | `unrecognizedName` | the name is not p/r, number, optional `[index]` and `.bit` |
-| `bicoReference` | BICO text such as `r722.0` or `drive: r2090.0`; `drive_parameter_set` writes scalar values only |
+| `bicoReference` | BICO text such as `r722.0` or `drive: r2090.0`, a V21 signal source (`r52.3 CO/BO: ...`) or a row labelled `BI:` / `CI:`; `drive_parameter_set` writes scalar values only |
 | `duplicate` | the same name again with the same value; the first row is kept |
 | `duplicateConflict` | the same name with different values; neither value is imported |
-| `malformedRow` | content beyond the header's columns |
+| `malformedRow` | content beyond the header's columns, or (V21 CSV) a quoted field that never ends |
+| `ambiguousNumber` | (V21 CSV) a number with the separator of the other UI language, or with a separator when the file shows no language |
+| `bitOfImportedWord` | (V21 parameter view) a bit row of a word that is imported whole from its own row |
 | `rootRow` | a user-defined list root row whose indexed rows carry the values |
 
 Rows and skips page together with `offset` and `maxItems` (up to 500). File metadata (`DeviceType`,
-`FirmwareVersion`) is supplied text, never drive identity.
+`FirmwareVersion`, a V21 file's order number, locale and unit-system lines) is supplied text, never drive identity.
 
 **Target pre-check.** With `hardwarePath` and the drive object handle `drive_observe` reports (`driveObjectNumber` or
 `driveObjectIndex`), the preview reads the page's parameter numbers through `drive_observe` (read-only) and reports
 per row `exists`, `writable` (drive_observe's offline write candidate), `type`, `current`, the value converted to that
 type and a `status`: `ready`, `unchanged`, `notFound`, `notWritable` (r, BICO, protected numbers), `typeMismatch` or
-`outsideLimits`. A file firmware or device type that differs from the target is a warning, not a compatibility proof.
+`outsideLimits`. A file firmware or device type (a V21 file's order number) that differs from the target is a warning, not a
+compatibility proof.
 Startdrive lists no separate bit parameters, so a `p1234.5` row is `notFound` with the hint to set `p1234` instead.
 
 **Hand-off.** `handoff: true` (with `maxItems` up to 200, `drive_parameter_set`'s limit) adds `handoff.changePrepare`,
@@ -451,11 +478,16 @@ Natively checked on one G120C PN with synthetic exports written for this reposit
 ([record](../verification/drive-parameter-import-20261208.md), `local.drives.import.20261208`): the preview's hand-off
 was prepared and applied unchanged and `drive_observe` read every value back. On 9 December the same on two G120C PN
 ([record](../verification/drive-parameter-import-20261209.md), `local.drives.import.20261209`): a two-drive Compare
-Drives CSV as one `targets` batch, a user-defined list ZIP and a code page 1252 STARTER CSV. Compatibility with genuine
-TIA Portal or STARTER/SCOUT exports is not yet qualified; that needs exports made in the editor (the public Startdrive
-API offers neither TIA export, [G-019](../reference/openness-gaps.md#g-019-export-a-drives-user-defined-parameter-list-or-a-drive-comparison-as-a-file)).
+Drives CSV as one `targets` batch, a user-defined list ZIP and a code page 1252 STARTER CSV, all synthetic. With
+genuine V21 exports ([record](../verification/drive-parameter-import-v21-20261209.md),
+`local.drives.import.v21.20261209`): a user-defined list CSV and a parameter view CSV compared with the factory setting,
+both saved in the English UI from an owned fixture, were applied to two drives of a fresh scratch project (p1001[0],
+p1002[0], p1120[0], p1121[0], p1003[0]) and read back, and the German UI files and the uncompared view then reported
+the same rows unchanged. Genuine STARTER/SCOUT, Compare Drives and user-defined list JSON files are not qualified. The
+files can only be saved in the editor: the public Startdrive API offers no access to the list or the view
+([G-019](../reference/openness-gaps.md#g-019-export-a-drives-user-defined-parameter-list-or-parameter-view-as-a-file)).
 `scripts/qualify_drive_parameter_import.py --export-instructions <file>` keeps its saved scratch project as a fixture and
-writes which two exports to save from it; `--genuine-exports <folder>` then parses and applies them on a fresh scratch.
+writes which files to save from it; `--genuine-exports <folder>` then parses and applies them on a fresh scratch.
 
 ## Copy the axis technology object: `to_copy`
 
