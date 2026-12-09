@@ -15,10 +15,10 @@ namespace TiaMcp.Openness.V21
     {
         private void PrepareTechnologyConnection(EngineeringChange change, Project project, PlcSelection plc, TechnologyEntry entry, JObject preview)
         {
+            // to_connect plans every row (here the one single-slot row) in OpennessSession.TechnologyConnectionSet.cs.
+            if (change.Kind == "to_connect") { PrepareTechnologyConnectionRows(change, project, plc, preview, null); return; }
             var slot = TechnologyConnectionSlot(entry.Item, change.Payload);
-            if (change.Kind == "to_connect") ConnectTechnologySlot(entry.Item, slot, project, plc, change.Payload, false);
-            else if (!TechnologySlotConnected(slot)) throw new BridgeException("NotConnected", "The selected technology connection is not connected.");
-            if (change.Kind == "to_connect") preview["replacesConnection"] = TechnologySlotConnected(slot);
+            if (!TechnologySlotConnected(slot)) throw new BridgeException("NotConnected", "The selected technology connection is not connected.");
             var warnings = new JArray();
             var rows = TechnologyConnections(entry.Item, new ScanBudget(500), warnings, entry.Path, out var coverage, new TechnologyReferenceReader(plc.Project, plc.Path));
             preview["connectionsBefore"] = new JObject { ["rows"] = rows, ["coverage"] = coverage, ["warnings"] = warnings };
@@ -26,18 +26,19 @@ namespace TiaMcp.Openness.V21
 
         private void ApplyTechnologyConnection(EngineeringChange change, Project project)
         {
+            if (change.Kind == "to_connect") { ApplyTechnologyConnectionRows(change, project); return; }
             var plc = SelectPlc(change.Selector);
             var technology = RequiredTechnologyObject(plc, change.Payload);
-            var slot = TechnologyConnectionSlot(technology, change.Payload);
-            // V21 refuses Connect on a connected slot ("Already connected", native 30 October 2026), and a real axis or encoder
-            // does not compile disconnected, so to_connect replaces a previewed connection within one checkpoint and compile.
-            if (change.Kind == "to_connect" && !change.Preview.Value<bool>("replacesConnection")) { ConnectTechnologySlot(technology, slot, project, plc, change.Payload, true); return; }
+            DisconnectTechnologySlot(TechnologyConnectionSlot(technology, change.Payload));
+        }
+
+        private static void DisconnectTechnologySlot(object slot)
+        {
             if (slot is AxisEncoderHardwareConnectionInterface axis) axis.Disconnect();
             else if (slot is TorqueHardwareConnectionInterface torque) torque.Disconnect();
             else if (slot is MeasuringInputHardwareConnectionProvider measuring) measuring.Disconnect();
             else ((OutputCamHardwareConnectionProvider)slot).Disconnect();
             if (TechnologySlotConnected(slot)) throw new BridgeException("MutationVerificationFailed", "The technology connection still reports connected; checkpoint recovery is required.");
-            if (change.Kind == "to_connect") ConnectTechnologySlot(technology, slot, project, plc, change.Payload, true);
         }
 
         // Role names match the technology_read hardwareConnections rows.
@@ -65,16 +66,26 @@ namespace TiaMcp.Openness.V21
             return slot ?? throw new BridgeException("UnsupportedCapability", "The selected technology object exposes no " + role + " hardware connection.");
         }
 
-        // Resolves the exact target and the matching V21 Connect overload; apply=false only validates the pair.
-        private void ConnectTechnologySlot(TechnologicalInstanceDB technology, object slot, Project project, PlcSelection plc, JObject payload, bool apply)
+        /// <summary>A resolved to_connect target: the native Connect call, the readback predicate (the slot reports exactly this
+        /// target and a requested ConnectOption), a description, the compatibility evidence and the planned addresses (bits) where known.</summary>
+        private sealed class SlotConnectPlan
+        {
+            internal Action Connect;
+            internal Func<bool> Reports;
+            internal Func<string> Mismatch;
+            internal JObject Target = new JObject(), Evidence = new JObject();
+            internal int? InputBits, OutputBits;
+        }
+
+        // Resolves the exact target and the matching V21 Connect overload without a native write.
+        private SlotConnectPlan PlanTechnologySlot(TechnologicalInstanceDB technology, object slot, Project project, PlcSelection plc, JObject payload)
         {
             string form = TechnologyTargetForm(ChangeText(payload, "role", 32), payload);
             if (form == "telegram")
             {
                 ConnectOption? telegramOption = payload["connectOption"] == null ? (ConnectOption?)null : (ConnectOption)Enum.Parse(typeof(ConnectOption), ChangeText(payload, "connectOption", 32) is "Default" or "AllowAllModules" ? (string)payload["connectOption"]
                     : throw new BridgeException("InvalidRequest", "connectOption must be Default or AllowAllModules."));
-                ConnectTechnologyTelegram(technology, slot, project, payload, telegramOption, apply);
-                return;
+                return PlanTechnologyTelegram(technology, slot, project, payload, telegramOption);
             }
             object target = form == "tag" ? TechnologyConnectionTag(plc, payload) : form == "channel" ? HardwareChannel(project, payload)
                 : form == "hardware" || form == "channelIndex" ? ChangeHardware(project, payload).Item : null;
@@ -105,17 +116,52 @@ namespace TiaMcp.Openness.V21
                     connect = form == "channel" ? () => cam.Connect((Channel)target) : form == "tag" ? () => cam.Connect((PlcTag)target) : (Action)(() => cam.Connect(outputAddress));
                     break;
             }
-            if (!apply) return;
-            connect();
             Func<string, object> read = field => TechnologySlotValue(slot, field);
-            // TIA may quote DB and member names in its readback.
-            bool reported = form == "modules" ? Equals(read("InputModule"), input) && Equals(read("OutputModule"), output)
-                : form == "dbMember" ? string.Equals((read("PathToDBMember") as string)?.Replace("\"", ""), member.Replace("\"", ""), StringComparison.Ordinal)
-                : form == "addresses" ? (inputAddress < 0 || Equals(read("InputAddress"), inputAddress)) && (outputAddress < 0 || Equals(read("OutputAddress"), outputAddress))
-                : TechnologySlotTargets(slot).Any(linked => Equals(linked, target));
-            if (!TechnologySlotConnected(slot) || !reported || form == "channelIndex" && ((MeasuringInputHardwareConnectionProvider)slot).ChannelIndex != channelIndex
-                || payload["connectOption"] != null && !Equals(read("ConnectOption"), option))
-                throw new BridgeException("MutationVerificationFailed", "The connection readback does not report the requested target; checkpoint recovery is required.");
+            var plan = new SlotConnectPlan { Connect = connect };
+            plan.Reports = () =>
+            {
+                // TIA may quote DB and member names in its readback.
+                bool reported = form == "modules" ? Equals(read("InputModule"), input) && Equals(read("OutputModule"), output)
+                    : form == "dbMember" ? string.Equals((read("PathToDBMember") as string)?.Replace("\"", ""), member.Replace("\"", ""), StringComparison.Ordinal)
+                    : form == "addresses" ? (inputAddress < 0 || Equals(read("InputAddress"), inputAddress)) && (outputAddress < 0 || Equals(read("OutputAddress"), outputAddress))
+                    : TechnologySlotTargets(slot).Any(linked => Equals(linked, target));
+                return TechnologySlotConnected(slot) && reported && !(form == "channelIndex" && ((MeasuringInputHardwareConnectionProvider)slot).ChannelIndex != channelIndex)
+                    && (payload["connectOption"] == null || TechnologyOptionReported(slot, option));
+            };
+            plan.Mismatch = () => "The connection readback does not report the requested " + form + " target (connectOption " + optionText + "); the slot reads "
+                + TechnologySlotSummary(slot).ToString(Newtonsoft.Json.Formatting.None) + ". Checkpoint recovery is required.";
+            plan.Target["form"] = form;
+            foreach (string field in TechnologyConnectionRules.TargetFields.Concat(new[] { "connectOption" }))
+                if (payload[field] != null) plan.Target[field] = payload[field].DeepClone();
+            // The module the connection reads from and writes to: its type is the AllowAllModules evidence, and its output start
+            // address (bytes x 8) the planned writer address of an actor.
+            var module = form == "modules" ? output : target as DeviceItem;
+            if (module != null) plan.Evidence["targetTypeIdentifier"] = SlotRead(() => module.TypeIdentifier) as string;
+            if (form == "modules") plan.Evidence["inputTypeIdentifier"] = SlotRead(() => input.TypeIdentifier) as string;
+            if (target is Channel channelTarget) plan.Evidence["channel"] = new JObject { ["type"] = SlotRead(() => channelTarget.Type.ToString()) as string,
+                ["ioType"] = SlotRead(() => channelTarget.IoType.ToString()) as string, ["number"] = SlotRead(() => channelTarget.Number) as int? };
+            if (form == "addresses")
+            {
+                plan.InputBits = inputAddress >= 0 ? inputAddress : (int?)null; plan.OutputBits = outputAddress >= 0 ? outputAddress : (int?)null;
+                plan.Evidence["inputAddressBits"] = plan.InputBits; plan.Evidence["outputAddressBits"] = plan.OutputBits;
+            }
+            else if (module != null && (form == "hardware" || form == "modules"))
+            {
+                var outputs = SlotRead(() => module.Addresses.Where(a => a.IoType.ToString() == "Output").Select(a => a.StartAddress).ToArray()) as int[];
+                if (outputs?.Length == 1 && outputs[0] >= 0) plan.OutputBits = outputs[0] * 8;
+            }
+            return plan;
+        }
+
+        // A requested Default must read back; AllowAllModules is a permission for the Connect call, and the receipt records the option the
+        // slot reads back (technology-connection-readback after.connectOption) instead of requiring it.
+        private static bool TechnologyOptionReported(object slot, ConnectOption requested)
+            => requested == ConnectOption.AllowAllModules || Equals(TechnologySlotValue(slot, "ConnectOption"), requested);
+
+        // A native read for evidence only: a refusal reads as null.
+        private static object SlotRead(Func<object> read)
+        {
+            try { return read(); } catch (Exception) { return null; }
         }
 
         // A property that does not apply to this connection type throws; it reads as null.

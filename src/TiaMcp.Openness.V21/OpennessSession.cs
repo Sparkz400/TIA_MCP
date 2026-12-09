@@ -162,6 +162,7 @@ namespace TiaMcp.Openness.V21
                 case "hardware_service_probe": return HardwareServiceProbe(arguments);
                 case "cax_export": return CaxExport(arguments);
                 case "technology_read": return TechnologyRead(arguments);
+                case "technology_connection_catalog": return TechnologyConnectionCatalog(arguments);
                 case "plc_alarm_inspect": return PlcAlarmInspect(arguments);
                 case "opcua_engineering_inspect": return OpcUaEngineeringInspect(arguments);
                 case "opcua_engineering_export": return OpcUaEngineeringExport(arguments);

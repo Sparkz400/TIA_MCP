@@ -28,7 +28,7 @@ public static class ToolGroups
         ("tia_", "core"), ("project_", "core"), ("routine_", "core"), ("target_capabilities", "core"), ("object_resolve", "core"), ("fixture_sources", "core"),
         ("change_", "core"), ("engineering_", "core"), ("block_", "core"), ("call_graph", "core"), ("instance_lookup", "core"),
         ("symbol_trace", "core"), ("tag_table_", "core"), ("type_read", "core"), ("xref_query", "core"), ("software_inspect", "core"),
-        ("technology_read", "core"), ("hardware_", "core"), ("plc_", "core"),
+        ("technology_read", "core"), ("technology_connection_catalog", "core"), ("hardware_", "core"), ("plc_", "core"),
         ("runtime_", "runtime"), ("device_", "runtime"),
         ("library_", "library"), ("hmi_", "hmi"), ("watch_", "watch"),
         ("diagnostic_", "diagnostics"), ("trace_", "diagnostics"),
