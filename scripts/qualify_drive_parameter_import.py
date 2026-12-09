@@ -349,6 +349,11 @@ def pages(h, label, arguments):
     return result
 
 
+def target_rows(page):
+    """The pre-checked rows of a page; a page that only lists skipped rows (rows and skips page together) checks no target."""
+    return (page.get("target") or {}).get("rows") or []
+
+
 def selected_rows(h, label, ref, upload_ref, fmt, names):
     """Skeleton and targeted preview (auto-detected format, every page), then the complete hand-off rows of the named
     parameters, applied unchanged as one drive_parameter_set, read back, and a second preview reporting them unchanged."""
@@ -357,8 +362,8 @@ def selected_rows(h, label, ref, upload_ref, fmt, names):
     require(all(s["format"] == fmt and s["targetChecked"] is False and s["handoff"]["complete"] is False for s in skeleton),
             "Expected %s and a skeleton hand-off: %s" % (fmt, [s["format"] for s in skeleton]))
     targeted = pages(h, label + ": preview with the drive object as target", {**arguments, **ref})
-    statuses = {r["name"]: r for page in targeted for r in page["target"]["rows"]}
-    require(all(page["targetChecked"] is True and page["digest"] == skeleton[0]["digest"] for page in targeted)
+    statuses = {r["name"]: r for page in targeted for r in target_rows(page)}
+    require(all(page["targetChecked"] is (len(page["rows"]) > 0) and page["digest"] == skeleton[0]["digest"] for page in targeted)
             and all(statuses[n]["status"] == "ready" for n in names), "The rows %s are not all ready: %s" % (names, [statuses.get(n) for n in names]))
     ready = [r for page in targeted if page["handoff"]["complete"] for r in page["handoff"]["changePrepare"]["payload"]["parameters"]]
     chosen = [r for r in ready if r["name"] in names]
@@ -368,7 +373,7 @@ def selected_rows(h, label, ref, upload_ref, fmt, names):
     _, applied = apply_handoff(h, label, handoff)
     readback = h.stage(label + ": drive_observe reads every written value back", lambda: read_back(h, ref, chosen, {n: s["type"] for n, s in statuses.items()}))
     again = pages(h, label + ": a second preview reports the written rows unchanged", {**arguments, **ref})
-    after = {r["name"]: r["status"] for page in again for r in page["target"]["rows"]}
+    after = {r["name"]: r["status"] for page in again for r in target_rows(page)}
     require(all(after[n] == "unchanged" for n in names), "The second preview does not report %s unchanged: %s" % (names, {n: after.get(n) for n in names}))
     return {"skeleton": [summary(s) for s in skeleton], "targeted": [summary(s) for s in targeted], "applied": applied, "readback": readback,
             "afterwards": [summary(s) for s in again], "otherReadyRows": [r["name"] for r in ready if r["name"] not in names]}
@@ -377,7 +382,7 @@ def selected_rows(h, label, ref, upload_ref, fmt, names):
 def unchanged(h, label, ref, upload_ref, fmt, names, locale):
     """A variant of a written file (another UI language or no compare) previewed against the written drive: the same rows are unchanged."""
     previews = pages(h, label, {"uploadRef": upload_ref, "handoff": True, "maxItems": 200, **ref})
-    after = {r["name"]: r["status"] for page in previews for r in page["target"]["rows"]}
+    after = {r["name"]: r["status"] for page in previews for r in target_rows(page)}
     require(all(p["format"] == fmt and p["metadata"]["locale"] == locale for p in previews) and all(after.get(n) == "unchanged" for n in names),
             "%s: expected %s (%s) with %s unchanged: %s %s" % (label, fmt, locale, names, previews[0]["format"], {n: after.get(n) for n in names}))
     return [summary(p) for p in previews]
