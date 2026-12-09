@@ -106,7 +106,7 @@ def refusals(h, refs):
     h.refuse("refuse a stale expectedState", ACTIVATION, {**s220, "state": "inactive", "expectedState": "inactive", **ACK}, "ExpectedValueMismatch")
     h.refuse("refuse a stale function expectedState", FUNCTION, {**g220, "function": "BasicPositioner", "state": "active", "expectedState": "active", **ACK}, "ExpectedValueMismatch")
     h.refuse("refuse a change that changes nothing", ACTIVATION, {**s220, "state": "active", **ACK}, "InvalidRequest", NOTHING)
-    h.refuse("refuse a duplicate batch row", ACTIVATION, {"items": [{**s220, "state": "inactive"}, {**s220, "state": "inactive"}], **ACK}, "InvalidRequest")
+    h.refuse("refuse a duplicate batch row", ACTIVATION, {"items": [{**s220, "state": "inactive"}, {**s220, "state": "inactive"}], **ACK}, "InvalidRequest", "the same")
     h.refuse("refuse a batch whose second row is refused", ACTIVATION,
              {"items": [{**s220, "state": "inactive"}, {**g120c, "state": "inactive"}], **ACK}, "UnsupportedCapability")
     h.refuse("refuse a batch function row on a drive without FunctionInUse", FUNCTION,
