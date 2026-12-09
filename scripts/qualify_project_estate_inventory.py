@@ -288,6 +288,8 @@ def body(h):
             require({r["path"] for r in inventory if r["kind"] == "device"} == {d["devicePath"] for d in swept[name]["devices"]}, name + ": the device sets differ")
             native = {d["hardwarePath"]: d for d in observed["drives"] if not d.get("driveObjectsListedAt")}
             components = {d["hardwarePath"]: d["driveObjectsListedAt"] for d in observed["drives"] if d.get("driveObjectsListedAt")}
+            # drive_observe folds an item whose every drive object is listed at another item into that row (driveObjectsAlsoListedAt).
+            components.update({item: d["hardwarePath"] for d in observed["drives"] for item in d.get("driveObjectsAlsoListedAt") or []})
             require(set(native) == {d["hardwarePath"] for d in swept[name]["drives"]}, "%s: drive sets differ: %s vs %s" % (name, sorted(native), [d["hardwarePath"] for d in swept[name]["drives"]]))
             require(components == {c["hardwarePath"]: d["hardwarePath"] for d in swept[name]["drives"] for c in d["componentItems"]}, name + ": component items differ from drive_observe")
             heads = {d["devicePath"]: d for d in swept[name]["devices"]}
