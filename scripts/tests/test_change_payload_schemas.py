@@ -186,6 +186,15 @@ CASES = [
     ("device_generation_change", {"hardwarePath": "/projects/P/devices/D", "targetTypeIdentifier": "OrderNumber:6SL3210-1KE11-8UF2/4.7.14", "acceptLoss": ["dccCharts"]}, False),
     ("device_generation_change", {"hardwarePath": "/projects/P/devices/D", "targetTypeIdentifier": "OrderNumber:6SL3210-1KE11-8UF2/4.7.14", "acceptLoss": ["ports", "ports"]}, False),
     ("device_generation_change", {"targetTypeIdentifier": "OrderNumber:6SL3210-1KE11-8UF2/4.7.14"}, False),
+    ("drive_replace_from_reference", {"referenceHardwarePath": "/projects/p/devices/R", "targetHardwarePaths": ["/projects/p/devices/A"], "acknowledgeReplace": True}, True),
+    ("drive_replace_from_reference", {"referenceHardwarePath": "/projects/p/devices/R", "targetHardwarePaths": ["/projects/p/devices/A"], "acknowledgeReplace": True,
+                                      "telegrams": "reference", "acceptAddressChange": True, "acknowledgedTags": ["/t"], "compareParameters": ["p1082[0]"]}, True),
+    ("drive_replace_from_reference", {"referenceHardwarePath": "/projects/p/devices/R", "targetHardwarePaths": ["/projects/p/devices/A"]}, False),
+    ("drive_replace_from_reference", {"referenceHardwarePath": "/projects/p/devices/R", "targetHardwarePaths": ["/projects/p/devices/A"], "acknowledgeReplace": False}, False),
+    ("drive_replace_from_reference", {"referenceHardwarePath": "/projects/p/devices/R", "targetHardwarePaths": [], "acknowledgeReplace": True}, False),
+    ("drive_replace_from_reference", {"referenceHardwarePath": "/projects/p/devices/R", "targetHardwarePaths": ["/projects/p/devices/A", "/projects/p/devices/A"], "acknowledgeReplace": True}, False),
+    ("drive_replace_from_reference", {"referenceHardwarePath": "/projects/p/devices/R", "targetHardwarePaths": ["/projects/p/devices/A"], "acknowledgeReplace": True, "telegrams": "both"}, False),
+    ("drive_replace_from_reference", {"referenceHardwarePath": "/projects/p/devices/R", "targetHardwarePaths": ["/projects/p/devices/A"], "acknowledgeReplace": True, "compareParameters": ["speed"]}, False),
 ]
 
 # Inline kinds without an example yet, each with the reason. A kind leaves this list by getting an example.

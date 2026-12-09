@@ -370,6 +370,9 @@ namespace TiaMcp.Openness.V21
                 case "device_generation_change":
                     PrepareDeviceGeneration(change, project, preview);
                     break;
+                case "drive_replace_from_reference":
+                    PrepareDriveReplace(change, project, preview);
+                    break;
                 case "certificate_create":
                 case "certificate_import":
                 case "certificate_assign":

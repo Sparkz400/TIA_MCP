@@ -10,6 +10,7 @@
     <DefineConstants Condition="'$(SafetyFParameterDiscovery)' == 'true'">$(DefineConstants);SAFETY_FPARAMETER_DISCOVERY</DefineConstants>
     <DefineConstants Condition="'$(DeviceCopyQualification)' == 'true'">$(DefineConstants);DEVICE_COPY_QUALIFICATION</DefineConstants>
     <DefineConstants Condition="'$(DriveSafetyChecksumQualification)' == 'true'">$(DefineConstants);DRIVE_SAFETY_CHECKSUM_QUALIFICATION</DefineConstants>
+    <DefineConstants Condition="'$(DriveReplaceQualification)' == 'true'">$(DefineConstants);DRIVE_REPLACE_QUALIFICATION</DefineConstants>
     <ImplicitUsings>disable</ImplicitUsings>
     <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
     <GenerateBindingRedirectsOutputType>true</GenerateBindingRedirectsOutputType>
