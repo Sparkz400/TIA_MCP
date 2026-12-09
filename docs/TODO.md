@@ -766,6 +766,22 @@ their own Host through `Start-TiaMcp.ps1 -EnableFingerprintReuse`; the default s
   phase less; `--change-archive-retention-days` deletes only an old applied archive and writes the receipt.
 - [ ] **Measure the saving:** compare `phaseTimings` of the next field changes with reuse on against those above.
 
+## Drive parameter batches (9 December)
+
+Setting p1520/p1521 on five S210 drives (third-generation Startdrive, TIA V21) took five `drive_parameter_set`
+changes of about 7 minutes each: every change ran its own checkpoint archive (30–50 s), several project
+fingerprints, a compile of all devices and a save. `drive_parameter_set` now takes `items`, one drive object each,
+under one fingerprint check, checkpoint, compile pair and save
+([guide](guides/drives.md#several-drive-objects-in-one-change)). Offline tests only.
+
+- [ ] **Native check on an owned fixture:** a batch over two drive objects (two drives) with one fingerprint and one
+  archive; `preview.items`, the `drive-parameter-readback` and `drive-parameter-side-effects` readbacks with one entry
+  per item; a protected number (p9301) in the second item refused at prepare with nothing written; a value changed
+  between prepare and apply in the second item refused as `PreviewStale` before the first write; a native refusal
+  in the second item restoring the first item's writes and leaving the change `recovery_required`, then
+  `change_restore`.
+- [ ] **Measure the saving:** `phaseTimings` of a field batch against the five single changes above.
+
 ## Block import readback of an OB (8 December)
 
 A field `block_import_xml` of a LAD OB applied, compiled and saved. Its content readback was `equal: false` because TIA

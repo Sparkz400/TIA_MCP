@@ -203,7 +203,7 @@ and `drive_observe` on the same projects opened directly, and the sources stay b
 
 A prepared change (`change_prepare` → `change_apply` → `change_status` /
 `change_restore`) that writes scalar parameters on one drive object of the
-offline project:
+offline project, or on several in one change ([below](#several-drive-objects-in-one-change)):
 
 ```json
 { "hardwarePath": "/projects/P/devices/Drive/items/CU",
@@ -234,6 +234,43 @@ offline project:
   read back; observe before and after and compare with `drive_profile_review`.
 - `compile=true` compiles all project devices. Nothing is written online,
   downloaded or copied RAM-to-ROM.
+
+### Several drive objects in one change
+
+`items` holds 1..100 payloads of the form above, one drive object each (different
+`hardwarePath` or drive object handle), and nothing beside it:
+
+```json
+{ "items": [
+    { "hardwarePath": "/projects/P/devices/S210_1/items/Drive", "driveObjectNumber": 2,
+      "parameters": [ { "name": "p1520[0]", "expected": { "kind": "scalar", "type": "System.Single", "text": "10" }, "value": 20 },
+                      { "name": "p1521[0]", "expected": { "kind": "scalar", "type": "System.Single", "text": "-10" }, "value": -20 } ] },
+    { "hardwarePath": "/projects/P/devices/S210_2/items/Drive", "driveObjectNumber": 2,
+      "parameters": [ { "name": "p1520[0]", "expected": { "kind": "scalar", "type": "System.Single", "text": "10" }, "value": 20 } ] } ] }
+```
+
+- The whole batch is one change: one fingerprint check, one checkpoint archive, one
+  compile before and after the writes, one save. Before batching, five S210 drives took
+  five changes of about 7 minutes each; most of that time was the per-change checkpoint,
+  fingerprints, compile of all devices and save.
+- Every item keeps all the checks of a single payload: exact names, `expected`,
+  scalar values only, conversion, declared limits, and the `SafetyBoundary` refusal of
+  p9300..p10999 and the other protected numbers. Prepare checks every item; one refused
+  item refuses the whole change, naming `items[n]`. Two items that name or resolve to
+  one drive object refuse too: put all of that object's rows into one item.
+- Apply checks every item again before the first write (a changed value is
+  `PreviewStale`, naming the item). Then it writes the rows of all items in order. If a
+  native setter refuses, the earlier writes of the batch are restored as far as possible
+  and the change stays `recovery_required`. Then it reads every row back. Any failure
+  after the first write leaves the whole change `recovery_required`; `change_restore`
+  returns the project to the checkpoint.
+- Every written drive object is read whole before the first write of the batch and
+  after the last one. The readback role `drive-parameter-side-effects` lists, per item,
+  every other parameter whose value changed, including changes that another item's
+  write caused. `preview.items` and the `drive-parameter-readback` readback hold one
+  entry per item, with its `index`, handle and `driveId`.
+- The batch path is checked by offline tests only; it has not been run on a drive yet
+  ([TODO](../TODO.md)).
 
 ## Copy motor data between axes: `drive_parameter_copy`
 

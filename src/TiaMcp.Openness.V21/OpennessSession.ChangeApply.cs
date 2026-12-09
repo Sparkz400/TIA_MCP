@@ -285,8 +285,12 @@ namespace TiaMcp.Openness.V21
                     ApplyTechnologyCopy(change, project);
                     break;
                 case "drive_parameter_set":
-                    change.Readbacks.Add(new JObject { ["role"] = "drive-parameter-readback", ["parameters"] = Startdrive(() => DriveParameterSet(change, project, true)) });
+                {
+                    // A batch reads back per item (index, drive object, parameters); a single change keeps its parameter rows.
+                    var readback = Startdrive(() => DriveParameterSet(change, project, true));
+                    change.Readbacks.Add(new JObject { ["role"] = "drive-parameter-readback", [DriveParameterSetRules.IsBatch(change.Payload) ? "items" : "parameters"] = readback });
                     break;
+                }
                 case "drive_parameter_copy":
                     change.Readbacks.Add(new JObject { ["role"] = "drive-parameter-copy-readback", ["copy"] = Startdrive(() => DriveParameterCopy(change, project, true)) });
                     break;
