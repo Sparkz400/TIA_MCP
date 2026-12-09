@@ -43,7 +43,8 @@ namespace TiaMcp.Openness.V21
             // An F-block is never changed by a batch: safetyAcknowledged beside items (or inside an item, BatchIndex) refuses here.
             if (Array.IndexOf(SafetyEditRules.Kinds, change.Kind) >= 0) SafetyEditRules.Requested(change.Kind, change.Payload, change.BatchIndex != null);
             // hardware_port_connect handles its own items (a cabling list, PnTopologyRules): the shared batch takes one software scope.
-            if (change.Kind != "hardware_port_connect" && ChangeBatchRules.IsBatch(change.Kind, change.Payload)) return PrepareChangeBatch(change, project);
+            // drive_parameter_connect preflights its own items (BICO rows) before the first write, so it never takes the shared batch either.
+            if (change.Kind != "hardware_port_connect" && change.Kind != "drive_parameter_connect" && ChangeBatchRules.IsBatch(change.Kind, change.Payload)) return PrepareChangeBatch(change, project);
             var payload = change.Payload;
             var preview = new JObject { ["effects"] = new JArray(), ["warnings"] = new JArray() };
             var effects = (JArray)preview["effects"];
@@ -326,6 +327,13 @@ namespace TiaMcp.Openness.V21
                     foreach (var target in ((JArray)preview["parameterCopy"]["targets"]).OfType<JObject>().Where(target => target.Value<int>("writeCount") > 0))
                         effects.Add(new JObject { ["hardwarePath"] = target["hardwarePath"].DeepClone(), [DriveObjectRules.Handle(target)] = target[DriveObjectRules.Handle(target)].DeepClone(), ["action"] = change.Kind });
                     ((JArray)preview["warnings"]).Add("Copies the listed p-parameters from the source drive object to every target whose value differs (rows with status write). Startdrive may recalculate dependent parameters; apply reads every written row back and records, per target, every other parameter whose value changed (readbacks role drive-parameter-copy-side-effects). It does not run the motor identification or the controller calculation (Openness gap G-014). Offline project only: no online write, download or RAM-to-ROM.");
+                    break;
+                case "drive_parameter_connect":
+                    preview["parameterConnections"] = Startdrive(() => DriveParameterConnect(change, project, false));
+                    foreach (var key in ((JArray)preview["parameterConnections"]["rows"]).OfType<JObject>().Where(row => row.Value<string>("status") == "write")
+                        .Select(row => (JObject)row["target"]).GroupBy(target => target.Value<string>("hardwarePath") + "#" + DriveObjectRules.Handle(target) + target[DriveObjectRules.Handle(target)]).Select(group => group.First()))
+                        effects.Add(new JObject { ["hardwarePath"] = key["hardwarePath"].DeepClone(), [DriveObjectRules.Handle(key)] = key[DriveObjectRules.Handle(key)].DeepClone(), ["action"] = change.Kind });
+                    ((JArray)preview["warnings"]).Add("Connects, sets or removes BICO interconnections on offline drive objects (rows with status write). Every row was checked before the first write; apply checks them again, writes, reads every target back by reference identity and records every other parameter whose value changed (readbacks role drive-parameter-connect-side-effects). Startdrive may recalculate dependent parameters; no dependency graph is modeled. Safety parameters and interconnections are refused. Offline project only: no online write, download or RAM-to-ROM.");
                     break;
                 case "drive_motor_configure":
                     preview["motorChange"] = Startdrive(() => DriveMotorConfigure(change, project, false));

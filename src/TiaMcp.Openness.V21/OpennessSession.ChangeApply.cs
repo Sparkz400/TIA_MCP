@@ -284,6 +284,9 @@ namespace TiaMcp.Openness.V21
                 case "drive_telegram_set":
                     Startdrive(() => DriveTelegramSet(change, project, true));
                     break;
+                case "drive_parameter_connect":
+                    change.Readbacks.Add(new JObject { ["role"] = "drive-parameter-connect-readback", ["connections"] = Startdrive(() => DriveParameterConnect(change, project, true)) });
+                    break;
                 case "drive_motor_configure":
                     change.Readbacks.Add(new JObject { ["role"] = "drive-motor-readback", ["motor"] = Startdrive(() => DriveMotorConfigure(change, project, true)) });
                     break;

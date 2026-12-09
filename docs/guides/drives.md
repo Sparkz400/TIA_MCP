@@ -179,7 +179,8 @@ offline project:
 - `expected` is the value object exactly as `drive_observe` reported it. Prepare
   and apply refuse any difference before the first write.
 - `value` is a JSON scalar converted to the parameter's current CLR type; enums by name.
-- Refused: BICO interconnections, unavailable values, Safety Integrated
+- Refused: BICO interconnections (write them with
+  [`drive_parameter_connect`](#connect-bico-interconnections-drive_parameter_connect)), unavailable values, Safety Integrated
   parameters (p9300..p10999) and commissioning, reset, save and motor
   identification parameters (p0009, p0010, p0970..p0972, p0976, p0977, p1900,
   p1910, p1960, p3900).
@@ -226,6 +227,55 @@ the write half of the `drive_observe` comparison: take the reference's names fro
   set the motor data itself; it is not offered yet and is listed in [TODO](../TODO.md).
 
 Not natively qualified; offline tests only.
+
+## Connect BICO interconnections: `drive_parameter_connect`
+
+A prepared change that writes BICO (BiCo) interconnections on offline drive objects: it connects a target
+parameter (a binector or connector input, a p-parameter) to a source parameter, sets a constant, or removes an
+interconnection. It uses the documented route: assigning a source `DriveParameter` to the target's
+`DriveParameter.Value` creates the interconnection, assigning a number sets a fixed value.
+
+```json
+{ "items": [
+    { "target": { "hardwarePath": "/projects/P/devices/DriveA/items/DriveAItem", "driveObjectIndex": 0, "name": "p1055[0]" },
+      "source": { "hardwarePath": "/projects/P/devices/DriveA/items/DriveAItem", "driveObjectIndex": 0, "name": "r722.3" } },
+    { "target": { "hardwarePath": "/projects/P/devices/DriveA/items/DriveAItem", "driveObjectIndex": 0, "name": "p2103[0]" },
+      "source": { "constant": 1 } },
+    { "target": { "hardwarePath": "/projects/P/devices/DriveA/items/DriveAItem", "driveObjectIndex": 0, "name": "p2104[0]" },
+      "source": { "disconnect": true } } ] }
+```
+
+- One row is `{ target, source }`; several rows (1..64, on one or more drive objects) go in `items`. No target may
+  appear twice. Each end names `hardwarePath`, exactly one drive object handle as `drive_observe` reports it, and
+  `name` in the grammar `pXXXX`, `pXXXX[i]` or `pXXXX[i].b` (`r` for a source), exactly as `drive_observe` names it:
+  Startdrive writes no leading zeros (`p840[0]`, `r722.3`, `r2090.10`). A bit (`.b`) resolves through
+  `DriveParameter.Bits`.
+- `source` is a parameter (interconnection), `{ "constant": n }` (a fixed value: 0 or 1 for a binector input) or
+  `{ "disconnect": true }` (the constant 0 on a target that holds an interconnection; on one that does not, it
+  refuses with `InvalidRequest`).
+- Targets and sources resolve only in the public `DriveObject.Parameters` composition; a name it lacks refuses with
+  `ParameterNotFound`, a source listed only by `ReadParameters` (a `ReadDriveParameter`, not a `DriveParameter`) with
+  `UnsupportedParameterValue`, and an r-parameter target with `ReadOnlyParameter`. The undocumented advanced
+  parameter composition is never used.
+- Refused before any write: Safety Integrated and the other protected numbers of `drive_parameter_set` as target or
+  source, and a target that is connected to such a parameter now (`SafetyBoundary`: safety interconnections stay in
+  the safety workflow); a target whose `GetAttributeInfos()` does not declare exactly one readable and writable
+  `Value` (`ParameterAccessUnknown`, `ReadOnlyParameter`); a target whose current value cannot be read
+  (`UnsupportedParameterValue`); a constant outside the target's type or declared limits (`InvalidRequest`). One
+  refused row refuses the whole change.
+- The preview (`preview.parameterConnections.rows`) lists per row `kind` (`connect`, `constant`, `disconnect`),
+  `status` (`write`, or `unchanged` when the target already holds that source or constant), `before` and `after`. A
+  reference is shown by its identity: `source: { hardwarePath, driveId, name, number, arrayIndex, bit }` of the
+  source parameter, resolved to the drive object that owns it (also on a G120C, whose drive object number Startdrive
+  cannot read, where `drive_observe` shows the owner as null).
+- The fingerprint covers every named drive object's identity, every target's current value with its source identity
+  and every source's identity, so apply refuses a stale preview with `StaleRevision`.
+- Apply checks every row again, writes them (a native refusal restores the earlier writes and leaves the change in
+  recovery), then reads every target back and compares the reference identity, never the display text; a
+  difference is `MutationVerificationFailed`, to be undone with `change_restore`. Every other parameter of each
+  written drive object whose value changed is listed under the readback role `drive-parameter-connect-side-effects`;
+  no dependency graph is modeled. `compile=true` compiles every project device that has a compiler (the drives are
+  listed under `notCompiled`). Nothing is written online.
 
 ## Compile warnings per axis
 
