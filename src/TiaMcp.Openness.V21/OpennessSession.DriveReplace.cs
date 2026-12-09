@@ -11,6 +11,7 @@ using Siemens.Engineering.Library.MasterCopies;
 using Siemens.Engineering.MC.Drives;
 using Siemens.Engineering.SW;
 using Siemens.Engineering.SW.TechnologicalObjects.Motion;
+using TiaMcp.Analysis;
 
 namespace TiaMcp.Openness.V21
 {
@@ -118,6 +119,9 @@ namespace TiaMcp.Openness.V21
                 foreach (var address in entry.Item.Addresses)
                     others.Add(new JObject { ["devicePath"] = DeviceCopyRules.DevicePathOf(entry.Path), ["path"] = entry.Path, ["ioType"] = address.IoType.ToString(), ["startAddress"] = address.StartAddress, ["lengthBits"] = address.Length,
                         ["owners"] = new JArray(address.AddressControllers.Select(owner => OwnerPath(owner)).Where(path => path != null).Distinct().OrderBy(path => path, StringComparer.Ordinal)) });
+            // Startdrive telegram addresses live in Telegram.Addresses, not in DeviceItem.Addresses (observed 9 December on a G120C PN):
+            // every drive's telegram ranges join the comparison, without a resolved controller (so any byte overlap counts).
+            foreach (var row in Startdrive(() => DriveTelegramRanges(project)).OfType<JObject>()) others.Add(row);
             var targetPaths = new HashSet<string>(plan.Targets.Select(target => target.Path), StringComparer.Ordinal);
             var planned = new JArray(); var allChanged = new JArray(); var allChangedTags = new JArray();
             var perTarget = new List<JObject>();
@@ -143,6 +147,8 @@ namespace TiaMcp.Openness.V21
                 JArray tags; string tagsUnavailable = null;
                 try { tags = TagsOnAddresses(project, new HardwareEntry { Path = path }); }
                 catch (BridgeException error) when (error.Code == "UnresolvedIoOwnership" || error.Code == "TraversalLimit") { tags = new JArray(); tagsUnavailable = error.Message; }
+                foreach (var tag in TagsOnTelegramRanges(project, hardware, current).OfType<JObject>())
+                    if (!tags.OfType<JObject>().Any(known => known.Value<string>("path") == tag.Value<string>("path"))) tags.Add(tag);
                 var changedTags = DriveReplaceRules.TagsOnChangedRanges(tags, changed);
                 foreach (var tag in changedTags) allChangedTags.Add(tag.DeepClone());
                 perTarget.Add(new JObject { ["current"] = current, ["planned"] = after, ["changed"] = changed, ["referencedTags"] = tags, ["changedReferencedTags"] = changedTags, ["referencedTagsUnavailable"] = tagsUnavailable, ["owners"] = owners });
@@ -340,6 +346,53 @@ namespace TiaMcp.Openness.V21
                     }
                 }
             return rows;
+        }
+
+        // Every telegram address range of every Startdrive drive of the project, as overlap rows (devicePath, path, ioType, start, length).
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static JArray DriveTelegramRanges(Project project)
+        {
+            var rows = new JArray();
+            foreach (var host in DriveHosts(project, new ScanBudget(50000), new JArray(), null))
+            {
+                if (host.ObjectsError != null) throw new BridgeException("DriveTelegramsUnread", "The drive objects of " + host.Path + " could not be read, so its telegram addresses cannot be checked for overlaps: " + host.ObjectsError.Message);
+                for (int o = 0; o < host.Objects.Count; o++)
+                    foreach (var range in DeviceIdentityRules.Ranges(DriveTelegramRows(host.Objects[o])).OfType<JObject>())
+                    {
+                        range["devicePath"] = host.DevicePath; range["path"] = host.Path; range["range"] = o + ":" + range.Value<string>("telegram") + "/" + range.Value<string>("address"); range["owners"] = new JArray();
+                        rows.Add(range);
+                    }
+            }
+            return rows;
+        }
+
+        // PLC tags of every PLC of the project whose logical address overlaps one of the ranges (telegram ranges have no resolved
+        // controller, so a tag of another PLC at the same address is listed too: reported, never changed).
+        private static JArray TagsOnTelegramRanges(Project project, HardwareEntry[] hardware, JArray ranges)
+        {
+            var tags = new JArray();
+            var usable = ranges.OfType<JObject>().Where(range => range["startAddress"]?.Type == JTokenType.Integer && range["lengthBits"]?.Type == JTokenType.Integer).ToArray();
+            if (usable.Length == 0) return tags;
+            var budget = new ScanBudget(50000);
+            foreach (var plc in PlcItems(hardware))
+            {
+                var software = (PlcSoftware)plc.Item.GetService<SoftwareContainer>().Software;
+                foreach (var scope in SoftwareScopes(new PlcSelection { Project = project, Software = software, Path = plc.Path + "/plc/" + Segment(software.Name) }, budget))
+                    foreach (var table in TagTables(scope.Tags, scope.Path + "/tags", budget))
+                        foreach (var tag in table.Item.Tags)
+                        {
+                            if (!budget.Take()) throw new BridgeException("TraversalLimit", "PLC tag lookup for the telegram addresses is incomplete.");
+                            var attributes = BatchedAttributeReads.Tag(tag);
+                            var address = OfflineEvidence.ParseIoAddress(attributes.LogicalAddress);
+                            var range = address == null ? null : usable.FirstOrDefault(row => row.Value<string>("ioType") == address.Direction
+                                && OfflineEvidence.IoAddressOverlapsNativeRange(address, row.Value<int>("startAddress"), row.Value<int>("lengthBits")));
+                            if (range != null) tags.Add(new JObject { ["path"] = table.Path + "/tags/" + Segment(attributes.Name), ["logicalAddress"] = attributes.LogicalAddress,
+                                ["hardwarePath"] = range.Value<string>("devicePath") + "/telegrams/" + range.Value<string>("range"), ["ioType"] = address.Direction,
+                                ["startAddress"] = (int)(address.StartBit / 8), ["lengthBits"] = address.WidthBits, ["plcPath"] = plc.Path });
+                        }
+            }
+            if (budget.Truncated) throw new BridgeException("TraversalLimit", "PLC tag lookup for the telegram addresses is incomplete.");
+            return tags;
         }
 
         // Listed parameters of the reference's drive objects (in discovery order) against the same drive object of each device.
