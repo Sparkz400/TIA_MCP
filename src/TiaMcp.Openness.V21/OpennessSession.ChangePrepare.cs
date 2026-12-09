@@ -702,6 +702,8 @@ namespace TiaMcp.Openness.V21
         private void PrepareTechnologyEdit(EngineeringChange change, Project project, JObject payload, JObject preview, JArray effects)
         {
             var plc = SelectPlc(change.Selector);
+            // to_connect's connections: [...] form names an object per row (OpennessSession.TechnologyConnectionSet.cs).
+            if (change.Kind == "to_connect" && TechnologyConnectionRules.IsArray(payload)) { PrepareTechnologyConnectionRows(change, project, plc, preview, effects); return; }
             var entry = BindTechnologySelection(plc.Software.TechnologicalObjectGroup, plc.Path + "/technology", payload);
             var technology = entry.Item;
             change.TechnologyPath = entry.Path;

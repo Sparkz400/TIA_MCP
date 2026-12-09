@@ -302,6 +302,10 @@ object (a speed or positioning axis with its output cams and measuring inputs), 
 its name and the DB number the preview lists. The copies come without the source's drive
 connection; connect each one to its own drive with `to_connect`
 ([copy a technology object](engineering-workflows.md#copy-a-technology-object-to_copy)).
+One `to_connect` with `connections` connects up to 16 slots (actors, encoders with
+`sensorActivation`/`sensorChannel`) of several axes in one checkpoint, and
+`technology_connection_catalog` maps each drive telegram to the TO slots on its exact
+address ([technology connections](engineering-workflows.md#technology-connections)).
 ## Activate drive objects and functions (commissioning)
 
 Two prepared changes switch what Startdrive treats as present and in use on the offline

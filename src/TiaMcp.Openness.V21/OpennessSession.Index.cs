@@ -27,7 +27,7 @@ namespace TiaMcp.Openness.V21
                 case "project_index": case "project_model": case "bridge_info": case "discover": case "session_status": case "addin_owner_context":
                 case "project_inventory": case "project_properties": case "project_archive": case "device_inventory_capture": case "block_read": case "xref_query": case "catalog_query":
                 case "software_inspect": case "type_read": case "tag_table_read": case "block_interface":
-                case "hardware_inspect": case "connection_inspect": case "cax_export": case "technology_read": case "safety_inspect": case "safety_review": case "call_graph": case "plc_alarm_inspect": case "hardware_gsd_export": case "hardware_service_probe":
+                case "hardware_inspect": case "connection_inspect": case "cax_export": case "technology_read": case "technology_connection_catalog": case "safety_inspect": case "safety_review": case "call_graph": case "plc_alarm_inspect": case "hardware_gsd_export": case "hardware_service_probe":
                 case "access_inspect": case "certificate_inspect": case "web_inspect": case "vci_workspace_inspect": case "opcua_engineering_inspect": case "opcua_engineering_export": case "safety_validation_inspect": case "safety_printout": case "drive_observe":
                 case "symbol_trace": case "change_impact": case "instance_lookup": case "engineering_read": case "fixture_sources":
                 case "plc_document_inventory": case "plc_loadable_generate": case "plc_tag_references":

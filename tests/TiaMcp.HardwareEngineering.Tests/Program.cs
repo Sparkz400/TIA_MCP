@@ -690,6 +690,7 @@ count += SafetyIoChecks.Run();
 count += DriveObjectChecks.Run();
 count += DriveMotorDataChecks.Run();
 count += TechnologyCopyChecks.Run();
+count += TechnologyConnectionChecks.Run();
 count += DriveActivationChecks.Run();
 count += DeviceCopyChecks.Run();
 count += DriveBicoChecks.Run();
