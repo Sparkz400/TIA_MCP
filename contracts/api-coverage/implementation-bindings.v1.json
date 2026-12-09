@@ -82,8 +82,8 @@
     },
     {
       "path": "contracts/change-kinds.v1.json",
-      "sha256": "c70deb27d05fe7dfd73fc9623bf002cd27334d0909a360f30ae02178fb493613",
-      "bytes": 107840
+      "sha256": "865a8288b0b24cc122cad296ac577dc67657f6a8ff628e16b96277d067c1418b",
+      "bytes": 107838
     },
     {
       "path": "contracts/change-payloads.v1.schema.json",
@@ -297,8 +297,8 @@
     },
     {
       "path": "contracts/feature-catalog.v1.json",
-      "sha256": "7e054a883114ded4f77f68afa8e99bc343055418c78a3a2ddc816893d6f527a7",
-      "bytes": 2002974
+      "sha256": "d788aee6fc8c5492d835ef2f17eb524fd01355fa46f7e5e5ca6cae781d4ebca9",
+      "bytes": 2006270
     },
     {
       "path": "contracts/fixture-manifest.schema.json",
@@ -124562,7 +124562,15 @@
       ],
       "schemaBindings": [],
       "schemaReview": "unresolved",
-      "evidenceRefs": [],
+      "evidenceRefs": [
+        {
+          "id": "local.drives.device-copy.20261208",
+          "profileSha256": "8a7c4d2df4e929c9fd6bb9b881dc803a18fd20157c3c1336837dc8ef1e084b59",
+          "artifacts": [
+            "evidence/local.drives.device-copy.20261208.json"
+          ]
+        }
+      ],
       "reviewState": "partial",
       "gaps": [
         "Transitive receiver/overload resolution is not proven; unknown source/schema changes invalidate all feature bindings.",
@@ -153625,6 +153633,11 @@
       "sha256": "c78df72164b0b37f319cffb33ca1080eae2762838a325846b1e5fc0cf1123a9e"
     },
     {
+      "path": "evidence/local.drives.device-copy.20261208.json",
+      "state": "observed",
+      "sha256": "f9caf283974a86e759d93c799bf4098b35181c5889ade3f9c4081df23cbd48d5"
+    },
+    {
       "path": "evidence/local.drives.encoder-boundary.20261108.json",
       "state": "observed",
       "sha256": "2364c0c5c34146a9e4eb3c990b0afbb0b2d74da77c7f8f13501ab23337f38799"
@@ -155243,6 +155256,10 @@
     {
       "id": "local.device_inventory.online.20261101",
       "profileSha256": "1e1b311952239cdd5847dac2d0f08bd2fde8dda902e0b2d6fcc475c8183a5863"
+    },
+    {
+      "id": "local.drives.device-copy.20261208",
+      "profileSha256": "8a7c4d2df4e929c9fd6bb9b881dc803a18fd20157c3c1336837dc8ef1e084b59"
     },
     {
       "id": "local.drives.encoder-boundary.20261108",

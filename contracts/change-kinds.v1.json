@@ -589,7 +589,7 @@
     "hardware_copy_device": {
       "featureId": "change.hardware_copy_device",
       "title": "Copy a drive device into named, addressed and networked copies through a temporary master copy",
-      "qualification": "unverified",
+      "qualification": "verified",
       "documented": true,
       "payload": "`sourceHardwarePath` (exact device path), `copies` (1..256 rows of `name`, `headModuleName`, `ipAddress`, `subnetName`, optional `ioSystemName`), optional `targetGroupPath` (existing device user group), optional `replaceExisting: true`",
       "fields": [
