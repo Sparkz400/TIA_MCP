@@ -399,6 +399,27 @@
       "description": "Requires Startdrive. Changes each drive object's activation state through `DriveObjectActivation.ChangeActivationState`. Every row is resolved and checked before the first write; a stale `expectedState` refuses, rows already in the requested state are not written. Apply reads every state back and reports the other drive objects of the touched containers whose state changed (cascade) and each target's telegrams before and after. Drive objects with a PROFIsafe telegram refuse with `SafetyBoundary`. See [activation](drives.md#activate-drive-objects-and-functions-commissioning).",
       "source": "docs/guides/drives.md#activate-drive-objects-and-functions-commissioning"
     },
+    "drive_address_band_move": {
+      "featureId": "change.drive_address_band_move",
+      "title": "Move drive telegram start addresses into a free IO address band (re-verified, ordered, read back)",
+      "qualification": "verified",
+      "documented": true,
+      "payload": "`moves` (1..256 rows of `hardwarePath`, `driveObjectNumber` or `driveObjectIndex`, `telegram`, `address`, `expectedStartAddress`, `startAddress`), `acceptAddressChange: true`, optional `acknowledgedTags`",
+      "fields": [
+        "moves",
+        "hardwarePath",
+        "driveObjectNumber",
+        "driveObjectIndex",
+        "telegram",
+        "address",
+        "expectedStartAddress",
+        "startAddress",
+        "acceptAddressChange",
+        "acknowledgedTags"
+      ],
+      "description": "Requires Startdrive. Writes each telegram address's start through its `StartAddress` attribute. Every planned range is checked against every configured Input and Output range at prepare and again at apply (`AddressBandConflict`), in an order where no write lands on a range that has not moved yet; a cycle refuses. Requires `compile=true`. PLC tags on an old or new range need `acknowledgedTags` (`AddressReferenced`); tags, programs and technology objects are never changed. A failure after the first write stops with `AddressMovePartial`; restore the checkpoint. See [IO address bands](drives.md#io-address-bands-for-drives-drive_io_address_band_plan-drive_address_band_move).",
+      "source": "docs/guides/drives.md#io-address-bands-for-drives-drive_io_address_band_plan-drive_address_band_move"
+    },
     "drive_copy_with_technology_objects": {
       "featureId": "change.drive_copy_with_technology_objects",
       "title": "Copy a drive with its associated technology objects and rebind each copy's connections to its own drive",

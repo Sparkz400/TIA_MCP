@@ -1074,6 +1074,27 @@ restore helper (`DeviceIdentityRules`, `OpennessSession.DeviceIdentity.cs`) is m
 - [ ] **Telegram ranges without a controller:** telegram addresses are not in `DeviceItem.Addresses`, so their
   overlap check ignores the owning IO controller (any byte overlap counts) and the tag report scans every PLC.
 
+## Drive IO address bands (9 December, #370)
+
+`drive_io_address_band_plan` and `drive_address_band_move` verify the IO address band of a project's drives and move
+telegram start addresses into a free range ([drives](guides/drives.md#io-address-bands-for-drives-drive_io_address_band_plan-drive_address_band_move)).
+That is part 3 of #370, natively qualified on G120C PN drives ([record](verification/drive-address-band-20261209.md)); parts 1
+and 2 stay open:
+
+- [ ] **Drive restart (#370 part 1):** restarting a drive after a parameter change needs a real drive online
+  (`--physical-drive-online`); this PC has none, so nothing is implemented.
+- [ ] **Safety-parameter copy (#370 part 2):** copying Safety Integrated parameters between drives needs a real drive
+  online for the acceptance and checksum steps; nothing is implemented.
+- [ ] **Telegram ranges in the other address checks:** Startdrive telegram ranges are in `Telegram.Addresses`, not in
+  `DeviceItem.Addresses`, so the collision checks of `hardware_address_set` and `drive_telegram_set` do not see other
+  drives' telegram ranges. Reuse the band collection (`CollectAddressBand`) there.
+- [ ] **Technology objects:** a drive connected to a technology object is refused (`TechnologyObjectConnected`);
+  consider disconnecting and reconnecting inside the change, as for drive replacement.
+- [ ] **Other families and several telegrams:** only the G120C PN main telegram is exercised.
+- [ ] **Overlaps natively:** TIA Portal V21 refused an overlapping start address on one IO system, so the overlap
+  listing (`overlaps`, `conflictingDrives`, `overlapsResolvedByMove`) is covered offline only; check it on a project
+  that holds an overlap, if one can be found.
+
 ## Technology connection sets (8 December, #361)
 
 `to_connect` takes `connections` (1..16 slots in one checkpoint), `sensorActivation`, `sensorChannel` and
@@ -1342,7 +1363,7 @@ scripts/CI clean-up). Nothing here was qualified natively: the changes are cover
 
 ### Open matrix rows by owner
 
-Catalog `0.5.5` (the matrix's `frozenFrom.catalogVersion`, read on 26 November): 117 open cells in 38 `unqualified` rows, each row under its first owner (the matrix summary counts a shared row once per owner, so it also lists X08 with 9, L02 with 3 and L06 with 3); the matrix has 2,190 bound, 72 blocked and 3 descoped cells (the descoped cells were deferred until 25 November). Blocked rows are not listed, the descoped row is under [deferred rows](#deferred-rows). The blocker named is the one the catalog records (availability and limitations). The 29 October runs are in the [verification record](verification/native-reruns-20261029.md). Counted from `docs/plans/release-matrix.v1.json` by script on 26 November, after the [native runs of 26 November](verification/native-runs-20261126.md) bound 25 cells (the rows added from 14 to 20 November had none before); the 10 November reconciliation (catalog `0.4.180`, 28 open cells in 6 rows) is superseded by the rows added since, none of them with catalog evidence.
+Catalog `0.5.5` (the matrix's `frozenFrom.catalogVersion`, read on 26 November): 117 open cells in 38 `unqualified` rows, each row under its first owner (the matrix summary counts a shared row once per owner, so it also lists X08 with 9, L02 with 3 and L06 with 3); the matrix has 2,199 bound, 72 blocked and 3 descoped cells (the descoped cells were deferred until 25 November). Blocked rows are not listed, the descoped row is under [deferred rows](#deferred-rows). The blocker named is the one the catalog records (availability and limitations). The 29 October runs are in the [verification record](verification/native-reruns-20261029.md). Counted from `docs/plans/release-matrix.v1.json` by script on 26 November, after the [native runs of 26 November](verification/native-runs-20261126.md) bound 25 cells (the rows added from 14 to 20 November had none before); the 10 November reconciliation (catalog `0.4.180`, 28 open cells in 6 rows) is superseded by the rows added since, none of them with catalog evidence.
 
 | Owner | Open cells | Rows | Blocker |
 | --- | --- | --- | --- |

@@ -698,6 +698,7 @@ count += DeviceCopyChecks.Run();
 count += DriveTechnologyCopyChecks.Run();
 count += DeviceIdentityChecks.Run();
 count += DriveReplaceChecks.Run();
+count += DriveAddressBandChecks.Run();
 count += DriveBicoChecks.Run();
 count += DriveParameterSetChecks.Run();
 count += DriveAdvancedParameterChecks.Run();

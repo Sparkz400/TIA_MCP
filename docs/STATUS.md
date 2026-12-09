@@ -6,9 +6,9 @@ started with `--physical-plc-online` and is not yet qualified on physical hardwa
 
 | | |
 | --- | --- |
-| Feature catalog | `0.5.5` (26 November): 533 features, 482 verified, 51 unverified; 357 MCP tools ([catalog](../contracts/feature-catalog.v1.json)) |
-| Release matrix rows | 119 shipped, 363 limited, 38 unqualified, 12 unavailable on V21, 1 descoped (out of 1.0 scope) |
-| Matrix cells | 2,190 bound, **117 open**, 72 blocked, 3 descoped ([matrix](plans/release-matrix.v1.json)) |
+| Feature catalog | `0.5.5` (26 November): 535 features, 484 verified, 51 unverified; 358 MCP tools ([catalog](../contracts/feature-catalog.v1.json)) |
+| Release matrix rows | 119 shipped, 365 limited, 38 unqualified, 12 unavailable on V21, 1 descoped (out of 1.0 scope) |
+| Matrix cells | 2,199 bound, **117 open**, 72 blocked, 3 descoped ([matrix](plans/release-matrix.v1.json)) |
 | Release obligations | 0 of 44 accepted; the [TODO](TODO.md) was reconciled on 24 November against catalog `0.4.189` ([ledger](plans/release-obligations-20261015.md), [acceptance rules](plans/release-acceptance.md), [earlier review](verification/release-readiness-20261103.md)) |
 
 Release scope: every feasible capability ships before 1.0; missing prerequisites and
