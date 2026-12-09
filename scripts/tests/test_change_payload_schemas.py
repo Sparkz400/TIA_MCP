@@ -65,6 +65,15 @@ CASES = [
     ("to_copy", {"technologyPath": "x", "copies": [{"name": "A"}], "acknowledgeSharedDriveConnection": True}, False),
     ("to_copy", {"technologyPath": "x", "copies": [{"name": "A"}], "createTargetGroup": True}, False),
     ("to_copy", {"copies": [{"name": "A"}]}, False),
+    # Drive copy with its technology objects (DriveTechnologyCopyRules.Parse): the device part is hardware_copy_device's.
+    ("drive_copy_with_technology_objects", {"sourceHardwarePath": "/projects/P/devices/D", "copies": [{"name": "D2", "headModuleName": "A2", "ipAddress": "192.168.0.2", "subnetName": "S",
+        "technologyConnections": [{"technologyPath": "/p/technology/Axis", "role": "sensor", "sensorIndex": 0, "inputAddress": 8, "outputAddress": 8}], "technologyNames": {"/p/technology/Axis": "Axis_2"}}]}, True),
+    ("drive_copy_with_technology_objects", {"sourceHardwarePath": "x", "copies": [{"name": "D2", "headModuleName": "A2", "ipAddress": "192.168.0.2", "subnetName": "S"}], "technologyObjects": ["/p/technology/Axis"], "includeSharedTo": True,
+        "sharedToTargetCopy": {"/p/technology/Shared": ["D2"]}, "technologyTargetGroupPath": "/p/technology/groups/G"}, True),
+    ("drive_copy_with_technology_objects", {"sourceHardwarePath": "x", "copies": []}, False),
+    ("drive_copy_with_technology_objects", {"sourceHardwarePath": "x", "copies": [{"name": "D2", "headModuleName": "A2", "ipAddress": "192.168.0.2", "subnetName": "S"}], "replaceExisting": True}, False),
+    ("drive_copy_with_technology_objects", {"sourceHardwarePath": "x", "copies": [{"name": "D2", "headModuleName": "A2", "ipAddress": "192.168.0.2", "subnetName": "S", "technologyConnections": [{"role": "actor"}]}]}, False),
+    ("drive_copy_with_technology_objects", {"copies": [{"name": "D2", "headModuleName": "A2", "ipAddress": "192.168.0.2", "subnetName": "S"}]}, False),
     # BICO rows (DriveBicoRules.Rows): one { target, source } or items of them; a p-parameter target; three source forms.
     ("drive_parameter_connect", {"target": {"hardwarePath": "x", "driveObjectIndex": 0, "name": "p840[0]"}, "source": {"hardwarePath": "x", "driveObjectIndex": 0, "name": "r722.0"}}, True),
     ("drive_parameter_connect", {"items": [{"target": {"hardwarePath": "x", "driveObjectNumber": 2, "name": "p1070[0]"}, "source": {"constant": 0.5}},
@@ -169,6 +178,23 @@ CASES = [
     ("drive_safety_checksum_recalculate", {"items": [{"hardwarePath": "/d", "driveObjectNumber": 1}], "emptyAcknowledged": False}, True),
     ("drive_safety_checksum_recalculate", {"items": [{"hardwarePath": "/d", "driveObjectNumber": 1, "emptyAcknowledged": True}]}, False),
     ("drive_safety_checksum_recalculate", {"items": []}, False),
+    # Device generation change (DeviceGenerationRules.Parse): an exact device path, a target identifier with firmware, known loss classes.
+    ("device_generation_change", {"hardwarePath": "/projects/P/devices/D", "targetTypeIdentifier": "OrderNumber:6SL3210-1KE11-8UF2/4.7.14"}, True),
+    ("device_generation_change", {"hardwarePath": "/projects/P/devices/D", "targetTypeIdentifier": "OrderNumber:6SL5140-3MA00-0Axx/V6.6/S220", "route": "recreate", "unprofiledAcknowledged": True, "acceptLoss": ["parameters", "ports"]}, True),
+    ("device_generation_change", {"hardwarePath": "/projects/P/devices/D", "targetTypeIdentifier": "OrderNumber:6SL3210-1KE11-8UF2"}, False),
+    ("device_generation_change", {"hardwarePath": "/projects/P/devices/D", "targetTypeIdentifier": "OrderNumber:6SL3210-1KE11-8UF2/4.7.14", "route": "swap"}, False),
+    ("device_generation_change", {"hardwarePath": "/projects/P/devices/D", "targetTypeIdentifier": "OrderNumber:6SL3210-1KE11-8UF2/4.7.14", "acceptLoss": ["dccCharts"]}, False),
+    ("device_generation_change", {"hardwarePath": "/projects/P/devices/D", "targetTypeIdentifier": "OrderNumber:6SL3210-1KE11-8UF2/4.7.14", "acceptLoss": ["ports", "ports"]}, False),
+    ("device_generation_change", {"targetTypeIdentifier": "OrderNumber:6SL3210-1KE11-8UF2/4.7.14"}, False),
+    ("drive_replace_from_reference", {"referenceHardwarePath": "/projects/p/devices/R", "targetHardwarePaths": ["/projects/p/devices/A"], "acknowledgeReplace": True}, True),
+    ("drive_replace_from_reference", {"referenceHardwarePath": "/projects/p/devices/R", "targetHardwarePaths": ["/projects/p/devices/A"], "acknowledgeReplace": True,
+                                      "telegrams": "reference", "acceptAddressChange": True, "acknowledgedTags": ["/t"], "compareParameters": ["p1082[0]"]}, True),
+    ("drive_replace_from_reference", {"referenceHardwarePath": "/projects/p/devices/R", "targetHardwarePaths": ["/projects/p/devices/A"]}, False),
+    ("drive_replace_from_reference", {"referenceHardwarePath": "/projects/p/devices/R", "targetHardwarePaths": ["/projects/p/devices/A"], "acknowledgeReplace": False}, False),
+    ("drive_replace_from_reference", {"referenceHardwarePath": "/projects/p/devices/R", "targetHardwarePaths": [], "acknowledgeReplace": True}, False),
+    ("drive_replace_from_reference", {"referenceHardwarePath": "/projects/p/devices/R", "targetHardwarePaths": ["/projects/p/devices/A", "/projects/p/devices/A"], "acknowledgeReplace": True}, False),
+    ("drive_replace_from_reference", {"referenceHardwarePath": "/projects/p/devices/R", "targetHardwarePaths": ["/projects/p/devices/A"], "acknowledgeReplace": True, "telegrams": "both"}, False),
+    ("drive_replace_from_reference", {"referenceHardwarePath": "/projects/p/devices/R", "targetHardwarePaths": ["/projects/p/devices/A"], "acknowledgeReplace": True, "compareParameters": ["speed"]}, False),
 ]
 
 # Inline kinds without an example yet, each with the reason. A kind leaves this list by getting an example.

@@ -186,6 +186,9 @@ namespace TiaMcp.Openness.V21
                 case "hardware_copy_device":
                     change.Readbacks.Add(new JObject { ["role"] = "device-copy-readback", ["copy"] = ApplyDeviceCopy(change, project) });
                     break;
+                case "drive_copy_with_technology_objects":
+                    ApplyDriveTechnologyCopy(change, project);
+                    break;
                 case "hardware_plug":
                     ApplyHardwarePlug(project, payload);
                     break;
@@ -302,6 +305,12 @@ namespace TiaMcp.Openness.V21
                     break;
                 case "drive_safety_checksum_recalculate":
                     ApplyDriveSafetyChecksum(change, project);
+                    break;
+                case "device_generation_change":
+                    ApplyDeviceGeneration(change, project);
+                    break;
+                case "drive_replace_from_reference":
+                    change.Readbacks.Add(new JObject { ["role"] = "drive-replace-readback", ["replace"] = ApplyDriveReplace(change, project) });
                     break;
                 case "db_snapshot_create":
                 case "db_snapshot_load_actual":
