@@ -3754,6 +3754,13 @@
       ]
     },
     {
+      "featureId": "change.drive_safety_checksum_recalculate",
+      "obligations": [
+        "D10",
+        "D14"
+      ]
+    },
+    {
       "featureId": "change.drive_motor_configure",
       "obligations": [
         "D10"

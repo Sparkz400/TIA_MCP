@@ -451,6 +451,22 @@
       "description": "Requires Startdrive. Writes 1..200 scalar parameters on one offline drive object; each `expected` must equal the value object `drive_observe` reports. BICO, Safety Integrated and commissioning/reset/identification parameters are refused; listed parameters are read back, dependent recalculation is not. See [drives](drives.md).",
       "source": "docs/guides/engineering-workflows.md#supported-payloads"
     },
+    "drive_safety_checksum_recalculate": {
+      "featureId": "change.drive_safety_checksum_recalculate",
+      "title": "Recalculate the offline Safety Integrated checksums of drive objects (recalculation only, not commissioning or acceptance)",
+      "qualification": "verified",
+      "documented": true,
+      "payload": "`hardwarePath` plus `driveObjectNumber` or `driveObjectIndex`, optional `emptyAcknowledged`; or `items` (1..32 such rows, no drive object twice) beside the optional `emptyAcknowledged`",
+      "fields": [
+        "hardwarePath",
+        "driveObjectNumber",
+        "driveObjectIndex",
+        "emptyAcknowledged",
+        "items"
+      ],
+      "description": "Requires Startdrive and a Host started with `--enable-safety-changes`. Calls `DriveFunctionInterface.SafetyCommissioning.UpdateCheckSums()` once per eligible drive object after the checkpoint; the preview only probes the service. Success only for a native `true`; a `false`, a missing service or an exception fails the change (`SafetyChecksumNotRecalculated`, recovery with `change_restore`). Every parameter of the touched drives is compared before and after; a change outside the checksum state fails with `MutationVerificationFailed`. Apply takes `compile=false`. Recalculation only, never commissioning or acceptance. See [checksums](drives.md#recalculate-safety-integrated-checksums-drive_safety_checksum_recalculate).",
+      "source": "docs/guides/drives.md#recalculate-safety-integrated-checksums-drive_safety_checksum_recalculate"
+    },
     "drive_telegram_set": {
       "featureId": "change.drive_telegram_set",
       "title": "Change, insert or erase one telegram of an offline drive object",

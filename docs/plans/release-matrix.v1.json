@@ -4,7 +4,7 @@
   "frozenFrom": {
     "catalog": "contracts/feature-catalog.v1.json",
     "catalogVersion": "0.5.5",
-    "catalogSha256": "5312822e964a814276eff1c41041e9f5417b118b331b704fbd4b80e212be4261",
+    "catalogSha256": "51bac8467ca0c47c0e3e16e498f468fc40d2bfe4709b3d05e066160323425a9c",
     "ledger": "docs/plans/release-obligations-20261015.json",
     "ledgerSha256": "5ad6d7bbf56bafce83a0016aaa5e48d0fda369dce536f7e1d1c7ec696ba1146d"
   },
@@ -12,17 +12,17 @@
     21
   ],
   "summary": {
-    "features": 519,
+    "features": 520,
     "support": {
       "descoped": 1,
-      "limited": 359,
+      "limited": 360,
       "shipped": 119,
       "unavailable_target": 12,
       "unqualified": 28
     },
     "cells": {
       "blocked": 72,
-      "bound": 2166,
+      "bound": 2172,
       "descoped": 3,
       "open": 91
     },
@@ -26591,6 +26591,69 @@
       ]
     },
     {
+      "featureId": "change.drive_safety_checksum_recalculate",
+      "domain": "drives",
+      "mcpTools": [
+        "change_prepare",
+        "change_apply",
+        "change_status",
+        "change_restore"
+      ],
+      "changeKind": "drive_safety_checksum_recalculate",
+      "support": "limited",
+      "owners": [
+        "D10",
+        "D14"
+      ],
+      "evidenceIds": [
+        "local.drives.safety-checksum.20261208"
+      ],
+      "cells": [
+        {
+          "gate": "AC-identity",
+          "status": "bound",
+          "evidenceIds": [
+            "local.drives.safety-checksum.20261208"
+          ]
+        },
+        {
+          "gate": "AC-preserve",
+          "status": "bound",
+          "evidenceIds": [
+            "local.drives.safety-checksum.20261208"
+          ]
+        },
+        {
+          "gate": "AC-preview",
+          "status": "bound",
+          "evidenceIds": [
+            "local.drives.safety-checksum.20261208"
+          ]
+        },
+        {
+          "gate": "AC-native",
+          "status": "bound",
+          "evidenceIds": [
+            "local.drives.safety-checksum.20261208"
+          ]
+        },
+        {
+          "gate": "AC-recovery",
+          "status": "bound",
+          "evidenceIds": [
+            "local.drives.safety-checksum.20261208"
+          ]
+        },
+        {
+          "gate": "AC-evidence",
+          "status": "bound",
+          "evidenceIds": [
+            "local.drives.safety-checksum.20261208"
+          ]
+        }
+      ]
+    },
+    {
       "featureId": "change.drive_telegram_set",
       "domain": "drives",
       "mcpTools": [
@@ -29786,6 +29849,21 @@
         {
           "path": "evidence/local.drives.probe.20261030.json",
           "sha256": "04ecd11b7a9581451818e1f08ec50bf0ff2bed78e49c78ef09b43ba9fe0ad232"
+        }
+      ],
+      "notRetained": []
+    },
+    {
+      "id": "local.drives.safety-checksum.20261208",
+      "status": "passed",
+      "profile": {
+        "tiaVersion": 21
+      },
+      "sourceCommit": "635b058a27af65f8ee2b0ef2e1e6ad024968615e",
+      "retained": [
+        {
+          "path": "evidence/local.drives.safety-checksum.20261208.json",
+          "sha256": "e1f9032ac0f2bfd910f35148e512c71e2ba11f4fd4e3a878287755417ce4942d"
         }
       ],
       "notRetained": []
