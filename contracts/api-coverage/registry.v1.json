@@ -3742,6 +3742,12 @@
       ]
     },
     {
+      "featureId": "change.drive_parameter_connect",
+      "obligations": [
+        "D10"
+      ]
+    },
+    {
       "featureId": "change.drive_motor_configure",
       "obligations": [
         "D10"

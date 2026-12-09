@@ -24,7 +24,9 @@ Openness setter; it follows the telegram number.
 `ProjectMotorConfiguration`, and reads every entry back. It passed natively on a G220 with a six-entry nameplate
 ([record](../verification/drive-motor-configure-20261108.md)). The G220 refuses `SetMotorType` because its motor is a
 plugged hardware item, so omit `motorType` there; a G120C exposes no readable `HardwareProjection` and refuses with
-`UnsupportedCapability`. There is no encoder change kind: the G220 refuses `SetEncoder` the same way
+`UnsupportedCapability`. `drive_parameter_connect` writes BICO interconnections, constants and disconnections on
+offline drive objects of one device ([below](#connect-bico-interconnections-drive_parameter_connect)); it passed
+natively on two G120C PN and a G220. There is no encoder change kind: the G220 refuses `SetEncoder` the same way
 ([encoder projection](../verification/drive-motor-configure-20261108.md#encoder-projection)). The
 [Startdrive plan](../plans/expansion-plans/startdrive.md) lists the remaining
 work (PKW edits, TO connection, DRIVE-CLiQ, online access,
@@ -179,7 +181,8 @@ offline project:
 - `expected` is the value object exactly as `drive_observe` reported it. Prepare
   and apply refuse any difference before the first write.
 - `value` is a JSON scalar converted to the parameter's current CLR type; enums by name.
-- Refused: BICO interconnections, unavailable values, Safety Integrated
+- Refused: BICO interconnections (write them with
+  [`drive_parameter_connect`](#connect-bico-interconnections-drive_parameter_connect)), unavailable values, Safety Integrated
   parameters (p9300..p10999) and commissioning, reset, save and motor
   identification parameters (p0009, p0010, p0970..p0972, p0976, p0977, p1900,
   p1910, p1960, p3900).
@@ -432,6 +435,65 @@ qualification build of the worker). One G220 (V6.6) copy onto the subnet and IO 
 One S210 (V6.4) copy onto the IO system failed the compile and was restored: its drive control
 runs in isochronous mode, which needs an isochronous cycle OB (such as MC-Servo) in the CPU, so
 copy an S210 onto the subnet only, or provide that OB first. Other families are not exercised.
+## Connect BICO interconnections: `drive_parameter_connect`
+
+A prepared change that writes BICO (BiCo) interconnections on offline drive objects: it connects a target
+parameter (a binector or connector input, a p-parameter) to a source parameter, sets a constant, or removes an
+interconnection. It uses the documented route: assigning a source `DriveParameter` to the target's
+`DriveParameter.Value` creates the interconnection, assigning a number sets a fixed value.
+
+```json
+{ "items": [
+    { "target": { "hardwarePath": "/projects/P/devices/DriveA/items/DriveAItem", "driveObjectIndex": 0, "name": "p1055[0]" },
+      "source": { "hardwarePath": "/projects/P/devices/DriveA/items/DriveAItem", "driveObjectIndex": 0, "name": "r722.3" } },
+    { "target": { "hardwarePath": "/projects/P/devices/DriveA/items/DriveAItem", "driveObjectIndex": 0, "name": "p2103[0]" },
+      "source": { "constant": 1 } },
+    { "target": { "hardwarePath": "/projects/P/devices/DriveA/items/DriveAItem", "driveObjectIndex": 0, "name": "p2104[0]" },
+      "source": { "disconnect": true } } ] }
+```
+
+- One row is `{ target, source }`; several rows (1..64, on one or more drive objects) go in `items`. No target may
+  appear twice. Each end names `hardwarePath`, exactly one drive object handle as `drive_observe` reports it, and
+  `name` in the grammar `pXXXX`, `pXXXX[i]` or `pXXXX[i].b` (`r` for a source), exactly as `drive_observe` names it:
+  Startdrive writes no leading zeros (`p840[0]`, `r722.3`, `r2050[0].7`). A G220 names its command data set
+  parameters `cXXXX` (`c1055[0]` where a G120C has `p1055[0]`); they are targets like p-parameters. A bit (`.b`)
+  resolves through `DriveParameter.Bits`.
+- The source must be on the same device as the target. Startdrive's setter refuses another device ("The BiCo
+  parameter to be connected should be under the same device!"), so prepare refuses it with `InvalidRequest`; pass
+  such a signal through the telegram or the controller.
+- `source` is a parameter (interconnection), `{ "constant": n }` (a fixed value: 0 or 1 for a binector input) or
+  `{ "disconnect": true }` (the constant 0 on a target that holds an interconnection; on one that does not, it
+  refuses with `InvalidRequest`).
+- Targets and sources resolve only in the public `DriveObject.Parameters` composition; a name it lacks refuses with
+  `ParameterNotFound`, a source listed only by `ReadParameters` (a `ReadDriveParameter`, not a `DriveParameter`) with
+  `UnsupportedParameterValue`, and an r-parameter target with `ReadOnlyParameter`. The undocumented advanced
+  parameter composition is never used.
+- Refused before any write: Safety Integrated and the other protected numbers of `drive_parameter_set` as target or
+  source, and a target that is connected to such a parameter now (`SafetyBoundary`: safety interconnections stay in
+  the safety workflow); a target whose `GetAttributeInfos()` does not declare exactly one readable and writable
+  `Value` (`ParameterAccessUnknown`, `ReadOnlyParameter`); a target whose current value cannot be read
+  (`UnsupportedParameterValue`); a constant outside the target's type or declared limits (`InvalidRequest`). One
+  refused row refuses the whole change.
+- The preview (`preview.parameterConnections.rows`) lists per row `kind` (`connect`, `constant`, `disconnect`),
+  `status` (`write`, or `unchanged` when the target already holds that source or constant), `before` and `after`. A
+  reference is shown by its identity: `source: { hardwarePath, driveId, name, number, arrayIndex, bit }` of the
+  source parameter, resolved to the drive object that owns it (also on a G120C, whose drive object number Startdrive
+  cannot read, where `drive_observe` shows the owner as null).
+- The fingerprint covers every named drive object's identity, every target's current value with its source identity
+  and every source's identity, so apply refuses a stale preview with `StaleRevision`.
+- Apply checks every row again, writes them (a native refusal restores the earlier writes and leaves the change in
+  recovery), then reads every target back and compares the reference identity, never the display text; a
+  difference is `MutationVerificationFailed`, to be undone with `change_restore`. Every other parameter of each
+  written drive object whose value changed is listed under the readback role `drive-parameter-connect-side-effects`;
+  no dependency graph is modeled. `compile=true` compiles every project device that has a compiler (the drives are
+  listed under `notCompiled`). Nothing is written online.
+
+Native run on 9 December 2026 ([record](../verification/drive-bico-20261208.md), `local.drives.bico.20261208`): on two
+G120C PN (4.7.14) and a G220 (V6.6) in an owned scratch, a same-drive-object connection, a constant, a disconnection,
+a three-row batch and a G220 connection with disconnection were applied, read back by identity, seen in
+`drive_observe` and restored from their checkpoints; every refusal above left the drives unchanged. A connection
+between two drive objects of one device is not qualified: every drive the fixture can add has one drive object, and
+Startdrive V21 cannot add one ([G-005](../reference/openness-gaps.md#g-005-create-a-drive-object-in-a-drive-control-unit)).
 
 ## Compile warnings per axis
 
