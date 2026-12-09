@@ -198,6 +198,8 @@ namespace TiaMcp.Openness.V21
                 case "library_capabilities": return LibraryCapabilities(arguments);
                 case "library_compare_sweep_reference": return LibrarySweepReference(arguments);
                 case "library_compare_sweep_input": return LibrarySweepInput(arguments);
+                case "project_estate_inventory_context": return EstateContext(arguments);
+                case "project_estate_inventory_input": return EstateInput(arguments);
                 case "simulation_download": return SimulationDownload(arguments);
                 case "simulation_provision_scratch_credential": return SimulationProvision(arguments);
                 case "simulation_discovery_baseline": return SimulationDiscoveryBaselineOperation(arguments);

@@ -767,6 +767,9 @@ Console.WriteLine($"PASS Openness discovery and object schema tools: {checks - b
 int beforeSweep = checks;
 await LibrarySweepChecks.Run(Check, Path.Combine(output, "library-sweep"));
 Console.WriteLine($"PASS Library compare sweep (#365): {checks - beforeSweep} checks.");
+int beforeEstate = checks;
+await EstateInventoryChecks.Run(Check, Path.Combine(output, "estate-inventory"));
+Console.WriteLine($"PASS Project estate inventory (#366): {checks - beforeEstate} checks.");
 Console.WriteLine("Export artifacts: " + output);
 Console.WriteLine($"PASS Inventory: {checks} checks, 30000 rows / {pages} pages; protocol fixtures, exports and host guards. No physical hardware qualification.");
 

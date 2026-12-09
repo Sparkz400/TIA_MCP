@@ -12305,6 +12305,24 @@
         "type": "object"
       }
     },
+    "project_estate_inventory": {
+      "inputSchema": {
+        "properties": {
+          "request": {
+            "additionalProperties": true,
+            "type": "object"
+          }
+        },
+        "required": [
+          "request"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "readOnlyHint": true
+      }
+    },
     "project_health_review": {
       "annotations": {
         "destructiveHint": false,

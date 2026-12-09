@@ -4075,6 +4075,14 @@
         "X02",
         "L02"
       ]
+    },
+    {
+      "featureId": "project_estate_inventory",
+      "obligations": [
+        "X01",
+        "X10",
+        "D10"
+      ]
     }
   ],
   "manualResiduals": [

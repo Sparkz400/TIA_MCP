@@ -147,6 +147,7 @@ internal static class ToolTitles
         ["project_open_copy"] = "Open a temporary project copy",
         ["project_health_review"] = "Report project health",
         ["project_index"] = "Manage an offline project index",
+        ["project_estate_inventory"] = "Inventory devices and drives across project files",
         ["project_inventory"] = "Inventory a project",
         ["project_model"] = "Query the project model",
         ["project_model_capture"] = "Capture a project model",

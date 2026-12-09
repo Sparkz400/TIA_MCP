@@ -4,7 +4,7 @@
   "frozenFrom": {
     "catalog": "contracts/feature-catalog.v1.json",
     "catalogVersion": "0.5.5",
-    "catalogSha256": "7cfcdb331dd9ce67459ec70f586074bb2c3ca1de56fd334bb66939810e397acd",
+    "catalogSha256": "5312822e964a814276eff1c41041e9f5417b118b331b704fbd4b80e212be4261",
     "ledger": "docs/plans/release-obligations-20261015.json",
     "ledgerSha256": "5ad6d7bbf56bafce83a0016aaa5e48d0fda369dce536f7e1d1c7ec696ba1146d"
   },
@@ -12,17 +12,17 @@
     21
   ],
   "summary": {
-    "features": 518,
+    "features": 519,
     "support": {
       "descoped": 1,
-      "limited": 358,
+      "limited": 359,
       "shipped": 119,
       "unavailable_target": 12,
       "unqualified": 28
     },
     "cells": {
       "blocked": 72,
-      "bound": 2163,
+      "bound": 2166,
       "descoped": 3,
       "open": 91
     },
@@ -29176,6 +29176,46 @@
           ]
         }
       ]
+    },
+    {
+      "featureId": "project_estate_inventory",
+      "domain": "inspection",
+      "mcpTools": [
+        "project_estate_inventory"
+      ],
+      "changeKind": null,
+      "support": "limited",
+      "owners": [
+        "X01",
+        "X10",
+        "D10"
+      ],
+      "evidenceIds": [
+        "local.project.estate-inventory.20261208"
+      ],
+      "cells": [
+        {
+          "gate": "AC-identity",
+          "status": "bound",
+          "evidenceIds": [
+            "local.project.estate-inventory.20261208"
+          ]
+        },
+        {
+          "gate": "AC-completeness",
+          "status": "bound",
+          "evidenceIds": [
+            "local.project.estate-inventory.20261208"
+          ]
+        },
+        {
+          "gate": "AC-evidence",
+          "status": "bound",
+          "evidenceIds": [
+            "local.project.estate-inventory.20261208"
+          ]
+        }
+      ]
     }
   ],
   "evidence": [
@@ -32325,6 +32365,21 @@
         {
           "path": "evidence/local.progress.reporting.20261107.json",
           "sha256": "51d2d5edf169bddbaa2b82dc1cc3a13addba0b9eccb572f62f95b1cda81608e7"
+        }
+      ],
+      "notRetained": []
+    },
+    {
+      "id": "local.project.estate-inventory.20261208",
+      "status": "passed",
+      "profile": {
+        "tiaVersion": 21
+      },
+      "sourceCommit": "1280996e4580cb1c950fddb3b11e491bd2f9db45",
+      "retained": [
+        {
+          "path": "evidence/local.project.estate-inventory.20261208.json",
+          "sha256": "39fcad8a4a75e208c00f2f30fcc389056c2a537664879d6180db53ac6c781dde"
         }
       ],
       "notRetained": []
