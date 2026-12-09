@@ -275,6 +275,20 @@ Offline tests only.
   `LibraryType.Namespace` (public in V21) with qualified compiler names once a native compile shows how
   a missing namespaced callee is reported.
 
+## Reference-library sweep (#365, 9 December)
+
+`library_compare_sweep` (catalog row `library_compare_sweep`, X02/L02) compares one reference library
+against many unopened project and library files read-only and retains the full report
+([guide](guides/library-management.md#sweep-a-reference-library-across-files)).
+
+- [ ] **Inputs not covered natively:** a UMAC-protected project (expected `UmacCredentialRequired`), a
+  project locked by another Portal (`ProjectLocked`), a multiuser server project, and a library whose
+  products are not installed (`unavailable` type rows). Check each on an owned fixture.
+- [ ] **Scale:** time and memory of a sweep over 100 real-size projects; whether a per-input worker
+  restart is needed to keep the Portal's memory bounded.
+- [ ] **Content comparison of master copies:** only content descriptions (type and name) and creation
+  dates are compared; a content diff would need an export of each master copy.
+
 ## F-block number ranges (30 November)
 
 A rebuild of a field PLC warned that 105 standard blocks (a vendor library's FBs/FCs and some instance

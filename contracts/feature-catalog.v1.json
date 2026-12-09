@@ -31599,6 +31599,50 @@
         "AC-completeness",
         "AC-evidence"
       ]
+    },
+    {
+      "featureId": "library_compare_sweep",
+      "domain": "libraries",
+      "title": "Sweep one reference library across unopened project and library files with a retained comparison report",
+      "mcpTools": [
+        "library_compare_sweep"
+      ],
+      "changeKind": null,
+      "api": {
+        "status": "available",
+        "reasons": [
+          "V21 Siemens.Engineering.Base: ProjectComposition.Open(FileInfo, UmacDelegate, ProjectOpenMode.Primary) on an owned working copy, GlobalLibraryComposition.Open(FileInfo, OpenMode.ReadOnly) and Retrieve(FileInfo, DirectoryInfo, OpenMode.ReadOnly), Project.Close and UserGlobalLibrary.Close; GlobalLibrary/ProjectLibrary.CompareToLibrary(ISoftwareCompareTarget) as library_compare; LibraryType.Versions, LibraryTypeVersion.IsDefault, State, VersionNumber and Dependencies; MasterCopy.ContentDescriptions (ContentName, ContentType) and CreationDate. No new Siemens API beyond library_compare and library_query."
+        ]
+      },
+      "implementation": {
+        "status": "partial",
+        "limitations": [
+          "One call compares a registered reference library (referenceLibraryId from library_open or library_list) against up to maxInputs (default 100, at most 500) files: explicit absolute inputs and/or every TIA project, library, archive or session file of a folder (pattern, recursive by default), de-duplicated. More resolved inputs than maxInputs refuse the run (SweepLimitExceeded) before anything is opened.",
+          "Runs only in a worker-owned TIA (tia_start); the reference must be registered first. The original files are never opened: an .ap21 project's saved folder is copied into an owned working copy that is opened as the primary project, because V21 refuses CompareToLibrary in a secondary (read-only) project in both directions ('The operation is not permitted in a read-only context', 9 December 2026); an .al21 is copied and opened read-only, a .zal21 retrieved read-only from an owned snapshot; each is compared, closed without saving and its copy deleted. A project input therefore needs no primary project open in that Portal (else PrimaryProjectOpen; library inputs still compare); a primary project already open there is read in place and left open. Nothing is saved, compiled or upgraded; the saved files of each input are observed before and after (sourceState).",
+          "Per-input failures are rows and the sweep continues: V14..V20 inputs (UpgradeRequired), newer versions (UnsupportedVersion), multiuser .als and project archives (UnsupportedInput), missing files (InputNotFound) before any native call; TIA refusals (InputOpenFailed, ProjectLocked, PrimaryProjectOpen, UmacCredentialRequired, InputCompareFailed) with the native message. A lost or timed-out worker call stops the sweep (outcomeUnknown, the rest notRun); maxSeconds (default 3600) is checked before each input. A stopped or truncated run is never reported complete.",
+          "Rows per input: the native comparison rows exactly as library_compare (left = reference, right = input) with their name path; type pairs by type GUID with default and latest versions and versionStatus (equal, sameVersionDifferentGuid, referenceNewer, inputNewer, noDefault, missingInInput, missingInReference); for every version of every input type each required dependency version against the default in the input and in the reference (current, outdated, aheadOfDefault, differentVersionGuid, noDefault, missingInReference); master copies paired by path with their content descriptions and creation dates (content itself is not compared).",
+          "rowBudget (default 10000, at most 50000) bounds the native rows and the metadata entries per input; truncation is explicit per input and makes the run incomplete. The direct result carries summaries and counts only; every row is in the retained report artifacts/library-sweeps/<reportId>/report.json (report=csv adds report.csv) with sha256 and bytes, paged by the same tool with reportId, section, inputIndex, rowOffset and maxRows (checked against the recorded digest; never re-opens an input)."
+        ]
+      },
+      "qualification": {
+        "status": "unverified",
+        "evidenceIds": []
+      },
+      "availability": {
+        "status": "conditional",
+        "reasons": [
+          "Requires a worker-owned TIA V21 instance and a registered reference library; UMAC-protected projects are not opened."
+        ]
+      },
+      "prerequisites": [
+        "TIA V21 and an authorized Windows user for native operations",
+        "tia_start with no project open, then library_open of the reference library"
+      ],
+      "acceptanceCriteria": [
+        "AC-identity",
+        "AC-completeness",
+        "AC-evidence"
+      ]
     }
   ],
   "toolRenames": {
