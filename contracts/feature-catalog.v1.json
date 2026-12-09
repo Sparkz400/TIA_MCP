@@ -6407,6 +6407,23 @@
         "SINAMICS G120C PN drives only; G220, S210, safety drives (PROFIsafe destination restore) and telegrams: reference applied are not exercised.",
         "The injected failure exists only in a DriveReplaceQualification worker build; Startdrive drives are listed under notCompiled; offline engineering only."
       ]
+    },
+    {
+      "id": "local.drives.advanced-parameters.20261209",
+      "status": "passed",
+      "profile": {
+        "tiaVersion": 21,
+        "machine": "DESKTOP-8ANVMF8",
+        "sourceCommit": "121a2989ae98f159dd6fcd8f06f251529339bd58",
+        "passedScope": "scripts/qualify_drive_advanced_parameters.py on Debug builds of the committed branch, one owned scratch CPU 1511-1 PN V4.1 with offline SINAMICS G120C PN (OrderNumber:6SL3210-1KE21-3AF1/4.7.14), S120 CU320-2 PN (OrderNumber:6SL3040-1MA01-0Axx/V5.2.3/S120) and S210 (OrderNumber:6SL5310-1BE17-0xFx/V6.4/S210) drives. Gate off: probe tool not listed, capability disabled, drive_observe fallback requests refused with NonPublicCompositionDisabled. Gate on: per drive object GetComposition(AdvancedParameters) threw EngineeringNotSupportedException (probe error, one call each), drive_observe refused with UnsupportedCapability and read nothing, GetCompositionInfos lists Parameters, ReadParameters, Security and Telegrams only; InvalidRequest and SafetyBoundary refusals; public reads unchanged."
+      },
+      "artifacts": [
+        "evidence/local.drives.advanced-parameters.20261209.json"
+      ],
+      "limitations": [
+        "No value was read through the fallback: on V21 the composition name is not supported by DriveObject for the three families tested.",
+        "Offline engineering only; catalog default drive objects (the S120 control unit, no servo axis); no online drive, no write."
+      ]
     }
   ],
   "features": [
@@ -29864,7 +29881,9 @@
       },
       "qualification": {
         "status": "unverified",
-        "evidenceIds": []
+        "evidenceIds": [
+          "local.drives.advanced-parameters.20261209"
+        ]
       },
       "availability": {
         "status": "conditional",
@@ -29911,7 +29930,9 @@
       },
       "qualification": {
         "status": "unverified",
-        "evidenceIds": []
+        "evidenceIds": [
+          "local.drives.advanced-parameters.20261209"
+        ]
       },
       "availability": {
         "status": "conditional",

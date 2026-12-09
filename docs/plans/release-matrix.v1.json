@@ -4,7 +4,7 @@
   "frozenFrom": {
     "catalog": "contracts/feature-catalog.v1.json",
     "catalogVersion": "0.5.5",
-    "catalogSha256": "dc26435e1500b13ac03aa264b62a503e12404150a33dc9b581b454acbdf9842f",
+    "catalogSha256": "74f9d1ba2ef2a2620751c8ea0798a9bc4b7155a6c863e3beb75ddfdb88c4bcbf",
     "ledger": "docs/plans/release-obligations-20261015.json",
     "ledgerSha256": "5ad6d7bbf56bafce83a0016aaa5e48d0fda369dce536f7e1d1c7ec696ba1146d"
   },
@@ -26994,7 +26994,9 @@
       "owners": [
         "D10"
       ],
-      "evidenceIds": [],
+      "evidenceIds": [
+        "local.drives.advanced-parameters.20261209"
+      ],
       "cells": [
         {
           "gate": "AC-identity",
@@ -27025,7 +27027,9 @@
       "owners": [
         "D10"
       ],
-      "evidenceIds": [],
+      "evidenceIds": [
+        "local.drives.advanced-parameters.20261209"
+      ],
       "cells": [
         {
           "gate": "AC-identity",
@@ -30238,6 +30242,21 @@
         {
           "path": "evidence/local.drives.activation.20261208.json",
           "sha256": "ce3204369593c4cdd2c22bf8c6fcac3cac3798b3c86c31cfb8c0cefcf962206a"
+        }
+      ],
+      "notRetained": []
+    },
+    {
+      "id": "local.drives.advanced-parameters.20261209",
+      "status": "passed",
+      "profile": {
+        "tiaVersion": 21
+      },
+      "sourceCommit": "121a2989ae98f159dd6fcd8f06f251529339bd58",
+      "retained": [
+        {
+          "path": "evidence/local.drives.advanced-parameters.20261209.json",
+          "sha256": "1518741838ad4c0f97ef18cf2366b3bd79bfed4c0437d670eb5fe96ad825f810"
         }
       ],
       "notRetained": []
