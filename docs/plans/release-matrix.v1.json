@@ -4,7 +4,7 @@
   "frozenFrom": {
     "catalog": "contracts/feature-catalog.v1.json",
     "catalogVersion": "0.5.5",
-    "catalogSha256": "7cfcdb331dd9ce67459ec70f586074bb2c3ca1de56fd334bb66939810e397acd",
+    "catalogSha256": "7f750f15289c5fb61b55eb9adc15ca332037f739d0d1f2a47c103dbf3c801c00",
     "ledger": "docs/plans/release-obligations-20261015.json",
     "ledgerSha256": "5ad6d7bbf56bafce83a0016aaa5e48d0fda369dce536f7e1d1c7ec696ba1146d"
   },
@@ -12,19 +12,19 @@
     21
   ],
   "summary": {
-    "features": 518,
+    "features": 519,
     "support": {
       "descoped": 1,
       "limited": 358,
       "shipped": 119,
       "unavailable_target": 12,
-      "unqualified": 28
+      "unqualified": 29
     },
     "cells": {
       "blocked": 72,
       "bound": 2163,
       "descoped": 3,
-      "open": 91
+      "open": 94
     },
     "openCellsByOwner": {
       "D06": {
@@ -37,7 +37,7 @@
       },
       "D10": {
         "role": "Drives",
-        "open": 10
+        "open": 13
       },
       "D12": {
         "role": "Security and web",
@@ -69,7 +69,7 @@
       },
       "X01": {
         "role": "Platform",
-        "open": 2
+        "open": 5
       },
       "X02": {
         "role": "Libraries",
@@ -85,7 +85,7 @@
       },
       "X10": {
         "role": "Hardware and remote IO",
-        "open": 3
+        "open": 6
       },
       "X11": {
         "role": "PLC and typed",
@@ -29174,6 +29174,38 @@
           "evidenceIds": [
             "local.library.compare-sweep.20261208"
           ]
+        }
+      ]
+    },
+    {
+      "featureId": "project_estate_inventory",
+      "domain": "inspection",
+      "mcpTools": [
+        "project_estate_inventory"
+      ],
+      "changeKind": null,
+      "support": "unqualified",
+      "owners": [
+        "X01",
+        "X10",
+        "D10"
+      ],
+      "evidenceIds": [],
+      "cells": [
+        {
+          "gate": "AC-identity",
+          "status": "open",
+          "evidenceIds": []
+        },
+        {
+          "gate": "AC-completeness",
+          "status": "open",
+          "evidenceIds": []
+        },
+        {
+          "gate": "AC-evidence",
+          "status": "open",
+          "evidenceIds": []
         }
       ]
     }

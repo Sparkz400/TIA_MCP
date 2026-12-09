@@ -31804,6 +31804,51 @@
         "AC-completeness",
         "AC-evidence"
       ]
+    },
+    {
+      "featureId": "project_estate_inventory",
+      "domain": "inspection",
+      "title": "Inventory devices, drives and network identity across unopened project files with a retained report",
+      "mcpTools": [
+        "project_estate_inventory"
+      ],
+      "changeKind": null,
+      "api": {
+        "status": "available",
+        "reasons": [
+          "V21 Siemens.Engineering.Base: ProjectComposition.Open(FileInfo, UmacDelegate, ProjectOpenMode.Secondary) on the original (ProjectOpenMode.Primary on an owned working copy) and Retrieve(FileInfo, DirectoryInfo, UmacDelegate, ProjectOpenMode) for archives, Project.Close, Project.UsedProducts, TiaPortal.GetProcesses()/TiaPortalProcess.InstalledSoftware; Device/DeviceItem traversal and attributes as device_inventory (OrderNumber, FirmwareVersion, TypeIdentifier); NetworkInterface (InterfaceType, InterfaceOperatingMode, IoConnectors, IoControllers, Nodes) and Node attributes Address and PnDeviceName; Startdrive DriveObjectContainer discovery and drive object numbers as drive_inventory. No new Siemens API beyond device_inventory, drive_inventory and project_properties."
+        ]
+      },
+      "implementation": {
+        "status": "partial",
+        "limitations": [
+          "One call inventories up to maxProjects (default 50, at most 500) project files: explicit absolute projects and/or the files of a folder whose extension is on an explicit allowlist (default .ap21; recursive false by default), de-duplicated. More resolved projects than maxProjects refuse the run (SweepLimitExceeded) before anything is opened.",
+          "Runs only in a worker-owned TIA (tia_start) with no project open (else ProjectIsolationRequired). By default (openMode originalReadOnly) each .ap21 project is opened read-only with ProjectOpenMode.Secondary, which V21 reads in full and leaves byte-identical; openMode workingCopy copies the saved folder into an owned working copy opened primary instead; a .zap21 archive is retrieved into an owned folder. Each is read, closed without saving and any copy deleted. Nothing is saved, compiled or upgraded; the saved files of each project are observed before and after (sourceState). UMAC logins are never answered: a protected project fails with UmacCredentialRequired.",
+          "Per-project failures are rows and the run continues (continueOnError, default true): V14..V20 files (UpgradeRequired), newer versions (UnsupportedVersion), multiuser .als and other files (UnsupportedInput), missing files (InputNotFound) before any native call; TIA refusals (InputOpenFailed, ProjectLocked, UmacCredentialRequired, InputReadFailed) with the native message. A lost Portal or worker or a timed-out project (projectTimeoutSeconds, default 900) stops the run (outcomeUnknown, the rest notRun); maxSeconds (default 3600) is checked before each project. A stopped or truncated run is never reported complete.",
+          "Rows per project: devices (head item: CPU, else head module, else first item with an order number; order number, firmware, type identifier, item and drive counts, IP and PROFINET device names), drives (Startdrive drive hosts that list their own drive objects, with head module, order number and firmware from the nearest native attribute or else from the device's head module (identityFrom), type identifier, drive object numbers and ids, component items such as a G220 motor, network identity per interface) and interfaces (one per node: role profinetIo, ethernetNoIo, profibus..., IP, PROFINET device name, subnet). Firmware and order number are native or, when no native attribute exists, explicitly firmwareInferred/orderNumberInferred from the catalog type identifier (firmwareProvenance). A drive's commissioning interface is classified, not named: an Ethernet interface without IO operating mode, IO connector or IO controller on a device that hosts a drive is excluded from the drive's network identity and listed under excludedInterfaces.",
+          "maxItemsPerProject (default 5000, 100..50000) bounds the traversed device items per project; truncation is explicit and makes the run incomplete. The direct result carries project summaries and an aggregate (failed and not-run projects, file versions, used products, counts by type and firmware); every row is in the retained report artifacts/estate-inventories/<reportId>/report.json (format csv adds report.csv) with sha256 and bytes, paged by the same tool with reportId, section, projectIndex, rowOffset and maxRows (checked against the recorded digest; never re-opens a project)."
+        ]
+      },
+      "qualification": {
+        "status": "unverified",
+        "evidenceIds": []
+      },
+      "availability": {
+        "status": "conditional",
+        "reasons": [
+          "Requires a worker-owned TIA V21 instance with no project open; drive rows require SINAMICS Startdrive V21; UMAC-protected projects are not opened."
+        ]
+      },
+      "prerequisites": [
+        "TIA V21 and an authorized Windows user for native operations",
+        "tia_start with no project open",
+        "SINAMICS Startdrive V21 for drive rows"
+      ],
+      "acceptanceCriteria": [
+        "AC-identity",
+        "AC-completeness",
+        "AC-evidence"
+      ]
     }
   ],
   "toolRenames": {

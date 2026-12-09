@@ -290,6 +290,23 @@ fixtures ([record](verification/library-compare-sweep-20261208.md)).
 - [ ] **Content comparison of master copies:** only content descriptions (type and name) and creation
   dates are compared; a content diff would need an export of each master copy.
 
+## Project estate inventory (#366, 9 December)
+
+`project_estate_inventory` (catalog row `project_estate_inventory`, X01/X10/D10) inventories devices, drives and
+network identity across many project files from owned working copies and retains the full report
+([guide](guides/drives.md#survey-drives-across-many-projects-project_estate_inventory)); natively qualified on owned
+fixtures ([record](verification/project-estate-inventory-20261208.md)).
+
+- [ ] **UMAC credential references:** a protected project is a `UmacCredentialRequired` failure row; no credential is
+  ever answered. Accepting a credential reference (as `project_open.umac_login` does) per run needs a design for which
+  credential applies to which project and how its use is recorded without logging it.
+- [ ] **Inputs not covered natively:** a UMAC-protected project, a project locked by another Portal (`ProjectLocked`),
+  a multiuser server project, a project without Startdrive installed (`DrivesUnavailable`), S120 and S220 drives.
+- [ ] **`device_inventory` and unlisted attributes:** a G120C PN head item answers `OrderNumber` and `FirmwareVersion`
+  by name but does not list them in `GetAttributeInfos`, so `device_inventory` reports them `notExposed`; the estate
+  reads them by name. Decide whether `device_inventory` should do the same.
+- [ ] **Scale:** time and memory over 100 real-size projects; whether a per-project worker restart is needed.
+
 ## F-block number ranges (30 November)
 
 A rebuild of a field PLC warned that 105 standard blocks (a vendor library's FBs/FCs and some instance
