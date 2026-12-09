@@ -64,8 +64,8 @@ not fully observed; pass it as `driveOffset` to continue. Each drive row has
 
 Several items of one drive (for example its drive control, motor and encoder items) can
 expose containers that list the same drive objects; a SINAMICS S210 (`System:Rack.S210-3`)
-lists its one drive object at four: drive control, motor, measuring system and encoder
-evaluation. Each drive object is reported once, at the first item in hardware order. Two
+can list its one drive object at up to four: drive control, motor, measuring system and
+encoder evaluation (the owned fixture of 8 December 2026 showed drive control and motor). Each drive object is reported once, at the first item in hardware order. Two
 listings are one drive object when Startdrive's own `DriveObject.Equals` says so, or when
 they sit in the same device with the same readable drive object number and the same
 telegrams and address ranges; names are never compared, and nothing merges across devices
