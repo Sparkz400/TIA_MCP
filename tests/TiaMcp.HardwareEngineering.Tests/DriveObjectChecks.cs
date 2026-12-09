@@ -55,6 +55,32 @@ internal static class DriveObjectChecks
             Check(!JToken.DeepEquals(prepared, changed), "a changed " + label + " changes the identity");
         Check((string)Identity(numbered, 1)["driveId"] == "DO2", "a numbered object's identity keeps DO<number>");
         Refuse(() => DriveObjectRules.Resolve(Index(0), new int?[] { 1 }), "DriveObjectHandleMismatch", "an index payload refuses once the number became readable");
+
+        // One drive object reached through several items: an S210 lists its drive object at the drive control, motor, measuring
+        // system and encoder evaluation items. Synthetic shapes: each sighting's Native is its own wrapper (Equals false), as when
+        // Startdrive hands every container its own DriveObject; Device is shared. No native evidence.
+        string Signature(int input, int output) => DriveObjectRules.TelegramSignature(new[] {
+            ("MainTelegram", 105, (IEnumerable<(string, int, int)>)new[] { ("Input", input - 100, 288), ("Output", output - 100, 288) }),
+            ("SafetyTelegram", 30, (IEnumerable<(string, int, int)>)new[] { ("Input", input, 48), ("Output", output, 48) }) });
+        var axis = new object(); var otherAxis = new object();
+        DriveObjectRules.Sighting Seen(object device, int? number, string telegrams, object native = null) => new DriveObjectRules.Sighting { Native = native ?? new object(), Device = device, Number = number, Telegrams = telegrams };
+        Check(Signature(10000, 10000) == "MainTelegram:105[Input@9900+288,Output@9900+288]|SafetyTelegram:30[Input@10000+48,Output@10000+48]", "the telegram signature lists every telegram and address range");
+        var s210 = Enumerable.Range(0, 4).Select(_ => Seen(axis, 1, Signature(10000, 10000))).ToList();
+        Check(DriveObjectRules.FirstSightings(s210).SequenceEqual(new[] { 0, 0, 0, 0 }), "one drive object reached through four items is one object, at the first item");
+        var shared = new object();
+        Check(DriveObjectRules.FirstSightings(new[] { Seen(axis, null, null, shared), Seen(otherAxis, 7, "x", shared) }).SequenceEqual(new[] { 0, 0 }),
+            "Startdrive's own Equals merges whatever the number and telegrams read");
+        var twoAxes = new[] { Seen(axis, 1, Signature(10000, 10000)), Seen(axis, 1, Signature(10000, 10000)), Seen(otherAxis, 1, Signature(10000, 10000)), Seen(otherAxis, 1, Signature(10000, 10000)) };
+        Check(DriveObjectRules.FirstSightings(twoAxes).SequenceEqual(new[] { 0, 0, 2, 2 }),
+            "two drives with the same number and telegram ranges in two devices stay two drives, so a real address overlap still straddles");
+        Check(DriveObjectRules.FirstSightings(new[] { Seen(axis, 1, Signature(10000, 10000)), Seen(axis, 2, Signature(10000, 10000)) }).SequenceEqual(new[] { 0, 1 }),
+            "two drive object numbers in one device are two objects");
+        Check(DriveObjectRules.FirstSightings(new[] { Seen(axis, 2, Signature(10000, 10000)), Seen(axis, 2, Signature(10020, 10020)) }).SequenceEqual(new[] { 0, 1 }),
+            "a different telegram range is another object");
+        Check(DriveObjectRules.FirstSightings(new[] { Seen(axis, null, Signature(10000, 10000)), Seen(axis, null, Signature(10000, 10000)) }).SequenceEqual(new[] { 0, 1 })
+            && DriveObjectRules.FirstSightings(new[] { Seen(axis, 1, null), Seen(axis, 1, null) }).SequenceEqual(new[] { 0, 1 })
+            && DriveObjectRules.FirstSightings(new[] { Seen(null, 1, "t"), Seen(null, 1, "t") }).SequenceEqual(new[] { 0, 1 }),
+            "an unreadable number, telegram list or device never merges by structure");
         return count;
     }
 }

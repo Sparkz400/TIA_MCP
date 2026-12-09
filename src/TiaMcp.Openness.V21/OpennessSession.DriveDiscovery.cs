@@ -23,6 +23,10 @@ namespace TiaMcp.Openness.V21
             internal DeviceItem Item; internal string Path, DevicePath, ReachedBy, SharedWith;
             internal DriveObjectContainer Container; internal List<DriveObject> Objects = new List<DriveObject>();
             internal Exception ObjectsError;
+            /// <summary>Later items whose every drive object is listed here (Folded).</summary>
+            internal List<string> AlsoListedAt = new List<string>();
+            /// <summary>Every drive object of this item is listed at the item SharedWith names.</summary>
+            internal bool Folded => SharedWith != null && Objects.Count == 0 && ObjectsError == null;
         }
 
         /// <summary>Every hardware item exposing a DriveObjectContainer, in hardware order. components (optional) receives the
@@ -51,22 +55,79 @@ namespace TiaMcp.Openness.V21
                     if (probeErrors != null) { string key = "Device.Items:" + error.GetType().Name; probeErrors[key] = (probeErrors.Value<int?>(key) ?? 0) + 1; }
                 }
             }
-            // Several items of one drive can expose containers that list the same drive objects; each object is reported once,
-            // at the first item, and the others point there.
-            var owners = new Dictionary<DriveObject, string>();
+            // Several items of one drive can expose containers that list the same drive objects (an S210's drive control, motor,
+            // measuring system and encoder evaluation items); each object is reported once, at the first item, and the others
+            // point there (DriveObjectRules.FirstSightings).
+            var listed = new List<(DriveHost Host, DriveObject Object)>();
+            var sightings = new List<DriveObjectRules.Sighting>();
             foreach (var host in hosts)
             {
                 try
                 {
-                    foreach (var driveObject in host.Container.DriveObjects.ToList())
-                    {
-                        if (owners.TryGetValue(driveObject, out string owner)) { host.SharedWith = host.SharedWith ?? owner; continue; }
-                        owners.Add(driveObject, host.Path); host.Objects.Add(driveObject);
-                    }
+                    var objects = host.Container.DriveObjects.ToList();
+                    var device = DriveDeviceOf(host.Item);
+                    foreach (var driveObject in objects) { listed.Add((host, driveObject)); sightings.Add(DriveSighting(driveObject, device)); }
                 }
                 catch (Exception error) { host.ObjectsError = error; }
             }
+            var first = DriveObjectRules.FirstSightings(sightings);
+            for (int i = 0; i < listed.Count; i++)
+            {
+                var host = listed[i].Host;
+                if (first[i] == i) { host.Objects.Add(listed[i].Object); continue; }
+                var owner = listed[first[i]].Host;
+                if (owner != host) host.SharedWith = host.SharedWith ?? owner.Path;
+            }
+            // An item whose every drive object is listed at another item is folded into that item when every drive is listed.
+            foreach (var host in hosts.Where(host => host.Folded))
+                hosts.First(owner => owner.Path == host.SharedWith).AlsoListedAt.Add(host.Path);
             return hosts;
+        }
+
+        // The native Device an item belongs to, or null when its Parent chain cannot be read.
+        private static Device DriveDeviceOf(DeviceItem item)
+        {
+            IEngineeringObject current = item;
+            for (int depth = 0; current != null && depth < 66; depth++)
+            {
+                if (current is Device device) return device;
+                try { current = current.Parent; } catch (Exception) { return null; }
+            }
+            return null;
+        }
+
+        // What FirstSightings compares; a read Startdrive refuses leaves its field null, so it never merges by structure.
+        private static DriveObjectRules.Sighting DriveSighting(DriveObject driveObject, Device device)
+        {
+            var sighting = new DriveObjectRules.Sighting { Native = driveObject, Device = device };
+            try { sighting.Number = driveObject.DriveObjectNumber; } catch (Exception) { }
+            try
+            {
+                sighting.Telegrams = DriveObjectRules.TelegramSignature(driveObject.Telegrams.ToList().Select(telegram => (telegram.Type.ToString(), telegram.TelegramNumber,
+                    (IEnumerable<(string, int, int)>)telegram.Addresses.ToList().Select(address => (address.IoType.ToString(), address.StartAddress, address.Length)).ToList())).ToList());
+            }
+            catch (Exception) { }
+            return sighting;
+        }
+
+        /// <summary>Every drive object of the walked hardware once, at the first item (in walk order) whose container lists it, as
+        /// DriveHosts reports it. The safety reads (PROFIsafe telegram ranges, p9610) use it, so a drive reached through several
+        /// items is one drive and its telegram one range. A container whose objects cannot be listed throws, as before.</summary>
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static List<(HardwareEntry Entry, DriveObject Drive)> DistinctDriveObjects(IEnumerable<HardwareEntry> hardware)
+        {
+            var listed = new List<(HardwareEntry Entry, DriveObject Drive)>();
+            var sightings = new List<DriveObjectRules.Sighting>();
+            foreach (var entry in hardware)
+            {
+                DriveObjectContainer container;
+                try { container = entry.Item.GetService<DriveObjectContainer>(); } catch (Exception) { continue; } // an item that is no drive
+                if (container == null) continue;
+                var device = DriveDeviceOf(entry.Item);
+                foreach (var drive in container.DriveObjects.ToList()) { listed.Add((entry, drive)); sightings.Add(DriveSighting(drive, device)); }
+            }
+            var first = DriveObjectRules.FirstSightings(sightings);
+            return listed.Where((_, i) => first[i] == i).ToList();
         }
 
         private static string DriveSegment(DeviceItem item) => Segment(item.Name);
