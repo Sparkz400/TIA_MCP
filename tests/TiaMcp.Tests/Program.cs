@@ -22,7 +22,7 @@ internal static partial class Program
             try
             {
                 WorkerSafetyGuard.Verify(args[1]);
-                Console.WriteLine("PASS Compiled worker keeps discovery/attachment descriptors disposal-free, isolates closure of its own qualification Portal and contains no Classic GraphicList.Export call, no Siemens.Engineering.Safety call beyond reads, login, logoff, printout and F-I/O status block generation (no call that sets or revokes a safety password or writes a safety setting) and no cross-reference UnderlyingObject read outside the two text-guarded helpers (no ReferencedAs read at all). No Siemens assembly was loaded.");
+                Console.WriteLine("PASS Compiled worker keeps discovery/attachment descriptors disposal-free, isolates closure of its own qualification Portal and contains no Classic GraphicList.Export call, no Siemens.Engineering.Safety call beyond reads, login, logoff, printout and F-I/O status block generation (no call that sets or revokes a safety password or writes a safety setting) and no cross-reference UnderlyingObject read outside the two text-guarded helpers (no ReferencedAs read at all), and reaches drive RAM-to-ROM and parameter upload only from their one reviewed operation each, with no drive factory reset and no online drive Security read. No Siemens assembly was loaded.");
                 return 0;
             }
             catch (Exception exception)
