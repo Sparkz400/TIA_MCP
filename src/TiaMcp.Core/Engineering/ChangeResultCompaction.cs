@@ -37,7 +37,10 @@ public static class ChangeResultCompaction
     /// and anything that is not a change view, are returned unchanged.</summary>
     public static JsonNode? Compact(JsonNode? node)
     {
-        if (node is not JsonObject view || view["responseDetail"] is not null) return node;
+        if (node is not JsonObject view) return node;
+        // The worker's Classic screen receipt arrives marked as its own summary; the Host's decision summary replaces it.
+        if (ClassicScreenSummary.Applies(view)) return ClassicScreenSummary.Build(view);
+        if (view["responseDetail"] is not null) return node;
         if (view["changeId"] is null || (view["preview"] is null && view["compile"] is null && view["journal"] is null)) return node;
         var result = new JsonObject();
         foreach (string name in TopLevel)
@@ -88,6 +91,7 @@ public static class ChangeResultCompaction
     public static JsonNode? AtLevel(JsonNode? node, string level) => level switch
     {
         "summary" => Compact(node),
+        _ when node is JsonObject view && ClassicScreenSummary.IsWorkerReceipt(view) => ClassicScreenSummary.Receipt(view),
         "standard" => Standard(node),
         _ => node,
     };
@@ -152,6 +156,8 @@ public static class ChangeResultCompaction
         ["path"] = b["artifact"]?["path"]?.DeepClone(),
         ["sha256"] = b["artifact"]?["sha256"]?.DeepClone(),
     }).ToArray());
+
+    internal static JsonObject CompileSummary(JsonObject compile) => Compile(compile);
 
     private static JsonObject Compile(JsonObject compile)
     {

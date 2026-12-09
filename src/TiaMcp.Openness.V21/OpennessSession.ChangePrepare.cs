@@ -398,6 +398,8 @@ namespace TiaMcp.Openness.V21
             var expected = ChangeNames(payload, "expectedBlockNames");
             if (!new HashSet<string>(declared, StringComparer.Ordinal).SetEquals(expected))
                 throw new BridgeException("SourceScopeMismatch", "Source block declarations must exactly match expectedBlockNames.", new JObject { ["declared"] = new JArray(declared), ["expected"] = new JArray(expected) });
+            // Offline, before any target is read: TIA's generate fails on an unquoted reserved name and leaves recovery_required.
+            if (language == "SCL") SclReservedIdentifiers.Refuse(source);
             change.BlockNames = expected;
             change.Namespace = EngineeringSources.DeclaredNamespace(declarationSource, false);
             PrepareMutationScope(change, plc, "block", change.BlockNames);
@@ -518,6 +520,7 @@ namespace TiaMcp.Openness.V21
             change.Namespace = EngineeringSources.DeclaredNamespace(source, true);
             if (!new HashSet<string>(EngineeringSources.DeclaredTypes(source), StringComparer.Ordinal).SetEquals(change.ObjectNames))
                 throw new BridgeException("SourceScopeMismatch", "TYPE declarations must exactly match expectedTypeNames.");
+            SclReservedIdentifiers.Refuse(source);
             PrepareMutationScope(change, plc, "type", change.ObjectNames);
             PrepareTypeTargets(change, plc, effects);
             change.InputPath = Path.Combine(change.Directory, "requested.scl");

@@ -250,6 +250,7 @@
     "hmi_classic_screen_capture",
     "hmi_classic_screen_compose",
     "hmi_classic_tag_references",
+    "hmi_classic_tag_tables",
     "hmi_content_fingerprint",
     "library_locate",
     "plc_tag_references",
@@ -12256,6 +12257,11 @@
           "index": {
             "type": "string"
           },
+          "multipleWritersOnly": {
+            "default": false,
+            "description": "scope=memory only: keep elements written by two or more blocks, including possible writes through a variable index or an IN_OUT parameter.",
+            "type": "boolean"
+          },
           "namePrefix": {
             "default": null,
             "type": [
@@ -12272,6 +12278,14 @@
           },
           "projectName": {
             "default": null,
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "scope": {
+            "default": null,
+            "description": "io (default): readers and writers of each I/Q tag. memory: writers of each global DB element (members, array elements, ranges, slices) and M tag.",
             "type": [
               "string",
               "null"

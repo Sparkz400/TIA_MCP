@@ -28,8 +28,11 @@ namespace TiaMcp.Openness.V21
                     Directory = Path.Combine(ChangeText(args, "artifactDirectory", 4096), "screen-capture-" + Guid.NewGuid().ToString("N")),
                     Payload = new JObject { ["target"] = identity.DeepClone() } };
                 Directory.CreateDirectory(change.Directory);
+                var savedBefore = ReadSaveState(project);
                 var manifest = CaptureHmiEngineeringScope(change, project, "capture");
                 RequireHmiScope(change, manifest);
+                // With reuse on, the next change_prepare of this content may copy this capture instead of exporting again.
+                KeepClassicScreenCapture("hmi_classic_screen_capture", manifest, change.Directory, savedBefore, ReadSaveState(project));
                 manifest["identity"] = HmiIdentity(project, discovered, "hmiDevice", discovered.Path, discovered.Name);
                 var requiredTags = args["tagReferences"] == null ? null : new HashSet<string>(ChangeStringArray(args, "tagReferences", 4096, 4096), StringComparer.Ordinal);
                 manifest["tagArtifacts"] = args.Value<bool?>("includeTags") == false ? new JArray() : MeasureChange(change, "capture-tags", () => CaptureClassicTagEvidence(project, identity, change.Directory, requiredTags));
@@ -68,7 +71,9 @@ namespace TiaMcp.Openness.V21
                     Directory = Path.Combine(ChangeText(args, "artifactDirectory", 4096), "fingerprint-" + Guid.NewGuid().ToString("N")),
                     Payload = new JObject { ["target"] = identity.DeepClone(), ["operation"] = args["operation"]?.DeepClone() } };
                 Directory.CreateDirectory(change.Directory);
+                var savedBefore = ReadSaveState(project);
                 var manifest = CaptureHmiEngineeringScope(change, project, "fingerprint");
+                if (kind == "hmi_classic_screen_edit") KeepClassicScreenCapture("hmi_content_fingerprint", manifest, change.Directory, savedBefore, ReadSaveState(project));
                 // Same acceptance as change_prepare (RequireHmiScope): no native failure, and either a complete capture or only
                 // the kind's standing notes missing with the hash equal to the observed artifacts. nativeFailure is a JSON null when absent.
                 bool failed = manifest["nativeFailure"] is JObject;
@@ -98,17 +103,20 @@ namespace TiaMcp.Openness.V21
             if (!documents.TryGetValue(targetPath, out var original)) throw new BridgeException("ObjectNotFound", "screenPath must name a captured regular screen.");
             try
             {
-                var composed = ClassicScreenComposer.Compose(original, documents, args);
-                var tags = ReadClassicTagEvidence(root, manifest["tagArtifacts"] as JArray ?? new JArray());
+                var tagDocuments = ReadClassicTagDocuments(root, manifest["tagArtifacts"] as JArray ?? new JArray());
+                var composed = ClassicScreenComposer.Compose(original, documents, args, tagDocuments, out var station);
+                var tags = ClassicScreenPreflight.NativeTags(tagDocuments);
                 var check = ClassicScreenPreflight.Check(composed, original, documents.Values, tags);
                 string output = Path.Combine(root, "screen-composed-" + Guid.NewGuid().ToString("N") + ".xml");
-                composed.Save(output);
+                // Unformatted: indentation inside rich text (<Text><body><p>) would become part of the native text.
+                composed.Save(output, SaveOptions.DisableFormatting);
                 var layout = ClassicScreenPreview.Review(composed, documents.Values.SelectMany(d => d.Descendants("MultilingualTextItem")).Select(m => ClassicScreenPreflight.Attribute(m,"Culture")));
                 string preview = Path.ChangeExtension(output, ".html"), review = Path.ChangeExtension(output, ".layout.json");
                 File.WriteAllText(preview, ClassicScreenPreview.Html(layout)); File.WriteAllText(review, layout.ToString());
                 return new JObject { ["xmlArtifact"] = ChangeArtifact(output), ["screenPath"] = targetPath,
                     ["expectedContentHash"] = manifest["contentHash"].DeepClone(), ["preflight"] = check,
                     ["previewArtifact"] = ChangeArtifact(preview), ["layoutArtifact"] = ChangeArtifact(review), ["layoutWarningCount"] = layout["warnings"].Count(),
+                    ["station"] = station,
                     ["nativeMutationPerformed"] = false, ["nextStep"] = "Prepare hmi_classic_screen_edit with this XML and the capture hash; preparation revalidates the native state." };
             }
             catch (ArgumentException error) { throw new BridgeException("HmiPreflightFailed", error.Message); }
@@ -120,7 +128,10 @@ namespace TiaMcp.Openness.V21
                 p => _classicDocuments.Read(p.Value.Value<string>("sha256"), File.ReadAllBytes(RequireScreenRecoveryFile(directory, (JObject)p.Value))), StringComparer.Ordinal);
 
         private static HashSet<string> ReadClassicTagEvidence(string directory, JArray artifacts)
-            => ClassicScreenPreflight.NativeTags(artifacts.OfType<JObject>().Select(a => HmiPreservationRules.ReadXml(File.ReadAllText(RequireScreenRecoveryFile(directory, a)))));
+            => ClassicScreenPreflight.NativeTags(ReadClassicTagDocuments(directory, artifacts));
+
+        private static XDocument[] ReadClassicTagDocuments(string directory, JArray artifacts)
+            => artifacts.OfType<JObject>().Select(a => HmiPreservationRules.ReadXml(File.ReadAllText(RequireScreenRecoveryFile(directory, a)))).ToArray();
 
         [MethodImpl(MethodImplOptions.NoInlining)]
         private JArray CaptureClassicTagEvidence(Project project, JObject identity, string directory, ISet<string> requiredReferences = null)
