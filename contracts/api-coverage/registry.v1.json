@@ -3801,6 +3801,18 @@
       ]
     },
     {
+      "featureId": "drive_advanced_parameters_probe",
+      "obligations": [
+        "D10"
+      ]
+    },
+    {
+      "featureId": "drives.non_public.advanced_parameters",
+      "obligations": [
+        "D10"
+      ]
+    },
+    {
       "featureId": "drive_online_targets",
       "obligations": [
         "D10"

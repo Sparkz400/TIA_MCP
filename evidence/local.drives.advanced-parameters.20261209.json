@@ -1,0 +1,97 @@
+{
+  "schema": "tia-mcp.evidence-summary.v1",
+  "evidenceId": "local.drives.advanced-parameters.20261209",
+  "outcome": "passed",
+  "recordedAtUtc": "2026-12-09T15:27:43+00:00",
+  "source": {
+    "commit": "121a2989ae98f159dd6fcd8f06f251529339bd58",
+    "dirty": false
+  },
+  "environment": {
+    "machine": "DESKTOP-8ANVMF8",
+    "os": "Windows-11-10.0.26100-SP0",
+    "tiaVersion": 21
+  },
+  "scope": "scripts/qualify_drive_advanced_parameters.py on Debug builds of the committed branch, one owned scratch CPU 1511-1 PN V4.1 with offline SINAMICS G120C PN (OrderNumber:6SL3210-1KE21-3AF1/4.7.14), S120 CU320-2 PN (OrderNumber:6SL3040-1MA01-0Axx/V5.2.3/S120) and S210 (OrderNumber:6SL5310-1BE17-0xFx/V6.4/S210) drives. Gate off: probe tool not listed, capability disabled, drive_observe fallback requests refused with NonPublicCompositionDisabled. Gate on: per drive object GetComposition(AdvancedParameters) threw EngineeringNotSupportedException (probe error, one call each), drive_observe refused with UnsupportedCapability and read nothing, GetCompositionInfos lists Parameters, ReadParameters, Security and Telegrams only; InvalidRequest and SafetyBoundary refusals; public reads unchanged.",
+  "limitations": [
+    "No value was read through the fallback: on V21 the composition name is not supported by DriveObject for the three families tested.",
+    "Offline engineering only; catalog default drive objects (the S120 control unit, no servo axis); no online drive, no write."
+  ],
+  "binaries": [
+    {
+      "name": "net10.0-windows",
+      "files": 26,
+      "sha256": "f48aa0f2bf4825b48e4b3b2515a50b5d8a75dfca79558967256be509ef3304a1"
+    },
+    {
+      "name": "net48",
+      "files": 6,
+      "sha256": "20bbf93afbe6479db7e19089ff71a6ff3b706e214d6104a9753f205d396ff43a"
+    }
+  ],
+  "runs": [
+    {
+      "report": "qualification.json",
+      "sha256": "e8db16e8a4dc45247d47bd05bff8df5a2145fa4dbd041627aa1c01d40c7634eb",
+      "bytes": 215091,
+      "completed": true,
+      "steps": [
+        "start owned TIA non-public composition gate off",
+        "create owned scratch non-public composition gate off",
+        "prepare hardware_add",
+        "apply hardware_add without compile",
+        "prepare hardware_add",
+        "apply hardware_add without compile",
+        "prepare hardware_add",
+        "apply hardware_add without compile",
+        "prepare project_compile",
+        "apply project_compile",
+        "save the project",
+        "capability disabled",
+        "ordinary drive_observe without the fallback",
+        "refuse drive_observe with names and flag without --enable-non-public-composition",
+        "refuse drive_observe with names only without --enable-non-public-composition",
+        "refuse drive_observe with flag only without --enable-non-public-composition",
+        "restart the Host with --enable-non-public-composition",
+        "start owned TIA non-public composition gate on",
+        "reopen the saved scratch project",
+        "capability not probed",
+        "public reads before",
+        "probe every drive object",
+        "read p307[0], p972 through the fallback on /projects/TiaMcpScratch_20261209_152000_2d5ef94e/devices/Adv_g120c/items/Adv_g120cHead",
+        "read p307[0], p972 through the fallback on /projects/TiaMcpScratch_20261209_152000_2d5ef94e/devices/Adv_s120/items/Antriebsregelung",
+        "read p307[0], p972 through the fallback on /projects/TiaMcpScratch_20261209_152000_2d5ef94e/devices/Adv_s210/items/Antriebsregelung",
+        "list the public compositions of the first drive object of g120c",
+        "list the public compositions of the first drive object of s120",
+        "list the public compositions of the first drive object of s210",
+        "refuse drive_observe without allowNonPublicComposition",
+        "refuse drive_observe without hardwarePath",
+        "refuse drive_observe a Safety Integrated name",
+        "refuse the probe of a Safety Integrated name",
+        "capability after the probe",
+        "public reads after"
+      ],
+      "toolsPassed": [
+        "change_apply",
+        "change_prepare",
+        "drive_advanced_parameters_probe",
+        "drive_observe",
+        "hardware_catalog_search",
+        "object_resolve",
+        "object_service_probe",
+        "project_inventory",
+        "project_open",
+        "project_save",
+        "tia_capabilities",
+        "tia_create_scratch",
+        "tia_detach",
+        "tia_session_status",
+        "tia_start"
+      ],
+      "toolsRejected": [
+        "drive_advanced_parameters_probe",
+        "drive_observe"
+      ]
+    }
+  ]
+}
