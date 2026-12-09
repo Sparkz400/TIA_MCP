@@ -8596,145 +8596,352 @@
    ]
   },
   "to_connect": {
-   "allOf": [
-    {
-     "$ref": "#/$defs/common.technologySelector"
-    },
-    {
-     "if": {
-      "properties": {
-       "role": {
-        "const": "sensor"
-       }
-      },
-      "required": [
-       "role"
-      ]
-     },
-     "then": {
-      "required": [
-       "sensorIndex"
-      ]
-     },
-     "else": {
-      "not": {
-       "required": [
-        "sensorIndex"
-       ]
-      }
-     }
-    }
-   ],
+   "description": "One slot, or connections: 1..16 slot rows applied atomically in one checkpoint. A slot row names exactly one connection target (hardwarePath, optionally with channel fields, channelIndex, or telegramType plus a drive object handle; tagName; inputHardwarePath with outputHardwarePath; dbMemberPath; or inputAddress/outputAddress), unless it only sets sensorActivation or sensorChannel; sensorActivation false takes no target. sensorIndex for role sensor only. A connected slot moves only with replaceConnected. Array rows refuse unknown fields and inherit technologyPath/name from the top level.",
    "type": "object",
-   "properties": {
-    "role": {
-     "enum": [
-      "actor",
-      "sensor",
-      "torque",
-      "encoder",
-      "measuringInput",
-      "outputCam"
-     ]
+   "oneOf": [
+    {
+     "allOf": [
+      {
+       "$ref": "#/$defs/common.technologySelector"
+      },
+      {
+       "if": {
+        "properties": {
+         "role": {
+          "const": "sensor"
+         }
+        },
+        "required": [
+         "role"
+        ]
+       },
+       "then": {
+        "required": [
+         "sensorIndex"
+        ]
+       },
+       "else": {
+        "not": {
+         "required": [
+          "sensorIndex"
+         ]
+        }
+       }
+      }
+     ],
+     "properties": {
+      "role": {
+       "enum": [
+        "actor",
+        "sensor",
+        "torque",
+        "encoder",
+        "measuringInput",
+        "outputCam"
+       ]
+      },
+      "sensorIndex": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 2147483647
+      },
+      "hardwarePath": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 4096,
+       "description": "hardwarePath from device_inventory."
+      },
+      "channelIndex": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "telegramType": {
+       "enum": [
+        "MainTelegram",
+        "SupplementaryTelegram",
+        "TorqueTelegram"
+       ]
+      },
+      "tagName": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 128
+      },
+      "inputHardwarePath": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 4096,
+       "description": "hardwarePath from device_inventory."
+      },
+      "outputHardwarePath": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 4096,
+       "description": "hardwarePath from device_inventory."
+      },
+      "dbMemberPath": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 1024
+      },
+      "inputAddress": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 2147483647
+      },
+      "outputAddress": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 2147483647
+      },
+      "connectOption": {
+       "enum": [
+        "Default",
+        "AllowAllModules"
+       ]
+      },
+      "channelType": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 64
+      },
+      "channelIoType": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 64
+      },
+      "channelNumber": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 2147483647
+      },
+      "driveObjectNumber": {
+       "type": "integer"
+      },
+      "driveObjectIndex": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 2147483647
+      },
+      "sensorActivation": {
+       "type": "boolean",
+       "description": "Sensor and encoder slots: writes Sensor[n].Existent (Sensor.Existent for an external encoder) before connecting. false disconnects a connected slot and takes no target."
+      },
+      "sensorChannel": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 2,
+       "description": "Sensor and encoder slots: writes Sensor[n].Interface.Number, the encoder number within the connected telegram, after connecting."
+      },
+      "replaceConnected": {
+       "type": "boolean",
+       "description": "Required to move an already connected slot to another target; the preview names the previous target."
+      }
+     },
+     "required": [
+      "role"
+     ],
+     "not": {
+      "anyOf": [
+       {
+        "required": [
+         "items"
+        ]
+       },
+       {
+        "required": [
+         "connections"
+        ]
+       }
+      ]
+     },
+     "dependentRequired": {
+      "telegramType": [
+       "hardwarePath"
+      ]
+     }
     },
-    "sensorIndex": {
-     "type": "integer",
-     "minimum": 0,
-     "maximum": 2147483647
-    },
-    "hardwarePath": {
-     "type": "string",
-     "minLength": 1,
-     "maxLength": 4096,
-     "description": "hardwarePath from device_inventory."
-    },
-    "channelIndex": {
-     "type": "integer",
-     "minimum": 0
-    },
-    "telegramType": {
-     "enum": [
-      "MainTelegram",
-      "SupplementaryTelegram",
-      "TorqueTelegram"
-     ]
-    },
-    "tagName": {
-     "type": "string",
-     "minLength": 1,
-     "maxLength": 128
-    },
-    "inputHardwarePath": {
-     "type": "string",
-     "minLength": 1,
-     "maxLength": 4096,
-     "description": "hardwarePath from device_inventory."
-    },
-    "outputHardwarePath": {
-     "type": "string",
-     "minLength": 1,
-     "maxLength": 4096,
-     "description": "hardwarePath from device_inventory."
-    },
-    "dbMemberPath": {
-     "type": "string",
-     "minLength": 1,
-     "maxLength": 1024
-    },
-    "inputAddress": {
-     "type": "integer",
-     "minimum": 0,
-     "maximum": 2147483647
-    },
-    "outputAddress": {
-     "type": "integer",
-     "minimum": 0,
-     "maximum": 2147483647
-    },
-    "connectOption": {
-     "enum": [
-      "Default",
-      "AllowAllModules"
-     ]
-    },
-    "channelType": {
-     "type": "string",
-     "minLength": 1,
-     "maxLength": 64
-    },
-    "channelIoType": {
-     "type": "string",
-     "minLength": 1,
-     "maxLength": 64
-    },
-    "channelNumber": {
-     "type": "integer",
-     "minimum": 0,
-     "maximum": 2147483647
-    },
-    "driveObjectNumber": {
-     "type": "integer"
-    },
-    "driveObjectIndex": {
-     "type": "integer",
-     "minimum": 0,
-     "maximum": 2147483647
+    {
+     "properties": {
+      "technologyPath": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 4096
+      },
+      "name": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 128
+      },
+      "connections": {
+       "type": "array",
+       "minItems": 1,
+       "maxItems": 16,
+       "items": {
+        "type": "object",
+        "allOf": [
+         {
+          "if": {
+           "properties": {
+            "role": {
+             "const": "sensor"
+            }
+           },
+           "required": [
+            "role"
+           ]
+          },
+          "then": {
+           "required": [
+            "sensorIndex"
+           ]
+          },
+          "else": {
+           "not": {
+            "required": [
+             "sensorIndex"
+            ]
+           }
+          }
+         }
+        ],
+        "properties": {
+         "role": {
+          "enum": [
+           "actor",
+           "sensor",
+           "torque",
+           "encoder",
+           "measuringInput",
+           "outputCam"
+          ]
+         },
+         "sensorIndex": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647
+         },
+         "hardwarePath": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096,
+          "description": "hardwarePath from device_inventory."
+         },
+         "channelIndex": {
+          "type": "integer",
+          "minimum": 0
+         },
+         "telegramType": {
+          "enum": [
+           "MainTelegram",
+           "SupplementaryTelegram",
+           "TorqueTelegram"
+          ]
+         },
+         "tagName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+         },
+         "inputHardwarePath": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096,
+          "description": "hardwarePath from device_inventory."
+         },
+         "outputHardwarePath": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096,
+          "description": "hardwarePath from device_inventory."
+         },
+         "dbMemberPath": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024
+         },
+         "inputAddress": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647
+         },
+         "outputAddress": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647
+         },
+         "connectOption": {
+          "enum": [
+           "Default",
+           "AllowAllModules"
+          ]
+         },
+         "channelType": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+         },
+         "channelIoType": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+         },
+         "channelNumber": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647
+         },
+         "driveObjectNumber": {
+          "type": "integer"
+         },
+         "driveObjectIndex": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647
+         },
+         "sensorActivation": {
+          "type": "boolean",
+          "description": "Sensor and encoder slots: writes Sensor[n].Existent (Sensor.Existent for an external encoder) before connecting. false disconnects a connected slot and takes no target."
+         },
+         "sensorChannel": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2,
+          "description": "Sensor and encoder slots: writes Sensor[n].Interface.Number, the encoder number within the connected telegram, after connecting."
+         },
+         "replaceConnected": {
+          "type": "boolean",
+          "description": "Required to move an already connected slot to another target; the preview names the previous target."
+         },
+         "technologyPath": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+         },
+         "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+         }
+        },
+        "required": [
+         "role"
+        ],
+        "additionalProperties": false,
+        "dependentRequired": {
+         "telegramType": [
+          "hardwarePath"
+         ]
+        }
+       }
+      }
+     },
+     "required": [
+      "connections"
+     ],
+     "additionalProperties": false
     }
-   },
-   "required": [
-    "role"
    ],
-   "description": "Exactly one connection target: hardwarePath (optionally with channel fields, channelIndex, or telegramType plus a drive object handle), tagName, inputHardwarePath with outputHardwarePath, dbMemberPath, or inputAddress/outputAddress. sensorIndex for role sensor only.",
-   "not": {
-    "required": [
-     "items"
-    ]
-   },
-   "dependentRequired": {
-    "telegramType": [
-     "hardwarePath"
-    ]
-   },
    "examples": [
     {
      "name": "Axis_1",
@@ -8748,6 +8955,42 @@
      "sensorIndex": 0,
      "hardwarePath": "/projects/Fixture/devices/Station_1/items/Module_1",
      "telegramType": "MainTelegram"
+    },
+    {
+     "technologyPath": "/projects/Fixture/devices/Station_1/items/PLC_1/plc/PLC_1/technology/Axis_1",
+     "role": "sensor",
+     "sensorIndex": 1,
+     "sensorActivation": false
+    },
+    {
+     "connections": [
+      {
+       "technologyPath": "/projects/Fixture/devices/Station_1/items/PLC_1/plc/PLC_1/technology/Axis_1",
+       "role": "actor",
+       "hardwarePath": "/projects/Fixture/devices/Drive_1/items/Drive_1Item",
+       "driveObjectIndex": 0,
+       "telegramType": "MainTelegram"
+      },
+      {
+       "technologyPath": "/projects/Fixture/devices/Station_1/items/PLC_1/plc/PLC_1/technology/Axis_1",
+       "role": "sensor",
+       "sensorIndex": 1,
+       "hardwarePath": "/projects/Fixture/devices/Station_1/items/Module_1",
+       "channelType": "Technology",
+       "channelIoType": "Complex",
+       "channelNumber": 1,
+       "sensorActivation": true,
+       "sensorChannel": 1
+      },
+      {
+       "technologyPath": "/projects/Fixture/devices/Station_1/items/PLC_1/plc/PLC_1/technology/Axis_2",
+       "role": "actor",
+       "hardwarePath": "/projects/Fixture/devices/Drive_2/items/Drive_2Item",
+       "driveObjectIndex": 0,
+       "telegramType": "MainTelegram",
+       "replaceConnected": true
+      }
+     ]
     }
    ]
   },
