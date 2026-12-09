@@ -42,8 +42,8 @@ The [guards of the real-PLC tools](physical-plc-online.md#guards) apply, and for
 - **Writes, planned for SD-07,** will each name the expected current value as `drive_online_read` returned it,
   never write a Safety Integrated parameter online (the protected numbers of `drive_parameter_set`), and never copy
   RAM to ROM implicitly: that will be its own explicit call.
-- **No logins or passwords.** A drive's UMAC login is never answered; credentials reach the worker only through the
-  [local credential commands](protected-credentials.md).
+- **No logins or passwords.** A drive's UMAC login is never answered. Credentials reach the worker only through the
+  [local credential commands](protected-credentials.md), and no such route exists yet for real drives.
 - **No factory reset, security or data-protection settings.** They are not exposed.
 
 ## Route

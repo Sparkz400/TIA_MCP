@@ -19,6 +19,8 @@ are loaded from your installed products and are not redistributed.
 > once, cannot be undone from a project checkpoint and is not yet qualified on
 > physical hardware. Whoever enables it is responsible for that machine and confirms
 > a safe state before each call that changes it ([real PLCs](docs/reference/physical-plc-online.md)).
+> Online access to real drives has its own option, `--physical-drive-online`, off by
+> default; so far it admits online parameter reads only ([real drives](docs/reference/physical-drive-online.md)).
 > Independent project, not affiliated with Siemens ([trademarks](#license)).
 
 [Documentation](docs/README.md) · [Wiki](https://github.com/Sparkz400/TIA_MCP/wiki) ·
@@ -217,7 +219,9 @@ worker refuses them as well. With it, every call runs in a worker-owned TIA
 instance, names its route and the PLC's expected address, and needs explicit
 acknowledgements for anything that changes the PLC; logins and passwords are never
 answered, and force and CPU mode control are not exposed. These tools are not yet
-qualified on physical hardware ([real PLCs](docs/reference/physical-plc-online.md)). Alarms of a WinCC Unified PC
+qualified on physical hardware ([real PLCs](docs/reference/physical-plc-online.md)). Online reads of real
+SINAMICS drives are gated the same way by their own option, `--physical-drive-online`, with the drive's device name,
+route and address named in every call ([real drives](docs/reference/physical-drive-online.md)). Alarms of a WinCC Unified PC
 Runtime can be read, and acknowledged only on a runtime on the same PC after an
 explicit acknowledgement ([Unified alarms](docs/reference/unified-runtime-alarms.md));
 nothing else is written to an HMI runtime. Keep project exports and credentials private.
