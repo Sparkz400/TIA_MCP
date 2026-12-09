@@ -302,8 +302,8 @@
     },
     {
       "path": "contracts/feature-catalog.v1.json",
-      "sha256": "71aa52e0216112933f63ca270b2a520dea32662ea7773e9a8cecd51b779c6973",
-      "bytes": 2103105
+      "sha256": "a26b8aa18332c7aca7316ecd3103435c0786593e2c1ebe6577464291ed7f26d8",
+      "bytes": 2103179
     },
     {
       "path": "contracts/fixture-manifest.schema.json",
@@ -2907,8 +2907,8 @@
     },
     {
       "path": "src/TiaMcp.Openness.V21/DriveBicoRules.cs",
-      "sha256": "3513b8077f37f256a4700947fae9feaf649e01aba21a64fb6a1e36a065dff96a",
-      "bytes": 15773
+      "sha256": "68a14ffe61487555350527319731d958f9bc1efc39fdd7463c3e38c7edc261c2",
+      "bytes": 15820
     },
     {
       "path": "src/TiaMcp.Openness.V21/DriveMotorDataRules.cs",
@@ -3307,8 +3307,8 @@
     },
     {
       "path": "src/TiaMcp.Openness.V21/OpennessSession.DriveCopy.cs",
-      "sha256": "e95861de16934cca8e28369b53998753d092fdb690cbe926b33cdb39c1def40f",
-      "bytes": 9085
+      "sha256": "08ffecea8b41f8106eeabd4cee4ab091e291498a6b214d19e9281eeb77586c99",
+      "bytes": 9142
     },
     {
       "path": "src/TiaMcp.Openness.V21/OpennessSession.DriveDiscovery.cs",
@@ -3327,8 +3327,8 @@
     },
     {
       "path": "src/TiaMcp.Openness.V21/OpennessSession.Drives.cs",
-      "sha256": "d977b84bd23bdade0145fd811d05fbcf6f4006510cf30a3ca229e6da57183921",
-      "bytes": 56449
+      "sha256": "609c2f0987e9eea39f85ae7fd8071de6b5ae7620ae3ff9d54fa4a3bd222d5122",
+      "bytes": 56506
     },
     {
       "path": "src/TiaMcp.Openness.V21/OpennessSession.Engineering.cs",
@@ -4007,8 +4007,8 @@
     },
     {
       "path": "src/TiaMcp.Openness.V21/SafetyDriveGuardRules.cs",
-      "sha256": "3d40511b856428bd4fe355423f0efdea6018b1ce4d14ac51ce75e944dee57e6f",
-      "bytes": 12121
+      "sha256": "28071985353e361e60c78c50e3545b1754d34ff0857304cb3ca846891ce06fa7",
+      "bytes": 12637
     },
     {
       "path": "src/TiaMcp.Openness.V21/SafetyEditRules.cs",
@@ -101509,7 +101509,7 @@
               "name": "DriveParameterCopy",
               "line": 26,
               "endLine": 99,
-              "sha256": "d6e97404b075fcd755a73ba4c244a2bd1dfa4c2a81e25af7a59958fa41c8673b"
+              "sha256": "424ac61150cc0bdbb422e69bfca414a3fc0bb0aa7e2d374bc31d058042ba5527"
             }
           ]
         },
@@ -101543,7 +101543,7 @@
               "name": "DriveParameterCopy",
               "line": 26,
               "endLine": 99,
-              "sha256": "d6e97404b075fcd755a73ba4c244a2bd1dfa4c2a81e25af7a59958fa41c8673b"
+              "sha256": "424ac61150cc0bdbb422e69bfca414a3fc0bb0aa7e2d374bc31d058042ba5527"
             }
           ]
         }
@@ -101588,7 +101588,7 @@
               "name": "DriveParameterSet",
               "line": 484,
               "endLine": 526,
-              "sha256": "533df2dcb99c45a82007ecca0c02c6bb46ff8c2abc8d144bf84ba469c957832c"
+              "sha256": "169391310ce2baa7b11f6716e2154bbc0fc7e5bf18cb8763e2d038debfc56cc4"
             }
           ]
         },
@@ -101622,7 +101622,7 @@
               "name": "DriveParameterSet",
               "line": 484,
               "endLine": 526,
-              "sha256": "533df2dcb99c45a82007ecca0c02c6bb46ff8c2abc8d144bf84ba469c957832c"
+              "sha256": "169391310ce2baa7b11f6716e2154bbc0fc7e5bf18cb8763e2d038debfc56cc4"
             }
           ]
         }
@@ -103873,14 +103873,14 @@
               "name": "DriveParameterCopy",
               "line": 26,
               "endLine": 99,
-              "sha256": "d6e97404b075fcd755a73ba4c244a2bd1dfa4c2a81e25af7a59958fa41c8673b"
+              "sha256": "424ac61150cc0bdbb422e69bfca414a3fc0bb0aa7e2d374bc31d058042ba5527"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.Drives.cs",
               "name": "DriveParameterSet",
               "line": 484,
               "endLine": 526,
-              "sha256": "533df2dcb99c45a82007ecca0c02c6bb46ff8c2abc8d144bf84ba469c957832c"
+              "sha256": "169391310ce2baa7b11f6716e2154bbc0fc7e5bf18cb8763e2d038debfc56cc4"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.Drives.cs",
@@ -105601,14 +105601,14 @@
               "name": "DriveParameterCopy",
               "line": 26,
               "endLine": 99,
-              "sha256": "d6e97404b075fcd755a73ba4c244a2bd1dfa4c2a81e25af7a59958fa41c8673b"
+              "sha256": "424ac61150cc0bdbb422e69bfca414a3fc0bb0aa7e2d374bc31d058042ba5527"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.Drives.cs",
               "name": "DriveParameterSet",
               "line": 484,
               "endLine": 526,
-              "sha256": "533df2dcb99c45a82007ecca0c02c6bb46ff8c2abc8d144bf84ba469c957832c"
+              "sha256": "169391310ce2baa7b11f6716e2154bbc0fc7e5bf18cb8763e2d038debfc56cc4"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.Drives.cs",
@@ -106220,14 +106220,14 @@
               "name": "DriveParameterCopy",
               "line": 26,
               "endLine": 99,
-              "sha256": "d6e97404b075fcd755a73ba4c244a2bd1dfa4c2a81e25af7a59958fa41c8673b"
+              "sha256": "424ac61150cc0bdbb422e69bfca414a3fc0bb0aa7e2d374bc31d058042ba5527"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.Drives.cs",
               "name": "DriveParameterSet",
               "line": 484,
               "endLine": 526,
-              "sha256": "533df2dcb99c45a82007ecca0c02c6bb46ff8c2abc8d144bf84ba469c957832c"
+              "sha256": "169391310ce2baa7b11f6716e2154bbc0fc7e5bf18cb8763e2d038debfc56cc4"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.Drives.cs",
@@ -107948,14 +107948,14 @@
               "name": "DriveParameterCopy",
               "line": 26,
               "endLine": 99,
-              "sha256": "d6e97404b075fcd755a73ba4c244a2bd1dfa4c2a81e25af7a59958fa41c8673b"
+              "sha256": "424ac61150cc0bdbb422e69bfca414a3fc0bb0aa7e2d374bc31d058042ba5527"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.Drives.cs",
               "name": "DriveParameterSet",
               "line": 484,
               "endLine": 526,
-              "sha256": "533df2dcb99c45a82007ecca0c02c6bb46ff8c2abc8d144bf84ba469c957832c"
+              "sha256": "169391310ce2baa7b11f6716e2154bbc0fc7e5bf18cb8763e2d038debfc56cc4"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.Drives.cs",
@@ -108598,14 +108598,14 @@
               "name": "DriveParameterCopy",
               "line": 26,
               "endLine": 99,
-              "sha256": "d6e97404b075fcd755a73ba4c244a2bd1dfa4c2a81e25af7a59958fa41c8673b"
+              "sha256": "424ac61150cc0bdbb422e69bfca414a3fc0bb0aa7e2d374bc31d058042ba5527"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.Drives.cs",
               "name": "DriveParameterSet",
               "line": 484,
               "endLine": 526,
-              "sha256": "533df2dcb99c45a82007ecca0c02c6bb46ff8c2abc8d144bf84ba469c957832c"
+              "sha256": "169391310ce2baa7b11f6716e2154bbc0fc7e5bf18cb8763e2d038debfc56cc4"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.Drives.cs",
@@ -110326,14 +110326,14 @@
               "name": "DriveParameterCopy",
               "line": 26,
               "endLine": 99,
-              "sha256": "d6e97404b075fcd755a73ba4c244a2bd1dfa4c2a81e25af7a59958fa41c8673b"
+              "sha256": "424ac61150cc0bdbb422e69bfca414a3fc0bb0aa7e2d374bc31d058042ba5527"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.Drives.cs",
               "name": "DriveParameterSet",
               "line": 484,
               "endLine": 526,
-              "sha256": "533df2dcb99c45a82007ecca0c02c6bb46ff8c2abc8d144bf84ba469c957832c"
+              "sha256": "169391310ce2baa7b11f6716e2154bbc0fc7e5bf18cb8763e2d038debfc56cc4"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.Drives.cs",
@@ -110945,14 +110945,14 @@
               "name": "DriveParameterCopy",
               "line": 26,
               "endLine": 99,
-              "sha256": "d6e97404b075fcd755a73ba4c244a2bd1dfa4c2a81e25af7a59958fa41c8673b"
+              "sha256": "424ac61150cc0bdbb422e69bfca414a3fc0bb0aa7e2d374bc31d058042ba5527"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.Drives.cs",
               "name": "DriveParameterSet",
               "line": 484,
               "endLine": 526,
-              "sha256": "533df2dcb99c45a82007ecca0c02c6bb46ff8c2abc8d144bf84ba469c957832c"
+              "sha256": "169391310ce2baa7b11f6716e2154bbc0fc7e5bf18cb8763e2d038debfc56cc4"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.Drives.cs",
@@ -112673,14 +112673,14 @@
               "name": "DriveParameterCopy",
               "line": 26,
               "endLine": 99,
-              "sha256": "d6e97404b075fcd755a73ba4c244a2bd1dfa4c2a81e25af7a59958fa41c8673b"
+              "sha256": "424ac61150cc0bdbb422e69bfca414a3fc0bb0aa7e2d374bc31d058042ba5527"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.Drives.cs",
               "name": "DriveParameterSet",
               "line": 484,
               "endLine": 526,
-              "sha256": "533df2dcb99c45a82007ecca0c02c6bb46ff8c2abc8d144bf84ba469c957832c"
+              "sha256": "169391310ce2baa7b11f6716e2154bbc0fc7e5bf18cb8763e2d038debfc56cc4"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.Drives.cs",
@@ -113292,14 +113292,14 @@
               "name": "DriveParameterCopy",
               "line": 26,
               "endLine": 99,
-              "sha256": "d6e97404b075fcd755a73ba4c244a2bd1dfa4c2a81e25af7a59958fa41c8673b"
+              "sha256": "424ac61150cc0bdbb422e69bfca414a3fc0bb0aa7e2d374bc31d058042ba5527"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.Drives.cs",
               "name": "DriveParameterSet",
               "line": 484,
               "endLine": 526,
-              "sha256": "533df2dcb99c45a82007ecca0c02c6bb46ff8c2abc8d144bf84ba469c957832c"
+              "sha256": "169391310ce2baa7b11f6716e2154bbc0fc7e5bf18cb8763e2d038debfc56cc4"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.Drives.cs",
@@ -115020,14 +115020,14 @@
               "name": "DriveParameterCopy",
               "line": 26,
               "endLine": 99,
-              "sha256": "d6e97404b075fcd755a73ba4c244a2bd1dfa4c2a81e25af7a59958fa41c8673b"
+              "sha256": "424ac61150cc0bdbb422e69bfca414a3fc0bb0aa7e2d374bc31d058042ba5527"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.Drives.cs",
               "name": "DriveParameterSet",
               "line": 484,
               "endLine": 526,
-              "sha256": "533df2dcb99c45a82007ecca0c02c6bb46ff8c2abc8d144bf84ba469c957832c"
+              "sha256": "169391310ce2baa7b11f6716e2154bbc0fc7e5bf18cb8763e2d038debfc56cc4"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.Drives.cs",
@@ -115639,14 +115639,14 @@
               "name": "DriveParameterCopy",
               "line": 26,
               "endLine": 99,
-              "sha256": "d6e97404b075fcd755a73ba4c244a2bd1dfa4c2a81e25af7a59958fa41c8673b"
+              "sha256": "424ac61150cc0bdbb422e69bfca414a3fc0bb0aa7e2d374bc31d058042ba5527"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.Drives.cs",
               "name": "DriveParameterSet",
               "line": 484,
               "endLine": 526,
-              "sha256": "533df2dcb99c45a82007ecca0c02c6bb46ff8c2abc8d144bf84ba469c957832c"
+              "sha256": "169391310ce2baa7b11f6716e2154bbc0fc7e5bf18cb8763e2d038debfc56cc4"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.Drives.cs",
@@ -117367,14 +117367,14 @@
               "name": "DriveParameterCopy",
               "line": 26,
               "endLine": 99,
-              "sha256": "d6e97404b075fcd755a73ba4c244a2bd1dfa4c2a81e25af7a59958fa41c8673b"
+              "sha256": "424ac61150cc0bdbb422e69bfca414a3fc0bb0aa7e2d374bc31d058042ba5527"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.Drives.cs",
               "name": "DriveParameterSet",
               "line": 484,
               "endLine": 526,
-              "sha256": "533df2dcb99c45a82007ecca0c02c6bb46ff8c2abc8d144bf84ba469c957832c"
+              "sha256": "169391310ce2baa7b11f6716e2154bbc0fc7e5bf18cb8763e2d038debfc56cc4"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.Drives.cs",
@@ -117986,14 +117986,14 @@
               "name": "DriveParameterCopy",
               "line": 26,
               "endLine": 99,
-              "sha256": "d6e97404b075fcd755a73ba4c244a2bd1dfa4c2a81e25af7a59958fa41c8673b"
+              "sha256": "424ac61150cc0bdbb422e69bfca414a3fc0bb0aa7e2d374bc31d058042ba5527"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.Drives.cs",
               "name": "DriveParameterSet",
               "line": 484,
               "endLine": 526,
-              "sha256": "533df2dcb99c45a82007ecca0c02c6bb46ff8c2abc8d144bf84ba469c957832c"
+              "sha256": "169391310ce2baa7b11f6716e2154bbc0fc7e5bf18cb8763e2d038debfc56cc4"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.Drives.cs",
@@ -119714,14 +119714,14 @@
               "name": "DriveParameterCopy",
               "line": 26,
               "endLine": 99,
-              "sha256": "d6e97404b075fcd755a73ba4c244a2bd1dfa4c2a81e25af7a59958fa41c8673b"
+              "sha256": "424ac61150cc0bdbb422e69bfca414a3fc0bb0aa7e2d374bc31d058042ba5527"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.Drives.cs",
               "name": "DriveParameterSet",
               "line": 484,
               "endLine": 526,
-              "sha256": "533df2dcb99c45a82007ecca0c02c6bb46ff8c2abc8d144bf84ba469c957832c"
+              "sha256": "169391310ce2baa7b11f6716e2154bbc0fc7e5bf18cb8763e2d038debfc56cc4"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.Drives.cs",
@@ -120333,14 +120333,14 @@
               "name": "DriveParameterCopy",
               "line": 26,
               "endLine": 99,
-              "sha256": "d6e97404b075fcd755a73ba4c244a2bd1dfa4c2a81e25af7a59958fa41c8673b"
+              "sha256": "424ac61150cc0bdbb422e69bfca414a3fc0bb0aa7e2d374bc31d058042ba5527"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.Drives.cs",
               "name": "DriveParameterSet",
               "line": 484,
               "endLine": 526,
-              "sha256": "533df2dcb99c45a82007ecca0c02c6bb46ff8c2abc8d144bf84ba469c957832c"
+              "sha256": "169391310ce2baa7b11f6716e2154bbc0fc7e5bf18cb8763e2d038debfc56cc4"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.Drives.cs",
@@ -122061,14 +122061,14 @@
               "name": "DriveParameterCopy",
               "line": 26,
               "endLine": 99,
-              "sha256": "d6e97404b075fcd755a73ba4c244a2bd1dfa4c2a81e25af7a59958fa41c8673b"
+              "sha256": "424ac61150cc0bdbb422e69bfca414a3fc0bb0aa7e2d374bc31d058042ba5527"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.Drives.cs",
               "name": "DriveParameterSet",
               "line": 484,
               "endLine": 526,
-              "sha256": "533df2dcb99c45a82007ecca0c02c6bb46ff8c2abc8d144bf84ba469c957832c"
+              "sha256": "169391310ce2baa7b11f6716e2154bbc0fc7e5bf18cb8763e2d038debfc56cc4"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.Drives.cs",

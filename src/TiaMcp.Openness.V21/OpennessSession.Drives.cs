@@ -496,7 +496,7 @@ namespace TiaMcp.Openness.V21
                 if (!names.Add(name)) throw new BridgeException("InvalidRequest", "Duplicate drive parameter: " + name);
                 var parameter = driveObject.Parameters.Find(name);
                 if (parameter == null || !string.Equals(parameter.Name, name, StringComparison.Ordinal)) throw new BridgeException("ParameterNotFound", "No drive parameter has the exact name: " + name);
-                if (DriveParameterProtected(parameter.Number)) throw new BridgeException("SafetyBoundary", "Safety Integrated, commissioning, reset, save and motor identification parameters require dedicated workflows: " + name);
+                if (DriveParameterProtected(parameter.Number)) throw new BridgeException("SafetyBoundary", "Safety Integrated, commissioning, reset, save and motor identification parameters require dedicated workflows: " + name + "." + DriveWriteRules.DedicatedRoute(parameter.Number));
                 var current = DriveValue(parameter, out object before);
                 if (current.Value<string>("kind") != "scalar") throw new BridgeException("UnsupportedParameterValue", "Only scalar drive parameter values can be written; BICO interconnections and unavailable values are refused: " + name);
                 if (!JToken.DeepEquals(current, row["expected"]))
