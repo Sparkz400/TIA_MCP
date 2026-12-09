@@ -63,6 +63,10 @@ namespace TiaMcp.Openness.V21
             var probeErrors = new JObject();
             // Discovery first, bounded on its own: the row budget below pages the detail, never the list of drives.
             var hosts = DriveHosts(project, lookup, warnings, components, probeErrors);
+            // Listing every drive, an item whose every drive object is listed at another item is folded into that item's row
+            // (driveObjectsAlsoListedAt), so a drive reached through several items is one drive. An exact hardwarePath still
+            // resolves at any of them and reports every object of its own container.
+            int folded = string.IsNullOrWhiteSpace(wanted) ? hosts.RemoveAll(host => host.Folded) : 0;
             if (!string.IsNullOrWhiteSpace(wanted))
             {
                 hosts = hosts.Where(host => string.Equals(host.Path, wanted, StringComparison.Ordinal)).ToList();
@@ -84,7 +88,8 @@ namespace TiaMcp.Openness.V21
                 var objects = new JArray();
                 var identity = DriveHostIdentity(host.Item, host.Path);
                 var row = new JObject { ["hardwarePath"] = host.Path, ["name"] = DriveRead(() => host.Item.Name), ["typeIdentifier"] = DriveRead(() => host.Item.TypeIdentifier),
-                    ["devicePath"] = host.DevicePath, ["reachedBy"] = host.ReachedBy, ["identity"] = identity, ["driveObjectsListedAt"] = host.SharedWith, ["driveObjects"] = objects };
+                    ["devicePath"] = host.DevicePath, ["reachedBy"] = host.ReachedBy, ["identity"] = identity, ["driveObjectsListedAt"] = host.SharedWith,
+                    ["driveObjectsAlsoListedAt"] = host.AlsoListedAt.Count == 0 || !string.IsNullOrWhiteSpace(wanted) ? null : new JArray(host.AlsoListedAt), ["driveObjects"] = objects };
                 drives.Add(row);
                 bool complete = true;
                 if (host.ObjectsError != null) { warnings.Add(InspectionWarning(host.Path, host.ObjectsError)); complete = false; }
@@ -126,11 +131,11 @@ namespace TiaMcp.Openness.V21
             var result = Envelope();
             result["project"] = ProjectInfo(project);
             result["drives"] = drives;
-            result["discovery"] = new JObject { ["drivesDiscovered"] = hosts.Count, ["driveOffset"] = driveOffset, ["drivesReturned"] = drives.Count,
+            result["discovery"] = new JObject { ["drivesDiscovered"] = hosts.Count, ["driveItemsFolded"] = folded, ["driveOffset"] = driveOffset, ["drivesReturned"] = drives.Count,
                 ["nextDriveOffset"] = nextDriveOffset, ["unobservedDrives"] = unobserved, ["lookupVisited"] = lookup.Used, ["lookupTruncated"] = lookup.Truncated,
                 ["components"] = components, ["componentsChecked"] = includeComponents, ["componentsTruncated"] = components != null && components.Count >= 2000,
                 ["probeErrors"] = probeErrors.Count == 0 ? null : probeErrors, ["readParametersChecked"] = readParameters,
-                ["basis"] = "Every device item of every device (nested modules and submodules included, and items a device lists only in its Items association) asked for DriveObjectContainer. components lists items without drive objects that expose another Startdrive drive service (DriveItemHardwareModule, ModuleAccessPoint): drive hardware whose drive objects sit at another item. When maxItems ends a page, nextDriveOffset is the first drive not fully observed; pass it as driveOffset." };
+                ["basis"] = "Every device item of every device (nested modules and submodules included, and items a device lists only in its Items association) asked for DriveObjectContainer. A drive object several items list (an S210's drive control, motor, measuring system and encoder evaluation items) is one object, reported at the first item; without hardwarePath the other items are folded into that row (driveObjectsAlsoListedAt, driveItemsFolded) and are not counted as drives. components lists items without drive objects that expose another Startdrive drive service (DriveItemHardwareModule, ModuleAccessPoint): drive hardware whose drive objects sit at another item. When maxItems ends a page, nextDriveOffset is the first drive not fully observed; pass it as driveOffset." };
             result["parameterOffset"] = offset;
             result["parameterNumbers"] = requested == null ? null : new JArray(requested.OrderBy(n => n));
             if (reference != null)

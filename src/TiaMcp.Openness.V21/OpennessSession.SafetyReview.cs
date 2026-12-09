@@ -103,25 +103,20 @@ namespace TiaMcp.Openness.V21
         private static List<JObject> DriveProfisafeAddresses(PlcSelection plc, IEnumerable<HardwareEntry> hardware)
         {
             var rows = new List<JObject>();
-            foreach (var entry in hardware)
+            // Each drive object once, at the first item listing it (DistinctDriveObjects), so one drive's p9610 is one row.
+            foreach (var (entry, drive) in DistinctDriveObjects(hardware))
             {
-                DriveObjectContainer container;
-                try { container = entry.Item.GetService<DriveObjectContainer>(); } catch (Exception) { continue; }
-                if (container == null) continue;
-                foreach (var drive in container.DriveObjects)
-                {
-                    var telegrams = drive.Telegrams.Where(t => t.Type == TelegramType.SafetyTelegram).ToArray();
-                    if (telegrams.Length == 0) continue;
-                    var owners = telegrams.SelectMany(t => t.Addresses).SelectMany(a => a.AddressControllers).Select(controller => ControllerMatchesSelectedPlc(controller, plc.Software)).ToArray();
-                    if (owners.Length > 0 && owners.All(owner => owner == false)) continue;
-                    JToken value = null;
-                    var parameter = drive.Parameters.Find("p9610");
-                    if (parameter != null) value = DriveValue(parameter, out _)?["text"];
-                    else value = DriveReadParameterRows(drive, new HashSet<int> { 9610 }, out _, out _).FirstOrDefault()?["value"]?["text"];
-                    if (value?.Type == JTokenType.String && long.TryParse(value.Value<string>(), NumberStyles.Integer, CultureInfo.InvariantCulture, out long parsed)) value = parsed;
-                    rows.Add(new JObject { ["path"] = entry.Path + "/driveObjects/" + drive.DriveObjectNumber.ToString(CultureInfo.InvariantCulture), ["name"] = entry.Item.Name,
-                        ["kind"] = "drive", ["source"] = "p9610", ["address"] = value?.DeepClone() });
-                }
+                var telegrams = drive.Telegrams.Where(t => t.Type == TelegramType.SafetyTelegram).ToArray();
+                if (telegrams.Length == 0) continue;
+                var owners = telegrams.SelectMany(t => t.Addresses).SelectMany(a => a.AddressControllers).Select(controller => ControllerMatchesSelectedPlc(controller, plc.Software)).ToArray();
+                if (owners.Length > 0 && owners.All(owner => owner == false)) continue;
+                JToken value = null;
+                var parameter = drive.Parameters.Find("p9610");
+                if (parameter != null) value = DriveValue(parameter, out _)?["text"];
+                else value = DriveReadParameterRows(drive, new HashSet<int> { 9610 }, out _, out _).FirstOrDefault()?["value"]?["text"];
+                if (value?.Type == JTokenType.String && long.TryParse(value.Value<string>(), NumberStyles.Integer, CultureInfo.InvariantCulture, out long parsed)) value = parsed;
+                rows.Add(new JObject { ["path"] = entry.Path + "/driveObjects/" + drive.DriveObjectNumber.ToString(CultureInfo.InvariantCulture), ["name"] = entry.Item.Name,
+                    ["kind"] = "drive", ["source"] = "p9610", ["address"] = value?.DeepClone() });
             }
             return rows;
         }
@@ -246,29 +241,25 @@ namespace TiaMcp.Openness.V21
         private static List<SafetyIoRules.Range> DriveSafetyTelegramRows(PlcSelection plc, IEnumerable<HardwareEntry> hardware)
         {
             var ranges = new List<SafetyIoRules.Range>();
-            foreach (var entry in hardware)
-            {
-                DriveObjectContainer container;
-                try { container = entry.Item.GetService<DriveObjectContainer>(); } catch (Exception) { continue; }
-                if (container == null) continue;
-                foreach (var drive in container.DriveObjects)
-                    foreach (var telegram in drive.Telegrams.Where(t => t.Type == TelegramType.SafetyTelegram))
+            // Each drive object once, at the first item listing it: an S210 lists one drive object at four items, and four copies of
+            // one telegram range made a correct tag read as straddling four drives (DistinctDriveObjects).
+            foreach (var (entry, drive) in DistinctDriveObjects(hardware))
+                foreach (var telegram in drive.Telegrams.Where(t => t.Type == TelegramType.SafetyTelegram))
+                {
+                    int number = telegram.TelegramNumber;
+                    foreach (var address in telegram.Addresses)
                     {
-                        int number = telegram.TelegramNumber;
-                        foreach (var address in telegram.Addresses)
-                        {
-                            string ioType = address.IoType.ToString();
-                            if (ioType != "Input" && ioType != "Output") continue;
-                            var owners = address.AddressControllers.Select(controller => ControllerMatchesSelectedPlc(controller, plc.Software)).ToArray();
-                            if (owners.Length > 0 && owners.All(owner => owner == false)) continue;
-                            var (user, basis) = SafetyIoRules.DriveTelegramUserData(number, address.Length);
-                            ranges.Add(new SafetyIoRules.Range { Path = entry.Path + "/driveObjects/" + drive.DriveObjectNumber.ToString(CultureInfo.InvariantCulture) + "/telegrams/" + number.ToString(CultureInfo.InvariantCulture),
-                                Name = "PROFIsafe telegram " + number.ToString(CultureInfo.InvariantCulture), ModulePath = entry.Path, ModuleName = entry.Item.Name, Kind = SafetyIoRules.KindFDriveTelegram,
-                                IoType = ioType, StartByte = address.StartAddress, LengthBits = address.Length, UserDataBytes = user, SplitBasis = basis, TelegramNumber = number,
-                                DriveObject = "drive object " + drive.DriveObjectNumber.ToString(CultureInfo.InvariantCulture), OwnerResolved = owners.Any(owner => owner == true) });
-                        }
+                        string ioType = address.IoType.ToString();
+                        if (ioType != "Input" && ioType != "Output") continue;
+                        var owners = address.AddressControllers.Select(controller => ControllerMatchesSelectedPlc(controller, plc.Software)).ToArray();
+                        if (owners.Length > 0 && owners.All(owner => owner == false)) continue;
+                        var (user, basis) = SafetyIoRules.DriveTelegramUserData(number, address.Length);
+                        ranges.Add(new SafetyIoRules.Range { Path = entry.Path + "/driveObjects/" + drive.DriveObjectNumber.ToString(CultureInfo.InvariantCulture) + "/telegrams/" + number.ToString(CultureInfo.InvariantCulture),
+                            Name = "PROFIsafe telegram " + number.ToString(CultureInfo.InvariantCulture), ModulePath = entry.Path, ModuleName = entry.Item.Name, Kind = SafetyIoRules.KindFDriveTelegram,
+                            IoType = ioType, StartByte = address.StartAddress, LengthBits = address.Length, UserDataBytes = user, SplitBasis = basis, TelegramNumber = number,
+                            DriveObject = "drive object " + drive.DriveObjectNumber.ToString(CultureInfo.InvariantCulture), OwnerResolved = owners.Any(owner => owner == true) });
                     }
-            }
+                }
             return ranges;
         }
 

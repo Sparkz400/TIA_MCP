@@ -86,6 +86,18 @@ internal static class SafetyIoChecks
         Check(Verdict("%I100.0") == SafetyIoRules.VerdictFUserData && Verdict("%I101.7") == SafetyIoRules.VerdictFUserData, "S_ZSW1 bits of telegram 30 are user data");
         Check(Verdict("%I102.0") == SafetyIoRules.VerdictFFrame, "the telegram's PROFIsafe frame is frame");
         Check(SafetyIoRules.Classify("%I100.0", hardware)["hardware"][0].Value<string>("driveObject") == "Drive_1", "a telegram verdict names the drive object");
+        // A drive reached through four items (an S210's drive control, motor, measuring system and encoder evaluation): its
+        // telegram 30 at I10000 is one range once the worker lists the drive object once (DriveObjectRules.FirstSightings).
+        // lengthBits is the operand's own length (a Bool status bit is 1 bit), never the telegram's; it cannot straddle alone.
+        SafetyIoRules.Range S210(string item) => new SafetyIoRules.Range { Path = "/projects/P/devices/Axis/items/" + item + "/driveObjects/1/telegrams/30", Name = "PROFIsafe telegram 30",
+            ModulePath = "/projects/P/devices/Axis/items/" + item, ModuleName = item, Kind = SafetyIoRules.KindFDriveTelegram, IoType = "Input", StartByte = 10000, LengthBits = 48,
+            TelegramNumber = 30, DriveObject = "drive object 1", UserDataBytes = SafetyIoRules.DriveTelegramUserData(30, 48).Bytes, SplitBasis = SafetyIoRules.DriveTelegramUserData(30, 48).Basis };
+        var once = SafetyIoRules.Classify("%I10000.0", new[] { S210("DriveControl") });
+        Check(once.Value<string>("verdict") == SafetyIoRules.VerdictFUserData && once.Value<string>("severity") == SafetyIoRules.SeverityOk && once.Value<int>("lengthBits") == 1,
+            "an S_ZSW1 bit of a drive listed once is user data; lengthBits 1 is the Bool operand's length");
+        var fourTimes = SafetyIoRules.Classify("%I10000.0", new[] { S210("DriveControl"), S210("Motor"), S210("MeasuringSystem"), S210("EncoderEvaluation") });
+        Check(fourTimes.Value<string>("verdict") == SafetyIoRules.VerdictStraddles && fourTimes.Value<string>("severity") == SafetyIoRules.SeverityCritical,
+            "the same telegram counted at four items reads as straddling four drives: why the worker lists each drive object once");
         Check(Verdict("%I5000.0") == SafetyIoRules.VerdictUnassigned, "an input outside every range is unassigned");
         Check(Verdict("%M10.0") == null && Verdict("\"Data\".x") == null && Verdict("") == null, "bit memory and symbols are no I/O operands");
 
