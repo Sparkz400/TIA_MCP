@@ -210,11 +210,13 @@ public sealed partial class TiaTools
         => Call("plc_alarm_inspect", new { projectName, plcPath, scopePath, maxItems = Limit(maxItems), artifactDirectory = ExportDirectory }, cancellationToken);
 
     [McpServerTool(Name = "drive_observe", ReadOnly = true, Destructive = false, OpenWorld = false)]
-    [Description("Read offline SINAMICS drive objects (Startdrive) of one hardwarePath or every nested item, as drive-profile-review v2 snapshots. maxItems bounds rows; drives page with driveOffset/discovery.nextDriveOffset, parameters with parameterOffset. parameterNumbers filters numbers (p or r; parameterSources names each source). referenceHardwarePath plus one handle compares every drive with that axis (default: motor data and controller settings). Motor/encoder entries only for listed motorDataSets/encoderNumbers. No online access or write.")]
+    [Description("Read offline SINAMICS drive objects (Startdrive) of one hardwarePath or every nested item, as drive-profile-review v2 snapshots. maxItems bounds rows; drives page with driveOffset/discovery.nextDriveOffset, parameters with parameterOffset. parameterNumbers filters numbers (p or r; parameterSources names each source). referenceHardwarePath plus one handle compares every drive with that axis (default: motor data and controller settings). Motor/encoder entries only for listed motorDataSets/encoderNumbers. No online access or write. advancedParameters: a NON-PUBLIC, gated fallback.")]
     public Task<CallToolResult> DriveObserve(CancellationToken cancellationToken, string? hardwarePath = null, string? projectName = null, int maxItems = 500,
         int parameterOffset = 0, int[]? parameterNumbers = null, int[]? motorDataSets = null, int[]? encoderNumbers = null, int driveOffset = 0,
-        string? referenceHardwarePath = null, int? referenceDriveObjectNumber = null, int? referenceDriveObjectIndex = null, bool includeComponents = true, bool includeReadParameters = true)
-        => Call("drive_observe", new
+        string? referenceHardwarePath = null, int? referenceDriveObjectNumber = null, int? referenceDriveObjectIndex = null, bool includeComponents = true, bool includeReadParameters = true,
+        [Description("Exact names (e.g. p307[0], p972; no Safety Integrated p9300..p10999) read through the NON-PUBLIC AdvancedParameters composition into driveObjects[].advancedParameters, rows with provenance nonPublicComposition. Needs allowNonPublicComposition, one hardwarePath and the Host option --enable-non-public-composition. Unsupported, experimental.")] string[]? advancedParameters = null,
+        [Description("Must be true to use advancedParameters (per-call opt-in to the non-public composition).")] bool allowNonPublicComposition = false)
+        => CallGated("drive_observe", new
         {
             hardwarePath,
             projectName,
@@ -226,8 +228,15 @@ public sealed partial class TiaTools
             driveOffset,
             includeComponents,
             includeReadParameters,
-            reference = DriveReference(referenceHardwarePath, referenceDriveObjectNumber, referenceDriveObjectIndex)
+            reference = DriveReference(referenceHardwarePath, referenceDriveObjectNumber, referenceDriveObjectIndex),
+            // #369: sent only when asked for, so an ordinary observation is unchanged; NonPublicCompositionGate refuses them without the Host option.
+            advancedParameters,
+            allowNonPublicComposition = allowNonPublicComposition ? true : (bool?)null
         }, cancellationToken);
+
+    // The non-public composition gate (#369) checked in the tool as well as in the bridge chain, like PhysicalOnlineGate.
+    private Task<CallToolResult> CallGated(string operation, object arguments, CancellationToken cancellationToken) =>
+        NonPublicCompositionGate.Refusal(operation, arguments, options) is { } refusal ? Task.FromResult(Failure(refusal)) : Call(operation, arguments, cancellationToken);
 
     // The worker checks the handle (exactly one of number and index); the Host only groups the three flat arguments.
     internal static Dictionary<string, object>? DriveReference(string? hardwarePath, int? number, int? index)

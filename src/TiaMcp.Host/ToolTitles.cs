@@ -60,6 +60,7 @@ internal static class ToolTitles
         ["diagnostic_ua_report_export"] = "Export an OPC UA diagnostic report",
         ["diagnostic_watch_plan"] = "Plan diagnostic watch rows",
         ["drive_observe"] = "Read drive objects",
+        ["drive_advanced_parameters_probe"] = "Probe the non-public advanced drive parameters",
         ["drive_inventory"] = "Read the joined drive inventory",
         ["drive_parameter_import_preview"] = "Preview a drive parameter export import",
         ["servo_call_plan"] = "Plan coordinated servo wrapper calls",

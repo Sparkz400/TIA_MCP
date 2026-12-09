@@ -167,6 +167,52 @@ To compare two states, put one snapshot in `before` and another in `after` of a
 `drive-profile-review-request.v2` with the same `hardwarePath`, upload it and call
 `drive_profile_review`.
 
+### Non-public advanced parameters (unsupported, experimental)
+
+Siemens' own drive tools reach the expert parameter list of a drive object through a
+composition named `AdvancedParameters`, requested with the public method
+`GetComposition(string)`. That name is not in the V21 Openness SDK metadata
+([gap G-018](../reference/openness-gaps.md#g-018-document-the-advancedparameters-composition-of-a-drive-object-or-the-route-siemens-tools-use)).
+This route is **not supported**. It may change or disappear with any TIA Portal or
+Startdrive update, and no default workflow uses it.
+
+It is off unless the Host is started with `--enable-non-public-composition` (V21 only;
+the launcher scripts do not pass it). The V21 worker refuses it as well without that option.
+Without the option the Host refuses every request for it with `NonPublicCompositionDisabled`
+before the worker is called, and `drive_advanced_parameters_probe` is not registered.
+An ordinary `drive_observe` is unchanged either way.
+
+- **Read:** `drive_observe` with `advancedParameters` (1..64 exact names, for example
+  `p307[0]` and `p972`), `allowNonPublicComposition: true` and one `hardwarePath`.
+  Each drive object then gets `advancedParameters`: `probe`, `reason`, `parameters`, `missing`
+  (names `Find` did not find) and `errors`. Every row carries `provenance: nonPublicComposition`
+  and `source: AdvancedParameters`. These rows stay out of the snapshot and `parameterSources`,
+  and `offlineWriteCandidate` is always false.
+- **Probe:** `drive_advanced_parameters_probe` reports per drive object whether the
+  composition is `available`, `absent` (`GetComposition` returned null) or an `error`, with
+  the exact reason and its `Count`. With `parameterNames` it also reports which names `Find`
+  finds. It reads no value. `tia_capabilities` lists the row
+  `nonPublicComposition.advancedParameters` as `disabled`, `notProbed` or the last probe's result.
+- **Limits:** the worker calls `GetComposition("AdvancedParameters")` at most once per drive
+  object in a request. It never tries another name. When no drive object of the path has the composition, `drive_observe` fails
+  with `UnsupportedCapability`, giving each object's probe result. Nothing is written and the
+  composition is never listed in full. Safety Integrated numbers (p9300..p10999) are refused
+  with `SafetyBoundary`. Protected numbers such as `p972` can be read and are marked
+  `protectedNumber: true`. Writes stay with the features that own them.
+
+**Native result (9 December 2026):** on V21, the name is refused on an **offline** `DriveObject`
+(tested on three drive families). Online drive objects are untested, because no physical drive
+was attached. On the offline drive objects of a G120C PN, an S120 CU320-2 PN and an S210,
+`GetComposition("AdvancedParameters")` threw `EngineeringNotSupportedException`
+("'AdvancedParameters' is not supported by type 'Siemens.Engineering.MC.Drives.DriveObject'").
+The probe reports `error` with that text, `drive_observe` refuses with `UnsupportedCapability`,
+and no value has ever been read through the fallback. The fallback covers offline drive objects
+only. `drive_online_read` does not use it, although `OnlineDriveObject` documents the same
+`GetComposition`; probing it on a bench drive is open in [TODO](../TODO.md). The public compositions already give the
+two example names: `ReadParameters` lists `p972` on all three drives and `p307[0]` on the G120C,
+and the S210 lists `r307[0]` in `Parameters`. Try `drive_observe` with `parameterNumbers` first
+([native record](../verification/drive-advanced-parameters-20261209.md)).
+
 ## Drive inventory: `drive_inventory`
 
 `drive_inventory` joins what several reads report into one view of the open project, and changes nothing:
