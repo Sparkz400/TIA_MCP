@@ -558,6 +558,7 @@ One S210 (V6.4) copy onto the IO system failed the compile and was restored: its
 runs in isochronous mode, which needs an isochronous cycle OB (such as MC-Servo) in the CPU, so
 copy an S210 onto the subnet only, or provide that OB first. Other families are not exercised. To copy a drive together with its
 technology objects and rebind them, use [`drive_copy_with_technology_objects`](#copy-a-drive-with-its-technology-objects-drive_copy_with_technology_objects).
+
 ## Copy a drive with its technology objects: `drive_copy_with_technology_objects`
 
 One prepared change that copies a drive device N times together with the technology objects
@@ -617,13 +618,16 @@ under one checkpoint and read back as a whole.
   explicit rows connected, nothing else connected, encoder parameters as expected, every object
   that existed before and the source drive's telegrams unchanged. Requires `compile=true`.
 - **Failure.** A failure after the first write stops with `DriveTechnologyCopyIncomplete` (or
-  `MutationVerificationFailed` for a readback difference); the details hold the per-copy
-  progress, the failed step and its cause. Call `change_restore` with the change id first.
+  `MutationVerificationFailed` for a readback difference) whose message names each copy's
+  progress; the `drive-technology-copy-progress` readback (in `change_status` and the error's
+  `details.readbacks`) holds the per-copy progress, the failed step, its stage and cause. Call
+  `change_restore` with the change id first.
 - Existing objects are never deleted, renamed or disconnected (there is no `replaceExisting`);
   drive firmware, other drive parameters and PLC program blocks are not changed. A routine
   ([routine](routine.md)) can run this kind as one step.
 
 Not natively qualified yet.
+
 ## Connect BICO interconnections: `drive_parameter_connect`
 
 A prepared change that writes BICO (BiCo) interconnections on offline drive objects: it connects a target
