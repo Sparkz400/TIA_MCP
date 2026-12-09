@@ -528,6 +528,11 @@ the code, offline tests only; the causes below are hypotheses until the native c
   compile warnings for p0611 and p0318 disappear for the target axis, and `change_restore`. Then a refusal each:
   an r-parameter (`ReadOnlyParameter`), a name the target lacks (`ParameterNotFound`), p0340 (`SafetyBoundary`) and a
   stale target (`StaleRevision`).
+- [ ] **Activation cascade on a multi-axis container (#373):** `drive_activation_set` is verified on containers with one
+  drive object (`local.drives.activation.20261208`), so its cascade list was always empty. On a copy of a project whose
+  S120 or S220 control unit already holds several axes (V21 cannot create them, G-005), deactivate one axis and record
+  the cascade, the telegrams and the device compile; also retry `deactivatedAndNotPresent`, which returned false on
+  the S120 Integrated.
 - [ ] **Try the two untried routes of G-014:** on an owned scratch, `Commissioning.SetMotorCode(motorCode, motorDataSet)`
   for a catalogued Siemens servo motor (does it fill p0305, p0311, p0318, p0323, p0611 and the controller data?), and,
   outside the protected list for that run only, a write of p0340 = 4 or 1 in the offline project (does Startdrive
@@ -763,7 +768,7 @@ scripts/CI clean-up). Nothing here was qualified natively: the changes are cover
 
 ### Open matrix rows by owner
 
-Catalog `0.5.5` (the matrix's `frozenFrom.catalogVersion`, read on 26 November): 99 open cells in 29 `unqualified` rows, each row under its first owner (the matrix summary counts a shared row once per owner, so it also lists X08 with 9, L02 with 3 and L06 with 3); the matrix has 2,105 bound, 72 blocked and 3 descoped cells (the descoped cells were deferred until 25 November). Blocked rows are not listed, the descoped row is under [deferred rows](#deferred-rows). The blocker named is the one the catalog records (availability and limitations). The 29 October runs are in the [verification record](verification/native-reruns-20261029.md). Counted from `docs/plans/release-matrix.v1.json` by script on 26 November, after the [native runs of 26 November](verification/native-runs-20261126.md) bound 25 cells (the rows added from 14 to 20 November had none before); the 10 November reconciliation (catalog `0.4.180`, 28 open cells in 6 rows) is superseded by the rows added since, none of them with catalog evidence.
+Catalog `0.5.5` (the matrix's `frozenFrom.catalogVersion`, read on 26 November): 87 open cells in 27 `unqualified` rows, each row under its first owner (the matrix summary counts a shared row once per owner, so it also lists X08 with 9, L02 with 3 and L06 with 3); the matrix has 2,117 bound, 72 blocked and 3 descoped cells (the descoped cells were deferred until 25 November). Blocked rows are not listed, the descoped row is under [deferred rows](#deferred-rows). The blocker named is the one the catalog records (availability and limitations). The 29 October runs are in the [verification record](verification/native-reruns-20261029.md). Counted from `docs/plans/release-matrix.v1.json` by script on 26 November, after the [native runs of 26 November](verification/native-runs-20261126.md) bound 25 cells (the rows added from 14 to 20 November had none before); the 10 November reconciliation (catalog `0.4.180`, 28 open cells in 6 rows) is superseded by the rows added since, none of them with catalog evidence.
 
 | Owner | Open cells | Rows | Blocker |
 | --- | --- | --- | --- |
@@ -775,7 +780,7 @@ Catalog `0.5.5` (the matrix's `frozenFrom.catalogVersion`, read on 26 November):
 | D16 Physical runtime | 3 | `runtime.physical_plc` | Owned physical PLC |
 | L04 Explorer and integration | 3 | `plc_tag_references` | Not natively run yet: generated-source text, compiler message wording and the DB and type exports of a restructured PLC (see the entry below) |
 | L05 Qualification and libraries | 3 | `deployment.vm_qualification` | VMware guest |
-| D10 Drives | 18 | `change.drive_parameter_copy` | Not natively run yet: needs two drive objects of one type (see [ET 200SP-hosted drives](#field-findings-from-et-200sp-hosted-drives-1-december)) |
+| D10 Drives | 6 | `change.drive_parameter_copy` | Not natively run yet: needs two drive objects of one type (see [ET 200SP-hosted drives](#field-findings-from-et-200sp-hosted-drives-1-december)) |
 | X02 Libraries | 3 | `library_locate` | Not natively run yet |
 | X10 Hardware | 3 | `hardware_service_probe` | Not natively run yet: a discovery aid for the MICRO-DRIVE modules of G-017 (see [ET 200SP-hosted drives](#field-findings-from-et-200sp-hosted-drives-1-december)) |
 | D14 Safety | 9 | `safety_review`, `change.safety_fio_status_block_generate` | Not natively run yet: needs an owned F-CPU fixture with F-modules, a standard module and a drive with PROFIsafe telegram 30 (see [safety program review](#safety-program-review-and-f-io-addresses-1-december)) |

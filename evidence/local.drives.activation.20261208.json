@@ -1,0 +1,119 @@
+{
+  "schema": "tia-mcp.evidence-summary.v1",
+  "evidenceId": "local.drives.activation.20261208",
+  "outcome": "passed",
+  "recordedAtUtc": "2026-12-09T00:14:27+00:00",
+  "source": {
+    "commit": "8f528105cf29d2670cf9bd4adc6685d914c8563e",
+    "dirty": false
+  },
+  "environment": {
+    "machine": "DESKTOP-8ANVMF8",
+    "os": "Windows-11-10.0.26100-SP0",
+    "tiaVersion": 21
+  },
+  "scope": "scripts/qualify_drive_activation.py on Debug builds of commit 8f528105, one owned scratch CPU 1511-1 PN with five drives added through hardware_add from the catalog entries of the 8 December family probe (SINAMICS G220 OrderNumber:6SL41xx-2xxxx-xxBx/V6.6/G220, S210 OrderNumber:6SL5310-1BE17-0xFx/V6.4/S210, S220 OrderNumber:6SL5140-3MA00-0Axx/V6.6/S220, S120 Integrated OrderNumber:6ES7615-xDS1x-0xxx/V5.2.3/S120, G120C PN OrderNumber:6SL3210-1KE32-4UF1/4.7.14) and compiled. Typed refusals changed nothing: missing acknowledgeCommissioningEffect (InvalidRequest), no DriveObjectActivation on the G120C and S210 and no FunctionInUse on the G120C (UnsupportedCapability), SafeStop1 and SetSIAxisType (SafetyBoundary), an unknown function (UnsupportedCapability), stale activation and function expectedState (ExpectedValueMismatch), a change that changes nothing and a duplicate batch row (InvalidRequest), batches whose second row is refused (UnsupportedCapability). drive_activation_set: a two-row batch deactivated the S220 and the S120 with checkpoint, device compile and save, read both back inactive with an empty cascade and the S120's telegram 393 kept, and was restored from its checkpoint (both active); a preview prepared before a competing deactivation refused at apply with StaleRevision; the S220 was activated again and read back. drive_function_in_use_set: the G220's BasicPositioner was activated and deactivated with readback through p2571 and the side-effect record (665 and 626 changed parameters, no Safety Integrated parameter). Recovery: an activation batch (S220, then G220, whose ChangeActivationState(Deactivate) returns false) and a function batch (G220 TechnologyController, then the S210's, which Startdrive refuses) failed at their second row with MutationVerificationFailed, recovery_required, and change_restore returned both to their checkpoints with the first rows' states unchanged.",
+  "limitations": [
+    "One drive object per container: the cascade list is checked empty, a multi-axis cascade is not exercised (V21 cannot create drive objects, G-005).",
+    "Startdrive V21 boundaries, not features: in this run the G220's only drive object refuses deactivation (false), DeactivateAndNotPresent on the S120 Integrated returns false (restored from the checkpoint) and the S210 refuses TechnologyController; the family probe (docs/verification/drive-activation-20261208.md) adds the S200 (deactivation false, TechnologyController refused) and the S220 control unit (both functions refused).",
+    "Offline engineering only; no online activation, download, RAM-to-ROM or motion."
+  ],
+  "binaries": [
+    {
+      "name": "net10.0-windows",
+      "files": 26,
+      "sha256": "e426642ce5ae08ec5988a4d81769824ed062fa792452ec52849aa170d3f03f58"
+    },
+    {
+      "name": "net48",
+      "files": 6,
+      "sha256": "de9547f27f3c70c9524584b257428e9a3943ce2e1a7fbfec6149a6ba25035cd8"
+    }
+  ],
+  "runs": [
+    {
+      "report": "qualification.json",
+      "sha256": "066081ae15fd0428e9581dd431d0504b3abea5761354608db7b6ca3d1883859b",
+      "bytes": 673142,
+      "completed": true,
+      "steps": [
+        "start owned TIA drive activation",
+        "create owned scratch drive activation",
+        "prepare hardware_add",
+        "apply hardware_add",
+        "prepare hardware_add",
+        "apply hardware_add",
+        "prepare hardware_add",
+        "apply hardware_add",
+        "prepare hardware_add",
+        "apply hardware_add",
+        "prepare hardware_add",
+        "apply hardware_add",
+        "prepare project_compile",
+        "apply project_compile",
+        "refuse a missing acknowledgement",
+        "refuse activation on a drive without DriveObjectActivation (G120C)",
+        "refuse activation on a drive without DriveObjectActivation (S210)",
+        "refuse a function on a drive without FunctionInUse (G120C)",
+        "refuse a Safety Integrated function",
+        "refuse the Safety Integrated axis type",
+        "refuse an unknown function",
+        "refuse a stale expectedState",
+        "refuse a stale function expectedState",
+        "refuse a change that changes nothing",
+        "refuse a duplicate batch row",
+        "refuse a batch whose second row is refused",
+        "refuse a batch function row on a drive without FunctionInUse",
+        "activation unchanged by the refusals",
+        "prepare drive_activation_set",
+        "apply drive_activation_set",
+        "both drive objects read inactive",
+        "restore the deactivation from its checkpoint",
+        "both drive objects read active after restore",
+        "prepare drive_activation_set",
+        "prepare drive_activation_set",
+        "apply drive_activation_set",
+        "refuse the stale preview",
+        "prepare drive_activation_set",
+        "apply drive_activation_set",
+        "the S220 reads active",
+        "deactivatedAndNotPresent on the S120 and back",
+        "prepare drive_activation_set",
+        "the S120 reads active",
+        "the G220 basic positioner reads inactive",
+        "prepare drive_function_in_use_set",
+        "apply drive_function_in_use_set",
+        "the G220 basic positioner reads active",
+        "prepare drive_function_in_use_set",
+        "apply drive_function_in_use_set",
+        "the G220 basic positioner reads inactive",
+        "prepare drive_activation_set",
+        "the S220 + G220 deactivation fails at its second row",
+        "restore the S220 + G220 deactivation from its checkpoint",
+        "activation after recovery",
+        "prepare drive_function_in_use_set",
+        "the G220 + S210 technology controller fails at its second row",
+        "restore the G220 + S210 technology controller from its checkpoint",
+        "the G220 technology controller reads inactive after restore"
+      ],
+      "toolsPassed": [
+        "change_apply",
+        "change_prepare",
+        "change_restore",
+        "change_status",
+        "drive_observe",
+        "hardware_catalog_search",
+        "project_inventory",
+        "software_inspect",
+        "tia_create_scratch",
+        "tia_detach",
+        "tia_session_status",
+        "tia_start"
+      ],
+      "toolsRejected": [
+        "change_apply",
+        "change_prepare"
+      ]
+    }
+  ]
+}

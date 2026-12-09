@@ -352,7 +352,7 @@
     "drive_activation_set": {
       "featureId": "change.drive_activation_set",
       "title": "Activate, deactivate or deactivate-and-mark-not-present drive objects (commissioning)",
-      "qualification": "unverified",
+      "qualification": "verified",
       "documented": true,
       "payload": "`hardwarePath` plus `driveObjectNumber` or `driveObjectIndex`, `state` (`active`, `inactive`, `deactivatedAndNotPresent`), optional `expectedState`, `acknowledgeCommissioningEffect`; or `items` (1..32 such rows) beside `acknowledgeCommissioningEffect`",
       "fields": [
@@ -373,7 +373,7 @@
     "drive_function_in_use_set": {
       "featureId": "change.drive_function_in_use_set",
       "title": "Activate or deactivate a Startdrive function in use (basic positioner, technology controller) on drive objects",
-      "qualification": "unverified",
+      "qualification": "verified",
       "documented": true,
       "payload": "`hardwarePath` plus `driveObjectNumber` or `driveObjectIndex`, `function` (`BasicPositioner`, `TechnologyController`), `state` (`active`, `inactive`), optional `expectedState`, `acknowledgeCommissioningEffect`; or `items` (1..32 such rows) beside `acknowledgeCommissioningEffect`",
       "fields": [

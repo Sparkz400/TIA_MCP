@@ -280,6 +280,25 @@ How the changes behave:
   functions and settings go through the safety workflows. Activating a function never moves
   an axis; a routine that does needs its own motion and bench admission.
 
+What Startdrive V21 offers differs per family (probe and qualification of 8 December 2026,
+`local.drives.activation.20261208`, [record](../verification/drive-activation-20261208.md)):
+
+| Family | Activation | Functions in use |
+| --- | --- | --- |
+| G120C PN | no `DriveObjectActivation` (`UnsupportedCapability`) | no `FunctionInUse` |
+| G220 | readable; deactivating its only drive object returns false | `BasicPositioner`, `TechnologyController` |
+| S200 | readable; deactivating its only drive object returns false | `BasicPositioner` |
+| S210 | no `DriveObjectActivation` | `BasicPositioner` |
+| S220 control unit | `active` and `inactive` apply and read back | none (Startdrive refuses both) |
+| S120 Integrated (SIMATIC Drive Controller) | `active` and `inactive` apply and read back; `deactivatedAndNotPresent` returns false | no `FunctionInUse` |
+
+Natively checked: a batch deactivation of an S220 control unit and an S120 Integrated with
+device compile, readback and checkpoint restore; a stale preview refused with `StaleRevision`;
+the G220's basic positioner switched on and off with readback; two batches whose second row
+Startdrive refuses were left `recovery_required` and restored from their checkpoints. A
+container with several drive objects (and so a real cascade) was not available: V21 cannot
+create drive objects (G-005).
+
 ## Compile warnings per axis
 
 A hardware compile names each finding only as UI text. Every compile result row that is
