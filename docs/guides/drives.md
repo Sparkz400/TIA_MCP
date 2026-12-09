@@ -582,7 +582,9 @@ deletes every target and recreates it, so it needs `acknowledgeReplace: true`
   (`preview.driveReplace.targets[]`) lists `delete`, `recreateFrom`, `renameTo`, every
   `restore` item with the value it will have, and every `notRestored` item with the reason.
   An item is restored only when the recreated device declares it readable and writable
-  (exact attribute name); otherwise it is `notRestored` and never written. Hardware
+  (exact attribute name); otherwise it is `notRestored` and never written. A PROFINET device
+  name set directly is restored after `PnDeviceNameAutoGeneration` is set back to false (a
+  node declares the name writable only then); a generated name is compared, not written. Hardware
   identifiers are assigned anew by TIA Portal, so the system constants of the targets can
   change; check programs that use them.
 - **Telegrams.** `telegrams: "target"` (default) keeps each drive's telegram set and start
@@ -620,7 +622,20 @@ deletes every target and recreates it, so it needs `acknowledgeReplace: true`
   `hardware_copy_device` creates new drives, `drive_parameter_copy` copies parameter values
   between existing drives, and a generation or firmware change reuses the identity helper.
 
-Not yet natively qualified.
+Natively on owned scratch CPU 1511-1 PN projects with SINAMICS G120C PN drives (9 December
+2026, [record](../verification/drive-replace-from-reference-20261209.md),
+`local.drives.replace-from-reference.20261209`): the refusals above ran before any deletion
+and changed nothing; two targets were replaced from a reference with another main telegram and
+`p1082[0]`, and independent reads found each target's names, network identity, port partners,
+telegrams with start addresses and the PLC tags as before, `p1082[0]` equal to the reference's
+and no master copy left; `change_restore` returned the project. A second run gave the targets an
+IP address, PROFINET device name and number and telegram start addresses that TIA Portal does
+not hand out again, and apply wrote each of them back; there every system constant of the
+targets changed (new hardware identifiers), while in the first run TIA reused the freed ones. An injected
+failure after a deletion (qualification build only) reported `DriveReplaceIncomplete` and was
+restored. G220, S210, safety drives and `telegrams: "reference"` applied are not yet qualified.
+`UseIpProtocol`, `IpProtocolSelection`, `SubnetMask` and `UseRouter` are not declared writable
+on a recreated G120C PN node and stay `notRestored` (they read back equal in these runs).
 
 ## Connect BICO interconnections: `drive_parameter_connect`
 

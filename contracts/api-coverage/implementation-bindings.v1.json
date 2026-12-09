@@ -82,8 +82,8 @@
     },
     {
       "path": "contracts/change-kinds.v1.json",
-      "sha256": "3d5e7a4f2894f38b3cdde6d8c06e75e05ab2c054d52ded8965188c9865a5c404",
-      "bytes": 117548
+      "sha256": "d945b0cd67b65ab4f745cfcde72423b8e1c1a61552107aca492ff9880c61ffe2",
+      "bytes": 117546
     },
     {
       "path": "contracts/change-payloads.v1.schema.json",
@@ -302,8 +302,8 @@
     },
     {
       "path": "contracts/feature-catalog.v1.json",
-      "sha256": "af2f40fa490068317bdb2863059cac14b10ef2b2ab6f7fbb243dedb8f84bf42b",
-      "bytes": 2095067
+      "sha256": "6ac33d9e09a372c10f8a33471dd712143cbdb44c0328bcd3f9b1f606afa550a5",
+      "bytes": 2097995
     },
     {
       "path": "contracts/fixture-manifest.schema.json",
@@ -132270,7 +132270,15 @@
       ],
       "schemaBindings": [],
       "schemaReview": "unresolved",
-      "evidenceRefs": [],
+      "evidenceRefs": [
+        {
+          "id": "local.drives.replace-from-reference.20261209",
+          "profileSha256": "287fd0ef3dfc8be77f5a873d4302f39afb9f0eb0481c591aed7eed66a315cd8c",
+          "artifacts": [
+            "evidence/local.drives.replace-from-reference.20261209.json"
+          ]
+        }
+      ],
       "reviewState": "partial",
       "gaps": [
         "Transitive receiver/overload resolution is not proven; unknown source/schema changes invalidate all feature bindings.",
@@ -163791,6 +163799,11 @@
       "sha256": "04ecd11b7a9581451818e1f08ec50bf0ff2bed78e49c78ef09b43ba9fe0ad232"
     },
     {
+      "path": "evidence/local.drives.replace-from-reference.20261209.json",
+      "state": "observed",
+      "sha256": "c8d48f8068fc399d111784f091d4758766e5b351f696250390cbfe4b521484f2"
+    },
+    {
       "path": "evidence/local.drives.safety-checksum.20261208.json",
       "state": "observed",
       "sha256": "e1f9032ac0f2bfd910f35148e512c71e2ba11f4fd4e3a878287755417ce4942d"
@@ -165459,6 +165472,10 @@
     {
       "id": "local.drives.probe.20261030",
       "profileSha256": "13897a38fa6cd81281613af53057718e5e035aadb29ccacde7de54be03adc466"
+    },
+    {
+      "id": "local.drives.replace-from-reference.20261209",
+      "profileSha256": "287fd0ef3dfc8be77f5a873d4302f39afb9f0eb0481c591aed7eed66a315cd8c"
     },
     {
       "id": "local.drives.safety-checksum.20261208",
