@@ -6281,6 +6281,24 @@
         "V21 refuses CompareToLibrary in a secondary (read-only) project in both directions (observed in attempt 2 and a probe on 9 December), so project inputs are compared from an owned working copy opened primary and need an empty Portal; the time budget, a lost worker and truncation are covered by offline tests only.",
         "Attempts 1 and 2 failed on fixture authoring and on the secondary-project refusal that led to the working-copy route; attempt 3 lost its owned TIA to an external process kill during fixture authoring; attempt 4 passed."
       ]
+    },
+    {
+      "id": "local.project.estate-inventory.20261208",
+      "status": "passed",
+      "profile": {
+        "tiaVersion": 21,
+        "machine": "DESKTOP-8ANVMF8",
+        "sourceCommit": "1280996e4580cb1c950fddb3b11e491bd2f9db45",
+        "passedScope": "scripts/qualify_project_estate_inventory.py on Debug builds of commit 1280996e in owned TIA V21 instances: three owned scratch projects (A: CPU 1511-1 PN and a G120C PN 6SL3210-1KE32-4UF1/4.7.14 on its PROFINET IO system at 192.0.2.10/.21; B: CPU, G220 6SL41xx-2xxxx-xxBx/V6.6 and S210 6SL5310-1BE17-0xFx/V6.4, compiled; C: CPU only), the .zap21 archive of B, a corrupt .ap21, an .ap20, an .als21, a missing path and an ignored .txt, inventoried in one call in an empty owned Portal (19.5 s). Default openMode originalReadOnly: A, B and C opened as secondary read-only projects and closed, the archive retrieved into an owned folder; four failed per project (InputNotFound, InputOpenFailed with TIA's native message, UpgradeRequired, UnsupportedInput) and the run went on; complete. Rows: 9 devices, 5 drives (G120C identity native from its own item; G220 and S210 drive control items take the head module's native order number and firmware, identityFrom headModule; their motors are componentItems), 11 interfaces; firmware native everywhere (no inferred row). G220 and S210 Ethernet commissioning interfaces (InterfaceOperatingMode None, no IO connector/controller) classified ethernetNoIo and excluded from the drive network identity; G120C, S210 PROFINET (IoDevice) and CPU (IoController) interfaces profinetIo with IP and PROFINET device name. The archive inventoried as B. Retained report.json (35452 bytes) and report.csv (14358 bytes) matched sha256 and size; rows paged 7 at a time. Content hashes of every source folder and the archive unchanged. openMode workingCopy gave rows equal to the read-only open, deleted every copy and left the sources unchanged. Device and drive rows of A, B and C equal device_inventory and drive_observe on the project opened directly (project_open readOnly); the G120C head item's OrderNumber/FirmwareVersion, notExposed in device_inventory because GetAttributeInfos does not list them, were read by name and equal drive_observe."
+      },
+      "artifacts": [
+        "evidence/local.project.estate-inventory.20261208.json"
+      ],
+      "limitations": [
+        "Owned scratch fixtures only: one CPU per project, G120C PN, G220 and S210; no S120/S220, PROFIBUS, UMAC-protected, multiuser or other-Portal-locked project, no machine without Startdrive, no large project.",
+        "The time budget, project timeout, a lost worker and item truncation are covered by offline tests only.",
+        "Attempt 1 failed on G220/S210 drive identity (fixed), attempt 2 passed on an uncommitted build with the working copy as default and showed the read-only open equal, attempts 3 to 5 lost their owned TIA to an external process kill during fixture authoring; attempt 6 passed."
+      ]
     }
   ],
   "features": [
@@ -31798,6 +31816,54 @@
       "prerequisites": [
         "TIA V21 and an authorized Windows user for native operations",
         "tia_start with no project open, then library_open of the reference library"
+      ],
+      "acceptanceCriteria": [
+        "AC-identity",
+        "AC-completeness",
+        "AC-evidence"
+      ]
+    },
+    {
+      "featureId": "project_estate_inventory",
+      "domain": "inspection",
+      "title": "Inventory devices, drives and network identity across unopened project files with a retained report",
+      "mcpTools": [
+        "project_estate_inventory"
+      ],
+      "changeKind": null,
+      "api": {
+        "status": "available",
+        "reasons": [
+          "V21 Siemens.Engineering.Base: ProjectComposition.Open(FileInfo, UmacDelegate, ProjectOpenMode.Secondary) on the original (ProjectOpenMode.Primary on an owned working copy) and Retrieve(FileInfo, DirectoryInfo, UmacDelegate, ProjectOpenMode) for archives, Project.Close, Project.UsedProducts, TiaPortal.GetProcesses()/TiaPortalProcess.InstalledSoftware; Device/DeviceItem traversal and attributes as device_inventory (OrderNumber, FirmwareVersion, TypeIdentifier); NetworkInterface (InterfaceType, InterfaceOperatingMode, IoConnectors, IoControllers, Nodes) and Node attributes Address and PnDeviceName; Startdrive DriveObjectContainer discovery and drive object numbers as drive_inventory. No new Siemens API beyond device_inventory, drive_inventory and project_properties."
+        ]
+      },
+      "implementation": {
+        "status": "partial",
+        "limitations": [
+          "Natively qualified on owned scratch projects (local.project.estate-inventory.20261208): a CPU with a networked G120C PN, a CPU with a G220 and an S210, a CPU alone, an archive and four failing files in one call; rows equal device_inventory and drive_observe on the projects opened directly, commissioning interfaces excluded, read-only and working-copy opens giving equal rows, and unchanged source content hashes.",
+          "One call inventories up to maxProjects (default 50, at most 500) project files: explicit absolute projects and/or the files of a folder whose extension is on an explicit allowlist (default .ap21; recursive false by default), de-duplicated. More resolved projects than maxProjects refuse the run (SweepLimitExceeded) before anything is opened.",
+          "Runs only in a worker-owned TIA (tia_start) with no project open (else ProjectIsolationRequired). By default (openMode originalReadOnly) each .ap21 project is opened read-only with ProjectOpenMode.Secondary, which V21 reads in full and leaves byte-identical; openMode workingCopy copies the saved folder into an owned working copy opened primary instead; a .zap21 archive is retrieved into an owned folder. Each is read, closed without saving and any copy deleted. Nothing is saved, compiled or upgraded; the saved files of each project are observed before and after (sourceState). UMAC logins are never answered: a protected project fails with UmacCredentialRequired.",
+          "Per-project failures are rows and the run continues (continueOnError, default true): V14..V20 files (UpgradeRequired), newer versions (UnsupportedVersion), multiuser .als and other files (UnsupportedInput), missing files (InputNotFound) before any native call; TIA refusals (InputOpenFailed, ProjectLocked, UmacCredentialRequired, InputReadFailed) with the native message. A lost Portal or worker or a timed-out project (projectTimeoutSeconds, default 900) stops the run (outcomeUnknown, the rest notRun); maxSeconds (default 3600) is checked before each project. A stopped or truncated run is never reported complete.",
+          "Rows per project: devices (head item: CPU, else head module, else first item with an order number; order number, firmware, type identifier, item and drive counts, IP and PROFINET device names), drives (Startdrive drive hosts that list their own drive objects, with head module, order number and firmware from the nearest native attribute or else from the device's head module (identityFrom), type identifier, drive object numbers and ids, component items such as a G220 motor, network identity per interface) and interfaces (one per node: role profinetIo, ethernetNoIo, profibus..., IP, PROFINET device name, subnet). Firmware and order number are native or, when no native attribute exists, explicitly firmwareInferred/orderNumberInferred from the catalog type identifier (firmwareProvenance). A drive's commissioning interface is classified, not named: an Ethernet interface without IO operating mode, IO connector or IO controller on a device that hosts a drive is excluded from the drive's network identity and listed under excludedInterfaces.",
+          "maxItemsPerProject (default 5000, 100..50000) bounds the traversed device items per project; truncation is explicit and makes the run incomplete. The direct result carries project summaries and an aggregate (failed and not-run projects, file versions, used products, counts by type and firmware); every row is in the retained report artifacts/estate-inventories/<reportId>/report.json (format csv adds report.csv) with sha256 and bytes, paged by the same tool with reportId, section, projectIndex, rowOffset and maxRows (checked against the recorded digest; never re-opens a project)."
+        ]
+      },
+      "qualification": {
+        "status": "verified",
+        "evidenceIds": [
+          "local.project.estate-inventory.20261208"
+        ]
+      },
+      "availability": {
+        "status": "conditional",
+        "reasons": [
+          "Requires a worker-owned TIA V21 instance with no project open; drive rows require SINAMICS Startdrive V21; UMAC-protected projects are not opened."
+        ]
+      },
+      "prerequisites": [
+        "TIA V21 and an authorized Windows user for native operations",
+        "tia_start with no project open",
+        "SINAMICS Startdrive V21 for drive rows"
       ],
       "acceptanceCriteria": [
         "AC-identity",

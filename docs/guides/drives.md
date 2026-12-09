@@ -155,6 +155,42 @@ To compare two states, put one snapshot in `before` and another in `after` of a
 
 Names are never used to join. `coverage` reports each source separately. `noDrivesConfirmed` is true only when Startdrive read the whole project and found no drive. An unavailable, truncated or partial read is never reported as "no drives". `reconciliation` lists telegram ranges without tags, drives without a technology object, technology objects without a discovered drive and duplicate display names. `blockers` lists every gap or ambiguity that a dependent write (safety tags, servo calls) must not proceed through; `writeReady` is false while any exists. A drive whose drive object numbers Startdrive cannot read uses index handles (`DO@<index>`) and still counts as complete. Natively checked with two G120C PN drives on a CPU's IO system (`local.drives.inventory.20261107`).
 
+## Survey drives across many projects: `project_estate_inventory`
+
+`project_estate_inventory` answers "which drives, with which firmware and which address, are in all these project
+files?" without opening each project by hand. It runs in a worker-owned TIA with no project open (`tia_start`) and
+takes absolute project paths, a folder, or both. A folder is filtered by an explicit extension allowlist (default
+`.ap21`, not recursive unless `recursive: true`), so a survey never picks up files nobody asked for.
+
+- **Read-only.** By default each project is opened as a secondary, read-only project, read and closed without
+  saving; V21 reads devices, drives and network identity there in full and leaves the saved files byte-identical.
+  `openMode: "workingCopy"` reads an owned copy of the project folder instead, and an archive is always retrieved into
+  an owned folder that is deleted afterwards. Nothing is saved, compiled or upgraded; older projects fail with
+  `UpgradeRequired` instead of being upgraded. The saved files of every project
+  are observed before and after (`sourceState`, `readOnly.sourcesChanged`).
+- **Credentials.** A UMAC login is never answered and no credential is prompted or logged: a protected project is a
+  failure row with `UmacCredentialRequired`.
+- **Rows.** Per project: devices (head module, order number, type, firmware), drives (head module, typed identity from
+  the nearest native attribute, drive object numbers) and network interfaces (IP and PROFINET device name per node).
+  A G220 or S210 keeps its drive objects at a drive control item that exposes no order number or firmware, so its
+  identity comes from the device's head module (`identityFrom: headModule`, with the source path); its motor item,
+  whose objects are listed at the drive control item, is a `componentItems` entry, not a second drive.
+  Firmware is native or, where no native attribute exists, `firmwareInferred` from the catalog type identifier with
+  `firmwareProvenance: inferredFromTypeIdentifier`; the two are never mixed. A drive's commissioning interface
+  (an Ethernet interface with no PROFINET IO role on a drive device, such as X127) is classified from its operating
+  mode and IO connections, not its name, and listed under `excludedInterfaces` instead of the drive's network identity.
+- **Bounds and failures.** `maxProjects` (default 50, at most 500), `maxItemsPerProject`, `projectTimeoutSeconds` and
+  `maxSeconds` bound the run. A project that cannot be opened is a failure row with TIA's message and the run goes on
+  (`continueOnError: false` stops it); a lost Portal or worker or a project timeout stops it, and the rest are `notRun`.
+  A truncated or stopped run is never reported complete.
+- **Retention.** The full report is kept under `artifacts/estate-inventories/<reportId>/` as `report.json` (and
+  `report.csv` with `format: "csv"`, one row per device, drive, interface or failure) with its sha256 and size. Page the
+  rows with the same tool and `reportId`, `section` and `projectIndex`; paging never reopens a project.
+
+Natively qualified on owned scratch projects with a G120C PN, a G220 and an S210: rows equal `device_inventory`
+and `drive_observe` on the same projects opened directly, and the sources stay byte-identical
+([record](../verification/project-estate-inventory-20261208.md)).
+
 ## Plan servo calls: `servo_call_plan`
 
 `servo_call_plan` plans, never applies, one caller FB that calls an existing servo wrapper FB once per reviewed drive: one multi-instance and one fault Bool output per drive, wired to that drive's status and control tags from `drive_inventory`. Name the wrapper's own parameters in `parameters` (`status`, `control`, `reset`, `ss1`, `fault`); each is checked against the wrapper's native interface section and type, and nothing is guessed from names. `resetExpression` and `ss1Expression` are applied exactly as given, as confirmed design. The plan is blocked by any `drive_inventory` blocker, a missing or mistyped parameter, not exactly one status and one control tag per drive, a drive or name listed twice, and any other block that already writes a selected drive's control tag. Remove or replace that write explicitly first. When `writeReady`, `change` holds the `source_upsert` payload for `change_prepare`; apply it with `compile: true`. Natively checked with two G120C PN drives and a synthetic wrapper (`local.drives.servo-calls.20261107`). A clean compile is engineering evidence, not machine safety acceptance.
