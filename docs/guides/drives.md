@@ -29,8 +29,12 @@ offline drive objects of one device ([below](#connect-bico-interconnections-driv
 natively on two G120C PN and a G220. There is no encoder change kind: the G220 refuses `SetEncoder` the same way
 ([encoder projection](../verification/drive-motor-configure-20261108.md#encoder-projection)). The
 [Startdrive plan](../plans/expansion-plans/startdrive.md) lists the remaining
-work (PKW edits, TO connection, DRIVE-CLiQ, online access,
+work (PKW edits, TO connection, DRIVE-CLiQ, online writes,
 download, activation, security, safety).
+
+Online access to a real drive (`drive_online_*`: parameter reads and writes, activation, RAM-to-ROM,
+download and upload) works outside these offline tools, behind the off-by-default Host option
+`--physical-drive-online`; see [real drives](../reference/physical-drive-online.md).
 
 ## Observe drives: `drive_observe`
 
@@ -392,7 +396,8 @@ How the changes behave:
 - **Compile.** `compile=true` compiles every project device. A deactivated drive object can
   drop out of the device compile and its telegrams out of the PLC's I/O view; the drive itself
   is listed under `notCompiled`, as for every Startdrive drive.
-- **Boundaries.** Offline project only: no online activation, download or RAM-to-ROM. Safety
+- **Boundaries.** Offline project only; online activation, download and RAM-to-ROM are the
+  `drive_online_*` tools ([real drives](../reference/physical-drive-online.md)). Safety
   functions and settings go through the safety workflows. Activating a function never moves
   an axis; a routine that does needs its own motion and bench admission.
 

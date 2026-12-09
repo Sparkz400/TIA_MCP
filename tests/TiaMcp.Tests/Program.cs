@@ -22,7 +22,7 @@ internal static partial class Program
             try
             {
                 WorkerSafetyGuard.Verify(args[1]);
-                Console.WriteLine("PASS Compiled worker keeps discovery/attachment descriptors disposal-free, isolates closure of its own qualification Portal and contains no Classic GraphicList.Export call, no Siemens.Engineering.Safety call beyond reads, login, logoff, printout and F-I/O status block generation (no call that sets or revokes a safety password or writes a safety setting) and no cross-reference UnderlyingObject read outside the two text-guarded helpers (no ReferencedAs read at all). No Siemens assembly was loaded.");
+                Console.WriteLine("PASS Compiled worker keeps discovery/attachment descriptors disposal-free, isolates closure of its own qualification Portal and contains no Classic GraphicList.Export call, no Siemens.Engineering.Safety call beyond reads, login, logoff, printout and F-I/O status block generation (no call that sets or revokes a safety password or writes a safety setting) and no cross-reference UnderlyingObject read outside the two text-guarded helpers (no ReferencedAs read at all), and reaches drive RAM-to-ROM and parameter upload only from their one reviewed operation each, with no drive factory reset and no online drive Security read. No Siemens assembly was loaded.");
                 return 0;
             }
             catch (Exception exception)
@@ -191,6 +191,7 @@ internal static partial class Program
             ("Imported reviews retain exact bytes and survive upload release", ProjectReviewStoreTests.ImportedReviewPersistence),
             ("Project reviews make a degraded block capture visible", ProjectReviewStoreTests.DegradedCaptureIsVisible),
             ("Real-PLC downloads answer only from explicit acknowledgements", PhysicalDownloadRulesTests.AnswersOnlyFromAcknowledgements),
+            ("Real-PLC failures say when TIA raised no online challenge", PhysicalDownloadRulesTests.NoChallengeNoteOnlyAfterAConnectAttempt),
             ("Project review compare ignores volatile metadata timestamps", ProjectReviewStoreTests.VolatileMetadataIsNotAChange),
             ("Project folder manifest changes when a saved project file changes", ProjectReviewStoreTests.ProjectFolderManifestTracksSaves),
             ("Imported reviews reject forged signatures and malformed identity", ProjectReviewStoreTests.ImportedReviewValidation),
@@ -299,6 +300,8 @@ internal static partial class Program
             ("IL safety guard rejects explicit, using, nested disposal and descriptor escape", WorkerSafetyGuard.TestsRejectUnsafe),
             ("IL guard accepts cross-reference walks that read native text properties only", WorkerSafetyGuard.CrossReferenceGuardAcceptsTextReads),
             ("IL guard rejects cross-reference object-link reads outside the listed readers, lambdas included", WorkerSafetyGuard.CrossReferenceGuardRejectsObjectReads),
+            ("IL guard accepts drive RAM-to-ROM from its one reviewed caller, lambdas included", WorkerSafetyGuard.DriveGuardAcceptsReviewedCallers),
+            ("IL guard rejects drive factory reset, online security reads and unreviewed RAM-to-ROM or upload callers", WorkerSafetyGuard.DriveGuardRejectsUnreviewedCalls),
             ("Offline analysis respects native call access and reference direction", OfflineEvidenceTests.NativeCallsAndDirection),
             ("Offline analysis separates reads, writes and unknown access", OfflineEvidenceTests.NativeReadWriteClassification),
             ("I/O address analysis preserves bit/byte widths and rejects unsupported areas", OfflineEvidenceTests.NativeIoAddressWidths),

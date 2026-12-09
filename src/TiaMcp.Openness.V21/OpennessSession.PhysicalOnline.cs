@@ -42,16 +42,11 @@ namespace TiaMcp.Openness.V21
             var plc = SelectPlc(args);
             var hardware = PhysicalCpu(plc);
             var configuration = (hardware.GetService<OnlineProvider>() ?? throw new BridgeException("UnsupportedCapability", "The selected PLC has no OnlineProvider service.")).Configuration;
-            var modes = new JArray();
-            foreach (var mode in configuration.Modes.Take(16))
-                modes.Add(new JObject { ["mode"] = mode.Name, ["pcInterfaces"] = new JArray(mode.PcInterfaces.Take(32).Select(pc => new JObject {
-                    ["name"] = pc.Name, ["number"] = pc.Number, ["isPlcsim"] = IsPlcsimInterface(pc.Name),
-                    ["targetInterfaces"] = new JArray(pc.TargetInterfaces.Take(16).Select(t => t.Name)) })) });
             var result = Envelope();
             result["plcPath"] = plc.Path;
             result["plcName"] = plc.Software.Name;
             result["configuredAddresses"] = new JArray(PhysicalConfiguredAddresses(hardware));
-            result["modes"] = modes;
+            result["modes"] = PhysicalModes(configuration);
             result["wentOnline"] = false;
             result["note"] = "Pick mode, pcInterface (name and number) and targetInterface from this list and pass the PLC's expectedAddress; it must be one of configuredAddresses.";
             return result;
@@ -258,23 +253,40 @@ namespace TiaMcp.Openness.V21
             return container.Parent as DeviceItem ?? throw new BridgeException("UnsupportedCapability", "The PLC software is not hosted by a device item.");
         }
 
+        // The modes, PG/PC interfaces and target interfaces a connection configuration offers; reading them goes nowhere online.
+        private static JArray PhysicalModes(ConnectionConfiguration configuration)
+        {
+            var modes = new JArray();
+            foreach (var mode in configuration.Modes.Take(16))
+                modes.Add(new JObject { ["mode"] = mode.Name, ["pcInterfaces"] = new JArray(mode.PcInterfaces.Take(32).Select(pc => new JObject {
+                    ["name"] = pc.Name, ["number"] = pc.Number, ["isPlcsim"] = IsPlcsimInterface(pc.Name),
+                    ["targetInterfaces"] = new JArray(pc.TargetInterfaces.Take(16).Select(t => t.Name)) })) });
+            return modes;
+        }
+
         private static bool IsPlcsimInterface(string name) => (name ?? "").IndexOf("PLCSIM", StringComparison.OrdinalIgnoreCase) >= 0;
 
         private static string PhysicalAddress(JObject args)
         {
             string address = args.Value<string>("expectedAddress");
             if (!System.Net.IPAddress.TryParse(address ?? "", out var ip) || ip.AddressFamily != System.Net.Sockets.AddressFamily.InterNetwork || address != ip.ToString())
-                throw new BridgeException("InvalidRequest", "expectedAddress must be the PLC's exact IPv4 address, for example 192.168.0.1.");
+                throw new BridgeException("InvalidRequest", "expectedAddress must be the target's exact IPv4 address, for example 192.168.0.1.");
             return address;
         }
 
         // IPv4 addresses the project configures on the CPU's device (its PROFINET/Ethernet interface nodes).
         private static List<string> PhysicalConfiguredAddresses(DeviceItem cpu)
         {
-            var result = new List<string>();
             var device = cpu.Parent as Device;
+            return PhysicalNodeAddresses(device != null ? (IEnumerable<DeviceItem>)device.DeviceItems : new[] { cpu });
+        }
+
+        // IPv4 addresses of every network interface node below roots.
+        private static List<string> PhysicalNodeAddresses(IEnumerable<DeviceItem> roots)
+        {
+            var result = new List<string>();
             IEnumerable<DeviceItem> Walk(IEnumerable<DeviceItem> items) { foreach (var item in items) { yield return item; foreach (var child in Walk(item.DeviceItems)) yield return child; } }
-            foreach (var item in device != null ? Walk(device.DeviceItems) : Walk(new[] { cpu }))
+            foreach (var item in Walk(roots))
             {
                 var network = item.GetService<NetworkInterface>();
                 if (network == null) continue;
@@ -292,7 +304,7 @@ namespace TiaMcp.Openness.V21
             string modeName = args.Value<string>("mode") ?? "PN/IE";
             string pcName = args.Value<string>("pcInterface");
             int pcNumber = args.Value<int?>("pcInterfaceNumber") ?? 1;
-            if (string.IsNullOrWhiteSpace(pcName)) throw new BridgeException("InvalidRequest", "pcInterface (exact name from plc_physical_targets) is required.");
+            if (string.IsNullOrWhiteSpace(pcName)) throw new BridgeException("InvalidRequest", "pcInterface (exact name from plc_physical_targets or drive_online_targets) is required.");
             if (IsPlcsimInterface(pcName)) throw new BridgeException("PhysicalRouteIsSimulator", "That PG/PC interface is PLCSIM; use the simulation tools for simulated PLCs.");
             var mode = configuration.Modes.Find(modeName) ?? throw new BridgeException("PhysicalRouteUnavailable", "This connection has no mode " + modeName + ".");
             var pc = mode.PcInterfaces.Find(pcName, pcNumber);
@@ -309,12 +321,14 @@ namespace TiaMcp.Openness.V21
         // project configures for this CPU. TIA connects to the project's configured address; the check keeps a typo or a
         // project for another machine from reaching an unexpected PLC.
         private static ConfigurationTargetInterface PhysicalRoute(ConnectionConfiguration configuration, JObject args, DeviceItem cpu, JObject report)
+            => PhysicalRoute(configuration, args, PhysicalConfiguredAddresses(cpu), "the selected CPU", report);
+
+        private static ConfigurationTargetInterface PhysicalRoute(ConnectionConfiguration configuration, JObject args, List<string> configured, string owner, JObject report)
         {
             string address = PhysicalAddress(args);
-            var configured = PhysicalConfiguredAddresses(cpu);
             report["configuredAddresses"] = new JArray(configured);
             if (!configured.Contains(address))
-                throw new BridgeException("TargetMismatch", "expectedAddress " + address + " is not an address this project configures for the selected CPU (" + string.Join(", ", configured) + "). Nothing went online.");
+                throw new BridgeException("TargetMismatch", "expectedAddress " + address + " is not an address this project configures for " + owner + " (" + string.Join(", ", configured) + "). Nothing went online.");
             var pc = PhysicalPcInterface(configuration, args, report);
             var targets = pc.TargetInterfaces.Take(17).ToArray();
             string wanted = args.Value<string>("targetInterface");
@@ -334,12 +348,12 @@ namespace TiaMcp.Openness.V21
                 if (provider.State != OnlineState.Offline) provider.GoOffline();
                 bool offline = provider.State == OnlineState.Offline;
                 cleanup.Add(new JObject { ["action"] = "goOffline", ["completed"] = offline, ["onlineState"] = provider.State.ToString() });
-                if (!offline && failure == null) return new BridgeException("PhysicalOnlineCleanupFailed", "The PLC connection did not reach Offline.");
+                if (!offline && failure == null) return new BridgeException("PhysicalOnlineCleanupFailed", "The online connection did not reach Offline.");
             }
             catch (Exception ex)
             {
                 cleanup.Add(new JObject { ["action"] = "goOffline", ["completed"] = false, ["exceptionType"] = ex.GetType().FullName });
-                if (failure == null) return new BridgeException("PhysicalOnlineCleanupFailed", "The PLC connection could not be taken offline.");
+                if (failure == null) return new BridgeException("PhysicalOnlineCleanupFailed", "The online connection could not be taken offline.");
             }
             return failure;
         }
@@ -349,10 +363,12 @@ namespace TiaMcp.Openness.V21
             var failure = challenges.Failure ?? ex as BridgeException ?? new BridgeException(code, ex.Message);
             report["failure"] = new JObject { ["code"] = failure.Code, ["message"] = failure.Message, ["stage"] = report["stage"]?.DeepClone() };
             if (!(ex is BridgeException)) report["failure"]["nativeException"] = NativeFailureText.Chain(ex);
+            string note = PhysicalDownloadRules.NoChallengeNote(report.Value<string>("stage"), challenges.Observed.Count);
+            if (note != null) { report["failure"]["onlineChallengeRaised"] = false; report["failure"]["note"] = note; }
             return failure;
         }
 
-        // Fails closed. A login or password challenge is never answered (there is no secure input route for a real PLC yet).
+        // Fails closed. A login or password challenge is never answered (there is no secure input route for a real PLC or drive).
         // TLS: Trusted only when exactly one certificate is offered and its SHA-256 equals trustedCertificateSha256, which the
         // user supplies after checking the PLC's certificate out of band; otherwise NonTrusted, with the observed public
         // certificate in the report so it can be checked.
@@ -360,8 +376,8 @@ namespace TiaMcp.Openness.V21
         {
             internal BridgeException Failure;
             internal readonly JArray Observed = new JArray();
-            private readonly string _pin;
-            internal PhysicalChallenges(string pin) { _pin = string.IsNullOrWhiteSpace(pin) ? null : pin.Trim().ToLowerInvariant(); }
+            private readonly string _pin, _target;
+            internal PhysicalChallenges(string pin, string target = "PLC") { _pin = string.IsNullOrWhiteSpace(pin) ? null : pin.Trim().ToLowerInvariant(); _target = target; }
 
             internal void Answer(OnlineConfiguration request)
             {
@@ -382,12 +398,12 @@ namespace TiaMcp.Openness.V21
                             entry["decision"] = "Trusted"; entry["tlsAuthentication"] = "userPinnedCertificate";
                             return;
                         }
-                        Failure = Failure ?? new BridgeException("PhysicalTlsUntrusted", "The PLC presented a TLS certificate that was not trusted. Check its SHA-256 (onlineChallenges.certificates) against the PLC, then pass it as trustedCertificateSha256.");
+                        Failure = Failure ?? new BridgeException("PhysicalTlsUntrusted", "The " + _target + " presented a TLS certificate that was not trusted. Check its SHA-256 (onlineChallenges.certificates) against the " + _target + ", then pass it as trustedCertificateSha256.");
                         return;
                     }
                 }
                 catch (Exception ex) { entry["exceptionType"] = ex.GetType().FullName; }
-                Failure = Failure ?? new BridgeException("PhysicalAuthenticationRequired", "The PLC requested " + type + ". Logins and passwords for real PLCs are not supported by this route; nothing was answered.");
+                Failure = Failure ?? new BridgeException("PhysicalAuthenticationRequired", "The " + _target + " requested " + type + ". Logins and passwords for real PLCs and drives are not supported by this route; nothing was answered.");
             }
         }
     }

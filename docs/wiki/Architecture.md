@@ -24,7 +24,7 @@ The engineering worker and its TIA connection are reused across tool calls. Star
 
 ## Changes are recoverable, not transactional
 
-Native changes follow **prepare → preview → checkpoint → apply → verify**. A change can partially fail across Siemens calls; recovery uses its checkpoint and journal. The public simulation workflow works only on adapter-owned simulator instances: it can download a changed program online, set virtual time and inject interrupts there, but it does not expose physical PLC download, force or CPU control.
+Native changes follow **prepare → preview → checkpoint → apply → verify**. A change can partially fail across Siemens calls; recovery uses its checkpoint and journal. The public simulation workflow works only on adapter-owned simulator instances: it can download a changed program online, set virtual time and inject interrupts there. Online access to real PLCs (compare, station upload, download) is a separate route outside this workflow, because a change needs an offline project: it is off unless the Host is started with `--physical-plc-online`, which the Host checks before any such call reaches the worker ([real PLCs](https://github.com/Sparkz400/TIA_MCP/blob/main/docs/reference/physical-plc-online.md)); online access to real drives likewise needs `--physical-drive-online` ([real drives](https://github.com/Sparkz400/TIA_MCP/blob/main/docs/reference/physical-drive-online.md)). Force and CPU mode control are not exposed.
 
 A requested compile runs before and after the mutation over the same scope, so
 findings that were already in the project, such as another device's errors, are

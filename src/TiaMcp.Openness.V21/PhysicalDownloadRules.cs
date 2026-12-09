@@ -30,6 +30,20 @@ namespace TiaMcp.Openness.V21
             }
         }
 
+        // Stages at which a real-target route has started to connect; a failure before them never reached the target.
+        private static readonly string[] ConnectingStages = { "goOnline", "compareToOnline", "stationUpload", "download" };
+
+        // Field finding of 20 November (docs/TODO.md, open; not reproduced on an owned PLC): a physical download failed after the
+        // TLS handshake without TIA raising TlsVerificationConfiguration, while the TIA Portal editor asked for the certificate. When
+        // a connection was attempted and no online challenge was observed, the refusal says so; trustedCertificateSha256 could then
+        // not take effect. Null when a challenge was observed or nothing connected.
+        internal static string NoChallengeNote(string stage, int observedChallenges) =>
+            observedChallenges == 0 && System.Array.IndexOf(ConnectingStages, stage) >= 0
+                ? "TIA raised no online challenge (no TLS certificate question) before this failure, so trustedCertificateSha256 could not take effect. " +
+                  "A field report of 20 November saw a physical download end this way although the TIA Portal editor asked for the certificate of the same PLC; " +
+                  "that finding is open and not reproduced on an owned PLC (docs/TODO.md). Check the connection to this device in the TIA Portal."
+                : null;
+
         internal static string Remedy(string refusal)
         {
             switch (refusal)

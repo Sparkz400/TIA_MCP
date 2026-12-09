@@ -13,7 +13,8 @@ Both entries use the same Core executor (`RoutineExecutor`) and return the same 
 The runner only orchestrates. It adds no change kind and no worker capability, and no step can get past a gate:
 
 - safety payloads still need `--enable-safety-changes` and `safetyAcknowledged`;
-- the online kinds still need `--physical-plc-online`.
+- online access to real PLCs (`plc_physical_*`) is no change kind, so no step reaches it, and the Host refuses those
+  operations without `--physical-plc-online` for the routine verb as for the MCP server.
 
 ## The routine file
 
