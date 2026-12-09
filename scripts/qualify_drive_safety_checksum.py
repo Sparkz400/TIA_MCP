@@ -23,6 +23,7 @@ can enable Safety Integrated offline, then recalculates again.
 from __future__ import annotations
 
 import argparse
+import json
 import os
 from pathlib import Path
 import time
@@ -49,8 +50,14 @@ LIMITATIONS = [
 ]
 
 
+def selected(h):
+    """The families this run adds (--families splits the qualification over shorter runs)."""
+    return [f for f in ENTRIES if not h.args.families or f in h.args.families]
+
+
 def add_drives(h):
-    for family, (text, identifier) in ENTRIES.items():
+    for family in selected(h):
+        text, identifier = ENTRIES[family]
         found = [e for e in h.tool("hardware_catalog_search", {"filter": text, "maxItems": 400})["entries"] if e.get("typeIdentifier") == identifier]
         require(found, "The installed catalog lacks " + identifier)
         device = "Drv" + family
@@ -59,13 +66,13 @@ def add_drives(h):
     error, observed = outcome(h, "drive_observe", {"maxItems": 2000, "parameterNumbers": [1]})
     require(error is None, "drive_observe failed: %s" % error)
     refs = {}
-    for family in ENTRIES:
+    for family in selected(h):
         rows = [(d, o) for d in observed["drives"] if "/devices/Drv%s/" % family in d["hardwarePath"] + "/" for o in d["driveObjects"]]
         require(rows, "drive_observe lists no drive object of the %s" % family)
         drive, obj = rows[0]
         refs[family] = {"hardwarePath": drive["hardwarePath"], **handle(obj)}
     h.report["driveObjects"] = refs
-    h.report["catalogEntries"] = {family: identifier for family, (_, identifier) in ENTRIES.items()}
+    h.report["catalogEntries"] = {family: ENTRIES[family][1] for family in selected(h)}
     return refs
 
 
@@ -100,6 +107,10 @@ def capture(h, refs, label, texts=False):
 
 
 def first_capture(h, refs):
+    if h.args.listed_from:
+        # The listed numbers of an earlier full read: skips asking for every absent number of p/r 9300..10999.
+        LISTED[:] = json.loads(h.args.listed_from.read_text(encoding="utf-8"))["listedSafetyNumbers"]
+        h.report["listedSafetyNumbersFrom"] = h.args.listed_from.parent.name
     values = capture(h, refs, "after the drives were added", texts=True)
     LISTED[:] = sorted({int(name[1:].split("[")[0]) for rows in values.values() for name in rows if name[1:].split("[")[0].isdigit()})
     h.report["listedSafetyNumbers"] = LISTED
@@ -189,18 +200,24 @@ def apply_case(h, refs, label, payload):
 def refusals(h, refs):
     # The G120C PN answers SafetyCommissioning with an object, and reading it twice preceded the end of the owned TIA process
     # (runs sc_b12204d1, sc_dd2bf918); the worker now reads it only where FunctionInUse marks a third-generation drive object.
-    g120c, s120, s210, g220 = refs["G120C"], refs["S120"], refs["S210"], refs["G220"]
-    h.refuse("refuse G120C PN as not third-generation", KIND, g120c, "UnsupportedCapability", "not a third-generation", project=False)
-    h.refuse("refuse the S120 Integrated as not third-generation", KIND, s120, "UnsupportedCapability", "not a third-generation", project=False)
-    h.refuse("refuse an empty selection without emptyAcknowledged", KIND, {"items": [g120c, s120]}, "UnsupportedCapability", "emptyAcknowledged", project=False)
-    h.refuse("refuse the same drive object twice", KIND, {"items": [s210, s210]}, "InvalidRequest", "the same drive object", project=False)
-    h.refuse("refuse an unknown drive object", KIND, {"hardwarePath": s210["hardwarePath"], "driveObjectIndex" if "driveObjectIndex" in s210 else "driveObjectNumber": 99},
+    if "G120C" in refs:
+        h.refuse("refuse G120C PN as not third-generation", KIND, refs["G120C"], "UnsupportedCapability", "not a third-generation", project=False)
+    if "S120" in refs:
+        h.refuse("refuse the S120 Integrated as not third-generation", KIND, refs["S120"], "UnsupportedCapability", "not a third-generation", project=False)
+    ineligible = [refs[f] for f in ("G120C", "S120") if f in refs]
+    if ineligible:
+        h.refuse("refuse an empty selection without emptyAcknowledged", KIND, {"items": ineligible}, "UnsupportedCapability", "emptyAcknowledged", project=False)
+    third = next((refs[f] for f in ("S210", "G220", "S200", "S220") if f in refs), None)
+    if third is None:
+        return
+    h.refuse("refuse the same drive object twice", KIND, {"items": [third, third]}, "InvalidRequest", "the same drive object", project=False)
+    h.refuse("refuse an unknown drive object", KIND, {"hardwarePath": third["hardwarePath"], "driveObjectIndex" if "driveObjectIndex" in third else "driveObjectNumber": 99},
              "DriveObjectNotFound", project=False)
-    h.refuse("refuse an unknown hardware path", KIND, {"hardwarePath": s210["hardwarePath"] + "Missing", "driveObjectNumber": 1}, "HardwareNotFound", project=False)
-    h.refuse("refuse a parameter list", KIND, {**g220, "parameters": ["p9601"]}, "InvalidRequest", "unknown fields", project=False)
+    h.refuse("refuse an unknown hardware path", KIND, {"hardwarePath": third["hardwarePath"] + "Missing", "driveObjectNumber": 1}, "HardwareNotFound", project=False)
+    h.refuse("refuse a parameter list", KIND, {**third, "parameters": ["p9601"]}, "InvalidRequest", "unknown fields", project=False)
 
     def compile_refused():
-        prepared = h.tool("change_prepare", {"kind": KIND, "payload": s210})
+        prepared = h.tool("change_prepare", {"kind": KIND, "payload": third})
         error = h.call_error("change_apply", apply_args(prepared, compile=True))
         require(error.get("code") == "InvalidRequest" and "compile=false" in (error.get("message") or ""), "compile=true: %s" % error)
         status = h.tool("change_status", {"changeId": prepared["changeId"]})
@@ -222,7 +239,7 @@ def families(h, refs):
 
 def empty_selection(h, refs):
     def run():
-        prepared = h.tool("change_prepare", {"kind": KIND, "payload": {"items": [refs["G120C"], refs["S120"]], "emptyAcknowledged": True}})
+        prepared = h.tool("change_prepare", {"kind": KIND, "payload": {"items": [refs[f] for f in ("G120C", "S120") if f in refs], "emptyAcknowledged": True}})
         plan = prepared["preview"]["safetyChecksum"]
         require(plan["eligibleCount"] == 0 and not any(r["eligible"] for r in plan["rows"]), "Empty plan: %s" % plan)
         h.report["mutations"].append({"kind": KIND, "changeId": prepared["changeId"], "previewHash": prepared["previewHash"], "state": "dispatching"})
@@ -274,8 +291,9 @@ def body(h):
         h.report["finalSafetyParameters"] = capture(h, refs, "at the end")
         return
     if len(eligible) >= 2:
-        h.report["batch"] = apply_case(h, refs, "recalculate a batch with an ineligible row", {"items": [refs[f] for f in eligible[:2]] + [refs["S120"]]})
-    empty_selection(h, refs)
+        h.report["batch"] = apply_case(h, refs, "recalculate a batch with an ineligible row", {"items": [refs[f] for f in eligible[:2]] + [refs[f] for f in ("S120",) if f in refs]})
+    if "G120C" in refs or "S120" in refs:
+        empty_selection(h, refs)
     if "G220" in eligible:
         stale(h, refs)
     h.report["finalSafetyParameters"] = capture(h, refs, "at the end")
@@ -307,7 +325,7 @@ def body_qualification(h):
     h.report["interruption"] = h.stage("an interruption after the checkpoint leaves a restorable change", interrupted)
     fixture = os.environ.get("TIAMCP_SAFETY_CHECKSUM_FIXTURE", "")
     h.report["fixture"] = {}
-    for fam in [f for f in ("G220", "S210", "S200", "S220") if "/devices/Drv%s/" % f in fixture]:
+    for fam in [f for f in ("G220", "S210", "S200", "S220") if "/devices/Drv%s/" % f in fixture and f in refs]:
         def configured(fam=fam):
             before = h.report["initialSafetyParameters"][fam]
             error, prepared = preview(h, refs[fam])
@@ -332,6 +350,8 @@ if __name__ == "__main__":
     parser.add_argument("--run-native", action="store_true")
     parser.add_argument("--skip-standard", action="store_true", help="Run only run B")
     parser.add_argument("--apply", type=lambda text: text.split(","), help="Run A applies only these families (comma-separated; none for no family apply)")
+    parser.add_argument("--families", type=lambda text: text.split(","), help="Add only these families (comma-separated)")
+    parser.add_argument("--listed-from", type=Path, help="A qualification.json whose listedSafetyNumbers the first read uses")
     parser.add_argument("--no-extras", action="store_true", help="Run A skips the batch, empty-selection and stale cases")
     parser.add_argument("--fixture", default="p9604=1", help="The parameter assignment run B writes (qualification build only); p9604 is SI Freigabe on third-generation drives")
     args = parser.parse_args()
