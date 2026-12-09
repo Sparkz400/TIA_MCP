@@ -1,0 +1,103 @@
+{
+  "schemaVersion": "drive-parameter-import-preview.v1",
+  "source": {
+    "artifactRef": "upload:golden",
+    "fileName": "user-defined-list-two-drive-objects.json",
+    "sha256": "68460b9102a8006d69bd4c10f98c1f92b3854fa15c3dae7bc70c05c3325641b7",
+    "bytes": 992
+  },
+  "format": "userDefinedListJson",
+  "encoding": "utf-8",
+  "separator": null,
+  "zipEntry": null,
+  "starterMarker": null,
+  "metadata": {
+    "deviceType": "SINAMICS S120",
+    "firmwareVersion": "5.2",
+    "doClass": "CU_S120",
+    "note": "File metadata is supplied text, never drive identity; a target pre-check compares it as a warning only."
+  },
+  "axes": [
+    {
+      "name": "SERVO_02",
+      "kind": "driveObject",
+      "column": "DoName",
+      "unitColumn": null
+    },
+    {
+      "name": "SERVO_03",
+      "kind": "driveObject",
+      "column": "DoName",
+      "unitColumn": null
+    }
+  ],
+  "selectedAxis": {
+    "name": "SERVO_03",
+    "kind": "driveObject",
+    "column": "DoName",
+    "unitColumn": null
+  },
+  "summary": {
+    "dataRows": 3,
+    "importedRows": 2,
+    "skippedRows": 1,
+    "blankLines": 0,
+    "skipCategories": {
+      "outsideSelectedAxis": 1
+    },
+    "maxBytes": 8388608,
+    "maxRows": 100000
+  },
+  "truncated": false,
+  "truncatedAtRow": null,
+  "digest": "aabfa04b02bd8f829242d001d2ff7ad806a17c279d118631f7555e0f0604aeaa",
+  "offset": 0,
+  "maxItems": 500,
+  "totalRows": 2,
+  "totalSkipped": 1,
+  "nextOffset": null,
+  "rows": [
+    {
+      "name": "p1120[0]",
+      "number": 1120,
+      "index": 0,
+      "bit": null,
+      "value": "4",
+      "valueKind": "integer",
+      "rawValue": "4",
+      "normalization": null,
+      "sourceRow": 2,
+      "sourceColumn": "UserDefinedLists[1].Body[0].UserDefinedValue",
+      "unit": null,
+      "axis": "SERVO_03"
+    },
+    {
+      "name": "p1121[0]",
+      "number": 1121,
+      "index": 0,
+      "bit": null,
+      "value": "5.25",
+      "valueKind": "decimal",
+      "rawValue": "5.25",
+      "normalization": null,
+      "sourceRow": 3,
+      "sourceColumn": "UserDefinedLists[1].Body[1].UserDefinedValue",
+      "unit": null,
+      "axis": "SERVO_03"
+    }
+  ],
+  "skipped": [
+    {
+      "row": 1,
+      "category": "outsideSelectedAxis",
+      "detail": "p1120[0] belongs to drive object \u0027SERVO_02\u0027, not the selected \u0027SERVO_03\u0027.",
+      "name": "p1120[0]",
+      "column": "UserDefinedLists[0].Body[0]",
+      "value": "3"
+    }
+  ],
+  "warnings": [],
+  "nativeWrite": false,
+  "valuesValidated": false,
+  "note": "Parsing is not validation and not a native write. Values are file text; only a target pre-check reads the drive, and only change_prepare/change_apply of drive_parameter_set writes."
+}

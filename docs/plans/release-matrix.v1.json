@@ -4,7 +4,7 @@
   "frozenFrom": {
     "catalog": "contracts/feature-catalog.v1.json",
     "catalogVersion": "0.5.5",
-    "catalogSha256": "6438f2fcbf5c269a39389f726024967b96c9d98bb3988a47753b8b549eb4f140",
+    "catalogSha256": "51bac8467ca0c47c0e3e16e498f468fc40d2bfe4709b3d05e066160323425a9c",
     "ledger": "docs/plans/release-obligations-20261015.json",
     "ledgerSha256": "5ad6d7bbf56bafce83a0016aaa5e48d0fda369dce536f7e1d1c7ec696ba1146d"
   },
@@ -12,19 +12,19 @@
     21
   ],
   "summary": {
-    "features": 503,
+    "features": 520,
     "support": {
       "descoped": 1,
-      "limited": 347,
-      "shipped": 116,
+      "limited": 360,
+      "shipped": 119,
       "unavailable_target": 12,
-      "unqualified": 27
+      "unqualified": 28
     },
     "cells": {
       "blocked": 72,
-      "bound": 2105,
+      "bound": 2172,
       "descoped": 3,
-      "open": 87
+      "open": 91
     },
     "openCellsByOwner": {
       "D06": {
@@ -37,7 +37,7 @@
       },
       "D10": {
         "role": "Drives",
-        "open": 6
+        "open": 10
       },
       "D12": {
         "role": "Security and web",
@@ -661,6 +661,82 @@
           "status": "bound",
           "evidenceIds": [
             "local.platform.lifecycle.20261126"
+          ]
+        }
+      ]
+    },
+    {
+      "featureId": "routine_run",
+      "domain": "changes",
+      "mcpTools": [
+        "routine_run"
+      ],
+      "changeKind": null,
+      "support": "shipped",
+      "owners": [
+        "F03"
+      ],
+      "evidenceIds": [
+        "local.routine.20261208"
+      ],
+      "cells": [
+        {
+          "gate": "AC-identity",
+          "status": "bound",
+          "evidenceIds": [
+            "local.routine.20261208"
+          ]
+        },
+        {
+          "gate": "AC-preview",
+          "status": "bound",
+          "evidenceIds": [
+            "local.routine.20261208"
+          ]
+        },
+        {
+          "gate": "AC-recovery",
+          "status": "bound",
+          "evidenceIds": [
+            "local.routine.20261208"
+          ]
+        },
+        {
+          "gate": "AC-evidence",
+          "status": "bound",
+          "evidenceIds": [
+            "local.routine.20261208"
+          ]
+        }
+      ]
+    },
+    {
+      "featureId": "routine_status",
+      "domain": "changes",
+      "mcpTools": [
+        "routine_status"
+      ],
+      "changeKind": null,
+      "support": "shipped",
+      "owners": [
+        "F03"
+      ],
+      "evidenceIds": [
+        "local.routine.20261208"
+      ],
+      "cells": [
+        {
+          "gate": "AC-recovery",
+          "status": "bound",
+          "evidenceIds": [
+            "local.routine.20261208"
+          ]
+        },
+        {
+          "gate": "AC-evidence",
+          "status": "bound",
+          "evidenceIds": [
+            "local.routine.20261208"
           ]
         }
       ]
@@ -1737,6 +1813,44 @@
           "status": "bound",
           "evidenceIds": [
             "local.technology_changes.20261028"
+          ]
+        }
+      ]
+    },
+    {
+      "featureId": "technology_connection_catalog",
+      "domain": "technology",
+      "mcpTools": [
+        "technology_connection_catalog"
+      ],
+      "changeKind": null,
+      "support": "shipped",
+      "owners": [
+        "D13"
+      ],
+      "evidenceIds": [
+        "local.technology.connections.20261208"
+      ],
+      "cells": [
+        {
+          "gate": "AC-identity",
+          "status": "bound",
+          "evidenceIds": [
+            "local.technology.connections.20261208"
+          ]
+        },
+        {
+          "gate": "AC-completeness",
+          "status": "bound",
+          "evidenceIds": [
+            "local.technology.connections.20261208"
+          ]
+        },
+        {
+          "gate": "AC-evidence",
+          "status": "bound",
+          "evidenceIds": [
+            "local.technology.connections.20261208"
           ]
         }
       ]
@@ -4993,6 +5107,69 @@
       ]
     },
     {
+      "featureId": "change.hardware_copy_device",
+      "domain": "drives",
+      "mcpTools": [
+        "change_prepare",
+        "change_apply",
+        "change_status",
+        "change_restore"
+      ],
+      "changeKind": "hardware_copy_device",
+      "support": "limited",
+      "owners": [
+        "D10",
+        "X10"
+      ],
+      "evidenceIds": [
+        "local.drives.device-copy.20261208"
+      ],
+      "cells": [
+        {
+          "gate": "AC-identity",
+          "status": "bound",
+          "evidenceIds": [
+            "local.drives.device-copy.20261208"
+          ]
+        },
+        {
+          "gate": "AC-preserve",
+          "status": "bound",
+          "evidenceIds": [
+            "local.drives.device-copy.20261208"
+          ]
+        },
+        {
+          "gate": "AC-preview",
+          "status": "bound",
+          "evidenceIds": [
+            "local.drives.device-copy.20261208"
+          ]
+        },
+        {
+          "gate": "AC-native",
+          "status": "bound",
+          "evidenceIds": [
+            "local.drives.device-copy.20261208"
+          ]
+        },
+        {
+          "gate": "AC-recovery",
+          "status": "bound",
+          "evidenceIds": [
+            "local.drives.device-copy.20261208"
+          ]
+        },
+        {
+          "gate": "AC-evidence",
+          "status": "bound",
+          "evidenceIds": [
+            "local.drives.device-copy.20261208"
+          ]
+        }
+      ]
+    },
+    {
       "featureId": "change.hardware_plug",
       "domain": "hardware",
       "mcpTools": [
@@ -5578,7 +5755,8 @@
         "local.technology_changes.20261028",
         "local.composite_rebind.20261028",
         "local.technology.motion_connections.20261030",
-        "local.technology.drive_telegram.20261108"
+        "local.technology.drive_telegram.20261108",
+        "local.technology.connections.20261208"
       ],
       "cells": [
         {
@@ -5588,7 +5766,8 @@
             "local.technology_changes.20261028",
             "local.composite_rebind.20261028",
             "local.technology.motion_connections.20261030",
-            "local.technology.drive_telegram.20261108"
+            "local.technology.drive_telegram.20261108",
+            "local.technology.connections.20261208"
           ]
         },
         {
@@ -5598,7 +5777,8 @@
             "local.technology_changes.20261028",
             "local.composite_rebind.20261028",
             "local.technology.motion_connections.20261030",
-            "local.technology.drive_telegram.20261108"
+            "local.technology.drive_telegram.20261108",
+            "local.technology.connections.20261208"
           ]
         },
         {
@@ -5608,7 +5788,8 @@
             "local.technology_changes.20261028",
             "local.composite_rebind.20261028",
             "local.technology.motion_connections.20261030",
-            "local.technology.drive_telegram.20261108"
+            "local.technology.drive_telegram.20261108",
+            "local.technology.connections.20261208"
           ]
         },
         {
@@ -5618,7 +5799,8 @@
             "local.technology_changes.20261028",
             "local.composite_rebind.20261028",
             "local.technology.motion_connections.20261030",
-            "local.technology.drive_telegram.20261108"
+            "local.technology.drive_telegram.20261108",
+            "local.technology.connections.20261208"
           ]
         },
         {
@@ -5628,7 +5810,8 @@
             "local.technology_changes.20261028",
             "local.composite_rebind.20261028",
             "local.technology.motion_connections.20261030",
-            "local.technology.drive_telegram.20261108"
+            "local.technology.drive_telegram.20261108",
+            "local.technology.connections.20261208"
           ]
         },
         {
@@ -5638,7 +5821,8 @@
             "local.technology_changes.20261028",
             "local.composite_rebind.20261028",
             "local.technology.motion_connections.20261030",
-            "local.technology.drive_telegram.20261108"
+            "local.technology.drive_telegram.20261108",
+            "local.technology.connections.20261208"
           ]
         }
       ]
@@ -5770,6 +5954,68 @@
           "status": "bound",
           "evidenceIds": [
             "local.technology_changes.20261028"
+          ]
+        }
+      ]
+    },
+    {
+      "featureId": "change.to_copy",
+      "domain": "technology",
+      "mcpTools": [
+        "change_prepare",
+        "change_apply",
+        "change_status",
+        "change_restore"
+      ],
+      "changeKind": "to_copy",
+      "support": "limited",
+      "owners": [
+        "D13"
+      ],
+      "evidenceIds": [
+        "local.technology.copy.20261208"
+      ],
+      "cells": [
+        {
+          "gate": "AC-identity",
+          "status": "bound",
+          "evidenceIds": [
+            "local.technology.copy.20261208"
+          ]
+        },
+        {
+          "gate": "AC-preserve",
+          "status": "bound",
+          "evidenceIds": [
+            "local.technology.copy.20261208"
+          ]
+        },
+        {
+          "gate": "AC-preview",
+          "status": "bound",
+          "evidenceIds": [
+            "local.technology.copy.20261208"
+          ]
+        },
+        {
+          "gate": "AC-native",
+          "status": "bound",
+          "evidenceIds": [
+            "local.technology.copy.20261208"
+          ]
+        },
+        {
+          "gate": "AC-recovery",
+          "status": "bound",
+          "evidenceIds": [
+            "local.technology.copy.20261208"
+          ]
+        },
+        {
+          "gate": "AC-evidence",
+          "status": "bound",
+          "evidenceIds": [
+            "local.technology.copy.20261208"
           ]
         }
       ]
@@ -26159,6 +26405,255 @@
       ]
     },
     {
+      "featureId": "change.drive_activation_set",
+      "domain": "drives",
+      "mcpTools": [
+        "change_prepare",
+        "change_apply",
+        "change_status",
+        "change_restore"
+      ],
+      "changeKind": "drive_activation_set",
+      "support": "limited",
+      "owners": [
+        "D10"
+      ],
+      "evidenceIds": [
+        "local.drives.activation.20261208"
+      ],
+      "cells": [
+        {
+          "gate": "AC-identity",
+          "status": "bound",
+          "evidenceIds": [
+            "local.drives.activation.20261208"
+          ]
+        },
+        {
+          "gate": "AC-preserve",
+          "status": "bound",
+          "evidenceIds": [
+            "local.drives.activation.20261208"
+          ]
+        },
+        {
+          "gate": "AC-preview",
+          "status": "bound",
+          "evidenceIds": [
+            "local.drives.activation.20261208"
+          ]
+        },
+        {
+          "gate": "AC-native",
+          "status": "bound",
+          "evidenceIds": [
+            "local.drives.activation.20261208"
+          ]
+        },
+        {
+          "gate": "AC-recovery",
+          "status": "bound",
+          "evidenceIds": [
+            "local.drives.activation.20261208"
+          ]
+        },
+        {
+          "gate": "AC-evidence",
+          "status": "bound",
+          "evidenceIds": [
+            "local.drives.activation.20261208"
+          ]
+        }
+      ]
+    },
+    {
+      "featureId": "change.drive_function_in_use_set",
+      "domain": "drives",
+      "mcpTools": [
+        "change_prepare",
+        "change_apply",
+        "change_status",
+        "change_restore"
+      ],
+      "changeKind": "drive_function_in_use_set",
+      "support": "limited",
+      "owners": [
+        "D10"
+      ],
+      "evidenceIds": [
+        "local.drives.activation.20261208"
+      ],
+      "cells": [
+        {
+          "gate": "AC-identity",
+          "status": "bound",
+          "evidenceIds": [
+            "local.drives.activation.20261208"
+          ]
+        },
+        {
+          "gate": "AC-preserve",
+          "status": "bound",
+          "evidenceIds": [
+            "local.drives.activation.20261208"
+          ]
+        },
+        {
+          "gate": "AC-preview",
+          "status": "bound",
+          "evidenceIds": [
+            "local.drives.activation.20261208"
+          ]
+        },
+        {
+          "gate": "AC-native",
+          "status": "bound",
+          "evidenceIds": [
+            "local.drives.activation.20261208"
+          ]
+        },
+        {
+          "gate": "AC-recovery",
+          "status": "bound",
+          "evidenceIds": [
+            "local.drives.activation.20261208"
+          ]
+        },
+        {
+          "gate": "AC-evidence",
+          "status": "bound",
+          "evidenceIds": [
+            "local.drives.activation.20261208"
+          ]
+        }
+      ]
+    },
+    {
+      "featureId": "change.drive_parameter_connect",
+      "domain": "drives",
+      "mcpTools": [
+        "change_prepare",
+        "change_apply",
+        "change_status",
+        "change_restore"
+      ],
+      "changeKind": "drive_parameter_connect",
+      "support": "limited",
+      "owners": [
+        "D10"
+      ],
+      "evidenceIds": [
+        "local.drives.bico.20261208"
+      ],
+      "cells": [
+        {
+          "gate": "AC-identity",
+          "status": "bound",
+          "evidenceIds": [
+            "local.drives.bico.20261208"
+          ]
+        },
+        {
+          "gate": "AC-preserve",
+          "status": "bound",
+          "evidenceIds": [
+            "local.drives.bico.20261208"
+          ]
+        },
+        {
+          "gate": "AC-preview",
+          "status": "bound",
+          "evidenceIds": [
+            "local.drives.bico.20261208"
+          ]
+        },
+        {
+          "gate": "AC-native",
+          "status": "bound",
+          "evidenceIds": [
+            "local.drives.bico.20261208"
+          ]
+        },
+        {
+          "gate": "AC-recovery",
+          "status": "bound",
+          "evidenceIds": [
+            "local.drives.bico.20261208"
+          ]
+        },
+        {
+          "gate": "AC-evidence",
+          "status": "bound",
+          "evidenceIds": [
+            "local.drives.bico.20261208"
+          ]
+        }
+      ]
+    },
+    {
+      "featureId": "change.drive_safety_checksum_recalculate",
+      "domain": "drives",
+      "mcpTools": [
+        "change_prepare",
+        "change_apply",
+        "change_status",
+        "change_restore"
+      ],
+      "changeKind": "drive_safety_checksum_recalculate",
+      "support": "limited",
+      "owners": [
+        "D10",
+        "D14"
+      ],
+      "evidenceIds": [
+        "local.drives.safety-checksum.20261208"
+      ],
+      "cells": [
+        {
+          "gate": "AC-identity",
+          "status": "bound",
+          "evidenceIds": [
+            "local.drives.safety-checksum.20261208"
+          ]
+        },
+        {
+          "gate": "AC-preserve",
+          "status": "bound",
+          "evidenceIds": [
+            "local.drives.safety-checksum.20261208"
+          ]
+        },
+        {
+          "gate": "AC-preview",
+          "status": "bound",
+          "evidenceIds": [
+            "local.drives.safety-checksum.20261208"
+          ]
+        },
+        {
+          "gate": "AC-native",
+          "status": "bound",
+          "evidenceIds": [
+            "local.drives.safety-checksum.20261208"
+          ]
+        },
+        {
+          "gate": "AC-recovery",
+          "status": "bound",
+          "evidenceIds": [
+            "local.drives.safety-checksum.20261208"
+          ]
+        },
+        {
+          "gate": "AC-evidence",
+          "status": "bound",
+          "evidenceIds": [
+            "local.drives.safety-checksum.20261208"
+          ]
+        }
+      ]
+    },
+    {
       "featureId": "change.drive_telegram_set",
       "domain": "drives",
       "mcpTools": [
@@ -26349,6 +26844,86 @@
           "evidenceIds": [
             "local.drives.servo-calls.20261107"
           ]
+        }
+      ]
+    },
+    {
+      "featureId": "drive_parameter_import_preview",
+      "domain": "drives",
+      "mcpTools": [
+        "drive_parameter_import_preview"
+      ],
+      "changeKind": null,
+      "support": "limited",
+      "owners": [
+        "D10"
+      ],
+      "evidenceIds": [
+        "local.drives.import.20261208"
+      ],
+      "cells": [
+        {
+          "gate": "AC-identity",
+          "status": "bound",
+          "evidenceIds": [
+            "local.drives.import.20261208"
+          ]
+        },
+        {
+          "gate": "AC-completeness",
+          "status": "bound",
+          "evidenceIds": [
+            "local.drives.import.20261208"
+          ]
+        },
+        {
+          "gate": "AC-preview",
+          "status": "bound",
+          "evidenceIds": [
+            "local.drives.import.20261208"
+          ]
+        },
+        {
+          "gate": "AC-evidence",
+          "status": "bound",
+          "evidenceIds": [
+            "local.drives.import.20261208"
+          ]
+        }
+      ]
+    },
+    {
+      "featureId": "drive.parameter_import",
+      "domain": "drives",
+      "mcpTools": [
+        "drive_parameter_import_preview"
+      ],
+      "changeKind": null,
+      "support": "unqualified",
+      "owners": [
+        "D10"
+      ],
+      "evidenceIds": [],
+      "cells": [
+        {
+          "gate": "AC-identity",
+          "status": "open",
+          "evidenceIds": []
+        },
+        {
+          "gate": "AC-completeness",
+          "status": "open",
+          "evidenceIds": []
+        },
+        {
+          "gate": "AC-preview",
+          "status": "open",
+          "evidenceIds": []
+        },
+        {
+          "gate": "AC-evidence",
+          "status": "open",
+          "evidenceIds": []
         }
       ]
     },
@@ -28470,6 +29045,240 @@
           "evidenceIds": []
         }
       ]
+    },
+    {
+      "featureId": "openness_installations",
+      "domain": "catalog",
+      "mcpTools": [
+        "openness_installations"
+      ],
+      "changeKind": null,
+      "support": "limited",
+      "owners": [
+        "L06"
+      ],
+      "evidenceIds": [
+        "local.hostonly.openness-installations.20261208"
+      ],
+      "cells": [
+        {
+          "gate": "AC-identity",
+          "status": "bound",
+          "evidenceIds": [
+            "local.hostonly.openness-installations.20261208"
+          ]
+        },
+        {
+          "gate": "AC-completeness",
+          "status": "bound",
+          "evidenceIds": [
+            "local.hostonly.openness-installations.20261208"
+          ]
+        },
+        {
+          "gate": "AC-evidence",
+          "status": "bound",
+          "evidenceIds": [
+            "local.hostonly.openness-installations.20261208"
+          ]
+        }
+      ]
+    },
+    {
+      "featureId": "object_schema",
+      "domain": "inspection",
+      "mcpTools": [
+        "object_schema"
+      ],
+      "changeKind": null,
+      "support": "limited",
+      "owners": [
+        "F01",
+        "F02"
+      ],
+      "evidenceIds": [
+        "local.object_schema.native.20261208"
+      ],
+      "cells": [
+        {
+          "gate": "AC-identity",
+          "status": "bound",
+          "evidenceIds": [
+            "local.object_schema.native.20261208"
+          ]
+        },
+        {
+          "gate": "AC-completeness",
+          "status": "bound",
+          "evidenceIds": [
+            "local.object_schema.native.20261208"
+          ]
+        },
+        {
+          "gate": "AC-evidence",
+          "status": "bound",
+          "evidenceIds": [
+            "local.object_schema.native.20261208"
+          ]
+        }
+      ]
+    },
+    {
+      "featureId": "object_service_probe",
+      "domain": "inspection",
+      "mcpTools": [
+        "object_service_probe"
+      ],
+      "changeKind": null,
+      "support": "limited",
+      "owners": [
+        "F01",
+        "F02"
+      ],
+      "evidenceIds": [
+        "local.object_schema.native.20261208"
+      ],
+      "cells": [
+        {
+          "gate": "AC-identity",
+          "status": "bound",
+          "evidenceIds": [
+            "local.object_schema.native.20261208"
+          ]
+        },
+        {
+          "gate": "AC-completeness",
+          "status": "bound",
+          "evidenceIds": [
+            "local.object_schema.native.20261208"
+          ]
+        },
+        {
+          "gate": "AC-evidence",
+          "status": "bound",
+          "evidenceIds": [
+            "local.object_schema.native.20261208"
+          ]
+        }
+      ]
+    },
+    {
+      "featureId": "valid_types",
+      "domain": "inspection",
+      "mcpTools": [
+        "valid_types"
+      ],
+      "changeKind": null,
+      "support": "limited",
+      "owners": [
+        "F01",
+        "F02"
+      ],
+      "evidenceIds": [
+        "local.object_schema.native.20261208"
+      ],
+      "cells": [
+        {
+          "gate": "AC-identity",
+          "status": "bound",
+          "evidenceIds": [
+            "local.object_schema.native.20261208"
+          ]
+        },
+        {
+          "gate": "AC-completeness",
+          "status": "bound",
+          "evidenceIds": [
+            "local.object_schema.native.20261208"
+          ]
+        },
+        {
+          "gate": "AC-evidence",
+          "status": "bound",
+          "evidenceIds": [
+            "local.object_schema.native.20261208"
+          ]
+        }
+      ]
+    },
+    {
+      "featureId": "library_compare_sweep",
+      "domain": "libraries",
+      "mcpTools": [
+        "library_compare_sweep"
+      ],
+      "changeKind": null,
+      "support": "limited",
+      "owners": [
+        "X02",
+        "L02"
+      ],
+      "evidenceIds": [
+        "local.library.compare-sweep.20261208"
+      ],
+      "cells": [
+        {
+          "gate": "AC-identity",
+          "status": "bound",
+          "evidenceIds": [
+            "local.library.compare-sweep.20261208"
+          ]
+        },
+        {
+          "gate": "AC-completeness",
+          "status": "bound",
+          "evidenceIds": [
+            "local.library.compare-sweep.20261208"
+          ]
+        },
+        {
+          "gate": "AC-evidence",
+          "status": "bound",
+          "evidenceIds": [
+            "local.library.compare-sweep.20261208"
+          ]
+        }
+      ]
+    },
+    {
+      "featureId": "project_estate_inventory",
+      "domain": "inspection",
+      "mcpTools": [
+        "project_estate_inventory"
+      ],
+      "changeKind": null,
+      "support": "limited",
+      "owners": [
+        "X01",
+        "X10",
+        "D10"
+      ],
+      "evidenceIds": [
+        "local.project.estate-inventory.20261208"
+      ],
+      "cells": [
+        {
+          "gate": "AC-identity",
+          "status": "bound",
+          "evidenceIds": [
+            "local.project.estate-inventory.20261208"
+          ]
+        },
+        {
+          "gate": "AC-completeness",
+          "status": "bound",
+          "evidenceIds": [
+            "local.project.estate-inventory.20261208"
+          ]
+        },
+        {
+          "gate": "AC-evidence",
+          "status": "bound",
+          "evidenceIds": [
+            "local.project.estate-inventory.20261208"
+          ]
+        }
+      ]
     }
   ],
   "evidence": [
@@ -28895,6 +29704,51 @@
       "notRetained": []
     },
     {
+      "id": "local.drives.activation.20261208",
+      "status": "passed",
+      "profile": {
+        "tiaVersion": 21
+      },
+      "sourceCommit": "8f528105cf29d2670cf9bd4adc6685d914c8563e",
+      "retained": [
+        {
+          "path": "evidence/local.drives.activation.20261208.json",
+          "sha256": "ce3204369593c4cdd2c22bf8c6fcac3cac3798b3c86c31cfb8c0cefcf962206a"
+        }
+      ],
+      "notRetained": []
+    },
+    {
+      "id": "local.drives.bico.20261208",
+      "status": "passed",
+      "profile": {
+        "tiaVersion": 21
+      },
+      "sourceCommit": "daf14ceb4be7551f12e9b3f1ac8eb7da6386f4ac",
+      "retained": [
+        {
+          "path": "evidence/local.drives.bico.20261208.json",
+          "sha256": "427305f923555e6b3db73e99c1b296fa6aee6f1f512bda0ea0604b0c7c57c105"
+        }
+      ],
+      "notRetained": []
+    },
+    {
+      "id": "local.drives.device-copy.20261208",
+      "status": "passed",
+      "profile": {
+        "tiaVersion": 21
+      },
+      "sourceCommit": "2c5029d7971a7d1eadaa5ec1228be869e0bd4dc8",
+      "retained": [
+        {
+          "path": "evidence/local.drives.device-copy.20261208.json",
+          "sha256": "f9caf283974a86e759d93c799bf4098b35181c5889ade3f9c4081df23cbd48d5"
+        }
+      ],
+      "notRetained": []
+    },
+    {
       "id": "local.drives.encoder-boundary.20261108",
       "status": "passed",
       "profile": {
@@ -28905,6 +29759,21 @@
         {
           "path": "evidence/local.drives.encoder-boundary.20261108.json",
           "sha256": "2364c0c5c34146a9e4eb3c990b0afbb0b2d74da77c7f8f13501ab23337f38799"
+        }
+      ],
+      "notRetained": []
+    },
+    {
+      "id": "local.drives.import.20261208",
+      "status": "passed",
+      "profile": {
+        "tiaVersion": 21
+      },
+      "sourceCommit": "acf0c65d6c512ce07fef92a127707477c94d961a",
+      "retained": [
+        {
+          "path": "evidence/local.drives.import.20261208.json",
+          "sha256": "7f19599e66ceb6c8149cde91bc6bf445cf82200c6e51e241e832b1c2d45d1acc"
         }
       ],
       "notRetained": []
@@ -28980,6 +29849,21 @@
         {
           "path": "evidence/local.drives.probe.20261030.json",
           "sha256": "04ecd11b7a9581451818e1f08ec50bf0ff2bed78e49c78ef09b43ba9fe0ad232"
+        }
+      ],
+      "notRetained": []
+    },
+    {
+      "id": "local.drives.safety-checksum.20261208",
+      "status": "passed",
+      "profile": {
+        "tiaVersion": 21
+      },
+      "sourceCommit": "635b058a27af65f8ee2b0ef2e1e6ad024968615e",
+      "retained": [
+        {
+          "path": "evidence/local.drives.safety-checksum.20261208.json",
+          "sha256": "e1f9032ac0f2bfd910f35148e512c71e2ba11f4fd4e3a878287755417ce4942d"
         }
       ],
       "notRetained": []
@@ -30045,6 +30929,21 @@
       "notRetained": []
     },
     {
+      "id": "local.hostonly.openness-installations.20261208",
+      "status": "passed",
+      "profile": {
+        "tiaVersion": 21
+      },
+      "sourceCommit": "2e418ee0bb9695a966da0bdff97b9a7521bf597a",
+      "retained": [
+        {
+          "path": "evidence/local.hostonly.openness-installations.20261208.json",
+          "sha256": "1546f9ebfb66d034b6aa95cb7d2f51665018a68a514119de7ae06fc49ec61a43"
+        }
+      ],
+      "notRetained": []
+    },
+    {
       "id": "local.hostonly.public-certificate-review.rerun.20261028",
       "status": "passed",
       "profile": {
@@ -30235,6 +31134,21 @@
         {
           "path": "evidence/local.library.branching-scale.20261109.json",
           "sha256": "f8e336580b28d0721bcac9d244ff37669025c2635aa0b2656f4042adc3c20cd7"
+        }
+      ],
+      "notRetained": []
+    },
+    {
+      "id": "local.library.compare-sweep.20261208",
+      "status": "passed",
+      "profile": {
+        "tiaVersion": 21
+      },
+      "sourceCommit": "b729f98f04f8c1bd216ab34927d64c41da07cd2f",
+      "retained": [
+        {
+          "path": "evidence/local.library.compare-sweep.20261208.json",
+          "sha256": "e24f01c01b03f7776a0fc88a0c102d58db6e7d10cdad12dc68c0f93a2bae48f7"
         }
       ],
       "notRetained": []
@@ -31052,6 +31966,21 @@
       "notRetained": []
     },
     {
+      "id": "local.object_schema.native.20261208",
+      "status": "passed",
+      "profile": {
+        "tiaVersion": 21
+      },
+      "sourceCommit": "15f4c838b9c4fb63d45b3848ca019fed73dea794",
+      "retained": [
+        {
+          "path": "evidence/local.object_schema.native.20261208.json",
+          "sha256": "b5945874a19482f32aae7bd6d87996c0bc266f44e428a098bdb024c92936fc2e"
+        }
+      ],
+      "notRetained": []
+    },
+    {
       "id": "local.online.compare.20261029",
       "status": "passed",
       "profile": {
@@ -31519,6 +32448,21 @@
       "notRetained": []
     },
     {
+      "id": "local.project.estate-inventory.20261208",
+      "status": "passed",
+      "profile": {
+        "tiaVersion": 21
+      },
+      "sourceCommit": "1280996e4580cb1c950fddb3b11e491bd2f9db45",
+      "retained": [
+        {
+          "path": "evidence/local.project.estate-inventory.20261208.json",
+          "sha256": "39fcad8a4a75e208c00f2f30fcc389056c2a537664879d6180db53ac6c781dde"
+        }
+      ],
+      "notRetained": []
+    },
+    {
       "id": "local.project_index.20261028",
       "status": "passed",
       "profile": {
@@ -31747,6 +32691,25 @@
         {
           "path": "evidence/local.reviews.20261024.json",
           "sha256": "d62a359b0463abcdf2ce2b3a54b4ba492368c6b900ac8842fbaac3610c637cc0"
+        }
+      ],
+      "notRetained": []
+    },
+    {
+      "id": "local.routine.20261208",
+      "status": "passed",
+      "profile": {
+        "tiaVersion": 21
+      },
+      "sourceCommit": "7075fd488f08b7da1dbcffa82af66ec623df480f",
+      "retained": [
+        {
+          "path": "evidence/local.routine.20261208.json",
+          "sha256": "d4f52ab62bde4569c5df7091d3ed3a7d6b9c69bf6b9cb6461e41b862323e160c"
+        },
+        {
+          "path": "docs/verification/routine-20261208.md",
+          "sha256": "5b9e2d75a2f63fd3380523a9d098f093df83603c2338c8aa2ba62ba48ae4e87d"
         }
       ],
       "notRetained": []
@@ -32323,6 +33286,36 @@
         {
           "path": "evidence/local.tag-table.scoped-restore.20261107.json",
           "sha256": "2f80c8c479044df29d7e1a7b5d8e47039f399f48cae57ef57d4ea82b0f2a5af5"
+        }
+      ],
+      "notRetained": []
+    },
+    {
+      "id": "local.technology.connections.20261208",
+      "status": "passed",
+      "profile": {
+        "tiaVersion": 21
+      },
+      "sourceCommit": "b9c5dc6dc38443e6087bf13df8432e111ba68684",
+      "retained": [
+        {
+          "path": "evidence/local.technology.connections.20261208.json",
+          "sha256": "a02b814da1faa4d21dce9644cdd74e7e522b878796a85e0735e9bb15cea06275"
+        }
+      ],
+      "notRetained": []
+    },
+    {
+      "id": "local.technology.copy.20261208",
+      "status": "passed",
+      "profile": {
+        "tiaVersion": 21
+      },
+      "sourceCommit": "be74ab961d96f844a75bb81418dd8e05aa54521e",
+      "retained": [
+        {
+          "path": "evidence/local.technology.copy.20261208.json",
+          "sha256": "1e6ef39bf540dd5b723f1341a5f1288323f179f58da4bda1292c470fc912b755"
         }
       ],
       "notRetained": []

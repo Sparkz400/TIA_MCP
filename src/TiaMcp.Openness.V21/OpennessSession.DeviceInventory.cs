@@ -70,6 +70,8 @@ namespace TiaMcp.Openness.V21
         private sealed class InventoryContext
         {
             internal string ProjectPath; internal ScanBudget Budget; internal Action<JObject> Emit; internal JArray Warnings, Siblings;
+            // #366 project_estate_inventory: also sees each visited device item with its row path (null for device_inventory).
+            internal Action<DeviceItem, string> Visit;
         }
 
         private static void InventoryGroups(IEnumerable<DeviceUserGroup> groups, string root, InventoryContext context, int depth, string wanted)
@@ -140,6 +142,11 @@ namespace TiaMcp.Openness.V21
                 catch (Exception error) { kind = "unknown"; context.Warnings.Add(path + ": the item classification could not be read (" + error.GetType().Name + "); the row reports kind unknown."); }
                 try { context.Emit(InventoryNativeRow(item, names[i] ?? "#" + i, deviceName, kind, path, root, context.ProjectPath, path == canonicalPath ? null : canonicalPath)); }
                 catch (Exception error) { context.Warnings.Add(path + ": the row could not be built (" + error.GetType().Name + ")."); }
+                if (context.Visit != null)
+                {
+                    try { context.Visit(item, path); }
+                    catch (Exception error) { context.Warnings.Add(path + ": the item could not be read (" + error.GetType().Name + ")."); }
+                }
                 IEnumerable<DeviceItem> children;
                 try { children = item.DeviceItems; }
                 catch (Exception error) { context.Warnings.Add(path + ": the subitems could not be read (" + error.GetType().Name + "); this subtree is missing."); continue; }

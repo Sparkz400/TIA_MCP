@@ -4,7 +4,7 @@ The fixture plugs a TM PosInput 2 (channel 0 in MotionControl mode) and an AQ 2x
 which is put on one subnet and IO system with the CPU. Each connection is prepared and applied (checkpoint, PLC compile,
 save) and read back through technology_read: a TO_SpeedAxis actor on the drive's telegram item when the drive exposes one,
 otherwise a virtual speed axis with an analog actor (Actor.Type 0) on an analog output channel; a TO_ExternalEncoder encoder
-on the TM PosInput item, then replaced (V21 refuses Connect on a connected slot, so to_connect disconnects first) through
+on the TM PosInput item, then replaced (V21 refuses Connect on a connected slot, so to_connect with replaceConnected disconnects first) through
 the two-module and the address overloads, a DB member and its channel; a measuring input under a virtual
 TO_PositioningAxis by channel index and on the channel; the axis's torque interface on the telegram. A real axis or encoder
 is created without compile, since it compiles only once connected. What V21 refuses, at preparation or apply, is recorded under boundaries with its exact error; a failed apply
@@ -98,8 +98,10 @@ class Run:
         return portable(matches[0])
 
     def connect(self, label, path, role, target):
-        """to_connect; an applied connection must read back connected through technology_read."""
-        result = self.change(label, "to_connect", {"technologyPath": path, "role": role, **target})
+        """to_connect; an applied connection must read back connected through technology_read. A connected slot is moved with
+        replaceConnected (#361: without it to_connect refuses with ConnectedSlotNotAcknowledged)."""
+        replace = {"replaceConnected": True} if self.slot(path, role).get("isConnected") is True else {}
+        result = self.change(label, "to_connect", {"technologyPath": path, "role": role, **target, **replace})
         if result["outcome"] == "applied":
             row = self.h.stage("read back " + label, lambda: self.slot(path, role))
             require(row.get("isConnected") is True, "%s does not read back connected: %s" % (label, row))

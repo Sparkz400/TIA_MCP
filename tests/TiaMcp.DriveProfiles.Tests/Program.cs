@@ -114,3 +114,4 @@ File.WriteAllText(Path.Combine(root,"mcp-fixture.json"),JsonSerializer.Serialize
 File.WriteAllText(Path.Combine(root,"verification.json"),JsonSerializer.Serialize(new {completed=true,nativeExecuted=false,count=checks.Count,checks},BridgeProtocol.Json));
 Console.WriteLine($"PASS drive profiles: {checks.Count} checks; supplied synthetic evidence only.");
 TelegramTests.Run(root, review, packet);
+ImportTests.Run(root);

@@ -63,5 +63,6 @@
     <Project Path="tests/TiaMcp.ComponentQualification.Boundary.Tests/TiaMcp.ComponentQualification.Boundary.Tests.csproj" />
     <Project Path="tests/TiaMcp.HardwareEngineering.Tests/TiaMcp.HardwareEngineering.Tests.csproj" />
     <Project Path="tests/TiaMcp.Inventory.Tests/TiaMcp.Inventory.Tests.csproj" />
+    <Project Path="tests/TiaMcp.Routines.Tests/TiaMcp.Routines.Tests.csproj" />
   </Folder>
 </Solution>

@@ -1,0 +1,8 @@
+﻿Number;Parameter text;Reference value (Reference_drive);Reference unit (Reference_drive);Value (TiaMcpDrive);Unit (TiaMcpDrive)
+;Setpoint channel;;;;
+1001[0];Fixed speed setpoint 1;0;rpm;123,5;rpm
+1002[0];Fixed speed setpoint 2;0;rpm;-234,25;rpm
+1120[0];Ramp-function generator ramp-up time;10;s;12,5;s
+r2;Drive operating display;;;31;
+1135[0];OFF3 ramp-down time;3;s;;s
+840[0];ON/OFF (OFF1);r2090.0;;r2090.0;

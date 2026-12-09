@@ -1,0 +1,98 @@
+{
+  "schema": "tia-mcp.evidence-summary.v1",
+  "evidenceId": "local.project.estate-inventory.20261208",
+  "outcome": "passed",
+  "recordedAtUtc": "2026-12-09T02:45:11+00:00",
+  "source": {
+    "commit": "1280996e4580cb1c950fddb3b11e491bd2f9db45",
+    "dirty": false
+  },
+  "environment": {
+    "machine": "DESKTOP-8ANVMF8",
+    "os": "Windows-11-10.0.26100-SP0",
+    "tiaVersion": 21
+  },
+  "scope": "scripts/qualify_project_estate_inventory.py on Debug builds of commit 1280996e in owned TIA V21 instances: three owned scratch projects (A: CPU 1511-1 PN and a G120C PN 6SL3210-1KE32-4UF1/4.7.14 on its PROFINET IO system at 192.0.2.10/.21; B: CPU, G220 6SL41xx-2xxxx-xxBx/V6.6 and S210 6SL5310-1BE17-0xFx/V6.4, compiled; C: CPU only), the .zap21 archive of B, a corrupt .ap21, an .ap20, an .als21, a missing path and an ignored .txt, inventoried in one call in an empty owned Portal (19.5 s). Default openMode originalReadOnly: A, B and C opened as secondary read-only projects and closed, the archive retrieved into an owned folder; four failed per project (InputNotFound, InputOpenFailed with TIA's native message, UpgradeRequired, UnsupportedInput) and the run went on; complete. Rows: 9 devices, 5 drives (G120C identity native from its own item; G220 and S210 drive control items take the head module's native order number and firmware, identityFrom headModule; their motors are componentItems), 11 interfaces; firmware native everywhere (no inferred row). G220 and S210 Ethernet commissioning interfaces (InterfaceOperatingMode None, no IO connector/controller) classified ethernetNoIo and excluded from the drive network identity; G120C, S210 PROFINET (IoDevice) and CPU (IoController) interfaces profinetIo with IP and PROFINET device name. The archive inventoried as B. Retained report.json (35452 bytes) and report.csv (14358 bytes) matched sha256 and size; rows paged 7 at a time. Content hashes of every source folder and the archive unchanged. openMode workingCopy gave rows equal to the read-only open, deleted every copy and left the sources unchanged. Device and drive rows of A, B and C equal device_inventory and drive_observe on the project opened directly (project_open readOnly); the G120C head item's OrderNumber/FirmwareVersion, notExposed in device_inventory because GetAttributeInfos does not list them, were read by name and equal drive_observe.",
+  "limitations": [
+    "Owned scratch fixtures only: one CPU per project, G120C PN, G220 and S210; no S120/S220, PROFIBUS, UMAC-protected, multiuser or other-Portal-locked project, no machine without Startdrive, no large project.",
+    "The time budget, project timeout, a lost worker and item truncation are covered by offline tests only.",
+    "Attempt 1 failed on G220/S210 drive identity (fixed), attempt 2 passed on an uncommitted build with the working copy as default and showed the read-only open equal, attempts 3 to 5 lost their owned TIA to an external process kill during fixture authoring; attempt 6 passed."
+  ],
+  "binaries": [
+    {
+      "name": "net10.0-windows",
+      "files": 26,
+      "sha256": "72090a4258928e389fbd63bfd1554dd9b0ad5d57c6d687f39b11a1ccb9dca489"
+    },
+    {
+      "name": "net48",
+      "files": 6,
+      "sha256": "d5c596f438e94cd7d3aa0138af207053e33c82f6d558709691a525740f3e3b97"
+    }
+  ],
+  "runs": [
+    {
+      "report": "qualification.json",
+      "sha256": "b40dde1b6b363106f6160a0455610015d723dc8526139eb6009f72d8de5cfed9",
+      "bytes": 490849,
+      "completed": true,
+      "steps": [
+        "start owned TIA A (CPU + G120C PN)",
+        "create owned scratch A (CPU + G120C PN)",
+        "prepare network_configure",
+        "apply network_configure",
+        "prepare hardware_add",
+        "apply hardware_add without compile",
+        "prepare network_configure",
+        "apply network_configure without compile",
+        "prepare network_io_assign",
+        "apply network_io_assign",
+        "close A",
+        "start owned TIA B (CPU + G220 + S210)",
+        "create owned scratch B (CPU + G220 + S210)",
+        "prepare hardware_add",
+        "apply hardware_add",
+        "prepare hardware_add",
+        "apply hardware_add",
+        "prepare project_compile",
+        "apply project_compile",
+        "archive B",
+        "close B",
+        "start owned TIA C (CPU only)",
+        "create owned scratch C (CPU only)",
+        "close C",
+        "start owned TIA inventory",
+        "project_estate_inventory",
+        "no original changed (content hashes)",
+        "per-project outcomes and failures",
+        "drive identity, firmware provenance and network identity per interface",
+        "the archive inventories as the project it archives",
+        "retained JSON and CSV report with digest and size",
+        "project_estate_inventory workingCopy",
+        "workingCopy rows equal the read-only open; originals unchanged",
+        "A rows equal device_inventory and drive_observe on the project opened directly",
+        "B rows equal device_inventory and drive_observe on the project opened directly",
+        "C rows equal device_inventory and drive_observe on the project opened directly",
+        "close inventory session"
+      ],
+      "toolsPassed": [
+        "change_apply",
+        "change_prepare",
+        "device_inventory",
+        "drive_observe",
+        "hardware_catalog_search",
+        "hardware_inspect",
+        "project_archive",
+        "project_close",
+        "project_estate_inventory",
+        "project_inventory",
+        "project_open",
+        "tia_create_scratch",
+        "tia_detach",
+        "tia_session_status",
+        "tia_start"
+      ],
+      "toolsRejected": []
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+Number,Parameter text,Value (Drive_1),Unit (Drive_1)
+1120[0],"Ramp-up time, with rounding","2,5",s
+1121[0],Ramp-down time,3,s
+p1001[0],"Fixed speed setpoint 1, ""FSS1""",100,rpm
+
+2000,Reference speed,1500.0,rpm
