@@ -61,10 +61,10 @@ release. A deprecated tool names the release that deprecated it and its replacem
 
 | Tool | Feature | Support | Toolset | 1.0 contract | Host option | Also in |
 | --- | --- | --- | --- | --- | --- | --- |
-| `change_apply` | Checkpoint, mutate, compile and journal a prepared change | shipped | core | frozen |  | 151 features |
-| `change_prepare` | Validate and preview an explicit offline mutation | shipped | core | frozen |  | 152 features |
-| `change_restore` | Restore a recorded checkpoint into a new project | shipped | core | frozen |  | 151 features |
-| `change_status` | Read in-memory or persisted change outcomes | shipped | core | frozen |  | 137 features |
+| `change_apply` | Checkpoint, mutate, compile and journal a prepared change | shipped | core | frozen |  | 152 features |
+| `change_prepare` | Validate and preview an explicit offline mutation | shipped | core | frozen |  | 153 features |
+| `change_restore` | Restore a recorded checkpoint into a new project | shipped | core | frozen |  | 152 features |
+| `change_status` | Read in-memory or persisted change outcomes | shipped | core | frozen |  | 138 features |
 | `routine_run` | Run an ordered routine of existing change kinds with one final save | shipped | core | frozen | `--enable-safety-changes` |  |
 | `routine_status` | Read a retained routine run from its journal | shipped | core | frozen |  |  |
 

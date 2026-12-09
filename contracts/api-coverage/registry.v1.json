@@ -1297,6 +1297,13 @@
       ]
     },
     {
+      "featureId": "change.drive_replace_from_reference",
+      "obligations": [
+        "D10",
+        "X10"
+      ]
+    },
+    {
       "featureId": "change.hardware_plug",
       "obligations": [
         "X10"

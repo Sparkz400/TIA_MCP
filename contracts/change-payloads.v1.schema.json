@@ -34,6 +34,7 @@
   "drive_parameter_connect",
   "drive_parameter_copy",
   "drive_parameter_set",
+  "drive_replace_from_reference",
   "drive_safety_checksum_recalculate",
   "drive_telegram_set",
   "graph_import",
@@ -2867,6 +2868,92 @@
      "items"
     ]
    }
+  },
+  "drive_replace_from_reference": {
+   "type": "object",
+   "description": "Replaces the configuration of 1..64 existing drive devices with the reference drive's (parameters, drive objects, functions) while each target keeps its identity: device and head-module names, subnet, IO system, PROFINET node attributes (IP address, device name), device number, telegram set and start addresses (telegrams: target), port partners and, where exposed, the PROFIsafe destination address. Each target is deleted and recreated from one temporary project-library master copy of the reference (deleted on success and failure); identity items the template does not expose as writable are listed as notRestored. Every refusal (another head-module type, telegram or address problems, connected technology objects, safety without acknowledgement) happens before the first deletion. PLC references are reported, never changed.",
+   "properties": {
+    "referenceHardwarePath": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 4096,
+     "description": "Exact device path (/projects/<p>/devices/<d> or /projects/<p>/groups/<g>/devices/<d>) from device_inventory, never an item path."
+    },
+    "targetHardwarePaths": {
+     "type": "array",
+     "minItems": 1,
+     "maxItems": 64,
+     "uniqueItems": true,
+     "items": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096,
+      "description": "Exact device path (/projects/<p>/devices/<d> or /projects/<p>/groups/<g>/devices/<d>) from device_inventory, never an item path."
+     },
+     "description": "The devices to replace, processed in this order; never the reference itself."
+    },
+    "acknowledgeReplace": {
+     "const": true,
+     "description": "Required: every target is deleted and recreated; review preview.driveReplace.targets first."
+    },
+    "allowDifferentHeadModule": {
+     "type": "boolean",
+     "description": "Admit targets whose head-module type differs from the reference's; the preview marks each. Default false: ReplaceTargetMismatch."
+    },
+    "telegrams": {
+     "enum": [
+      "target",
+      "reference"
+     ],
+     "description": "target (default): each drive keeps its telegram set and start addresses, so the PLC interface stays. reference: the reference's telegram set, with the target's start where the same telegram and direction exist; changed ranges need acceptAddressChange."
+    },
+    "acceptAddressChange": {
+     "type": "boolean",
+     "description": "Admit telegram address ranges that move, resize, appear or disappear (telegrams: reference)."
+    },
+    "acknowledgedTags": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096
+     },
+     "description": "With acceptAddressChange: exactly the PLC tag paths on changed ranges; the tags are reported, never changed."
+    },
+    "compareParameters": {
+     "type": "array",
+     "minItems": 1,
+     "maxItems": 64,
+     "items": {
+      "type": "string",
+      "pattern": "^[pr][0-9]{1,5}(\\[[0-9]{1,4}\\])?$"
+     },
+     "description": "Parameters read back on the reference and every target after the replacement; each must equal the reference's."
+    },
+    "safetyAcknowledged": {
+     "const": true,
+     "description": "Required when the reference or a target holds F-I/O or a PROFIsafe telegram; the Host admits it only with --enable-safety-changes."
+    }
+   },
+   "required": [
+    "referenceHardwarePath",
+    "targetHardwarePaths",
+    "acknowledgeReplace"
+   ],
+   "additionalProperties": false,
+   "examples": [
+    {
+     "referenceHardwarePath": "/projects/Line/devices/Drive_Ref",
+     "targetHardwarePaths": [
+      "/projects/Line/devices/Drive_1",
+      "/projects/Line/devices/Drive_2"
+     ],
+     "acknowledgeReplace": true,
+     "compareParameters": [
+      "p1082[0]"
+     ]
+    }
+   ]
   },
   "drive_parameter_connect": {
    "description": "BICO write and reconnect (OpennessSession.DriveBico.cs, DriveBicoRules.cs): one row { target, source } or 1..64 rows in items; no target twice. Every row is checked before the first write; readback compares the reference identity.",
