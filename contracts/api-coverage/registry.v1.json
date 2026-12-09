@@ -1312,6 +1312,13 @@
       ]
     },
     {
+      "featureId": "change.drive_address_band_move",
+      "obligations": [
+        "D10",
+        "X10"
+      ]
+    },
+    {
       "featureId": "change.hardware_plug",
       "obligations": [
         "X10"
@@ -3810,6 +3817,13 @@
       "featureId": "drives.non_public.advanced_parameters",
       "obligations": [
         "D10"
+      ]
+    },
+    {
+      "featureId": "drive_io_address_band_plan",
+      "obligations": [
+        "D10",
+        "X10"
       ]
     },
     {

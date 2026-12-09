@@ -902,6 +902,66 @@ restored. G220, S210, safety drives and `telegrams: "reference"` applied are not
 `UseIpProtocol`, `IpProtocolSelection`, `SubnetMask` and `UseRouter` are not declared writable
 on a recreated G120C PN node and stay `notRestored` (they read back equal in these runs).
 
+## IO address bands for drives: `drive_io_address_band_plan`, `drive_address_band_move`
+
+Before drives are copied or replaced in bulk, their telegram addresses should sit in a band of
+the PLC's I/O area that nothing else uses. Two steps do that (#370, part 3): a read-only check of
+the whole address band, and a prepared change that moves selected telegram start addresses into
+a free range.
+
+`drive_io_address_band_plan(projectName?, plcPath?, driveHardwarePaths?, requestedInputBytes?,
+requestedOutputBytes?, alignment?, searchStart?, searchEnd?, maxItems)` reads every configured
+Input and Output range of the project: `DeviceItem.Addresses` of every hardware item and
+`Telegram.Addresses` of every Startdrive drive object (Startdrive telegram ranges are not listed
+in `DeviceItem.Addresses`). Each range has its start byte, length in bits, the owning PLCs
+(`Address.AddressControllers`, resolved to the CPU's software path) and, for a telegram, the
+drive item path, drive object handle, telegram and address ids `drive_observe` uses. It returns
+the merged `bands` per I/O type and every `overlaps` pair: two ranges of one I/O type whose bytes
+overlap and that share an owning PLC, or of which either owner is unresolved (the rule
+`drive_replace_from_reference` uses). `conflictingDrives` names the drives in an overlap.
+`plcPath` limits the band to one PLC (ranges with an unresolved owner stay in). No overlap could
+be produced natively for the [record](../verification/drive-address-band-20261209.md): TIA Portal V21 refused the overlapping write itself, so
+the overlap listing is covered by the offline checks only.
+
+With `driveHardwarePaths` (device or drive item paths) it also proposes, per I/O type, the
+lowest free range at `alignment` (a power of two, default 1) between `searchStart` and
+`searchEnd` (default 0..32767) of `requestedInputBytes`/`requestedOutputBytes` (default: the
+drives' telegram ranges packed in the listed order, each start aligned). The selected drives'
+own ranges count as free (they move), ranges owned only by other PLCs do not block. `layout`
+gives each telegram address its planned start, and `changePayload` holds the
+`drive_address_band_move` payload for every address that moves. Nothing is reserved: the plan is
+a read. No device state is changed to block addresses (no `IsIoDevice` flip).
+
+| Kind | Payload | Effect |
+| --- | --- | --- |
+| `drive_address_band_move` | `moves` (1..256 rows of `hardwarePath`, `driveObjectNumber` or `driveObjectIndex`, `telegram`, `address`, `expectedStartAddress`, `startAddress`), `acceptAddressChange: true`, optional `acknowledgedTags` | Requires Startdrive. Writes each telegram address's start through its `StartAddress` attribute. Every planned range is checked against every configured Input and Output range at prepare and again at apply (`AddressBandConflict`), in an order where no write lands on a range that has not moved yet; a cycle refuses. Requires `compile=true`. PLC tags on an old or new range need `acknowledgedTags` (`AddressReferenced`); tags, programs and technology objects are never changed. A failure after the first write stops with `AddressMovePartial`; restore the checkpoint. See [IO address bands](drives.md#io-address-bands-for-drives-drive_io_address_band_plan-drive_address_band_move). |
+
+- **Refused before any write.** No `acceptAddressChange` (`AddressChangeNotAccepted`); a
+  `expectedStartAddress` that is not the current start (`ExpectedValueMismatch`, at apply
+  `PreviewStale`); a planned range on another range or on another planned range
+  (`AddressBandConflict`); moves that trade places, so no write order keeps the band free of
+  overlaps (`AddressBandConflict`, "cycle": move one of them to a free range first, in its own
+  change); a PROFIsafe telegram (`SafetyBoundary`); a telegram address that does not declare
+  `StartAddress` writable (`AttributeNotWritable`); PLC tags on an old or new range that
+  `acknowledgedTags` does not list exactly (`AddressReferenced`); a technology object connected
+  to a moved drive (`TechnologyObjectConnected`: disconnect, move, connect again).
+- **Order.** `preview.addressBandMove.writeOrder` lists the moves in write order: a move whose
+  new bytes are still occupied by another move's current range waits until that one has moved
+  ("move the conflicting drives first"). `overlapsResolvedByMove` lists the existing overlaps
+  the change removes. The order matters natively: TIA Portal V21 itself refuses a start
+  address whose bytes another range of the same IO system already uses ("address already in
+  use", with the next free address), so a write in the wrong order would fail halfway.
+- **Apply.** It plans again and refuses any difference from the preview (`PreviewStale`), writes
+  the start addresses in order, then reads the whole band back: every moved range at its new
+  start with its length, every other range unchanged, no moved range overlapping anything
+  (readback role `drive-address-band-readback`). A failed write stops with
+  `AddressMovePartial`, whose details list every move as `moved`, `failed` or `skipped`;
+  `change_restore` returns the checkpoint. The mandatory compile then checks the configuration.
+- **Not done.** No download, no change of PLC tags, program accesses, HMI connections or
+  technology objects; safety telegrams stay with the safety workflow. Drive restart and the
+  safety-parameter copy of #370 need a real drive online and remain open
+  ([TODO](../TODO.md)).
+
 ## Connect BICO interconnections: `drive_parameter_connect`
 
 A prepared change that writes BICO (BiCo) interconnections on offline drive objects: it connects a target
