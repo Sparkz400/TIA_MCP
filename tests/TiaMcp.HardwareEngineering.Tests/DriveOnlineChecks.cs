@@ -108,9 +108,11 @@ internal static class DriveOnlineChecks
         foreach (var value in new JToken[] { new JObject(), new JArray(), JValue.CreateNull() })
             Refuse(() => DriveOnlineRules.WriteRows(Rows(Row(2, "p1121", value: value))), "InvalidRequest", "value " + value.ToString(Newtonsoft.Json.Formatting.None) + " is refused");
         // Safety Integrated, commissioning, reset, save (RAM-to-ROM by the back door) and identification numbers are refused by the name's number.
-        foreach (int blocked in new[] { 9, 10, 15, 340, 922, 970, 971, 972, 976, 977, 1900, 1910, 1960, 3900, 8920, 9300, 9501, 10000, 10999 })
+        foreach (int blocked in new[] { 9, 10, 15, 105, 340, 922, 970, 971, 972, 976, 977, 1900, 1910, 1960, 3900, 8920, 9300, 9501, 10000, 10999 })
             Refuse(() => DriveOnlineRules.WriteRows(Rows(Row(2, "p" + blocked.ToString("D4", System.Globalization.CultureInfo.InvariantCulture)))), "SafetyBoundary", "protected p" + blocked + " is refused before going online", "never written online");
         Refuse(() => DriveOnlineRules.WriteRows(Rows(Row(2, "p0971[0]"))), "SafetyBoundary", "an indexed save parameter is refused too");
+        Refuse(() => DriveOnlineRules.WriteRows(Rows(Row(2, "p0105"))), "SafetyBoundary", "p0105 is refused and routed to drive_online_activation_set", "drive_online_activation_set");
+        Check(!DriveOnlineRules.ProtectedRefusal("p0971", 971).Message.Contains("drive_online_activation_set"), "other protected parameters name no route");
 
         // Outcomes come from the readback alone.
         JObject Scalar(string text) => new JObject { ["kind"] = "scalar", ["type"] = "System.Single", ["text"] = text };
