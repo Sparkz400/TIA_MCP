@@ -3950,6 +3950,25 @@
       ]
     },
     {
+      "id": "local.technology.connections.20261208",
+      "status": "passed",
+      "profile": {
+        "tiaVersion": 21,
+        "machine": "DESKTOP-8ANVMF8",
+        "sourceCommit": "b9c5dc6dc38443e6087bf13df8432e111ba68684",
+        "passedScope": "scripts/qualify_technology_connections.py on Debug builds of b9c5dc6d (worktree claude/issue-361-to-connections) in an owned scratch project with a CPU 1511T-1 PN V4.1 (OrderNumber:6ES7 511-1TL03-0AB0/V4.1), a compiled virtual axis, one TM PosInput 2 V2.0 with channels 0 and 1 in MotionControl mode and a SINAMICS G120C PN (OrderNumber:6SL3210-1KE21-3AF1/4.7.14) on the T-CPU's IO system, copied twice by hardware_copy_device; TO_PositioningAxis 10.0 CnAxis_1 (unprofiledAcknowledged) copied twice by to_copy; 38/38 steps. Refused at prepare with nothing changed: 17 rows and one slot twice (InvalidRequest), two actors on one telegram and an actor onto a telegram another axis writes (DuplicateWriter), a safety telegram (SafetyBoundary), sensorIndex 4 of four sensors (SensorIndexOutOfRange), sensorActivation false with a target (InvalidRequest), a swap without replaceConnected (ConnectedSlotNotAcknowledged naming the previous address bits), the same target again (InvalidRequest). One connections change connected the actors of the three axes to the three main telegrams (bits 2048, 2080, 2112) and two encoders of CnAxis_1 to TM channels 0 and 1 with sensorActivation true (Sensor[2].Existent written false->true) and sensorChannel 1, compiled with no error and read back per slot. technology_connection_catalog agreed with technology_read for every slot before and after each change, and its reverse index mapped each main telegram to exactly the connected actor, including after a swap of two actors applied with replaceConnected. A torque row on the main telegram with AllowAllModules beside a sensorActivation row: Siemens refused Connect (Target not available for input=2112 and output=2112); the progress readback named the written activation and the failing connect; change_restore returned Sensor[3].Existent to false. sensorActivation false disconnected sensor 1 and read Existent false back. AllowAllModules to the TM module connected its channel 0, already used by CnAxis_1, and the compile refused the change (restored); AllowAllModules to the TM channel 1 addresses (128/32) applied with compatibilityUnverified in preview and receipt, ConnectOption read back Default. sensorChannel 2 on a TM encoder applied and compiled."
+      },
+      "artifacts": [
+        "evidence/local.technology.connections.20261208.json"
+      ],
+      "limitations": [
+        "One owned scratch project; TO_PositioningAxis 10.0 is unprofiled on the CPU 1511T-1 PN and was created with unprofiledAcknowledged.",
+        "Torque on the G120C main telegram (telegram 1) is refused by Siemens at Connect (Target not available); torque on a drive telegram with torque data is not exercised.",
+        "AllowAllModules to the TM module connected its first channel, which another axis used, and the PLC compile refused the change (restored); the address form applied. V21 reads ConnectOption back as Default after an AllowAllModules connect.",
+        "Engineering only; nothing is downloaded and no axis moves."
+      ]
+    },
+    {
       "id": "local.library.drive_compile.20261030",
       "status": "passed",
       "profile": {
@@ -8348,6 +8367,51 @@
       ]
     },
     {
+      "featureId": "technology_connection_catalog",
+      "domain": "technology",
+      "title": "Map drive telegrams and technology-object connection slots",
+      "mcpTools": [
+        "technology_connection_catalog"
+      ],
+      "changeKind": null,
+      "api": {
+        "status": "available",
+        "reasons": [
+          "V21 technology_read connection services (AxisHardwareConnectionProvider, EncoderHardwareConnectionProvider, MeasuringInput/OutputCam providers: IsConnected, InputAddress, OutputAddress) and Startdrive DriveObject.Telegrams[].Addresses (StartAddress, IoType)."
+        ]
+      },
+      "implementation": {
+        "status": "implemented",
+        "limitations": [
+          "Read-only. One row per connection slot of every technology object of one PLC, built from the rows technology_read returns, with state connected, unconnected, ambiguous, unreadable or notExposed; a reverse index drive telegram -> TO slots by exact address (slot bits = telegram byte start x 8), never by name or telegram type.",
+          "Drive telegrams are matched project-wide; the IO controller owning an address is not resolved, so the same address on drives of two PLCs reads as ambiguous. A slot connected to part of a telegram reads as unmatched. Without Startdrive the drive scan is unavailable and only the slot rows are returned.",
+          "Observation, not proof of electrical compatibility or machine safety.",
+          "Natively qualified with to_connect (local.technology.connections.20261208): the catalog agreed with technology_read before and after each change and its reverse index mapped each drive's main telegram to the connected actor."
+        ]
+      },
+      "qualification": {
+        "status": "verified",
+        "evidenceIds": [
+          "local.technology.connections.20261208"
+        ]
+      },
+      "availability": {
+        "status": "conditional",
+        "reasons": [
+          "Catalog entry is not a current-target authorization or availability result."
+        ]
+      },
+      "prerequisites": [
+        "TIA V21 and authorized Windows user for native operations",
+        "SINAMICS Startdrive V21 for the drive index"
+      ],
+      "acceptanceCriteria": [
+        "AC-identity",
+        "AC-completeness",
+        "AC-evidence"
+      ]
+    },
+    {
       "featureId": "plc_alarm_inspect",
       "domain": "inspection",
       "title": "Read PLC alarm text lists, alarm texts, alarm classes and ProDiag supervisions",
@@ -11816,7 +11880,7 @@
     {
       "featureId": "change.to_connect",
       "domain": "technology",
-      "title": "Connect one technology connection slot to exact hardware or a tag",
+      "title": "Connect technology connection slots to exact hardware, drive telegrams or tags",
       "mcpTools": [
         "change_prepare",
         "change_apply",
@@ -11842,7 +11906,10 @@
           "Natively qualified on one owned scratch CPU 1511-1 PN V4.1 with a TM PosInput 2 V2.0, an AQ 2xU/I ST and a SINAMICS G120C PN on the IO system of the CPU (local.technology.motion_connections.20261030): a TO_ExternalEncoder 10.0 encoder on the TM PosInput item (Connect(DeviceItem)), then replaced through Connect(DeviceItem, DeviceItem, ConnectOption.Default) and Connect(Int32, Int32, ConnectOption.Default), each compiled, saved, read back and equal after a fresh Portal reopen; a channel replacement restored from its checkpoint. Typed refusals: measuring input on a tag, actor with connectOption on one module or with channelIndex (UnsupportedTarget); measuring input with an output address, actor with one address, encoder with only an input address (InvalidRequest).",
           "V21 refused on this fixture (failed applies restored): TO_MeasuringInput 10.0 on the TM PosInput item with channelIndex 0 and on its channel (\"Target not available for input=0 and output=-1\"); TO_SpeedAxis 10.0 actor on an AQ 2xU/I ST channel with the default and with Actor.Type 0 (\"Target not available for input=-1 and output=-1\"); encoder on a global DB member of type PD_TEL83 (\"No valid assignment for Encoder(MoEncoder)\"); Connect on a connected slot (\"Already connected\"), which to_connect now handles by disconnecting first within one checkpoint (replacesConnection).",
           "Drive telegrams: a G120C PN added through Openness exposes no telegram device item, so the DeviceItem target cannot reach it; the Startdrive telegram target (hardwarePath, driveObjectNumber/driveObjectIndex, telegramType) connects through the Startdrive SDR Connect(Telegram) overloads instead. A real TO_SpeedAxis actor on the G120C main telegram, with replacement, passed natively (local.technology.drive_telegram.20261108); torque on telegram 1 is refused by V21, and other telegrams, drives and roles are not exercised. SafetyTelegram is refused with SafetyBoundary.",
-          "V21 cannot export an inconsistent technology object, so the to_ kinds skip the XML backup for one (preview warning; the project checkpoint is the recovery). The first motion object adds MC_Servo and MC_Interpolator, which stay inconsistent without compile, so to_create refuses it with compile=false (CompileRequired, nothing written): create a compiled motion object before any created with compile=false."
+          "V21 cannot export an inconsistent technology object, so the to_ kinds skip the XML backup for one (preview warning; the project checkpoint is the recovery). The first motion object adds MC_Servo and MC_Interpolator, which stay inconsistent without compile, so to_create refuses it with compile=false (CompileRequired, nothing written): create a compiled motion object before any created with compile=false.",
+          "Connection sets (#361): connections holds 1..16 slot rows of one PLC applied in one checkpoint and compile; every row is parsed and planned before the first native call (unknown row fields, a slot twice, sensorIndex beyond the object's sensor interfaces: SensorIndexOutOfRange, safety objects and telegrams: SafetyBoundary, two actors on one output address across the PLC: DuplicateWriter). Apply disconnects, writes Sensor[n].Existent (sensorActivation), connects, writes Sensor[n].Interface.Number (sensorChannel 1..2) and reads every slot back; a technology-connection-progress readback records the completed and failing step per slot, and any failure is a checkpoint recovery of the whole set.",
+          "Connection sets (#361): a connected slot moves only with replaceConnected (ConnectedSlotNotAcknowledged otherwise, naming the previous target); a request in which nothing would change answers InvalidRequest. Earlier single-slot requests that relied on the silent replace must add replaceConnected. AllowAllModules rows are compatibilityUnverified in preview and receipt; Siemens alone decides whether the target suits the object.",
+          "Connection sets (#361): natively qualified on an owned scratch CPU 1511T-1 PN with three G120C PN (two copied by hardware_copy_device) and three TO_PositioningAxis 10.0 (two copied by to_copy), local.technology.connections.20261208; see docs/verification/technology-connection-sets-20261208.md for the exact outcomes and the torque boundary on the G120C main telegram."
         ]
       },
       "qualification": {
@@ -11851,7 +11918,8 @@
           "local.technology_changes.20261028",
           "local.composite_rebind.20261028",
           "local.technology.motion_connections.20261030",
-          "local.technology.drive_telegram.20261108"
+          "local.technology.drive_telegram.20261108",
+          "local.technology.connections.20261208"
         ]
       },
       "availability": {

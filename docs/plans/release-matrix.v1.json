@@ -4,7 +4,7 @@
   "frozenFrom": {
     "catalog": "contracts/feature-catalog.v1.json",
     "catalogVersion": "0.5.5",
-    "catalogSha256": "232737b4481f46fd6ea65f96375c9ee9a3eadac110b8dd19c53d7cdd4c728649",
+    "catalogSha256": "65ce9ee046ca7d88d57078901277fad5e544f3fe36a01345fff3d61eaac8e198",
     "ledger": "docs/plans/release-obligations-20261015.json",
     "ledgerSha256": "5ad6d7bbf56bafce83a0016aaa5e48d0fda369dce536f7e1d1c7ec696ba1146d"
   },
@@ -12,17 +12,17 @@
     21
   ],
   "summary": {
-    "features": 515,
+    "features": 516,
     "support": {
       "descoped": 1,
       "limited": 356,
-      "shipped": 118,
+      "shipped": 119,
       "unavailable_target": 12,
       "unqualified": 28
     },
     "cells": {
       "blocked": 72,
-      "bound": 2151,
+      "bound": 2154,
       "descoped": 3,
       "open": 91
     },
@@ -1813,6 +1813,44 @@
           "status": "bound",
           "evidenceIds": [
             "local.technology_changes.20261028"
+          ]
+        }
+      ]
+    },
+    {
+      "featureId": "technology_connection_catalog",
+      "domain": "technology",
+      "mcpTools": [
+        "technology_connection_catalog"
+      ],
+      "changeKind": null,
+      "support": "shipped",
+      "owners": [
+        "D13"
+      ],
+      "evidenceIds": [
+        "local.technology.connections.20261208"
+      ],
+      "cells": [
+        {
+          "gate": "AC-identity",
+          "status": "bound",
+          "evidenceIds": [
+            "local.technology.connections.20261208"
+          ]
+        },
+        {
+          "gate": "AC-completeness",
+          "status": "bound",
+          "evidenceIds": [
+            "local.technology.connections.20261208"
+          ]
+        },
+        {
+          "gate": "AC-evidence",
+          "status": "bound",
+          "evidenceIds": [
+            "local.technology.connections.20261208"
           ]
         }
       ]
@@ -5717,7 +5755,8 @@
         "local.technology_changes.20261028",
         "local.composite_rebind.20261028",
         "local.technology.motion_connections.20261030",
-        "local.technology.drive_telegram.20261108"
+        "local.technology.drive_telegram.20261108",
+        "local.technology.connections.20261208"
       ],
       "cells": [
         {
@@ -5727,7 +5766,8 @@
             "local.technology_changes.20261028",
             "local.composite_rebind.20261028",
             "local.technology.motion_connections.20261030",
-            "local.technology.drive_telegram.20261108"
+            "local.technology.drive_telegram.20261108",
+            "local.technology.connections.20261208"
           ]
         },
         {
@@ -5737,7 +5777,8 @@
             "local.technology_changes.20261028",
             "local.composite_rebind.20261028",
             "local.technology.motion_connections.20261030",
-            "local.technology.drive_telegram.20261108"
+            "local.technology.drive_telegram.20261108",
+            "local.technology.connections.20261208"
           ]
         },
         {
@@ -5747,7 +5788,8 @@
             "local.technology_changes.20261028",
             "local.composite_rebind.20261028",
             "local.technology.motion_connections.20261030",
-            "local.technology.drive_telegram.20261108"
+            "local.technology.drive_telegram.20261108",
+            "local.technology.connections.20261208"
           ]
         },
         {
@@ -5757,7 +5799,8 @@
             "local.technology_changes.20261028",
             "local.composite_rebind.20261028",
             "local.technology.motion_connections.20261030",
-            "local.technology.drive_telegram.20261108"
+            "local.technology.drive_telegram.20261108",
+            "local.technology.connections.20261208"
           ]
         },
         {
@@ -5767,7 +5810,8 @@
             "local.technology_changes.20261028",
             "local.composite_rebind.20261028",
             "local.technology.motion_connections.20261030",
-            "local.technology.drive_telegram.20261108"
+            "local.technology.drive_telegram.20261108",
+            "local.technology.connections.20261208"
           ]
         },
         {
@@ -5777,7 +5821,8 @@
             "local.technology_changes.20261028",
             "local.composite_rebind.20261028",
             "local.technology.motion_connections.20261030",
-            "local.technology.drive_telegram.20261108"
+            "local.technology.drive_telegram.20261108",
+            "local.technology.connections.20261208"
           ]
         }
       ]
@@ -32977,6 +33022,21 @@
         {
           "path": "evidence/local.tag-table.scoped-restore.20261107.json",
           "sha256": "2f80c8c479044df29d7e1a7b5d8e47039f399f48cae57ef57d4ea82b0f2a5af5"
+        }
+      ],
+      "notRetained": []
+    },
+    {
+      "id": "local.technology.connections.20261208",
+      "status": "passed",
+      "profile": {
+        "tiaVersion": 21
+      },
+      "sourceCommit": "b9c5dc6dc38443e6087bf13df8432e111ba68684",
+      "retained": [
+        {
+          "path": "evidence/local.technology.connections.20261208.json",
+          "sha256": "a02b814da1faa4d21dce9644cdd74e7e522b878796a85e0735e9bb15cea06275"
         }
       ],
       "notRetained": []
