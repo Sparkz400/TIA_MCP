@@ -303,7 +303,7 @@ namespace TiaMcp.Openness.V21
                 case "drive_safety_checksum_recalculate":
                     ApplyDriveSafetyChecksum(change, project);
                     break;
-                case DeviceGenerationRules.Kind:
+                case "device_generation_change":
                     ApplyDeviceGeneration(change, project);
                     break;
                 case "db_snapshot_create":
