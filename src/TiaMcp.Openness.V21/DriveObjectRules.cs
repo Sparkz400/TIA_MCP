@@ -58,5 +58,52 @@ namespace TiaMcp.Openness.V21
         internal static JObject Identity(string hardwarePath, IReadOnlyList<int?> numbers, int index, string orderNumber, string firmware, JToken parameterCount)
             => new JObject { ["hardwarePath"] = hardwarePath, ["driveId"] = DriveId(ByIndex(numbers), numbers[index], index), ["driveObjectCount"] = numbers.Count,
                 ["orderNumber"] = orderNumber, ["firmware"] = firmware, ["parameterCount"] = parameterCount };
+
+        /// <summary>One drive object as the DriveObjectContainer of one device item lists it. Native is the DriveObject wrapper
+        /// (its Equals and GetHashCode are Startdrive's own); Device is the native Device the item belongs to; Number its
+        /// DriveObjectNumber (null when unreadable); Telegrams the signature of its telegrams and their address ranges (null when
+        /// unreadable).</summary>
+        internal sealed class Sighting
+        {
+            internal object Native, Device;
+            internal int? Number;
+            internal string Telegrams;
+        }
+
+        /// <summary>For each sighting, in hardware order, the position of the first sighting of the same drive object (its own
+        /// position when it is the first). Several items of one drive (an S210's drive control, motor, measuring system and encoder
+        /// evaluation items) expose containers listing one drive object. Two sightings are the same object when Startdrive's own
+        /// Equals says so, or when they belong to the same native Device and have the same readable drive object number and the
+        /// same readable telegram signature (number, type and every address range): drive object numbers are unique in a drive
+        /// unit, and one I/O range belongs to one telegram. Names are never compared, and nothing is merged across devices or
+        /// when the number or telegrams cannot be read.</summary>
+        internal static int[] FirstSightings(IReadOnlyList<Sighting> sightings)
+        {
+            var first = new int[sightings.Count];
+            var byNative = new Dictionary<object, int>();
+            for (int i = 0; i < sightings.Count; i++)
+            {
+                var sighting = sightings[i];
+                first[i] = i;
+                if (sighting.Native != null && byNative.TryGetValue(sighting.Native, out int known)) { first[i] = known; continue; }
+                if (sighting.Device != null && sighting.Number != null && sighting.Telegrams != null)
+                    for (int j = 0; j < i; j++)
+                    {
+                        var earlier = sightings[j];
+                        if (first[j] != j || earlier.Number != sighting.Number || earlier.Telegrams != sighting.Telegrams || earlier.Device == null) continue;
+                        if (!Equals(earlier.Device, sighting.Device)) continue;
+                        first[i] = j; break;
+                    }
+                if (sighting.Native != null && !byNative.ContainsKey(sighting.Native)) byNative.Add(sighting.Native, first[i]);
+            }
+            return first;
+        }
+
+        /// <summary>The telegram signature of a drive object for FirstSightings: per telegram in container order its type, number
+        /// and every address as IoType@startByte+lengthBits.</summary>
+        internal static string TelegramSignature(IEnumerable<(string Type, int Number, IEnumerable<(string IoType, int Start, int Length)> Addresses)> telegrams)
+            => string.Join("|", telegrams.Select(telegram => telegram.Type + ":" + telegram.Number.ToString(System.Globalization.CultureInfo.InvariantCulture) + "["
+                + string.Join(",", telegram.Addresses.Select(address => address.IoType + "@" + address.Start.ToString(System.Globalization.CultureInfo.InvariantCulture)
+                    + "+" + address.Length.ToString(System.Globalization.CultureInfo.InvariantCulture))) + "]"));
     }
 }

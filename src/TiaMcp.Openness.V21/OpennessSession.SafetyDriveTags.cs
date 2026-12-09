@@ -26,17 +26,12 @@ namespace TiaMcp.Openness.V21
         private static List<(string IoType, int StartByte, int LengthBits, string Path)> DriveSafetyTelegramRanges(PlcSelection plc, IEnumerable<HardwareEntry> hardware)
         {
             var ranges = new List<(string IoType, int StartByte, int LengthBits, string Path)>();
-            foreach (var entry in hardware)
-            {
-                DriveObjectContainer container;
-                try { container = entry.Item.GetService<DriveObjectContainer>(); } catch (Exception) { continue; }
-                if (container == null) continue;
-                foreach (var drive in container.DriveObjects)
-                    foreach (var telegram in drive.Telegrams.Where(t => t.Type == TelegramType.SafetyTelegram))
-                        foreach (var address in telegram.Addresses)
-                            if (!address.AddressControllers.Any() || address.AddressControllers.Any(controller => ControllerMatchesSelectedPlc(controller, plc.Software) != false))
-                                ranges.Add((address.IoType.ToString(), address.StartAddress, address.Length, entry.Path));
-            }
+            // Each drive object once, at the first item listing it (DistinctDriveObjects).
+            foreach (var (entry, drive) in DistinctDriveObjects(hardware))
+                foreach (var telegram in drive.Telegrams.Where(t => t.Type == TelegramType.SafetyTelegram))
+                    foreach (var address in telegram.Addresses)
+                        if (!address.AddressControllers.Any() || address.AddressControllers.Any(controller => ControllerMatchesSelectedPlc(controller, plc.Software) != false))
+                            ranges.Add((address.IoType.ToString(), address.StartAddress, address.Length, entry.Path));
             return ranges;
         }
 
