@@ -4068,6 +4068,13 @@
         "F01",
         "F02"
       ]
+    },
+    {
+      "featureId": "library_compare_sweep",
+      "obligations": [
+        "X02",
+        "L02"
+      ]
     }
   ],
   "manualResiduals": [
