@@ -1,0 +1,110 @@
+{
+  "schema": "tia-mcp.evidence-summary.v1",
+  "evidenceId": "local.drives.bico.20261208",
+  "outcome": "passed",
+  "recordedAtUtc": "2026-12-09T00:45:30+00:00",
+  "source": {
+    "commit": "daf14ceb4be7551f12e9b3f1ac8eb7da6386f4ac",
+    "dirty": false
+  },
+  "environment": {
+    "machine": "DESKTOP-8ANVMF8",
+    "os": "Windows-11-10.0.26100-SP0",
+    "tiaVersion": 21
+  },
+  "scope": "scripts/qualify_drive_bico.py on Debug builds of commit daf14ceb, one owned scratch with two SINAMICS G120C PN (OrderNumber:6SL3210-1KE21-3AF1/4.7.14) and one G220 (OrderNumber:6SL41xx-0xxxx-xxFx/V6.6/G220): same-drive-object connect p1055[0] from r722.3, a batch of constant (p2103[0]=1), disconnect (p2104[0]) and connect (p1056[0] from r722.4), and on the G220 c1055[0] from r722.3 with c2103[0] disconnected; each applied with checkpoint and compile, read back by reference identity, confirmed by change_status and drive_observe and restored from its checkpoint. Refused before any write: p922 target and a Safety Integrated r9716 source (SafetyBoundary), an r-parameter target (ReadOnlyParameter), a non-parameter source, an unknown parameter and bit, a disconnect without interconnection, the wrong handle, a batch with one protected row, a stale preview (StaleRevision), and a source on another device (G120C to G120C and G120C to G220).",
+  "limitations": [
+    "No connection between two drive objects of one device: every drive the fixture can add has one drive object and Startdrive V21 cannot add one (G-005).",
+    "The cross-device refusal is the worker's preflight; Startdrive's own setter refusal ('should be under the same device') was observed in an earlier uncurated run (C:/lq/367/bc_d2316652, dirty build)."
+  ],
+  "binaries": [
+    {
+      "name": "net10.0-windows",
+      "files": 26,
+      "sha256": "b82f202d6f30595c8284b0e1deb98a71cbaa9bb9d7636bffd948778b58519862"
+    },
+    {
+      "name": "net48",
+      "files": 6,
+      "sha256": "1d7dfdb8cd5e0c788e205daec1e5590e7139216bec74da6b73be37ecb8c1e176"
+    }
+  ],
+  "runs": [
+    {
+      "report": "qualification.json",
+      "sha256": "ebbfebb5bb6191e2e53f93929965210965da089677d0ca592d89b0a18a0fb4c2",
+      "bytes": 430005,
+      "completed": true,
+      "steps": [
+        "start owned TIA drive bico",
+        "create owned scratch drive bico",
+        "prepare hardware_add",
+        "apply hardware_add DriveA",
+        "prepare hardware_add",
+        "apply hardware_add DriveB",
+        "prepare hardware_add",
+        "apply hardware_add DriveG220",
+        "prepare project_compile",
+        "apply project_compile",
+        "list the drive objects",
+        "read DriveA before the refusals",
+        "read DriveB",
+        "refuse a protected target (telegram selection p922)",
+        "refuse a Safety Integrated source",
+        "refuse a display parameter target",
+        "refuse a source that is no parameter name",
+        "refuse an unknown source parameter",
+        "refuse an unknown bit",
+        "refuse a disconnect without interconnection",
+        "refuse the other drive object handle",
+        "refuse a batch with one bad row before any write",
+        "DriveA unchanged by the refusals",
+        "read before same drive object",
+        "prepare drive_parameter_connect",
+        "apply drive_parameter_connect",
+        "same drive object: device compile lists the drives as not compiled",
+        "same drive object: drive_observe reports the new values",
+        "same drive object: restore from the checkpoint",
+        "read before batch of constant, disconnect and connect",
+        "prepare drive_parameter_connect",
+        "apply drive_parameter_connect",
+        "batch of constant, disconnect and connect: device compile lists the drives as not compiled",
+        "batch of constant, disconnect and connect: drive_observe reports the new values",
+        "batch of constant, disconnect and connect: restore from the checkpoint",
+        "prepare drive_parameter_connect",
+        "prepare drive_parameter_connect",
+        "apply drive_parameter_connect",
+        "refuse a stale preview",
+        "restore the change that made the preview stale",
+        "read the G220 binector inputs",
+        "read before G220 same drive object (c1055[0] from r722.3, c2103[0] disconnected)",
+        "prepare drive_parameter_connect",
+        "apply drive_parameter_connect",
+        "G220 same drive object (c1055[0] from r722.3, c2103[0] disconnected): device compile lists the drives as not compiled",
+        "G220 same drive object (c1055[0] from r722.3, c2103[0] disconnected): drive_observe reports the new values",
+        "G220 same drive object (c1055[0] from r722.3, c2103[0] disconnected): restore from the checkpoint",
+        "refuse a source on another device of another family (G220 c1055[0] from G120C DriveA r722.3)",
+        "refuse a source on another device (DriveB p1055[0] from DriveA r722.3)",
+        "DriveA and DriveB after every restore"
+      ],
+      "toolsPassed": [
+        "change_apply",
+        "change_prepare",
+        "change_restore",
+        "change_status",
+        "drive_observe",
+        "hardware_catalog_search",
+        "project_inventory",
+        "software_inspect",
+        "tia_create_scratch",
+        "tia_detach",
+        "tia_session_status",
+        "tia_start"
+      ],
+      "toolsRejected": [
+        "change_apply",
+        "change_prepare"
+      ]
+    }
+  ]
+}
