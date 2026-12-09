@@ -359,7 +359,9 @@ the word itself imports, and otherwise import `0` or `1` (`bitText`). Rows label
 signal-source values (`r52.3 CO/BO: ...`) skip as `bicoReference`. The order number in the file (`metadata.orderNumber`)
 is what the target pre-check compares, and the unit-system lines of a user-defined list (p100, p505, p595) are reported
 as `metadata.contextParameters`: the values are in that unit system, so check the target's before applying them.
-Protected numbers a parameter view lists (p10, p15) are `notWritable` in the pre-check and never handed off.
+A whole parameter view also lists rows the drive object does not offer for writing: on a G120C PN, p10 was
+`notWritable` (a protected number) and p15, p505, p922 and 31 other rows `notFound` (drive_observe lists no parameter
+of that exact name on the drive object); neither status is handed off.
 
 A multi-drive Compare Drives CSV (`Value (<drive>)` columns) could not be produced offline in TIA Portal V21: the
 parameter view compares only with the factory setting, and the project compare editor (Tools > Compare >
