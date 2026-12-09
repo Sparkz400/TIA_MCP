@@ -644,6 +644,108 @@ records; they were not re-run on those days.
   for SINAMICS), or its drive parameters as module attributes, plus the offline controller
   calculation.
 
+### G-018: Document the AdvancedParameters composition of a drive object, or the route Siemens' tools use
+
+- **Status:** open
+- **Area:** Drives
+- **Found:** 2026-12-09, TIA Portal V21 with Startdrive, `Siemens.Engineering.Base`,
+  `Siemens.Engineering.Startdrive` (file version 2100.0.2300.2, assembly version 21.0.0.0)
+- **Missing:** A documented, working way to reach the `AdvancedParameters` composition: the expert parameter list
+  that Siemens' own drive tooling (the SINAMICS migration and commissioning tools, as G-005 notes for drive object
+  creation) addresses by that name, offline and online (the restart write `p972 = 1` on an online drive object).
+  The public API has no member of that name and no `SetAdvancedParameters` route. The generic, documented
+  `IEngineeringObject.GetComposition(string)` refuses the name on an **offline** `DriveObject` on V21 (tested on
+  three drive families). On an `OnlineDriveObject` it is **untested**: no physical drive was attached. An Openness
+  client therefore cannot read the list offline. It also cannot tell whether a parameter exists only there.
+- **Editor equivalent:** Startdrive: drive > Parameter > Parameter view (expert list), offline and online.
+- **Evidence:** (1) Metadata: `AdvancedParameters` occurs 0 times in all 15 XML documentation files
+  of `PublicAPI/V21/net48`, including `Siemens.Engineering.Startdrive.xml` and
+  `Siemens.Engineering.Base.xml`. Neither `AdvancedParameters` nor `SetAdvancedParameters` occurs as a string
+  (ASCII or UTF-16) in any public assembly of that folder. `DriveParameterComposition` documents `Find(string)`,
+  `Find(int,int)`, `Count`, `Item`, `Contains`, `IndexOf` and `Any`, with no setter route. (2) `Siemens.Engineering.Base.xml` documents
+  `M:Siemens.Engineering.IEngineeringObject.GetComposition(System.String)` as returning the
+  composition with the given name, "otherwise a `null`". `Siemens.Engineering.Startdrive.xml` documents the same
+  explicit implementation on `OnlineDriveObject`
+  (`M:Siemens.Engineering.MC.Drives.OnlineDriveObject.Siemens#Engineering#IEngineeringObject#GetComposition(System.String)`),
+  and the assembly metadata types `OnlineDriveObject.Parameters` as `DriveParameterComposition`. The call can therefore be tried online, but it has not been.
+  (3) Native call on an owned scratch with
+  offline drives of three families: a G120C PN (`OrderNumber:6SL3210-1KE21-3AF1/4.7.14`), an S120
+  CU320-2 PN (`OrderNumber:6SL3040-1MA01-0Axx/V5.2.3/S120`) and an S210
+  (`OrderNumber:6SL5310-1BE17-0xFx/V6.4/S210`). On each offline `DriveObject`, `GetComposition("AdvancedParameters")`
+  did not return null: it threw `EngineeringNotSupportedException` "'AdvancedParameters' is not supported
+  by type 'Siemens.Engineering.MC.Drives.DriveObject'." The documented `GetCompositionInfos()` of the
+  same drive objects is in the [record](../verification/drive-advanced-parameters-20261209.md).
+  (4) In the same run, the public compositions gave the two names the motivating use cases name: `p972` is listed by
+  `ReadParameters` (not `Parameters`) on all three, and `p307[0]` by `ReadParameters` on the G120C. The S210's
+  `Parameters` lists `r307[0]`, and the S120 control-unit object lists neither.
+  (5) By static analysis of Siemens' SINAMICS SDC (no code copied), its `SetAdvancedParameters`, used for the
+  online restart, is an extension method of SDC's own helper library, not an Openness member. The helper
+  serializes the request and runs it in a separate helper process. That process attaches a second Openness client
+  to the same TIA Portal instance and calls `GetComposition("AdvancedParameters")` there, on the offline or the
+  online drive object container.
+- **Impact here:** The opt-in fallback of issue #369 (`--enable-non-public-composition`) reports `error` with the
+  exception text on every probed offline drive object, and reads nothing. Whether the composition exists on an
+  `OnlineDriveObject` is open. So is the online restart write of #370 (`p972`), which depends on it. Both wait for a bench
+  drive (B05). BICO reconnection has no offline route through this composition.
+- **Benefit if added:** Scripted commissioning, review and migration of SINAMICS drives could
+  read the expert parameters through a supported API, as Siemens' own tools do, instead of each
+  client guessing at an undocumented name.
+- **Workaround:** NON-PUBLIC:
+  `((IEngineeringObject)driveObject).GetComposition("AdvancedParameters")` with only the documented
+  `DriveParameterComposition`/`DriveParameter` members on a result. It is off by default, behind the
+  Host option `--enable-non-public-composition` and the per-call `allowNonPublicComposition: true`,
+  and probed at runtime per drive object. Every row is labelled `provenance: nonPublicComposition`.
+  It reads only and never tries other names
+  ([drives guide](../guides/drives.md#non-public-advanced-parameters-unsupported-experimental)).
+  It is implemented for offline drive objects only, where V21 refuses the name. An online probe through
+  `drive_online_read` is not implemented ([TODO](../TODO.md)). Cost and risk: an undocumented name, which may change
+  or be refused with any TIA Portal or Startdrive update. For reading, the public `ReadParameters` covers both example
+  names on the drives tested.
+- **Suggested API:** Document `AdvancedParameters` (or a typed `DriveObject.AdvancedParameters` and
+  `OnlineDriveObject.AdvancedParameters` property) as part of the Startdrive object model, saying which parameters
+  it holds, which drive object types and states (offline, online) support it and whether writes through it are
+  supported.
+### G-019: Export a drive's user-defined parameter list or parameter view as a file
+
+- **Status:** open
+- **Area:** Drives
+- **Found:** 2026-12-09, TIA Portal V21 Update 3 with Startdrive V21, `Siemens.Engineering.Startdrive`
+  (`PublicAPI/V21/net48`, SHA-256 `3f7536e3135829f79003b701ddbda41db72ba5050857ba145d6402be7c1ff7d7`)
+- **Missing:** Any public access to the drive editor's parameter exchange files: the user-defined
+  parameter list of a drive (create, read, save as CSV "with values", load) and the parameter view saved
+  as CSV, alone or compared with the factory setting. Neither the list nor the view nor its comparison is
+  reachable as an object or service.
+- **Editor equivalent:** Startdrive parameter view of a drive > user-defined parameter list > save
+  (V21 offers only "csv files (*.csv)"); parameter view > compare with the factory setting (the only
+  offline comparison the view offers) > save as CSV. The project compare editor (Tools > Compare >
+  Offline/offline) does not accept drives as compare objects on its Software or Hardware tab, so a
+  multi-drive comparison file could not be produced offline in V21.
+- **Evidence:** (1) The public metadata of the installed `Siemens.Engineering.Startdrive.dll` contains
+  no type or member name with "UserDefined", "Compare", "Export", "Import", "Csv" or "Json"
+  (`strings` over the assembly; the same names are absent from the 64 public types of
+  `Siemens.Engineering.Startdrive.xml`). The only file operations of `Siemens.Engineering.MC.Drives` are
+  `SafetyAcceptanceTestReport.CreateProtocol(FileInfo, FileOperations)` and
+  `TechnologyExtensionInstallationProvider.Install(FileInfo)`. (2) The generic compare of
+  `Siemens.Engineering.Base` (`CompareResult`, `CompareResultElement`) returns an object tree of
+  equal/different states, not the parameter values of a drive. (3) Reproduction on an owned fixture: two
+  SINAMICS G120C PN in a scratch project (`scripts/qualify_drive_parameter_import.py
+  --export-instructions`); a person saved the user-defined list and the parameter view (English and
+  German UI) in the editor, which is the only way to obtain them
+  ([record](../verification/drive-parameter-import-v21-20261209.md)).
+- **Impact here:** `drive_parameter_import_preview` reads these files
+  ([guide](../guides/drives.md#importing-parameter-exports-drive_parameter_import_preview)), but neither
+  its qualification against genuine files nor any automated round trip can produce them: a person has
+  to open the project and save them by hand. Parameter values themselves are readable through
+  `DriveObject.Parameters`, so the gap is the exchange files and the list, not the values.
+- **Benefit if added:** Scripted commissioning could keep a reviewed parameter list per drive type in
+  version control, save it from a reference drive and compare or apply it across a fleet without a
+  person in the editor; a saved parameter view could be archived as evidence of the commissioned state.
+- **Workaround:** Read the parameters through `DriveObject.Parameters` (`drive_observe`) and compare them
+  in the client; import files that a person saved in the editor.
+- **Suggested API:** A `UserDefinedParameterList` composition on `DriveObject` with save/load to a
+  `FileInfo`, and a parameter view export (optionally compared with the factory setting or another
+  drive) to a `FileInfo` or as values.
+
 ## Submissions
 
 | Date | Sent to | Entries | Reference / reply |

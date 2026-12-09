@@ -28,8 +28,8 @@ public static partial class DriveImportText
         catch (DecoderFallbackException) { throw new BridgeException("DriveImportMalformed", "The file starts with a " + label + " byte order mark but is not valid " + label + "."); }
     }
 
-    /// <summary>One CSV record: its physical start line (1-based) and its fields.</summary>
-    public sealed record CsvRecord(int Line, IReadOnlyList<string> Fields)
+    /// <summary>One CSV record: its physical start line (1-based) and its fields; <paramref name="Error"/> names why a tolerant line could not be split.</summary>
+    public sealed record CsvRecord(int Line, IReadOnlyList<string> Fields, string? Error = null)
     {
         public bool Blank => Fields.All(text => text.Trim().Length == 0);
         public string Field(int index) => index < Fields.Count ? Fields[index] : "";
@@ -73,6 +73,65 @@ public static partial class DriveImportText
             }
             yield return new CsvRecord(start, fields);
         }
+    }
+
+    /// <summary>The physical lines of the text (CRLF, LF or CR), 1-based.</summary>
+    public static IEnumerable<(int Line, string Text)> Lines(string text)
+    {
+        int line = 1, start = 0;
+        for (int i = 0; i < text.Length; i++)
+        {
+            if (text[i] is not ('\r' or '\n')) continue;
+            yield return (line++, text[start..i]);
+            if (text[i] == '\r' && i + 1 < text.Length && text[i + 1] == '\n') i++;
+            start = i + 1;
+        }
+        if (start < text.Length) yield return (line, text[start..]);
+    }
+
+    /// <summary>One record per physical line, for TIA Portal V21 parameter-view and user-defined-list CSV files, which quote every data field but
+    /// do not double quotes inside a field (<c>"[12] Operation - RFG frozen, set "RFG start" = "1""</c>). A quoted field ends at the first quote
+    /// that is followed by the line end, or by the separator and then a quote, the line end or an unquoted field without quotes; any other quote is text. A line whose quoted
+    /// field never ends that way carries an <see cref="CsvRecord.Error"/> instead of fields.</summary>
+    public static IEnumerable<CsvRecord> TolerantRecords(string text, char separator)
+    {
+        foreach (var (line, content) in Lines(text)) yield return TolerantRecord(line, content, separator);
+    }
+
+    public static CsvRecord TolerantRecord(int line, string content, char separator)
+    {
+        var fields = new List<string>(); int i = 0;
+        while (true)
+        {
+            if (i < content.Length && content[i] == '"')
+            {
+                int close = -1;
+                for (int q = content.IndexOf('"', i + 1); q >= 0; q = content.IndexOf('"', q + 1))
+                {
+                    if (q + 1 == content.Length) { close = q; break; }
+                    if (content[q + 1] != separator) continue;
+                    if (q + 2 == content.Length || content[q + 2] == '"') { close = q; break; }
+                    // A quoted field followed by an unquoted one: that next field holds no quote.
+                    int next = content.IndexOf(separator, q + 2);
+                    if (content.AsSpan(q + 2, (next < 0 ? content.Length : next) - q - 2).IndexOf('"') < 0) { close = q; break; }
+                }
+                if (close < 0)
+                    return new CsvRecord(line, [], "Line " + line.ToString(CultureInfo.InvariantCulture) + " opens a quoted field at character " + (i + 1).ToString(CultureInfo.InvariantCulture) +
+                        " that never ends before a separator or the line end.");
+                fields.Add(content[(i + 1)..close]);
+                i = close + 1;
+            }
+            else
+            {
+                int end = content.IndexOf(separator, i);
+                if (end < 0) { fields.Add(content[i..]); break; }
+                fields.Add(content[i..end]); i = end;
+            }
+            if (i >= content.Length) break;
+            i++; // the separator
+            if (i == content.Length) { fields.Add(""); break; }
+        }
+        return new CsvRecord(line, fields);
     }
 
     /// <summary>The separator (';', ',' or tab, in that order) whose first non-blank record satisfies <paramref name="header"/>.</summary>

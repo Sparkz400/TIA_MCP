@@ -30,6 +30,7 @@
   "device_compile",
   "device_generation_change",
   "drive_activation_set",
+  "drive_address_band_move",
   "drive_copy_with_technology_objects",
   "drive_function_in_use_set",
   "drive_motor_configure",
@@ -3257,6 +3258,119 @@
      "acknowledgeReplace": true,
      "compareParameters": [
       "p1082[0]"
+     ]
+    }
+   ]
+  },
+  "drive_address_band_move": {
+   "type": "object",
+   "description": "Moves 1..256 Startdrive telegram address ranges to explicit start addresses (#370 IO address bands; drive_io_address_band_plan proposes the moves as changePayload). Every move names the range's current start; every planned range is checked against every configured Input and Output range of the project (device items and drive telegrams, same I/O type, shared or unresolved owning PLC) at prepare and again at apply; the writes run in an order where no write lands on a range that has not moved yet (a cycle refuses with AddressBandConflict). PLC tags on an old or new range are reported and must be listed in acknowledgedTags; tags, programs and technology objects are never changed. PROFIsafe telegrams and drives with a connected technology object are refused. Apply reads the whole band back; a failure after the first write stops with AddressMovePartial.",
+   "properties": {
+    "moves": {
+     "type": "array",
+     "minItems": 1,
+     "maxItems": 256,
+     "description": "One row per telegram address range, as drive_observe and drive_io_address_band_plan report it; no range twice.",
+     "items": {
+      "allOf": [
+       {
+        "$ref": "#/$defs/common.driveObject"
+       }
+      ],
+      "type": "object",
+      "properties": {
+       "hardwarePath": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 4096,
+        "description": "The drive item path drive_observe reports (the item holding the drive objects)."
+       },
+       "driveObjectNumber": {
+        "type": "integer"
+       },
+       "driveObjectIndex": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 2147483647
+       },
+       "telegram": {
+        "type": "string",
+        "pattern": "^[A-Za-z]{1,48}(#[0-9]{1,3})?$",
+        "not": {
+         "pattern": "^SafetyTelegram"
+        },
+        "description": "Telegram id as drive_observe reports it (MainTelegram, SupplementaryTelegram#2); PROFIsafe telegrams are refused."
+       },
+       "address": {
+        "type": "string",
+        "pattern": "^(Input|Output)(#[0-9]{1,2})?$",
+        "description": "Address id within the telegram (Input or Output)."
+       },
+       "expectedStartAddress": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 2147483647,
+        "description": "The range's current start byte; a different value refuses (ExpectedValueMismatch at prepare, PreviewStale at apply)."
+       },
+       "startAddress": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 2147483647,
+        "description": "The new start byte; must differ from expectedStartAddress."
+       }
+      },
+      "required": [
+       "hardwarePath",
+       "telegram",
+       "address",
+       "expectedStartAddress",
+       "startAddress"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "acceptAddressChange": {
+     "const": true,
+     "description": "Required: every move changes PLC-side I/O addresses (AddressChangeNotAccepted otherwise)."
+    },
+    "acknowledgedTags": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096
+     },
+     "description": "Exactly the PLC tag paths on an old or new range of the moves (AddressReferenced otherwise); reported, never changed."
+    }
+   },
+   "required": [
+    "moves",
+    "acceptAddressChange"
+   ],
+   "additionalProperties": false,
+   "examples": [
+    {
+     "moves": [
+      {
+       "hardwarePath": "/projects/Line/devices/Drive_1/items/Drive_1",
+       "driveObjectIndex": 0,
+       "telegram": "MainTelegram",
+       "address": "Input",
+       "expectedStartAddress": 256,
+       "startAddress": 528
+      },
+      {
+       "hardwarePath": "/projects/Line/devices/Drive_1/items/Drive_1",
+       "driveObjectIndex": 0,
+       "telegram": "MainTelegram",
+       "address": "Output",
+       "expectedStartAddress": 256,
+       "startAddress": 512
+      }
+     ],
+     "acceptAddressChange": true,
+     "acknowledgedTags": [
+      "/projects/Line/devices/PLC/items/PLC_1/plc/PLC_1/tags/Drives/tags/Drive1Status"
      ]
     }
    ]

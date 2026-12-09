@@ -166,10 +166,12 @@ namespace TiaMcp.Openness.V21
                 case "cax_export": return CaxExport(arguments);
                 case "technology_read": return TechnologyRead(arguments);
                 case "technology_connection_catalog": return TechnologyConnectionCatalog(arguments);
+                case "drive_io_address_band_plan": return DriveIoAddressBandPlan(arguments);
                 case "plc_alarm_inspect": return PlcAlarmInspect(arguments);
                 case "opcua_engineering_inspect": return OpcUaEngineeringInspect(arguments);
                 case "opcua_engineering_export": return OpcUaEngineeringExport(arguments);
                 case "drive_observe": return Startdrive(() => DriveObserve(arguments));
+                case "drive_advanced_parameters_probe": return Startdrive(() => DriveAdvancedParametersProbe(arguments));
                 case "drive_online_targets": return Startdrive(() => DriveOnlineTargets(arguments));
                 case "drive_online_read": return Startdrive(() => DriveOnlineRead(arguments));
                 case "drive_online_parameter_set": return Startdrive(() => DriveOnlineParameterSet(arguments));
@@ -235,6 +237,7 @@ namespace TiaMcp.Openness.V21
             result["framework"] = ".NET Framework 4.8";
             result["architecture"] = Environment.Is64BitProcess ? "x64" : "x86";
             result["capabilities"] = Capabilities();
+            ((JArray)result["capabilities"]).Add(AdvancedParametersCapability()); // #369: gate and last probe of the non-public fallback
             result["capabilityScope"] = "Static bridge summary only. Use target_capabilities for the selected native object and feature_catalog for versioned implementation/evidence contracts.";
             return result;
         }
@@ -336,6 +339,7 @@ namespace TiaMcp.Openness.V21
                 result["disconnectBehavior"] = "Dispose this connection and publicly close its exact worker-created scope-probe UI process. The qualification controller must independently verify its exit through the original retained handle.";
             result["projects"] = _portal == null ? new JArray() : new JArray(_portal.Projects.Select(p => { var info = ProjectInfo(p); info["readOnly"] = !p.IsPrimary; info["isModified"] = p.IsModified; info["lastModified"] = p.LastModified.ToString("O"); return info; }));
             result["capabilities"] = Capabilities();
+            ((JArray)result["capabilities"]).Add(AdvancedParametersCapability()); // #369: gate and last probe of the non-public fallback
             // Every visible Portal and the project it holds: one Portal opens a project primary at a time, so this names
             // the lock owner when several Hosts or a user's TIA share the machine.
             try { result["portals"] = ProjectLockRules.Portals(VisiblePortals(), _processId, _ownsPortal); }

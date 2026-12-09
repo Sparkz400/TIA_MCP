@@ -779,7 +779,10 @@ under one fingerprint check, checkpoint, compile pair and save
   per item; a protected number (p9301) in the second item refused at prepare with nothing written; a value changed
   between prepare and apply in the second item refused as `PreviewStale` before the first write; a native refusal
   in the second item restoring the first item's writes and leaving the change `recovery_required`, then
-  `change_restore`.
+  `change_restore`. Partly shown on 9 December by an import hand-off on two G120C PN (`local.drives.import.20261209`):
+  one change over two items with `preview.items`, one archive and both readbacks; a forged row in `items[1]` refused
+  the whole change, but as `ParameterNotFound` (a G120C has no p9301), so the protected-number refusal, `PreviewStale`
+  and the recovery cases remain.
 - [ ] **Measure the saving:** `phaseTimings` of a field batch against the five single changes above.
 
 ## Block import readback of an OB (8 December)
@@ -996,17 +999,27 @@ it) and a SCOUT/STARTER parameter CSV from an upload, and emits a `drive_paramet
 against golden files written for this repository, and a native run on an owned G120C scratch project carried
 rows from both TIA formats through `change_prepare`/`change_apply` and read them back with `drive_observe`
 ([record](verification/drive-parameter-import-20261208.md), `local.drives.import.20261208`). Every input file was
-written by hand from the format descriptions; none came from TIA Portal or STARTER. The catalog row
-`drive.parameter_import` therefore stays unverified.
+written by hand from the format descriptions; none came from TIA Portal or STARTER. Genuine V21 files followed on
+9 December (below).
 
-- [ ] **Qualify against genuine exports (needs the maintainer):** supply one export of each kind, made by the
-  tools themselves: a Compare Drives CSV (online/offline or offline/offline, two axes), a user-defined list JSON
-  and its ZIP, and a STARTER (or SCOUT) parameter CSV in German and English. Run each through the preview and
-  compare the column names, separator, encoding, BICO text, bit-parameter notation and decimal separator with the
-  assumptions listed in the guide; fix the parser where they differ and add each file (or a cut-down copy without
-  customer data) as a golden file. Then bind `drive.parameter_import`.
-- [ ] **STARTER export into a TIA drive:** no native run has applied a STARTER CSV; it needs a STARTER export of a
-  drive type that has a TIA counterpart (G120 or S120) and a decision on how names from older firmware are mapped.
+- [x] **Genuine TIA Portal V21 exports (9 December):** a person saved the user-defined list and the parameter view of
+  the owned fixture (`C:\lq\359\export-fixture`) with the V21 editor in English and German UI. V21 saves the list as
+  CSV, not JSON/ZIP, and the parameter view as CSV is a fourth format; both are read (`userDefinedListCsv`,
+  `parameterViewCsv`), kept as scrubbed golden files and natively applied and read back
+  ([record](verification/drive-parameter-import-v21-20261209.md), `local.drives.import.v21.20261209`). The public V21
+  Startdrive API offers no access to either file (G-019).
+- [ ] **Genuine Compare Drives CSV and user-defined list JSON (needs the maintainer):** the V21 editor offered no
+  offline multi-drive comparison (the parameter view compares only with the factory setting, and Tools > Compare does
+  not accept drives) and saves the list only as CSV. If a `Value (<drive>)` comparison file appears from an online
+  comparison or another tool, or a JSON/ZIP list from another version, run it with
+  `qualify_drive_parameter_import.py --genuine-exports` (it uses `compare-drives.csv` when present) and add a scrubbed
+  golden copy.
+- [x] **Several drive objects in one hand-off (9 December):** `targets` hands off one `drive_parameter_set` items
+  batch; natively applied on two G120C PN ([record](verification/drive-parameter-import-20261209.md),
+  `local.drives.import.20261209`). A STARTER CSV (synthetic, code page 1252) was applied natively in the same run.
+- [ ] **STARTER export into a TIA drive:** only a synthetic STARTER CSV has been applied natively (9 December); a
+  genuine one needs a STARTER export of a drive type that has a TIA counterpart (G120 or S120) and a decision on how
+  names from older firmware are mapped.
 ## Technology-object copies (8 December)
 
 Issue #355: change kind `to_copy` copies one technology object 1..32 times through a temporary master copy and
@@ -1061,6 +1074,27 @@ restore helper (`DeviceIdentityRules`, `OpennessSession.DeviceIdentity.cs`) is m
   reconnecting it inside the change (`to_connect` qualified in #361).
 - [ ] **Telegram ranges without a controller:** telegram addresses are not in `DeviceItem.Addresses`, so their
   overlap check ignores the owning IO controller (any byte overlap counts) and the tag report scans every PLC.
+
+## Drive IO address bands (9 December, #370)
+
+`drive_io_address_band_plan` and `drive_address_band_move` verify the IO address band of a project's drives and move
+telegram start addresses into a free range ([drives](guides/drives.md#io-address-bands-for-drives-drive_io_address_band_plan-drive_address_band_move)).
+That is part 3 of #370, natively qualified on G120C PN drives ([record](verification/drive-address-band-20261209.md)); parts 1
+and 2 stay open:
+
+- [ ] **Drive restart (#370 part 1):** restarting a drive after a parameter change needs a real drive online
+  (`--physical-drive-online`); this PC has none, so nothing is implemented.
+- [ ] **Safety-parameter copy (#370 part 2):** copying Safety Integrated parameters between drives needs a real drive
+  online for the acceptance and checksum steps; nothing is implemented.
+- [ ] **Telegram ranges in the other address checks:** Startdrive telegram ranges are in `Telegram.Addresses`, not in
+  `DeviceItem.Addresses`, so the collision checks of `hardware_address_set` and `drive_telegram_set` do not see other
+  drives' telegram ranges. Reuse the band collection (`CollectAddressBand`) there.
+- [ ] **Technology objects:** a drive connected to a technology object is refused (`TechnologyObjectConnected`);
+  consider disconnecting and reconnecting inside the change, as for drive replacement.
+- [ ] **Other families and several telegrams:** only the G120C PN main telegram is exercised.
+- [ ] **Overlaps natively:** TIA Portal V21 refused an overlapping start address on one IO system, so the overlap
+  listing (`overlaps`, `conflictingDrives`, `overlapsResolvedByMove`) is covered offline only; check it on a project
+  that holds an overlap, if one can be found.
 
 ## Technology connection sets (8 December, #361)
 
@@ -1158,6 +1192,20 @@ whether an entry narrows, resolves or is withdrawn:
   and G-008 (safety program to the PLCSIM card reader: another route for F-CPUs or a separate request asked). Record the
   answers in the register; send a code sample if Siemens asks for one.
 
+## Openness loading model (9 December, #374)
+
+A spike compared the worker's `HintPath` references and own resolver with Siemens' Openness reference packages and
+resolver package; all three started natively on V21 Upd3. The recommendation is to keep the status quo
+([decision](plans/openness-loading-decision-20261209.md), [record](verification/openness-resolver-spike-20261209.md)).
+
+- [ ] **V21.1:** once TIA Portal V21.1 is installed, record its registry key, installation folder and facade assembly
+  and file versions (`openness_installations`), then start the unchanged worker against it (`tia_start`,
+  `tia_create_scratch`) with and without `--api-dir`. Decide from that whether the worker's default needs the new key
+  and whether the decision above changes
+  ([questions](plans/openness-loading-decision-20261209.md#v21x-tolerance)).
+- [ ] **Version guard in the worker's resolver:** `ResolveSiemens` matches by simple name only
+  (`ReferenceMatchesDefinition` on .NET Framework), so it hands any requested `Siemens.Engineering.*` version the
+  installed file. Keep that while V21.1 is open; afterwards decide whether to refuse other major versions there too.
 ## Audit follow-ups (25 November)
 
 A check of the repository, the installed server and CI on 25 November. Fixed the same day, offline tests only: the
@@ -1316,7 +1364,7 @@ scripts/CI clean-up). Nothing here was qualified natively: the changes are cover
 
 ### Open matrix rows by owner
 
-Catalog `0.5.5` (the matrix's `frozenFrom.catalogVersion`, read on 26 November): 111 open cells in 36 `unqualified` rows, each row under its first owner (the matrix summary counts a shared row once per owner, so it also lists X08 with 9, L02 with 3 and L06 with 3); the matrix has 2,190 bound, 72 blocked and 3 descoped cells (the descoped cells were deferred until 25 November). Blocked rows are not listed, the descoped row is under [deferred rows](#deferred-rows). The blocker named is the one the catalog records (availability and limitations). The 29 October runs are in the [verification record](verification/native-reruns-20261029.md). Counted from `docs/plans/release-matrix.v1.json` by script on 26 November, after the [native runs of 26 November](verification/native-runs-20261126.md) bound 25 cells (the rows added from 14 to 20 November had none before); the 10 November reconciliation (catalog `0.4.180`, 28 open cells in 6 rows) is superseded by the rows added since, none of them with catalog evidence.
+Catalog `0.5.5` (the matrix's `frozenFrom.catalogVersion`, read on 26 November): 113 open cells in 37 `unqualified` rows, each row under its first owner (the matrix summary counts a shared row once per owner, so it also lists X08 with 9, L02 with 3 and L06 with 3); the matrix has 2,203 bound, 72 blocked and 3 descoped cells (the descoped cells were deferred until 25 November). Blocked rows are not listed, the descoped row is under [deferred rows](#deferred-rows). The blocker named is the one the catalog records (availability and limitations). The 29 October runs are in the [verification record](verification/native-reruns-20261029.md). Counted from `docs/plans/release-matrix.v1.json` by script on 26 November, after the [native runs of 26 November](verification/native-runs-20261126.md) bound 25 cells (the rows added from 14 to 20 November had none before); the 10 November reconciliation (catalog `0.4.180`, 28 open cells in 6 rows) is superseded by the rows added since, none of them with catalog evidence.
 
 | Owner | Open cells | Rows | Blocker |
 | --- | --- | --- | --- |
@@ -1328,7 +1376,7 @@ Catalog `0.5.5` (the matrix's `frozenFrom.catalogVersion`, read on 26 November):
 | D16 Physical runtime | 3 | `runtime.physical_plc` | Owned physical PLC |
 | L04 Explorer and integration | 3 | `plc_tag_references` | Not natively run yet: generated-source text, compiler message wording and the DB and type exports of a restructured PLC (see the entry below) |
 | L05 Qualification and libraries | 3 | `deployment.vm_qualification` | VMware guest |
-| D10 Drives | 27 | `change.drive_parameter_copy`, `drive.parameter_import` | `change.drive_parameter_copy`: not natively run yet, needs two drive objects of one type (see [ET 200SP-hosted drives](#field-findings-from-et-200sp-hosted-drives-1-december)); `drive.parameter_import`: genuine TIA Portal and STARTER exports supplied by a maintainer (see [drive parameter export import](#drive-parameter-export-import-8-december-359)) |
+| D10 Drives | 29 | `change.drive_parameter_copy`, `drives.non_public.advanced_parameters`, `drive_advanced_parameters_probe` | `change.drive_parameter_copy`: not natively run yet, needs two drive objects of one type (see [ET 200SP-hosted drives](#field-findings-from-et-200sp-hosted-drives-1-december)); `drives.non_public.advanced_parameters` and `drive_advanced_parameters_probe`: V21 refuses the composition on offline drive objects and online drive objects are untested (G-018, #369) |
 | X02 Libraries | 3 | `library_locate` | Not natively run yet |
 | X10 Hardware | 3 | `hardware_service_probe` | Not natively run yet: a discovery aid for the MICRO-DRIVE modules of G-017 (see [ET 200SP-hosted drives](#field-findings-from-et-200sp-hosted-drives-1-december)) |
 | D14 Safety | 9 | `safety_review`, `change.safety_fio_status_block_generate` | Not natively run yet: needs an owned F-CPU fixture with F-modules, a standard module and a drive with PROFIsafe telegram 30 (see [safety program review](#safety-program-review-and-f-io-addresses-1-december)) |
@@ -1558,12 +1606,32 @@ target-identity, acknowledgement, credential and worker-ownership guards stay
   [bench qualification](reference/physical-drive-online.md#bench-qualification) (which item carries each online
   service per drive family, readback timing, RAM-to-ROM through any drive object, download options and questions,
   persistence after power-off, the upload address, TLS, UMAC). Blocker: B05.
+- [x] **Non-public advanced parameters (#369), offline reads:** `--enable-non-public-composition` (off by default,
+  unsupported, experimental) admits `drive_observe` `advancedParameters` and `drive_advanced_parameters_probe`
+  through `GetComposition("AdvancedParameters")`. It is refused in the Host and the worker without the option,
+  reads only, and labels every row `provenance: nonPublicComposition`
+  ([drives](guides/drives.md#non-public-advanced-parameters-unsupported-experimental), gap G-018). Natively on V21,
+  the name is refused on an offline `DriveObject` (`EngineeringNotSupportedException`, G120C PN, S120 and S210), so
+  the fallback reads nothing there; online drive objects are untested ([record](verification/drive-advanced-parameters-20261209.md)). The rows stay unverified and
+  experimental.
+- [ ] **Probe `AdvancedParameters` on an `OnlineDriveObject` (bench drive; follow-up of #369, needed by #370's
+  restart):** V21 refuses the name on an offline `DriveObject` (three families, gap G-018). Online drive objects are
+  untested, because no physical drive was attached. The V21 metadata documents `GetComposition` on
+  `OnlineDriveObject` and types its `Parameters` as `DriveParameterComposition`. The restart route #370 cites,
+  `SetAdvancedParameters(("p972", 1))`, is not an Openness member but a helper-library extension of SINAMICS SDC.
+  On a bench drive, call `GetComposition("AdvancedParameters")` once per online drive object through
+  `drive_online_read`, behind `--physical-drive-online` and `--enable-non-public-composition`. Record
+  available/absent/error and whether `p972` is found, and read nothing else. Record the result in G-018 and
+  #370. If the composition exists, the online read keeps the two gates and labels, and SD-07's write refusals
+  stay in force until #370 decides the restart write. Blocker: B05 (no physical drive).
+- [ ] **Writes that need the non-public composition (#370 and the BICO work):** the restart (`p972`) and the
+  BICO reconnection use this fallback through the features that own them. #369 adds no write.
 
 ## Decisions for the maintainer
 
 Collected on 24 November from the items named in each box; the options are the ones recorded there unless a box
 names another source. The maintainer decided six of the seven on 25 November (moved under Decided below); one is
-open.
+open. The Openness loading model was added on 9 December.
 
 - [ ] **Obligation acceptance, F00–C04.** None of the 44 obligations is accepted; only the maintainer sets
   `releaseAccepted: true`. Per obligation, the options under the acceptance
@@ -1571,7 +1639,12 @@ open.
   hold, with its work outside the matrix closed or accepted as a stated limitation, or leave it open. The candidate
   list there (2 November) predates catalog `0.4.189`: L03, X01, X07, X08, X13, D09 and D12 now own open cells as well.
   This box closes with the five boxes under [obligation acceptance](#obligation-acceptance), which record each group.
-
+- [ ] **Openness loading model (#374, added 9 December).** Keep the `HintPath` references and the worker's own resolver
+  (recommended), adopt Siemens' resolver package for loading, or adopt the reference packages and the resolver. The
+  resolver and its `Siemens.Collaboration.Net*` dependencies are object code whose licence grants use but not
+  distribution, so options 2 and 3 would put Siemens DLLs into every bundle, against the README policy and the
+  `Package.ps1` guard; they also need written permission from Siemens first
+  ([decision](plans/openness-loading-decision-20261209.md#licence-and-bundling)).
 Decided:
 
 - [x] Bind first-use TLS trust for provisioning to an approved certificate hash? Decided on 25 November: option (b),

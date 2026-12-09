@@ -6305,6 +6305,40 @@
       ]
     },
     {
+      "id": "local.drives.import.20261209",
+      "status": "passed",
+      "profile": {
+        "tiaVersion": 21,
+        "machine": "DESKTOP-8ANVMF8",
+        "sourceCommit": "54a03ba61fc28f650c9b87dbf68979d478fa72b0",
+        "passedScope": "drive_parameter_import_preview on one owned scratch with two SINAMICS G120C PN (OrderNumber:6SL3210-1KE21-3AF1/4.7.14): a two-drive Compare Drives CSV refused without selection and with one drive object named twice, then previewed with targets (one column per drive) and handed off as one drive_parameter_set items batch; a forged row in items[1] refused the whole change at prepare; the unchanged batch applied as one change and drive_observe read all six values back on both drives. A user-defined list ZIP and a code page 1252 STARTER CSV (marker, hex, decimal comma) each applied through a complete single-target hand-off with readback; second previews reported every row unchanged."
+      },
+      "artifacts": [
+        "evidence/local.drives.import.20261209.json"
+      ],
+      "limitations": [
+        "Synthetic export files written for this repository; no genuine TIA Portal Compare drives, user-defined list or SCOUT/STARTER export was read.",
+        "Two G120C PN, floating-point parameters of drive data set 0, offline values only; the forged p9301 row was refused as ParameterNotFound (a G120C has no p9301), so the protected-number refusal was not reached natively."
+      ]
+    },
+    {
+      "id": "local.drives.import.v21.20261209",
+      "status": "passed",
+      "profile": {
+        "tiaVersion": 21,
+        "machine": "DESKTOP-8ANVMF8",
+        "sourceCommit": "75aab216ad207840e9e2e9f715ddbb0e4036967b",
+        "passedScope": "scripts/qualify_drive_parameter_import.py --genuine-exports (75aab216) on Debug builds of 521ce542 in one owned TIA V21 scratch, 46/46 steps: two SINAMICS G120C PN (OrderNumber:6SL3210-1KE21-3AF1/4.7.14, devices TiaMcpDrive and TiaMcpDrive2, driveObjectIndex 0 each) added to the scratch CPU 1511-1 PN. Five genuine files saved by a person with the TIA Portal V21 editor from the owned fixture project were uploaded and read by uploadRef, each detected by format auto. UserDefinedList.csv (English UI, utf-8-bom, locale en, order number 6SL3210-1KE21-3AF1) gave 5 rows, all ready on TiaMcpDrive without warnings. param-view-compare.csv (English UI, compared with the factory setting) gave 212 rows and 789 skipped (716 readOnlyParameter, 32 bitOfImportedWord, 24 bicoReference, 17 emptyValue, none malformed or ambiguous) over four pages; on TiaMcpDrive2 5 rows were ready, 166 unchanged, 6 notWritable (p10 among them) and 35 notFound (rows drive_observe does not list on the drive object, e.g. p15, p505, p922). For each file the complete hand-off rows p1001[0], p1002[0], p1120[0], p1121[0], p1003[0] went unchanged through change_prepare/change_apply as drive_parameter_set (save, checkpoint, baseline compile, write, compile, save; both drives under notCompiled), drive_observe read 123.5, -234.25, 12.5, 7.75 and 345.5 back on each drive, and a second preview reported the five rows unchanged. UserDefinedList.de.csv and param-view-compare.de.csv (German UI, decimal comma, locale de) and param-view.csv (no compare) then reported the same rows unchanged (5 unchanged; 171 unchanged, 6 notWritable, 35 notFound). The owned TIA exited."
+      },
+      "artifacts": [
+        "evidence/local.drives.import.v21.20261209.json"
+      ],
+      "limitations": [
+        "Genuine files saved by a person with the TIA Portal V21 editor (English and German UI) from an owned fixture project: the user-defined parameter list as CSV and the parameter view as CSV, alone and compared with the factory setting. No genuine Compare Drives CSV (the V21 editor offered no offline multi-drive comparison), user-defined list JSON/ZIP or SCOUT/STARTER export was read.",
+        "Two G120C PN of a fresh scratch project, five floating-point parameters of drive data set 0 per file applied (the other ready rows of the parameter view were left out of the hand-off), offline values only."
+      ]
+    },
+    {
       "id": "local.drives.device-copy.20261208",
       "status": "passed",
       "profile": {
@@ -6406,6 +6440,40 @@
       "limitations": [
         "SINAMICS G120C PN drives only; G220, S210, safety drives (PROFIsafe destination restore) and telegrams: reference applied are not exercised.",
         "The injected failure exists only in a DriveReplaceQualification worker build; Startdrive drives are listed under notCompiled; offline engineering only."
+      ]
+    },
+    {
+      "id": "local.drives.advanced-parameters.20261209",
+      "status": "passed",
+      "profile": {
+        "tiaVersion": 21,
+        "machine": "DESKTOP-8ANVMF8",
+        "sourceCommit": "121a2989ae98f159dd6fcd8f06f251529339bd58",
+        "passedScope": "scripts/qualify_drive_advanced_parameters.py on Debug builds of the committed branch, one owned scratch CPU 1511-1 PN V4.1 with offline SINAMICS G120C PN (OrderNumber:6SL3210-1KE21-3AF1/4.7.14), S120 CU320-2 PN (OrderNumber:6SL3040-1MA01-0Axx/V5.2.3/S120) and S210 (OrderNumber:6SL5310-1BE17-0xFx/V6.4/S210) drives. Gate off: probe tool not listed, capability disabled, drive_observe fallback requests refused with NonPublicCompositionDisabled. Gate on: per drive object GetComposition(AdvancedParameters) threw EngineeringNotSupportedException (probe error, one call each), drive_observe refused with UnsupportedCapability and read nothing, GetCompositionInfos lists Parameters, ReadParameters, Security and Telegrams only; InvalidRequest and SafetyBoundary refusals; public reads unchanged."
+      },
+      "artifacts": [
+        "evidence/local.drives.advanced-parameters.20261209.json"
+      ],
+      "limitations": [
+        "No value was read through the fallback: on V21 the composition name is not supported by DriveObject for the three families tested.",
+        "Offline engineering only; catalog default drive objects (the S120 control unit, no servo axis); no online drive, no write."
+      ]
+    },
+    {
+      "id": "local.drives.address-band.20261209",
+      "status": "passed",
+      "profile": {
+        "tiaVersion": 21,
+        "machine": "DESKTOP-8ANVMF8",
+        "sourceCommit": "45804401034d0dac63c44acfcf36fccd6cbca545",
+        "passedScope": "scripts/qualify_drive_address_band.py on Debug builds of the committed branch, two owned scratch CPU 1511-1 PN V4.1 projects with SINAMICS G120C PN drives D1..D3 (OrderNumber:6SL3210-1KE21-3AF1/4.7.14) on the CPU's IO system and two central DI 16x24VDC modules. Run A (shipped worker): the band plan listed all 8 ranges; an overlapping start address forced through hardware_address_set was refused by TIA Portal itself and restored; with a DI at I520 the proposal at alignment 16 from 512 skipped it; AddressChangeNotAccepted, AddressReferenced, ExpectedValueMismatch, AddressBandConflict (onto the DI, a cycle) and SafetyBoundary changed nothing; six telegram ranges moved, read back through readback, drive_observe, software_inspect and the plan, and restored; a payload listed in the wrong order was written in dependency order and restored. Run B (AddressBandQualification build): a failure injected before the second write returned AddressMovePartial with per-move outcomes and was restored."
+      },
+      "artifacts": [
+        "evidence/local.drives.address-band.20261209.json"
+      ],
+      "limitations": [
+        "SINAMICS G120C PN main telegram only, one PLC; no configured overlap could be produced natively (TIA Portal refused it), so the overlap listing is covered offline.",
+        "The injected failure exists only in an AddressBandQualification worker build; Startdrive drives are listed under notCompiled; offline engineering only."
       ]
     }
   ],
@@ -11680,6 +11748,61 @@
         "TIA V21 and authorized Windows user for native operations",
         "SINAMICS Startdrive V21 installed with its Openness assembly",
         "A reference drive configured as the targets should be; the targets on their subnet and IO system",
+        "A verified recovery checkpoint; compile=true to save"
+      ],
+      "acceptanceCriteria": [
+        "AC-identity",
+        "AC-preserve",
+        "AC-preview",
+        "AC-native",
+        "AC-recovery",
+        "AC-evidence"
+      ]
+    },
+    {
+      "featureId": "change.drive_address_band_move",
+      "domain": "drives",
+      "title": "Move drive telegram start addresses into a free IO address band (re-verified, ordered, read back)",
+      "mcpTools": [
+        "change_prepare",
+        "change_apply",
+        "change_status",
+        "change_restore"
+      ],
+      "changeKind": "drive_address_band_move",
+      "api": {
+        "status": "available",
+        "reasons": [
+          "V21 Openness (Siemens.Engineering.Base): Address.StartAddress through GetAttributeInfos/GetAttribute/SetAttribute when declared readable and writable; DeviceItem.Addresses and Address.AddressControllers for the band.",
+          "V21 Startdrive Openness (Siemens.Engineering.Startdrive): DriveObject.Telegrams and Telegram.Addresses."
+        ]
+      },
+      "implementation": {
+        "status": "partial",
+        "limitations": [
+          "Natively qualified in owned scratch CPU 1511-1 PN V4.1 projects (local.drives.address-band.20261209) with three SINAMICS G120C PN drives (OrderNumber:6SL3210-1KE21-3AF1/4.7.14): AddressChangeNotAccepted, AddressReferenced, ExpectedValueMismatch, AddressBandConflict (onto a DI module and a two-move cycle) and SafetyBoundary refused with the band unchanged; six main telegram ranges moved with checkpoint, compile and save and read back through the readback, drive_observe, software_inspect and the band plan (other ranges and the PLC tag unchanged), then restored; a payload listed in the wrong order was written in dependency order and restored. An AddressBandQualification worker build, which is not shipped, failed before the second of three writes with AddressMovePartial (moved, failed, skipped) and restored. TIA Portal V21 itself refuses a start address that overlaps another range of the IO system, which the write order avoids.",
+          "1..256 moves of Startdrive telegram address ranges (hardwarePath, drive object handle, telegram and address ids as drive_observe reports them, expectedStartAddress, startAddress) with acceptAddressChange: true. PROFIsafe telegrams are refused (SafetyBoundary); a telegram address must declare StartAddress readable and writable.",
+          "Every planned range is checked against every configured Input and Output range of the project (device items and drive telegrams; same I/O type, shared or unresolved owning PLC) at prepare and again at apply (AddressBandConflict). The writes follow an order in which no write lands on a range that has not moved yet; moves that trade places refuse (cycle). PLC tags on an old or new range must be listed exactly in acknowledgedTags (AddressReferenced); a technology object connected to a moved drive refuses (TechnologyObjectConnected). Tags, program accesses, HMI connections and technology objects are never changed.",
+          "Apply plans again (PreviewStale on any difference), writes in order and reads the whole band back: moved ranges at their new start, every other range unchanged, no overlap with a moved range. A failure after the first write stops with AddressMovePartial listing every move as moved, failed or skipped; change_restore returns the checkpoint. compile=true compiles every device with a compiler service (Startdrive drives are listed under notCompiled).",
+          "Drive restart and the safety-parameter copy of #370 are not part of this kind; they need a real drive online and remain open."
+        ]
+      },
+      "qualification": {
+        "status": "verified",
+        "evidenceIds": [
+          "local.drives.address-band.20261209"
+        ]
+      },
+      "availability": {
+        "status": "conditional",
+        "reasons": [
+          "Requires TIA V21 Openness and SINAMICS Startdrive V21 Openness; drives on an IO system so their telegrams have addresses."
+        ]
+      },
+      "prerequisites": [
+        "TIA V21 and authorized Windows user for native operations",
+        "SINAMICS Startdrive V21 installed with its Openness assembly",
+        "Drives on a PLC's IO system",
         "A verified recovery checkpoint; compile=true to save"
       ],
       "acceptanceCriteria": [
@@ -29810,7 +29933,8 @@
           "Telegram addresses use the repository's hardware Address convention (start byte, length in bits); PLC ownership, PKW and hardware identifiers are not resolved.",
           "maxItems bounds all rows; parameters page per drive object with parameterOffset/nextParameterOffset and a 50,000-parameter scan bound. Motor/encoder configuration is read only for caller-supplied dataset/encoder numbers because their index ranges are undocumented; side-effect freedom of GetCurrent*Configuration is not natively verified.",
           "No online values, upload, download, RAM-to-ROM, activation, safety or motion.",
-          "Native observations (28 and 30 October 2026, local.drives.probe.20261030): on a SINAMICS G120C PN newly added to an owned scratch, Startdrive Openness cannot read DriveObject.DriveObjectNumber (\"could not be retrieved\"), neither before nor after a project_compile with save, and on 1 November 2026 also not on a drive commissioned in the Startdrive UI; drive_observe then dropped the drive object. A probe worker that skipped the number read the one drive object on both (1,998 parameters up to the item budget, MainTelegram 1), so drive_observe now reports it by driveObjectIndex with a warning (scopeComplete false)."
+          "Native observations (28 and 30 October 2026, local.drives.probe.20261030): on a SINAMICS G120C PN newly added to an owned scratch, Startdrive Openness cannot read DriveObject.DriveObjectNumber (\"could not be retrieved\"), neither before nor after a project_compile with save, and on 1 November 2026 also not on a drive commissioned in the Startdrive UI; drive_observe then dropped the drive object. A probe worker that skipped the number read the one drive object on both (1,998 parameters up to the item budget, MainTelegram 1), so drive_observe now reports it by driveObjectIndex with a warning (scopeComplete false).",
+          "advancedParameters (with allowNonPublicComposition: true and one hardwarePath) is not part of this feature's public route: it reads through the NON-PUBLIC AdvancedParameters composition, only with the Host option --enable-non-public-composition, and is described by the feature drives.non_public.advanced_parameters (unsupported, experimental). Without the option the Host refuses it with NonPublicCompositionDisabled before the worker; an ordinary call is unchanged."
         ]
       },
       "qualification": {
@@ -29830,6 +29954,149 @@
         "TIA V21 and authorized Windows user for native operations",
         "SINAMICS Startdrive V21 installed with its Openness assembly",
         "Applicable native services and project protection state"
+      ],
+      "acceptanceCriteria": [
+        "AC-identity",
+        "AC-completeness",
+        "AC-evidence"
+      ]
+    },
+    {
+      "featureId": "drive_advanced_parameters_probe",
+      "domain": "drives",
+      "title": "Probe the non-public AdvancedParameters composition per drive object",
+      "mcpTools": [
+        "drive_advanced_parameters_probe"
+      ],
+      "changeKind": null,
+      "api": {
+        "status": "unknown",
+        "reasons": [
+          "IEngineeringObject.GetComposition(string) is documented public API (Siemens.Engineering.Base.xml: returns null when the composition does not exist), and DriveParameterComposition.Find(string)/Count and DriveParameter Name/Number/ArrayIndex/Unit/Value are documented Startdrive members; the composition name AdvancedParameters is not: it occurs in none of the V21 Openness XML documentation files (PublicAPI/V21/net48, Startdrive.dll file version 2100.0.2300.2). Gap G-018 in docs/reference/openness-gaps.md. The route is a NON-PUBLIC workaround and may break with any TIA Portal or Startdrive update."
+        ]
+      },
+      "implementation": {
+        "status": "partial",
+        "limitations": [
+          "Per drive object of one hardwarePath or of every drive: probe available, absent or error with the reason, the returned type, the composition's Count and, for 1..64 parameterNames, which ones Find finds (found, notFound, lookupErrors). Reads no value.",
+          "Unsupported and experimental: the composition name is not in the V21 SDK metadata. At most one GetComposition(\"AdvancedParameters\") per drive object instance (memoized by reference and dropped when the session or project changes or an operation writes; natively, each request enumerates new DriveObject instances, so it is one call per drive object per request); a null result is absent, another type or an exception is error, each with the exact reason, and no other composition name is ever tried.",
+          "Reads only: no value is written through the composition, and every row reports offlineWriteCandidate false. Names are exact (pNNN, pNNN[i], rNNN...), 1..64 per call; Safety Integrated numbers p9300..p10999 are refused with SafetyBoundary; protected numbers (drive_parameter_set's list, e.g. p972) may be read and carry protectedNumber true. Every row carries provenance nonPublicComposition and source AdvancedParameters.",
+          "Offline drive objects only; drive_online_read does not use the fallback, and an OnlineDriveObject has not been probed (docs/TODO.md).",
+          "Native result, 9 December 2026 (local.drives.advanced-parameters.20261209): refused on an offline DriveObject on V21 (tested on three families): on TIA Portal V21 with Startdrive (file version 2100.0.2300.2), GetComposition(\"AdvancedParameters\") threw EngineeringNotSupportedException ('AdvancedParameters' is not supported by type 'Siemens.Engineering.MC.Drives.DriveObject') on the offline drive objects of a G120C PN, an S120 CU320-2 PN and an S210. Online drive objects are untested because no physical drive is attached; the fallback addresses offline drive objects only (bench probe through drive_online_read in docs/TODO.md, with #370's restart). The probe reported error with that text, drive_observe refused with UnsupportedCapability, and no value was read through the fallback. The public ReadParameters listed p972 on all three and p307[0] on the G120C; the S210 listed r307[0] in Parameters."
+        ]
+      },
+      "qualification": {
+        "status": "unverified",
+        "evidenceIds": [
+          "local.drives.advanced-parameters.20261209"
+        ]
+      },
+      "availability": {
+        "status": "conditional",
+        "reasons": [
+          "Registered and admitted only with the Host option --enable-non-public-composition (off by default; V21 only, a V19 Host refuses it); the worker refuses without the same option. Whether a drive object has the composition is probed at runtime per drive object (drive_advanced_parameters_probe, tia_capabilities row nonPublicComposition.advancedParameters)."
+        ]
+      },
+      "prerequisites": [
+        "TIA V21 and authorized Windows user for native operations",
+        "SINAMICS Startdrive V21 installed with its Openness assembly",
+        "Host started with --enable-non-public-composition",
+        "A project with offline Startdrive drive devices"
+      ],
+      "acceptanceCriteria": [
+        "AC-identity",
+        "AC-completeness",
+        "AC-evidence"
+      ]
+    },
+    {
+      "featureId": "drives.non_public.advanced_parameters",
+      "domain": "drives",
+      "title": "Read drive parameters through the non-public AdvancedParameters composition",
+      "mcpTools": [
+        "drive_observe",
+        "drive_advanced_parameters_probe"
+      ],
+      "changeKind": null,
+      "api": {
+        "status": "unknown",
+        "reasons": [
+          "IEngineeringObject.GetComposition(string) is documented public API (Siemens.Engineering.Base.xml: returns null when the composition does not exist), and DriveParameterComposition.Find(string)/Count and DriveParameter Name/Number/ArrayIndex/Unit/Value are documented Startdrive members; the composition name AdvancedParameters is not: it occurs in none of the V21 Openness XML documentation files (PublicAPI/V21/net48, Startdrive.dll file version 2100.0.2300.2). Gap G-018 in docs/reference/openness-gaps.md. The route is a NON-PUBLIC workaround and may break with any TIA Portal or Startdrive update."
+        ]
+      },
+      "implementation": {
+        "status": "partial",
+        "limitations": [
+          "drive_observe advancedParameters with allowNonPublicComposition: true and one hardwarePath reads the named parameters into driveObjects[].advancedParameters (probe, reason, parameters with name, number, arrayIndex, unit, value; missing; errors) next to, never inside, the public snapshot and parameterSources. When no drive object of the path has the composition the call fails with UnsupportedCapability, naming each object's probe result.",
+          "Unsupported and experimental: the composition name is not in the V21 SDK metadata. At most one GetComposition(\"AdvancedParameters\") per drive object instance (memoized by reference and dropped when the session or project changes or an operation writes; natively, each request enumerates new DriveObject instances, so it is one call per drive object per request); a null result is absent, another type or an exception is error, each with the exact reason, and no other composition name is ever tried.",
+          "Reads only: no value is written through the composition, and every row reports offlineWriteCandidate false. Names are exact (pNNN, pNNN[i], rNNN...), 1..64 per call; Safety Integrated numbers p9300..p10999 are refused with SafetyBoundary; protected numbers (drive_parameter_set's list, e.g. p972) may be read and carry protectedNumber true. Every row carries provenance nonPublicComposition and source AdvancedParameters.",
+          "Offline drive objects only; drive_online_read does not use the fallback, and an OnlineDriveObject has not been probed (docs/TODO.md).",
+          "Native result, 9 December 2026 (local.drives.advanced-parameters.20261209): refused on an offline DriveObject on V21 (tested on three families): on TIA Portal V21 with Startdrive (file version 2100.0.2300.2), GetComposition(\"AdvancedParameters\") threw EngineeringNotSupportedException ('AdvancedParameters' is not supported by type 'Siemens.Engineering.MC.Drives.DriveObject') on the offline drive objects of a G120C PN, an S120 CU320-2 PN and an S210. Online drive objects are untested because no physical drive is attached; the fallback addresses offline drive objects only (bench probe through drive_online_read in docs/TODO.md, with #370's restart). The probe reported error with that text, drive_observe refused with UnsupportedCapability, and no value was read through the fallback. The public ReadParameters listed p972 on all three and p307[0] on the G120C; the S210 listed r307[0] in Parameters."
+        ]
+      },
+      "qualification": {
+        "status": "unverified",
+        "evidenceIds": [
+          "local.drives.advanced-parameters.20261209"
+        ]
+      },
+      "availability": {
+        "status": "conditional",
+        "reasons": [
+          "Registered and admitted only with the Host option --enable-non-public-composition (off by default; V21 only, a V19 Host refuses it); the worker refuses without the same option. Whether a drive object has the composition is probed at runtime per drive object (drive_advanced_parameters_probe, tia_capabilities row nonPublicComposition.advancedParameters)."
+        ]
+      },
+      "prerequisites": [
+        "TIA V21 and authorized Windows user for native operations",
+        "SINAMICS Startdrive V21 installed with its Openness assembly",
+        "Host started with --enable-non-public-composition",
+        "A project with offline Startdrive drive devices"
+      ],
+      "acceptanceCriteria": [
+        "AC-identity",
+        "AC-completeness",
+        "AC-evidence"
+      ]
+    },
+    {
+      "featureId": "drive_io_address_band_plan",
+      "domain": "drives",
+      "title": "Verify the IO address band of drives and propose a free range",
+      "mcpTools": [
+        "drive_io_address_band_plan"
+      ],
+      "changeKind": null,
+      "api": {
+        "status": "available",
+        "reasons": [
+          "V21 Openness (Siemens.Engineering.Base): DeviceItem.Addresses with Address.IoType, StartAddress, Length and AddressControllers; SoftwareContainer.Software (PlcSoftware) for the owning CPU.",
+          "V21 Startdrive Openness (Siemens.Engineering.Startdrive): DriveObjectContainer.DriveObjects, DriveObject.Telegrams, Telegram.Type/TelegramNumber/Addresses. SINAMICS SDC's IoSystem.GetIoAddresses is a helper-library extension, not in the public SDK; the band is computed from these public address rows instead."
+        ]
+      },
+      "implementation": {
+        "status": "partial",
+        "limitations": [
+          "Natively qualified in owned scratch CPU 1511-1 PN V4.1 projects (local.drives.address-band.20261209) with three SINAMICS G120C PN drives (OrderNumber:6SL3210-1KE21-3AF1/4.7.14) on the CPU's IO system and two central DI modules: all 8 ranges (2 DeviceItem.Addresses, 6 Telegram.Addresses) with resolved owners; with one DI set into the target area, the proposal for the three drives at alignment 16 from byte 512 skipped it (inputs at 528, outputs at 512) and its changePayload applied as planned. No configured overlap could be produced natively (TIA Portal V21 refused the overlapping start address itself), so overlaps and conflictingDrives are covered offline only.",
+          "Read-only. Every configured Input and Output range of the project (DeviceItem.Addresses of every item, Telegram.Addresses of every Startdrive drive object) with start byte, length in bits and owning PLCs; merged bands per I/O type; every overlap of two ranges of one I/O type that share an owning PLC or of which either owner is unresolved; the drives in an overlap. plcPath keeps one PLC's ranges and those with an unresolved owner.",
+          "With driveHardwarePaths: per I/O type the lowest free range of the requested size (default: the drives' telegram ranges packed in order) at a power-of-two alignment within searchStart..searchEnd (default 0..32767, an S7-1500 I/O area), ignoring the selected drives' own ranges and ranges owned only by other PLCs; a planned start per telegram address and a drive_address_band_move changePayload. Nothing is reserved, no device state is changed (no IsIoDevice flip).",
+          "Without Startdrive the drive telegram ranges are unavailable and reported so; a request naming drives then refuses."
+        ]
+      },
+      "qualification": {
+        "status": "verified",
+        "evidenceIds": [
+          "local.drives.address-band.20261209"
+        ]
+      },
+      "availability": {
+        "status": "conditional",
+        "reasons": [
+          "Requires TIA V21 Openness; drive telegram ranges require SINAMICS Startdrive V21 Openness."
+        ]
+      },
+      "prerequisites": [
+        "TIA V21 and authorized Windows user for native operations",
+        "SINAMICS Startdrive V21 installed with its Openness assembly for drive telegram ranges"
       ],
       "acceptanceCriteria": [
         "AC-identity",
@@ -30261,14 +30528,17 @@
         "limitations": [
           "Read-only: it never writes, and the upload store already retains the original with its SHA-256. Parsing is not validation: without a target nothing is claimed about the values, and the hand-off is a skeleton without hardwarePath, handle or expected values.",
           "The target pre-check covers one page (maxItems) of rows: exact name present, drive_observe's offline write candidate (p parameter of Parameters, scalar, not a protected number), conversion of the file text to the observed CLR type, declared limits and an unchanged current value. Only rows that pass enter the complete hand-off, with the observed value as expected; change_prepare rechecks every row natively.",
-          "File metadata (DeviceType, FirmwareVersion) is compared with the target's order number and firmware as warnings only, never as identity.",
+          "targets (1..32 of a value column and a drive object) pre-checks each drive object the same way and hands off one drive_parameter_set items batch (one item per drive object with ready rows). A batch does not page: at most 500 imported rows per target and 200 ready rows per item; the same drive object twice is refused.",
+          "File metadata (DeviceType, FirmwareVersion, or a V21 CSV's order number) is compared with the target's order number and firmware as warnings only, never as identity; a V21 CSV's locale and unit-system lines (p100, p505, p595) are reported, not checked.",
           "Bit rows (p1234.5) are imported but Startdrive lists no separate bit parameters, so the pre-check reports them notFound; BICO text is skipped because drive_parameter_set writes scalar values only."
         ]
       },
       "qualification": {
         "status": "verified",
         "evidenceIds": [
-          "local.drives.import.20261208"
+          "local.drives.import.20261208",
+          "local.drives.import.20261209",
+          "local.drives.import.v21.20261209"
         ]
       },
       "availability": {
@@ -30292,7 +30562,7 @@
     {
       "featureId": "drive.parameter_import",
       "domain": "drives",
-      "title": "Import TIA Compare Drives CSV, user-defined list JSON/ZIP and SCOUT/STARTER CSV parameter exports",
+      "title": "Import TIA Portal V21 user-defined list and parameter view CSV, Compare Drives CSV, user-defined list JSON/ZIP and SCOUT/STARTER CSV parameter exports",
       "mcpTools": [
         "drive_parameter_import_preview"
       ],
@@ -30300,21 +30570,24 @@
       "api": {
         "status": "available",
         "reasons": [
-          "Pure file parsing on the Host; no native API. The formats are the column shapes the Siemens Mass Operation Tool V2.1 reader accepts (docs/guides/drives.md#importing-parameter-exports-drive_parameter_import_preview)."
+          "Pure file parsing on the Host; no native API. The V21 user-defined list and parameter view CSV follow genuine files saved with the TIA Portal V21 editor; the other formats are the column shapes the Siemens Mass Operation Tool V2.1 reader accepts (docs/guides/drives.md#importing-parameter-exports-drive_parameter_import_preview)."
         ]
       },
       "implementation": {
         "status": "partial",
         "limitations": [
+          "TIA Portal V21 CSV (English or German UI): userDefinedListCsv (checksum and General Information block with localized keys, then Number,Label,Value,Unit) and parameterViewCsv (optional device preamble, then Number,Label,Value,Unit or, compared with the factory setting, Number,Label,Value,ValueCompare,DefaultValue,DefaultValueUnit; only Value is imported, never DefaultValue). One record per line, quotes inside a quoted field are text; the UI language fixes the decimal separator and a number with the other separator is skipped as ambiguousNumber. Enum text and hex words import their number; bits of an imported word, BICO inputs (BI:, CI:) and signal sources are skipped.",
           "Compare Drives CSV: English Number and Parameter text headers, Value (<drive>) / Reference value (<drive>) columns with Unit (<drive>) / Reference unit (<drive>); a numeric Number is a p parameter. User-defined list: the JSON export or a ZIP whose only entry is UserDefinedList.json; names rebuilt as p<Number>[<Index>].<Bit>. STARTER/SCOUT: optional CF_EXP_DRVGRID_SYMBOL marker, Parameter/Parametertext, Offlinewert/Offline value <drive> and Einheit/Unit columns, trailing-H hex normalized. STARTER/SCOUT XML is not accepted.",
           "UTF-8 (with or without BOM) and UTF-16 with BOM; invalid UTF-8 is read as code page 1252. ';', ',' or tab separators, quoted fields, CRLF/LF/CR. A decimal comma becomes a point; grouping separators are not interpreted. 8 MiB per file (also per expanded ZIP entry) and 100,000 data rows (truncated is reported).",
-          "Every row that is not imported has a skip category (readOnlyParameter, emptyValue, outsideSelectedAxis, headerRow, unrecognizedName, bicoReference, duplicate, duplicateConflict, malformedRow, rootRow); conflicting duplicates import neither value.",
-          "Compatibility with genuine TIA Portal and STARTER/SCOUT exports is not qualified: the golden and native files are synthetic, written for this repository from the documented column rules."
+          "Every row that is not imported has a skip category (readOnlyParameter, emptyValue, outsideSelectedAxis, headerRow, unrecognizedName, bicoReference, duplicate, duplicateConflict, malformedRow, rootRow, ambiguousNumber, bitOfImportedWord); conflicting duplicates import neither value.",
+          "Verified with genuine files for the V21 user-defined list and parameter view CSV only (scrubbed golden copies, native run). The Compare Drives CSV, the user-defined list JSON/ZIP (V21 saves the list as CSV) and the SCOUT/STARTER CSV are checked with synthetic files written for this repository; the V21 editor offered no offline multi-drive comparison to save."
         ]
       },
       "qualification": {
-        "status": "unverified",
-        "evidenceIds": []
+        "status": "verified",
+        "evidenceIds": [
+          "local.drives.import.v21.20261209"
+        ]
       },
       "availability": {
         "status": "conditional",

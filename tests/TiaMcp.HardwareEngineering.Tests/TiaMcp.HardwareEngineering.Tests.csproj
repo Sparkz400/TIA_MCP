@@ -7,6 +7,7 @@
     <Compile Include="../../src/TiaMcp.Openness.V21/DeviceGenerationRules.cs" Link="DeviceGenerationRules.cs" />
     <Compile Include="../../src/TiaMcp.Openness.V21/DeviceIdentityRules.cs" Link="DeviceIdentityRules.cs" />
     <Compile Include="../../src/TiaMcp.Openness.V21/DriveReplaceRules.cs" Link="DriveReplaceRules.cs" />
+    <Compile Include="../../src/TiaMcp.Openness.V21/DriveAddressBandRules.cs" Link="DriveAddressBandRules.cs" />
     <Compile Include="../../src/TiaMcp.Openness.V21/HardwarePathRules.cs" Link="HardwarePathRules.cs" />
     <Compile Include="../../src/TiaMcp.Openness.V21/PnTopologyRules.cs" Link="PnTopologyRules.cs" />
     <Compile Include="../../src/TiaMcp.Openness.V21/RemoteIoCompanionContract.cs" Link="RemoteIoCompanionContract.cs" />
@@ -43,6 +44,7 @@
     <Compile Include="../../src/TiaMcp.Openness.V21/DriveOnlineRules.cs" Link="DriveOnlineRules.cs" />
     <Compile Include="../../src/TiaMcp.Openness.V21/DriveBicoRules.cs" Link="DriveBicoRules.cs" />
     <Compile Include="../../src/TiaMcp.Openness.V21/DriveParameterSetRules.cs" Link="DriveParameterSetRules.cs" />
+    <Compile Include="../../src/TiaMcp.Openness.V21/DriveAdvancedParameterRules.cs" Link="DriveAdvancedParameterRules.cs" />
     <Compile Include="../../src/TiaMcp.Openness.V21/DriveSafetyChecksumRules.cs" Link="DriveSafetyChecksumRules.cs" />
     <Compile Include="../../src/TiaMcp.Openness.V21/HardwareServiceProbeRules.cs" Link="HardwareServiceProbeRules.cs" />
     <Compile Include="../../src/TiaMcp.Openness.V21/ObjectSchemaRules.cs" Link="ObjectSchemaRules.cs" />

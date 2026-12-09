@@ -10,6 +10,8 @@ namespace TiaMcp.Openness.V21
         // Set from --physical-plc-online and --physical-drive-online. Kept here, not on OpennessSession: Main must not touch a
         // type that loads Siemens assemblies before the resolver is installed.
         internal static bool PhysicalPlcOnline, PhysicalDriveOnline;
+        // Set from --enable-non-public-composition (#369): the AdvancedParameters fallback; off by default, unsupported and experimental.
+        internal static bool NonPublicComposition;
 
         [STAThread]
         private static int Main(string[] args)
@@ -55,6 +57,7 @@ namespace TiaMcp.Openness.V21
                     else if (args[i] == "--component-qualification") componentQualification = true;
                     else if (args[i] == "--physical-plc-online") PhysicalPlcOnline = true;
                     else if (args[i] == "--physical-drive-online") PhysicalDriveOnline = true;
+                    else if (args[i] == "--enable-non-public-composition") NonPublicComposition = true;
                     else if (args[i] == "--testsuite-scope-probe") testSuiteScopeProbe = true;
                     else if (args[i] == "--translation-qualification") translationQualification = true;
                     else if (args[i] == "--enable-library-integrate-apply") libraryIntegrateApply = true;

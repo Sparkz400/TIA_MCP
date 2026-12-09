@@ -55,6 +55,9 @@ namespace TiaMcp.Openness.V21
             var motors = DriveIntegers(args, "motorDataSets", ushort.MaxValue, 16);
             var encoders = DriveIntegers(args, "encoderNumbers", ushort.MaxValue, 16);
             bool includeComponents = DriveFlag(args, "includeComponents"), readParameters = DriveFlag(args, "includeReadParameters");
+            // #369: the non-public AdvancedParameters fallback, refused here before any native access unless gated and requested.
+            var advanced = DriveAdvancedParameterRules.ObserveRequest(args, Program.NonPublicComposition);
+            var advancedProbes = new List<(string DriveId, string Status, string Reason)>();
             var lookup = new ScanBudget(50000);
             var budget = new ScanBudget(Limit(args, 500));
             var warnings = new JArray();
@@ -112,6 +115,11 @@ namespace TiaMcp.Openness.V21
                             string driveId = DriveObjectRules.DriveId(byIndex, handles[i], i);
                             if (errors[i] != null) warnings.Add(InspectionWarning(host.Path + "#" + driveId + "/driveObjectNumber", errors[i]));
                             var observed = ObserveDriveObject(all[i], entry, identity, driveId, byIndex ? null : handles[i], byIndex ? i : (int?)null, numbers, offset, motors, encoders, budget, warnings, readParameters);
+                            if (advanced != null)
+                            {
+                                observed["advancedParameters"] = ObserveAdvancedParameters(all[i], advanced, out string advancedStatus, out string advancedReason);
+                                advancedProbes.Add((driveId, advancedStatus, advancedReason));
+                            }
                             objects.Add(observed);
                             if (observed["nextParameterOffset"]?.Type == JTokenType.Integer || observed.Value<bool>("parameterScanTruncated")) complete = false;
                             if (reference != null)
@@ -128,6 +136,11 @@ namespace TiaMcp.Openness.V21
                 if (!complete && budget.Truncated) nextDriveOffset = nextDriveOffset ?? h;
             }
             if (lookup.Truncated) warnings.Add("Hardware lookup reached its 50000-item traversal bound; later drives are not discovered.");
+            if (advanced != null)
+            {
+                RecordAdvancedProbe("drive_observe", advancedProbes.Select(p => p.Status).ToList());
+                if (!advancedProbes.Any(p => p.Status == DriveAdvancedParameterRules.Available)) throw DriveAdvancedParameterRules.Unavailable(wanted, advancedProbes);
+            }
             var result = Envelope();
             result["project"] = ProjectInfo(project);
             result["drives"] = drives;
@@ -138,6 +151,10 @@ namespace TiaMcp.Openness.V21
                 ["basis"] = "Every device item of every device (nested modules and submodules included, and items a device lists only in its Items association) asked for DriveObjectContainer. A drive object several items list (an S210's drive control, motor, measuring system and encoder evaluation items) is one object, reported at the first item; without hardwarePath the other items are folded into that row (driveObjectsAlsoListedAt, driveItemsFolded) and are not counted as drives. components lists items without drive objects that expose another Startdrive drive service (DriveItemHardwareModule, ModuleAccessPoint): drive hardware whose drive objects sit at another item. When maxItems ends a page, nextDriveOffset is the first drive not fully observed; pass it as driveOffset." };
             result["parameterOffset"] = offset;
             result["parameterNumbers"] = requested == null ? null : new JArray(requested.OrderBy(n => n));
+            if (advanced != null)
+                result["advancedParameters"] = new JObject { ["names"] = new JArray(advanced), ["composition"] = DriveAdvancedParameterRules.CompositionName,
+                    ["provenance"] = DriveAdvancedParameterRules.Provenance, ["warning"] = DriveAdvancedParameterRules.Warning,
+                    ["basis"] = "driveObjects[].advancedParameters holds rows read by DriveParameterComposition.Find(name) on GetComposition(\"AdvancedParameters\"); they are not part of the review snapshot, parameterSources or the comparison, and are never offline write candidates." };
             if (reference != null)
             {
                 // The reference is read on its own, outside the page and the row budget, so it compares on every page and
