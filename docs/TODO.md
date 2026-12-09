@@ -779,7 +779,10 @@ under one fingerprint check, checkpoint, compile pair and save
   per item; a protected number (p9301) in the second item refused at prepare with nothing written; a value changed
   between prepare and apply in the second item refused as `PreviewStale` before the first write; a native refusal
   in the second item restoring the first item's writes and leaving the change `recovery_required`, then
-  `change_restore`.
+  `change_restore`. Partly shown on 9 December by an import hand-off on two G120C PN (`local.drives.import.20261209`):
+  one change over two items with `preview.items`, one archive and both readbacks; a forged row in `items[1]` refused
+  the whole change, but as `ParameterNotFound` (a G120C has no p9301), so the protected-number refusal, `PreviewStale`
+  and the recovery cases remain.
 - [ ] **Measure the saving:** `phaseTimings` of a field batch against the five single changes above.
 
 ## Block import readback of an OB (8 December)
@@ -1004,9 +1007,18 @@ written by hand from the format descriptions; none came from TIA Portal or START
   and its ZIP, and a STARTER (or SCOUT) parameter CSV in German and English. Run each through the preview and
   compare the column names, separator, encoding, BICO text, bit-parameter notation and decimal separator with the
   assumptions listed in the guide; fix the parser where they differ and add each file (or a cut-down copy without
-  customer data) as a golden file. Then bind `drive.parameter_import`.
-- [ ] **STARTER export into a TIA drive:** no native run has applied a STARTER CSV; it needs a STARTER export of a
-  drive type that has a TIA counterpart (G120 or S120) and a decision on how names from older firmware are mapped.
+  customer data) as a golden file. Then bind `drive.parameter_import`. Since 9 December the public V21 Startdrive
+  API is known to offer neither export (G-018), so the TIA files are made by hand: an owned fixture with two
+  G120C PN is kept at `C:\lq\359\export-fixture` on the qualification machine, and `C:\lq\359\EXPORT-HERE.txt`
+  says which project to open and which two files to save into `C:\lq\359\exports`; then
+  `qualify_drive_parameter_import.py --genuine-exports C:\lq\359\exports` parses and applies them on a fresh
+  scratch.
+- [x] **Several drive objects in one hand-off (9 December):** `targets` hands off one `drive_parameter_set` items
+  batch; natively applied on two G120C PN ([record](verification/drive-parameter-import-20261209.md),
+  `local.drives.import.20261209`). A STARTER CSV (synthetic, code page 1252) was applied natively in the same run.
+- [ ] **STARTER export into a TIA drive:** only a synthetic STARTER CSV has been applied natively (9 December); a
+  genuine one needs a STARTER export of a drive type that has a TIA counterpart (G120 or S120) and a decision on how
+  names from older firmware are mapped.
 ## Technology-object copies (8 December)
 
 Issue #355: change kind `to_copy` copies one technology object 1..32 times through a temporary master copy and
