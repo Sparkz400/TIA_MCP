@@ -189,7 +189,7 @@ release. A deprecated tool names the release that deprecated it and its replacem
 | `plc_loadable_generate` | Generate a loadable file for blocks or software units | limited | core | frozen |  |  |
 | `plc_tag_references` | Report and rename broken global references in PLC blocks | unqualified | core | experimental |  |  |
 | `plc_tag_usage` | Report readers and writers of I/O tags from exported blocks | limited | core | frozen |  |  |
-| `project_estate_inventory` | Inventory devices, drives and network identity across unopened project files with a retained report | unqualified | core | experimental |  |  |
+| `project_estate_inventory` | Inventory devices, drives and network identity across unopened project files with a retained report | limited | core | frozen |  |  |
 | `project_health_review` | Report captured inconsistency and coverage findings | limited | core | frozen |  |  |
 | `project_index` | Immutable metadata snapshots with bounded search, paging and explicit freshness verification | shipped | core | frozen |  | `project.index_paging` |
 | `project_inventory` | Enumerate PLCs, blocks and hardware with bounded scope | shipped | core | frozen |  |  |

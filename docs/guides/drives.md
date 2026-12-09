@@ -187,6 +187,10 @@ takes absolute project paths, a folder, or both. A folder is filtered by an expl
   `report.csv` with `format: "csv"`, one row per device, drive, interface or failure) with its sha256 and size. Page the
   rows with the same tool and `reportId`, `section` and `projectIndex`; paging never reopens a project.
 
+Natively qualified on owned scratch projects with a G120C PN, a G220 and an S210: rows equal `device_inventory`
+and `drive_observe` on the same projects opened directly, and the sources stay byte-identical
+([record](../verification/project-estate-inventory-20261208.md)).
+
 ## Plan servo calls: `servo_call_plan`
 
 `servo_call_plan` plans, never applies, one caller FB that calls an existing servo wrapper FB once per reviewed drive: one multi-instance and one fault Bool output per drive, wired to that drive's status and control tags from `drive_inventory`. Name the wrapper's own parameters in `parameters` (`status`, `control`, `reset`, `ss1`, `fault`); each is checked against the wrapper's native interface section and type, and nothing is guessed from names. `resetExpression` and `ss1Expression` are applied exactly as given, as confirmed design. The plan is blocked by any `drive_inventory` blocker, a missing or mistyped parameter, not exactly one status and one control tag per drive, a drive or name listed twice, and any other block that already writes a selected drive's control tag. Remove or replace that write explicitly first. When `writeReady`, `change` holds the `source_upsert` payload for `change_prepare`; apply it with `compile: true`. Natively checked with two G120C PN drives and a synthetic wrapper (`local.drives.servo-calls.20261107`). A clean compile is engineering evidence, not machine safety acceptance.
