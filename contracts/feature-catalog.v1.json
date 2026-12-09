@@ -6355,6 +6355,23 @@
         "The time budget, project timeout, a lost worker and item truncation are covered by offline tests only.",
         "Attempt 1 failed on G220/S210 drive identity (fixed), attempt 2 passed on an uncommitted build with the working copy as default and showed the read-only open equal, attempts 3 to 5 lost their owned TIA to an external process kill during fixture authoring; attempt 6 passed."
       ]
+    },
+    {
+      "id": "local.drives.replace-from-reference.20261209",
+      "status": "passed",
+      "profile": {
+        "tiaVersion": 21,
+        "machine": "DESKTOP-8ANVMF8",
+        "sourceCommit": "e1654ac699e0702a4f5c36682f21f45a270eb8fc",
+        "passedScope": "scripts/qualify_drive_replace.py on Debug builds of the committed branch, three owned scratch CPU 1511-1 PN V4.1 projects with SINAMICS G120C PN drives (OrderNumber:6SL3210-1KE21-3AF1/4.7.14) on the subnet DriveNet and the CPU's IO system DriveIoSystem with port cabling and PLC tags on their telegram addresses. Run A (shipped worker): ReplaceNotAcknowledged, InvalidRequest, ReplaceTargetMismatch and AddressConflict before any deletion; two targets replaced from a reference with telegram 20 and p1082[0] 1234.5, read back with identity, telegrams, start addresses, port partners and tags unchanged and p1082[0] equal, no master copy left, restored. Run C (shipped worker): targets with IP address, PROFINET device name and number and telegram start addresses TIA does not assign again had each written back and read back equal; restored. Run B (DriveReplaceQualification build): an injected failure after the second deletion returned DriveReplaceIncomplete with per-target outcomes and was restored."
+      },
+      "artifacts": [
+        "evidence/local.drives.replace-from-reference.20261209.json"
+      ],
+      "limitations": [
+        "SINAMICS G120C PN drives only; G220, S210, safety drives (PROFIsafe destination restore) and telegrams: reference applied are not exercised.",
+        "The injected failure exists only in a DriveReplaceQualification worker build; Startdrive drives are listed under notCompiled; offline engineering only."
+      ]
     }
   ],
   "features": [
@@ -11569,6 +11586,61 @@
         "TIA V21 and authorized Windows user for native operations",
         "Applicable native services and project protection state",
         "An existing subnet (and IO system) for the copies, for example from network_configure and network_io_assign",
+        "A verified recovery checkpoint; compile=true to save"
+      ],
+      "acceptanceCriteria": [
+        "AC-identity",
+        "AC-preserve",
+        "AC-preview",
+        "AC-native",
+        "AC-recovery",
+        "AC-evidence"
+      ]
+    },
+    {
+      "featureId": "change.drive_replace_from_reference",
+      "domain": "drives",
+      "title": "Replace drives from a reference drive while each target keeps its identity (names, network, telegram addresses, port topology)",
+      "mcpTools": [
+        "change_prepare",
+        "change_apply",
+        "change_status",
+        "change_restore"
+      ],
+      "changeKind": "drive_replace_from_reference",
+      "api": {
+        "status": "available",
+        "reasons": [
+          "V21 Openness (Siemens.Engineering.Base): MasterCopyComposition.Create(IMasterCopySource), DeviceComposition.CreateFrom(MasterCopy), MasterCopy.Delete(), Device.Delete(); HardwareObject.Name; NetworkInterface.Nodes, IoConnectors and Ports with Node.ConnectToSubnet, IoConnector.ConnectToIoSystem, NetworkPort.ConnectedPorts/ConnectToPort/DisconnectFromPort; node and IO connector attributes (Address, PnDeviceName, PnDeviceNameAutoGeneration, PnDeviceNumber, ...) through GetAttributeInfos/GetAttribute/SetAttribute when declared readable and writable; Address.StartAddress.",
+          "V21 Startdrive Openness (Siemens.Engineering.Startdrive): DriveObject.Telegrams (TelegramComposition CanInsert*/Insert*/EraseTelegram), Telegram.TelegramNumber, CanChangeTelegram, CanChangeSize/ChangeSize, GetSizeInBytes and Addresses; Failsafe_FDestinationAddress on a safety telegram only when declared readable and writable."
+        ]
+      },
+      "implementation": {
+        "status": "partial",
+        "limitations": [
+          "Natively qualified in owned scratch CPU 1511-1 PN V4.1 projects (local.drives.replace-from-reference.20261209) with SINAMICS G120C PN drives (OrderNumber:6SL3210-1KE21-3AF1/4.7.14) on one subnet and IO system with port cabling and PLC tags on their telegram addresses: typed refusals (no acknowledgement, the reference as target, another G120C article, an address overlap) ran before any deletion and changed nothing; two targets were replaced from a reference with telegram 20 and another p1082[0] and read back through hardware_inspect, drive_observe, software_inspect and device_inventory with names, network identity, port partners, telegrams and start addresses and PLC tags unchanged and p1082[0] equal to the reference's, then restored from the checkpoint; targets given an IP address, PROFINET device name and number and telegram start addresses that TIA Portal does not assign again had each of them written back and read back equal. A DriveReplaceQualification worker build, which is not shipped, failed after the second deletion with DriveReplaceIncomplete and restored. G220, S210, safety drives and telegrams: reference applied are not exercised.",
+          "Same project only. The reference and 1..64 targets are exact device paths without PLC software, each with one head module; targets of another head-module type refuse (ReplaceTargetMismatch) unless allowDifferentHeadModule, which the preview marks. acknowledgeReplace: true is required; the preview names every deleted and recreated target, its restored and notRestored identity items and its affected addresses with the PLC tags on them.",
+          "Identity restored per target: device and head-module names, subnet, IO system of the first IO connector, node attributes (IP protocol, address, mask, router, PROFINET device name and its generation mode), PnDeviceNumber, telegram set and start addresses (telegrams: target; telegrams: reference takes the reference's set and needs acceptAddressChange and acknowledgedTags for changed ranges), port partners, and the PROFIsafe destination address where the safety telegram declares it readable and writable. An item the recreated device does not expose as writable is listed as notRestored and never written; hardware identifiers (system constants) are assigned by TIA Portal to the recreated items.",
+          "Every refusal runs before the first deletion: another head-module type, a structure the template cannot take (another interface position, drive item or drive object count), telegram differences without a public operation (repeated telegram types, a different safety telegram), address overlaps (AddressConflict), unaccepted address changes or tags, technology objects connected to a target (TechnologyObjectConnected), a device assigned through a second IO connector, and safety hardware without safetyAcknowledged (Host --enable-safety-changes).",
+          "Apply plans again (PreviewStale on any difference), creates one temporary project-library master copy of the reference and per target deletes, recreates (DeviceComposition.CreateFrom), restores and reads back the identity before the next target; the master copy is deleted in every case. A failure stops with DriveReplaceIncomplete listing every target as replaced, failed (with its stage) or skipped; change_restore returns to the checkpoint. compareParameters are read back equal to the reference's. PLC tags and program references are reported, never changed; compile=true compiles every device with a compiler service (Startdrive drives are listed under notCompiled)."
+        ]
+      },
+      "qualification": {
+        "status": "verified",
+        "evidenceIds": [
+          "local.drives.replace-from-reference.20261209"
+        ]
+      },
+      "availability": {
+        "status": "conditional",
+        "reasons": [
+          "Requires TIA V21 Openness and SINAMICS Startdrive V21 installed with its hardware catalog; without Startdrive the telegram items are notRestored."
+        ]
+      },
+      "prerequisites": [
+        "TIA V21 and authorized Windows user for native operations",
+        "SINAMICS Startdrive V21 installed with its Openness assembly",
+        "A reference drive configured as the targets should be; the targets on their subnet and IO system",
         "A verified recovery checkpoint; compile=true to save"
       ],
       "acceptanceCriteria": [

@@ -13,7 +13,7 @@ namespace TiaMcp.Openness.V21
         internal static bool Applies(string kind) => new[] { "hardware_plug", "hardware_move", "hardware_channel_attributes", "hardware_address_set", "network_io_assign", "hardware_cpu_memory_bytes", "hardware_cpu_parameters",
             "hardware_port_connect", "hardware_port_disconnect", "hardware_replace", "cax_import", "safety_fparameter_set", "network_configure",
             "hardware_transfer_area_create", "hardware_transfer_area_delete", "network_mrp_set", "hardware_shared_device_access",
-            DeviceCopyRules.Kind, DriveTechnologyCopyRules.Kind, DeviceGenerationRules.Kind }.Contains(kind);
+            DeviceCopyRules.Kind, DriveTechnologyCopyRules.Kind, DeviceGenerationRules.Kind, DriveReplaceRules.Kind }.Contains(kind);
 
         // A channel's hardware interrupt links exactly one hardware interrupt OB of the module's own PLC. secondaryTypes holds
         // the OB event class of each block with the exact name, null for a block that is no OB.
@@ -26,7 +26,7 @@ namespace TiaMcp.Openness.V21
         }
 
         // Port interconnections join the manifest only for kinds that change or can lose them.
-        internal static bool CapturesPorts(string kind) => kind == "hardware_port_connect" || kind == "hardware_port_disconnect" || kind == "hardware_replace";
+        internal static bool CapturesPorts(string kind) => kind == "hardware_port_connect" || kind == "hardware_port_disconnect" || kind == "hardware_replace" || kind == DriveReplaceRules.Kind;
 
         // MRP instances (domain, role, ring ports) join the manifest only for the kind that changes them.
         internal static bool CapturesMrp(string kind) => kind == "network_mrp_set";
@@ -217,7 +217,7 @@ namespace TiaMcp.Openness.V21
             string path = payload.Value<string>("hardwarePath");
             // hardware_port_connect with items (a cabling list): every item's two ports, with the paths recorded at preparation.
             bool linkItems = kind == "hardware_port_connect" && ChangeBatchRules.HasItems(payload);
-            var selected = kind == "cax_import" || kind == "safety_fparameter_set" || kind == DeviceCopyRules.Kind || kind == DriveTechnologyCopyRules.Kind || kind == DeviceGenerationRules.Kind || linkItems ? null : TargetRow(expected, path);
+            var selected = kind == "cax_import" || kind == "safety_fparameter_set" || kind == DeviceCopyRules.Kind || kind == DriveTechnologyCopyRules.Kind || kind == DeviceGenerationRules.Kind || kind == DriveReplaceRules.Kind || linkItems ? null : TargetRow(expected, path);
             if (kind == "cax_import")
             {
                 // Siemens keeps every name-conflicting device for MoveToParkingLot and RetainTiaDevice, so existing rows
@@ -231,6 +231,8 @@ namespace TiaMcp.Openness.V21
             else if (kind == DeviceCopyRules.Kind || kind == DriveTechnologyCopyRules.Kind) DeviceCopyRules.ExpectCopied(payload, before, after, expected);
             // device_generation_change: the selected device's rows are compared by its own readback (DeviceGenerationRules.Compare); every other row stays.
             else if (kind == DeviceGenerationRules.Kind) DeviceGenerationRules.ExpectChanged(payload, before, after, expected);
+            // drive_replace_from_reference: the targets' subtrees are recreated; every other row and every target port link stays (DriveReplaceRules).
+            else if (kind == DriveReplaceRules.Kind) DriveReplaceRules.ExpectReplaced(payload, before, after, expected);
             else if (kind == "hardware_plug") ExpectPlugged(payload, before, after, expected, path);
             else if (kind == "hardware_move") selected["positionNumber"] = payload["positionNumber"].DeepClone();
             else if (kind == "hardware_channel_attributes") ExpectChannelAttributes(payload, after, selected, path);
