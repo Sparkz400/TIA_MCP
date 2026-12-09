@@ -51,11 +51,17 @@ namespace TiaMcp.Openness.V21
         // Safety Integrated (p9300..p10999) and commissioning, reset, save and motor identification parameters trigger drive
         // functions; telegram selection (p922, p60022) bypasses drive_telegram_set's SafetyTelegram refusal and address checks;
         // p15 and p340 recalculate or reset whole parameter groups; p802..p804 select the motor-data-set switch-over; p8920..p8925
-        // are the PROFINET identity (names, addresses). All need dedicated workflows, not a scalar write.
-        private static readonly int[] ProtectedNumbers = { 9, 10, 15, 340, 802, 803, 804, 922, 970, 971, 972, 976, 977, 1900, 1910, 1960, 3900, 60022 };
+        // are the PROFINET identity (names, addresses); p105 switches a drive object's activation, which can change topology,
+        // telegrams and other drive objects, so it goes through drive_activation_set (DriveObjectActivation, cascade readback).
+        // All need dedicated workflows, not a scalar write.
+        private static readonly int[] ProtectedNumbers = { 9, 10, 15, 105, 340, 802, 803, 804, 922, 970, 971, 972, 976, 977, 1900, 1910, 1960, 3900, 60022 };
 
         internal static bool Protected(int number) =>
             number >= 9300 && number <= 10999 || number >= 8920 && number <= 8925 || Array.IndexOf(ProtectedNumbers, number) >= 0;
+
+        /// <summary>The tool that writes a protected parameter instead, appended to the refusal; empty when none is offered.</summary>
+        internal static string DedicatedRoute(int number) =>
+            number == 105 ? " Drive object activation (p105) goes through drive_activation_set." : "";
 
         /// <summary>Refuses a value provably outside the parameter's declared limits. A limit that is null, unreadable or not numeric proves nothing and admits.</summary>
         internal static void RequireWithinLimits(string name, object value, object min, object max)
