@@ -7,6 +7,7 @@
     <Compile Include="../../src/TiaMcp.Openness.V21/DeviceGenerationRules.cs" Link="DeviceGenerationRules.cs" />
     <Compile Include="../../src/TiaMcp.Openness.V21/DeviceIdentityRules.cs" Link="DeviceIdentityRules.cs" />
     <Compile Include="../../src/TiaMcp.Openness.V21/DriveReplaceRules.cs" Link="DriveReplaceRules.cs" />
+    <Compile Include="../../src/TiaMcp.Openness.V21/DriveAddressBandRules.cs" Link="DriveAddressBandRules.cs" />
     <Compile Include="../../src/TiaMcp.Openness.V21/HardwarePathRules.cs" Link="HardwarePathRules.cs" />
     <Compile Include="../../src/TiaMcp.Openness.V21/PnTopologyRules.cs" Link="PnTopologyRules.cs" />
     <Compile Include="../../src/TiaMcp.Openness.V21/RemoteIoCompanionContract.cs" Link="RemoteIoCompanionContract.cs" />

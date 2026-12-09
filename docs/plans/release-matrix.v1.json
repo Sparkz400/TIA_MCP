@@ -4,7 +4,7 @@
   "frozenFrom": {
     "catalog": "contracts/feature-catalog.v1.json",
     "catalogVersion": "0.5.5",
-    "catalogSha256": "f9b4bb99f6c8bfc39365ed51b72e279cd93a7ad7fbfd5ac0bd67b02aea4bc19d",
+    "catalogSha256": "19251a80802ffba31ba6f805824803b98773537cefb16cf1a2bbc83c77bbb5d0",
     "ledger": "docs/plans/release-obligations-20261015.json",
     "ledgerSha256": "5ad6d7bbf56bafce83a0016aaa5e48d0fda369dce536f7e1d1c7ec696ba1146d"
   },
@@ -12,19 +12,19 @@
     21
   ],
   "summary": {
-    "features": 531,
+    "features": 533,
     "support": {
       "descoped": 1,
       "limited": 363,
       "shipped": 119,
       "unavailable_target": 12,
-      "unqualified": 36
+      "unqualified": 38
     },
     "cells": {
       "blocked": 72,
       "bound": 2190,
       "descoped": 3,
-      "open": 111
+      "open": 120
     },
     "openCellsByOwner": {
       "D06": {
@@ -37,7 +37,7 @@
       },
       "D10": {
         "role": "Drives",
-        "open": 27
+        "open": 36
       },
       "D12": {
         "role": "Security and web",
@@ -85,7 +85,7 @@
       },
       "X10": {
         "role": "Hardware and remote IO",
-        "open": 3
+        "open": 12
       },
       "X11": {
         "role": "PLC and typed",
@@ -5237,6 +5237,55 @@
           "evidenceIds": [
             "local.drives.replace-from-reference.20261209"
           ]
+        }
+      ]
+    },
+    {
+      "featureId": "change.drive_address_band_move",
+      "domain": "drives",
+      "mcpTools": [
+        "change_prepare",
+        "change_apply",
+        "change_status",
+        "change_restore"
+      ],
+      "changeKind": "drive_address_band_move",
+      "support": "unqualified",
+      "owners": [
+        "D10",
+        "X10"
+      ],
+      "evidenceIds": [],
+      "cells": [
+        {
+          "gate": "AC-identity",
+          "status": "open",
+          "evidenceIds": []
+        },
+        {
+          "gate": "AC-preserve",
+          "status": "open",
+          "evidenceIds": []
+        },
+        {
+          "gate": "AC-preview",
+          "status": "open",
+          "evidenceIds": []
+        },
+        {
+          "gate": "AC-native",
+          "status": "open",
+          "evidenceIds": []
+        },
+        {
+          "gate": "AC-recovery",
+          "status": "open",
+          "evidenceIds": []
+        },
+        {
+          "gate": "AC-evidence",
+          "status": "open",
+          "evidenceIds": []
         }
       ]
     },
@@ -26980,6 +27029,37 @@
             "local.drives.index.20261101",
             "local.drives.index-status.20261101"
           ]
+        }
+      ]
+    },
+    {
+      "featureId": "drive_io_address_band_plan",
+      "domain": "drives",
+      "mcpTools": [
+        "drive_io_address_band_plan"
+      ],
+      "changeKind": null,
+      "support": "unqualified",
+      "owners": [
+        "D10",
+        "X10"
+      ],
+      "evidenceIds": [],
+      "cells": [
+        {
+          "gate": "AC-identity",
+          "status": "open",
+          "evidenceIds": []
+        },
+        {
+          "gate": "AC-completeness",
+          "status": "open",
+          "evidenceIds": []
+        },
+        {
+          "gate": "AC-evidence",
+          "status": "open",
+          "evidenceIds": []
         }
       ]
     },

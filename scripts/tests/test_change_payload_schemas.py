@@ -208,6 +208,17 @@ CASES = [
     ("drive_replace_from_reference", {"referenceHardwarePath": "/projects/p/devices/R", "targetHardwarePaths": ["/projects/p/devices/A", "/projects/p/devices/A"], "acknowledgeReplace": True}, False),
     ("drive_replace_from_reference", {"referenceHardwarePath": "/projects/p/devices/R", "targetHardwarePaths": ["/projects/p/devices/A"], "acknowledgeReplace": True, "telegrams": "both"}, False),
     ("drive_replace_from_reference", {"referenceHardwarePath": "/projects/p/devices/R", "targetHardwarePaths": ["/projects/p/devices/A"], "acknowledgeReplace": True, "compareParameters": ["speed"]}, False),
+    ("drive_address_band_move", {"moves": [{"hardwarePath": "/d", "driveObjectIndex": 0, "telegram": "MainTelegram", "address": "Input", "expectedStartAddress": 256, "startAddress": 528}],
+                                 "acceptAddressChange": True}, True),
+    ("drive_address_band_move", {"moves": [{"hardwarePath": "/d", "driveObjectNumber": 2, "telegram": "SupplementaryTelegram#2", "address": "Output", "expectedStartAddress": 256, "startAddress": 528}],
+                                 "acceptAddressChange": True, "acknowledgedTags": ["/t"]}, True),
+    ("drive_address_band_move", {"moves": [{"hardwarePath": "/d", "driveObjectIndex": 0, "telegram": "MainTelegram", "address": "Input", "expectedStartAddress": 256, "startAddress": 528}]}, False),
+    ("drive_address_band_move", {"moves": [], "acceptAddressChange": True}, False),
+    ("drive_address_band_move", {"moves": [{"hardwarePath": "/d", "telegram": "MainTelegram", "address": "Input", "expectedStartAddress": 256, "startAddress": 528}], "acceptAddressChange": True}, False),
+    ("drive_address_band_move", {"moves": [{"hardwarePath": "/d", "driveObjectIndex": 0, "telegram": "SafetyTelegram", "address": "Input", "expectedStartAddress": 256, "startAddress": 528}], "acceptAddressChange": True}, False),
+    ("drive_address_band_move", {"moves": [{"hardwarePath": "/d", "driveObjectIndex": 0, "telegram": "MainTelegram", "address": "Diagnosis", "expectedStartAddress": 256, "startAddress": 528}], "acceptAddressChange": True}, False),
+    ("drive_address_band_move", {"moves": [{"hardwarePath": "/d", "driveObjectIndex": 0, "telegram": "MainTelegram", "address": "Input", "expectedStartAddress": 256, "startAddress": -2}], "acceptAddressChange": True}, False),
+    ("drive_address_band_move", {"moves": [{"hardwarePath": "/d", "driveObjectIndex": 0, "telegram": "MainTelegram", "address": "Input", "expectedStartAddress": 256, "startAddress": 528, "isIoDevice": False}], "acceptAddressChange": True}, False),
 ]
 
 # Inline kinds without an example yet, each with the reason. A kind leaves this list by getting an example.
