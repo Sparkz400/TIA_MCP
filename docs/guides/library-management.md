@@ -133,12 +133,85 @@ Compile-derived names rely on TIA's English UI text (`Block "name" not defined`)
 The `nextStep` payload is prepared and reviewed with `change_prepare`; nothing is applied
 by the locator.
 
+## Sweep a reference library across files
+
+`library_compare_sweep` compares one reference library against many project and
+library files that are not open, in one bounded run, and keeps the full result as a
+report artifact. The original files are never opened, saved, compiled or upgraded:
+each input is compared from an owned working copy, which is deleted afterwards.
+
+```json
+{
+  "request": {
+    "referenceLibraryId": "<libraryId from library_open>",
+    "folder": "D:\\Plants",
+    "pattern": "*",
+    "inputs": ["E:\\Other\\Line7\\Line7.ap21"],
+    "report": "csv"
+  }
+}
+```
+
+It needs a worker-owned TIA (`tia_start`) with no project open and the reference
+registered with `library_open`. Inputs are explicit absolute files and/or every TIA file below
+`folder` (recursive unless `recursive: false`), at most `maxInputs` (default 100,
+at most 500); more refuse the run with `SweepLimitExceeded` before anything opens.
+For each input in turn:
+
+| Input | How it is read |
+| --- | --- |
+| `.ap21` project | Its saved folder copied to an owned working copy, opened as the primary project, compared, closed without saving; the copy is deleted |
+| `.al21` library | Copied to an owned working copy, opened read-only, compared, closed; the copy is deleted |
+| `.zal21` archive | Retrieved read-only from an owned snapshot, compared, closed |
+| Already open in this TIA as the primary project | Read in place and left open (`alreadyOpen`) |
+| V14..V20, newer, `.als`, `.zap`, missing | Not opened: `UpgradeRequired`, `UnsupportedVersion`, `UnsupportedInput`, `InputNotFound` |
+
+V21 refuses `CompareToLibrary` in a project opened as secondary (read-only), in
+either direction ("not permitted in a read-only context"), so a project is never
+compared in place unless it is already the primary project. While a primary project
+is open, every other project input fails with `PrimaryProjectOpen`; library inputs
+still compare. A project open in another Portal fails with `ProjectLocked` before it
+is copied. A file TIA cannot open (corrupt, UMAC-protected) becomes a failed row
+with its code (`InputOpenFailed`, `UmacCredentialRequired`) and the sweep goes on; `aggregate.failedInputs` names every one. A lost worker stops the
+sweep: the input in flight is `outcomeUnknown` and the rest `notRun`, as when
+`maxSeconds` (default 3600) runs out. Such a run, or one truncated by `rowBudget`,
+is never `complete`.
+
+Each compared input carries, with left = reference and right = input:
+
+- `compareRows`: the native rows exactly as `library_compare` returns them, with their name path.
+- `typeRows`: types paired by type GUID, with default and latest versions and
+  `versionStatus` (`equal`, `referenceNewer`, `inputNewer`, `sameVersionDifferentGuid`,
+  `noDefault`, `missingInInput`, `missingInReference`).
+- `dependencyFindings`: for every version of every input type, each required
+  dependency version against the default in the input and in the reference;
+  `outdated` when a newer default exists.
+- `masterCopyRows`: master copies paired by path with their content descriptions
+  (type and name) and creation dates; the content itself is not compared.
+
+The direct result holds the summaries and counts. Every row is in
+`artifacts/library-sweeps/<reportId>/report.json` (and `report.csv` with
+`report: "csv"`), returned with `sha256` and `bytes`. Page it with the same tool,
+without opening any input again:
+
+```json
+{"request": {"reportId": "<reportId>", "section": "dependencyFindings", "inputIndex": 0, "rowOffset": 0, "maxRows": 200}}
+```
+
+`section` is `inputs` (default) or one of the row sections above; a report whose
+bytes no longer match its manifest is refused with `ArtifactChanged`.
+
+Qualified natively on owned scratch projects and libraries, with every compared
+input's rows equal to a direct `library_compare`
+([record](../verification/library-compare-sweep-20261208.md)).
+
 ## Implemented operation groups
 
 | Operation | Change kinds / tools | Important restriction |
 | --- | --- | --- |
 | Global/project library discovery | `library_open/list/query/compare/close/capabilities` | Session IDs expire on detach. External open global libraries are read-only to this bridge. Sources are copied before native open/upgrade. |
 | Missing name lookup | `library_locate` | Read-only. Searches the PLC, the project library and global libraries already open; closed catalog libraries are listed, not opened. Names from the request, a compile result or a compile this worker already ran; never compiles. |
+| Reference sweep | `library_compare_sweep` | Originals never opened. One registered reference against up to 500 files in a worker-owned TIA; each input compared from an owned working copy that is closed and deleted; failures are rows; full report retained and paged ([above](#sweep-a-reference-library-across-files)). |
 | Update check | `library_update_check` | Native `UpdateCheck` of `libraryId` against an open project (`projectName`); `mode` `outOfDateOnly` (default) or `outOfDateAndUpToDate`. Returns the Siemens log messages depth-first, bounded by `maxItems` (1–1000) with explicit truncation. No update is performed. |
 | Create, persist, archive, upgrade | `library_create`, `library_save`, `library_archive`, `library_upgrade` | New managed paths; no overwrite of the original source. Upgrades are V14–V20 to installed V21, subject to Siemens validation. V13 and older native libraries are refused before any native call (`LibraryVersionUnsupported`). No downgrade. When V21 saves `<name>_V21` and its conversion log records success but returning the library fails, that saved library is opened and the native error is recorded. Elements whose product is not installed stay listed as `unavailable`. Read-only sources get a writable working copy; a source locked by another process is refused. |
 | Native type/version consumption | `library_instantiate` | Exact native GUIDs, committed usable dependency closure, typed PLC destination and native link readback. An already installed dependency is reused only with one native link to the identical type and version GUID and identical native version metadata; any other same-name object is a collision and is rejected. Unpreviewed new objects fail the change. TIA does not apply a software unit's namespace preset to library instances; an explicit `namespace` (dot-separated identifiers, software-unit `scopePath` only) is shown in the preview as `instanceNamespace` and set on the selected roots, with the namespace and the exact link read back. Created dependencies keep their type namespace. A master copy of a block or PLC data type takes the namespace too (`instanceNamespace.masterCopies`); tag tables have none. In a `NAMESPACE` SCL source V21 resolves unqualified names against the root namespace, so reference namespaced objects by their qualified names. |

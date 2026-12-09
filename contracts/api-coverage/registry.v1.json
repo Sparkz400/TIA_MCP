@@ -711,6 +711,18 @@
       ]
     },
     {
+      "featureId": "routine_run",
+      "obligations": [
+        "F03"
+      ]
+    },
+    {
+      "featureId": "routine_status",
+      "obligations": [
+        "F03"
+      ]
+    },
+    {
       "featureId": "simulation_provision_status",
       "obligations": [
         "L03"
@@ -889,6 +901,12 @@
     },
     {
       "featureId": "technology_read",
+      "obligations": [
+        "D13"
+      ]
+    },
+    {
+      "featureId": "technology_connection_catalog",
       "obligations": [
         "D13"
       ]
@@ -1272,6 +1290,13 @@
       ]
     },
     {
+      "featureId": "change.hardware_copy_device",
+      "obligations": [
+        "D10",
+        "X10"
+      ]
+    },
+    {
       "featureId": "change.hardware_plug",
       "obligations": [
         "X10"
@@ -1328,6 +1353,12 @@
     },
     {
       "featureId": "change.to_child_create",
+      "obligations": [
+        "D13"
+      ]
+    },
+    {
+      "featureId": "change.to_copy",
       "obligations": [
         "D13"
       ]
@@ -3705,6 +3736,31 @@
       ]
     },
     {
+      "featureId": "change.drive_activation_set",
+      "obligations": [
+        "D10"
+      ]
+    },
+    {
+      "featureId": "change.drive_function_in_use_set",
+      "obligations": [
+        "D10"
+      ]
+    },
+    {
+      "featureId": "change.drive_parameter_connect",
+      "obligations": [
+        "D10"
+      ]
+    },
+    {
+      "featureId": "change.drive_safety_checksum_recalculate",
+      "obligations": [
+        "D10",
+        "D14"
+      ]
+    },
+    {
       "featureId": "change.drive_motor_configure",
       "obligations": [
         "D10"
@@ -3730,6 +3786,18 @@
     },
     {
       "featureId": "servo_call_plan",
+      "obligations": [
+        "D10"
+      ]
+    },
+    {
+      "featureId": "drive_parameter_import_preview",
+      "obligations": [
+        "D10"
+      ]
+    },
+    {
+      "featureId": "drive.parameter_import",
       "obligations": [
         "D10"
       ]
@@ -3986,6 +4054,48 @@
       "featureId": "hardware_service_probe",
       "obligations": [
         "X10"
+      ]
+    },
+    {
+      "featureId": "openness_installations",
+      "obligations": [
+        "L06"
+      ]
+    },
+    {
+      "featureId": "object_schema",
+      "obligations": [
+        "F01",
+        "F02"
+      ]
+    },
+    {
+      "featureId": "object_service_probe",
+      "obligations": [
+        "F01",
+        "F02"
+      ]
+    },
+    {
+      "featureId": "valid_types",
+      "obligations": [
+        "F01",
+        "F02"
+      ]
+    },
+    {
+      "featureId": "library_compare_sweep",
+      "obligations": [
+        "X02",
+        "L02"
+      ]
+    },
+    {
+      "featureId": "project_estate_inventory",
+      "obligations": [
+        "X01",
+        "X10",
+        "D10"
       ]
     }
   ],

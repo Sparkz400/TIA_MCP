@@ -1,0 +1,152 @@
+{
+  "schemaVersion": "drive-parameter-import-preview.v1",
+  "source": {
+    "artifactRef": "upload:golden",
+    "fileName": "user-defined-list.json",
+    "sha256": "3155e46395c2157c4ff3199987ca2cecf047ab54581409505ac6e5766e3d0a0a",
+    "bytes": 2347
+  },
+  "format": "userDefinedListJson",
+  "encoding": "utf-8",
+  "separator": null,
+  "zipEntry": null,
+  "starterMarker": null,
+  "metadata": {
+    "deviceType": "SINAMICS G120C PN",
+    "firmwareVersion": "V4.7.14",
+    "doClass": "SERVO",
+    "note": "File metadata is supplied text, never drive identity; a target pre-check compares it as a warning only."
+  },
+  "axes": [
+    {
+      "name": "Drive_1",
+      "kind": "driveObject",
+      "column": "DoName",
+      "unitColumn": null
+    }
+  ],
+  "selectedAxis": {
+    "name": "Drive_1",
+    "kind": "driveObject",
+    "column": "DoName",
+    "unitColumn": null
+  },
+  "summary": {
+    "dataRows": 8,
+    "importedRows": 4,
+    "skippedRows": 4,
+    "blankLines": 0,
+    "skipCategories": {
+      "bicoReference": 1,
+      "emptyValue": 1,
+      "rootRow": 1,
+      "unrecognizedName": 1
+    },
+    "maxBytes": 8388608,
+    "maxRows": 100000
+  },
+  "truncated": false,
+  "truncatedAtRow": null,
+  "digest": "1667f47fe94c29fff2ef1a94a57130459968600120915469760ddcbaf425e74e",
+  "offset": 0,
+  "maxItems": 500,
+  "totalRows": 4,
+  "totalSkipped": 4,
+  "nextOffset": null,
+  "rows": [
+    {
+      "name": "p1120[0]",
+      "number": 1120,
+      "index": 0,
+      "bit": null,
+      "value": "12.5",
+      "valueKind": "decimal",
+      "rawValue": "12,5",
+      "normalization": "decimalComma",
+      "sourceRow": 2,
+      "sourceColumn": "UserDefinedLists[0].Body[1].UserDefinedValue",
+      "unit": null,
+      "axis": "Drive_1"
+    },
+    {
+      "name": "p1120[1]",
+      "number": 1120,
+      "index": 1,
+      "bit": null,
+      "value": "11",
+      "valueKind": "integer",
+      "rawValue": "11",
+      "normalization": null,
+      "sourceRow": 3,
+      "sourceColumn": "UserDefinedLists[0].Body[2].UserDefinedValue",
+      "unit": null,
+      "axis": "Drive_1"
+    },
+    {
+      "name": "p2000",
+      "number": 2000,
+      "index": null,
+      "bit": null,
+      "value": "1500.0",
+      "valueKind": "decimal",
+      "rawValue": "1500.0",
+      "normalization": null,
+      "sourceRow": 4,
+      "sourceColumn": "UserDefinedLists[0].Body[3].UserDefinedValue",
+      "unit": null,
+      "axis": "Drive_1"
+    },
+    {
+      "name": "p2079.3",
+      "number": 2079,
+      "index": null,
+      "bit": 3,
+      "value": "1",
+      "valueKind": "integer",
+      "rawValue": "1",
+      "normalization": null,
+      "sourceRow": 5,
+      "sourceColumn": "UserDefinedLists[0].Body[4].UserDefinedValue",
+      "unit": null,
+      "axis": "Drive_1"
+    }
+  ],
+  "skipped": [
+    {
+      "row": 1,
+      "category": "rootRow",
+      "detail": "p1120 is the root row of an indexed parameter; its indexed rows carry the values.",
+      "name": "p1120",
+      "column": "UserDefinedLists[0].Body[0].UserDefinedValue",
+      "value": null
+    },
+    {
+      "row": 6,
+      "category": "emptyValue",
+      "detail": "No UserDefinedValue for p1121[0].",
+      "name": "p1121[0]",
+      "column": "UserDefinedLists[0].Body[5].UserDefinedValue",
+      "value": null
+    },
+    {
+      "row": 7,
+      "category": "bicoReference",
+      "detail": "p840[0] holds the BICO source \u0027Drive_1: r2090.0\u0027; drive_parameter_set writes scalar values only.",
+      "name": "p840[0]",
+      "column": "UserDefinedLists[0].Body[6].UserDefinedValue",
+      "value": "Drive_1: r2090.0"
+    },
+    {
+      "row": 8,
+      "category": "unrecognizedName",
+      "detail": "UserDefinedLists[0].Body[7] has no numeric ParameterNumber, ParameterIndex and ParameterBit (\u0027px12\u0027).",
+      "name": "px12",
+      "column": "UserDefinedLists[0].Body[7]",
+      "value": null
+    }
+  ],
+  "warnings": [],
+  "nativeWrite": false,
+  "valuesValidated": false,
+  "note": "Parsing is not validation and not a native write. Values are file text; only a target pre-check reads the drive, and only change_prepare/change_apply of drive_parameter_set writes."
+}

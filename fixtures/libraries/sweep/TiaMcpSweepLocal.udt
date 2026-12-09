@@ -1,0 +1,6 @@
+TYPE "TiaMcpSweepLocal"
+VERSION : 0.1
+STRUCT
+    Level : Real;
+END_STRUCT;
+END_TYPE

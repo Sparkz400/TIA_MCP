@@ -349,11 +349,75 @@
       "description": "Checkpointed compilation of one device's hardware and software, `compile=true`; no other mutation. Findings carry `location`, `hardwarePath` and `parameters`, grouped per module in `messageGroups` ([compile warnings per axis](drives.md#compile-warnings-per-axis)).",
       "source": "docs/guides/engineering-workflows.md#supported-payloads"
     },
+    "drive_activation_set": {
+      "featureId": "change.drive_activation_set",
+      "title": "Activate, deactivate or deactivate-and-mark-not-present drive objects (commissioning)",
+      "qualification": "verified",
+      "documented": true,
+      "payload": "`hardwarePath` plus `driveObjectNumber` or `driveObjectIndex`, `state` (`active`, `inactive`, `deactivatedAndNotPresent`), optional `expectedState`, `acknowledgeCommissioningEffect`; or `items` (1..32 such rows) beside `acknowledgeCommissioningEffect`",
+      "fields": [
+        "hardwarePath",
+        "driveObjectNumber",
+        "driveObjectIndex",
+        "state",
+        "active",
+        "inactive",
+        "deactivatedAndNotPresent",
+        "expectedState",
+        "acknowledgeCommissioningEffect",
+        "items"
+      ],
+      "description": "Requires Startdrive. Changes each drive object's activation state through `DriveObjectActivation.ChangeActivationState`. Every row is resolved and checked before the first write; a stale `expectedState` refuses, rows already in the requested state are not written. Apply reads every state back and reports the other drive objects of the touched containers whose state changed (cascade) and each target's telegrams before and after. Drive objects with a PROFIsafe telegram refuse with `SafetyBoundary`. See [activation](drives.md#activate-drive-objects-and-functions-commissioning).",
+      "source": "docs/guides/drives.md#activate-drive-objects-and-functions-commissioning"
+    },
+    "drive_function_in_use_set": {
+      "featureId": "change.drive_function_in_use_set",
+      "title": "Activate or deactivate a Startdrive function in use (basic positioner, technology controller) on drive objects",
+      "qualification": "verified",
+      "documented": true,
+      "payload": "`hardwarePath` plus `driveObjectNumber` or `driveObjectIndex`, `function` (`BasicPositioner`, `TechnologyController`), `state` (`active`, `inactive`), optional `expectedState`, `acknowledgeCommissioningEffect`; or `items` (1..32 such rows) beside `acknowledgeCommissioningEffect`",
+      "fields": [
+        "hardwarePath",
+        "driveObjectNumber",
+        "driveObjectIndex",
+        "function",
+        "BasicPositioner",
+        "TechnologyController",
+        "state",
+        "active",
+        "inactive",
+        "expectedState",
+        "acknowledgeCommissioningEffect",
+        "items"
+      ],
+      "description": "Requires Startdrive. Calls `FunctionInUse.Activate` or `Deactivate` with the V21 `FunctionKeys` member on third-generation drives. Safety Integrated names refuse with `SafetyBoundary`, other names with `UnsupportedCapability`. Every row is preflighted; apply reads each function's state back and records every parameter the switch changed, and fails when a Safety Integrated parameter changed. See [activation](drives.md#activate-drive-objects-and-functions-commissioning).",
+      "source": "docs/guides/drives.md#activate-drive-objects-and-functions-commissioning"
+    },
     "drive_motor_configure": {
       "featureId": "change.drive_motor_configure",
       "title": "Project a motor without a Siemens code number into one drive data set",
       "qualification": "verified",
       "documented": false
+    },
+    "drive_parameter_connect": {
+      "featureId": "change.drive_parameter_connect",
+      "title": "Connect, set or remove BICO interconnections of offline drive parameters",
+      "qualification": "verified",
+      "documented": true,
+      "payload": "`target` (`hardwarePath`, `driveObjectNumber` or `driveObjectIndex`, `name` such as `p1055[0]` or `c1055[0]`) and `source` (the same with an r- or p-parameter such as `r722.3`, `{ \"constant\": n }` or `{ \"disconnect\": true }`), or 1..64 such rows in `items`",
+      "fields": [
+        "target",
+        "hardwarePath",
+        "driveObjectNumber",
+        "driveObjectIndex",
+        "name",
+        "p1055",
+        "c1055",
+        "source",
+        "items"
+      ],
+      "description": "Requires Startdrive. Writes BICO interconnections, constants or disconnections on offline drive objects of one device per row; every row is preflighted (exact names in `DriveObject.Parameters`, protected and safety numbers as target, source or current source, the target's `Value` access, same device, constant type and limits) before the first write; readback compares the reference identity, not display text. See [drives](drives.md#connect-bico-interconnections-drive_parameter_connect).",
+      "source": "docs/guides/engineering-workflows.md#supported-payloads"
     },
     "drive_parameter_copy": {
       "featureId": "change.drive_parameter_copy",
@@ -386,6 +450,22 @@
       ],
       "description": "Requires Startdrive. Writes 1..200 scalar parameters on one offline drive object; each `expected` must equal the value object `drive_observe` reports. BICO, Safety Integrated and commissioning/reset/identification parameters are refused; listed parameters are read back, dependent recalculation is not. See [drives](drives.md).",
       "source": "docs/guides/engineering-workflows.md#supported-payloads"
+    },
+    "drive_safety_checksum_recalculate": {
+      "featureId": "change.drive_safety_checksum_recalculate",
+      "title": "Recalculate the offline Safety Integrated checksums of drive objects (recalculation only, not commissioning or acceptance)",
+      "qualification": "verified",
+      "documented": true,
+      "payload": "`hardwarePath` plus `driveObjectNumber` or `driveObjectIndex`, optional `emptyAcknowledged`; or `items` (1..32 such rows, no drive object twice) beside the optional `emptyAcknowledged`",
+      "fields": [
+        "hardwarePath",
+        "driveObjectNumber",
+        "driveObjectIndex",
+        "emptyAcknowledged",
+        "items"
+      ],
+      "description": "Requires Startdrive and a Host started with `--enable-safety-changes`. Calls `DriveFunctionInterface.SafetyCommissioning.UpdateCheckSums()` once per eligible drive object after the checkpoint; the preview only probes the service. Success only for a native `true`; a `false`, a missing service or an exception fails the change (`SafetyChecksumNotRecalculated`, recovery with `change_restore`). Every parameter of the touched drives is compared before and after; a change outside the checksum state fails with `MutationVerificationFailed`. Apply takes `compile=false`. Recalculation only, never commissioning or acceptance. See [checksums](drives.md#recalculate-safety-integrated-checksums-drive_safety_checksum_recalculate).",
+      "source": "docs/guides/drives.md#recalculate-safety-integrated-checksums-drive_safety_checksum_recalculate"
     },
     "drive_telegram_set": {
       "featureId": "change.drive_telegram_set",
@@ -585,6 +665,26 @@
       "title": "Change one explicitly selected native channel",
       "qualification": "verified",
       "documented": false
+    },
+    "hardware_copy_device": {
+      "featureId": "change.hardware_copy_device",
+      "title": "Copy a drive device into named, addressed and networked copies through a temporary master copy",
+      "qualification": "verified",
+      "documented": true,
+      "payload": "`sourceHardwarePath` (exact device path), `copies` (1..256 rows of `name`, `headModuleName`, `ipAddress`, `subnetName`, optional `ioSystemName`), optional `targetGroupPath` (existing device user group), optional `replaceExisting: true`",
+      "fields": [
+        "sourceHardwarePath",
+        "copies",
+        "name",
+        "headModuleName",
+        "ipAddress",
+        "subnetName",
+        "ioSystemName",
+        "targetGroupPath",
+        "replaceExisting"
+      ],
+      "description": "Copies one device without PLC software (a SINAMICS drive device, for example) through a temporary project-library master copy: one `Devices.CreateFrom` per copy, device and head module renamed, the explicit address written, subnet and IO system connected; the master copy is deleted on success and on failure. Requires `compile=true`. Name, address, subnet, IO system, group and count errors refuse before the first write; a name collision refuses with `ObjectExists` unless `replaceExisting`, whose preview lists every device it deletes. A failure after the first write stops with `DeviceCopyIncomplete` naming the created and deleted devices; restore the checkpoint. See [drives](drives.md#copy-a-drive-device-hardware_copy_device).",
+      "source": "docs/guides/engineering-workflows.md#supported-payloads"
     },
     "hardware_cpu_memory_bytes": {
       "featureId": "change.hardware_cpu_memory_bytes",
@@ -1608,10 +1708,10 @@
     },
     "to_connect": {
       "featureId": "change.to_connect",
-      "title": "Connect one technology connection slot to exact hardware or a tag",
+      "title": "Connect technology connection slots to exact hardware, drive telegrams or tags",
       "qualification": "verified",
       "documented": true,
-      "payload": "`technologyPath` or unique `name`, `role` (`actor`, `sensor` + `sensorIndex`, `torque`, `encoder`, `measuringInput`, `outputCam`), one target: `hardwarePath` (module or PROFIdrive telegram), `hardwarePath` + `channelType`/`channelIoType`/`channelNumber`, `hardwarePath` + `channelIndex` (measuring input), `tagName`, `inputHardwarePath` + `outputHardwarePath`, `dbMemberPath`, `inputAddress`/`outputAddress`, or a drive's `hardwarePath` + `driveObjectNumber`/`driveObjectIndex` + `telegramType` (Startdrive); optional `connectOption` (`Default`, `AllowAllModules`) with the two-module, address and telegram targets",
+      "payload": "`technologyPath` or unique `name`, `role` (`actor`, `sensor` + `sensorIndex`, `torque`, `encoder`, `measuringInput`, `outputCam`), one target: `hardwarePath` (module or PROFIdrive telegram), `hardwarePath` + `channelType`/`channelIoType`/`channelNumber`, `hardwarePath` + `channelIndex` (measuring input), `tagName`, `inputHardwarePath` + `outputHardwarePath`, `dbMemberPath`, `inputAddress`/`outputAddress`, or a drive's `hardwarePath` + `driveObjectNumber`/`driveObjectIndex` + `telegramType` (Startdrive); optional `connectOption` (`Default`, `AllowAllModules`) with the two-module, address and telegram targets; sensor/encoder slots: optional `sensorActivation` (boolean; `false` takes no target) and `sensorChannel` (1..2); optional `replaceConnected: true`; or `connections`: 1..16 such rows (each with or inheriting `technologyPath`/`name`)",
       "fields": [
         "technologyPath",
         "name",
@@ -1639,9 +1739,34 @@
         "telegramType",
         "connectOption",
         "Default",
-        "AllowAllModules"
+        "AllowAllModules",
+        "sensorActivation",
+        "false",
+        "sensorChannel",
+        "replaceConnected",
+        "connections"
       ],
-      "description": "Connects one slot through the matching V21 `Connect` overload ([role/target matrix](#technology-connections)); a pair without one refuses at prepare with `UnsupportedTarget`. Apply reads back `IsConnected` and the reported module/channel/tag; the preview, fingerprint and `technologyAfter` reuse the `technology_read` connection rows. Requires `compile=true`. Verified (`local.technology_changes.20261028`, `local.composite_rebind.20261028`).",
+      "description": "Connects one slot through the matching V21 `Connect` overload ([role/target matrix](#technology-connections)); a pair without one refuses at prepare with `UnsupportedTarget`. `connections` applies all rows in one checkpoint and compile, validated before the first write, with a per-slot progress and readback in the receipt. A connected slot moves only with `replaceConnected` (`ConnectedSlotNotAcknowledged`, naming the previous target); two actors on one output address answer `DuplicateWriter`; `AllowAllModules` rows carry `compatibilityUnverified` into the receipt. Apply reads back `IsConnected`, the reported module/channel/tag and `Sensor[n].Existent`/`Interface.Number`; the preview, fingerprint and `technologyAfter` reuse the `technology_read` connection rows. Requires `compile=true`. Verified (`local.technology_changes.20261028`, `local.composite_rebind.20261028`).",
+      "source": "docs/guides/engineering-workflows.md#supported-payloads"
+    },
+    "to_copy": {
+      "featureId": "change.to_copy",
+      "title": "Copy a technology object 1..32 times in the same PLC with listed DB numbers",
+      "qualification": "verified",
+      "documented": true,
+      "payload": "`technologyPath` (or unique `name`), `copies: [{ name, number? }]` (1..32), optional `targetGroupPath`, `createTargetGroup`, `keepDriveConnection` with `acknowledgeSharedDriveConnection`, `replaceExisting`, `compareParameters`",
+      "fields": [
+        "technologyPath",
+        "name",
+        "copies",
+        "targetGroupPath",
+        "createTargetGroup",
+        "keepDriveConnection",
+        "acknowledgeSharedDriveConnection",
+        "replaceExisting",
+        "compareParameters"
+      ],
+      "description": "Copies one existing technology object (children included) in the same PLC through a temporary project-library master copy and `CreateFrom`: each copy is renamed, set to `AutoNumber=false` and given the DB number the preview lists (requested, else the lowest free one in payload order). Hardware connections are removed and read back disconnected unless `keepDriveConnection`; safety objects refuse; the master copy is always deleted. A real axis copy does not compile unconnected: apply with `compile=false`. Verified (`local.technology.copy.20261208`). See [copy a technology object](#copy-a-technology-object-to_copy).",
       "source": "docs/guides/engineering-workflows.md#supported-payloads"
     },
     "to_create": {

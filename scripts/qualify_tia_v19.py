@@ -39,7 +39,7 @@ from run_block_tests import wait_owned_tia_exit
 
 V19_TOOLS = {"tia_discover", "tia_capabilities", "tia_attach", "tia_session_status", "tia_start", "tia_detach", "project_open",
              "project_inventory", "software_inspect", "block_read", "type_read", "tag_table_read"}
-BASE_TOOLS = {"feature_catalog", "host_build_identity", "artifact_read", "artifact_upload_abort", "artifact_upload_begin",
+BASE_TOOLS = {"feature_catalog", "host_build_identity", "openness_installations", "artifact_read", "artifact_upload_abort", "artifact_upload_begin",
               "artifact_upload_chunk", "artifact_upload_commit", "artifact_upload_release", "artifact_upload_status"}
 PROJECT = "TiaMcpV19Fixture"
 # What the seeder authors, by scope; generated system blocks and types are not part of it.

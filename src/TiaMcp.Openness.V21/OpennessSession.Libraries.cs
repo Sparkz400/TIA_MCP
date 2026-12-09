@@ -406,13 +406,15 @@ namespace TiaMcp.Openness.V21
                 foreach (var property in comparison.Properties)
                 { if (!budget.Take()) break; output.Add(new JObject { ["description"] = property.Description, ["status"] = property.DetailCompareStatus.ToString(), ["left"] = Convert.ToString(property.LeftValue), ["right"] = Convert.ToString(property.RightValue) }); }
             }
-            else
-            {
-                var target = right.Native as Siemens.Engineering.Compare.ISoftwareCompareTarget ?? throw new BridgeException("TargetIncompatible", "Native library is not a compare target.");
-                var comparison = left.Project != null ? left.Project.ProjectLibrary.CompareToLibrary(target) : left.Global.CompareToLibrary(target);
-                FlattenLibraryComparison(comparison.RootElement, output, budget, 0);
-            }
+            else FlattenLibraryComparison(NativeLibraryComparison(left, right.Native).RootElement, output, budget, 0);
             return new JObject { ["schemaVersion"] = 1, ["items"] = output, ["truncated"] = budget.Truncated, ["scope"] = "Native comparison; compatibility and runtime behavior are not inferred." };
+        }
+
+        // The one native library comparison; library_compare and library_compare_sweep (#365) both use it, left against right.
+        private static LibraryCompareResult NativeLibraryComparison(ManagedLibrary left, ILibrary right)
+        {
+            var target = right as Siemens.Engineering.Compare.ISoftwareCompareTarget ?? throw new BridgeException("TargetIncompatible", "Native library is not a compare target.");
+            return left.Project != null ? left.Project.ProjectLibrary.CompareToLibrary(target) : left.Global.CompareToLibrary(target);
         }
 
         private static void FlattenLibraryComparison(LibraryCompareResultElement value, JArray output, ScanBudget budget, int depth)

@@ -54,6 +54,23 @@ Lost checkpoint/retrieval responses can leave no bound receipt. The watch interr
 
 The additive [admission contract](../../contracts/engineering-mutation-admission.v1.schema.json) separates `dispatchIntent`, `outcomeUnknown`, `returned` and `reconciled`. A retained native response releases only the dispatch reservation; existing domain journals still govern their engineering outcome and recovery. A lost response retains every resource indefinitely. Reconciliation requires a trusted domain adapter, not arbitrary caller-provided outcome strings. Existing historical unresolved journals are not silently adopted. Multi-step component qualification remains refused until its complete resource manifest is available. These routes have managed adversarial coverage but the newly built adapter's native qualification is blocked by startup timeouts; see the [recovery expansion wave](../verification/recovery-expansion-wave-20261015.md).
 
+## Routine runs
+
+A [routine](../guides/routine.md) run (`routine_run` or `TiaMcp.Host.exe --routine`) keeps its own retained record in `<artifacts>/routines/<runId>/`. The record has three files:
+
+- `routine.json`: the exact routine bytes, with its SHA-256 in the summary;
+- `journal.jsonl`: append-only, with each line flushed before the next action;
+- `summary.json`.
+
+The journal records are `run_started`, `preflight` or `preflight_refused`, `step_prepared`, `step_finished`, `save_finished` and `run_finished`:
+
+- `step_prepared` holds the changeId, the previewHash and the idempotency key `<runId>/<stepId>`. It is written before `change_apply` is dispatched.
+- `run_finished` holds the full summary.
+
+The routine record adds no admission of its own. Each step is an ordinary change with its own change journal (`changes/<changeId>/journal.json`, which carries the routine key) and its own mutation admission. Recovery stays per change.
+
+`routine_status` reads the record after a Host or worker crash. A step that was dispatched but has no `step_finished` record is reported as `outcomeUnknown`, with its changeId; check that change with `change_status`. A last line that was cut off is reported as `journalTailCorrupt`. Nothing is resumed or replayed.
+
 ## Verification and residuals
 
 Failed admitted calls that return a bridge error include

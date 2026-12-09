@@ -165,6 +165,7 @@ namespace TiaMcp.Openness.V21
                 case "hardware_service_probe": return HardwareServiceProbe(arguments);
                 case "cax_export": return CaxExport(arguments);
                 case "technology_read": return TechnologyRead(arguments);
+                case "technology_connection_catalog": return TechnologyConnectionCatalog(arguments);
                 case "plc_alarm_inspect": return PlcAlarmInspect(arguments);
                 case "opcua_engineering_inspect": return OpcUaEngineeringInspect(arguments);
                 case "opcua_engineering_export": return OpcUaEngineeringExport(arguments);
@@ -198,6 +199,10 @@ namespace TiaMcp.Openness.V21
                 case "library_export": return LibraryExport(arguments);
                 case "library_close": return LibraryClose(arguments);
                 case "library_capabilities": return LibraryCapabilities(arguments);
+                case "library_compare_sweep_reference": return LibrarySweepReference(arguments);
+                case "library_compare_sweep_input": return LibrarySweepInput(arguments);
+                case "project_estate_inventory_context": return EstateContext(arguments);
+                case "project_estate_inventory_input": return EstateInput(arguments);
                 case "simulation_download": return SimulationDownload(arguments);
                 case "simulation_provision_scratch_credential": return SimulationProvision(arguments);
                 case "simulation_discovery_baseline": return SimulationDiscoveryBaselineOperation(arguments);
@@ -206,6 +211,9 @@ namespace TiaMcp.Openness.V21
                 case "plc_station_upload": return PlcStationUpload(arguments);
                 case "object_resolve": return ObjectResolve(arguments);
                 case "target_capabilities": return TargetCapabilities(arguments);
+                case "object_schema": return ObjectSchema(arguments);
+                case "object_service_probe": return ObjectServiceProbe(arguments);
+                case "valid_types": return ValidTypes(arguments);
                 default: throw new BridgeException("UnknownOperation", "Unknown worker operation: " + operation);
             }
         }
