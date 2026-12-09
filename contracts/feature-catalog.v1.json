@@ -6267,6 +6267,23 @@
       ]
     },
     {
+      "id": "local.drives.technology-copy.20261209",
+      "status": "passed",
+      "profile": {
+        "tiaVersion": 21,
+        "machine": "DESKTOP-8ANVMF8",
+        "sourceCommit": "0dca872b700e3ff805269ed2e2afe016a50a78d2",
+        "passedScope": "scripts/qualify_drive_technology_copy.py on Debug builds of the committed branch in an owned scratch CPU 1511T-1 PN V4.1 project with two SINAMICS G120C PN (OrderNumber:6SL3210-1KE21-3AF1/4.7.14), two TM PosInput 2 modules, a positioning axis on the source drive with its encoder on a TM channel, an axis on the second drive and a virtual axis. Five typed refusals (NoAssociatedTechnologyObjects, ConnectionTargetRequired, TechnologyObjectNotAssociated twice, InvalidRequest) left the project unchanged; two copies applied with one checkpoint, compile (0 errors) and save, each copy's axis bound by exact address to its own drive's main telegram only, its encoder on the requested TM channel with Sensor[1].Existent and Interface.Number as in the source, the source objects and telegrams unchanged, read again through technology_connection_catalog and drive_observe; a torque row the G120C refuses failed the second change at apply with DriveTechnologyCopyIncomplete and per-copy progress, and change_restore returned the project to the state before it."
+      },
+      "artifacts": [
+        "evidence/local.drives.technology-copy.20261209.json"
+      ],
+      "limitations": [
+        "Shared objects, safety objects, objects with connected children, know-how protected objects and drive objects other than the first are covered offline only: the G120C PN main telegram carries no encoder data, so no object of the fixture could be connected to two drives.",
+        "G120C PN only; Startdrive drives are listed under notCompiled; offline engineering only."
+      ]
+    },
+    {
       "id": "local.drives.bico.20261208",
       "status": "passed",
       "profile": {
@@ -29109,7 +29126,7 @@
       "implementation": {
         "status": "partial",
         "limitations": [
-          "Not natively qualified yet.",
+          "Natively qualified on a CPU 1511T-1 PN with two G120C PN copies (local.drives.technology-copy.20261209): typed refusals, the copy with exact-address readback and compile, and an apply failure restored from the checkpoint. Shared, safety, child-connected and know-how protected objects and other drive objects than the first are covered offline only (a G120C telegram 1 carries no encoder, so no object could be connected to two drives).",
           "Relation rule: a top-level technology object belongs to the source drive when one of its slots (or a child's) is connected, by exact input and output address (bits = telegram byte start x 8), to exactly one Startdrive telegram of the source device. Names are never compared; an unreadable slot, a slot matching several telegrams and a telegram to_connect cannot name (a repeated or additional telegram) make the object unresolved.",
           "Policy: safety (refused when named), know-how protected, unresolved objects, objects with a connected child (output cam, measuring input; copied children get names TIA chooses) and objects shared with another drive are skipped and reported. A shared object is copied only with includeSharedTo and an explicit sharedToTargetCopy entry, then without its connections to the other drive (an encoder there is switched off). A slot connected to a target that is not a drive telegram (TM channel, module, tag, DB member, address) needs an explicit to_connect row per copy; without rows the object is skipped (refused when named or partially covered).",
           "Each copy's object is named <source>_<copy> unless technologyNames says otherwise, with its DB number (and its children's) fixed in the preview; slots on the source drive are bound to the same drive object (driveObjectNumber or driveObjectIndex) and telegram type of the copy's drive, with Sensor[n].Existent and Sensor[n].Interface.Number preserved; every other slot stays disconnected. 1..32 copies; to_connect steps of at most 16 rows.",
@@ -29118,8 +29135,10 @@
         ]
       },
       "qualification": {
-        "status": "unverified",
-        "evidenceIds": []
+        "status": "verified",
+        "evidenceIds": [
+          "local.drives.technology-copy.20261209"
+        ]
       },
       "availability": {
         "status": "conditional",

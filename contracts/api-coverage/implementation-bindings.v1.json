@@ -302,8 +302,8 @@
     },
     {
       "path": "contracts/feature-catalog.v1.json",
-      "sha256": "5172146c7176ada282da0e0c3f580f76a70cec56c5744d0d8dfc1871c0231ee2",
-      "bytes": 2094998
+      "sha256": "478071516bad87c8416c6a3c6202aec6eda360c152847ce2ea1f00f4bd0beb37",
+      "bytes": 2097299
     },
     {
       "path": "contracts/fixture-manifest.schema.json",
@@ -132020,7 +132020,15 @@
       ],
       "schemaBindings": [],
       "schemaReview": "unresolved",
-      "evidenceRefs": [],
+      "evidenceRefs": [
+        {
+          "id": "local.drives.technology-copy.20261209",
+          "profileSha256": "5b71305f46781da5bbb6d8d43e1fe9cfcd973cdb5e4f9632210c96232f461405",
+          "artifacts": [
+            "evidence/local.drives.technology-copy.20261209.json"
+          ]
+        }
+      ],
       "reviewState": "partial",
       "gaps": [
         "Transitive receiver/overload resolution is not proven; unknown source/schema changes invalidate all feature bindings.",
@@ -163775,6 +163783,11 @@
       "sha256": "830754d4c26498a5b872f6562ce89b5e068d48922725cf2b15ae287c16fc34e3"
     },
     {
+      "path": "evidence/local.drives.technology-copy.20261209.json",
+      "state": "observed",
+      "sha256": "a1700505237004f13b2fb361e3aee9b562ac05dbfac577612e41d8af036936f2"
+    },
+    {
       "path": "evidence/local.drives.telegram-resize.20261107.json",
       "state": "observed",
       "sha256": "ac7ddc3718478524ea5b045f2d13bfbfe0f88de2283e79d0d877208745947eeb"
@@ -165441,6 +165454,10 @@
     {
       "id": "local.drives.servo-calls.20261107",
       "profileSha256": "b8b139cfc6acfc651ac9ad9dc01f0182f430791ee662f9e9735d02429441dbbf"
+    },
+    {
+      "id": "local.drives.technology-copy.20261209",
+      "profileSha256": "5b71305f46781da5bbb6d8d43e1fe9cfcd973cdb5e4f9632210c96232f461405"
     },
     {
       "id": "local.drives.telegram-resize.20261107",

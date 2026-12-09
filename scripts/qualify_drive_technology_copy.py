@@ -5,7 +5,8 @@ entry), a compiled virtual axis, two TM PosInput 2 V2.0 with both channels in Mo
 with a /<firmware> suffix on the T-CPU's IO system, copied once with hardware_copy_device to a second drive (DtOther).
 DtPosAxis (TO_PositioningAxis 10.0) has its actor on the source drive's main telegram and its first encoder on TM 1 channel 0
 with sensorActivation and sensorChannel. DtShared has its actor on DtOther's main telegram and, where V21 accepts it, its first
-encoder on the source drive's telegram addresses (AllowAllModules): a technology object shared by two drives.
+encoder on the source drive's telegram addresses (AllowAllModules): a technology object shared by two drives. V21 refuses that
+on the G120C (telegram 1 has no encoder data); DtShared then gets its encoder on TM 1 channel 1 and the shared cases are skipped.
 
 Cases:
 - prepare-only refusals that change nothing: no connection target for the TM encoder (NoAssociatedTechnologyObjects naming
