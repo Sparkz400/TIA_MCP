@@ -5652,6 +5652,25 @@
       ]
     },
     {
+      "id": "local.drives.safety-checksum.20261208",
+      "status": "passed",
+      "profile": {
+        "tiaVersion": 21,
+        "machine": "DESKTOP-8ANVMF8",
+        "sourceCommit": "635b058a27af65f8ee2b0ef2e1e6ad024968615e",
+        "passedScope": "scripts/qualify_drive_safety_checksum.py on Debug builds of the source of commit e4cc3cec (C# unchanged to the evidence commit), split over three owned scratch CPU 1511-1 PN projects (the owned TIA was repeatedly ended from outside) with drives added through hardware_add from the catalog entries of the 8 December activation probe (SINAMICS G220 OrderNumber:6SL41xx-2xxxx-xxBx/V6.6/G220, S210 OrderNumber:6SL5310-1BE17-0xFx/V6.4/S210, S200 OrderNumber:6SL5510-1BE17-0AFx/V6.5/S200, S220 OrderNumber:6SL5140-3MA00-0Axx/V6.6/S220, S120 Integrated OrderNumber:6ES7615-xDS1x-0xxx/V5.2.3/S120, G120C PN OrderNumber:6SL3210-1KE32-4UF1/4.7.14) and compiled. A Host without --enable-safety-changes refused the kind with SafetyChangesDisabled before the worker. Refusals changed nothing: G120C PN and S120 Integrated as not third-generation and an empty selection without emptyAcknowledged (UnsupportedCapability), the same drive object twice and an unknown field (InvalidRequest), an unknown drive object (DriveObjectNotFound), an unknown hardware path (HardwareNotFound), compile=true at apply (InvalidRequest, change stays prepared). G220, S210, S200 and S220 control unit each recalculated with checkpoint first: UpdateCheckSums() returned true, the change's comparison of every parameter (6098, 3221, 3048, 1873) and the runner's read of p/r 9300..10999 of every drive found no change, project saved. A batch S210, S200, S120 recalculated the two eligible rows and listed the S120 as ineligible; an acknowledged empty selection applied with checkpoint and no native call; a preview prepared before a competing drive_function_in_use_set refused with StaleRevision. Run B (DriveSafetyChecksumQualification build, not shipped): a fault injected after the checkpoint and before the native call left recovery_required and change_restore restored it unchanged; p9604 (SI Freigabe) written 0 to 1 on an S210 through the public DriveParameter.Value setter, after which UpdateCheckSums() returned true and changed exactly p9729 and p9799 (2711724449 to 3482083230) and p9829 and p9899 (2998055602 to 3440585987), nothing else."
+      },
+      "artifacts": [
+        "evidence/local.drives.safety-checksum.20261208.json"
+      ],
+      "limitations": [
+        "Catalog drives without configured safety functions: the call returned true and changed nothing on them. Only the safety enable p9604 of one S210 was set (in a qualification build), after which four reference checksums changed; a drive with configured monitoring functions, F-DI or PROFIsafe is not exercised, and the other checksum parameters of the kind's set are pinned by their parameter texts.",
+        "Whether one call also recalculates other drives of the project (Siemens: 'for all 3rd Gen Drives') is not established; the kind compares only the touched containers.",
+        "The G120C PN answered SafetyCommissioning with an object in early builds; the kind no longer reads it without FunctionInUse, so what UpdateCheckSums() does on a second-generation drive is not observed.",
+        "Recalculation only, offline: no commissioning, acceptance or validation, no safety program compile, no download, no online checksum comparison."
+      ]
+    },
+    {
       "id": "local.library_integrate.candidate_shapes.embedding_parent.20261107",
       "status": "passed",
       "profile": {
@@ -29240,20 +29259,22 @@
       "implementation": {
         "status": "partial",
         "limitations": [
-          "Not natively qualified yet: offline tests cover the payload rules, eligibility, emptyAcknowledged, the native-result verdicts, the parameter comparison and the Host gate.",
-          "The Host admits the kind only with --enable-safety-changes (SafetyChangesDisabled otherwise, before the worker). A single row or items (1..32), each with hardwarePath and exactly one drive object handle as drive_observe reports it; a drive object named twice refuses. A drive object is eligible when its DriveFunctionInterface exposes SafetyCommissioning, probed per drive object; a selection without eligible row refuses with UnsupportedCapability unless emptyAcknowledged: true. The preview never calls UpdateCheckSums().",
+          "The Host admits the kind only with --enable-safety-changes (SafetyChangesDisabled otherwise, before the worker). A single row or items (1..32), each with hardwarePath and exactly one drive object handle as drive_observe reports it; a drive object named twice refuses. A drive object is eligible when its DriveFunctionInterface exposes FunctionInUse (third-generation) and SafetyCommissioning, probed per drive object; SafetyCommissioning is not read on other drive objects. A selection without eligible row refuses with UnsupportedCapability unless emptyAcknowledged: true. The preview never calls UpdateCheckSums().",
           "Identity, hardware type identifier, service availability and a SHA-256 of all parameter values of every target are part of the change fingerprint. Apply creates the checkpoint first, calls UpdateCheckSums() once per eligible row and stops at the first false or exception (SafetyChecksumNotRecalculated, recovery with change_restore); it compares every parameter of every drive object of the touched containers before and after and fails (MutationVerificationFailed) when anything other than the checksum state changed or a read was incomplete. compile=false is required: Startdrive drives have no compiler and a project compile would compile the safety program.",
+          "The checksum parameter set is pinned by the parameter texts of G220, S210 and S200, not by an observed change: on the catalog drives (no configured safety functions) the call returned true and changed nothing. Siemens documents the call as 'for all 3rd Gen Drives'; whether one call also recalculates other drives of the project is not documented, and the change compares only the touched containers.",
           "Recalculation only: it configures, commissions, accepts and validates no safety function, writes no parameter, compiles no PLC or safety program and downloads nothing. A recalculated checksum is not a validated safety function. Offline project only."
         ]
       },
       "qualification": {
-        "status": "unverified",
-        "evidenceIds": []
+        "status": "verified",
+        "evidenceIds": [
+          "local.drives.safety-checksum.20261208"
+        ]
       },
       "availability": {
         "status": "conditional",
         "reasons": [
-          "Requires SINAMICS Startdrive V21 Openness, an offline project, a Host started with --enable-safety-changes and a drive object whose DriveFunctionInterface exposes SafetyCommissioning (third-generation drives; probed, never assumed)."
+          "Requires SINAMICS Startdrive V21 Openness, an offline project, a Host started with --enable-safety-changes and a third-generation drive object (FunctionInUse exposed) whose DriveFunctionInterface exposes SafetyCommissioning: natively G220, S210, S200 and the S220 control unit; G120C PN and S120 Integrated refuse."
         ]
       },
       "prerequisites": [

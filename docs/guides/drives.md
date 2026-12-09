@@ -393,7 +393,7 @@ Drives"). Nothing else of the class is used. The call takes no argument and Siem
 says "all 3rd Gen Drives", so whether one call also recalculates other drives of the project is
 not documented; the change compares only the drive objects of the touched containers, and the
 qualification read the safety parameters of every drive in the scratch before and after each
-call (no change anywhere, see below).
+call (no drive other than the target changed, see below).
 
 How the change behaves:
 
@@ -445,8 +445,10 @@ Natively on owned scratch projects (9 December 2026,
 
 The drives came from the catalog without configured safety functions: their actual checksums
 (r9728, r9798, r9898, r10098) read 0 and stayed 0, so on such a drive the call is a no-op that
-returns `true`. Whether the public API can enable Safety Integrated offline, and what a
-recalculation changes on a drive with configured safety functions, is in the record.
+returns `true`. In a qualification-only build that wrote the safety enable p9604 = 1 on the
+S210 (the public setter accepts it offline; the shipped kinds never write p9300..p10999), the
+call returned `true` and changed exactly the reference checksums p9729, p9799, p9829 and p9899;
+nothing else changed. A drive with configured safety functions is not yet qualified.
 
 ## Copy a drive device: `hardware_copy_device`
 
