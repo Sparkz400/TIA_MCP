@@ -38,13 +38,16 @@ public sealed class BridgeInterruptedException(string code, string message, stri
 public sealed class BridgeClient(BridgeOptions options) : IBridgeClient, IAsyncDisposable
 {
     public const int WorkerExitBudgetSeconds = 120;
-    // Worker operations that legitimately outlast an ordinary call: project open/copy/upgrade, compile-backed changes, attach behind the Openness dialog.
+    // Worker operations that legitimately outlast an ordinary call: project open/copy/upgrade, compile-backed changes, attach behind the Openness dialog,
+    // and the online operations on a real target (a download or upload ends with the target, not with the ordinary deadline; a Host timeout would
+    // leave its outcome unknown while the worker carries on).
     // An admitted mutation reaches the worker as mutation_dispatch, which gets the deadline of the operation its lease admitted.
     public static readonly IReadOnlySet<string> LongOperations = new HashSet<string>(StringComparer.Ordinal)
     {
         "attach", "start", "project_open", "project_open_copy", "project_copy", "project_archive", "project_upgrade", "project_retrieve",
         "change_apply", "change_restore", "scratch_create", "simulation_download", "simulation_provision_scratch_credential", "plc_station_upload", "plc_online_compare",
         "library_compare_sweep_input", "project_estate_inventory_input",
+        "plc_physical_online_compare", "plc_physical_station_upload", "plc_physical_download",
     };
     private const int RecoveryExitGraceSeconds = 5;
     private readonly SemaphoreSlim _gate = new(1, 1);

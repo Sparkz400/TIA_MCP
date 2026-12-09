@@ -42,7 +42,7 @@ value with `New-McpConfiguration.ps1 -Toolsets core,simulation` (or `Start-TiaMc
 | `cax` | `automationml_*`, `cax_export` |
 | `graph` | `graph_*` |
 | `base` (always) | `feature_catalog`, `host_build_identity`, `openness_installations`, `artifact_*`, and `review_list`, `review_reopen`, `review_page`, `review_artifact_read` for the retained records of the `automationml`, `composite_engineering`, `graph`, `opcua`, `runtime_handoff`, `translation` and `vci` workflows |
-| `physical` | `plc_physical_*`: route listing, online compare, station upload and download to a real PLC. Registered only when the Host runs with `--physical-plc-online` |
+| `physical` | `plc_physical_*`: route listing, online compare, station upload and download to a real PLC. Registered only when the Host runs with `--physical-plc-online`; without it the Host also refuses their operations before the worker ([real PLCs](physical-plc-online.md#gates)) |
 | `reviews` | Supplied-evidence reviews and the other inspections: `access_*`, `addin_*`, `composite_*`, `connection_*`, `drive_*`, `multiuser_*`, `public_certificate_*`, `certificate_*`, `safety_*`, `software_unit_*`, `technology_profile_*`, `teamcenter_*`, `web_*` |
 
 A Host without native workers (`--no-native-workers` or the portable package) still lists native

@@ -302,8 +302,8 @@
     },
     {
       "path": "contracts/feature-catalog.v1.json",
-      "sha256": "71aa52e0216112933f63ca270b2a520dea32662ea7773e9a8cecd51b779c6973",
-      "bytes": 2103105
+      "sha256": "05b08f3948d9b896a5d49f20b8c015dc2ac6dd956300b16d4c3f037a7fc49920",
+      "bytes": 2103449
     },
     {
       "path": "contracts/fixture-manifest.schema.json",
@@ -942,8 +942,8 @@
     },
     {
       "path": "src/TiaMcp.Core/BridgeClient.cs",
-      "sha256": "9215bc998cda423331bd40c31b92480956c6e95ad16d2c85e750b61f0cd5ff90",
-      "bytes": 21938
+      "sha256": "62ff24a77278b78c7768258ffde599243c5b87e09eb95e713ca004faaf6cc191",
+      "bytes": 22243
     },
     {
       "path": "src/TiaMcp.Core/BridgeProtocol.cs",
@@ -2187,8 +2187,8 @@
     },
     {
       "path": "src/TiaMcp.Host/HostBridge.cs",
-      "sha256": "8e08f7fa56e9310f6605eb822d9f681e09b7cb40fac079c14eff32b07b318e3d",
-      "bytes": 2845
+      "sha256": "6f6040e72bfab595a5fb804c1d85d9ce6599c37cedad6a7c1822dd396aa6fe91",
+      "bytes": 3038
     },
     {
       "path": "src/TiaMcp.Host/HostOptions.cs",
@@ -2261,9 +2261,14 @@
       "bytes": 1978
     },
     {
+      "path": "src/TiaMcp.Host/PhysicalOnlineGate.cs",
+      "sha256": "d30f67c74f52c8031a7c0997480630a46d7beddcb4b3b0cbffdbcc795a78c58d",
+      "bytes": 2859
+    },
+    {
       "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
-      "sha256": "9e82fd8d4d872331374d64ae1d62a36e5bd82d8a8e036538af5509a0050c8991",
-      "bytes": 5696
+      "sha256": "4bb97f80355134fa7d57ff7b1882bb3523c80d9a61e918aaee6b8b6d0e5a7754",
+      "bytes": 5906
     },
     {
       "path": "src/TiaMcp.Host/PhysicalRuntimeSessions.cs",
@@ -2462,8 +2467,8 @@
     },
     {
       "path": "src/TiaMcp.Host/TiaPrompts.cs",
-      "sha256": "808847191e42daf7e2d67e09f9c5314e9020c6fb75f1c9def98a73ed0d260144",
-      "bytes": 6196
+      "sha256": "f21242fe56c9881a50d8e525830dd1ca867d10ca76ad8c6d19f93f520818067a",
+      "bytes": 6304
     },
     {
       "path": "src/TiaMcp.Host/TiaResources.cs",
@@ -3507,8 +3512,8 @@
     },
     {
       "path": "src/TiaMcp.Openness.V21/OpennessSession.PhysicalOnline.cs",
-      "sha256": "fd8142381454543fe14289f334adfb07a5103ceffc90a1f12330638b777ffcd5",
-      "bytes": 28761
+      "sha256": "b6c2560b88862d3b3bc5dec8168c15901929d053e858c7689665ce4ee8edad27",
+      "bytes": 29004
     },
     {
       "path": "src/TiaMcp.Openness.V21/OpennessSession.PlcAlarmImports.cs",
@@ -3877,8 +3882,8 @@
     },
     {
       "path": "src/TiaMcp.Openness.V21/PhysicalDownloadRules.cs",
-      "sha256": "f843a96e33eb59999ad2a015b3a8130920cb035a03ee5239242dfbfa1aa25ec3",
-      "bytes": 2632
+      "sha256": "27a8c93de3eb8cac250b60070951322ab1b88d76d2d61f7f49e681a65560a62f",
+      "bytes": 4027
     },
     {
       "path": "src/TiaMcp.Openness.V21/PlcCompilation.cs",
@@ -4536,9 +4541,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -4571,8 +4576,8 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Limit",
-          "line": 76,
-          "endLine": 76,
+          "line": 81,
+          "endLine": 81,
           "sha256": "0096e9361f45e5d2ea9605045391374791606d8f71e57deebf9a714b731942dd"
         },
         {
@@ -10960,9 +10965,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -10995,8 +11000,8 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Limit",
-          "line": 76,
-          "endLine": 76,
+          "line": 81,
+          "endLine": 81,
           "sha256": "0096e9361f45e5d2ea9605045391374791606d8f71e57deebf9a714b731942dd"
         },
         {
@@ -11119,9 +11124,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -11280,9 +11285,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -11315,8 +11320,8 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Limit",
-          "line": 76,
-          "endLine": 76,
+          "line": 81,
+          "endLine": 81,
           "sha256": "0096e9361f45e5d2ea9605045391374791606d8f71e57deebf9a714b731942dd"
         },
         {
@@ -11457,9 +11462,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -11702,8 +11707,8 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Limit",
-          "line": 76,
-          "endLine": 76,
+          "line": 81,
+          "endLine": 81,
           "sha256": "0096e9361f45e5d2ea9605045391374791606d8f71e57deebf9a714b731942dd"
         },
         {
@@ -12031,9 +12036,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -12066,8 +12071,8 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Limit",
-          "line": 76,
-          "endLine": 76,
+          "line": 81,
+          "endLine": 81,
           "sha256": "0096e9361f45e5d2ea9605045391374791606d8f71e57deebf9a714b731942dd"
         },
         {
@@ -12179,9 +12184,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -12298,9 +12303,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -12333,8 +12338,8 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Limit",
-          "line": 76,
-          "endLine": 76,
+          "line": 81,
+          "endLine": 81,
           "sha256": "0096e9361f45e5d2ea9605045391374791606d8f71e57deebf9a714b731942dd"
         },
         {
@@ -12559,9 +12564,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -12695,9 +12700,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -13870,9 +13875,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -13905,8 +13910,8 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Limit",
-          "line": 76,
-          "endLine": 76,
+          "line": 81,
+          "endLine": 81,
           "sha256": "0096e9361f45e5d2ea9605045391374791606d8f71e57deebf9a714b731942dd"
         },
         {
@@ -15024,8 +15029,8 @@
         {
           "path": "src/TiaMcp.Core/BridgeClient.cs",
           "name": "CallAsync",
-          "line": 68,
-          "endLine": 92,
+          "line": 71,
+          "endLine": 95,
           "sha256": "afe665cd4d809666fda62b7bdf0b74876941de7b0d662701a564ab1d62c757b5"
         },
         {
@@ -15034,6 +15039,13 @@
           "line": 16,
           "endLine": 51,
           "sha256": "67b04506d4528e1ad3110429f74abe0bff429bc6cedb6cc5bf9340902802817b"
+        },
+        {
+          "path": "src/TiaMcp.Host/PhysicalOnlineGate.cs",
+          "name": "CallAsync",
+          "line": 53,
+          "endLine": 57,
+          "sha256": "5ada7d435becbddee0fc4c4b8bef98b0f6676faa99deb2b72a8a798fd32b047b"
         },
         {
           "path": "src/TiaMcp.Host/Security/CredentialRoute.cs",
@@ -17232,8 +17244,8 @@
         {
           "path": "src/TiaMcp.Core/BridgeClient.cs",
           "name": "CallAsync",
-          "line": 68,
-          "endLine": 92,
+          "line": 71,
+          "endLine": 95,
           "sha256": "afe665cd4d809666fda62b7bdf0b74876941de7b0d662701a564ab1d62c757b5"
         },
         {
@@ -17242,6 +17254,13 @@
           "line": 16,
           "endLine": 51,
           "sha256": "67b04506d4528e1ad3110429f74abe0bff429bc6cedb6cc5bf9340902802817b"
+        },
+        {
+          "path": "src/TiaMcp.Host/PhysicalOnlineGate.cs",
+          "name": "CallAsync",
+          "line": 53,
+          "endLine": 57,
+          "sha256": "5ada7d435becbddee0fc4c4b8bef98b0f6676faa99deb2b72a8a798fd32b047b"
         },
         {
           "path": "src/TiaMcp.Host/Security/CredentialRoute.cs",
@@ -23309,9 +23328,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -23351,8 +23370,8 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Limit",
-          "line": 76,
-          "endLine": 76,
+          "line": 81,
+          "endLine": 81,
           "sha256": "0096e9361f45e5d2ea9605045391374791606d8f71e57deebf9a714b731942dd"
         },
         {
@@ -24680,9 +24699,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -24777,9 +24796,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -24885,9 +24904,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -25261,9 +25280,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -26002,8 +26021,8 @@
         {
           "path": "src/TiaMcp.Core/BridgeClient.cs",
           "name": "CallAsync",
-          "line": 68,
-          "endLine": 92,
+          "line": 71,
+          "endLine": 95,
           "sha256": "afe665cd4d809666fda62b7bdf0b74876941de7b0d662701a564ab1d62c757b5"
         },
         {
@@ -26012,6 +26031,13 @@
           "line": 16,
           "endLine": 51,
           "sha256": "67b04506d4528e1ad3110429f74abe0bff429bc6cedb6cc5bf9340902802817b"
+        },
+        {
+          "path": "src/TiaMcp.Host/PhysicalOnlineGate.cs",
+          "name": "CallAsync",
+          "line": 53,
+          "endLine": 57,
+          "sha256": "5ada7d435becbddee0fc4c4b8bef98b0f6676faa99deb2b72a8a798fd32b047b"
         },
         {
           "path": "src/TiaMcp.Host/Security/CredentialRoute.cs",
@@ -26727,9 +26753,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -26762,8 +26788,8 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Limit",
-          "line": 76,
-          "endLine": 76,
+          "line": 81,
+          "endLine": 81,
           "sha256": "0096e9361f45e5d2ea9605045391374791606d8f71e57deebf9a714b731942dd"
         },
         {
@@ -26852,9 +26878,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -26957,9 +26983,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -26992,8 +27018,8 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Limit",
-          "line": 76,
-          "endLine": 76,
+          "line": 81,
+          "endLine": 81,
           "sha256": "0096e9361f45e5d2ea9605045391374791606d8f71e57deebf9a714b731942dd"
         },
         {
@@ -27082,9 +27108,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -27187,9 +27213,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -27320,9 +27346,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -27740,9 +27766,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -27859,9 +27885,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -27978,9 +28004,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -29141,9 +29167,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -29260,9 +29286,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -29379,9 +29405,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -30155,9 +30181,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -30190,8 +30216,8 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Limit",
-          "line": 76,
-          "endLine": 76,
+          "line": 81,
+          "endLine": 81,
           "sha256": "0096e9361f45e5d2ea9605045391374791606d8f71e57deebf9a714b731942dd"
         },
         {
@@ -30280,9 +30306,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -30377,9 +30403,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -30482,9 +30508,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -31315,9 +31341,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -31615,9 +31641,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -31724,9 +31750,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -32062,9 +32088,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -33885,9 +33911,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -34193,9 +34219,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -35349,9 +35375,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -35469,9 +35495,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -35595,9 +35621,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -37034,8 +37060,8 @@
         {
           "path": "src/TiaMcp.Core/BridgeClient.cs",
           "name": "CallAsync",
-          "line": 68,
-          "endLine": 92,
+          "line": 71,
+          "endLine": 95,
           "sha256": "afe665cd4d809666fda62b7bdf0b74876941de7b0d662701a564ab1d62c757b5"
         },
         {
@@ -37044,6 +37070,13 @@
           "line": 16,
           "endLine": 51,
           "sha256": "67b04506d4528e1ad3110429f74abe0bff429bc6cedb6cc5bf9340902802817b"
+        },
+        {
+          "path": "src/TiaMcp.Host/PhysicalOnlineGate.cs",
+          "name": "CallAsync",
+          "line": 53,
+          "endLine": 57,
+          "sha256": "5ada7d435becbddee0fc4c4b8bef98b0f6676faa99deb2b72a8a798fd32b047b"
         },
         {
           "path": "src/TiaMcp.Host/Security/CredentialRoute.cs",
@@ -37412,9 +37445,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -37447,8 +37480,8 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Limit",
-          "line": 76,
-          "endLine": 76,
+          "line": 81,
+          "endLine": 81,
           "sha256": "0096e9361f45e5d2ea9605045391374791606d8f71e57deebf9a714b731942dd"
         },
         {
@@ -38015,9 +38048,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -38050,8 +38083,8 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Limit",
-          "line": 76,
-          "endLine": 76,
+          "line": 81,
+          "endLine": 81,
           "sha256": "0096e9361f45e5d2ea9605045391374791606d8f71e57deebf9a714b731942dd"
         },
         {
@@ -38148,9 +38181,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -38183,8 +38216,8 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Limit",
-          "line": 76,
-          "endLine": 76,
+          "line": 81,
+          "endLine": 81,
           "sha256": "0096e9361f45e5d2ea9605045391374791606d8f71e57deebf9a714b731942dd"
         },
         {
@@ -38281,9 +38314,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -38316,8 +38349,8 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Limit",
-          "line": 76,
-          "endLine": 76,
+          "line": 81,
+          "endLine": 81,
           "sha256": "0096e9361f45e5d2ea9605045391374791606d8f71e57deebf9a714b731942dd"
         },
         {
@@ -38636,8 +38669,8 @@
         {
           "path": "src/TiaMcp.Core/BridgeClient.cs",
           "name": "CallAsync",
-          "line": 68,
-          "endLine": 92,
+          "line": 71,
+          "endLine": 95,
           "sha256": "afe665cd4d809666fda62b7bdf0b74876941de7b0d662701a564ab1d62c757b5"
         },
         {
@@ -38646,6 +38679,13 @@
           "line": 16,
           "endLine": 51,
           "sha256": "67b04506d4528e1ad3110429f74abe0bff429bc6cedb6cc5bf9340902802817b"
+        },
+        {
+          "path": "src/TiaMcp.Host/PhysicalOnlineGate.cs",
+          "name": "CallAsync",
+          "line": 53,
+          "endLine": 57,
+          "sha256": "5ada7d435becbddee0fc4c4b8bef98b0f6676faa99deb2b72a8a798fd32b047b"
         },
         {
           "path": "src/TiaMcp.Host/Security/CredentialRoute.cs",
@@ -38796,9 +38836,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -38902,9 +38942,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -38937,8 +38977,8 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Limit",
-          "line": 76,
-          "endLine": 76,
+          "line": 81,
+          "endLine": 81,
           "sha256": "0096e9361f45e5d2ea9605045391374791606d8f71e57deebf9a714b731942dd"
         },
         {
@@ -38966,8 +39006,8 @@
       "host": {
         "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
         "name": "Download",
-        "line": 44,
-        "endLine": 68,
+        "line": 45,
+        "endLine": 69,
         "sha256": "2ceb4527648dbd3ce34a279438e471c46d1ba879e854ee0f62796f165d766321"
       },
       "bridgeOperations": [
@@ -38982,16 +39022,16 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Download",
-          "line": 44,
-          "endLine": 68,
+          "line": 45,
+          "endLine": 69,
           "sha256": "2ceb4527648dbd3ce34a279438e471c46d1ba879e854ee0f62796f165d766321"
         },
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         }
       ],
       "workerRoutes": [
@@ -39022,9 +39062,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -39058,8 +39098,8 @@
       "host": {
         "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
         "name": "OnlineCompare",
-        "line": 24,
-        "endLine": 26,
+        "line": 25,
+        "endLine": 27,
         "sha256": "ddc2f7678424993bc572d06baef9031e88689b4c40e0d0f008ef359ee33bf625"
       },
       "bridgeOperations": [
@@ -39073,23 +39113,23 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "OnlineCompare",
-          "line": 24,
-          "endLine": 26,
+          "line": 25,
+          "endLine": 27,
           "sha256": "ddc2f7678424993bc572d06baef9031e88689b4c40e0d0f008ef359ee33bf625"
         },
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Limit",
-          "line": 76,
-          "endLine": 76,
+          "line": 81,
+          "endLine": 81,
           "sha256": "0096e9361f45e5d2ea9605045391374791606d8f71e57deebf9a714b731942dd"
         },
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         }
       ],
       "workerRoutes": [
@@ -39120,9 +39160,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -39155,8 +39195,8 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Limit",
-          "line": 76,
-          "endLine": 76,
+          "line": 81,
+          "endLine": 81,
           "sha256": "0096e9361f45e5d2ea9605045391374791606d8f71e57deebf9a714b731942dd"
         },
         {
@@ -39184,8 +39224,8 @@
       "host": {
         "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
         "name": "StationUpload",
-        "line": 30,
-        "endLine": 40,
+        "line": 31,
+        "endLine": 41,
         "sha256": "2a655083c208980b49742adf06cd38ab65a7745652081bdc291db8cf8ce5b3c7"
       },
       "bridgeOperations": [
@@ -39199,16 +39239,16 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "StationUpload",
-          "line": 30,
-          "endLine": 40,
+          "line": 31,
+          "endLine": 41,
           "sha256": "2a655083c208980b49742adf06cd38ab65a7745652081bdc291db8cf8ce5b3c7"
         },
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         }
       ],
       "workerRoutes": [
@@ -39239,9 +39279,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -39275,8 +39315,8 @@
       "host": {
         "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
         "name": "Targets",
-        "line": 19,
-        "endLine": 20,
+        "line": 20,
+        "endLine": 21,
         "sha256": "bf46639ec5831501339bd7e3b436969a7a4b7dad94b937e61d13275f0e4d6888"
       },
       "bridgeOperations": [
@@ -39289,16 +39329,16 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Targets",
-          "line": 19,
-          "endLine": 20,
+          "line": 20,
+          "endLine": 21,
           "sha256": "bf46639ec5831501339bd7e3b436969a7a4b7dad94b937e61d13275f0e4d6888"
         },
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         }
       ],
       "workerRoutes": [
@@ -39329,9 +39369,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -39427,9 +39467,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -39536,9 +39576,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -39938,8 +39978,8 @@
         {
           "path": "src/TiaMcp.Core/BridgeClient.cs",
           "name": "CallAsync",
-          "line": 68,
-          "endLine": 92,
+          "line": 71,
+          "endLine": 95,
           "sha256": "afe665cd4d809666fda62b7bdf0b74876941de7b0d662701a564ab1d62c757b5"
         },
         {
@@ -39948,6 +39988,13 @@
           "line": 16,
           "endLine": 51,
           "sha256": "67b04506d4528e1ad3110429f74abe0bff429bc6cedb6cc5bf9340902802817b"
+        },
+        {
+          "path": "src/TiaMcp.Host/PhysicalOnlineGate.cs",
+          "name": "CallAsync",
+          "line": 53,
+          "endLine": 57,
+          "sha256": "5ada7d435becbddee0fc4c4b8bef98b0f6676faa99deb2b72a8a798fd32b047b"
         },
         {
           "path": "src/TiaMcp.Host/Security/CredentialRoute.cs",
@@ -40260,9 +40307,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -40357,9 +40404,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -40463,9 +40510,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -41379,9 +41426,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -41491,9 +41538,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -41526,8 +41573,8 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Limit",
-          "line": 76,
-          "endLine": 76,
+          "line": 81,
+          "endLine": 81,
           "sha256": "0096e9361f45e5d2ea9605045391374791606d8f71e57deebf9a714b731942dd"
         },
         {
@@ -42119,9 +42166,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -42224,9 +42271,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -42329,9 +42376,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -42364,8 +42411,8 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Limit",
-          "line": 76,
-          "endLine": 76,
+          "line": 81,
+          "endLine": 81,
           "sha256": "0096e9361f45e5d2ea9605045391374791606d8f71e57deebf9a714b731942dd"
         },
         {
@@ -42463,9 +42510,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -42567,9 +42614,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -42821,8 +42868,8 @@
         {
           "path": "src/TiaMcp.Core/BridgeClient.cs",
           "name": "CallAsync",
-          "line": 68,
-          "endLine": 92,
+          "line": 71,
+          "endLine": 95,
           "sha256": "afe665cd4d809666fda62b7bdf0b74876941de7b0d662701a564ab1d62c757b5"
         },
         {
@@ -42831,6 +42878,13 @@
           "line": 16,
           "endLine": 51,
           "sha256": "67b04506d4528e1ad3110429f74abe0bff429bc6cedb6cc5bf9340902802817b"
+        },
+        {
+          "path": "src/TiaMcp.Host/PhysicalOnlineGate.cs",
+          "name": "CallAsync",
+          "line": 53,
+          "endLine": 57,
+          "sha256": "5ada7d435becbddee0fc4c4b8bef98b0f6676faa99deb2b72a8a798fd32b047b"
         },
         {
           "path": "src/TiaMcp.Host/Security/CredentialRoute.cs",
@@ -43884,8 +43938,8 @@
         {
           "path": "src/TiaMcp.Core/BridgeClient.cs",
           "name": "CallAsync",
-          "line": 68,
-          "endLine": 92,
+          "line": 71,
+          "endLine": 95,
           "sha256": "afe665cd4d809666fda62b7bdf0b74876941de7b0d662701a564ab1d62c757b5"
         },
         {
@@ -43894,6 +43948,13 @@
           "line": 16,
           "endLine": 51,
           "sha256": "67b04506d4528e1ad3110429f74abe0bff429bc6cedb6cc5bf9340902802817b"
+        },
+        {
+          "path": "src/TiaMcp.Host/PhysicalOnlineGate.cs",
+          "name": "CallAsync",
+          "line": 53,
+          "endLine": 57,
+          "sha256": "5ada7d435becbddee0fc4c4b8bef98b0f6676faa99deb2b72a8a798fd32b047b"
         },
         {
           "path": "src/TiaMcp.Host/Security/CredentialRoute.cs",
@@ -44353,9 +44414,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -45469,8 +45530,8 @@
         {
           "path": "src/TiaMcp.Core/BridgeClient.cs",
           "name": "CallAsync",
-          "line": 68,
-          "endLine": 92,
+          "line": 71,
+          "endLine": 95,
           "sha256": "afe665cd4d809666fda62b7bdf0b74876941de7b0d662701a564ab1d62c757b5"
         },
         {
@@ -45479,6 +45540,13 @@
           "line": 16,
           "endLine": 51,
           "sha256": "67b04506d4528e1ad3110429f74abe0bff429bc6cedb6cc5bf9340902802817b"
+        },
+        {
+          "path": "src/TiaMcp.Host/PhysicalOnlineGate.cs",
+          "name": "CallAsync",
+          "line": 53,
+          "endLine": 57,
+          "sha256": "5ada7d435becbddee0fc4c4b8bef98b0f6676faa99deb2b72a8a798fd32b047b"
         },
         {
           "path": "src/TiaMcp.Host/Security/CredentialRoute.cs",
@@ -45559,8 +45627,8 @@
         {
           "path": "src/TiaMcp.Core/BridgeClient.cs",
           "name": "CallAsync",
-          "line": 68,
-          "endLine": 92,
+          "line": 71,
+          "endLine": 95,
           "sha256": "afe665cd4d809666fda62b7bdf0b74876941de7b0d662701a564ab1d62c757b5"
         },
         {
@@ -45569,6 +45637,13 @@
           "line": 16,
           "endLine": 51,
           "sha256": "67b04506d4528e1ad3110429f74abe0bff429bc6cedb6cc5bf9340902802817b"
+        },
+        {
+          "path": "src/TiaMcp.Host/PhysicalOnlineGate.cs",
+          "name": "CallAsync",
+          "line": 53,
+          "endLine": 57,
+          "sha256": "5ada7d435becbddee0fc4c4b8bef98b0f6676faa99deb2b72a8a798fd32b047b"
         },
         {
           "path": "src/TiaMcp.Host/Security/CredentialRoute.cs",
@@ -45981,8 +46056,8 @@
         {
           "path": "src/TiaMcp.Core/BridgeClient.cs",
           "name": "CallAsync",
-          "line": 68,
-          "endLine": 92,
+          "line": 71,
+          "endLine": 95,
           "sha256": "afe665cd4d809666fda62b7bdf0b74876941de7b0d662701a564ab1d62c757b5"
         },
         {
@@ -45991,6 +46066,13 @@
           "line": 16,
           "endLine": 51,
           "sha256": "67b04506d4528e1ad3110429f74abe0bff429bc6cedb6cc5bf9340902802817b"
+        },
+        {
+          "path": "src/TiaMcp.Host/PhysicalOnlineGate.cs",
+          "name": "CallAsync",
+          "line": 53,
+          "endLine": 57,
+          "sha256": "5ada7d435becbddee0fc4c4b8bef98b0f6676faa99deb2b72a8a798fd32b047b"
         },
         {
           "path": "src/TiaMcp.Host/Security/CredentialRoute.cs",
@@ -46854,8 +46936,8 @@
         {
           "path": "src/TiaMcp.Core/BridgeClient.cs",
           "name": "CallAsync",
-          "line": 68,
-          "endLine": 92,
+          "line": 71,
+          "endLine": 95,
           "sha256": "afe665cd4d809666fda62b7bdf0b74876941de7b0d662701a564ab1d62c757b5"
         },
         {
@@ -46864,6 +46946,13 @@
           "line": 16,
           "endLine": 51,
           "sha256": "67b04506d4528e1ad3110429f74abe0bff429bc6cedb6cc5bf9340902802817b"
+        },
+        {
+          "path": "src/TiaMcp.Host/PhysicalOnlineGate.cs",
+          "name": "CallAsync",
+          "line": 53,
+          "endLine": 57,
+          "sha256": "5ada7d435becbddee0fc4c4b8bef98b0f6676faa99deb2b72a8a798fd32b047b"
         },
         {
           "path": "src/TiaMcp.Host/Security/CredentialRoute.cs",
@@ -47593,8 +47682,8 @@
         {
           "path": "src/TiaMcp.Core/BridgeClient.cs",
           "name": "CallAsync",
-          "line": 68,
-          "endLine": 92,
+          "line": 71,
+          "endLine": 95,
           "sha256": "afe665cd4d809666fda62b7bdf0b74876941de7b0d662701a564ab1d62c757b5"
         },
         {
@@ -47603,6 +47692,13 @@
           "line": 16,
           "endLine": 51,
           "sha256": "67b04506d4528e1ad3110429f74abe0bff429bc6cedb6cc5bf9340902802817b"
+        },
+        {
+          "path": "src/TiaMcp.Host/PhysicalOnlineGate.cs",
+          "name": "CallAsync",
+          "line": 53,
+          "endLine": 57,
+          "sha256": "5ada7d435becbddee0fc4c4b8bef98b0f6676faa99deb2b72a8a798fd32b047b"
         },
         {
           "path": "src/TiaMcp.Host/Security/CredentialRoute.cs",
@@ -48702,8 +48798,8 @@
         {
           "path": "src/TiaMcp.Core/BridgeClient.cs",
           "name": "CallAsync",
-          "line": 68,
-          "endLine": 92,
+          "line": 71,
+          "endLine": 95,
           "sha256": "afe665cd4d809666fda62b7bdf0b74876941de7b0d662701a564ab1d62c757b5"
         },
         {
@@ -48712,6 +48808,13 @@
           "line": 16,
           "endLine": 51,
           "sha256": "67b04506d4528e1ad3110429f74abe0bff429bc6cedb6cc5bf9340902802817b"
+        },
+        {
+          "path": "src/TiaMcp.Host/PhysicalOnlineGate.cs",
+          "name": "CallAsync",
+          "line": 53,
+          "endLine": 57,
+          "sha256": "5ada7d435becbddee0fc4c4b8bef98b0f6676faa99deb2b72a8a798fd32b047b"
         },
         {
           "path": "src/TiaMcp.Host/Security/CredentialRoute.cs",
@@ -48771,8 +48874,8 @@
         {
           "path": "src/TiaMcp.Core/BridgeClient.cs",
           "name": "CallAsync",
-          "line": 68,
-          "endLine": 92,
+          "line": 71,
+          "endLine": 95,
           "sha256": "afe665cd4d809666fda62b7bdf0b74876941de7b0d662701a564ab1d62c757b5"
         },
         {
@@ -48781,6 +48884,13 @@
           "line": 16,
           "endLine": 51,
           "sha256": "67b04506d4528e1ad3110429f74abe0bff429bc6cedb6cc5bf9340902802817b"
+        },
+        {
+          "path": "src/TiaMcp.Host/PhysicalOnlineGate.cs",
+          "name": "CallAsync",
+          "line": 53,
+          "endLine": 57,
+          "sha256": "5ada7d435becbddee0fc4c4b8bef98b0f6676faa99deb2b72a8a798fd32b047b"
         },
         {
           "path": "src/TiaMcp.Host/Security/CredentialRoute.cs",
@@ -50323,9 +50433,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -50449,9 +50559,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -50964,8 +51074,8 @@
         {
           "path": "src/TiaMcp.Core/BridgeClient.cs",
           "name": "CallAsync",
-          "line": 68,
-          "endLine": 92,
+          "line": 71,
+          "endLine": 95,
           "sha256": "afe665cd4d809666fda62b7bdf0b74876941de7b0d662701a564ab1d62c757b5"
         },
         {
@@ -50974,6 +51084,13 @@
           "line": 16,
           "endLine": 51,
           "sha256": "67b04506d4528e1ad3110429f74abe0bff429bc6cedb6cc5bf9340902802817b"
+        },
+        {
+          "path": "src/TiaMcp.Host/PhysicalOnlineGate.cs",
+          "name": "CallAsync",
+          "line": 53,
+          "endLine": 57,
+          "sha256": "5ada7d435becbddee0fc4c4b8bef98b0f6676faa99deb2b72a8a798fd32b047b"
         },
         {
           "path": "src/TiaMcp.Host/Security/CredentialRoute.cs",
@@ -57050,9 +57167,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -57207,6 +57324,13 @@
           "line": 615,
           "endLine": 615,
           "sha256": "b3c06feff9f81e929816aeb6b4af28deaf08fdfd2ec287ebb7e7591f67b33e64"
+        },
+        {
+          "path": "src/TiaMcp.Host/PhysicalOnlineGate.cs",
+          "name": "Require",
+          "line": 44,
+          "endLine": 47,
+          "sha256": "795ff617e7e779ef8e96330ed12c74b5de58a48cbb48420224600c1951f4389f"
         },
         {
           "path": "src/TiaMcp.Host/PlcsimTargets.cs",
@@ -65427,6 +65551,13 @@
           "sha256": "b3c06feff9f81e929816aeb6b4af28deaf08fdfd2ec287ebb7e7591f67b33e64"
         },
         {
+          "path": "src/TiaMcp.Host/PhysicalOnlineGate.cs",
+          "name": "Require",
+          "line": 44,
+          "endLine": 47,
+          "sha256": "795ff617e7e779ef8e96330ed12c74b5de58a48cbb48420224600c1951f4389f"
+        },
+        {
           "path": "src/TiaMcp.Host/PlcsimTargets.cs",
           "name": "Require",
           "line": 57,
@@ -70887,8 +71018,8 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Download",
-          "line": 44,
-          "endLine": 68,
+          "line": 45,
+          "endLine": 69,
           "sha256": "2ceb4527648dbd3ce34a279438e471c46d1ba879e854ee0f62796f165d766321"
         },
         {
@@ -74618,9 +74749,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -74653,8 +74784,8 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Limit",
-          "line": 76,
-          "endLine": 76,
+          "line": 81,
+          "endLine": 81,
           "sha256": "0096e9361f45e5d2ea9605045391374791606d8f71e57deebf9a714b731942dd"
         },
         {
@@ -74751,9 +74882,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -74786,8 +74917,8 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Limit",
-          "line": 76,
-          "endLine": 76,
+          "line": 81,
+          "endLine": 81,
           "sha256": "0096e9361f45e5d2ea9605045391374791606d8f71e57deebf9a714b731942dd"
         },
         {
@@ -74884,9 +75015,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -74919,8 +75050,8 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Limit",
-          "line": 76,
-          "endLine": 76,
+          "line": 81,
+          "endLine": 81,
           "sha256": "0096e9361f45e5d2ea9605045391374791606d8f71e57deebf9a714b731942dd"
         },
         {
@@ -75017,9 +75148,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -75052,8 +75183,8 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Limit",
-          "line": 76,
-          "endLine": 76,
+          "line": 81,
+          "endLine": 81,
           "sha256": "0096e9361f45e5d2ea9605045391374791606d8f71e57deebf9a714b731942dd"
         },
         {
@@ -75622,9 +75753,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -75734,9 +75865,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -75847,9 +75978,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -75960,9 +76091,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -76064,9 +76195,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -76165,8 +76296,8 @@
         {
           "path": "src/TiaMcp.Core/BridgeClient.cs",
           "name": "CallAsync",
-          "line": 68,
-          "endLine": 92,
+          "line": 71,
+          "endLine": 95,
           "sha256": "afe665cd4d809666fda62b7bdf0b74876941de7b0d662701a564ab1d62c757b5"
         },
         {
@@ -76175,6 +76306,13 @@
           "line": 16,
           "endLine": 51,
           "sha256": "67b04506d4528e1ad3110429f74abe0bff429bc6cedb6cc5bf9340902802817b"
+        },
+        {
+          "path": "src/TiaMcp.Host/PhysicalOnlineGate.cs",
+          "name": "CallAsync",
+          "line": 53,
+          "endLine": 57,
+          "sha256": "5ada7d435becbddee0fc4c4b8bef98b0f6676faa99deb2b72a8a798fd32b047b"
         },
         {
           "path": "src/TiaMcp.Host/Security/CredentialRoute.cs",
@@ -76291,9 +76429,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -76404,9 +76542,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -76601,9 +76739,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -76798,9 +76936,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -76910,9 +77048,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -77023,9 +77161,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -77143,9 +77281,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -77255,9 +77393,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -77367,9 +77505,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -77472,9 +77610,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -77584,9 +77722,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -77782,9 +77920,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -77886,9 +78024,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -78083,9 +78221,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -78280,9 +78418,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -78377,9 +78515,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -78474,9 +78612,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -78571,9 +78709,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -78828,9 +78966,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -79212,9 +79350,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -79247,8 +79385,8 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Limit",
-          "line": 76,
-          "endLine": 76,
+          "line": 81,
+          "endLine": 81,
           "sha256": "0096e9361f45e5d2ea9605045391374791606d8f71e57deebf9a714b731942dd"
         },
         {
@@ -80389,9 +80527,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -80424,8 +80562,8 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Limit",
-          "line": 76,
-          "endLine": 76,
+          "line": 81,
+          "endLine": 81,
           "sha256": "0096e9361f45e5d2ea9605045391374791606d8f71e57deebf9a714b731942dd"
         },
         {
@@ -80514,9 +80652,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -80619,9 +80757,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -81775,9 +81913,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -81810,8 +81948,8 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Limit",
-          "line": 76,
-          "endLine": 76,
+          "line": 81,
+          "endLine": 81,
           "sha256": "0096e9361f45e5d2ea9605045391374791606d8f71e57deebf9a714b731942dd"
         },
         {
@@ -82952,9 +83090,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -82987,8 +83125,8 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Limit",
-          "line": 76,
-          "endLine": 76,
+          "line": 81,
+          "endLine": 81,
           "sha256": "0096e9361f45e5d2ea9605045391374791606d8f71e57deebf9a714b731942dd"
         },
         {
@@ -83085,9 +83223,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -83120,8 +83258,8 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Limit",
-          "line": 76,
-          "endLine": 76,
+          "line": 81,
+          "endLine": 81,
           "sha256": "0096e9361f45e5d2ea9605045391374791606d8f71e57deebf9a714b731942dd"
         },
         {
@@ -85606,9 +85744,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -85641,8 +85779,8 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Limit",
-          "line": 76,
-          "endLine": 76,
+          "line": 81,
+          "endLine": 81,
           "sha256": "0096e9361f45e5d2ea9605045391374791606d8f71e57deebf9a714b731942dd"
         },
         {
@@ -86028,9 +86166,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -86125,9 +86263,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -86223,9 +86361,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -86320,9 +86458,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -86417,9 +86555,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -86514,9 +86652,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -86611,9 +86749,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -92631,9 +92769,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -92666,8 +92804,8 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Limit",
-          "line": 76,
-          "endLine": 76,
+          "line": 81,
+          "endLine": 81,
           "sha256": "0096e9361f45e5d2ea9605045391374791606d8f71e57deebf9a714b731942dd"
         },
         {
@@ -92775,9 +92913,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -96126,9 +96264,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -96161,8 +96299,8 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Limit",
-          "line": 76,
-          "endLine": 76,
+          "line": 81,
+          "endLine": 81,
           "sha256": "0096e9361f45e5d2ea9605045391374791606d8f71e57deebf9a714b731942dd"
         },
         {
@@ -96251,9 +96389,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -96348,9 +96486,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -96445,9 +96583,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -96542,9 +96680,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -96639,9 +96777,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -97070,9 +97208,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -97167,9 +97305,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -97264,9 +97402,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -97361,9 +97499,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -97458,9 +97596,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -97555,9 +97693,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -97652,9 +97790,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -97749,9 +97887,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -97846,9 +97984,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -97943,9 +98081,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -99094,9 +99232,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -99129,8 +99267,8 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Limit",
-          "line": 76,
-          "endLine": 76,
+          "line": 81,
+          "endLine": 81,
           "sha256": "0096e9361f45e5d2ea9605045391374791606d8f71e57deebf9a714b731942dd"
         },
         {
@@ -99235,9 +99373,9 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Call",
-          "line": 70,
-          "endLine": 74,
-          "sha256": "14e7caa7aba95668803f0ae33bf9a29b587ee2bdd9a3866789b7eb1959eeb794"
+          "line": 71,
+          "endLine": 79,
+          "sha256": "c889917fe126d00692501caa4f60f9324e5fdd6d04ca16f188569673757d9aea"
         },
         {
           "path": "src/TiaMcp.Host/SimulatorTools.cs",
@@ -99270,8 +99408,8 @@
         {
           "path": "src/TiaMcp.Host/PhysicalPlcTools.cs",
           "name": "Limit",
-          "line": 76,
-          "endLine": 76,
+          "line": 81,
+          "endLine": 81,
           "sha256": "0096e9361f45e5d2ea9605045391374791606d8f71e57deebf9a714b731942dd"
         },
         {
@@ -141446,6 +141584,7 @@
         "src/TiaMcp.Host/OpcUaRuntimeTools.cs",
         "src/TiaMcp.Host/OpcUaSubscriptionTools.cs",
         "src/TiaMcp.Host/OpcUaTools.cs",
+        "src/TiaMcp.Host/PhysicalOnlineGate.cs",
         "src/TiaMcp.Host/PhysicalRuntimeTools.cs",
         "src/TiaMcp.Host/PublicCertificateTools.cs",
         "src/TiaMcp.Host/RoutineCommand.cs",
@@ -141815,6 +141954,7 @@
         "src/TiaMcp.Host/MultiuserTools.cs",
         "src/TiaMcp.Host/OpcUaRuntimeTools.cs",
         "src/TiaMcp.Host/OpcUaSubscriptionTools.cs",
+        "src/TiaMcp.Host/PhysicalOnlineGate.cs",
         "src/TiaMcp.Host/PhysicalRuntimeSessions.cs",
         "src/TiaMcp.Host/PhysicalRuntimeTools.cs",
         "src/TiaMcp.Host/PublicCertificateTools.cs",
@@ -144798,6 +144938,7 @@
         "src/TiaMcp.Host/OpcUaRuntimeTools.cs",
         "src/TiaMcp.Host/OpcUaSubscriptionTools.cs",
         "src/TiaMcp.Host/OpcUaTools.cs",
+        "src/TiaMcp.Host/PhysicalOnlineGate.cs",
         "src/TiaMcp.Host/PhysicalRuntimeTools.cs",
         "src/TiaMcp.Host/PublicCertificateTools.cs",
         "src/TiaMcp.Host/RoutineTools.cs",
@@ -147767,6 +147908,7 @@
         "src/TiaMcp.Host/IoMap.cs",
         "src/TiaMcp.Host/OpcUaEngineeringTools.cs",
         "src/TiaMcp.Host/OpcUaTools.cs",
+        "src/TiaMcp.Host/PhysicalOnlineGate.cs",
         "src/TiaMcp.Host/ProjectReviewTools.cs",
         "src/TiaMcp.Host/RoutineCommand.cs",
         "src/TiaMcp.Host/Security/CredentialRoute.cs",
@@ -148138,6 +148280,7 @@
         "src/TiaMcp.Host/BlockExportIndex.cs",
         "src/TiaMcp.Host/DeviceInventoryTools.cs",
         "src/TiaMcp.Host/IoMap.cs",
+        "src/TiaMcp.Host/PhysicalOnlineGate.cs",
         "src/TiaMcp.Host/PhysicalRuntimeSessions.cs",
         "src/TiaMcp.Host/Security/CredentialRoute.cs",
         "src/TiaMcp.Host/TiaTools.cs",
@@ -148980,6 +149123,7 @@
         "src/TiaMcp.Host/DeviceInventoryTools.cs",
         "src/TiaMcp.Host/IoMap.cs",
         "src/TiaMcp.Host/MemoryWriterScan.cs",
+        "src/TiaMcp.Host/PhysicalOnlineGate.cs",
         "src/TiaMcp.Host/PhysicalRuntimeSessions.cs",
         "src/TiaMcp.Host/RoutineCommand.cs",
         "src/TiaMcp.Host/Security/CredentialGuidance.cs",
@@ -149989,6 +150133,7 @@
         "src/TiaMcp.Host/IoMap.cs",
         "src/TiaMcp.Host/LibraryPackageTools.cs",
         "src/TiaMcp.Host/OpcUaTools.cs",
+        "src/TiaMcp.Host/PhysicalOnlineGate.cs",
         "src/TiaMcp.Host/PhysicalRuntimeSessions.cs",
         "src/TiaMcp.Host/ProjectReviewTools.cs",
         "src/TiaMcp.Host/RoutineCommand.cs",
@@ -150223,6 +150368,7 @@
         "src/TiaMcp.Host/OpcUaRuntimeTools.cs",
         "src/TiaMcp.Host/OpcUaSubscriptionTools.cs",
         "src/TiaMcp.Host/OpcUaTools.cs",
+        "src/TiaMcp.Host/PhysicalOnlineGate.cs",
         "src/TiaMcp.Host/PhysicalRuntimeTools.cs",
         "src/TiaMcp.Host/PublicCertificateTools.cs",
         "src/TiaMcp.Host/RoutineTools.cs",
@@ -150993,6 +151139,7 @@
         "src/TiaMcp.Core/BridgeClient.cs",
         "src/TiaMcp.Core/WatchTables/WatchTableDispatcher.cs",
         "src/TiaMcp.Host/ComponentQualificationTools.cs",
+        "src/TiaMcp.Host/PhysicalOnlineGate.cs",
         "src/TiaMcp.Host/Security/CredentialRoute.cs",
         "src/TiaMcp.Host/WatchQualification.cs"
       ],
@@ -151064,6 +151211,7 @@
         "src/TiaMcp.Host/LibraryPackageTools.cs",
         "src/TiaMcp.Host/OpcUaRuntimeTools.cs",
         "src/TiaMcp.Host/OpcUaSubscriptionTools.cs",
+        "src/TiaMcp.Host/PhysicalOnlineGate.cs",
         "src/TiaMcp.Host/PhysicalRuntimeSessions.cs",
         "src/TiaMcp.Host/PhysicalRuntimeTools.cs",
         "src/TiaMcp.Host/RoutineTools.cs",
@@ -151155,6 +151303,7 @@
         "src/TiaMcp.Host/HmiComponentTools.cs",
         "src/TiaMcp.Host/MultiuserTools.cs",
         "src/TiaMcp.Host/OpcUaRuntimeTools.cs",
+        "src/TiaMcp.Host/PhysicalOnlineGate.cs",
         "src/TiaMcp.Host/PhysicalRuntimeTools.cs",
         "src/TiaMcp.Host/PublicCertificateTools.cs",
         "src/TiaMcp.Host/RuntimeHandoffTools.cs",
@@ -151312,6 +151461,7 @@
         "src/TiaMcp.Host/LibraryPackageTools.cs",
         "src/TiaMcp.Host/OpcUaRuntimeTools.cs",
         "src/TiaMcp.Host/OpcUaSubscriptionTools.cs",
+        "src/TiaMcp.Host/PhysicalOnlineGate.cs",
         "src/TiaMcp.Host/PhysicalRuntimeSessions.cs",
         "src/TiaMcp.Host/PhysicalRuntimeTools.cs",
         "src/TiaMcp.Host/RoutineTools.cs",
@@ -151386,6 +151536,7 @@
         "src/TiaMcp.Core/WatchTables/WatchTableDispatcher.cs",
         "src/TiaMcp.Host/DeviceInventoryTools.cs",
         "src/TiaMcp.Host/LibraryPackageTools.cs",
+        "src/TiaMcp.Host/PhysicalOnlineGate.cs",
         "src/TiaMcp.Host/PhysicalRuntimeSessions.cs",
         "src/TiaMcp.Host/Security/CredentialRoute.cs",
         "src/TiaMcp.Host/TestSuiteScopeProbeTools.cs",
@@ -151609,6 +151760,7 @@
       "sourceDependencies": [
         "src/TiaMcp.Core/BridgeClient.cs",
         "src/TiaMcp.Core/WatchTables/WatchTableDispatcher.cs",
+        "src/TiaMcp.Host/PhysicalOnlineGate.cs",
         "src/TiaMcp.Host/Security/CredentialRoute.cs",
         "src/TiaMcp.Host/TranslationQualificationTools.cs",
         "src/TiaMcp.Host/WatchQualification.cs"
@@ -151655,6 +151807,7 @@
       "sourceDependencies": [
         "src/TiaMcp.Core/BridgeClient.cs",
         "src/TiaMcp.Core/WatchTables/WatchTableDispatcher.cs",
+        "src/TiaMcp.Host/PhysicalOnlineGate.cs",
         "src/TiaMcp.Host/Security/CredentialRoute.cs",
         "src/TiaMcp.Host/TranslationQualificationTools.cs",
         "src/TiaMcp.Host/WatchQualification.cs"
@@ -152408,6 +152561,7 @@
         "src/TiaMcp.Core/TestSuite/TestSuiteStyleAdapter.cs",
         "src/TiaMcp.Core/TestSuite/TestSuiteWorkerAdapter.cs",
         "src/TiaMcp.Core/WatchTables/WatchTableDispatcher.cs",
+        "src/TiaMcp.Host/PhysicalOnlineGate.cs",
         "src/TiaMcp.Host/Security/CredentialRoute.cs",
         "src/TiaMcp.Host/WatchAuthoringQualificationTools.cs",
         "src/TiaMcp.Host/WatchQualification.cs"
@@ -154595,6 +154749,7 @@
         "src/TiaMcp.Host/OpcUaRuntimeTools.cs",
         "src/TiaMcp.Host/OpcUaSubscriptionTools.cs",
         "src/TiaMcp.Host/OpcUaTools.cs",
+        "src/TiaMcp.Host/PhysicalOnlineGate.cs",
         "src/TiaMcp.Host/PhysicalPlcTools.cs",
         "src/TiaMcp.Host/PhysicalRuntimeSessions.cs",
         "src/TiaMcp.Host/PhysicalRuntimeTools.cs",
@@ -156707,6 +156862,7 @@
         "src/TiaMcp.Host/OpcUaRuntimeTools.cs",
         "src/TiaMcp.Host/OpcUaSubscriptionTools.cs",
         "src/TiaMcp.Host/OpcUaTools.cs",
+        "src/TiaMcp.Host/PhysicalOnlineGate.cs",
         "src/TiaMcp.Host/PhysicalRuntimeSessions.cs",
         "src/TiaMcp.Host/PhysicalRuntimeTools.cs",
         "src/TiaMcp.Host/PlcsimTargets.cs",
@@ -158602,6 +158758,7 @@
       "sourceDependencies": [
         "src/TiaMcp.Core/BridgeClient.cs",
         "src/TiaMcp.Core/WatchTables/WatchTableDispatcher.cs",
+        "src/TiaMcp.Host/PhysicalOnlineGate.cs",
         "src/TiaMcp.Host/Security/CredentialRoute.cs",
         "src/TiaMcp.Host/SimulatorTools.cs",
         "src/TiaMcp.Host/WatchQualification.cs",

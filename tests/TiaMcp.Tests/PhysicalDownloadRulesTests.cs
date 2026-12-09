@@ -27,4 +27,21 @@ internal static class PhysicalDownloadRulesTests
         Check.Equal("UnsupportedDownloadConfiguration", unknown);
         return Task.CompletedTask;
     }
+
+    // The 20 November field finding (no TLS challenge raised on a physical download) stays open; a failure that connected
+    // without any observed challenge says so, and nothing else does.
+    internal static Task NoChallengeNoteOnlyAfterAConnectAttempt()
+    {
+        foreach (var stage in new[] { "goOnline", "compareToOnline", "stationUpload", "download" })
+        {
+            var note = PhysicalDownloadRules.NoChallengeNote(stage, 0);
+            // A failure at this stage with no observed challenge carries the note.
+            Check.Equal(true, note is not null && note.Contains("no online challenge", StringComparison.Ordinal) && note.Contains("trustedCertificateSha256", StringComparison.Ordinal));
+            Check.Equal<string?>(null, PhysicalDownloadRules.NoChallengeNote(stage, 1));
+        }
+        // Route selection and argument checks fail before anything connects.
+        foreach (var stage in new[] { null, "", "route", "Download" })
+            Check.Equal<string?>(null, PhysicalDownloadRules.NoChallengeNote(stage!, 0));
+        return Task.CompletedTask;
+    }
 }

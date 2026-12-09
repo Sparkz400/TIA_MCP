@@ -4,7 +4,7 @@ namespace TiaMcp.Host;
 
 /// <summary>The engineering worker and the bridge chain the MCP server uses, built once from the Host options so the routine
 /// verb (--routine) launches the same worker with the same gates (--physical-plc-online, library and fingerprint options) and
-/// routes calls through the same credential and watch-table layers.</summary>
+/// routes calls through the same physical-online gate, credential and watch-table layers.</summary>
 internal static class HostBridge
 {
     internal static List<string> WorkerArguments(HostOptions options)
@@ -30,11 +30,12 @@ internal static class HostBridge
         new(new BridgeOptions(options.WorkerPath, options.ApiDirectory, options.TimeoutSeconds, WorkerArguments(options),
             Disabled: options.NoNativeWorkers, QueueTimeoutSeconds: options.QueueTimeoutSeconds, LongTimeoutSeconds: options.LongTimeoutSeconds));
 
+    // The physical-online gate is the outermost layer: an operation that reaches a real PLC is refused before any other layer sees it.
     internal static IBridgeClient Engineering(BridgeClient bridge, HostOptions options)
     {
         IBridgeClient native = new CredentialRoute(options.WatchQualificationPoint is null ? bridge : new WatchQualificationBridge(bridge, options));
-        return new TiaMcp.Core.WatchTables.WatchTableDispatcher(native, options.ArtifactsDirectory,
+        return new PhysicalOnlineBridge(new TiaMcp.Core.WatchTables.WatchTableDispatcher(native, options.ArtifactsDirectory,
             allowUnqualifiedDocumentEdits: options.WatchQualificationPoint is not null, allowComponentQualification: options.ComponentQualification,
-            queueTimeout: TimeSpan.FromSeconds(options.QueueTimeoutSeconds ?? options.TimeoutSeconds));
+            queueTimeout: TimeSpan.FromSeconds(options.QueueTimeoutSeconds ?? options.TimeoutSeconds)), options);
     }
 }

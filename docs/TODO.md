@@ -67,7 +67,9 @@ with evidence from an owned fixture.
   (`OpennessSession.PhysicalOnline.cs`), so if this reproduces, `trustedCertificateSha256` cannot take effect on such
   a CPU and the download fails with an empty `onlineChallenges`. The challenge does arrive on PLCSIM (owned
   provisioning). Reproduce on an owned bench PLC as part of the real-PLC online access qualification under the 14 November feedback above (B05); if it holds,
-  record it as an Openness gap and make the refusal say that no challenge was raised.
+  record it as an Openness gap. Since 9 December (offline only) a physical route that fails after it started to connect
+  without any observed online challenge reports `failure.onlineChallengeRaised: false` with a note naming this finding
+  (`PhysicalDownloadRules.NoChallengeNote`); the gap stays unregistered until an owned PLC shows it.
 - [x] **P2 — Download pre-check as data:** the user read the editor's load preview (each entry, its status,
   message and action) from screenshots, and drove the editor with keyboard shortcuts and synthetic clicks, which
   were unreliable. `plc_physical_download` already returns every pre- and post-download prompt with its type,
@@ -99,7 +101,9 @@ with evidence from an owned fixture.
   `inconclusive` because TIA asks `DataBlockReinitialization` before any other question, so an abort at a later
   callback cannot be provoked with this change set. Answered: a download is stopped from its first pre-download
   callback before anything is loaded; no Openness gap. Left: `StopModules` (still refused by a worker exception; its
-  `NoAction` is unobserved), a fixture whose refused question comes after an answered one, and the physical route (B05).
+  `NoAction` is unobserved; rechecked 9 December and left unchanged, because the real-PLC path is the one that would
+  change and nothing offline shows what `NoAction` does), a fixture whose refused question comes after an answered one,
+  and the physical route (B05).
 - [x] **Password question refused from the card download's callback disposes the Portal:** found on 26 November
   (`local.followups.native.20261126`): `simulation_download` without `credentialMetadataPath` on a protected scratch CPU is refused correctly
   (`SimulationCredentialRequired`, `ticketState` `spent`), but the worker throws from TIA's `PlcMasterSecretPassword`
@@ -1127,8 +1131,10 @@ remediation, the fixed `workerVersion`, the release gate, pinned actions and the
   OpcUa.Runtime 93.2 %, Host 47.4 % (suites only: the post-suite Python checks that start the Host did not run), and
   Openness.V21 95.7 % of the 8,858 lines in the 124 of its 242 files that some test assembly compiles; the other
   118 worker files are not measured.
-- [ ] **Found by the new tests, left open:** `plc_physical_*` has no Host-side gate (only tool registration behind
-  `--physical-plc-online` and the worker refuse; the maintainer has not decided whether to add one). Closed the same
+- [x] **Found by the new tests:** `plc_physical_*` had no Host-side gate (only tool registration behind
+  `--physical-plc-online` and the worker refused). Added on 9 December with the maintainer's boundary decision
+  ([online access](#online-access-to-real-plcs-and-drives-9-december)): `PhysicalOnlineGate` refuses the operations in
+  the tool wrappers and as the outermost layer of the engineering bridge, so routines are covered too. Closed the same
   day: the successful `runtime_unified_connect` path is tested offline end to end, `ProjectReviewStore` refuses
   malformed review XML as `InvalidSnapshot`, the worker's exported-XML reader stops at 512 levels
   (`ExportedXmlTooDeep`), and `npm run test:explorer:scale` runs the 1,000-function browser check on a synthetic snapshot.
@@ -1442,6 +1448,23 @@ One box per obligation group of the [release ledger](plans/release-obligations-2
 - [x] **Explorer performance evidence:** warm/cold timings, memory and payload sizes next to the existing 1k/10k/50k tree and 500-node graph measurements ([1.0 checklist](history/1.0-release-checklist-20261013.md)). Measured on 1 November with `benchmark.cjs` and `browser-performance.mjs`: at 50k the cold/warm first viewport is 83/60 ms, the first cached search 4.1 ms, a 200-row search page 64,655 bytes and the snapshot 10.2 MB; every target holds ([record](verification/explorer-performance-20261101.md)). Timing the view inside a desktop MCP Apps host needs the desk; transport over SSH/VM stays with B07.
 - [x] **Vendor inputs:** all seven original PAL/DMC ZIPs were recovered byte-for-byte and native intake reran (`local.library_vendor.rerun.20261102`). The original missing reports remain [lost evidence](#lost-evidence); replacement runs are separately retained. [Record](verification/local-completion-20261102.md).
 - [ ] After full acceptance, choose the version, create the tag, write release notes with exact limitations, and attach the verified package, license and integrity manifest.
+
+## Online access to real PLCs and drives (9 December)
+
+The maintainer removed the project boundary that kept physical download, upload, going online and online drive writes
+out of the MCP ("remove that boundary", 9 December). Online access is in scope behind off-by-default Host options; the
+target-identity, acknowledgement, credential and worker-ownership guards stay
+([real PLCs](reference/physical-plc-online.md#guards)). Nothing here is qualified on physical hardware.
+
+- [x] **Docs and Host gate (PLC side):** README, SECURITY, STATUS, the wiki and the reference pages state the new scope;
+  the Host refuses `plc_physical_*` without `--physical-plc-online` before the worker (`PhysicalOnlineGate`); online
+  compare, station upload and download take the long deadline (`--long-timeout-seconds`), since a download ends with
+  the PLC and an ordinary timeout left its outcome unknown. Offline tests only.
+- [ ] **Bench qualification of the PLC side:** tracked by **Real-PLC online access, qualification** under the
+  [14 November feedback](#user-feedback-on-v090-14-november), with the open TLS-callback and `StopModules` findings
+  under the [20 November field findings](#field-findings-from-a-physical-download-20-november). Blocker: B05.
+- [ ] **Online drive access (SD-06, SD-07):** online parameter reads, writes, download, upload, RAM-to-ROM and
+  activation of SINAMICS drives behind their own Host option ([Startdrive plan](plans/expansion-plans/startdrive.md)).
 
 ## Decisions for the maintainer
 

@@ -12,9 +12,9 @@ Installed SDKs alone do not extend these support claims. The
 [workstation inventory](https://github.com/Sparkz400/TIA_MCP/blob/main/docs/verification/release-readiness-20261103.md)
 records the available CFC/DCC prerequisites and the native qualification still needed.
 
-## Can I use it on a production PLC or plant?
+## Can I use it on a real PLC or plant?
 
-No. Use it only with offline projects, copies, scratch projects and simulators you own. The simulation workflow operates on adapter-owned PLCSIM instances. Online compare, station upload and download to a real PLC exist only behind the off-by-default `--physical-plc-online` Host option, are not qualified on physical hardware and are meant for a commissioning bench or test rig you own, not a running plant ([real PLCs](https://github.com/Sparkz400/TIA_MCP/blob/main/docs/reference/physical-plc-online.md)). Force and CPU mode control are not exposed. WinCC Unified PC Runtime alarms can be read, and acknowledged only on a runtime on the same PC after an explicit acknowledgement ([Unified alarms](https://github.com/Sparkz400/TIA_MCP/blob/main/docs/reference/unified-runtime-alarms.md)).
+Engineering changes work on offline projects, and the simulation workflow on adapter-owned PLCSIM instances. Online compare, station upload and download to a real PLC are available since 9 December 2026 behind the off-by-default `--physical-plc-online` Host option: without it the Host neither lists these tools nor sends their operations to the worker. They act on the machine at once and cannot be undone from a project checkpoint, so whoever enables them is responsible for that machine and confirms a safe state before each call that changes it. Every call runs in a worker-owned TIA instance, names its route and the PLC's expected address and needs explicit acknowledgements; logins and passwords are never answered. They are not yet qualified on physical hardware ([real PLCs](https://github.com/Sparkz400/TIA_MCP/blob/main/docs/reference/physical-plc-online.md)). Force and CPU mode control are not exposed. WinCC Unified PC Runtime alarms can be read, and acknowledged only on a runtime on the same PC after an explicit acknowledgement ([Unified alarms](https://github.com/Sparkz400/TIA_MCP/blob/main/docs/reference/unified-runtime-alarms.md)).
 
 ## Can it change the safety program?
 

@@ -6,6 +6,17 @@ Startdrive SDK, product license or drive bench is available on this workstation.
 Documentation, retained member inventories, portable implementation and actual
 target qualification are separate evidence levels.
 
+## Online access (decision of 9 December 2026)
+
+The maintainer removed the project boundary that kept online access, drive download and upload, and online drive writes
+out of the MCP. SD-06 and SD-07 below are no longer held back by scope: they are planned as their own tools, outside the
+change workflow (a change needs an offline project), behind a Host option of their own that is separate from
+`--physical-plc-online`. The separate authorities of the [architecture](#architecture-and-contracts) stay separate tools.
+The guards stay: an expected device name and address per call, a per-call acknowledgement, the expected current value
+for every online write, no logins or passwords (UMAC only through the local credential commands), no Safety Integrated
+parameter written online, no implicit RAM-to-ROM, and a worker-owned TIA only. The 1.0 scope disposition of
+`drives.engineering` (25 November) is unchanged; qualification needs a physical drive (B05).
+
 ## Source audit and reusable foundations
 
 `src/TiaMcp.Openness.V21` has no Startdrive/DriveParameter/SDR adapter. The catalog's
