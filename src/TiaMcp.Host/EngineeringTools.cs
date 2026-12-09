@@ -199,6 +199,11 @@ public sealed partial class TiaTools
     public Task<CallToolResult> TechnologyRead(CancellationToken cancellationToken, string? technologyName = null, string? technologyPath = null, string? projectName = null, string? plcPath = null, int maxItems = 500, string? parameterPrefix = null, bool exportXml = false)
         => Call("technology_read", new { technologyName, technologyPath, projectName, plcPath, parameterPrefix, exportXml, maxItems = Limit(maxItems), artifactDirectory = ExportDirectory }, cancellationToken);
 
+    [McpServerTool(Name = "technology_connection_catalog", ReadOnly = true, Destructive = false, OpenWorld = false)]
+    [Description("Read-only connection catalog of one PLC: one row per connection slot (actor, sensor[n], torque, encoder, measuringInput, outputCam) of every technology object, built from the rows technology_read reports, with state connected/unconnected/ambiguous/unreadable/notExposed and the target identity; and the reverse index drive object -> TO slots by exact address match (slot InputAddress/OutputAddress bits = Startdrive telegram byte start x 8; no name matching). maxItems bounds the scan. Observation only, not proof of compatibility.")]
+    public Task<CallToolResult> TechnologyConnectionCatalog(CancellationToken cancellationToken, string? projectName = null, string? plcPath = null, int maxItems = 2000)
+        => Call("technology_connection_catalog", new { projectName, plcPath, maxItems = Limit(maxItems) }, cancellationToken);
+
     [McpServerTool(Name = "plc_alarm_inspect", ReadOnly = true, Destructive = false, OpenWorld = false)]
     [Description("Read offline PLC alarm configuration for one PLC and its software units: user/system alarm text lists (name, ID, range, comment per culture) and the native exports of user text-list entries, alarm instance texts, global ProDiag supervisions, project alarm classes and ProDiag settings. Exports are retained with SHA-256; worksheet rows are bounded by maxItems. A missing service, option or empty list is reported per part with the native message. scopePath narrows to one software unit.")]
     public Task<CallToolResult> PlcAlarmInspect(CancellationToken cancellationToken, string? projectName = null, string? plcPath = null, string? scopePath = null, int maxItems = 500)
@@ -341,6 +346,8 @@ public sealed partial class TiaTools
     }
 
     private static bool IsSafetyWrite(string kind, JsonElement payload) => kind is "safety_import_xml" or "safety_fparameter_set" or "safety_drive_tags" or "safety_fio_status_block_generate"
+        // Recalculating a drive's Safety Integrated checksums changes its safety data, so it is gated like a safety write (#353).
+        || kind is "drive_safety_checksum_recalculate"
         // Every generic safety edit is asked for with safetyAcknowledged: a tag_set that renames or moves a safety-program tag, an F-module
         // address change through hardware_address_set, and an F-block change through
         // graphical_operand_set, graphical_network_patch, graphical_network_insert, call_parameter_set, block_import_xml or block_delete.

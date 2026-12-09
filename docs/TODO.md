@@ -319,6 +319,38 @@ Offline tests only.
   `LibraryType.Namespace` (public in V21) with qualified compiler names once a native compile shows how
   a missing namespaced callee is reported.
 
+## Reference-library sweep (#365, 9 December)
+
+`library_compare_sweep` (catalog row `library_compare_sweep`, X02/L02) compares one reference library
+against many project and library files from owned working copies and retains the full report
+([guide](guides/library-management.md#sweep-a-reference-library-across-files)); natively qualified on owned
+fixtures ([record](verification/library-compare-sweep-20261208.md)).
+
+- [ ] **Inputs not covered natively:** a UMAC-protected project (expected `UmacCredentialRequired`), a
+  project locked by another Portal (`ProjectLocked`), a multiuser server project, and a library whose
+  products are not installed (`unavailable` type rows). Check each on an owned fixture.
+- [ ] **Scale:** time and memory of a sweep over 100 real-size projects; whether a per-input worker
+  restart is needed to keep the Portal's memory bounded.
+- [ ] **Content comparison of master copies:** only content descriptions (type and name) and creation
+  dates are compared; a content diff would need an export of each master copy.
+
+## Project estate inventory (#366, 9 December)
+
+`project_estate_inventory` (catalog row `project_estate_inventory`, X01/X10/D10) inventories devices, drives and
+network identity across many project files from owned working copies and retains the full report
+([guide](guides/drives.md#survey-drives-across-many-projects-project_estate_inventory)); natively qualified on owned
+fixtures ([record](verification/project-estate-inventory-20261208.md)).
+
+- [ ] **UMAC credential references:** a protected project is a `UmacCredentialRequired` failure row; no credential is
+  ever answered. Accepting a credential reference (as `project_open.umac_login` does) per run needs a design for which
+  credential applies to which project and how its use is recorded without logging it.
+- [ ] **Inputs not covered natively:** a UMAC-protected project, a project locked by another Portal (`ProjectLocked`),
+  a multiuser server project, a project without Startdrive installed (`DrivesUnavailable`), S120 and S220 drives.
+- [ ] **`device_inventory` and unlisted attributes:** a G120C PN head item answers `OrderNumber` and `FirmwareVersion`
+  by name but does not list them in `GetAttributeInfos`, so `device_inventory` reports them `notExposed`; the estate
+  reads them by name. Decide whether `device_inventory` should do the same.
+- [ ] **Scale:** time and memory over 100 real-size projects; whether a per-project worker restart is needed.
+
 ## F-block number ranges (30 November)
 
 A rebuild of a field PLC warned that 105 standard blocks (a vendor library's FBs/FCs and some instance
@@ -572,6 +604,11 @@ the code, offline tests only; the causes below are hypotheses until the native c
   compile warnings for p0611 and p0318 disappear for the target axis, and `change_restore`. Then a refusal each:
   an r-parameter (`ReadOnlyParameter`), a name the target lacks (`ParameterNotFound`), p0340 (`SafetyBoundary`) and a
   stale target (`StaleRevision`).
+- [ ] **Activation cascade on a multi-axis container (#373):** `drive_activation_set` is verified on containers with one
+  drive object (`local.drives.activation.20261208`), so its cascade list was always empty. On a copy of a project whose
+  S120 or S220 control unit already holds several axes (V21 cannot create them, G-005), deactivate one axis and record
+  the cascade, the telegrams and the device compile; also retry `deactivatedAndNotPresent`, which returned false on
+  the S120 Integrated.
 - [ ] **Try the two untried routes of G-014:** on an owned scratch, `Commissioning.SetMotorCode(motorCode, motorDataSet)`
   for a catalogued Siemens servo motor (does it fill p0305, p0311, p0318, p0323, p0611 and the controller data?), and,
   outside the protected list for that run only, a write of p0340 = 4 or 1 in the offline project (does Startdrive
@@ -931,6 +968,109 @@ owned-fixture journals only).
   calls: `python scripts/qualify_reliability.py --build-worker --host
   src/TiaMcp.Host/bin/Debug/net10.0-windows/TiaMcp.Host.exe` (expected 11/11).
 
+## Drive parameter export import (8 December, #359)
+
+`drive_parameter_import_preview` reads a TIA Compare Drives CSV, a TIA user-defined list (JSON, or a ZIP holding
+it) and a SCOUT/STARTER parameter CSV from an upload, and emits a `drive_parameter_set` payload for review
+([guide](guides/drives.md#importing-parameter-exports-drive_parameter_import_preview)). The parsers are tested
+against golden files written for this repository, and a native run on an owned G120C scratch project carried
+rows from both TIA formats through `change_prepare`/`change_apply` and read them back with `drive_observe`
+([record](verification/drive-parameter-import-20261208.md), `local.drives.import.20261208`). Every input file was
+written by hand from the format descriptions; none came from TIA Portal or STARTER. The catalog row
+`drive.parameter_import` therefore stays unverified.
+
+- [ ] **Qualify against genuine exports (needs the maintainer):** supply one export of each kind, made by the
+  tools themselves: a Compare Drives CSV (online/offline or offline/offline, two axes), a user-defined list JSON
+  and its ZIP, and a STARTER (or SCOUT) parameter CSV in German and English. Run each through the preview and
+  compare the column names, separator, encoding, BICO text, bit-parameter notation and decimal separator with the
+  assumptions listed in the guide; fix the parser where they differ and add each file (or a cut-down copy without
+  customer data) as a golden file. Then bind `drive.parameter_import`.
+- [ ] **STARTER export into a TIA drive:** no native run has applied a STARTER CSV; it needs a STARTER export of a
+  drive type that has a TIA counterpart (G120 or S120) and a decision on how names from older firmware are mapped.
+## Technology-object copies (8 December)
+
+Issue #355: change kind `to_copy` copies one technology object 1..32 times through a temporary master copy and
+`CreateFrom`, with the DB numbers listed in the preview ([guide](guides/engineering-workflows.md#copy-a-technology-object-to_copy)).
+
+- [x] **Native run:** passed on 8 December, 45/45 steps (`local.technology.copy.20261208`,
+  [record](verification/technology-copy-20261208.md)): drive-connected speed-axis copies disconnected and restored, a
+  kept connection, positioning-axis copies with output cams into a new technology group (compiled, saved), a child copy,
+  `replaceExisting`, typed refusals and an interrupted apply recovered from its checkpoint.
+- [ ] **Copy the raw report into the evidence store:** the curating agent could not write to the main checkout, so
+  `C:/lq/355/tc_475ab2fe/qualification.json` (SHA-256 in the evidence summary) still needs copying to
+  `artifacts/evidence/local.technology.copy.20261208/`.
+- [ ] **Not exercised natively:** measuring-input children, `TO_Cam` on a technology CPU, other TO families and a
+  safety TO's refusal on an F-CPU fixture.
+## Bulk drive-device copy (8 December)
+
+`hardware_copy_device` (#354) copies one device without PLC software into 1..256 named, addressed and networked
+copies through a temporary master copy ([drives](guides/drives.md#copy-a-drive-device-hardware_copy_device)). It passed
+natively on SINAMICS G120C PN copies in an owned scratch, plus one G220 copy; an S210 copy onto the IO system failed
+the compile because its drive control runs in isochronous mode (`local.drives.device-copy.20261208`, [record](verification/drive-device-copy-20261208.md)).
+
+- [ ] **Create device user groups:** no MCP route creates a device user group, so copies can only target an existing
+  one; the qualifier created its group through `DeviceUserGroupComposition.Create` in a qualification build. Offer a
+  group-create change kind (or a `createTargetGroup` option) if routines need it.
+- [ ] **S210 copies on an IO system:** a copy of an S210 joined to the CPU's IO system needs an isochronous cycle OB
+  (MC-Servo) before the station compiles. Check whether such a project accepts the copy, or whether the copy should
+  keep the source's IO system state only.
+- [ ] **Other drive families:** G115D, S120 and drives inside an ET 200SP station are not exercised; the Siemens
+  changelog lists copy defects for G115D and G220 in other tools, so qualify each family before claiming it.
+- [ ] **Copies of a source on an IO system through a second IO connector (shared device):** refused today; decide
+  whether a copy should repeat that assignment.
+
+## Technology connection sets (8 December, #361)
+
+`to_connect` takes `connections` (1..16 slots in one checkpoint), `sensorActivation`, `sensorChannel` and
+`replaceConnected`; `technology_connection_catalog` maps drive telegrams to TO slots by exact address
+([guide](guides/engineering-workflows.md#technology-connections), [record](verification/technology-connection-sets-20261208.md)).
+
+- [ ] **Torque on a drive telegram:** on the G120C PN main telegram (telegram 1) Siemens refuses the torque slot. Qualify
+  it on a drive whose telegram carries torque data (a supplementary telegram 750, or an S120/S210).
+- [ ] **Catalog per IO system:** drive telegram addresses are matched project-wide, so the same address on drives of
+  two PLCs reads as ambiguous. Resolve the IO controller of each drive and match within the selected PLC's IO systems.
+- [ ] **Copy then connect through a routine:** qualified as separate changes; a routine file chaining
+  `hardware_copy_device`, `to_copy` and one `to_connect` set is not yet run natively.
+- [ ] **Callers that relied on the silent replace:** `composite_engineering_rebind_plan` plans `to_connect` only for
+  disconnected slots and is unchanged; `qualify_motion_connections.py` now sends `replaceConnected` for a connected
+  slot but was not rerun.
+## Safety Integrated checksum recalculation (9 December, #353)
+
+`drive_safety_checksum_recalculate` calls Startdrive's public `SafetyCommissioning.UpdateCheckSums()` on
+third-generation drive objects behind `--enable-safety-changes`
+([drives](guides/drives.md#recalculate-safety-integrated-checksums-drive_safety_checksum_recalculate),
+[record](verification/drive-safety-checksum-20261208.md)). The checksum route exists; it is a feature, not an Openness
+gap, and gets no register entry. [G-014](reference/openness-gaps.md#g-014-calculate-motor-and-controller-data-of-a-drive-offline)
+(the motor and controller data calculation) stays open: this kind calculates no motor data.
+
+- [ ] **A drive with configured Safety Integrated functions:** natively the call returned `true` and changed nothing on
+  catalog G220, S210, S200 and S220 drives, and changed exactly p9729, p9799, p9829 and p9899 on an S210 whose
+  safety enable p9604 a qualification build had set. Qualify on a copy of a project whose third-generation drive has
+  configured safety functions (monitoring functions, F-DI, PROFIsafe) and record which checksum parameters change;
+  the rest of `DriveSafetyChecksumRules.ChecksumNumbers` is pinned by parameter text only.
+- [ ] **G120C PN and SafetyCommissioning:** the G120C PN answers `SafetyCommissioning` with an object, and the owned
+  TIA ended during or after two previews that read it (other runs lost TIA without such a read, so the cause is open).
+  The kind no longer reads it on drive objects without `FunctionInUse`. Find out on an isolated TIA whether reading
+  it there ends the process, and what `UpdateCheckSums()` does on a second-generation drive.
+
+## Siemens reply to the Openness gap submission (9 December)
+
+Siemens technical support answered the submission of G-001 to G-015 and G-017 with the product manager's
+statements; they are recorded per entry in the [gap register](reference/openness-gaps.md). These checks decide
+whether an entry narrows, resolves or is withdrawn:
+
+- [ ] **G-002 on V21.1:** check `HmiScreen` export and import natively once TIA Portal V21.1 is installed; set the
+  entry to `resolved` with that record.
+- [ ] **G-005 through Device/DeviceItem:** on an owned scratch, plug a further drive item (for example a motor module)
+  into a SINAMICS control unit and see whether a drive object appears in `DriveObjectContainer.DriveObjects`.
+- [ ] **G-009 editor claim:** check in the editor whether `FOB_RTG1` shows cross-references; Siemens says it does not.
+- [ ] **G-013 language:** compile the owned fixture with an undefined block under a German UI and record whether
+  `CompilerResultMessage.Description` is English; if so, `UnresolvedSymbolRules` works on every UI language.
+- [ ] **G-015 F-block compile:** find the member Siemens means for compiling F-blocks (with safety login) and qualify
+  it on an owned F-CPU scratch.
+- [ ] **Separate support requests:** G-007 (G120C PN motor/encoder read) and G-008 (safety program to the PLCSIM card
+  reader) were asked to be opened as their own requests; attach the call path and a code sample when Siemens opens them.
+
 ## Audit follow-ups (25 November)
 
 A check of the repository, the installed server and CI on 25 November. Fixed the same day, offline tests only: the
@@ -1087,7 +1227,7 @@ scripts/CI clean-up). Nothing here was qualified natively: the changes are cover
 
 ### Open matrix rows by owner
 
-Catalog `0.5.5` (the matrix's `frozenFrom.catalogVersion`, read on 26 November): 90 open cells in 28 `unqualified` rows, each row under its first owner (the matrix summary counts a shared row once per owner, so it also lists X08 with 9, L02 with 3 and L06 with 3); the matrix has 2,105 bound, 72 blocked and 3 descoped cells (the descoped cells were deferred until 25 November). Blocked rows are not listed, the descoped row is under [deferred rows](#deferred-rows). The blocker named is the one the catalog records (availability and limitations). The 29 October runs are in the [verification record](verification/native-reruns-20261029.md). Counted from `docs/plans/release-matrix.v1.json` by script on 26 November, after the [native runs of 26 November](verification/native-runs-20261126.md) bound 25 cells (the rows added from 14 to 20 November had none before); the 10 November reconciliation (catalog `0.4.180`, 28 open cells in 6 rows) is superseded by the rows added since, none of them with catalog evidence.
+Catalog `0.5.5` (the matrix's `frozenFrom.catalogVersion`, read on 26 November): 94 open cells in 29 `unqualified` rows, each row under its first owner (the matrix summary counts a shared row once per owner, so it also lists X08 with 9, L02 with 3 and L06 with 3); the matrix has 2,172 bound, 72 blocked and 3 descoped cells (the descoped cells were deferred until 25 November). Blocked rows are not listed, the descoped row is under [deferred rows](#deferred-rows). The blocker named is the one the catalog records (availability and limitations). The 29 October runs are in the [verification record](verification/native-reruns-20261029.md). Counted from `docs/plans/release-matrix.v1.json` by script on 26 November, after the [native runs of 26 November](verification/native-runs-20261126.md) bound 25 cells (the rows added from 14 to 20 November had none before); the 10 November reconciliation (catalog `0.4.180`, 28 open cells in 6 rows) is superseded by the rows added since, none of them with catalog evidence.
 
 | Owner | Open cells | Rows | Blocker |
 | --- | --- | --- | --- |
@@ -1099,7 +1239,7 @@ Catalog `0.5.5` (the matrix's `frozenFrom.catalogVersion`, read on 26 November):
 | D16 Physical runtime | 3 | `runtime.physical_plc` | Owned physical PLC |
 | L04 Explorer and integration | 3 | `plc_tag_references` | Not natively run yet: generated-source text, compiler message wording and the DB and type exports of a restructured PLC (see the entry below) |
 | L05 Qualification and libraries | 3 | `deployment.vm_qualification` | VMware guest |
-| D10 Drives | 6 | `change.drive_parameter_copy` | Not natively run yet: needs two drive objects of one type (see [ET 200SP-hosted drives](#field-findings-from-et-200sp-hosted-drives-1-december)) |
+| D10 Drives | 10 | `change.drive_parameter_copy`, `drive.parameter_import` | `change.drive_parameter_copy`: not natively run yet, needs two drive objects of one type (see [ET 200SP-hosted drives](#field-findings-from-et-200sp-hosted-drives-1-december)); `drive.parameter_import`: genuine TIA Portal and STARTER exports supplied by a maintainer (see [drive parameter export import](#drive-parameter-export-import-8-december-359)) |
 | X02 Libraries | 3 | `library_locate` | Not natively run yet |
 | X10 Hardware | 3 | `hardware_service_probe` | Not natively run yet: a discovery aid for the MICRO-DRIVE modules of G-017 (see [ET 200SP-hosted drives](#field-findings-from-et-200sp-hosted-drives-1-december)) |
 | D14 Safety | 9 | `safety_review`, `change.safety_fio_status_block_generate` | Not natively run yet: needs an owned F-CPU fixture with F-modules, a standard module and a drive with PROFIsafe telegram 30 (see [safety program review](#safety-program-review-and-f-io-addresses-1-december)) |
@@ -1245,7 +1385,7 @@ No row is `deferred` any more. The last `not_implemented` row, `drives.engineeri
 - [x] `technology.version_profiles` (D13): verified on 31 October (`local.technology.version_profiles.20261031`, 74/74 steps). V21 exposes no CPU-specific technology type/version catalog, so 45 create-and-refuse cells on CPU 1511-1 PN V4.1, CPU 1511C-1 PN V2.6 and CPU 1214C V4.7 are in `contracts/technology-version-profiles.v1.json`, and `change.to_create` admits or refuses by them (an unprofiled pair needs `unprofiledAcknowledged`). Finding: without compile, a PLC's first motion object leaves `MC_Servo` inconsistent, so `change_apply` failed after the create with `FingerprintUnavailable` and `change_restore` could not recover in place; since 1 November `change_apply` refuses it with `compile=false` (`CompileRequired`, nothing written; rechecked natively with the probe's compiled motion cells, `local.technology.first-motion.20261101`).
 - [x] `safety.logic_changes` (D14): closed as `unavailable_target` on 1 November (ledger D14). PLCSIM boundary recorded (`local.safety.logic_plcsim_boundary.20261101`, [record](verification/safety-logic-plcsim-20261101.md)). Changed F-logic imports through `safety_import_xml` and compiles with the safety program, and PLCSIM V8 creates an owned CPU1511F instance, but V21's offline `DownloadProvider` refuses to load the safety program into the PLCSIM memory card ("Load safety program to device"), so F-CPU RUN, F-logic behavior and F-I/O injection were not reached. The online route (`simulation_download_online`) refuses at prepare without a card from this PLC; the SafetyProgram confirmation would follow (refused by policy) but was not reached natively.
 - [x] `safety.hardware` (D14): verified on 31 October (`local.safety.fparameter_discovery.20261031`, 58/58 steps; `change.safety_fparameter_set` requalified in `local.safety_changes.allowlist.20261031`, 67/67): 77 F-parameters over seven ET 200SP and ET 200MP F-module types form the allowlist `contracts/safety-fparameter-allowlist.v1.json`, and `safety_fparameter_set` writes only those. Not qualified: `Failsafe_FMonitoringtime` after its manual assignment and the ET 200MP F-DI's `Failsafe_SuppliedChannels_*`.
-- [x] `drives.engineering` (D10): out of 1.0 scope (decision of 25 November; ledger disposition, matrix class `descoped`), because online access, download/upload, activation, security and safety need a physical drive (B05). The verified drive rows stay verified; the rest of this item is post-1.0 work. Mixed: `drive_observe`, `drive_parameter_set` and `drive_telegram_set` are verified on a G120C PN whose drive object is addressed by container index (`local.drives.index.20261101`, `local.drives.index-status.20261101`, [record](verification/drives-index-20261101.md)). Telegram channel resizes and the additional telegram's insert and erase passed on 7 November (`local.drives.telegram-resize.20261107`, [record](verification/drives-telegram-resize-20261107.md)); Startdrive refuses a torque telegram on the G120C, and PKW has no Openness setter. A motion TO now connects to a drive telegram through Startdrive's `Connect(Telegram)`: a real `TO_SpeedAxis` actor on the G120C main telegram, with replacement, passed on 8 November (`local.technology.drive_telegram.20261108`, [record](verification/drive-telegram-connect-20261108.md)); V21 refuses torque on telegram 1. Drive devices are created through `hardware_add` (`local.hardware_changes.drive.20261107`); Startdrive V21 has no member that creates drive objects. Motor projection passed on 8 November: change kind `drive_motor_configure` projected a nameplate into a G220's motor data set with readback and checkpoint restore (`local.drives.motor-configure.20261108`, [record](verification/drive-motor-configure-20261108.md)); the G220 refuses `SetMotorType` (its motor is a plugged item) and a G120C exposes no readable projection. Encoder projection is a V21 boundary on the G220: a fresh G220 reads no encoder configuration, and Startdrive refuses `SetEncoder` for HTL, terminal, D-Sub and SSI encoders with the same "use PlugNew" answer as `SetMotorType`; each attempt was restored from its checkpoint (`local.drives.encoder-boundary.20261108`, [record](verification/drive-motor-configure-20261108.md#encoder-projection)). No encoder change kind is offered. DRIVE-CLiQ appears in the Startdrive V21 public API only as motor and encoder type values; no member reads or wires its topology (8 November check), so it is a V21 boundary unless a later SDK adds one. Online access, download/upload, activation, security and safety need a physical drive (B05). Openness gap register: Startdrive has no drive-object creation (G-005), no PKW setter (G-006) and no readable G120C motor projection (G-007). Deliberately not registered, because they lack evidence of an API gap: (1) `SetMotorType`/`SetEncoder` on a G220 answer "use PlugNew to create the motor first", and the PlugNew route of the motor and encoder items is still untried; (2) DRIVE-CLiQ topology: the 8 November check found no member in `MC.Drives`, but Siemens documents wiring through `NetworkPort.ConnectToPort` ([plan](plans/expansion-plans/startdrive.md)), which has not been tried on a drive; (3) the torque telegram 750 refusal on the G120C and torque on telegram 1 of a TO are Startdrive refusals of that product, with no evidence of a missing member. Try (1) and (2) natively; register them only if the documented route fails.
+- [x] `drives.engineering` (D10): out of 1.0 scope (decision of 25 November; ledger disposition, matrix class `descoped`), because online access, download/upload, activation, security and safety need a physical drive (B05). The verified drive rows stay verified; the rest of this item is post-1.0 work. Mixed: `drive_observe`, `drive_parameter_set` and `drive_telegram_set` are verified on a G120C PN whose drive object is addressed by container index (`local.drives.index.20261101`, `local.drives.index-status.20261101`, [record](verification/drives-index-20261101.md)). Telegram channel resizes and the additional telegram's insert and erase passed on 7 November (`local.drives.telegram-resize.20261107`, [record](verification/drives-telegram-resize-20261107.md)); Startdrive refuses a torque telegram on the G120C, and PKW has no Openness setter. A motion TO now connects to a drive telegram through Startdrive's `Connect(Telegram)`: a real `TO_SpeedAxis` actor on the G120C main telegram, with replacement, passed on 8 November (`local.technology.drive_telegram.20261108`, [record](verification/drive-telegram-connect-20261108.md)); V21 refuses torque on telegram 1. BICO interconnections, constants and disconnections are written by change kind `drive_parameter_connect` (#367), natively qualified on 9 December on two G120C PN and a G220 (`local.drives.bico.20261208`, [record](verification/drive-bico-20261208.md)); Startdrive refuses a source on another device, and a connection between two drive objects of one device is unqualified because no fixture drive has two (G-005). Drive devices are created through `hardware_add` (`local.hardware_changes.drive.20261107`); Startdrive V21 has no member that creates drive objects. Motor projection passed on 8 November: change kind `drive_motor_configure` projected a nameplate into a G220's motor data set with readback and checkpoint restore (`local.drives.motor-configure.20261108`, [record](verification/drive-motor-configure-20261108.md)); the G220 refuses `SetMotorType` (its motor is a plugged item) and a G120C exposes no readable projection. Encoder projection is a V21 boundary on the G220: a fresh G220 reads no encoder configuration, and Startdrive refuses `SetEncoder` for HTL, terminal, D-Sub and SSI encoders with the same "use PlugNew" answer as `SetMotorType`; each attempt was restored from its checkpoint (`local.drives.encoder-boundary.20261108`, [record](verification/drive-motor-configure-20261108.md#encoder-projection)). No encoder change kind is offered. DRIVE-CLiQ appears in the Startdrive V21 public API only as motor and encoder type values; no member reads or wires its topology (8 November check), so it is a V21 boundary unless a later SDK adds one. Online access, download/upload, activation, security and safety need a physical drive (B05). Openness gap register: Startdrive has no drive-object creation (G-005), no PKW setter (G-006) and no readable G120C motor projection (G-007). Deliberately not registered, because they lack evidence of an API gap: (1) `SetMotorType`/`SetEncoder` on a G220 answer "use PlugNew to create the motor first", and the PlugNew route of the motor and encoder items is still untried; (2) DRIVE-CLiQ topology: the 8 November check found no member in `MC.Drives`, but Siemens documents wiring through `NetworkPort.ConnectToPort` ([plan](plans/expansion-plans/startdrive.md)), which has not been tried on a drive; (3) the torque telegram 750 refusal on the G120C and torque on telegram 1 of a TO are Startdrive refusals of that product, with no evidence of a missing member. Try (1) and (2) natively; register them only if the documented route fails.
 - [x] `tia.multiversion` (X12): limited since 9 November (`local.tia.v19-adapter.20261109`, [record](verification/tia-v19-adapter-20261109.md)). The read-only V19 adapter (`TiaMcp.Openness.V19`, Host `--tia-version 19`, [reference](reference/tia-v19-adapter.md)) passed natively on the maintainer's second workstation (LT-PRG2024-03): discover, attach, start, project_open (.ap19), inventory, software_inspect and native-XML reads of every seeded object, with refusals and V19 Portal exits. Each other version stays an external prerequisite (B11), not a V21 boundary, and is named in the feature's limitations instead of a cell: V15.1 has an executable but no SDK at the checked location, V17 directory presence alone proves nothing, V18 and V20 are not installed here, and PCNico has no V19. A V19 change route and bundling the V19 worker are not part of the adapter.
 
 ### Work outside the matrix

@@ -43,7 +43,12 @@ namespace TiaMcp.Openness.V21
             // An F-block is never changed by a batch: safetyAcknowledged beside items (or inside an item, BatchIndex) refuses here.
             if (Array.IndexOf(SafetyEditRules.Kinds, change.Kind) >= 0) SafetyEditRules.Requested(change.Kind, change.Payload, change.BatchIndex != null);
             // hardware_port_connect handles its own items (a cabling list, PnTopologyRules): the shared batch takes one software scope.
-            if (change.Kind != "hardware_port_connect" && ChangeBatchRules.IsBatch(change.Kind, change.Payload)) return PrepareChangeBatch(change, project);
+            // The drive activation kinds (DriveActivationRules) and drive_parameter_connect (BICO rows) preflight their own items
+            // before the first write, so they never take the shared batch.
+            if (change.Kind != "hardware_port_connect" && change.Kind != DriveActivationRules.ActivationKind && change.Kind != DriveActivationRules.FunctionKind
+                && change.Kind != "drive_parameter_connect"
+                && change.Kind != DriveSafetyChecksumRules.Kind // preflights its own items (DriveSafetyChecksumRules)
+                && ChangeBatchRules.IsBatch(change.Kind, change.Payload)) return PrepareChangeBatch(change, project);
             var payload = change.Payload;
             var preview = new JObject { ["effects"] = new JArray(), ["warnings"] = new JArray() };
             var effects = (JArray)preview["effects"];
@@ -190,6 +195,9 @@ namespace TiaMcp.Openness.V21
                 case "hardware_add":
                     PrepareHardwareAdd(project, payload, effects);
                     break;
+                case "hardware_copy_device":
+                    PrepareDeviceCopy(change, project, preview);
+                    break;
                 case "hardware_address_set":
                     PrepareHardwareAddress(change, project, preview);
                     break;
@@ -295,6 +303,9 @@ namespace TiaMcp.Openness.V21
                 case "to_child_create":
                     PrepareTechnologyChildCreate(change, effects);
                     break;
+                case "to_copy":
+                    PrepareTechnologyCopy(change, preview, effects);
+                    break;
                 case "to_parameters":
                 case "to_delete":
                 case "to_connect":
@@ -327,6 +338,13 @@ namespace TiaMcp.Openness.V21
                         effects.Add(new JObject { ["hardwarePath"] = target["hardwarePath"].DeepClone(), [DriveObjectRules.Handle(target)] = target[DriveObjectRules.Handle(target)].DeepClone(), ["action"] = change.Kind });
                     ((JArray)preview["warnings"]).Add("Copies the listed p-parameters from the source drive object to every target whose value differs (rows with status write). Startdrive may recalculate dependent parameters; apply reads every written row back and records, per target, every other parameter whose value changed (readbacks role drive-parameter-copy-side-effects). It does not run the motor identification or the controller calculation (Openness gap G-014). Offline project only: no online write, download or RAM-to-ROM.");
                     break;
+                case "drive_parameter_connect":
+                    preview["parameterConnections"] = Startdrive(() => DriveParameterConnect(change, project, false));
+                    foreach (var key in ((JArray)preview["parameterConnections"]["rows"]).OfType<JObject>().Where(row => row.Value<string>("status") == "write")
+                        .Select(row => (JObject)row["target"]).GroupBy(target => target.Value<string>("hardwarePath") + "#" + DriveObjectRules.Handle(target) + target[DriveObjectRules.Handle(target)]).Select(group => group.First()))
+                        effects.Add(new JObject { ["hardwarePath"] = key["hardwarePath"].DeepClone(), [DriveObjectRules.Handle(key)] = key[DriveObjectRules.Handle(key)].DeepClone(), ["action"] = change.Kind });
+                    ((JArray)preview["warnings"]).Add("Connects, sets or removes BICO interconnections on offline drive objects (rows with status write). Every row was checked before the first write; apply checks them again, writes, reads every target back by reference identity and records every other parameter whose value changed (readbacks role drive-parameter-connect-side-effects). Startdrive may recalculate dependent parameters; no dependency graph is modeled. Safety parameters and interconnections are refused. Offline project only: no online write, download or RAM-to-ROM.");
+                    break;
                 case "drive_motor_configure":
                     preview["motorChange"] = Startdrive(() => DriveMotorConfigure(change, project, false));
                     effects.Add(new JObject { ["hardwarePath"] = payload["hardwarePath"].DeepClone(), [DriveObjectRules.Handle(payload)] = payload[DriveObjectRules.Handle(payload)].DeepClone(),
@@ -338,6 +356,13 @@ namespace TiaMcp.Openness.V21
                     effects.Add(new JObject { ["hardwarePath"] = payload["hardwarePath"].DeepClone(), [DriveObjectRules.Handle(payload)] = payload[DriveObjectRules.Handle(payload)].DeepClone(),
                         ["operation"] = payload["operation"].DeepClone(), ["telegramType"] = payload["telegramType"].DeepClone(), ["action"] = change.Kind });
                     ((JArray)preview["warnings"]).Add("The telegram change moves PLC-side I/O addresses. Apply reads back every telegram row of the drive object and reports the address shift; a collateral telegram change or an address overlap fails after the write and requires checkpoint recovery. Technology-object connections, PLC tags and program references to the telegram are not rebound; the mandatory device compile validates the configuration. Offline project only: no download.");
+                    break;
+                case "drive_activation_set":
+                case "drive_function_in_use_set":
+                    PrepareDriveActivationKind(change, project, preview);
+                    break;
+                case "drive_safety_checksum_recalculate":
+                    PrepareDriveSafetyChecksum(change, project, preview);
                     break;
                 case "certificate_create":
                 case "certificate_import":
@@ -685,6 +710,8 @@ namespace TiaMcp.Openness.V21
         private void PrepareTechnologyEdit(EngineeringChange change, Project project, JObject payload, JObject preview, JArray effects)
         {
             var plc = SelectPlc(change.Selector);
+            // to_connect's connections: [...] form names an object per row (OpennessSession.TechnologyConnectionSet.cs).
+            if (change.Kind == "to_connect" && TechnologyConnectionRules.IsArray(payload)) { PrepareTechnologyConnectionRows(change, project, plc, preview, effects); return; }
             var entry = BindTechnologySelection(plc.Software.TechnologicalObjectGroup, plc.Path + "/technology", payload);
             var technology = entry.Item;
             change.TechnologyPath = entry.Path;

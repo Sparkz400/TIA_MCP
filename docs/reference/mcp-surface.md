@@ -8,7 +8,7 @@ notifications and its version. The tools themselves are listed by `feature_catal
 ## Tool groups (`--toolsets`)
 
 Every tool belongs to one group. Without `--toolsets` the Host advertises the `base` and `core`
-groups only. All groups, 312 tools on a default Host (the catalog has 339; the rest need a Host option such as `--physical-plc-online`), make the `tools/list` reply about 250 KB
+groups only. All groups, 313 tools on a default Host (the catalog has 340; the rest need a Host option such as `--physical-plc-online`), make the `tools/list` reply about 250 KB
 (about 700 KB before the 0.9.0 redesign, when large [output schemas](#titles-and-output-schemas) were inline), and
 every advertised tool costs model context (many MCP clients also limit the number of tools per server or
 per request). Start the Host with `--toolsets`
@@ -20,14 +20,14 @@ to name the groups a task needs, or `--toolsets all` for every tool:
 
 The value is a comma-separated list of group names, or `all`; the default is `core`. Unknown names stop
 the Host at startup with the list of valid groups. Hidden tools cannot be called, and the server
-instructions tell the client which groups are advertised. The `base` tools (`feature_catalog`, `host_build_identity`,
+instructions tell the client which groups are advertised. The `base` tools (`feature_catalog`, `host_build_identity`, `openness_installations`,
 the `artifact_*` upload and download tools and the `review_*` retained-record tools) are always advertised, and `qualification_*`
 tools stay governed by their own qualification flags. A bundled installation passes the same
 value with `New-McpConfiguration.ps1 -Toolsets core,simulation` (or `Start-TiaMcp.ps1 -Toolsets`).
 
 | Group | Tools |
 | --- | --- |
-| `core` | Sessions and projects (`tia_*`, `project_*` except the two groups below), `target_capabilities`, `object_resolve`, the `change_*` workflow, `engineering_*`, block, type, tag-table, hardware, technology-object and cross-reference reads, `plc_compare`, `plc_document_inventory`, `plc_loadable_generate`, `plc_alarm_inspect`, `fixture_sources`, and the native reads `safety_inspect`, `safety_review`, `access_inspect`, `connection_inspect`, `web_inspect`, `certificate_inspect` and `drive_observe` |
+| `core` | Sessions and projects (`tia_*`, `project_*` except the two groups below), `routine_run` and `routine_status`, `target_capabilities`, `object_resolve`, `object_schema`, `object_service_probe`, `valid_types`, the `change_*` workflow, `engineering_*`, block, type, tag-table, hardware, technology-object and cross-reference reads, `plc_compare`, `plc_document_inventory`, `plc_loadable_generate`, `plc_alarm_inspect`, `fixture_sources`, and the native reads `safety_inspect`, `safety_review`, `access_inspect`, `connection_inspect`, `web_inspect`, `certificate_inspect` and `drive_observe` |
 | `explorer` | `project_model*` explorer snapshots and `project_snapshot_*` saved reviews |
 | `simulation` | `sim_*`, `simulation_*`, `plc_online_compare`, `plc_station_upload`, `db_snapshot_*` |
 | `runtime` | `runtime_*` OPC UA, web and capture sessions, `device_*` network inventory |
@@ -41,7 +41,7 @@ value with `New-McpConfiguration.ps1 -Toolsets core,simulation` (or `Start-TiaMc
 | `vci` | `vci_*` |
 | `cax` | `automationml_*`, `cax_export` |
 | `graph` | `graph_*` |
-| `base` (always) | `feature_catalog`, `host_build_identity`, `artifact_*`, and `review_list`, `review_reopen`, `review_page`, `review_artifact_read` for the retained records of the `automationml`, `composite_engineering`, `graph`, `opcua`, `runtime_handoff`, `translation` and `vci` workflows |
+| `base` (always) | `feature_catalog`, `host_build_identity`, `openness_installations`, `artifact_*`, and `review_list`, `review_reopen`, `review_page`, `review_artifact_read` for the retained records of the `automationml`, `composite_engineering`, `graph`, `opcua`, `runtime_handoff`, `translation` and `vci` workflows |
 | `physical` | `plc_physical_*`: route listing, online compare, station upload and download to a real PLC. Registered only when the Host runs with `--physical-plc-online` |
 | `reviews` | Supplied-evidence reviews and the other inspections: `access_*`, `addin_*`, `composite_*`, `connection_*`, `drive_*`, `multiuser_*`, `public_certificate_*`, `certificate_*`, `safety_*`, `software_unit_*`, `technology_profile_*`, `teamcenter_*`, `web_*` |
 
@@ -54,7 +54,7 @@ These groups still contain a few native tools, such as `opcua_engineering_export
 `testsuite_style_job_execute_next`, `testsuite_style_job_recover` and `testsuite_style_job_reconcile`
 are in no selectable group: they refuse every call until a Test Suite style profile is qualified, so no
 `--toolsets` value advertises them. A Host started with `--enable-safety-changes` admits the safety writes
-(`change_prepare` kinds `safety_import_xml`, `safety_fparameter_set`, `safety_drive_tags`, `safety_fio_status_block_generate`, and any
+(`change_prepare` kinds `safety_import_xml`, `safety_fparameter_set`, `safety_drive_tags`, `safety_fio_status_block_generate`, `drive_safety_checksum_recalculate`, and any
 payload that carries `safetyAcknowledged`: a safety tag rename or address change, an F-module address change and the F-block changes of the block kinds);
 without it they are refused with `SafetyChangesDisabled`.
 
