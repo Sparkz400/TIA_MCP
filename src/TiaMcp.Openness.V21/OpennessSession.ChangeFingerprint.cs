@@ -260,6 +260,7 @@ namespace TiaMcp.Openness.V21
             if (change.Kind == "drive_activation_set" || change.Kind == "drive_function_in_use_set") snapshot["driveActivation"] = DriveActivationKindFingerprint(change, project);
             if (change.Kind == "drive_parameter_connect") snapshot["driveParameterConnect"] = Startdrive(() => DriveParameterConnectFingerprint(change, project));
             if (change.Kind == DriveSafetyChecksumRules.Kind) snapshot["driveSafetyChecksum"] = DriveSafetyChecksumKindFingerprint(change, project);
+            if (change.Kind == DeviceGenerationRules.Kind) snapshot["deviceGeneration"] = DeviceGenerationKindFingerprint(change, project);
             if (change.Kind == "drive_telegram_set") snapshot["driveTelegrams"] = Startdrive(() => DriveTelegramFingerprint(change, project));
             // to_copy: the source tree's connections, every DB number in use and the holders of the copy names (TechnologyCopy.cs).
             if (change.Kind == "to_copy") snapshot["technologyCopy"] = TechnologyCopyFingerprint(change);
