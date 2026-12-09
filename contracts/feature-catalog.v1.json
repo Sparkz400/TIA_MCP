@@ -11544,6 +11544,59 @@
       ]
     },
     {
+      "featureId": "change.drive_replace_from_reference",
+      "domain": "drives",
+      "title": "Replace drives from a reference drive while each target keeps its identity (names, network, telegram addresses, port topology)",
+      "mcpTools": [
+        "change_prepare",
+        "change_apply",
+        "change_status",
+        "change_restore"
+      ],
+      "changeKind": "drive_replace_from_reference",
+      "api": {
+        "status": "available",
+        "reasons": [
+          "V21 Openness (Siemens.Engineering.Base): MasterCopyComposition.Create(IMasterCopySource), DeviceComposition.CreateFrom(MasterCopy), MasterCopy.Delete(), Device.Delete(); HardwareObject.Name; NetworkInterface.Nodes, IoConnectors and Ports with Node.ConnectToSubnet, IoConnector.ConnectToIoSystem, NetworkPort.ConnectedPorts/ConnectToPort/DisconnectFromPort; node and IO connector attributes (Address, PnDeviceName, PnDeviceNameAutoGeneration, PnDeviceNumber, ...) through GetAttributeInfos/GetAttribute/SetAttribute when declared readable and writable; Address.StartAddress.",
+          "V21 Startdrive Openness (Siemens.Engineering.Startdrive): DriveObject.Telegrams (TelegramComposition CanInsert*/Insert*/EraseTelegram), Telegram.TelegramNumber, CanChangeTelegram, CanChangeSize/ChangeSize, GetSizeInBytes and Addresses; Failsafe_FDestinationAddress on a safety telegram only when declared readable and writable."
+        ]
+      },
+      "implementation": {
+        "status": "partial",
+        "limitations": [
+          "Not yet natively qualified.",
+          "Same project only. The reference and 1..64 targets are exact device paths without PLC software, each with one head module; targets of another head-module type refuse (ReplaceTargetMismatch) unless allowDifferentHeadModule, which the preview marks. acknowledgeReplace: true is required; the preview names every deleted and recreated target, its restored and notRestored identity items and its affected addresses with the PLC tags on them.",
+          "Identity restored per target: device and head-module names, subnet, IO system of the first IO connector, node attributes (IP protocol, address, mask, router, PROFINET device name and its generation mode), PnDeviceNumber, telegram set and start addresses (telegrams: target; telegrams: reference takes the reference's set and needs acceptAddressChange and acknowledgedTags for changed ranges), port partners, and the PROFIsafe destination address where the safety telegram declares it readable and writable. An item the recreated device does not expose as writable is listed as notRestored and never written; hardware identifiers (system constants) are assigned by TIA Portal to the recreated items.",
+          "Every refusal runs before the first deletion: another head-module type, a structure the template cannot take (another interface position, drive item or drive object count), telegram differences without a public operation (repeated telegram types, a different safety telegram), address overlaps (AddressConflict), unaccepted address changes or tags, technology objects connected to a target (TechnologyObjectConnected), a device assigned through a second IO connector, and safety hardware without safetyAcknowledged (Host --enable-safety-changes).",
+          "Apply plans again (PreviewStale on any difference), creates one temporary project-library master copy of the reference and per target deletes, recreates (DeviceComposition.CreateFrom), restores and reads back the identity before the next target; the master copy is deleted in every case. A failure stops with DriveReplaceIncomplete listing every target as replaced, failed (with its stage) or skipped; change_restore returns to the checkpoint. compareParameters are read back equal to the reference's. PLC tags and program references are reported, never changed; compile=true compiles every device with a compiler service (Startdrive drives are listed under notCompiled)."
+        ]
+      },
+      "qualification": {
+        "status": "unverified",
+        "evidenceIds": []
+      },
+      "availability": {
+        "status": "conditional",
+        "reasons": [
+          "Requires TIA V21 Openness and SINAMICS Startdrive V21 installed with its hardware catalog; without Startdrive the telegram items are notRestored."
+        ]
+      },
+      "prerequisites": [
+        "TIA V21 and authorized Windows user for native operations",
+        "SINAMICS Startdrive V21 installed with its Openness assembly",
+        "A reference drive configured as the targets should be; the targets on their subnet and IO system",
+        "A verified recovery checkpoint; compile=true to save"
+      ],
+      "acceptanceCriteria": [
+        "AC-identity",
+        "AC-preserve",
+        "AC-preview",
+        "AC-native",
+        "AC-recovery",
+        "AC-evidence"
+      ]
+    },
+    {
       "featureId": "change.hardware_plug",
       "domain": "hardware",
       "title": "Plug a catalog-selected module into a valid slot",

@@ -451,6 +451,28 @@
       "description": "Requires Startdrive. Writes 1..200 scalar parameters on one offline drive object; each `expected` must equal the value object `drive_observe` reports. BICO, Safety Integrated and commissioning/reset/identification parameters are refused; listed parameters are read back, dependent recalculation is not. See [drives](drives.md).",
       "source": "docs/guides/engineering-workflows.md#supported-payloads"
     },
+    "drive_replace_from_reference": {
+      "featureId": "change.drive_replace_from_reference",
+      "title": "Replace drives from a reference drive while each target keeps its identity (names, network, telegram addresses, port topology)",
+      "qualification": "unverified",
+      "documented": true,
+      "payload": "`referenceHardwarePath`, `targetHardwarePaths` (1..64 exact device paths), `acknowledgeReplace: true`, optional `allowDifferentHeadModule`, `telegrams` (`target` or `reference`), `acceptAddressChange`, `acknowledgedTags`, `compareParameters`, `safetyAcknowledged`",
+      "fields": [
+        "referenceHardwarePath",
+        "targetHardwarePaths",
+        "acknowledgeReplace",
+        "allowDifferentHeadModule",
+        "telegrams",
+        "target",
+        "reference",
+        "acceptAddressChange",
+        "acknowledgedTags",
+        "compareParameters",
+        "safetyAcknowledged"
+      ],
+      "description": "Deletes each target and recreates it from one temporary project-library master copy of the reference, then restores the target's identity and reads it back before the next target; the master copy is deleted on success and on failure. Requires `compile=true`. Every refusal happens before the first deletion. A failure after it stops with `DriveReplaceIncomplete` listing each target as replaced, failed or skipped; restore the checkpoint. See [replace drives](drives.md#replace-drives-from-a-reference-drive_replace_from_reference).",
+      "source": "docs/guides/drives.md#replace-drives-from-a-reference-drive_replace_from_reference"
+    },
     "drive_safety_checksum_recalculate": {
       "featureId": "change.drive_safety_checksum_recalculate",
       "title": "Recalculate the offline Safety Integrated checksums of drive objects (recalculation only, not commissioning or acceptance)",

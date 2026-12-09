@@ -555,6 +555,73 @@ qualification build of the worker). One G220 (V6.6) copy onto the subnet and IO 
 One S210 (V6.4) copy onto the IO system failed the compile and was restored: its drive control
 runs in isochronous mode, which needs an isochronous cycle OB (such as MC-Servo) in the CPU, so
 copy an S210 onto the subnet only, or provide that OB first. Other families are not exercised.
+
+## Replace drives from a reference: `drive_replace_from_reference`
+
+A prepared change that gives 1..64 existing drives the configuration of one reference drive
+(its parameters, drive objects and functions, as configured) while each target keeps what
+tells it apart: device and head-module names, subnet, IO system, IP address and PROFINET
+device name, device number, telegram start addresses, port partners and, where exposed, the
+PROFIsafe destination address. This is the "update from a reference" step of a drive
+template workflow: configure one drive, then roll it out to the drives built from it. It
+deletes every target and recreates it, so it needs `acknowledgeReplace: true`
+(`ReplaceNotAcknowledged` otherwise).
+
+```json
+{ "referenceHardwarePath": "/projects/P/devices/Drive_Ref",
+  "targetHardwarePaths": ["/projects/P/devices/Drive_1", "/projects/P/devices/Drive_2"],
+  "acknowledgeReplace": true, "compareParameters": ["p1082[0]"] }
+```
+
+| Kind | Payload | Effect |
+| --- | --- | --- |
+| `drive_replace_from_reference` | `referenceHardwarePath`, `targetHardwarePaths` (1..64 exact device paths), `acknowledgeReplace: true`, optional `allowDifferentHeadModule`, `telegrams` (`target` or `reference`), `acceptAddressChange`, `acknowledgedTags`, `compareParameters`, `safetyAcknowledged` | Deletes each target and recreates it from one temporary project-library master copy of the reference, then restores the target's identity and reads it back before the next target; the master copy is deleted on success and on failure. Requires `compile=true`. Every refusal happens before the first deletion. A failure after it stops with `DriveReplaceIncomplete` listing each target as replaced, failed or skipped; restore the checkpoint. See [replace drives](drives.md#replace-drives-from-a-reference-drive_replace_from_reference). |
+
+- **What is restored.** Prepare captures the identity of the reference and every target
+  (the reusable device identity helper, `DeviceIdentityRules`). Per target the preview
+  (`preview.driveReplace.targets[]`) lists `delete`, `recreateFrom`, `renameTo`, every
+  `restore` item with the value it will have, and every `notRestored` item with the reason.
+  An item is restored only when the recreated device declares it readable and writable
+  (exact attribute name); otherwise it is `notRestored` and never written. Hardware
+  identifiers are assigned anew by TIA Portal, so the system constants of the targets can
+  change; check programs that use them.
+- **Telegrams.** `telegrams: "target"` (default) keeps each drive's telegram set and start
+  addresses, so the PLC interface stays as it was: apply erases, renumbers, inserts and
+  resizes telegrams with Startdrive's own checks (checked on the reference at prepare) and
+  then writes the start addresses back. `telegrams: "reference"` gives every target the
+  reference's telegram set, with the target's start address where the same telegram and
+  direction exist; ranges that move, resize, appear or disappear refuse with
+  `AddressChangeNotAccepted` unless `acceptAddressChange: true`, and PLC tags on those ranges
+  with `AddressReferenced` unless `acknowledgedTags` lists exactly them. Tags are reported in
+  `affectedAddresses.referencedTags`, never changed. A safety telegram must be identical on
+  reference and target; repeated telegram types refuse.
+- **Refused before any deletion.** A target of another head-module type
+  (`ReplaceTargetMismatch`, unless `allowDifferentHeadModule`, which the preview marks), a
+  device with PLC software (`SoftwareBearingHardware`), a structure the reference cannot take
+  (`IdentityStructureMismatch`: another interface position or type, other drive item or drive
+  object counts), planned ranges overlapping other configured I/O (`AddressConflict`, before
+  the address decision), technology objects connected to a target
+  (`TechnologyObjectConnected`: disconnect, replace, connect again), a target assigned through
+  a second IO connector, and safety hardware without `safetyAcknowledged` (`SafetyBoundary`;
+  the Host admits `safetyAcknowledged` only with `--enable-safety-changes`). A PROFIsafe
+  destination address that cannot be restored refuses as well.
+- **Apply.** It plans again and refuses any difference from the preview (`PreviewStale`),
+  then works through the targets in order: delete, `DeviceComposition.CreateFrom`, rename
+  (through a transient unique name), subnet, IO system, node attributes, device number,
+  telegram operations, start addresses, PROFIsafe destination, port partners, readback. The
+  readback (role `drive-replace-readback`) lists per target the restore rows, the compared
+  identity (`restored`, `notRestored`, `mismatches`), the `device_inventory` rows, the
+  reference unchanged, the master copy cleanup and `compareParameters` equal to the
+  reference's. The configured-hardware preservation keeps every other row and every port
+  link of the targets.
+- **Not done.** No download, commissioning, safety acceptance or checksum recalculation; a
+  recreated safety drive needs its checksums recalculated and accepted
+  (`drive_safety_checksum_recalculate`, then the acceptance test). Related steps:
+  `hardware_copy_device` creates new drives, `drive_parameter_copy` copies parameter values
+  between existing drives, and a generation or firmware change reuses the identity helper.
+
+Not yet natively qualified.
+
 ## Connect BICO interconnections: `drive_parameter_connect`
 
 A prepared change that writes BICO (BiCo) interconnections on offline drive objects: it connects a target

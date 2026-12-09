@@ -303,6 +303,9 @@ namespace TiaMcp.Openness.V21
                 case "drive_safety_checksum_recalculate":
                     ApplyDriveSafetyChecksum(change, project);
                     break;
+                case "drive_replace_from_reference":
+                    change.Readbacks.Add(new JObject { ["role"] = "drive-replace-readback", ["replace"] = ApplyDriveReplace(change, project) });
+                    break;
                 case "db_snapshot_create":
                 case "db_snapshot_load_actual":
                     ApplyDbSnapshotChange(change);
