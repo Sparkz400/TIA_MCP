@@ -42,6 +42,14 @@ CASES = [
     ("to_connect", {"name": "Axis_1", "role": "sensor", "hardwarePath": "x"}, False),
     ("to_connect", {"name": "Axis_1", "role": "sensor", "sensorIndex": 0, "hardwarePath": "x", "telegramType": "MainTelegram"}, True),
     ("to_connect", {"name": "Axis_1", "role": "actor", "hardwarePath": "x", "telegramType": "Main"}, False),
+    # Connection sets (TechnologyConnectionRules.cs, #361): 1..16 rows, strict rows, encoder options on sensor/encoder slots.
+    ("to_connect", {"name": "Axis_1", "role": "sensor", "sensorIndex": 1, "sensorActivation": False}, True),
+    ("to_connect", {"name": "Axis_1", "role": "sensor", "sensorIndex": 1, "sensorChannel": 3}, False),
+    ("to_connect", {"name": "Axis_1", "role": "actor", "hardwarePath": "x", "telegramType": "MainTelegram", "replaceConnected": True}, True),
+    ("to_connect", {"connections": [{"technologyPath": "/p/technology/A", "role": "actor", "tagName": "T"}, {"name": "B", "role": "sensor", "sensorIndex": 0, "tagName": "U"}]}, True),
+    ("to_connect", {"connections": []}, False),
+    ("to_connect", {"name": "A", "connections": [{"role": "actor", "tagName": "T", "compile": True}]}, False),
+    ("to_connect", {"name": "A", "role": "actor", "connections": [{"role": "actor", "tagName": "T"}]}, False),
     # Technology-object copies (TechnologyCopyRules.ValidatePayload): 1..32 named copies, numbers 1..59999, no unknown field.
     ("to_copy", {"technologyPath": "/p/technology/Axis_1", "copies": [{"name": "Axis_2", "number": 301}, {"name": "Axis_3"}]}, True),
     ("to_copy", {"name": "Axis_1", "copies": [{"name": "Axis_2"}], "targetGroupPath": "/p/technology/groups/Line", "createTargetGroup": True}, True),

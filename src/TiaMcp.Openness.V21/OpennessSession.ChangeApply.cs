@@ -471,6 +471,7 @@ namespace TiaMcp.Openness.V21
         private void CaptureTechnologyEvidence(EngineeringChange change)
         {
             if (!new[] { "to_create", "to_parameters", "to_connect", "to_disconnect", "to_child_create" }.Contains(change.Kind)) return;
+            if (change.Kind == "to_connect" && TechnologyConnectionRules.IsArray(change.Payload)) { CaptureTechnologyConnectionEvidence(change); return; }
             // A batch reads every item's object back; the parent's payload holds only items.
             if (change.BatchMembers != null)
             {

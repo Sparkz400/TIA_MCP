@@ -275,6 +275,7 @@ internal static class ToolTitles
         ["technology_profile_review_page"] = "Reopen technology profile evidence",
         ["technology_profile_review"] = "Review technology object profiles",
         ["technology_read"] = "Read a technology object",
+        ["technology_connection_catalog"] = "Map drive and technology-object connections",
         ["testsuite_application_inventory"] = "List Test Suite application tests",
         ["testsuite_application_plan_prepare"] = "Prepare a Test Suite application plan",
         ["testsuite_result_import"] = "Inspect supplied Test Suite results",
