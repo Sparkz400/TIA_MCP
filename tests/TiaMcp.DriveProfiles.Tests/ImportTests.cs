@@ -56,6 +56,11 @@ internal static class ImportTests
             ("user-defined-list.json", "auto", null, null, "user-defined-list.json"),
             ("user-defined-list.zip", "userDefinedListJson", null, null, "user-defined-list.zip.json"),
             ("user-defined-list-two-drive-objects.json", "auto", "SERVO_03", null, "user-defined-list-two-drive-objects.SERVO_03.json"),
+            ("v21-user-defined-list.en.csv", "auto", null, null, "v21-user-defined-list.en.json"),
+            ("v21-user-defined-list.de.csv", "userDefinedListCsv", null, null, "v21-user-defined-list.de.json"),
+            ("v21-parameter-view.en.csv", "auto", null, null, "v21-parameter-view.en.json"),
+            ("v21-parameter-view-compare.en.csv", "auto", null, null, "v21-parameter-view-compare.en.json"),
+            ("v21-parameter-view-compare.de.csv", "parameterViewCsv", null, null, "v21-parameter-view-compare.de.json"),
         })
         {
             byte[] bytes = File(file);
@@ -126,6 +131,61 @@ internal static class ImportTests
         var english = Parse("starter-english.csv");
         Check(english.Format == "starterCsv" && !english.StarterMarker && Values(english)["p1121[0]"] == "10" && english.SelectedAxis.Name == "DRIVE_1", "English STARTER headers without the marker");
         Reject(() => Parse("starter-export.csv", "compareDrivesCsv"), "A STARTER file named as Compare Drives fails on the header rule", "DriveImportMalformed", "Number and Parameter text");
+
+        // 2b. TIA Portal V21 CSV exports (scrubbed copies of genuine English and German UI exports; the parameter views are excerpts).
+        var listEn = Parse("v21-user-defined-list.en.csv"); var listDe = Parse("v21-user-defined-list.de.csv");
+        var listRows = new Dictionary<string, string> { ["p1001[0]"] = "123.500", ["p1002[0]"] = "-234.250", ["p1120[0]"] = "12.500", ["p1121[0]"] = "7.750", ["p1003[0]"] = "345.500" };
+        foreach (var (label, list, locale, unit) in new[] { ("English", listEn, "en", "rpm"), ("German", listDe, "de", "1/min") })
+            Check(list.Format == "userDefinedListCsv" && list.Encoding == "utf-8-bom" && list.Locale == locale && list.DeviceType == "G120C PN" && list.OrderNumber == "6SL3210-1KE21-3AF1"
+                && list.FirmwareVersion == "4.7.14" && list.SelectedAxis.Name == "TiaMcpDriveItem" && list.Skipped.Count == 0 && Values(list).OrderBy(p => p.Key).SequenceEqual(listRows.OrderBy(p => p.Key))
+                && list.Rows.Single(r => r.Name == "p1001[0]").Unit == unit && list.ContextParameters!.Select(c => c.Name + "=" + c.Value).SequenceEqual(["p100=0", "p505=1", "p595=1"]),
+                "V21 user-defined list CSV, " + label + " UI: localized General Information, " + (locale == "de" ? "decimal comma" : "decimal point") + ", the same five rows and the unit-system context");
+        Check(listDe.Rows.All(r => r.Normalization == "decimalComma") && listEn.Rows.All(r => r.Normalization is null), "Only the German list normalizes a decimal comma");
+        var viewEn = Parse("v21-parameter-view-compare.en.csv"); var viewDe = Parse("v21-parameter-view-compare.de.csv"); var viewPlain = Parse("v21-parameter-view.en.csv");
+        Check(viewEn.Format == "parameterViewCsv" && viewEn.Locale == "en" && viewDe.Locale == "de" && viewPlain.Locale == "en" && viewEn.OrderNumber == "6SL3210-1KE21-3AF1" && viewEn.DeviceType == "G120C PN"
+            && viewEn.SelectedAxis.Name == "TiaMcpDriveItem" && viewEn.SelectedAxis.UnitColumn == "DefaultValueUnit" && viewPlain.SelectedAxis.UnitColumn == "Unit", "V21 parameter view CSV: device preamble, locale and unit column with and without compare");
+        foreach (var view in new[] { viewEn, viewDe, viewPlain })
+        {
+            var vv = Values(view);
+            Check(listRows.All(p => vv[p.Key] == p.Value) && vv["p1082[0]"] == "1500.000" && vv["p10"] == "1" && vv["p15"] == "7" && vv["p756[0]"] == "4" && view.Rows.Single(r => r.Name == "p10").Normalization == "enumText"
+                && vv["p133[0]"] == "0" && vv["p612[0]"] == "514" && Categories(view, "p612[0].1").SequenceEqual(["bitOfImportedWord"]) && Categories(view, "p133[0].0").SequenceEqual(["bitOfImportedWord"])
+                && Categories(view, "r2").SequenceEqual(["readOnlyParameter"]) && Categories(view, "p43").SequenceEqual(["bicoReference"]) && Categories(view, "p2253[0]").SequenceEqual(["bicoReference"])
+                && Categories(view, "p730").SequenceEqual(["bicoReference"]) && Categories(view, "p771[0]").SequenceEqual(["bicoReference"]) && Categories(view, "p756").SequenceEqual(["emptyValue"])
+                && view.DataRows == view.Rows.Count + view.Skipped.Count && view.Skipped.All(s => s.Category != "malformedRow"),
+                "Parameter view (" + view.Locale + (view.SelectedAxis.UnitColumn == "Unit" ? "" : ", compared") + "): Value only, enum text and hex words import, bits of an imported word, r, BICO and empty rows skip with a reason");
+        }
+        Check(viewEn.Rows.Single(r => r.Name == "p1120[0]").Value == "12.500" && viewDe.Skipped.All(s => s.Value != "10,000") && viewEn.Rows.All(r => r.RawValue != "10.000"), "The compared file imports Value, never DefaultValue");
+        var r2 = DriveImportText.TolerantRecord(1, "\"r2\",\"Drive operating display\",\"[12] Operation - RFG frozen, set \"RFG start\" = \"1\"\",\"equal\",\"x\",\"\",", ',');
+        Check(r2.Error is null && r2.Fields.Count == 7 && r2.Field(2) == "[12] Operation - RFG frozen, set \"RFG start\" = \"1\"" && r2.Field(3) == "equal" && r2.Field(6) == "", "Undoubled quotes inside a quoted V21 field stay text");
+        Check(DriveImportText.TolerantRecord(1, "\"p1\",5,\"x\"", ',').Fields.SequenceEqual(["p1", "5", "x"]), "A quoted field followed by an unquoted one splits");
+        string viewHeader = "Project,Device,Type,Order number,Firmware version,\r\nP,D,G120C PN,6SL3210-1KE21-3AF1,4.7.14,\r\n\r\nNumber,Label,Value,Unit,\r\n";
+        var ambiguous = DriveParameterImport.ParseExport(Encoding.UTF8.GetBytes(viewHeader + "\"p1001[0]\",\"a\",\"1,500\",\"rpm\",\r\n\"p1002[0]\",\"b\",\"broken\r\n\"p1003[0]\",\"c\",\"2\",\"rpm\",\"extra\",\r\n"), "auto", new());
+        Check(Categories(ambiguous, "p1001[0]").SequenceEqual(["ambiguousNumber"]) && ambiguous.Skipped.Single(s => s.Name == "p1001[0]").Detail.Contains("comma may group thousands", StringComparison.Ordinal)
+            && ambiguous.Skipped.Count(s => s.Category == "malformedRow") == 2 && ambiguous.Rows.Count == 0, "An English comma number is ambiguous; an unclosed quote and extra fields are malformed rows");
+        var germanPoint = DriveParameterImport.ParseExport(Encoding.UTF8.GetBytes(viewHeader.Replace("Project,Device,Type,Order number,Firmware version", "Projekt,Gerät,Typ,Artikelnummer,Firmware-Version") + "\"p1001[0]\",\"a\",\"1.500\",\"1/min\",\r\n"), "auto", new());
+        Check(germanPoint.Locale == "de" && Categories(germanPoint, "p1001[0]").SequenceEqual(["ambiguousNumber"]), "A German point number is ambiguous");
+        var noLocale = DriveParameterImport.ParseExport(Encoding.UTF8.GetBytes("Number,Label,Value,Unit,\r\n\"p1001[0]\",\"a\",\"1.5\",\"rpm\",\r\n\"p1002[0]\",\"b\",\"7\",\"rpm\",\r\n"), "auto", new());
+        Check(noLocale.Locale is null && Categories(noLocale, "p1001[0]").SequenceEqual(["ambiguousNumber"]) && Values(noLocale)["p1002[0]"] == "7", "Without a preamble only integers import");
+        var lone = DriveParameterImport.ParseExport(Encoding.UTF8.GetBytes(viewHeader + "\"p133[0].1\",\"a\",\" 1=Yes\",\"\",\r\n"), "auto", new());
+        Check(Values(lone)["p133[0].1"] == "1" && lone.Rows.Single().Normalization == "bitText", "A bit row without its word imports its bit value");
+        Reject(() => DriveParameterImport.ParseExport(Encoding.UTF8.GetBytes("///*****CheckSum (Not to be modified)*****\r\n0x0\r\nNumber,Label,Value,Unit,\r\n"), "auto", new()), "A user-defined list CSV without General Information is malformed", "DriveImportMalformed", "General Information");
+        Reject(() => DriveParameterImport.ParseExport(Encoding.UTF8.GetBytes("///*****CheckSum (Not to be modified)*****\r\n///*****General Information starts*****\r\nFile attributes,User defined parameter list\r\n///*****General Information ends*****\r\n\r\nNumber,Label,Unit,\r\n"), "auto", new()),
+            "A user-defined list saved without values is refused with that reason", "DriveImportMalformed", "save the list with values");
+        // The raw genuine exports are kept outside the repository; with TIA_MCP_GENUINE_EXPORTS set, their full files must parse the same way.
+        if (Environment.GetEnvironmentVariable("TIA_MCP_GENUINE_EXPORTS") is { Length: > 0 } genuine)
+            foreach (var (name, format) in new[] { ("UserDefinedList.csv", "userDefinedListCsv"), ("UserDefinedList.de.csv", "userDefinedListCsv"), ("param-view.csv", "parameterViewCsv"),
+                ("param-view-compare.csv", "parameterViewCsv"), ("param-view-compare.de.csv", "parameterViewCsv") })
+            {
+                string path = Path.Combine(genuine, name);
+                if (!System.IO.File.Exists(path)) continue;
+                var full = DriveParameterImport.ParseExport(System.IO.File.ReadAllBytes(path), "auto", new());
+                var fv = Values(full);
+                Check(full.Format == format && listRows.All(p => fv[p.Key] == p.Value) && full.Skipped.All(s => s.Category is not ("malformedRow" or "ambiguousNumber" or "unrecognizedName"))
+                    && full.DataRows == full.Rows.Count + full.Skipped.Count, "Genuine export " + name + ": " + full.Rows.Count + " rows, " + full.Skipped.Count + " skipped ("
+                    + string.Join(", ", full.Skipped.GroupBy(s => s.Category).OrderBy(g => g.Key, StringComparer.Ordinal).Select(g => g.Key + " " + g.Count())) + "), none malformed or ambiguous");
+            }
+        Reject(() => Parse("v21-user-defined-list.en.csv", source: "TiaMcpDrive"), "A V21 CSV's one column is named after its device", "DriveImportAxisNotFound", "TiaMcpDriveItem");
+        Reject(() => Parse("v21-parameter-view.en.csv", "compareDrivesCsv"), "A parameter view named as Compare Drives fails on the header rule", "DriveImportMalformed", "Number and Parameter text");
 
         // 3. User-defined list JSON and ZIP.
         var udl = Parse("user-defined-list.json");
@@ -322,7 +382,8 @@ internal static class ImportTests
         Reject(() => DriveParameterImportBatch.ParseTargets(Json("[{\"hardwarePath\":\" \",\"driveObjectIndex\":0}]")), "A blank hardwarePath is refused", "InvalidRequest", "nonblank");
 
         System.IO.File.WriteAllText(Path.Combine(root, "verification.json"), JsonSerializer.Serialize(new { completed = true, nativeExecuted = false, count = checks.Count, checks }, BridgeProtocol.Json));
-        Console.WriteLine($"PASS drive parameter import: {checks.Count} checks; synthetic golden files only.");
+        foreach (var line in checks.Where(c => c.StartsWith("Genuine export", StringComparison.Ordinal))) Console.WriteLine("  " + line);
+        Console.WriteLine($"PASS drive parameter import: {checks.Count} checks; synthetic golden files and scrubbed V21 export copies only.");
     }
 
     private static JsonObject Source(string name, byte[] bytes) => new()

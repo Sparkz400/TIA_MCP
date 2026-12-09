@@ -101,8 +101,9 @@ public static partial class DriveParameterImportTarget
         string? firmware = (string?)identity?["firmware"], order = (string?)identity?["orderNumber"];
         if (parse.FirmwareVersion is string fileFirmware && firmware is not null && Digits(fileFirmware) != Digits(firmware))
             warnings.Add((JsonNode)new JsonObject { ["code"] = "firmwareDiffers", ["message"] = "The file names firmware '" + fileFirmware + "'; the target reports '" + firmware + "'. Metadata is not identity; review the rows." });
-        if (parse.DeviceType is string device && order is not null && !device.Contains(order, StringComparison.OrdinalIgnoreCase) && !order.Contains(device, StringComparison.OrdinalIgnoreCase))
-            warnings.Add((JsonNode)new JsonObject { ["code"] = "deviceTypeDiffers", ["message"] = "The file names device type '" + device + "'; the target's order number is '" + order + "'. Metadata is not identity; review the rows." });
+        // A V21 CSV names the order number as well; compare that rather than the device type text (G120C PN against 6SL3210-...).
+        if ((parse.OrderNumber ?? parse.DeviceType) is string device && order is not null && !device.Contains(order, StringComparison.OrdinalIgnoreCase) && !order.Contains(device, StringComparison.OrdinalIgnoreCase))
+            warnings.Add((JsonNode)new JsonObject { ["code"] = "deviceTypeDiffers", ["message"] = "The file names " + (parse.OrderNumber is null ? "device type" : "order number") + " '" + device + "'; the target's order number is '" + order + "'. Metadata is not identity; review the rows." });
         foreach (var w in target["observeWarnings"]?.AsArray() ?? new JsonArray())
             if (w is JsonObject o && !((string?)o["path"] ?? "").EndsWith("/driveObjectNumber", StringComparison.Ordinal))
                 warnings.Add((JsonNode)new JsonObject { ["code"] = "observeWarning", ["message"] = (string?)o["message"] ?? o.ToJsonString() });
