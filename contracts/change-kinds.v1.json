@@ -373,7 +373,7 @@
     "drive_copy_with_technology_objects": {
       "featureId": "change.drive_copy_with_technology_objects",
       "title": "Copy a drive with its associated technology objects and rebind each copy's connections to its own drive",
-      "qualification": "unverified",
+      "qualification": "verified",
       "documented": true,
       "payload": "`sourceHardwarePath` (exact drive device path), `copies` (1..32 rows of `name`, `headModuleName`, `ipAddress`, `subnetName`, optional `ioSystemName`, optional `technologyNames` (source `technologyPath` to name), optional `technologyConnections` (up to 16 `to_connect` rows naming the source `technologyPath`)), optional `targetGroupPath`, `technologyObjects` (exact paths), `technologyTargetGroupPath`, `includeSharedTo: true` with `sharedToTargetCopy` (shared `technologyPath` to copy names)",
       "fields": [
