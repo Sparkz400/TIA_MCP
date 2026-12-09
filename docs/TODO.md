@@ -748,6 +748,30 @@ exact telegram address and binds each copy's objects to the copy's own drive, un
   the change view, so the per-copy progress is in the message and the `drive-technology-copy-progress` readback
   (`details.readbacks`, `change_status`), not in `details.progress`. Decide whether the pipeline should keep a kind's
   own failure details.
+## Drive firmware and generation change (9 December, #368)
+
+`device_generation_change` changes one Startdrive drive device to another catalog type identifier, gated by
+`contracts/device-generation-profiles.v1.json` ([drives](guides/drives.md#change-a-drives-firmware-or-generation-device_generation_change),
+[record](verification/device-generation-20261209.md)). `DeviceItem.ChangeType` on the head module worked on the G120C PN
+and on the S210 6SL5310 firmware step, and was refused on the S120 CU320-2 PN, the G220 and every cross-generation pair;
+those cells use the recreate route.
+
+- [ ] **More cells:** every cell is a catalog drive without motor, encoder, axes or safety configuration. Profile real
+  configurations (a G120C with a motor and macros, an S120 with motor modules, an S210 with Safety Integrated and
+  PROFIsafe) on copies, and the remaining families (G115D, S200, G120 with CU250S/CU240E, S120 Integrated).
+- [ ] **ChangeType refusal on S120, G220 and S210 head modules:** check whether the Startdrive editor offers the same
+  firmware change on these head modules (Change device or a firmware update dialog). If it does, file a Siemens support
+  case for `ChangeType` or record a gap; until then the recreate route stands in for it.
+- [ ] **References to a recreated drive:** technology objects, PLC tags and program code that refer to the source are
+  not rebound; the compile reports them. Rebind technology-object connections (`to_connect`) in the same change, or
+  plan them with `composite_engineering_rebind_plan`.
+- [ ] **Port partners and DCC:** no fixture had port interconnections or DCC charts; qualify the port restore and the
+  DCC refusal natively.
+- [ ] **Identity capture and restore:** the recreate route keeps its own network, port and address restore
+  (`GenerationNetwork`, `GenerationPorts`, `GenerationAddresses` and the network and port parts of `GenerationCapture`
+  in `OpennessSession.DeviceGeneration.cs`); move it onto the shared identity helper of #372 once that lands.
+- [ ] **Restore after a TIA loss:** in one run the owned TIA ended during `change_restore` after an applied S210 change.
+  The next runs restored every cell, so the cause is open.
 
 ## Audit follow-ups (25 November)
 
@@ -905,7 +929,7 @@ scripts/CI clean-up). Nothing here was qualified natively: the changes are cover
 
 ### Open matrix rows by owner
 
-Catalog `0.5.5` (the matrix's `frozenFrom.catalogVersion`, read on 26 November): 91 open cells in 28 `unqualified` rows, each row under its first owner (the matrix summary counts a shared row once per owner, so it also lists X08 with 9, L02 with 3 and L06 with 3); the matrix has 2,178 bound, 72 blocked and 3 descoped cells (the descoped cells were deferred until 25 November). Blocked rows are not listed, the descoped row is under [deferred rows](#deferred-rows). The blocker named is the one the catalog records (availability and limitations). The 29 October runs are in the [verification record](verification/native-reruns-20261029.md). Counted from `docs/plans/release-matrix.v1.json` by script on 26 November, after the [native runs of 26 November](verification/native-runs-20261126.md) bound 25 cells (the rows added from 14 to 20 November had none before); the 10 November reconciliation (catalog `0.4.180`, 28 open cells in 6 rows) is superseded by the rows added since, none of them with catalog evidence.
+Catalog `0.5.5` (the matrix's `frozenFrom.catalogVersion`, read on 26 November): 91 open cells in 28 `unqualified` rows, each row under its first owner (the matrix summary counts a shared row once per owner, so it also lists X08 with 9, L02 with 3 and L06 with 3); the matrix has 2,184 bound, 72 blocked and 3 descoped cells (the descoped cells were deferred until 25 November). Blocked rows are not listed, the descoped row is under [deferred rows](#deferred-rows). The blocker named is the one the catalog records (availability and limitations). The 29 October runs are in the [verification record](verification/native-reruns-20261029.md). Counted from `docs/plans/release-matrix.v1.json` by script on 26 November, after the [native runs of 26 November](verification/native-runs-20261126.md) bound 25 cells (the rows added from 14 to 20 November had none before); the 10 November reconciliation (catalog `0.4.180`, 28 open cells in 6 rows) is superseded by the rows added since, none of them with catalog evidence.
 
 | Owner | Open cells | Rows | Blocker |
 | --- | --- | --- | --- |

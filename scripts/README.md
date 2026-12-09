@@ -7,11 +7,11 @@ Entry points, qualification runners, helper modules and tests. Paths that curate
 | Location | Files |
 | --- | ---: |
 | PowerShell entry points (`*.ps1`) | 45 |
-| Qualification runners (`qualify_*`) | 190 |
+| Qualification runners (`qualify_*`) | 191 |
 | Probes (`probe_*.py`) | 18 |
 | Verifiers (`verify_*.py`) | 24 |
 | Test harnesses kept in `scripts/` (`test_*.py`) | 160 |
-| Helper modules and tools (`*.py`) | 142 |
+| Helper modules and tools (`*.py`) | 143 |
 | Unit tests in [`tests/`](tests/) | 119 |
 | Other files | 1 |
 
@@ -98,7 +98,7 @@ Most `qualify_*` scripts drive native TIA Portal or PLCSIM qualification and wri
 | cax | [`qualify_cax_export.py`](qualify_cax_export.py), [`qualify_cax_import.py`](qualify_cax_import.py) |
 | composite | [`qualify_composite_capture.py`](qualify_composite_capture.py), [`qualify_composite_rebind.py`](qualify_composite_rebind.py) |
 | cpu | [`qualify_cpu_memory_bytes.py`](qualify_cpu_memory_bytes.py), [`qualify_cpu_protection.py`](qualify_cpu_protection.py) |
-| device | [`qualify_device_copy.py`](qualify_device_copy.py), [`qualify_device_inventory.py`](qualify_device_inventory.py) |
+| device | [`qualify_device_copy.py`](qualify_device_copy.py), [`qualify_device_generation.py`](qualify_device_generation.py), [`qualify_device_inventory.py`](qualify_device_inventory.py) |
 | diagnostic | [`qualify_diagnostic_experiment_prior.py`](qualify_diagnostic_experiment_prior.py), [`qualify_diagnostic_experiments_offline.py`](qualify_diagnostic_experiments_offline.py), [`qualify_diagnostic_quality_browser.mjs`](qualify_diagnostic_quality_browser.mjs), [`qualify_diagnostic_quality_offline.py`](qualify_diagnostic_quality_offline.py), [`qualify_diagnostic_quality_prior.py`](qualify_diagnostic_quality_prior.py), [`qualify_diagnostic_report_browser.mjs`](qualify_diagnostic_report_browser.mjs), [`qualify_diagnostic_ua_binding.py`](qualify_diagnostic_ua_binding.py), [`qualify_diagnostic_ua_comparison.py`](qualify_diagnostic_ua_comparison.py), [`qualify_diagnostic_ua_observation.py`](qualify_diagnostic_ua_observation.py), [`qualify_diagnostic_ua_observation_browser.mjs`](qualify_diagnostic_ua_observation_browser.mjs) |
 | drive | [`qualify_drive_activation.py`](qualify_drive_activation.py), [`qualify_drive_bico.py`](qualify_drive_bico.py), [`qualify_drive_inventory.py`](qualify_drive_inventory.py), [`qualify_drive_motor.py`](qualify_drive_motor.py), [`qualify_drive_parameter_import.py`](qualify_drive_parameter_import.py), [`qualify_drive_safety_checksum.py`](qualify_drive_safety_checksum.py), [`qualify_drive_technology_copy.py`](qualify_drive_technology_copy.py) |
 | hardware | [`qualify_hardware_changes.py`](qualify_hardware_changes.py), [`qualify_hardware_families.py`](qualify_hardware_families.py) |
@@ -311,6 +311,7 @@ Shared Python modules imported by runners and tests, plus generators and validat
 | [`smoke_safety_scratch.py`](smoke_safety_scratch.py) | Explicitly create an isolated scratch project and validate offline F-CPU inspection. |
 | [`smoke_write_guards.py`](smoke_write_guards.py) | Qualify preview/revision/idempotency guards in a new copy of a known scratch archive. |
 | [`snapshot_source.py`](snapshot_source.py) | Copy tracked and nonignored source, including uncommitted changes, with a hash receipt. |
+| [`spike_device_generation.py`](spike_device_generation.py) | Spike for #368: does an in-place DeviceItem.ChangeType on a drive's head module (route A) change its firmware or generation while keeping... |
 | [`status_counts.py`](status_counts.py) | Keep the counts in docs/STATUS.md and docs/TODO.md in step with the catalog and the release matrix. |
 | [`summarize_typed_graphical_qualification.py`](summarize_typed_graphical_qualification.py) | Publish bounded typed-builder evidence without merging gates across attempts. |
 | [`technology_version_profiles.py`](technology_version_profiles.py) | Merge a curated probe_technology_versions.py report into contracts/technology-version-profiles.v1.json. |
