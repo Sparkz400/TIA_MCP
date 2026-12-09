@@ -349,6 +349,35 @@
       "description": "Checkpointed compilation of one device's hardware and software, `compile=true`; no other mutation. Findings carry `location`, `hardwarePath` and `parameters`, grouped per module in `messageGroups` ([compile warnings per axis](drives.md#compile-warnings-per-axis)).",
       "source": "docs/guides/engineering-workflows.md#supported-payloads"
     },
+    "device_generation_change": {
+      "featureId": "change.device_generation_change",
+      "title": "Change a drive device's firmware or generation, gated by a native generation profile, with readback of what was kept",
+      "qualification": "verified",
+      "documented": true,
+      "payload": "`hardwarePath` (exact device path), `targetTypeIdentifier` (exact installed `OrderNumber:<MLFB>/<firmware>[/<type>]`), optional `route` (`inPlace` or `recreate`), optional `profileId`, optional `unprofiledAcknowledged: true`, optional `acceptLoss` (loss classes `deviceItems`, `driveObjects`, `parameters`, `bico`, `telegrams`, `addresses`, `network`, `ports`, `safetyDestination`)",
+      "fields": [
+        "hardwarePath",
+        "targetTypeIdentifier",
+        "OrderNumber",
+        "route",
+        "inPlace",
+        "recreate",
+        "profileId",
+        "unprofiledAcknowledged",
+        "acceptLoss",
+        "deviceItems",
+        "driveObjects",
+        "parameters",
+        "bico",
+        "telegrams",
+        "addresses",
+        "network",
+        "ports",
+        "safetyDestination"
+      ],
+      "description": "Requires Startdrive. Admits the pair through the generation profile, never lowers firmware (`FirmwareDowngrade`), refuses DCC charts (`DccOptionMissing`/`UnsupportedCapability`) and every predicted loss acceptLoss does not list (`LossNotAcknowledged`). `inPlace` calls `DeviceItem.ChangeType` on the head module; `recreate` creates the target device, transfers telegrams, p-parameters and BICO references through `DriveObject.Parameters`, deletes the source and restores names, network identity, port partners and I/O addresses. The configuration is captured before and read back after the write; a difference in a class acceptLoss does not list fails the change (`MutationVerificationFailed`, `change_restore`). See [generation change](drives.md#change-a-drives-firmware-or-generation-device_generation_change).",
+      "source": "docs/guides/drives.md#change-a-drives-firmware-or-generation-device_generation_change"
+    },
     "drive_activation_set": {
       "featureId": "change.drive_activation_set",
       "title": "Activate, deactivate or deactivate-and-mark-not-present drive objects (commissioning)",
@@ -369,6 +398,32 @@
       ],
       "description": "Requires Startdrive. Changes each drive object's activation state through `DriveObjectActivation.ChangeActivationState`. Every row is resolved and checked before the first write; a stale `expectedState` refuses, rows already in the requested state are not written. Apply reads every state back and reports the other drive objects of the touched containers whose state changed (cascade) and each target's telegrams before and after. Drive objects with a PROFIsafe telegram refuse with `SafetyBoundary`. See [activation](drives.md#activate-drive-objects-and-functions-commissioning).",
       "source": "docs/guides/drives.md#activate-drive-objects-and-functions-commissioning"
+    },
+    "drive_copy_with_technology_objects": {
+      "featureId": "change.drive_copy_with_technology_objects",
+      "title": "Copy a drive with its associated technology objects and rebind each copy's connections to its own drive",
+      "qualification": "verified",
+      "documented": true,
+      "payload": "`sourceHardwarePath` (exact drive device path), `copies` (1..32 rows of `name`, `headModuleName`, `ipAddress`, `subnetName`, optional `ioSystemName`, optional `technologyNames` (source `technologyPath` to name), optional `technologyConnections` (up to 16 `to_connect` rows naming the source `technologyPath`)), optional `targetGroupPath`, `technologyObjects` (exact paths), `technologyTargetGroupPath`, `includeSharedTo: true` with `sharedToTargetCopy` (shared `technologyPath` to copy names)",
+      "fields": [
+        "sourceHardwarePath",
+        "copies",
+        "name",
+        "headModuleName",
+        "ipAddress",
+        "subnetName",
+        "ioSystemName",
+        "technologyNames",
+        "technologyPath",
+        "technologyConnections",
+        "targetGroupPath",
+        "technologyObjects",
+        "technologyTargetGroupPath",
+        "includeSharedTo",
+        "sharedToTargetCopy"
+      ],
+      "description": "Copies a drive device N times with the technology objects connected to it by exact address (never by name) and binds each copy's objects to the copy's own drive, keeping encoder activation and channel: `hardware_copy_device`, one `to_copy` per object and `to_connect` rows under one checkpoint, per-copy progress and a whole-graph readback. Requires `compile=true`. Safety, protected, unresolved and shared objects are skipped and reported; a shared object needs `includeSharedTo` and an explicit `sharedToTargetCopy` (`SharedTechnologyObjectNotMapped`); a slot on a non-drive target needs a row per copy (`ConnectionTargetRequired`). A failure after the first write stops with `DriveTechnologyCopyIncomplete`; restore the checkpoint. See [drives](drives.md#copy-a-drive-with-its-technology-objects-drive_copy_with_technology_objects).",
+      "source": "docs/guides/engineering-workflows.md#supported-payloads"
     },
     "drive_function_in_use_set": {
       "featureId": "change.drive_function_in_use_set",
@@ -450,6 +505,28 @@
       ],
       "description": "Requires Startdrive. Writes 1..200 scalar parameters on one offline drive object; each `expected` must equal the value object `drive_observe` reports. BICO, Safety Integrated and commissioning/reset/identification parameters are refused; listed parameters are read back, dependent recalculation is not. See [drives](drives.md).",
       "source": "docs/guides/engineering-workflows.md#supported-payloads"
+    },
+    "drive_replace_from_reference": {
+      "featureId": "change.drive_replace_from_reference",
+      "title": "Replace drives from a reference drive while each target keeps its identity (names, network, telegram addresses, port topology)",
+      "qualification": "verified",
+      "documented": true,
+      "payload": "`referenceHardwarePath`, `targetHardwarePaths` (1..64 exact device paths), `acknowledgeReplace: true`, optional `allowDifferentHeadModule`, `telegrams` (`target` or `reference`), `acceptAddressChange`, `acknowledgedTags`, `compareParameters`, `safetyAcknowledged`",
+      "fields": [
+        "referenceHardwarePath",
+        "targetHardwarePaths",
+        "acknowledgeReplace",
+        "allowDifferentHeadModule",
+        "telegrams",
+        "target",
+        "reference",
+        "acceptAddressChange",
+        "acknowledgedTags",
+        "compareParameters",
+        "safetyAcknowledged"
+      ],
+      "description": "Deletes each target and recreates it from one temporary project-library master copy of the reference, then restores the target's identity and reads it back before the next target; the master copy is deleted on success and on failure. Requires `compile=true`. Every refusal happens before the first deletion. A failure after it stops with `DriveReplaceIncomplete` listing each target as replaced, failed or skipped; restore the checkpoint. See [replace drives](drives.md#replace-drives-from-a-reference-drive_replace_from_reference).",
+      "source": "docs/guides/drives.md#replace-drives-from-a-reference-drive_replace_from_reference"
     },
     "drive_safety_checksum_recalculate": {
       "featureId": "change.drive_safety_checksum_recalculate",

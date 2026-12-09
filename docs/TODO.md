@@ -1023,6 +1023,29 @@ the compile because its drive control runs in isochronous mode (`local.drives.de
 - [ ] **Copies of a source on an IO system through a second IO connector (shared device):** refused today; decide
   whether a copy should repeat that assignment.
 
+## Drive replacement from a reference (9 December, #372)
+
+`drive_replace_from_reference` deletes and recreates 1..64 drives from a reference drive while each keeps its identity
+([drives](guides/drives.md#replace-drives-from-a-reference-drive_replace_from_reference)); the identity capture and
+restore helper (`DeviceIdentityRules`, `OpennessSession.DeviceIdentity.cs`) is meant for reuse.
+
+- [ ] **Generation and firmware change (#368):** move that route onto the identity helper (template = the new device).
+- [ ] **Safety drives:** the PROFIsafe destination restore (`Failsafe_FDestinationAddress`) is implemented but not
+  natively qualified; qualify it on a drive with a PROFIsafe telegram before claiming it.
+- [ ] **Other families:** only the SINAMICS G120C PN is exercised; G220, S210 (isochronous OB), S120 and drives inside
+  an ET 200SP station are not.
+- [ ] **Hardware identifiers:** TIA Portal assigns hardware identifiers to the recreated items; natively all twelve
+  system constants of each G120C PN target changed when the freed identifiers were not the lowest free ones, and none
+  when they were (`local.drives.replace-from-reference.20261209`). Report the changed constants in the readback and
+  warn in the preview, and find out whether any public member can keep them.
+- [ ] **`network_configure` and a directly set PROFINET device name:** the change checks writability at prepare, so
+  `PnDeviceNameAutoGeneration: false` and `PnDeviceName` in one payload refuse (`AttributeNotWritable`); it takes two
+  changes today. Consider ordering the writes inside one change.
+- [ ] **Technology objects:** a target connected to a technology object is refused; consider disconnecting and
+  reconnecting it inside the change (`to_connect` qualified in #361).
+- [ ] **Telegram ranges without a controller:** telegram addresses are not in `DeviceItem.Addresses`, so their
+  overlap check ignores the owning IO controller (any byte overlap counts) and the tag report scans every PLC.
+
 ## Technology connection sets (8 December, #361)
 
 `to_connect` takes `connections` (1..16 slots in one checkpoint), `sensorActivation`, `sensorChannel` and
@@ -1057,6 +1080,49 @@ gap, and gets no register entry. [G-014](reference/openness-gaps.md#g-014-calcul
   The kind no longer reads it on drive objects without `FunctionInUse`. Find out on an isolated TIA whether reading
   it there ends the process, and what `UpdateCheckSums()` does on a second-generation drive.
 
+## Drive copy with technology objects (9 December, #371)
+
+`drive_copy_with_technology_objects` copies a drive device N times with the technology objects connected to it by
+exact telegram address and binds each copy's objects to the copy's own drive, under one checkpoint
+([drives](guides/drives.md#copy-a-drive-with-its-technology-objects-drive_copy_with_technology_objects),
+[record](verification/drive-technology-copy-20261209.md)).
+
+- [ ] **A shared object natively:** the G120C PN main telegram (telegram 1) carries no encoder data, and V21 refused a
+  second object's encoder on its addresses ("Target not available"), so no object of the fixture could be connected to
+  two drives. The `sharedWithOtherDrive` skip, `SharedTechnologyObjectNotMapped` and the mapped copy are covered
+  offline only. Qualify them on drives with an encoder telegram (telegram 3 or 105 on an S120, S210 or G220).
+- [ ] **A safety technology object:** the fixture cannot create one; the `safety` skip and `SafetyBoundary` are covered
+  offline only.
+- [ ] **Objects with connected children, know-how protected objects and drive objects other than the first:** covered
+  offline only (`connectedChildObject`, `knowHowProtected`, `driveObjectNumber`).
+- [ ] **The per-copy report in the error details:** the change pipeline replaces a failed apply's error details with
+  the change view, so the per-copy progress is in the message and the `drive-technology-copy-progress` readback
+  (`details.readbacks`, `change_status`), not in `details.progress`. Decide whether the pipeline should keep a kind's
+  own failure details.
+## Drive firmware and generation change (9 December, #368)
+
+`device_generation_change` changes one Startdrive drive device to another catalog type identifier, gated by
+`contracts/device-generation-profiles.v1.json` ([drives](guides/drives.md#change-a-drives-firmware-or-generation-device_generation_change),
+[record](verification/device-generation-20261209.md)). `DeviceItem.ChangeType` on the head module worked on the G120C PN
+and on the S210 6SL5310 firmware step, and was refused on the S120 CU320-2 PN, the G220 and every cross-generation pair;
+those cells use the recreate route.
+
+- [ ] **More cells:** every cell is a catalog drive without motor, encoder, axes or safety configuration. Profile real
+  configurations (a G120C with a motor and macros, an S120 with motor modules, an S210 with Safety Integrated and
+  PROFIsafe) on copies, and the remaining families (G115D, S200, G120 with CU250S/CU240E, S120 Integrated).
+- [ ] **ChangeType refusal on S120, G220 and S210 head modules:** check whether the Startdrive editor offers the same
+  firmware change on these head modules (Change device or a firmware update dialog). If it does, file a Siemens support
+  case for `ChangeType` or record a gap; until then the recreate route stands in for it.
+- [ ] **References to a recreated drive:** technology objects, PLC tags and program code that refer to the source are
+  not rebound; the compile reports them. Rebind technology-object connections (`to_connect`) in the same change, or
+  plan them with `composite_engineering_rebind_plan`.
+- [ ] **Port partners and DCC:** no fixture had port interconnections or DCC charts; qualify the port restore and the
+  DCC refusal natively.
+- [ ] **Identity capture and restore:** the recreate route keeps its own network, port and address restore
+  (`GenerationNetwork`, `GenerationPorts`, `GenerationAddresses` and the network and port parts of `GenerationCapture`
+  in `OpennessSession.DeviceGeneration.cs`); move it onto the shared identity helper of #372 once that lands.
+- [ ] **Restore after a TIA loss:** in one run the owned TIA ended during `change_restore` after an applied S210 change.
+  The next runs restored every cell, so the cause is open.
 ## Siemens reply to the Openness gap submission (9 December)
 
 Siemens technical support answered the submission of G-001 to G-015 and G-017 with the product manager's
@@ -1234,7 +1300,7 @@ scripts/CI clean-up). Nothing here was qualified natively: the changes are cover
 
 ### Open matrix rows by owner
 
-Catalog `0.5.5` (the matrix's `frozenFrom.catalogVersion`, read on 26 November): 111 open cells in 36 `unqualified` rows, each row under its first owner (the matrix summary counts a shared row once per owner, so it also lists X08 with 9, L02 with 3 and L06 with 3); the matrix has 2,172 bound, 72 blocked and 3 descoped cells (the descoped cells were deferred until 25 November). Blocked rows are not listed, the descoped row is under [deferred rows](#deferred-rows). The blocker named is the one the catalog records (availability and limitations). The 29 October runs are in the [verification record](verification/native-reruns-20261029.md). Counted from `docs/plans/release-matrix.v1.json` by script on 26 November, after the [native runs of 26 November](verification/native-runs-20261126.md) bound 25 cells (the rows added from 14 to 20 November had none before); the 10 November reconciliation (catalog `0.4.180`, 28 open cells in 6 rows) is superseded by the rows added since, none of them with catalog evidence.
+Catalog `0.5.5` (the matrix's `frozenFrom.catalogVersion`, read on 26 November): 111 open cells in 36 `unqualified` rows, each row under its first owner (the matrix summary counts a shared row once per owner, so it also lists X08 with 9, L02 with 3 and L06 with 3); the matrix has 2,190 bound, 72 blocked and 3 descoped cells (the descoped cells were deferred until 25 November). Blocked rows are not listed, the descoped row is under [deferred rows](#deferred-rows). The blocker named is the one the catalog records (availability and limitations). The 29 October runs are in the [verification record](verification/native-reruns-20261029.md). Counted from `docs/plans/release-matrix.v1.json` by script on 26 November, after the [native runs of 26 November](verification/native-runs-20261126.md) bound 25 cells (the rows added from 14 to 20 November had none before); the 10 November reconciliation (catalog `0.4.180`, 28 open cells in 6 rows) is superseded by the rows added since, none of them with catalog evidence.
 
 | Owner | Open cells | Rows | Blocker |
 | --- | --- | --- | --- |

@@ -695,6 +695,9 @@ count += DriveActivationChecks.Run();
 count += DriveOnlineChecks.Run();
 count += DriveSafetyChecksumChecks.Run();
 count += DeviceCopyChecks.Run();
+count += DriveTechnologyCopyChecks.Run();
+count += DeviceIdentityChecks.Run();
+count += DriveReplaceChecks.Run();
 count += DriveBicoChecks.Run();
 count += SafetyDriveGuardChecks.Run();
 count += ChangeArgumentsChecks.Run();
@@ -704,6 +707,7 @@ count += HardwarePreservationPathChecks.Run();
 count += PnTopologyChecks.Run();
 count += HardwareServiceProbeChecks.Run();
 count += ObjectSchemaChecks.Run();
+count += DeviceGenerationChecks.Run();
 // A project-wide setting compiles every device: one PLC's compile left the other PLC inconsistent and its fingerprint unavailable (sl2).
 foreach (var kind in new[] { "project_simulation_enable", "safety_import_xml", "safety_fparameter_set", "hardware_plug", "connection_create", "certificate_create", "opcua_server_settings_set", "network_mrp_set", "hardware_shared_device_access" })
     if (!CompileOnlyRules.CompilesEveryDevice(kind)) throw new InvalidOperationException("Device-compiled kind compiles one PLC: " + kind); else count++;

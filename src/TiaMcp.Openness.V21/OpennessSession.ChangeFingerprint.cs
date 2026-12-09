@@ -259,6 +259,8 @@ namespace TiaMcp.Openness.V21
                 if (connectionBudget.Truncated) throw new BridgeException("TraversalLimit", "Cannot establish a complete technology connection fingerprint within the scan bound.");
             }
             if (change.Kind == DeviceCopyRules.Kind) snapshot["deviceCopy"] = DeviceCopyFingerprint(project);
+            if (change.Kind == DriveTechnologyCopyRules.Kind) snapshot["driveTechnologyCopy"] = DriveTechnologyCopyFingerprint(change, project);
+            if (change.Kind == DriveReplaceRules.Kind) snapshot["driveReplace"] = DriveReplaceFingerprint(change, project);
             if (change.Kind == "drive_motor_configure") snapshot["driveMotor"] = Startdrive(() => DriveMotorFingerprint(change, project));
             if (change.Kind == "drive_parameter_set" || change.Kind == "drive_telegram_set" || change.Kind == "drive_motor_configure" || change.Kind == "safety_drive_tags") snapshot["driveObject"] = Startdrive(() => DriveObjectFingerprint(change, project));
             if (change.Kind == "drive_parameter_set") snapshot["driveParameters"] = Startdrive(() => DriveParameterFingerprint(change, project));
@@ -266,6 +268,7 @@ namespace TiaMcp.Openness.V21
             if (change.Kind == "drive_activation_set" || change.Kind == "drive_function_in_use_set") snapshot["driveActivation"] = DriveActivationKindFingerprint(change, project);
             if (change.Kind == "drive_parameter_connect") snapshot["driveParameterConnect"] = Startdrive(() => DriveParameterConnectFingerprint(change, project));
             if (change.Kind == DriveSafetyChecksumRules.Kind) snapshot["driveSafetyChecksum"] = DriveSafetyChecksumKindFingerprint(change, project);
+            if (change.Kind == DeviceGenerationRules.Kind) snapshot["deviceGeneration"] = DeviceGenerationKindFingerprint(change, project);
             if (change.Kind == "drive_telegram_set") snapshot["driveTelegrams"] = Startdrive(() => DriveTelegramFingerprint(change, project));
             // to_copy: the source tree's connections, every DB number in use and the holders of the copy names (TechnologyCopy.cs).
             if (change.Kind == "to_copy") snapshot["technologyCopy"] = TechnologyCopyFingerprint(change);

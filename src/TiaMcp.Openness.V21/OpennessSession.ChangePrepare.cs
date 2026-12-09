@@ -198,6 +198,9 @@ namespace TiaMcp.Openness.V21
                 case "hardware_copy_device":
                     PrepareDeviceCopy(change, project, preview);
                     break;
+                case "drive_copy_with_technology_objects":
+                    PrepareDriveTechnologyCopy(change, project, preview);
+                    break;
                 case "hardware_address_set":
                     PrepareHardwareAddress(change, project, preview);
                     break;
@@ -363,6 +366,12 @@ namespace TiaMcp.Openness.V21
                     break;
                 case "drive_safety_checksum_recalculate":
                     PrepareDriveSafetyChecksum(change, project, preview);
+                    break;
+                case "device_generation_change":
+                    PrepareDeviceGeneration(change, project, preview);
+                    break;
+                case "drive_replace_from_reference":
+                    PrepareDriveReplace(change, project, preview);
                     break;
                 case "certificate_create":
                 case "certificate_import":

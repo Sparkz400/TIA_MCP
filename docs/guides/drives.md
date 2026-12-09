@@ -347,6 +347,8 @@ One `to_connect` with `connections` connects up to 16 slots (actors, encoders wi
 `sensorActivation`/`sensorChannel`) of several axes in one checkpoint, and
 `technology_connection_catalog` maps each drive telegram to the TO slots on its exact
 address ([technology connections](engineering-workflows.md#technology-connections)).
+To copy a drive and its axes in one change, rebinding each copy to its own drive, use
+[`drive_copy_with_technology_objects`](#copy-a-drive-with-its-technology-objects-drive_copy_with_technology_objects).
 ## Activate drive objects and functions (commissioning)
 
 Two prepared changes switch what Startdrive treats as present and in use on the offline
@@ -560,7 +562,225 @@ copy into a device user group and an injected failure with its restore (both onl
 qualification build of the worker). One G220 (V6.6) copy onto the subnet and IO system applied.
 One S210 (V6.4) copy onto the IO system failed the compile and was restored: its drive control
 runs in isochronous mode, which needs an isochronous cycle OB (such as MC-Servo) in the CPU, so
+copy an S210 onto the subnet only, or provide that OB first. Other families are not exercised. To copy a drive together with its
+technology objects and rebind them, use [`drive_copy_with_technology_objects`](#copy-a-drive-with-its-technology-objects-drive_copy_with_technology_objects).
+
+## Copy a drive with its technology objects: `drive_copy_with_technology_objects`
+
+One prepared change that copies a drive device N times together with the technology objects
+connected to it, and binds each copy's objects to the copy's own drive: the drive copy of
+[`hardware_copy_device`](#copy-a-drive-device-hardware_copy_device), the object copies of
+[`to_copy`](engineering-workflows.md#copy-a-technology-object-to_copy) and the connection sets
+of [`to_connect`](engineering-workflows.md#technology-connections), planned together, applied
+under one checkpoint and read back as a whole.
+
+```json
+{ "sourceHardwarePath": "/projects/P/devices/Drive_1",
+  "copies": [
+    { "name": "Drive_2", "headModuleName": "Axis_2", "ipAddress": "192.168.0.32", "subnetName": "PN/IE_1", "ioSystemName": "PROFINET IO-System",
+      "technologyConnections": [ { "technologyPath": "<plcPath>/technology/PositionAxis", "role": "sensor", "sensorIndex": 0,
+        "hardwarePath": "<TM PosInput item>", "channelType": "Technology", "channelIoType": "Complex", "channelNumber": 1 } ] } ] }
+```
+
+- **Relation graph.** Prepare reads every technology object of the PLC the way
+  `technology_connection_catalog` does: a top-level object belongs to the source drive when one
+  of its slots (or a child's) is connected, by exact input and output address, to exactly one
+  Startdrive telegram of the source device. Names are never compared. The preview
+  (`preview.driveTechnologyCopy`) lists the graph with every slot's relation (`sourceDrive`,
+  `otherDrive`, `nonDrive`, `unconnected`, `ambiguous`, `unreadable`, `unsupportedTelegram`,
+  `notExposed`), the selected and the skipped objects with reasons, per copy the planned objects
+  with names, DB numbers and expected slots and parameters, and the steps.
+- **What is copied.** By default every associated object that can be copied; `technologyObjects`
+  names exact paths instead, and a named object that would be skipped refuses with the skip's
+  code; one not connected to the source drive refuses with `TechnologyObjectNotAssociated`. Skipped and reported: safety objects (`safety`), know-how protected objects, objects with
+  an unresolved slot (`unresolvedConnection`), objects whose child is connected
+  (`connectedChildObject`; copied children get names TIA chooses), objects also connected to
+  another drive (`sharedWithOtherDrive`) and objects with a slot on a target that is not a drive
+  telegram and no explicit target (`connectionTargetRequired`). Nothing connected to the drive
+  refuses with `NoAssociatedTechnologyObjects`; use `hardware_copy_device` for a drive alone.
+- **Shared objects.** An object connected to the source drive and another drive is copied only
+  with `includeSharedTo: true` and an entry in `sharedToTargetCopy` naming the copies that get
+  it; otherwise naming it refuses with `SharedTechnologyObjectNotMapped`. The copy keeps the
+  source drive's slot (rebound to its own drive) and loses the other drive's connection (an
+  encoder there is switched off); the source object and the other drive are never touched.
+- **Connections.** A slot on the source drive is bound to the same drive object
+  (`driveObjectNumber` or `driveObjectIndex`) and telegram type of the copy's drive, keeping
+  `Sensor[n].Existent` and `Sensor[n].Interface.Number` (to_connect's `sensorActivation` and
+  `sensorChannel`). A slot on a TM channel, module, tag, DB member or address needs one explicit
+  `to_connect` row per copy in `copies[].technologyConnections`, naming the source
+  `technologyPath`; an encoder row keeps the source's activation and channel unless it names its
+  own. A target for some copies only refuses with `ConnectionTargetRequired`. Every other slot
+  of a copy stays disconnected.
+- **Names and numbers.** Each copy's object is `<source name>_<copy name>` unless
+  `copies[].technologyNames` maps the source path to another name; names already used and two
+  copies with one name refuse (`ObjectExists`, `DuplicateCopyName`). DB numbers (children
+  included) are allocated across all steps and written into the reviewed step payloads.
+- **Apply.** One checkpoint, then the steps through their own apply paths: `hardware_copy_device`
+  (the copied telegrams must exist at the planned drive objects, alone at their addresses, before
+  any connection), one `to_copy` per object (its plan must equal the reviewed one), and
+  `to_connect` in steps of at most 16 rows. Progress per step and per copy is journalled
+  (`drive-technology-copy-progress`); the readback `drive-technology-copy-readback` reads the
+  whole graph again: each copy's slots matched to exactly its own drive's planned telegram,
+  explicit rows connected, nothing else connected, encoder parameters as expected, every object
+  that existed before and the source drive's telegrams unchanged. Requires `compile=true`.
+- **Failure.** A failure after the first write stops with `DriveTechnologyCopyIncomplete` (or
+  `MutationVerificationFailed` for a readback difference) whose message names each copy's
+  progress; the `drive-technology-copy-progress` readback (in `change_status` and the error's
+  `details.readbacks`) holds the per-copy progress, the failed step, its stage and cause. Call
+  `change_restore` with the change id first.
+- Existing objects are never deleted, renamed or disconnected (there is no `replaceExisting`);
+  drive firmware, other drive parameters and PLC program blocks are not changed. A routine
+  ([routine](routine.md)) can run this kind as one step.
+
+Natively qualified on a CPU 1511T-1 PN with two G120C PN copies: the typed refusals, the copy with
+exact-address readback and a clean compile, and an apply failure restored from its checkpoint
+([record](../verification/drive-technology-copy-20261209.md)). Shared, safety, child-connected
+and know-how protected objects are covered offline only: the G120C main telegram carries no
+encoder, so no object could be connected to two drives.
 copy an S210 onto the subnet only, or provide that OB first. Other families are not exercised.
+
+## Change a drive's firmware or generation: `device_generation_change`
+
+A prepared change that moves one Startdrive drive device to another installed catalog type
+identifier of its head module: a firmware step of the same drive (G120C PN 4.7.10 to 4.7.14,
+for example) or another generation (S120 to S220, S210 to the S210 with the new order
+number). It is gated by a generation profile
+([`contracts/device-generation-profiles.v1.json`](../../contracts/device-generation-profiles.v1.json)):
+only source/target pairs whose route a native run on an owned scratch project captured are
+admitted; every other pair refuses with `UnsupportedGeneration`, unless the payload sets
+`unprofiledAcknowledged: true` together with an explicit `route`. `tia_capabilities` lists the
+profiled cells under `metadata.deviceGenerationProfiles`.
+
+| Kind | Payload | Effect |
+| --- | --- | --- |
+| `device_generation_change` | `hardwarePath` (exact device path), `targetTypeIdentifier` (exact installed `OrderNumber:<MLFB>/<firmware>[/<type>]`), optional `route` (`inPlace` or `recreate`), optional `profileId`, optional `unprofiledAcknowledged: true`, optional `acceptLoss` (loss classes `deviceItems`, `driveObjects`, `parameters`, `bico`, `telegrams`, `addresses`, `network`, `ports`, `safetyDestination`) | Requires Startdrive. Admits the pair through the generation profile, never lowers firmware (`FirmwareDowngrade`), refuses DCC charts (`DccOptionMissing`/`UnsupportedCapability`) and every predicted loss acceptLoss does not list (`LossNotAcknowledged`). `inPlace` calls `DeviceItem.ChangeType` on the head module; `recreate` creates the target device, transfers telegrams, p-parameters and BICO references through `DriveObject.Parameters`, deletes the source and restores names, network identity, port partners and I/O addresses. The configuration is captured before and read back after the write; a difference in a class acceptLoss does not list fails the change (`MutationVerificationFailed`, `change_restore`). See [generation change](drives.md#change-a-drives-firmware-or-generation-device_generation_change). |
+
+- **Preview.** `preview.generationChange` names the source and target identifiers, the step
+  (`sameFamily` or `crossGeneration`), the route and profile cell (with its evidence id and the
+  differences its native run observed), the DCC probe, and the delta: what the route
+  transfers, what it restores, the loss classes already known (`lost`) and the captured
+  configuration (device items, network identity, port partners, PROFIsafe attributes,
+  telegrams and a SHA-256 of every drive object's parameters, which is also part of the change
+  fingerprint).
+- **Losses.** `acceptLoss` is per class. Before the write it must list every class the profile
+  cell recorded and `safetyDestination` when the device carries PROFIsafe data. After the write
+  every difference is classified again; an unlisted class fails the change into recovery. A
+  parameter capture that is incomplete counts as unproven, so it needs `parameters`.
+- **Routes.** `inPlace` keeps the device object; V21 offers no compatibility check before
+  `ChangeType`, so a cell that refused natively is recorded as `refused` and refuses at prepare
+  with `GenerationRouteRefused` and Siemens' message. `recreate` works only through public
+  members: no dummy drive objects, no position-number ranges, no `AdvancedParameters`, no
+  transfer-area reservation, no UI automation. Technology objects, PLC tags and program code
+  that refer to a recreated drive are not rebound; the mandatory compile reports a broken
+  reference. A failure after the first write stops with `GenerationIncomplete` naming every
+  completed step; call `change_restore`.
+- **Not covered.** Safety Integrated data is never written: F-parameters, checksums and the
+  safety acceptance stay with the safety workflows (`safetyDestination`). Expert and safety
+  parameters that `DriveObject.Parameters` does not list are neither compared nor transferred.
+  No motor identification, controller calculation
+  ([G-014](../reference/openness-gaps.md#g-014-calculate-motor-and-controller-data-of-a-drive-offline)),
+  download or commissioning.
+
+Natively on 9 December 2026, in owned scratch CPU 1511-1 PN projects with catalog drives
+([record](../verification/device-generation-20261209.md), evidence
+`local.drives.device-generation.20261209`):
+
+| Cell | inPlace (`ChangeType`) | recreate |
+| --- | --- | --- |
+| G120C PN 4.7.10 to 4.7.14 (IO device of the CPU) | Applied. Customized ramp times, telegrams, addresses, network identity and IO system kept; p3117 is gone in 4.7.14 and the date-time text p8807 is blanked (`parameters`) | Not needed |
+| S210 6SL5310-1BE17 V6.3 to V6.4 | Applied with no difference in any class | Not needed |
+| S120 CU320-2 PN V5.2 to V5.2.3 | Refused: "Cannot change the type of the device item." | Applied with no difference in any class |
+| G220 V6.4 to V6.6 | Refused (same message) | Applied with no difference: 4 p-parameters (the customized ramp times among them) and 1 BICO interconnection transferred |
+| S120 CU320-2 PN V5.2.3 to S220 V6.6 | Refused | Applied; `parameters` (1218 CU rows the S220 control unit lacks) and `telegrams` (telegram 999) lost |
+| S210 6SL3210-5HB10 V5.2.3 to 6SL5310-1BB10 V6.4 | Refused | Applied; `parameters` (27 rows the new S210 lacks, mostly Safety Integrated, and 5 Safety Integrated values never written); customized p1121 transferred |
+
+Every applied cell compiled and was restored from its checkpoint. Not exercised: drives
+with motors, encoders or configured safety functions; an S120 with motor modules, whose
+axes are drive objects the public API cannot create
+([G-005](../reference/openness-gaps.md#g-005-create-a-drive-object-in-a-drive-control-unit));
+DCC charts; technology objects or PLC tags that refer to a recreated drive; port
+interconnections, which the fixtures did not have.
+## Replace drives from a reference: `drive_replace_from_reference`
+
+A prepared change that gives 1..64 existing drives the configuration of one reference drive
+(its parameters, drive objects and functions, as configured) while each target keeps what
+tells it apart: device and head-module names, subnet, IO system, IP address and PROFINET
+device name, device number, telegram start addresses, port partners and, where exposed, the
+PROFIsafe destination address. This is the "update from a reference" step of a drive
+template workflow: configure one drive, then roll it out to the drives built from it. It
+deletes every target and recreates it, so it needs `acknowledgeReplace: true`
+(`ReplaceNotAcknowledged` otherwise).
+
+```json
+{ "referenceHardwarePath": "/projects/P/devices/Drive_Ref",
+  "targetHardwarePaths": ["/projects/P/devices/Drive_1", "/projects/P/devices/Drive_2"],
+  "acknowledgeReplace": true, "compareParameters": ["p1082[0]"] }
+```
+
+| Kind | Payload | Effect |
+| --- | --- | --- |
+| `drive_replace_from_reference` | `referenceHardwarePath`, `targetHardwarePaths` (1..64 exact device paths), `acknowledgeReplace: true`, optional `allowDifferentHeadModule`, `telegrams` (`target` or `reference`), `acceptAddressChange`, `acknowledgedTags`, `compareParameters`, `safetyAcknowledged` | Deletes each target and recreates it from one temporary project-library master copy of the reference, then restores the target's identity and reads it back before the next target; the master copy is deleted on success and on failure. Requires `compile=true`. Every refusal happens before the first deletion. A failure after it stops with `DriveReplaceIncomplete` listing each target as replaced, failed or skipped; restore the checkpoint. See [replace drives](drives.md#replace-drives-from-a-reference-drive_replace_from_reference). |
+
+- **What is restored.** Prepare captures the identity of the reference and every target
+  (the reusable device identity helper, `DeviceIdentityRules`). Per target the preview
+  (`preview.driveReplace.targets[]`) lists `delete`, `recreateFrom`, `renameTo`, every
+  `restore` item with the value it will have, and every `notRestored` item with the reason.
+  An item is restored only when the recreated device declares it readable and writable
+  (exact attribute name); otherwise it is `notRestored` and never written. A PROFINET device
+  name set directly is restored after `PnDeviceNameAutoGeneration` is set back to false (a
+  node declares the name writable only then); a generated name is compared, not written. Hardware
+  identifiers are assigned anew by TIA Portal, so the system constants of the targets can
+  change; check programs that use them.
+- **Telegrams.** `telegrams: "target"` (default) keeps each drive's telegram set and start
+  addresses, so the PLC interface stays as it was: apply erases, renumbers, inserts and
+  resizes telegrams with Startdrive's own checks (checked on the reference at prepare) and
+  then writes the start addresses back. `telegrams: "reference"` gives every target the
+  reference's telegram set, with the target's start address where the same telegram and
+  direction exist; ranges that move, resize, appear or disappear refuse with
+  `AddressChangeNotAccepted` unless `acceptAddressChange: true`, and PLC tags on those ranges
+  with `AddressReferenced` unless `acknowledgedTags` lists exactly them. Tags are reported in
+  `affectedAddresses.referencedTags`, never changed. A safety telegram must be identical on
+  reference and target; repeated telegram types refuse.
+- **Refused before any deletion.** A target of another head-module type
+  (`ReplaceTargetMismatch`, unless `allowDifferentHeadModule`, which the preview marks), a
+  device with PLC software (`SoftwareBearingHardware`), a structure the reference cannot take
+  (`IdentityStructureMismatch`: another interface position or type, other drive item or drive
+  object counts), planned ranges overlapping other configured I/O (`AddressConflict`, before
+  the address decision), technology objects connected to a target
+  (`TechnologyObjectConnected`: disconnect, replace, connect again), a target assigned through
+  a second IO connector, and safety hardware without `safetyAcknowledged` (`SafetyBoundary`;
+  the Host admits `safetyAcknowledged` only with `--enable-safety-changes`). A PROFIsafe
+  destination address that cannot be restored refuses as well.
+- **Apply.** It plans again and refuses any difference from the preview (`PreviewStale`),
+  then works through the targets in order: delete, `DeviceComposition.CreateFrom`, rename
+  (through a transient unique name), subnet, IO system, node attributes, device number,
+  telegram operations, start addresses, PROFIsafe destination, port partners, readback. The
+  readback (role `drive-replace-readback`) lists per target the restore rows, the compared
+  identity (`restored`, `notRestored`, `mismatches`), the `device_inventory` rows, the
+  reference unchanged, the master copy cleanup and `compareParameters` equal to the
+  reference's. The configured-hardware preservation keeps every other row and every port
+  link of the targets.
+- **Not done.** No download, commissioning, safety acceptance or checksum recalculation; a
+  recreated safety drive needs its checksums recalculated and accepted
+  (`drive_safety_checksum_recalculate`, then the acceptance test). Related steps:
+  `hardware_copy_device` creates new drives, `drive_parameter_copy` copies parameter values
+  between existing drives, and a generation or firmware change reuses the identity helper.
+
+Natively on owned scratch CPU 1511-1 PN projects with SINAMICS G120C PN drives (9 December
+2026, [record](../verification/drive-replace-from-reference-20261209.md),
+`local.drives.replace-from-reference.20261209`): the refusals above ran before any deletion
+and changed nothing; two targets were replaced from a reference with another main telegram and
+`p1082[0]`, and independent reads found each target's names, network identity, port partners,
+telegrams with start addresses and the PLC tags as before, `p1082[0]` equal to the reference's
+and no master copy left; `change_restore` returned the project. A second run gave the targets an
+IP address, PROFINET device name and number and telegram start addresses that TIA Portal does
+not hand out again, and apply wrote each of them back; there every system constant of the
+targets changed (new hardware identifiers), while in the first run TIA reused the freed ones. An injected
+failure after a deletion (qualification build only) reported `DriveReplaceIncomplete` and was
+restored. G220, S210, safety drives and `telegrams: "reference"` applied are not yet qualified.
+`UseIpProtocol`, `IpProtocolSelection`, `SubnetMask` and `UseRouter` are not declared writable
+on a recreated G120C PN node and stay `notRestored` (they read back equal in these runs).
+
 ## Connect BICO interconnections: `drive_parameter_connect`
 
 A prepared change that writes BICO (BiCo) interconnections on offline drive objects: it connects a target
