@@ -48,7 +48,8 @@ hardware. A Host started with `--physical-plc-online` can go online to, upload
 from and download to the real PLCs its PG/PC interfaces reach; start it with that
 option only where that is intended, and restrict who can reach that Host
 ([real PLCs](docs/reference/physical-plc-online.md)). The same holds for
-`--physical-drive-online` and the real drives those interfaces reach; it admits
-online parameter reads so far ([real drives](docs/reference/physical-drive-online.md)). Consult the
+`--physical-drive-online` and the real drives those interfaces reach: it admits
+online parameter writes, RAM-to-ROM, download and upload
+([real drives](docs/reference/physical-drive-online.md)). Consult the
 [engineering workflow](docs/guides/engineering-workflows.md) and
 [deployment guide](docs/guides/deployment.md) for operational boundaries.

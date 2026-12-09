@@ -65,6 +65,87 @@ internal static class DriveOnlineChecks
             "unreadable project numbers compare by count only and say so");
         Check(!DriveOnlineRules.CompareObjects(new int?[] { null }, new[] { 7, 8 }).Value<bool>("matches"), "a count difference never matches, readable or not");
         Check(DriveOnlineRules.CompareObjects(Array.Empty<int?>(), Array.Empty<int>()).Value<bool>("matches"), "no drive objects on either side match");
+
+        // Writes: a live drive is changed only when its drive objects match the project's.
+        DriveOnlineRules.RequireMatchingObjects(same);
+        Check(true, "matching drive objects admit a write");
+        Refuse(() => DriveOnlineRules.RequireMatchingObjects(differs), "TargetMismatch", "differing drive objects refuse every write", "Nothing was written");
+        Refuse(() => DriveOnlineRules.RequireMatchingObjects(null), "TargetMismatch", "no comparison refuses every write");
+        Refuse(() => DriveOnlineRules.RequireMatchingObjects(new JObject()), "TargetMismatch", "a comparison without matches refuses every write");
+
+        // Acknowledgements are exactly true.
+        DriveOnlineRules.RequireAcknowledged(Args("{\"acknowledgeLiveTarget\":true}"), "acknowledgeLiveTarget", "x");
+        Check(true, "acknowledgeLiveTarget:true is accepted");
+        foreach (string bad in new[] { "{}", "{\"acknowledgeLiveTarget\":false}", "{\"acknowledgeLiveTarget\":\"true\"}", "{\"acknowledgeLiveTarget\":1}", "{\"acknowledgeLiveTarget\":null}" })
+            Refuse(() => DriveOnlineRules.RequireAcknowledged(Args(bad), "acknowledgeLiveTarget", "A live drive."), "AcknowledgementRequired", "acknowledgement " + bad + " is refused", "acknowledgeLiveTarget:true");
+
+        // Write rows.
+        JObject Row(object driveObject, string name, JToken expected = null, JToken value = null) => new JObject
+        {
+            ["driveObjectNumber"] = JToken.FromObject(driveObject),
+            ["name"] = name,
+            ["expected"] = expected ?? new JObject { ["kind"] = "scalar", ["type"] = "System.Single", ["text"] = "1500" },
+            ["value"] = value ?? "1400"
+        };
+        JObject Rows(params JObject[] rows) => new JObject { ["parameters"] = new JArray(rows) };
+        var written = DriveOnlineRules.WriteRows(Rows(Row(2, "p1121"), Row(2, "p1001[2]", value: 12.5), Row(3, "p1121", value: true)));
+        Check(written.Count == 3 && written[1].Number == 1001 && written[1].Name == "p1001[2]" && written[2].DriveObject == 3 && written[0].Expected.Value<string>("text") == "1500",
+            "write rows keep drive object, exact name, parameter number and the expected value object");
+        Refuse(() => DriveOnlineRules.WriteRows(new JObject()), "InvalidRequest", "a write without rows is refused");
+        Refuse(() => DriveOnlineRules.WriteRows(Rows()), "InvalidRequest", "an empty row list is refused");
+        Refuse(() => DriveOnlineRules.WriteRows(Rows(Enumerable.Range(1, 33).Select(i => Row(2, "p" + (1000 + i))).ToArray())), "InvalidRequest", "more than 32 rows are refused");
+        Check(DriveOnlineRules.WriteRows(Rows(Enumerable.Range(1, 32).Select(i => Row(2, "p" + (1000 + i))).ToArray())).Count == 32, "32 rows are accepted");
+        Refuse(() => DriveOnlineRules.WriteRows(Rows(Row(2, "p1121"), Row(2, "p1121"))), "InvalidRequest", "a duplicate row is refused");
+        foreach (string name in new[] { "r0021", "P1121", "p", "p1121 ", "p1121[]", "p1121[0", "1121", "p123456", "p1121.0", "" })
+            Refuse(() => DriveOnlineRules.WriteRows(Rows(Row(2, name))), "InvalidRequest", "write name '" + name + "' is refused", "r-parameters cannot be written");
+        Refuse(() => DriveOnlineRules.WriteRows(Rows(Row(-1, "p1121"))), "InvalidRequest", "a negative drive object number is refused");
+        Refuse(() => DriveOnlineRules.WriteRows(Rows(Row("2", "p1121"))), "InvalidRequest", "a drive object number given as text is refused");
+        var extraField = Row(2, "p1121"); extraField["note"] = "x";
+        Refuse(() => DriveOnlineRules.WriteRows(Rows(extraField)), "InvalidRequest", "a row with an extra field is refused");
+        foreach (var expected in new JToken[] { "1500", new JObject { ["kind"] = "reference", ["type"] = "x", ["text"] = "y" }, new JObject { ["kind"] = "scalar", ["text"] = "1500" },
+            new JObject { ["kind"] = "scalar", ["type"] = "System.Single", ["text"] = 1500 }, new JObject { ["kind"] = "scalar", ["type"] = "System.Single", ["text"] = "1500", ["unit"] = "rpm" } })
+            Refuse(() => DriveOnlineRules.WriteRows(Rows(Row(2, "p1121", expected))), "InvalidRequest", "expected " + expected.ToString(Newtonsoft.Json.Formatting.None) + " is refused");
+        foreach (var value in new JToken[] { new JObject(), new JArray(), JValue.CreateNull() })
+            Refuse(() => DriveOnlineRules.WriteRows(Rows(Row(2, "p1121", value: value))), "InvalidRequest", "value " + value.ToString(Newtonsoft.Json.Formatting.None) + " is refused");
+        // Safety Integrated, commissioning, reset, save (RAM-to-ROM by the back door) and identification numbers are refused by the name's number.
+        foreach (int blocked in new[] { 9, 10, 15, 340, 922, 970, 971, 972, 976, 977, 1900, 1910, 1960, 3900, 8920, 9300, 9501, 10000, 10999 })
+            Refuse(() => DriveOnlineRules.WriteRows(Rows(Row(2, "p" + blocked.ToString("D4", System.Globalization.CultureInfo.InvariantCulture)))), "SafetyBoundary", "protected p" + blocked + " is refused before going online", "never written online");
+        Refuse(() => DriveOnlineRules.WriteRows(Rows(Row(2, "p0971[0]"))), "SafetyBoundary", "an indexed save parameter is refused too");
+
+        // Outcomes come from the readback alone.
+        JObject Scalar(string text) => new JObject { ["kind"] = "scalar", ["type"] = "System.Single", ["text"] = text };
+        Check(DriveOnlineRules.WriteOutcome("1400", "1500", Scalar("1400")) == "written", "a readback equal to the request is written");
+        Check(DriveOnlineRules.WriteOutcome("1400", "1500", Scalar("1500")) == "notWritten", "a readback equal to the value before is not written");
+        Check(DriveOnlineRules.WriteOutcome("1400", "1500", Scalar("1450")) == "outcomeUnknown", "any other readback is unknown");
+        Check(DriveOnlineRules.WriteOutcome("1400", "1500", new JObject { ["kind"] = "unavailable" }) == "outcomeUnknown" && DriveOnlineRules.WriteOutcome("1400", "1500", null) == "outcomeUnknown",
+            "an unreadable readback is unknown");
+
+        // Online activation.
+        var activation = DriveOnlineRules.ActivationRequest(Args("{\"driveObjectNumber\":3,\"state\":\"inactive\",\"expectedState\":\"active\"}"));
+        Check(activation == (3, "inactive", "active"), "an activation names one drive object, its target state and its current state");
+        foreach (string bad in new[] { "{\"state\":\"inactive\",\"expectedState\":\"active\"}", "{\"driveObjectNumber\":3,\"state\":\"Deactivate\",\"expectedState\":\"active\"}",
+            "{\"driveObjectNumber\":3,\"state\":\"inactive\"}", "{\"driveObjectNumber\":3,\"state\":\"active\",\"expectedState\":\"active\"}", "{\"driveObjectNumber\":70000,\"state\":\"inactive\",\"expectedState\":\"active\"}" })
+            Refuse(() => DriveOnlineRules.ActivationRequest(Args(bad)), "InvalidRequest", "activation " + bad + " is refused");
+
+        // Download answers: only from acknowledgements; unknown questions and passwords are refused.
+        Check(DriveOnlineRules.DownloadAnswer("AcceptDownloadOfUnencryptedSensitiveData", true, false, false, out _) == "check", "unencrypted sensitive data is confirmed only with its acknowledgement");
+        Check(DriveOnlineRules.DownloadAnswer("AcceptDownloadOfUnencryptedSensitiveData", false, true, true, out string sensitiveRefusal) == null && sensitiveRefusal == "UnencryptedSensitiveDataNotAcknowledged",
+            "unencrypted sensitive data without its acknowledgement is refused");
+        Check(DriveOnlineRules.DownloadAnswer("StopModules", false, true, false, out _) == "StopAll" && DriveOnlineRules.DownloadAnswer("StopModules", true, false, true, out string stopRefusal) == null && stopRefusal == "StopNotAcknowledged",
+            "a stop is answered only with acknowledgeStop");
+        Check(DriveOnlineRules.DownloadAnswer("StartModules", false, false, true, out _) == "StartModule" && DriveOnlineRules.DownloadAnswer("StartModules", true, true, false, out _) == "NoAction",
+            "start after download only with startAfterDownload");
+        foreach (string type in new[] { "StartDriveDownloadCheckConfiguration", "ReplaceDownloadedData", "DataBlockReinitialization", "unknown", null })
+            Check(DriveOnlineRules.DownloadAnswer(type, true, true, true, out string refusal) == null && refusal == "UnsupportedDownloadConfiguration", "download question " + (type ?? "null") + " has no reviewed answer, whatever is acknowledged");
+        Check(DriveOnlineRules.DownloadAnswer("ModuleWriteAccessPassword", true, true, true, out string password) == null && password == "PasswordRequired", "a password question is refused");
+        Check(DriveOnlineRules.DownloadRemedy("StopNotAcknowledged").Contains("acknowledgeStop:true") && DriveOnlineRules.DownloadRemedy("PasswordRequired").Contains("never supplied"), "refusals name their remedy");
+
+        // Upload answers.
+        Check(DriveOnlineRules.UploadAnswer("OverwriteOfflineConfiguration", true, false, out string none) == true && none == null, "overwriting the offline drive is confirmed with acknowledgeOverwriteOffline");
+        Check(DriveOnlineRules.UploadAnswer("OverwriteOfflineConfiguration", false, true, out string overwrite) == false && overwrite == "OverwriteNotAcknowledged", "without it the overwrite is answered false and refused");
+        Check(DriveOnlineRules.UploadAnswer("OverrideTelegramMismatch", true, false, out string telegram) == false && telegram == "TelegramMismatchNotAcknowledged", "a telegram mismatch needs its own acknowledgement");
+        Check(DriveOnlineRules.UploadAnswer("OverrideTelegramMismatch", false, true, out _) == true, "a telegram mismatch is overridden only with acknowledgeTelegramMismatch");
+        Check(DriveOnlineRules.UploadAnswer("Other", true, true, out string other) == null && other == "UnsupportedUploadConfiguration", "an unknown upload question has no answer");
         return count;
     }
 }

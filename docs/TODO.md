@@ -1234,7 +1234,7 @@ scripts/CI clean-up). Nothing here was qualified natively: the changes are cover
 
 ### Open matrix rows by owner
 
-Catalog `0.5.5` (the matrix's `frozenFrom.catalogVersion`, read on 26 November): 99 open cells in 31 `unqualified` rows, each row under its first owner (the matrix summary counts a shared row once per owner, so it also lists X08 with 9, L02 with 3 and L06 with 3); the matrix has 2,172 bound, 72 blocked and 3 descoped cells (the descoped cells were deferred until 25 November). Blocked rows are not listed, the descoped row is under [deferred rows](#deferred-rows). The blocker named is the one the catalog records (availability and limitations). The 29 October runs are in the [verification record](verification/native-reruns-20261029.md). Counted from `docs/plans/release-matrix.v1.json` by script on 26 November, after the [native runs of 26 November](verification/native-runs-20261126.md) bound 25 cells (the rows added from 14 to 20 November had none before); the 10 November reconciliation (catalog `0.4.180`, 28 open cells in 6 rows) is superseded by the rows added since, none of them with catalog evidence.
+Catalog `0.5.5` (the matrix's `frozenFrom.catalogVersion`, read on 26 November): 111 open cells in 36 `unqualified` rows, each row under its first owner (the matrix summary counts a shared row once per owner, so it also lists X08 with 9, L02 with 3 and L06 with 3); the matrix has 2,172 bound, 72 blocked and 3 descoped cells (the descoped cells were deferred until 25 November). Blocked rows are not listed, the descoped row is under [deferred rows](#deferred-rows). The blocker named is the one the catalog records (availability and limitations). The 29 October runs are in the [verification record](verification/native-reruns-20261029.md). Counted from `docs/plans/release-matrix.v1.json` by script on 26 November, after the [native runs of 26 November](verification/native-runs-20261126.md) bound 25 cells (the rows added from 14 to 20 November had none before); the 10 November reconciliation (catalog `0.4.180`, 28 open cells in 6 rows) is superseded by the rows added since, none of them with catalog evidence.
 
 | Owner | Open cells | Rows | Blocker |
 | --- | --- | --- | --- |
@@ -1246,7 +1246,7 @@ Catalog `0.5.5` (the matrix's `frozenFrom.catalogVersion`, read on 26 November):
 | D16 Physical runtime | 3 | `runtime.physical_plc` | Owned physical PLC |
 | L04 Explorer and integration | 3 | `plc_tag_references` | Not natively run yet: generated-source text, compiler message wording and the DB and type exports of a restructured PLC (see the entry below) |
 | L05 Qualification and libraries | 3 | `deployment.vm_qualification` | VMware guest |
-| D10 Drives | 15 | `change.drive_parameter_copy`, `drive.parameter_import` | `change.drive_parameter_copy`: not natively run yet, needs two drive objects of one type (see [ET 200SP-hosted drives](#field-findings-from-et-200sp-hosted-drives-1-december)); `drive.parameter_import`: genuine TIA Portal and STARTER exports supplied by a maintainer (see [drive parameter export import](#drive-parameter-export-import-8-december-359)) |
+| D10 Drives | 27 | `change.drive_parameter_copy`, `drive.parameter_import` | `change.drive_parameter_copy`: not natively run yet, needs two drive objects of one type (see [ET 200SP-hosted drives](#field-findings-from-et-200sp-hosted-drives-1-december)); `drive.parameter_import`: genuine TIA Portal and STARTER exports supplied by a maintainer (see [drive parameter export import](#drive-parameter-export-import-8-december-359)) |
 | X02 Libraries | 3 | `library_locate` | Not natively run yet |
 | X10 Hardware | 3 | `hardware_service_probe` | Not natively run yet: a discovery aid for the MICRO-DRIVE modules of G-017 (see [ET 200SP-hosted drives](#field-findings-from-et-200sp-hosted-drives-1-december)) |
 | D14 Safety | 9 | `safety_review`, `change.safety_fio_status_block_generate` | Not natively run yet: needs an owned F-CPU fixture with F-modules, a standard module and a drive with PROFIsafe telegram 30 (see [safety program review](#safety-program-review-and-f-io-addresses-1-december)) |
@@ -1467,13 +1467,15 @@ target-identity, acknowledgement, credential and worker-ownership guards stay
   Host option `--physical-drive-online` (separate from `--physical-plc-online`, gated in the Host like it): an explicit
   device name, route and configured address per call, named parameters only, online drive objects compared with the
   project's, nothing written ([real drives](reference/physical-drive-online.md)). Fake-bridge and rules tests only.
-- [ ] **Bench qualification of the online drive read:** the items under
-  [bench qualification](reference/physical-drive-online.md#bench-qualification) (which item carries `OnlineProvider`
-  and `OnlineDriveObjectContainer` per drive family, drive objects whose project numbers are unreadable, scan time,
-  TLS, UMAC). Blocker: B05.
-- [ ] **Online drive writes (SD-07):** online parameter writes with the expected current value, drive download and
-  upload, RAM-to-ROM as its own call and online activation, behind `--physical-drive-online`
-  ([Startdrive plan](plans/expansion-plans/startdrive.md)).
+- [x] **Online drive writes (SD-07), offline tests:** `drive_online_parameter_set` (expected current value per row,
+  each write sent once and read back, no retry or restore), `drive_online_activation_set`, `drive_online_ram_to_rom`
+  (its own call; the only caller the IL guard allows), `drive_online_download` and `drive_online_upload` (into the open
+  project, never saved), behind `--physical-drive-online`; Safety Integrated, reset and save parameters refused
+  ([real drives](reference/physical-drive-online.md)). Fake-bridge, rules and IL-guard tests only.
+- [ ] **Bench qualification of online drive access:** the items under
+  [bench qualification](reference/physical-drive-online.md#bench-qualification) (which item carries each online
+  service per drive family, readback timing, RAM-to-ROM through any drive object, download options and questions,
+  persistence after power-off, the upload address, TLS, UMAC). Blocker: B05.
 
 ## Decisions for the maintainer
 
