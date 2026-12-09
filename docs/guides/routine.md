@@ -15,6 +15,8 @@ The runner only orchestrates. It adds no change kind and no worker capability, a
 - safety payloads still need `--enable-safety-changes` and `safetyAcknowledged`;
 - the online kinds still need `--physical-plc-online`.
 
+A composite kind is one step. For example, [`drive_copy_with_technology_objects`](drives.md#copy-a-drive-with-its-technology-objects-drive_copy_with_technology_objects) copies a drive with its technology objects and rebinds their connections under its own single checkpoint, whereas a routine of `hardware_copy_device`, `to_copy` and `to_connect` steps would need the copies' paths before they exist and takes one checkpoint per step.
+
 ## The routine file
 
 The contract is [`contracts/routine.v1.schema.json`](../../contracts/routine.v1.schema.json), served as the MCP resource `tia://contracts/routine.v1.schema.json`. An example:

@@ -297,10 +297,10 @@ namespace TiaMcp.Openness.V21
                 WriteChangeJournal(change);
                 var details = new JObject { ["progress"] = progress.DeepClone(), ["failedStep"] = current < 0 ? null : (JToken)current, ["stage"] = stage, ["cause"] = cause,
                     ["remediation"] = "The project is partially changed. Call change_restore with this changeId to return to the checkpoint; do not repeat the change first." };
-                string code = stage == "readback" || stage == "copyTelegrams" ? "MutationVerificationFailed" : "DriveTechnologyCopyIncomplete";
-                throw new BridgeException(code, (code == "MutationVerificationFailed" ? "" : "The drive copy with technology objects stopped at step " + current + " (" + stage + "): ") + error.Message +
-                    " Per-copy progress: " + string.Join("; ", copyRows.Select(c => c["name"] + " device " + c["device"] + ", " + string.Join(", ", ((JArray)c["technologyObjects"]).Select(t => t["technologyPath"].ToString().Split('/').Last() + " " + t["state"])))) +
-                    ". Restore the checkpoint.", details);
+                string summary = " Per-copy progress: " + string.Join("; ", copyRows.Select(c => c["name"] + " device " + c["device"] + ", " + string.Join(", ",
+                    ((JArray)c["technologyObjects"]).Select(t => t["technologyPath"].ToString().Split('/').Last() + " " + t["state"])))) + ". Restore the checkpoint.";
+                if (stage == "readback" || stage == "copyTelegrams") throw new BridgeException("MutationVerificationFailed", error.Message + summary, details);
+                throw new BridgeException("DriveTechnologyCopyIncomplete", "The drive copy with technology objects stopped at step " + current + " (" + stage + "): " + error.Message + summary, details);
             }
         }
 
