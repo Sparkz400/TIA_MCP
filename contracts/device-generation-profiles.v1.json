@@ -1,0 +1,174 @@
+{
+  "schemaVersion": "device-generation-profiles.v1",
+  "tiaVersion": 21,
+  "rule": "change.device_generation_change admits an accepted cell (exact source and target head-module type identifiers and route), refuses a refused cell with its recorded native refusal (GenerationRouteRefused) and refuses every other pair (UnsupportedGeneration) unless the payload sets unprofiledAcknowledged together with an explicit route. expectedLosses are the loss classes the native run of evidenceId observed for that cell, observedDifferences name them; the preview requires acceptLoss to list the classes, and after every apply the readback is compared again. Cells come from native runs on owned scratch projects only (scripts/spike_device_generation.py), each on the catalog default configuration of the source plus the run's customized parameters.",
+  "cells": [
+    {
+      "profileId": "g120c-pn-4.7.10-to-4.7.14-inplace",
+      "family": "SINAMICS G120C PN",
+      "sourceTypeIdentifier": "OrderNumber:6SL3210-1KE11-8UF2/4.7.10",
+      "targetTypeIdentifier": "OrderNumber:6SL3210-1KE11-8UF2/4.7.14",
+      "route": "inPlace",
+      "outcome": "accepted",
+      "requiresDcc": false,
+      "expectedLosses": [
+        "parameters"
+      ],
+      "observedDifferences": [
+        "p3117 is not listed by firmware 4.7.14 (removed).",
+        "p8807[0..15], a date-time text of the source ('<date> <time>'), is reset to blanks by ChangeType.",
+        "Kept: customized p1120[0] and p1121[0], telegrams, I/O addresses, subnet, IO system, IP address, PROFINET device name and number, port partners.",
+        "Added by 4.7.14 (not a loss): p251, p897, p1795 and r-parameters r37, r1797, r7844."
+      ],
+      "evidenceId": "local.drives.device-generation.20261209"
+    },
+    {
+      "profileId": "s120-cu320-2pn-v5.2-to-v5.2.3-inplace",
+      "family": "SINAMICS S120 CU320-2 PN",
+      "sourceTypeIdentifier": "OrderNumber:6SL3040-1MA01-0Axx/V5.2/S120",
+      "targetTypeIdentifier": "OrderNumber:6SL3040-1MA01-0Axx/V5.2.3/S120",
+      "route": "inPlace",
+      "outcome": "refused",
+      "requiresDcc": false,
+      "expectedLosses": [],
+      "observedDifferences": [],
+      "nativeRefusal": {
+        "code": "EngineeringTargetInvocationException",
+        "message": "DeviceItem.ChangeType on the CU320-2 PN head module: Cannot change the type of the device item."
+      },
+      "evidenceId": "local.drives.device-generation.20261209"
+    },
+    {
+      "profileId": "s120-cu320-2pn-v5.2-to-v5.2.3-recreate",
+      "family": "SINAMICS S120 CU320-2 PN",
+      "sourceTypeIdentifier": "OrderNumber:6SL3040-1MA01-0Axx/V5.2/S120",
+      "targetTypeIdentifier": "OrderNumber:6SL3040-1MA01-0Axx/V5.2.3/S120",
+      "route": "recreate",
+      "outcome": "accepted",
+      "requiresDcc": false,
+      "expectedLosses": [],
+      "observedDifferences": [
+        "No difference in any class on the catalog control unit (one drive object, no axis): 1335 parameters equal after creation, nothing to write; telegram 999 equal; PROFINET subnet and address restored, the commissioning interface kept its default address.",
+        "p8920 (the PROFINET name of station as text) is never written; it follows the restored head-module name.",
+        "Added by V5.2.3 (not a loss): 2 parameter rows."
+      ],
+      "evidenceId": "local.drives.device-generation.20261209"
+    },
+    {
+      "profileId": "g220-v6.4-to-v6.6-inplace",
+      "family": "SINAMICS G220",
+      "sourceTypeIdentifier": "OrderNumber:6SL41xx-2xxxx-xxBx/V6.4/G220",
+      "targetTypeIdentifier": "OrderNumber:6SL41xx-2xxxx-xxBx/V6.6/G220",
+      "route": "inPlace",
+      "outcome": "refused",
+      "requiresDcc": false,
+      "expectedLosses": [],
+      "observedDifferences": [],
+      "nativeRefusal": {
+        "code": "EngineeringTargetInvocationException",
+        "message": "DeviceItem.ChangeType on the G220 head module: Cannot change the type of the device item."
+      },
+      "evidenceId": "local.drives.device-generation.20261209"
+    },
+    {
+      "profileId": "g220-v6.4-to-v6.6-recreate",
+      "family": "SINAMICS G220",
+      "sourceTypeIdentifier": "OrderNumber:6SL41xx-2xxxx-xxBx/V6.4/G220",
+      "targetTypeIdentifier": "OrderNumber:6SL41xx-2xxxx-xxBx/V6.6/G220",
+      "route": "recreate",
+      "outcome": "accepted",
+      "requiresDcc": false,
+      "expectedLosses": [],
+      "observedDifferences": [
+        "No difference in any class: 4 scalar p-parameters written (the customized p1120[0] and p1121[0] among them), 1 BICO interconnection reconnected, telegrams equal, subnet, address and PROFINET device name restored.",
+        "Added by V6.6 (not a loss): 1 parameter row."
+      ],
+      "evidenceId": "local.drives.device-generation.20261209"
+    },
+    {
+      "profileId": "s210-1be17-v6.3-to-v6.4-inplace",
+      "family": "SINAMICS S210 (6SL5310)",
+      "sourceTypeIdentifier": "OrderNumber:6SL5310-1BE17-0xFx/V6.3/S210",
+      "targetTypeIdentifier": "OrderNumber:6SL5310-1BE17-0xFx/V6.4/S210",
+      "route": "inPlace",
+      "outcome": "accepted",
+      "requiresDcc": false,
+      "expectedLosses": [],
+      "observedDifferences": [
+        "No difference in any class: customized p1121[0], telegrams, I/O addresses, subnet, IP address, PROFINET device name and port partners kept.",
+        "Added by V6.4 (not a loss): 79 parameter rows."
+      ],
+      "evidenceId": "local.drives.device-generation.20261209"
+    },
+    {
+      "profileId": "s120-cu320-2pn-v5.2.3-to-s220-v6.6-inplace",
+      "family": "SINAMICS S120 to S220",
+      "sourceTypeIdentifier": "OrderNumber:6SL3040-1MA01-0Axx/V5.2.3/S120",
+      "targetTypeIdentifier": "OrderNumber:6SL5140-3MA00-0Axx/V6.6/S220",
+      "route": "inPlace",
+      "outcome": "refused",
+      "requiresDcc": false,
+      "expectedLosses": [],
+      "observedDifferences": [],
+      "nativeRefusal": {
+        "code": "EngineeringTargetInvocationException",
+        "message": "DeviceItem.ChangeType from the CU320-2 PN to the S220 control unit: Cannot change the type of the device item."
+      },
+      "evidenceId": "local.drives.device-generation.20261209"
+    },
+    {
+      "profileId": "s120-cu320-2pn-v5.2.3-to-s220-v6.6-recreate",
+      "family": "SINAMICS S120 to S220",
+      "sourceTypeIdentifier": "OrderNumber:6SL3040-1MA01-0Axx/V5.2.3/S120",
+      "targetTypeIdentifier": "OrderNumber:6SL5140-3MA00-0Axx/V6.6/S220",
+      "route": "recreate",
+      "outcome": "accepted",
+      "requiresDcc": false,
+      "expectedLosses": [
+        "parameters",
+        "telegrams"
+      ],
+      "observedDifferences": [
+        "Captured on a catalog control unit without drive axes; an S120 with motor modules has drive objects the public API cannot create (G-005), so they would be a driveObjects loss.",
+        "1218 parameter rows of the CU320-2 PN drive object are not listed by the S220 control unit (for example p13, p115); none was written.",
+        "Main telegram 999 of the CU320-2 PN: the S220 control unit has none and cannot insert it.",
+        "Kept: names, subnet, IP address and PROFINET device name. Not a loss: the rack item retyped System:Rack.S120 -> System:Rack.S220, DRIVE-CLiQ Port_5 and 61 parameter rows added."
+      ],
+      "evidenceId": "local.drives.device-generation.20261209"
+    },
+    {
+      "profileId": "s210-5hb10-v5.2.3-to-s210-1bb10-v6.4-inplace",
+      "family": "SINAMICS S210 to S210 (6SL5310)",
+      "sourceTypeIdentifier": "OrderNumber:6SL3210-5HB10-1xFx/V5.2.3/S210",
+      "targetTypeIdentifier": "OrderNumber:6SL5310-1BB10-1xFx/V6.4/S210",
+      "route": "inPlace",
+      "outcome": "refused",
+      "requiresDcc": false,
+      "expectedLosses": [],
+      "observedDifferences": [],
+      "nativeRefusal": {
+        "code": "EngineeringTargetInvocationException",
+        "message": "DeviceItem.ChangeType from the S210 6SL3210-5HB10 to the 6SL5310-1BB10: Cannot change the type of the device item."
+      },
+      "evidenceId": "local.drives.device-generation.20261209"
+    },
+    {
+      "profileId": "s210-5hb10-v5.2.3-to-s210-1bb10-v6.4-recreate",
+      "family": "SINAMICS S210 to S210 (6SL5310)",
+      "sourceTypeIdentifier": "OrderNumber:6SL3210-5HB10-1xFx/V5.2.3/S210",
+      "targetTypeIdentifier": "OrderNumber:6SL5310-1BB10-1xFx/V6.4/S210",
+      "route": "recreate",
+      "outcome": "accepted",
+      "requiresDcc": false,
+      "expectedLosses": [
+        "parameters"
+      ],
+      "observedDifferences": [
+        "27 parameters of the 6SL3210-5HB10 are not listed by the 6SL5310-1BB10: p9, p2111, p3103, p3106, p60000 and Safety Integrated p9370, p9501, p9502, p9505, p9506, p9515, p9518, p9519, p9542, p9557, p9558, p9559, p9570, p9601, p9602, p9650, p9651, p9652, p9653, p9658, p9673, p9702.",
+        "5 Safety Integrated parameters differ and are never written by this kind: p9507, p9546, p9547, p9582, p9659.",
+        "Kept: the customized p1121[0] (transferred), main telegram 105, names, subnet, IP address and PROFINET device name. Not a loss: the rack item retyped System:Rack.S210 -> System:Rack.S210-3, DRIVE-CLiQ Port_2 and Port_3 and 296 parameter rows added."
+      ],
+      "evidenceId": "local.drives.device-generation.20261209"
+    }
+  ]
+}

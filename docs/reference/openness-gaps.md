@@ -169,9 +169,19 @@ records; they were not re-run on those days.
 - **Impact here:** A drive can be created as a device, but its drive objects cannot be
   added, so a multi-axis drive layout cannot be generated; only the drive objects the
   catalog type already contains can be configured.
+  Added 2026-12-09: the same gap limits a drive firmware or generation change
+  (`device_generation_change`, [record](../verification/device-generation-20261209.md)).
+  On V21, `DeviceItem.ChangeType` on the head module refused natively ("Cannot change the
+  type of the device item") for an S120 CU320-2 PN, a G220, and an S210 6SL3210-5HB10
+  moving to the 6SL5310 S210. The public route left is to create the target device and
+  transfer the configuration. A control unit with axes cannot be reproduced that way,
+  because the axes' drive objects cannot be created.
 - **Benefit if added:** Generating complete multi-axis drive layouts for machine variants.
 - **Workaround:** Choose a catalog type that already contains the needed drive objects,
-  or add the drive object by hand in the editor.
+  or add the drive object by hand in the editor. For an S120 to S220 migration,
+  Siemens' own migration tooling recreates the drive objects through non-public API:
+  dummy drive objects, position-number ranges and `AdvancedParameters`. This project
+  does not use that route.
 - **Suggested API:** `DriveObjectComposition.Create(DriveObjectType)` and `Delete()`,
   with a `CanCreate` check as `Telegram.CanChangeSize` has.
 

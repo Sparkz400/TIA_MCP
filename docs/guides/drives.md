@@ -555,6 +555,69 @@ qualification build of the worker). One G220 (V6.6) copy onto the subnet and IO 
 One S210 (V6.4) copy onto the IO system failed the compile and was restored: its drive control
 runs in isochronous mode, which needs an isochronous cycle OB (such as MC-Servo) in the CPU, so
 copy an S210 onto the subnet only, or provide that OB first. Other families are not exercised.
+
+## Change a drive's firmware or generation: `device_generation_change`
+
+A prepared change that moves one Startdrive drive device to another installed catalog type
+identifier of its head module: a firmware step of the same drive (G120C PN 4.7.10 to 4.7.14,
+for example) or another generation (S120 to S220, S210 to the S210 with the new order
+number). It is gated by a generation profile
+([`contracts/device-generation-profiles.v1.json`](../../contracts/device-generation-profiles.v1.json)):
+only source/target pairs whose route a native run on an owned scratch project captured are
+admitted; every other pair refuses with `UnsupportedGeneration`, unless the payload sets
+`unprofiledAcknowledged: true` together with an explicit `route`. `tia_capabilities` lists the
+profiled cells under `metadata.deviceGenerationProfiles`.
+
+| Kind | Payload | Effect |
+| --- | --- | --- |
+| `device_generation_change` | `hardwarePath` (exact device path), `targetTypeIdentifier` (exact installed `OrderNumber:<MLFB>/<firmware>[/<type>]`), optional `route` (`inPlace` or `recreate`), optional `profileId`, optional `unprofiledAcknowledged: true`, optional `acceptLoss` (loss classes `deviceItems`, `driveObjects`, `parameters`, `bico`, `telegrams`, `addresses`, `network`, `ports`, `safetyDestination`) | Requires Startdrive. Admits the pair through the generation profile, never lowers firmware (`FirmwareDowngrade`), refuses DCC charts (`DccOptionMissing`/`UnsupportedCapability`) and every predicted loss acceptLoss does not list (`LossNotAcknowledged`). `inPlace` calls `DeviceItem.ChangeType` on the head module; `recreate` creates the target device, transfers telegrams, p-parameters and BICO references through `DriveObject.Parameters`, deletes the source and restores names, network identity, port partners and I/O addresses. The configuration is captured before and read back after the write; a difference in a class acceptLoss does not list fails the change (`MutationVerificationFailed`, `change_restore`). See [generation change](drives.md#change-a-drives-firmware-or-generation-device_generation_change). |
+
+- **Preview.** `preview.generationChange` names the source and target identifiers, the step
+  (`sameFamily` or `crossGeneration`), the route and profile cell (with its evidence id and the
+  differences its native run observed), the DCC probe, and the delta: what the route
+  transfers, what it restores, the loss classes already known (`lost`) and the captured
+  configuration (device items, network identity, port partners, PROFIsafe attributes,
+  telegrams and a SHA-256 of every drive object's parameters, which is also part of the change
+  fingerprint).
+- **Losses.** `acceptLoss` is per class. Before the write it must list every class the profile
+  cell recorded and `safetyDestination` when the device carries PROFIsafe data. After the write
+  every difference is classified again; an unlisted class fails the change into recovery. A
+  parameter capture that is incomplete counts as unproven, so it needs `parameters`.
+- **Routes.** `inPlace` keeps the device object; V21 offers no compatibility check before
+  `ChangeType`, so a cell that refused natively is recorded as `refused` and refuses at prepare
+  with `GenerationRouteRefused` and Siemens' message. `recreate` works only through public
+  members: no dummy drive objects, no position-number ranges, no `AdvancedParameters`, no
+  transfer-area reservation, no UI automation. Technology objects, PLC tags and program code
+  that refer to a recreated drive are not rebound; the mandatory compile reports a broken
+  reference. A failure after the first write stops with `GenerationIncomplete` naming every
+  completed step; call `change_restore`.
+- **Not covered.** Safety Integrated data is never written: F-parameters, checksums and the
+  safety acceptance stay with the safety workflows (`safetyDestination`). Expert and safety
+  parameters that `DriveObject.Parameters` does not list are neither compared nor transferred.
+  No motor identification, controller calculation
+  ([G-014](../reference/openness-gaps.md#g-014-calculate-motor-and-controller-data-of-a-drive-offline)),
+  download or commissioning.
+
+Natively on 9 December 2026, in owned scratch CPU 1511-1 PN projects with catalog drives
+([record](../verification/device-generation-20261209.md), evidence
+`local.drives.device-generation.20261209`):
+
+| Cell | inPlace (`ChangeType`) | recreate |
+| --- | --- | --- |
+| G120C PN 4.7.10 to 4.7.14 (IO device of the CPU) | Applied. Customized ramp times, telegrams, addresses, network identity and IO system kept; p3117 is gone in 4.7.14 and the date-time text p8807 is blanked (`parameters`) | Not needed |
+| S210 6SL5310-1BE17 V6.3 to V6.4 | Applied with no difference in any class | Not needed |
+| S120 CU320-2 PN V5.2 to V5.2.3 | Refused: "Cannot change the type of the device item." | Applied with no difference in any class |
+| G220 V6.4 to V6.6 | Refused (same message) | Applied with no difference: 4 p-parameters (the customized ramp times among them) and 1 BICO interconnection transferred |
+| S120 CU320-2 PN V5.2.3 to S220 V6.6 | Refused | Applied; `parameters` (1218 CU rows the S220 control unit lacks) and `telegrams` (telegram 999) lost |
+| S210 6SL3210-5HB10 V5.2.3 to 6SL5310-1BB10 V6.4 | Refused | Applied; `parameters` (27 rows the new S210 lacks, mostly Safety Integrated, and 5 Safety Integrated values never written); customized p1121 transferred |
+
+Every applied cell compiled and was restored from its checkpoint. Not exercised: drives
+with motors, encoders or configured safety functions; an S120 with motor modules, whose
+axes are drive objects the public API cannot create
+([G-005](../reference/openness-gaps.md#g-005-create-a-drive-object-in-a-drive-control-unit));
+DCC charts; technology objects or PLC tags that refer to a recreated drive; port
+interconnections, which the fixtures did not have.
+
 ## Connect BICO interconnections: `drive_parameter_connect`
 
 A prepared change that writes BICO (BiCo) interconnections on offline drive objects: it connects a target

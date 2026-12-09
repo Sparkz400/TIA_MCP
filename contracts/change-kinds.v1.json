@@ -349,6 +349,35 @@
       "description": "Checkpointed compilation of one device's hardware and software, `compile=true`; no other mutation. Findings carry `location`, `hardwarePath` and `parameters`, grouped per module in `messageGroups` ([compile warnings per axis](drives.md#compile-warnings-per-axis)).",
       "source": "docs/guides/engineering-workflows.md#supported-payloads"
     },
+    "device_generation_change": {
+      "featureId": "change.device_generation_change",
+      "title": "Change a drive device's firmware or generation, gated by a native generation profile, with readback of what was kept",
+      "qualification": "unverified",
+      "documented": true,
+      "payload": "`hardwarePath` (exact device path), `targetTypeIdentifier` (exact installed `OrderNumber:<MLFB>/<firmware>[/<type>]`), optional `route` (`inPlace` or `recreate`), optional `profileId`, optional `unprofiledAcknowledged: true`, optional `acceptLoss` (loss classes `deviceItems`, `driveObjects`, `parameters`, `bico`, `telegrams`, `addresses`, `network`, `ports`, `safetyDestination`)",
+      "fields": [
+        "hardwarePath",
+        "targetTypeIdentifier",
+        "OrderNumber",
+        "route",
+        "inPlace",
+        "recreate",
+        "profileId",
+        "unprofiledAcknowledged",
+        "acceptLoss",
+        "deviceItems",
+        "driveObjects",
+        "parameters",
+        "bico",
+        "telegrams",
+        "addresses",
+        "network",
+        "ports",
+        "safetyDestination"
+      ],
+      "description": "Requires Startdrive. Admits the pair through the generation profile, never lowers firmware (`FirmwareDowngrade`), refuses DCC charts (`DccOptionMissing`/`UnsupportedCapability`) and every predicted loss acceptLoss does not list (`LossNotAcknowledged`). `inPlace` calls `DeviceItem.ChangeType` on the head module; `recreate` creates the target device, transfers telegrams, p-parameters and BICO references through `DriveObject.Parameters`, deletes the source and restores names, network identity, port partners and I/O addresses. The configuration is captured before and read back after the write; a difference in a class acceptLoss does not list fails the change (`MutationVerificationFailed`, `change_restore`). See [generation change](drives.md#change-a-drives-firmware-or-generation-device_generation_change).",
+      "source": "docs/guides/drives.md#change-a-drives-firmware-or-generation-device_generation_change"
+    },
     "drive_activation_set": {
       "featureId": "change.drive_activation_set",
       "title": "Activate, deactivate or deactivate-and-mark-not-present drive objects (commissioning)",

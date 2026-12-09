@@ -729,6 +729,31 @@ gap, and gets no register entry. [G-014](reference/openness-gaps.md#g-014-calcul
   The kind no longer reads it on drive objects without `FunctionInUse`. Find out on an isolated TIA whether reading
   it there ends the process, and what `UpdateCheckSums()` does on a second-generation drive.
 
+## Drive firmware and generation change (9 December, #368)
+
+`device_generation_change` changes one Startdrive drive device to another catalog type identifier, gated by
+`contracts/device-generation-profiles.v1.json` ([drives](guides/drives.md#change-a-drives-firmware-or-generation-device_generation_change),
+[record](verification/device-generation-20261209.md)). `DeviceItem.ChangeType` on the head module worked on the G120C PN
+and on the S210 6SL5310 firmware step, and was refused on the S120 CU320-2 PN, the G220 and every cross-generation pair;
+those cells use the recreate route.
+
+- [ ] **More cells:** every cell is a catalog drive without motor, encoder, axes or safety configuration. Profile real
+  configurations (a G120C with a motor and macros, an S120 with motor modules, an S210 with Safety Integrated and
+  PROFIsafe) on copies, and the remaining families (G115D, S200, G120 with CU250S/CU240E, S120 Integrated).
+- [ ] **ChangeType refusal on S120, G220 and S210 head modules:** check whether the Startdrive editor offers the same
+  firmware change on these head modules (Change device or a firmware update dialog). If it does, file a Siemens support
+  case for `ChangeType` or record a gap; until then the recreate route stands in for it.
+- [ ] **References to a recreated drive:** technology objects, PLC tags and program code that refer to the source are
+  not rebound; the compile reports them. Rebind technology-object connections (`to_connect`) in the same change, or
+  plan them with `composite_engineering_rebind_plan`.
+- [ ] **Port partners and DCC:** no fixture had port interconnections or DCC charts; qualify the port restore and the
+  DCC refusal natively.
+- [ ] **Identity capture and restore:** the recreate route keeps its own network, port and address restore
+  (`GenerationNetwork`, `GenerationPorts`, `GenerationAddresses` and the network and port parts of `GenerationCapture`
+  in `OpennessSession.DeviceGeneration.cs`); move it onto the shared identity helper of #372 once that lands.
+- [ ] **Restore after a TIA loss:** in one run the owned TIA ended during `change_restore` after an applied S210 change.
+  The next runs restored every cell, so the cause is open.
+
 ## Audit follow-ups (25 November)
 
 A check of the repository, the installed server and CI on 25 November. Fixed the same day, offline tests only: the

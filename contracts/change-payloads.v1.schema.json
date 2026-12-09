@@ -28,6 +28,7 @@
   "db_snapshot_create",
   "db_snapshot_load_actual",
   "device_compile",
+  "device_generation_change",
   "drive_activation_set",
   "drive_function_in_use_set",
   "drive_motor_configure",
@@ -2456,6 +2457,83 @@
    "examples": [
     {
      "devicePath": "/projects/Fixture/devices/Station_1"
+    }
+   ]
+  },
+  "device_generation_change": {
+   "type": "object",
+   "description": "Changes one Startdrive drive device to another installed catalog type identifier of its head module: a firmware step or another drive generation, gated by contracts/device-generation-profiles.v1.json. route inPlace calls DeviceItem.ChangeType on the head module; route recreate creates the target device, transfers telegrams, p-parameters and BICO references of DriveObject.Parameters, deletes the source and restores names, network identity, port partners and I/O addresses. Never lowers firmware; the configuration is read back and every difference outside acceptLoss fails the change into checkpoint recovery.",
+   "properties": {
+    "hardwarePath": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 4096,
+     "description": "Exact device path (/projects/<p>/devices/<d> or under /groups/), never an item path."
+    },
+    "targetTypeIdentifier": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 512,
+     "pattern": "^OrderNumber:[^/]+/V?[0-9]+(\\.[0-9]+){0,3}(/[^/]+)?$",
+     "description": "Exact installed catalog identifier with firmware, e.g. OrderNumber:6SL3210-1KE11-8UF2/4.7.14 or OrderNumber:6SL3040-1MA01-0Axx/V5.2.3/S120."
+    },
+    "route": {
+     "enum": [
+      "inPlace",
+      "recreate"
+     ],
+     "description": "Required for an unprofiled cell; for a profiled cell it selects among the cell's accepted routes."
+    },
+    "profileId": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 128,
+     "description": "Optional profile cell id; must match the source and target."
+    },
+    "unprofiledAcknowledged": {
+     "type": "boolean",
+     "description": "true admits a source/target pair without profile cell (with an explicit route); its losses are only known after the readback."
+    },
+    "acceptLoss": {
+     "type": "array",
+     "uniqueItems": true,
+     "maxItems": 9,
+     "items": {
+      "enum": [
+       "deviceItems",
+       "driveObjects",
+       "parameters",
+       "bico",
+       "telegrams",
+       "addresses",
+       "network",
+       "ports",
+       "safetyDestination"
+      ]
+     },
+     "description": "Loss classes the caller accepts; every predicted class must be listed before the write, and every class that differs in the readback must be listed after it."
+    }
+   },
+   "required": [
+    "hardwarePath",
+    "targetTypeIdentifier"
+   ],
+   "additionalProperties": false,
+   "examples": [
+    {
+     "hardwarePath": "/projects/Fixture/devices/Drive_1",
+     "targetTypeIdentifier": "OrderNumber:6SL3210-1KE11-8UF2/4.7.14"
+    },
+    {
+     "hardwarePath": "/projects/Fixture/devices/Axis_1",
+     "targetTypeIdentifier": "OrderNumber:6SL5140-3MA00-0Axx/V6.6/S220",
+     "route": "recreate",
+     "unprofiledAcknowledged": true,
+     "acceptLoss": [
+      "parameters",
+      "telegrams",
+      "safetyDestination"
+     ]
     }
    ]
   },
