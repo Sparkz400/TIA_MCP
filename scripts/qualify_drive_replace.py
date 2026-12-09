@@ -14,10 +14,11 @@ then restored from its checkpoint.
 
 Run C (the standard Debug worker) proves the identity writes: a padding drive DrvPad joins the IO system before T1 and T2 and
 leaves it again (network_io_assign disconnect; hardware_delete deletes pluggable items, not devices), so the lowest free device
-number and telegram addresses are no longer the targets' own; T1 and T2
-get 192.0.2.57 and .58 and PROFINET device names set directly (generation off). The replacement must write each target's IP
-address, PROFINET device name and its generation mode, device number and telegram start addresses (restore rows "written") and
-read them back equal, so TIA's own assignment on paste cannot coincidentally match. Then the change is restored.
+number and telegram addresses are no longer the targets' own; T1 and T2 get 192.0.2.57 and .45 (no neighbors of other
+addresses: a first attempt with .58 showed that TIA gives a recreated drive the highest address + 1) and PROFINET device
+names set directly (generation off). The replacement must write each target's IP address, PROFINET device name and its
+generation mode, device number and telegram start addresses (restore rows "written") and read them back equal, so TIA's own
+assignment on paste cannot coincidentally match. Then the change is restored.
 
 Run B (a DriveReplaceQualification=true build of the worker, --qualification-worker): with
 TIAMCP_DRIVE_REPLACE_FAIL_AFTER_DELETE=2 the change fails right after deleting T2: DriveReplaceIncomplete with per-target
@@ -38,7 +39,7 @@ IO_SYSTEM = "DriveIoSystem"
 KIND = "drive_replace_from_reference"
 REF, T1, T2, OTHER, PAD = "DrvRef", "DrvT1", "DrvT2", "DrvOther", "DrvPad"
 # Run C: the targets' own identity values, none of which TIA hands out next once DrvPad has left the IO system.
-IDENTITY = {T1: ("192.0.2.57", "axis-left"), T2: ("192.0.2.58", "axis-right")}
+IDENTITY = {T1: ("192.0.2.57", "axis-left"), T2: ("192.0.2.45", "axis-right")}
 IDENTITY_WRITES = ("node.Address", "node.PnDeviceNameAutoGeneration", "node.PnDeviceName", "connector.PnDeviceNumber", "telegrams[0/0].startAddresses")
 TABLE = "DriveTags"
 LIMITATIONS = [
