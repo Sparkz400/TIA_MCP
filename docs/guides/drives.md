@@ -389,7 +389,11 @@ otherwise `change_prepare` refuses with `SafetyChangesDisabled` before the worke
 The public V21 members, from the installed `Siemens.Engineering.Startdrive.xml`:
 `DriveFunctionInterface.SafetyCommissioning` ("Execute CRC Calculation for 3rd Gen Drives")
 and `bool SafetyCommissioning.UpdateCheckSums()` ("Perform CRC Calculation for all 3rd Gen
-Drives"). Nothing else of the class is used.
+Drives"). Nothing else of the class is used. The call takes no argument and Siemens' summary
+says "all 3rd Gen Drives", so whether one call also recalculates other drives of the project is
+not documented; the change compares only the drive objects of the touched containers, and the
+qualification read the safety parameters of every drive in the scratch before and after each
+call (no change anywhere, see below).
 
 How the change behaves:
 
@@ -426,6 +430,23 @@ How the change behaves:
 - **Compile and save.** Apply requires `compile=false`: Startdrive drive devices have no
   compiler service, and a project compile would compile PLCs and their safety programs.
   `save=true` saves the project.
+
+Natively on owned scratch projects (9 December 2026,
+[record](../verification/drive-safety-checksum-20261208.md)):
+
+| Family (catalog entry) | `FunctionInUse` / `SafetyCommissioning` | `UpdateCheckSums()` |
+| --- | --- | --- |
+| G220 (`6SL41xx-2xxxx-xxBx/V6.6/G220`) | yes / yes | `true`, no parameter changed |
+| S210 (`6SL5310-1BE17-0xFx/V6.4/S210`) | yes / yes | `true`, no parameter changed |
+| S200 (`6SL5510-1BE17-0AFx/V6.5/S200`) | yes / yes | `true`, no parameter changed |
+| S220 control unit (`6SL5140-3MA00-0Axx/V6.6/S220`) | yes / yes | `true`, no parameter changed |
+| S120 Integrated (`6ES7615-xDS1x-0xxx/V5.2.3/S120`) | no / not exposed | refused, `UnsupportedCapability` |
+| G120C PN (`6SL3210-1KE32-4UF1/4.7.14`) | no / not read | refused, `UnsupportedCapability` |
+
+The drives came from the catalog without configured safety functions: their actual checksums
+(r9728, r9798, r9898, r10098) read 0 and stayed 0, so on such a drive the call is a no-op that
+returns `true`. Whether the public API can enable Safety Integrated offline, and what a
+recalculation changes on a drive with configured safety functions, is in the record.
 
 ## Copy a drive device: `hardware_copy_device`
 

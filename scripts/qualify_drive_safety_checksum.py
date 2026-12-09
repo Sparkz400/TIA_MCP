@@ -267,11 +267,14 @@ def body(h):
     eligible = [f for f, r in previews.items() if r.get("row", {}).get("eligible")]
     h.report["eligibleFamilies"] = eligible
     h.report["applies"] = {}
-    for family in eligible:
+    # --apply splits the per-family applies over shorter runs (the owned TIA is sometimes ended from outside).
+    for family in [f for f in eligible if not h.args.apply or f in h.args.apply]:
         h.report["applies"][family] = apply_case(h, refs, "recalculate the " + family, refs[family])
-    applied = [f for f in eligible if h.report["applies"][f]["applied"]]
-    if len(applied) >= 2:
-        h.report["batch"] = apply_case(h, refs, "recalculate a batch with an ineligible row", {"items": [refs[f] for f in applied[:2]] + [refs["S120"]]})
+    if h.args.no_extras:
+        h.report["finalSafetyParameters"] = capture(h, refs, "at the end")
+        return
+    if len(eligible) >= 2:
+        h.report["batch"] = apply_case(h, refs, "recalculate a batch with an ineligible row", {"items": [refs[f] for f in eligible[:2]] + [refs["S120"]]})
     empty_selection(h, refs)
     if "G220" in eligible:
         stale(h, refs)
@@ -328,6 +331,8 @@ if __name__ == "__main__":
     parser.add_argument("--timeout", type=int, default=900)
     parser.add_argument("--run-native", action="store_true")
     parser.add_argument("--skip-standard", action="store_true", help="Run only run B")
+    parser.add_argument("--apply", type=lambda text: text.split(","), help="Run A applies only these families (comma-separated; none for no family apply)")
+    parser.add_argument("--no-extras", action="store_true", help="Run A skips the batch, empty-selection and stale cases")
     parser.add_argument("--fixture", default="p9604=1", help="The parameter assignment run B writes (qualification build only); p9604 is SI Freigabe on third-generation drives")
     args = parser.parse_args()
     args.runner = __file__
