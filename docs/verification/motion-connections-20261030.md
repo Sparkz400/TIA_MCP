@@ -31,7 +31,9 @@ Refused by V21 (exact errors; each failed apply restored from its checkpoint):
 - encoder on the DB member `MoEncDb.Tel` (a global DB holding a `PD_TEL83` member): "No valid assignment for
   Encoder(MoEncoder)";
 - `Connect` on a connected slot: "Already connected: Encoder(MoEncoder) to Encoder_1(MoEnc)" (build eb127b79). `to_connect`
-  now disconnects and connects within one checkpoint and compile (`replacesConnection`).
+  now disconnects and connects within one checkpoint and compile (`replacesConnection`); since #361 only with
+  `replaceConnected: true`, which `qualify_motion_connections.py` now sends for a connected slot (not rerun; see
+  [technology-connection-sets-20261208.md](technology-connection-sets-20261208.md)).
 
 Not reachable on this fixture: the G120C PN added through Openness and assigned to the IO system exposes no telegram
 device item (rack, head, PM G120C, PROFINET interface and ports, drive item; none carries I/O addresses), so actor and

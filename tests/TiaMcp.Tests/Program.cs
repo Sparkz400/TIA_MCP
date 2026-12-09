@@ -4,6 +4,7 @@ using System.IO.Pipes;
 using System.Reflection;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using TiaMcp.Core;
 
 namespace TiaMcp.Tests;
@@ -21,7 +22,7 @@ internal static partial class Program
             try
             {
                 WorkerSafetyGuard.Verify(args[1]);
-                Console.WriteLine("PASS Compiled worker keeps discovery/attachment descriptors disposal-free, isolates closure of its own qualification Portal and contains no Classic GraphicList.Export call and no Siemens.Engineering.Safety call beyond reads, login, logoff, printout and F-I/O status block generation (no call that sets or revokes a safety password or writes a safety setting). No Siemens assembly was loaded.");
+                Console.WriteLine("PASS Compiled worker keeps discovery/attachment descriptors disposal-free, isolates closure of its own qualification Portal and contains no Classic GraphicList.Export call, no Siemens.Engineering.Safety call beyond reads, login, logoff, printout and F-I/O status block generation (no call that sets or revokes a safety password or writes a safety setting) and no cross-reference UnderlyingObject read outside the two text-guarded helpers (no ReferencedAs read at all). No Siemens assembly was loaded.");
                 return 0;
             }
             catch (Exception exception)
@@ -270,6 +271,7 @@ internal static partial class Program
             ("Bridge queue wait is separate from the operation timeout", BridgeSeparateQueueTimeout),
             ("The engineering dispatcher gives up queued calls after the queue timeout without sending", DispatcherQueueTimeout),
             ("Bridge long operations get their own timeout", BridgeLongOperationTimeout),
+            ("Bridge admitted dispatch gets the deadline of the operation its lease admitted", BridgeAdmittedDispatchDeadline),
             ("Bridge pre-cancelled call never starts a worker", BridgePreCancelled),
             ("Bridge mismatched response ID is recoverable", () => BridgeTerminalFault("wrongId", "ProtocolMismatch")),
             ("Bridge mismatched protocol version is recoverable", () => BridgeTerminalFault("wrongVersion", "ProtocolMismatch")),
@@ -295,6 +297,8 @@ internal static partial class Program
             ("Worker write and unrelated disposal failures remain visible", WorkerPipeWriterTests.FailuresRemainVisible),
             ("IL safety guard accepts descriptor-only inspection", WorkerSafetyGuard.TestsAcceptSafe),
             ("IL safety guard rejects explicit, using, nested disposal and descriptor escape", WorkerSafetyGuard.TestsRejectUnsafe),
+            ("IL guard accepts cross-reference walks that read native text properties only", WorkerSafetyGuard.CrossReferenceGuardAcceptsTextReads),
+            ("IL guard rejects cross-reference object-link reads outside the listed readers, lambdas included", WorkerSafetyGuard.CrossReferenceGuardRejectsObjectReads),
             ("Offline analysis respects native call access and reference direction", OfflineEvidenceTests.NativeCallsAndDirection),
             ("Offline analysis separates reads, writes and unknown access", OfflineEvidenceTests.NativeReadWriteClassification),
             ("I/O address analysis preserves bit/byte widths and rejects unsupported areas", OfflineEvidenceTests.NativeIoAddressWidths),
@@ -380,6 +384,11 @@ internal static partial class Program
             ("Compile baselines list warnings outside the change's own objects as revealed", TagTableImportTests.WarningsOutsideTheChangesOwnObjectsAreRevealed),
             ("Intent log write failures never fail an applied change", TagTableImportTests.IntentLogWriteFailuresNeverFailAnAppliedChange),
             ("Source refresh separates number, interface and body, ignoring serialization IDs", TagTableImportTests.SourceRefreshParts),
+            ("Temporary external sources are named per change and per batch item", TemporarySourceTests.NamesCarryTheBatchIndex),
+            ("A temporary external source is removed after generation and the user's own sources stay", TemporarySourceTests.SuccessRemovesTheSourceAfterGeneration),
+            ("Batch items remove their own temporary sources and the parent reports each with its index", TemporarySourceTests.BatchItemsRemoveTheirOwnSources),
+            ("A failed generation still removes its temporary source and surfaces its own exception", TemporarySourceTests.FailingGenerationStillRemovesTheSource),
+            ("A temporary source that cannot be removed is named in the change result, never thrown", TemporarySourceTests.FailedRemovalIsRecordedNotThrown),
             ("Unresolved symbols are listed from compiler messages without guessing", TagTableImportTests.UnresolvedSymbols),
             ("Library locate merges names and compiler symbols case-insensitively", LibraryLocateTests.RequestsMergeNamesAndCompilerSymbols),
             ("Library locate refuses invalid names", LibraryLocateTests.RequestsRefuseInvalidNames),
@@ -399,6 +408,7 @@ internal static partial class Program
             ("PLC reference rename rewrites only reviewed broken paths in code", PlcTagReferenceTests.Rename),
             ("Confirmed intent is recorded, compared and never evaluated", TagTableImportTests.ConfirmedIntent),
             ("Change milestones say whether the project edit is complete", TagTableImportTests.ChangeMilestones),
+            ("Block import readback differences get their own milestone status in every summary", TagTableImportTests.BlockImportReadbackMilestones),
             ("Resolved change outcomes replay and unresolved ones block preparation", TagTableImportTests.ChangeLifecycleRules),
             ("Change restore refuses each pre-check before any native call", TagTableImportTests.RestorePreChecks),
             ("Intent decision log skips a half-written line", TagTableImportTests.DecisionLogSkipsTornLines),
@@ -411,6 +421,7 @@ internal static partial class Program
             ("UMAC role changes plan exact effects and preserve administrators", UmacRoleRulesTests.PlansExactEffectsAndPreservesAdministrators),
             ("Graphical fragments use the native default namespace", EngineeringSourcesTests.GraphicalFragmentsUseNativeDefaultNamespace),
             ("Imported block readback ignores provenance and empty texts", EngineeringSourcesTests.ImportedBlockReadbackIgnoresProvenanceAndEmptyTexts),
+            ("Imported block readback ignores the comments TIA drops from Informative OB members", EngineeringSourcesTests.ImportedBlockReadbackIgnoresInformativeMemberComments),
             ("Native network insertion preserves existing units and checks IDs", EngineeringSourcesTests.NativeNetworkInsertionPreservesExistingUnitsAndChecksIds),
             ("Native calls preserve instances and expose unresolved arguments", EngineeringSourcesTests.NativeCallsPreserveInstancesAndExposeUnresolvedArguments),
             ("Graphical call rewiring does not mutate shared accesses", EngineeringSourcesTests.GraphicalCallRewiringDoesNotMutateSharedAccesses),
@@ -418,6 +429,13 @@ internal static partial class Program
             ("Source lexer ignores declarations inside comments and literals", EngineeringSourcesTests.CommentsAndLiteralsDoNotCreateDeclarations),
             ("Source preview rejects unbalanced and out-of-scope declarations", EngineeringSourcesTests.ScopeAndBalanceAreEnforced),
             ("Source lexer reads REGION titles and #identifiers as text, not keywords", EngineeringSourcesTests.RegionTitlesAndLocalIdentifiersAreNotKeywords),
+            ("SCL pre-flight refuses unquoted reserved declared names with line, word and quoted fix", SclReservedIdentifiersTests.UnquotedReservedNamesAreRefused),
+            ("SCL pre-flight passes quoted names, comments, strings and references", SclReservedIdentifiersTests.QuotedCommentedAndReferencedNamesPass),
+            ("SCL pre-flight reads titles and header values as text", SclReservedIdentifiersTests.TitlesAndHeaderValuesPass),
+            ("SCL pre-flight decides the native probe matrix as TIA V21 did", SclReservedIdentifiersTests.MatrixPositionsMatchTia),
+            ("SCL pre-flight decides every swept word as TIA V21 did", SclReservedIdentifiersTests.SweepResultsAreMatched),
+            ("SCL pre-flight lists several names and caps the list", SclReservedIdentifiersTests.SeveralNamesAreListedAndCapped),
+            ("SCL pre-flight accepts every SCL source the repository carries", SclReservedIdentifiersTests.RepositorySourcesPass),
             ("Native XML import envelope rejects hidden objects, duplicate IDs and DTDs", EngineeringSourcesTests.XmlEnvelopeRejectsHiddenObjectsAndDuplicateIds),
             ("Recovery preflight enforces TIA project-directory boundary without creating files", EngineeringPathsTests.LengthBoundaryIsPure),
             ("Recovery preflight rejects invalid project components and relative roots", EngineeringPathsTests.InvalidPathsRejected),
@@ -444,6 +462,9 @@ internal static partial class Program
             ("Change status journals are summarized", ChangeInputAndCompactionTests.ChangeStatusJournalsAreSummarized),
             ("HMI compile summaries carry a cut listing's total, a cached answer and a bounded finding delta by owner", ChangeInputAndCompactionTests.HmiCompileSummariesCarryTotalsCacheFlagsAndFindingDelta),
             ("Compile summaries at every detail level say the warnings are incomplete (G-012)", ChangeInputAndCompactionTests.CompileSummariesSayWarningsAreIncomplete),
+            ("Classic screen receipts become decision summaries with the target identity once", ClassicScreenSummaryTests.ClassicScreenReceiptsBecomeDecisionSummaries),
+            ("Classic screen summaries cover prepare, failure and the journal read from disk", ClassicScreenSummaryTests.ClassicScreenSummariesCoverPrepareFailureAndJournal),
+            ("Classic screen captures are summarized without their artifact maps", ClassicScreenSummaryTests.ClassicScreenCapturesAreSummarized),
             ("A tag_set batch summary lists every item", ChangeInputAndCompactionTests.TagBatchSummariesListEveryItem),
             ("detail=standard reduces HMI artifact maps; summaries carry stage timings", ChangeInputAndCompactionTests.DetailLevelsReduceHmiArtifactMaps),
             ("Classic screen batches above the bridge request are refused with an ordered split that fits", ChangeInputAndCompactionTests.ScreenBatchesAreSizedAgainstTheBridgeRequest),
@@ -476,6 +497,7 @@ internal static partial class Program
             ("Cross-reference member filter refuses invalid member paths", CrossReferenceMemberFilterTests.InvalidMemberPathsAreRefused),
             ("Cross-reference member filter finds array elements under qualified native source names", CrossReferenceMemberFilterTests.QualifiedNativeSourceNamesFindArrayElements),
             ("Cross-reference member filter needs a source of the member before an empty result is complete", CrossReferenceMemberFilterTests.EmptyResultsNeedTheMemberSeen),
+            ("Cross-reference member, local, operand and element texts name no engineering object", CrossReferenceMemberFilterTests.MemberTextNamesNoObject),
             ("Software object filter matches group chains from the top of each area", SoftwareObjectFilterTests.GroupChainsMatchFromTheTopOfEachArea),
             ("Software object filter matches full group paths and name prefixes", SoftwareObjectFilterTests.FullGroupPathsAndNamePrefixes),
             ("Software group paths have their own bound and are omitted with include", SoftwareObjectFilterTests.GroupPathsHaveTheirOwnBound),
@@ -701,8 +723,15 @@ internal static partial class Program
         // under load; the deliberately stalled request still must time out.
         await using var fixture = new BridgeFixture(timeoutSeconds: 5);
         await fixture.Client.CallAsync("echo");
-        await Check.BridgeError("TimeoutOutcomeUnknown", () => fixture.Client.CallAsync("stall"));
+        var stalled = fixture.Client.CallAsync("stall");
+        await Check.BridgeError("TimeoutOutcomeUnknown", () => stalled);
         await fixture.AssertInFlightAsync("stall");
+        // A reply that never comes keeps its late reply pending; a lost connection faults it, so an admission can never settle as returned.
+        var pending = ((BridgeInterruptedException)stalled.Exception!.InnerException!).LateReply;
+        Check.Equal(false, pending.IsCompleted);
+        await fixture.Client.DisposeAsync();
+        try { await pending.WaitAsync(TimeSpan.FromSeconds(60)); throw new InvalidOperationException("A lost connection returned a late reply."); }
+        catch (Exception error) when (error is not InvalidOperationException and not TimeoutException) { }
     }
 
     private static async Task BridgeActiveCancellation()
@@ -727,10 +756,18 @@ internal static partial class Program
         await BridgeFixture.WaitForAsync(() => fixture.Events().Count(item => item.Kind == "request" && item.Operation == "echo") == 2, "slow echo request");
         cancellation.Cancel();
         await Check.BridgeError("CancelledOutcomeUnknown", () => slow);
+        // The interrupted call hands over its pending reply, which the caller can observe without sending anything.
+        BridgeInterruptedException interrupted;
+        try { await slow; throw new InvalidOperationException("The slow echo was not interrupted."); }
+        catch (BridgeInterruptedException error) { interrupted = error; }
+        Check.Equal("echo", interrupted.Operation);
         await Check.BridgeError("PreviousOperationRunning", () => fixture.Client.CallAsync("mustNotRun"));
         // The dispatcher's lease release is held and delivered right after the late response, before the next request.
         await Check.BridgeError("PreviousOperationRunning", () => fixture.Client.CallAsync("mutation_end", new { leaseToken = "lease" }));
-        // The slow echo needs 1.5 s; under parallel CI load poll instead of assuming it finished.
+        // The late reply arrives on its own (the slow echo needs 1.5 s), and it is the worker's real result.
+        var reply = await interrupted.LateReply.WaitAsync(TimeSpan.FromSeconds(60));
+        Check.Equal(1500, reply.GetProperty("arguments").GetProperty("delayMs").GetInt32());
+        Check.Equal(2, fixture.Events().Count(item => item.Kind == "request"));
         for (int attempt = 0; ; attempt++)
         {
             try { await fixture.Client.CallAsync("echo"); break; }
@@ -837,6 +874,23 @@ internal static partial class Program
         await using var fixture = new BridgeFixture(timeoutSeconds: 1, longTimeoutSeconds: 8);
         await fixture.Client.CallAsync("project_open", new { delayMs = 2500 });
         await Check.BridgeError("TimeoutOutcomeUnknown", () => fixture.Client.CallAsync("echo", new { delayMs = 2500 }));
+    }
+
+    private static async Task BridgeAdmittedDispatchDeadline()
+    {
+        // An admitted mutation reaches the worker as mutation_dispatch. A long kind's dispatch outlasts the 1 s timeout, whether
+        // mutation_begin is the dispatcher's object or a JSON object a decorator forwards; a short admitted kind keeps 1 s.
+        await using var fixture = new BridgeFixture(timeoutSeconds: 1, longTimeoutSeconds: 8);
+        var dispatch = new { leaseToken = "synthetic-lease", scopeSha256 = new string('a', 64), delayMs = 2500 };
+        await fixture.Client.CallAsync("mutation_begin", new { operation = "change_apply", arguments = new { changeId = "synthetic" } });
+        await fixture.Client.CallAsync("mutation_dispatch", dispatch);
+        await fixture.Client.CallAsync("mutation_end", new { leaseToken = "synthetic-lease" });
+        await fixture.Client.CallAsync("mutation_begin", new JsonObject { ["operation"] = "scratch_create", ["arguments"] = new JsonObject() });
+        await fixture.Client.CallAsync("mutation_dispatch", dispatch);
+        await fixture.Client.CallAsync("mutation_end", new { leaseToken = "synthetic-lease" });
+        // Last, as it leaves the dispatch in flight.
+        await fixture.Client.CallAsync("mutation_begin", new { operation = "library_open", arguments = new { path = "synthetic" } });
+        await Check.BridgeError("TimeoutOutcomeUnknown", () => fixture.Client.CallAsync("mutation_dispatch", dispatch));
     }
 
     private static async Task BridgeQueuedCancellation()

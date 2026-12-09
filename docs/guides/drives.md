@@ -24,7 +24,9 @@ Openness setter; it follows the telegram number.
 `ProjectMotorConfiguration`, and reads every entry back. It passed natively on a G220 with a six-entry nameplate
 ([record](../verification/drive-motor-configure-20261108.md)). The G220 refuses `SetMotorType` because its motor is a
 plugged hardware item, so omit `motorType` there; a G120C exposes no readable `HardwareProjection` and refuses with
-`UnsupportedCapability`. There is no encoder change kind: the G220 refuses `SetEncoder` the same way
+`UnsupportedCapability`. `drive_parameter_connect` writes BICO interconnections, constants and disconnections on
+offline drive objects of one device ([below](#connect-bico-interconnections-drive_parameter_connect)); it passed
+natively on two G120C PN and a G220. There is no encoder change kind: the G220 refuses `SetEncoder` the same way
 ([encoder projection](../verification/drive-motor-configure-20261108.md#encoder-projection)). The
 [Startdrive plan](../plans/expansion-plans/startdrive.md) lists the remaining
 work (PKW edits, TO connection, DRIVE-CLiQ, online access,
@@ -153,6 +155,42 @@ To compare two states, put one snapshot in `before` and another in `after` of a
 
 Names are never used to join. `coverage` reports each source separately. `noDrivesConfirmed` is true only when Startdrive read the whole project and found no drive. An unavailable, truncated or partial read is never reported as "no drives". `reconciliation` lists telegram ranges without tags, drives without a technology object, technology objects without a discovered drive and duplicate display names. `blockers` lists every gap or ambiguity that a dependent write (safety tags, servo calls) must not proceed through; `writeReady` is false while any exists. A drive whose drive object numbers Startdrive cannot read uses index handles (`DO@<index>`) and still counts as complete. Natively checked with two G120C PN drives on a CPU's IO system (`local.drives.inventory.20261107`).
 
+## Survey drives across many projects: `project_estate_inventory`
+
+`project_estate_inventory` answers "which drives, with which firmware and which address, are in all these project
+files?" without opening each project by hand. It runs in a worker-owned TIA with no project open (`tia_start`) and
+takes absolute project paths, a folder, or both. A folder is filtered by an explicit extension allowlist (default
+`.ap21`, not recursive unless `recursive: true`), so a survey never picks up files nobody asked for.
+
+- **Read-only.** By default each project is opened as a secondary, read-only project, read and closed without
+  saving; V21 reads devices, drives and network identity there in full and leaves the saved files byte-identical.
+  `openMode: "workingCopy"` reads an owned copy of the project folder instead, and an archive is always retrieved into
+  an owned folder that is deleted afterwards. Nothing is saved, compiled or upgraded; older projects fail with
+  `UpgradeRequired` instead of being upgraded. The saved files of every project
+  are observed before and after (`sourceState`, `readOnly.sourcesChanged`).
+- **Credentials.** A UMAC login is never answered and no credential is prompted or logged: a protected project is a
+  failure row with `UmacCredentialRequired`.
+- **Rows.** Per project: devices (head module, order number, type, firmware), drives (head module, typed identity from
+  the nearest native attribute, drive object numbers) and network interfaces (IP and PROFINET device name per node).
+  A G220 or S210 keeps its drive objects at a drive control item that exposes no order number or firmware, so its
+  identity comes from the device's head module (`identityFrom: headModule`, with the source path); its motor item,
+  whose objects are listed at the drive control item, is a `componentItems` entry, not a second drive.
+  Firmware is native or, where no native attribute exists, `firmwareInferred` from the catalog type identifier with
+  `firmwareProvenance: inferredFromTypeIdentifier`; the two are never mixed. A drive's commissioning interface
+  (an Ethernet interface with no PROFINET IO role on a drive device, such as X127) is classified from its operating
+  mode and IO connections, not its name, and listed under `excludedInterfaces` instead of the drive's network identity.
+- **Bounds and failures.** `maxProjects` (default 50, at most 500), `maxItemsPerProject`, `projectTimeoutSeconds` and
+  `maxSeconds` bound the run. A project that cannot be opened is a failure row with TIA's message and the run goes on
+  (`continueOnError: false` stops it); a lost Portal or worker or a project timeout stops it, and the rest are `notRun`.
+  A truncated or stopped run is never reported complete.
+- **Retention.** The full report is kept under `artifacts/estate-inventories/<reportId>/` as `report.json` (and
+  `report.csv` with `format: "csv"`, one row per device, drive, interface or failure) with its sha256 and size. Page the
+  rows with the same tool and `reportId`, `section` and `projectIndex`; paging never reopens a project.
+
+Natively qualified on owned scratch projects with a G120C PN, a G220 and an S210: rows equal `device_inventory`
+and `drive_observe` on the same projects opened directly, and the sources stay byte-identical
+([record](../verification/project-estate-inventory-20261208.md)).
+
 ## Plan servo calls: `servo_call_plan`
 
 `servo_call_plan` plans, never applies, one caller FB that calls an existing servo wrapper FB once per reviewed drive: one multi-instance and one fault Bool output per drive, wired to that drive's status and control tags from `drive_inventory`. Name the wrapper's own parameters in `parameters` (`status`, `control`, `reset`, `ss1`, `fault`); each is checked against the wrapper's native interface section and type, and nothing is guessed from names. `resetExpression` and `ss1Expression` are applied exactly as given, as confirmed design. The plan is blocked by any `drive_inventory` blocker, a missing or mistyped parameter, not exactly one status and one control tag per drive, a drive or name listed twice, and any other block that already writes a selected drive's control tag. Remove or replace that write explicitly first. When `writeReady`, `change` holds the `source_upsert` payload for `change_prepare`; apply it with `compile: true`. Natively checked with two G120C PN drives and a synthetic wrapper (`local.drives.servo-calls.20261107`). A clean compile is engineering evidence, not machine safety acceptance.
@@ -179,7 +217,8 @@ offline project:
 - `expected` is the value object exactly as `drive_observe` reported it. Prepare
   and apply refuse any difference before the first write.
 - `value` is a JSON scalar converted to the parameter's current CLR type; enums by name.
-- Refused: BICO interconnections, unavailable values, Safety Integrated
+- Refused: BICO interconnections (write them with
+  [`drive_parameter_connect`](#connect-bico-interconnections-drive_parameter_connect)), unavailable values, Safety Integrated
   parameters (p9300..p10999) and commissioning, reset, save and motor
   identification parameters (p0009, p0010, p0970..p0972, p0976, p0977, p1900,
   p1910, p1960, p3900).
@@ -226,6 +265,355 @@ the write half of the `drive_observe` comparison: take the reference's names fro
   set the motor data itself; it is not offered yet and is listed in [TODO](../TODO.md).
 
 Not natively qualified; offline tests only.
+
+## Importing parameter exports: `drive_parameter_import_preview`
+
+`drive_parameter_import_preview` turns a parameter export that Siemens tooling already writes into reviewable
+`drive_parameter_set` rows. It is read-only: it parses an uploaded file, never writes, and only
+`change_prepare` / `change_apply` of `drive_parameter_set` change the project. **Parsing is not validation**:
+without a target nothing is claimed about the values.
+
+Upload the file with `artifact_upload_begin` / `artifact_upload_chunk` / `artifact_upload_commit` and pass the
+`artifactRef` as `uploadRef`. The upload store keeps the original with its SHA-256; the preview reports it under
+`source` and a `digest` over the parsed rows and skips.
+
+| `format` | Where the file comes from | Accepted shape |
+| --- | --- | --- |
+| `compareDrivesCsv` | TIA Portal: Compare drives, save as CSV | Header with `Number` and `Parameter text` (English column names); one `Value (<drive>)` or `Reference value (<drive>)` column per compared drive, with `Unit (<drive>)` / `Reference unit (<drive>)` (or one `Unit` column). A numeric `Number` is a p parameter (`1120[0]` → `p1120[0]`). |
+| `userDefinedListJson` | TIA Portal: user-defined list, export as JSON, or the ZIP holding it | `{ DeviceType, FirmwareVersion, DOClass, UserDefinedLists: [ { Body: [ { DoNumber, DoClass, DoName, ParameterNumber, ParameterIndex, ParameterBit, RootRow, UserDefinedValue } ] } ] }`; the name is rebuilt as `p<Number>[<Index>].<Bit>` (index and bit omitted when empty). A ZIP must hold exactly one entry, `UserDefinedList.json`; any other shape refuses with `DriveImportZipShape`. Each `DoName` is one value column. |
+| `starterCsv` | SIMOTION SCOUT / SINAMICS STARTER parameter export | Optional first line `CF_EXP_DRVGRID_SYMBOL`; header with `Parameter` and `Parametertext` (or `Parameter text`), one `Offlinewert <drive>` or `Offline value <drive>` column per drive object and `Einheit` / `Unit` columns. Values with a trailing `H` are hex and become decimal. STARTER/SCOUT XML is not accepted. |
+| `auto` (default) | | A ZIP or a JSON object is a user-defined list; the marker or the STARTER header is STARTER; the `Number` / `Parameter text` header is Compare Drives. Otherwise `DriveImportFormatUnknown`. |
+
+Text rules: UTF-8 with or without BOM and UTF-16 with BOM; a file that is not valid UTF-8 is read as code page 1252.
+The separator is `;`, `,` or tab, whichever makes the header match; quoted fields may hold separators, doubled quotes
+and line breaks; CRLF, LF and CR end a line. A decimal comma becomes a point (`12,5` → `12.5`); grouping separators
+are not interpreted. Files above 8 MiB (also a ZIP entry that expands beyond it) refuse with `DriveImportTooLarge`;
+after 100,000 data rows parsing stops and the preview reports `truncated` and the first unread line.
+
+A file with several value columns (two compared drives, a reference column, several STARTER or user-defined list drive
+objects) needs a selection, as the Siemens tool asks for one: `sourceDriveName` selects a value column, and
+`referenceDriveName` a Compare Drives `Reference value` column. Without one the call refuses with
+`DriveImportAxisAmbiguous` and lists the columns; an unknown name refuses with `DriveImportAxisNotFound`.
+
+Every row that is not imported is listed under `skipped` with its line and category, never dropped silently:
+
+| Category | Row |
+| --- | --- |
+| `readOnlyParameter` | an r parameter |
+| `emptyValue` | no value in any column |
+| `outsideSelectedAxis` | a value only in another column (or another drive object of a user-defined list) |
+| `headerRow` | a repeated header, or a heading or group row without a parameter |
+| `unrecognizedName` | the name is not p/r, number, optional `[index]` and `.bit` |
+| `bicoReference` | BICO text such as `r722.0` or `drive: r2090.0`; `drive_parameter_set` writes scalar values only |
+| `duplicate` | the same name again with the same value; the first row is kept |
+| `duplicateConflict` | the same name with different values; neither value is imported |
+| `malformedRow` | content beyond the header's columns |
+| `rootRow` | a user-defined list root row whose indexed rows carry the values |
+
+Rows and skips page together with `offset` and `maxItems` (up to 500). File metadata (`DeviceType`,
+`FirmwareVersion`) is supplied text, never drive identity.
+
+**Target pre-check.** With `hardwarePath` and the drive object handle `drive_observe` reports (`driveObjectNumber` or
+`driveObjectIndex`), the preview reads the page's parameter numbers through `drive_observe` (read-only) and reports
+per row `exists`, `writable` (drive_observe's offline write candidate), `type`, `current`, the value converted to that
+type and a `status`: `ready`, `unchanged`, `notFound`, `notWritable` (r, BICO, protected numbers), `typeMismatch` or
+`outsideLimits`. A file firmware or device type that differs from the target is a warning, not a compatibility proof.
+Startdrive lists no separate bit parameters, so a `p1234.5` row is `notFound` with the hint to set `p1234` instead.
+
+**Hand-off.** `handoff: true` (with `maxItems` up to 200, `drive_parameter_set`'s limit) adds `handoff.changePrepare`,
+the `change_prepare` arguments `{ "kind": "drive_parameter_set", "payload": ... }`. With a target only `ready` rows enter
+it, each with the observed value as `expected`; every other row is under `excluded`. Without a target it is a skeleton
+(`complete: false`, no hardware path, handle or expected values, values typed by their text). Review it, then call
+`change_prepare` with it: the existing guard (expected values, protected numbers, BICO, type conversion, declared limits)
+applies unchanged, and nothing was written before.
+
+Natively checked on one G120C PN with synthetic exports written for this repository
+([record](../verification/drive-parameter-import-20261208.md), `local.drives.import.20261208`): the preview's hand-off
+was prepared and applied unchanged and `drive_observe` read every value back. Compatibility with genuine TIA Portal or
+STARTER/SCOUT exports is not yet qualified; that needs exports supplied by a maintainer.
+## Copy the axis technology object: `to_copy`
+
+The PLC side of an axis copy is the change kind `to_copy`: 1..32 copies of one technology
+object (a speed or positioning axis with its output cams and measuring inputs), each with
+its name and the DB number the preview lists. The copies come without the source's drive
+connection; connect each one to its own drive with `to_connect`
+([copy a technology object](engineering-workflows.md#copy-a-technology-object-to_copy)).
+One `to_connect` with `connections` connects up to 16 slots (actors, encoders with
+`sensorActivation`/`sensorChannel`) of several axes in one checkpoint, and
+`technology_connection_catalog` maps each drive telegram to the TO slots on its exact
+address ([technology connections](engineering-workflows.md#technology-connections)).
+## Activate drive objects and functions (commissioning)
+
+Two prepared changes switch what Startdrive treats as present and in use on the offline
+project, without the Startdrive UI. Both are commissioning effects: they do not verify
+machine safety and produce no motion. Each payload must carry
+`acknowledgeCommissioningEffect: true`; without it the change refuses with `InvalidRequest`.
+
+| Kind | Payload | Effect |
+| --- | --- | --- |
+| `drive_activation_set` | `hardwarePath` plus `driveObjectNumber` or `driveObjectIndex`, `state` (`active`, `inactive`, `deactivatedAndNotPresent`), optional `expectedState`, `acknowledgeCommissioningEffect`; or `items` (1..32 such rows) beside `acknowledgeCommissioningEffect` | Requires Startdrive. Changes each drive object's activation state through `DriveObjectActivation.ChangeActivationState`. Every row is resolved and checked before the first write; a stale `expectedState` refuses, rows already in the requested state are not written. Apply reads every state back and reports the other drive objects of the touched containers whose state changed (cascade) and each target's telegrams before and after. Drive objects with a PROFIsafe telegram refuse with `SafetyBoundary`. See [activation](drives.md#activate-drive-objects-and-functions-commissioning). |
+| `drive_function_in_use_set` | `hardwarePath` plus `driveObjectNumber` or `driveObjectIndex`, `function` (`BasicPositioner`, `TechnologyController`), `state` (`active`, `inactive`), optional `expectedState`, `acknowledgeCommissioningEffect`; or `items` (1..32 such rows) beside `acknowledgeCommissioningEffect` | Requires Startdrive. Calls `FunctionInUse.Activate` or `Deactivate` with the V21 `FunctionKeys` member on third-generation drives. Safety Integrated names refuse with `SafetyBoundary`, other names with `UnsupportedCapability`. Every row is preflighted; apply reads each function's state back and records every parameter the switch changed, and fails when a Safety Integrated parameter changed. See [activation](drives.md#activate-drive-objects-and-functions-commissioning). |
+
+The public V21 members, pinned from the installed `Siemens.Engineering.Startdrive.xml` and assembly
+metadata (see the [verification record](../verification/drive-activation-20261208.md#pinned-api)):
+
+- `DriveFunctionInterface.DriveObjectFunctions.DriveObjectActivation`: `ActivationState`
+  (`DriveObjectActivationState`, read only), `IsActive` (read only) and
+  `bool ChangeActivationState(DriveObjectActivationState)`; `DriveObjectActivationState` has
+  `Deactivate` (0), `Activate` (1) and `DeactivateAndNotPresent` (2).
+- `DriveFunctionInterface.FunctionInUse` ("for 3rd Gen Drives"): `bool Activate(FunctionKeys)`,
+  `bool Deactivate(FunctionKeys)` and `SetSIAxisType(RotaryLinearFlag)`; `FunctionKeys` has
+  `BasicPositioner` (0, EPOS) and `TechnologyController` (1, PID). `FunctionInUse` has no state
+  member, and `SetSIAxisType` (a Safety Integrated setting) is never called.
+
+How the changes behave:
+
+- **Preflight.** Every row (the single form is one row) names its drive object by the handle
+  `drive_observe` reports. All rows are resolved and checked before anything is written: the
+  state must be readable, `expectedState` must match, a drive object or function may appear
+  once, and a change in which every row already has its state refuses as `InvalidRequest`.
+  One bad row refuses the whole batch. Apply repeats the preflight (`PreviewStale` for a stale
+  `expectedState`) and the change fingerprint covers every target's identity and the
+  activation state of every drive object of every touched container (function rows: the
+  function states), so a change made in between refuses with `StaleRevision`.
+- **Preview.** `preview.activationChange` lists each row with `before`, `after` and
+  `status` (`write` or `unchanged`) and `affectedDriveObjects`, every drive object of each
+  touched container with its state. `preview.functionChange` lists each row with its
+  `indicator`, the parameter Startdrive switches with the function.
+- **Apply.** Writes the rows in order. When Startdrive refuses a write (an exception, or
+  `false`), the earlier writes are restored and the change needs checkpoint recovery. Apply
+  then reads every state back; a difference fails with `MutationVerificationFailed`
+  (recovery required). Activation readbacks (role `drive-activation-readback`) list the
+  cascade and each target's telegrams before and after. Function readbacks (role
+  `drive-function-readback`) and side effects (role `drive-function-side-effects`) list every
+  other parameter whose value changed; a changed Safety Integrated parameter (p9300..p10999)
+  fails the change.
+- **Compile.** `compile=true` compiles every project device. A deactivated drive object can
+  drop out of the device compile and its telegrams out of the PLC's I/O view; the drive itself
+  is listed under `notCompiled`, as for every Startdrive drive.
+- **Boundaries.** Offline project only: no online activation, download or RAM-to-ROM. Safety
+  functions and settings go through the safety workflows. Activating a function never moves
+  an axis; a routine that does needs its own motion and bench admission.
+
+What Startdrive V21 offers differs per family (probe and qualification of 8 December 2026,
+`local.drives.activation.20261208`, [record](../verification/drive-activation-20261208.md)):
+
+| Family | Activation | Functions in use |
+| --- | --- | --- |
+| G120C PN | no `DriveObjectActivation` (`UnsupportedCapability`) | no `FunctionInUse` |
+| G220 | readable; deactivating its only drive object returns false | `BasicPositioner`, `TechnologyController` |
+| S200 | readable; deactivating its only drive object returns false | `BasicPositioner` |
+| S210 | no `DriveObjectActivation` | `BasicPositioner` |
+| S220 control unit | `active` and `inactive` apply and read back | none (Startdrive refuses both) |
+| S120 Integrated (SIMATIC Drive Controller) | `active` and `inactive` apply and read back; `deactivatedAndNotPresent` returns false | no `FunctionInUse` |
+
+Natively checked: a batch deactivation of an S220 control unit and an S120 Integrated with
+device compile, readback and checkpoint restore; a stale preview refused with `StaleRevision`;
+the G220's basic positioner switched on and off with readback; two batches whose second row
+Startdrive refuses were left `recovery_required` and restored from their checkpoints. A
+container with several drive objects (and so a real cascade) was not available: V21 cannot
+create drive objects (G-005).
+
+## Recalculate Safety Integrated checksums: `drive_safety_checksum_recalculate`
+
+This prepared change asks Startdrive to recalculate the offline Safety Integrated checksums
+of drive objects whose safety parameters are already configured, as the Startdrive UI does
+when you click the checksum recalculation. It is a **recalculation only**: it does not
+configure, commission, accept or validate any safety function, writes no parameter, compiles
+no PLC or safety program and downloads nothing. A recalculated checksum is not a validated
+safety function; the safety acceptance test of the machine stays with the person responsible
+for it. The Host admits the kind only when it is started with `--enable-safety-changes`;
+otherwise `change_prepare` refuses with `SafetyChangesDisabled` before the worker is called.
+
+| Kind | Payload | Effect |
+| --- | --- | --- |
+| `drive_safety_checksum_recalculate` | `hardwarePath` plus `driveObjectNumber` or `driveObjectIndex`, optional `emptyAcknowledged`; or `items` (1..32 such rows, no drive object twice) beside the optional `emptyAcknowledged` | Requires Startdrive and a Host started with `--enable-safety-changes`. Calls `DriveFunctionInterface.SafetyCommissioning.UpdateCheckSums()` once per eligible drive object after the checkpoint; the preview only probes the service. Success only for a native `true`; a `false`, a missing service or an exception fails the change (`SafetyChecksumNotRecalculated`, recovery with `change_restore`). Every parameter of the touched drives is compared before and after; a change outside the checksum state fails with `MutationVerificationFailed`. Apply takes `compile=false`. Recalculation only, never commissioning or acceptance. See [checksums](drives.md#recalculate-safety-integrated-checksums-drive_safety_checksum_recalculate). |
+
+The public V21 members, from the installed `Siemens.Engineering.Startdrive.xml`:
+`DriveFunctionInterface.SafetyCommissioning` ("Execute CRC Calculation for 3rd Gen Drives")
+and `bool SafetyCommissioning.UpdateCheckSums()` ("Perform CRC Calculation for all 3rd Gen
+Drives"). Nothing else of the class is used. The call takes no argument and Siemens' summary
+says "all 3rd Gen Drives", so whether one call also recalculates other drives of the project is
+not documented; the change compares only the drive objects of the touched containers, and the
+qualification read the safety parameters of every drive in the scratch before and after each
+call (no drive other than the target changed, see below).
+
+How the change behaves:
+
+- **Preview.** Every row is resolved by the handle `drive_observe` reports before anything
+  else; an unknown handle refuses (`DriveObjectNotFound`, `HardwareNotFound`), a drive object
+  named twice refuses with `InvalidRequest`. `preview.safetyChecksum.rows` lists each row with
+  its identity, `typeIdentifier`, `thirdGeneration`, `serviceAvailable`, `eligible`, `reason`
+  and `checksumState` (the listed reference and actual checksum parameters before the change,
+  as evidence; not a gate). A drive object is eligible when its `DriveFunctionInterface`
+  exposes `FunctionInUse` (the other member Startdrive documents for third-generation drives)
+  and `SafetyCommissioning`; this is probed per drive object, never assumed per family.
+  `SafetyCommissioning` is not even read on other drive objects: a G120C PN answers it with an
+  object, and in two native runs the owned TIA process ended during or seconds after a preview
+  that read it there (the cause is not established: other runs lost TIA without such a read, and other TIA
+  instances on the machine ended in the same minutes).
+  The preview never calls `UpdateCheckSums()`.
+- **Empty selection.** When no row is eligible the change refuses with
+  `UnsupportedCapability` and every row's reason, unless `emptyAcknowledged: true`: then the
+  preview says so and apply creates the checkpoint and makes no native call. In a mixed batch
+  the ineligible rows are listed with their reasons and skipped.
+- **Fingerprint.** It covers each row's identity, the hardware item's type identifier, the
+  service availability and a SHA-256 of all the drive object's parameter values, so a preview
+  becomes stale (`StaleRevision`) after any parameter change of a target.
+- **Apply.** The checkpoint archive is created first. Apply reads every parameter of every
+  drive object of the touched containers, calls `UpdateCheckSums()` once per eligible row in
+  order and stops at the first `false` or exception (the rows after it are `notAttempted`),
+  then reads everything again. The readback (role `drive-safety-checksum-readback`) carries
+  each row's `nativeResult` and `outcome` and, per drive object, the checksum parameters that
+  changed and every other change. Only the checksum state may change: the reference and
+  actual checksums and the change-control checksum and time stamp
+  (`checksumParameterNumbers`). Anything else, or a parameter list that could not be read
+  completely, fails with `MutationVerificationFailed`. Every failure leaves the change
+  `recovery_required`; `change_restore` returns the project to the checkpoint.
+- **Compile and save.** Apply requires `compile=false`: Startdrive drive devices have no
+  compiler service, and a project compile would compile PLCs and their safety programs.
+  `save=true` saves the project.
+
+Natively on owned scratch projects (9 December 2026,
+[record](../verification/drive-safety-checksum-20261208.md)):
+
+| Family (catalog entry) | `FunctionInUse` / `SafetyCommissioning` | `UpdateCheckSums()` |
+| --- | --- | --- |
+| G220 (`6SL41xx-2xxxx-xxBx/V6.6/G220`) | yes / yes | `true`, no parameter changed |
+| S210 (`6SL5310-1BE17-0xFx/V6.4/S210`) | yes / yes | `true`, no parameter changed |
+| S200 (`6SL5510-1BE17-0AFx/V6.5/S200`) | yes / yes | `true`, no parameter changed |
+| S220 control unit (`6SL5140-3MA00-0Axx/V6.6/S220`) | yes / yes | `true`, no parameter changed |
+| S120 Integrated (`6ES7615-xDS1x-0xxx/V5.2.3/S120`) | no / not exposed | refused, `UnsupportedCapability` |
+| G120C PN (`6SL3210-1KE32-4UF1/4.7.14`) | no / not read | refused, `UnsupportedCapability` |
+
+The drives came from the catalog without configured safety functions: their actual checksums
+(r9728, r9798, r9898, r10098) read 0 and stayed 0, so on such a drive the call is a no-op that
+returns `true`. In a qualification-only build that wrote the safety enable p9604 = 1 on the
+S210 (the public setter accepts it offline; the shipped kinds never write p9300..p10999), the
+call returned `true` and changed exactly the reference checksums p9729, p9799, p9829 and p9899;
+nothing else changed. A drive with configured safety functions is not yet qualified.
+
+## Copy a drive device: `hardware_copy_device`
+
+A prepared change that copies one whole device, such as a configured SINAMICS drive, into
+1..256 copies in one checkpointed change. Each copy is named, gets its own head-module name
+and IPv4 address, and joins an existing subnet and, optionally, an IO system on it. This is
+object copy, not parameter copy (`drive_parameter_copy` writes values between existing drive
+objects), and not the creation of a drive object inside a control unit, which the public
+API does not offer ([G-005](../reference/openness-gaps.md#g-005-create-a-drive-object-in-a-drive-control-unit)).
+
+```json
+{ "sourceHardwarePath": "/projects/P/devices/Drive_1",
+  "copies": [
+    { "name": "Drive_2", "headModuleName": "Axis_2", "ipAddress": "192.168.0.32", "subnetName": "PN/IE_1", "ioSystemName": "PROFINET IO-System" },
+    { "name": "Drive_3", "headModuleName": "Axis_3", "ipAddress": "192.168.0.33", "subnetName": "PN/IE_1", "ioSystemName": "PROFINET IO-System" } ] }
+```
+
+- The source is an exact device path (from `device_inventory` or `hardware_inspect`), never
+  a display name or an item path. A device with PLC software, without exactly one head
+  module, or without exactly one interface that can be an IO device (one node, at least one
+  IO connector) refuses with `SoftwareBearingHardware` or `UnsupportedCapability`. The copy
+  joins the IO system through the first IO connector, as `network_io_assign` with
+  `connectorIndex` 0 does; a G120C PN has a second one for a shared device, and a source
+  assigned through it refuses.
+- Every copy is explicit; there is no name pattern and no address guessing. A missing or
+  invalid address (not a dotted IPv4 quad, 0.x, 127.x, multicast and above, or the subnet's
+  network or broadcast address under the source's mask) refuses with `InvalidIpAddress`; two
+  copies with one address with `AddressConflict`; an address already used on the target
+  subnet with `AddressInUse`; repeated names with `DuplicateCopyName`; an unknown subnet, IO
+  system or group with `SubnetNotFound`, `IoSystemNotFound` or `GroupNotFound`; 0 or more
+  than 256 copies with `DeviceCopyCountOutOfRange`. All checks run before the first write.
+- The copies land next to the source (the same device container) or in an existing device
+  user group (`targetGroupPath`, `/projects/<p>/groups/<g>`). No MCP route creates device
+  groups yet.
+- A copy whose name or head-module name equals an existing device's refuses with
+  `ObjectExists`. With `replaceExisting: true` the preview lists every device it deletes
+  under `preview.deviceCopy.deletions` (path, name, head module and which copy collides);
+  the source, a device with PLC software or F-I/O and a device of another head-module type
+  are never replaced.
+- Apply deletes the listed devices, creates one master copy of the source in the project
+  library, creates each copy with `Devices.CreateFrom`, renames the device and its head
+  module, connects the subnet and IO system and writes the address, and deletes the master
+  copy in every case. The readback (role `device-copy-readback`) lists per copy the names,
+  head-module type, address, subnet and IO system (identity-checked against the requested
+  ones) and the copy's `device_inventory` rows; the source and every other configured
+  hardware row must be unchanged, otherwise the change fails into recovery.
+- A failure after the first write stops the change with `DeviceCopyIncomplete`: its details
+  name the created and deleted devices, the master-copy cleanup and the failed copy. Call
+  `change_restore` with the change id before anything else.
+- A copy reproduces the source's configuration: IO addresses and telegrams are not
+  renumbered, so overlaps surface in the compile. A drive's safety settings are copied as
+  configured, not accepted. Startdrive drives have no device compiler, so every compile lists
+  them under `notCompiled`.
+
+Natively qualified on 8 December 2026 in owned scratch projects
+([record](../verification/drive-device-copy-20261208.md)): three copies of a SINAMICS G120C PN
+(firmware 4.7.14) on one subnet and IO system, read back through the change, `device_inventory`,
+`hardware_inspect` and `drive_observe`; every refusal above; a replacement and its restore; a
+copy into a device user group and an injected failure with its restore (both only in a
+qualification build of the worker). One G220 (V6.6) copy onto the subnet and IO system applied.
+One S210 (V6.4) copy onto the IO system failed the compile and was restored: its drive control
+runs in isochronous mode, which needs an isochronous cycle OB (such as MC-Servo) in the CPU, so
+copy an S210 onto the subnet only, or provide that OB first. Other families are not exercised.
+## Connect BICO interconnections: `drive_parameter_connect`
+
+A prepared change that writes BICO (BiCo) interconnections on offline drive objects: it connects a target
+parameter (a binector or connector input, a p-parameter) to a source parameter, sets a constant, or removes an
+interconnection. It uses the documented route: assigning a source `DriveParameter` to the target's
+`DriveParameter.Value` creates the interconnection, assigning a number sets a fixed value.
+
+```json
+{ "items": [
+    { "target": { "hardwarePath": "/projects/P/devices/DriveA/items/DriveAItem", "driveObjectIndex": 0, "name": "p1055[0]" },
+      "source": { "hardwarePath": "/projects/P/devices/DriveA/items/DriveAItem", "driveObjectIndex": 0, "name": "r722.3" } },
+    { "target": { "hardwarePath": "/projects/P/devices/DriveA/items/DriveAItem", "driveObjectIndex": 0, "name": "p2103[0]" },
+      "source": { "constant": 1 } },
+    { "target": { "hardwarePath": "/projects/P/devices/DriveA/items/DriveAItem", "driveObjectIndex": 0, "name": "p2104[0]" },
+      "source": { "disconnect": true } } ] }
+```
+
+- One row is `{ target, source }`; several rows (1..64, on one or more drive objects) go in `items`. No target may
+  appear twice. Each end names `hardwarePath`, exactly one drive object handle as `drive_observe` reports it, and
+  `name` in the grammar `pXXXX`, `pXXXX[i]` or `pXXXX[i].b` (`r` for a source), exactly as `drive_observe` names it:
+  Startdrive writes no leading zeros (`p840[0]`, `r722.3`, `r2050[0].7`). A G220 names its command data set
+  parameters `cXXXX` (`c1055[0]` where a G120C has `p1055[0]`); they are targets like p-parameters. A bit (`.b`)
+  resolves through `DriveParameter.Bits`.
+- The source must be on the same device as the target. Startdrive's setter refuses another device ("The BiCo
+  parameter to be connected should be under the same device!"), so prepare refuses it with `InvalidRequest`; pass
+  such a signal through the telegram or the controller.
+- `source` is a parameter (interconnection), `{ "constant": n }` (a fixed value: 0 or 1 for a binector input) or
+  `{ "disconnect": true }` (the constant 0 on a target that holds an interconnection; on one that does not, it
+  refuses with `InvalidRequest`).
+- Targets and sources resolve only in the public `DriveObject.Parameters` composition; a name it lacks refuses with
+  `ParameterNotFound`, a source listed only by `ReadParameters` (a `ReadDriveParameter`, not a `DriveParameter`) with
+  `UnsupportedParameterValue`, and an r-parameter target with `ReadOnlyParameter`. The undocumented advanced
+  parameter composition is never used.
+- Refused before any write: Safety Integrated and the other protected numbers of `drive_parameter_set` as target or
+  source, and a target that is connected to such a parameter now (`SafetyBoundary`: safety interconnections stay in
+  the safety workflow); a target whose `GetAttributeInfos()` does not declare exactly one readable and writable
+  `Value` (`ParameterAccessUnknown`, `ReadOnlyParameter`); a target whose current value cannot be read
+  (`UnsupportedParameterValue`); a constant outside the target's type or declared limits (`InvalidRequest`). One
+  refused row refuses the whole change.
+- The preview (`preview.parameterConnections.rows`) lists per row `kind` (`connect`, `constant`, `disconnect`),
+  `status` (`write`, or `unchanged` when the target already holds that source or constant), `before` and `after`. A
+  reference is shown by its identity: `source: { hardwarePath, driveId, name, number, arrayIndex, bit }` of the
+  source parameter, resolved to the drive object that owns it (also on a G120C, whose drive object number Startdrive
+  cannot read, where `drive_observe` shows the owner as null).
+- The fingerprint covers every named drive object's identity, every target's current value with its source identity
+  and every source's identity, so apply refuses a stale preview with `StaleRevision`.
+- Apply checks every row again, writes them (a native refusal restores the earlier writes and leaves the change in
+  recovery), then reads every target back and compares the reference identity, never the display text; a
+  difference is `MutationVerificationFailed`, to be undone with `change_restore`. Every other parameter of each
+  written drive object whose value changed is listed under the readback role `drive-parameter-connect-side-effects`;
+  no dependency graph is modeled. `compile=true` compiles every project device that has a compiler (the drives are
+  listed under `notCompiled`). Nothing is written online.
+
+Native run on 9 December 2026 ([record](../verification/drive-bico-20261208.md), `local.drives.bico.20261208`): on two
+G120C PN (4.7.14) and a G220 (V6.6) in an owned scratch, a same-drive-object connection, a constant, a disconnection,
+a three-row batch and a G220 connection with disconnection were applied, read back by identity, seen in
+`drive_observe` and restored from their checkpoints; every refusal above left the drives unchanged. A connection
+between two drive objects of one device is not qualified: every drive the fixture can add has one drive object, and
+Startdrive V21 cannot add one ([G-005](../reference/openness-gaps.md#g-005-create-a-drive-object-in-a-drive-control-unit)).
 
 ## Compile warnings per axis
 

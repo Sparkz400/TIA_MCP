@@ -1,0 +1,83 @@
+{
+  "schema": "tia-mcp.evidence-summary.v1",
+  "evidenceId": "local.routine.20261208",
+  "outcome": "passed",
+  "recordedAtUtc": "2026-12-08T23:06:58+00:00",
+  "source": {
+    "commit": "7075fd488f08b7da1dbcffa82af66ec623df480f",
+    "dirty": false
+  },
+  "environment": {
+    "machine": "DESKTOP-8ANVMF8",
+    "os": "Windows-11-10.0.26100-SP0",
+    "tiaVersion": 21
+  },
+  "scope": "scripts/qualify_routine.py, 19 steps: one owned scratch CPU 1511-1 PN with a SINAMICS G120C PN (OrderNumber:6SL3210-1KE21-3AF1/4.7.14). routine_run: tag_table_create, tag_create and drive_parameter_set p1120[0] each applied with its own changeId and key runId/stepId, one final project_save (saved, project unmodified afterwards; the first two steps persisted by the next step's checkpoint), change_status applied and the change journals carry the keys, readbacks and routine_status match; a failing middle step (ParameterNotFound) with continueOnFailure true continued and saved once (completedWithFailures), with false halted, skipped the last step and the save and left the first step unsaved; a dry run prepared only; drive_observe as a step and a project that is not open were refused. TiaMcp.Host.exe --routine --open: a two-step routine exited 0 and saved once, a failing required step exited 1 without saving (the detach discarded the applied step), an invalid routine exited 2 without a worker; reopening showed the saved state.",
+  "limitations": [
+    "The routines use tag_table_create, tag_create and drive_parameter_set only; other change kinds run through the same change_prepare/change_apply path but were not exercised in a routine.",
+    "The failing step fails at change_prepare (ParameterNotFound). A step failing during change_apply and a Host or worker crash during a run are covered by offline tests only.",
+    "The CLI ran against a worker-owned instance (--open); --attach to a user-owned TIA is covered by offline tests only.",
+    "Offline engineering only; no online values, download or RAM-to-ROM."
+  ],
+  "binaries": [
+    {
+      "name": "net10.0-windows",
+      "files": 26,
+      "sha256": "2620a732581dd7ac8824cb618692b63db29b0cbb33a1e10dcb7fb1c38f60a016"
+    },
+    {
+      "name": "net48",
+      "files": 6,
+      "sha256": "352bf8d0d5e0f99ec206829bec754eca6a9a1fada3ac0dbb5143467d44bd031d"
+    }
+  ],
+  "runs": [
+    {
+      "report": "qualification.json",
+      "sha256": "07b37222c353cd07d982a73f1ae85868551115b32ecedf558ed612f3e44c1e60",
+      "bytes": 2331287,
+      "completed": true,
+      "steps": [
+        "start owned TIA routine",
+        "create owned scratch routine",
+        "prepare hardware_add",
+        "apply hardware_add without compile or save",
+        "prepare project_compile",
+        "apply project_compile",
+        "drive_observe after compile and save",
+        "read p1120",
+        "routine_run: three steps saved once",
+        "read back the three steps, change_status and routine_status",
+        "routine_run: failing middle step with continueOnFailure true",
+        "routine_run: failing middle step with continueOnFailure false",
+        "routine_run: dry run, invalid routine, project not open",
+        "close the project without its unsaved RoutineC step",
+        "detach the MCP session",
+        "--routine --open: two steps saved once (exit 0)",
+        "--routine --open: failing required step (exit 1, no save)",
+        "--routine with an invalid routine (exit 2, no worker)",
+        "reopen the project: the CLI's final save persisted, the failed run did not"
+      ],
+      "toolsPassed": [
+        "change_apply",
+        "change_prepare",
+        "change_status",
+        "drive_observe",
+        "hardware_catalog_search",
+        "project_close",
+        "project_inventory",
+        "project_open",
+        "routine_run",
+        "routine_status",
+        "software_inspect",
+        "tia_create_scratch",
+        "tia_detach",
+        "tia_session_status",
+        "tia_start"
+      ],
+      "toolsRejected": [
+        "routine_run"
+      ]
+    }
+  ]
+}

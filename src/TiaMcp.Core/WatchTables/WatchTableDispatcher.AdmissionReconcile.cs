@@ -9,7 +9,14 @@ public sealed partial class WatchTableDispatcher
     {
         var admissions = new EngineeringMutationAdmissionStore(root);
         string id = Text(args, "admissionId");
+        // An interrupted dispatch settles itself from the worker's reply; verifying it while the worker still runs proves nothing.
+        await SettleArrivedReplies();
+        if (AwaitingReplies().Contains(id, StringComparer.Ordinal))
+            throw new BridgeException("PreviousOperationRunning", "The worker still runs this admission's interrupted request; its reply settles the admission. " +
+                "Wait for it (change_status progressOnly=true) instead of reconciling. Nothing was sent.");
         var record = admissions.Read(id);
+        if (record.State == "returned")
+            throw new BridgeException("InvalidOperationState", "This admission is already settled (returned): its worker reply was recorded, in time or after an interrupted call. Nothing to reconcile; read the outcome with change_status.");
         if (record.Scope.Operation == SimulationProvisionReconciliation.Operation) return await ReconcileProvision(args, token);
         var plan = AdmissionReconciliation.Plan(record, admissions.AdmittedAt(id));
         string retrieve = PackageStorage.Under(root, "ar_" + Guid.NewGuid().ToString("N").Substring(0, 12));

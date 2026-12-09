@@ -67,10 +67,15 @@ intended authorization policy.
 | Access/security | project UMAC rights [introduction](https://docs.tia.siemens.cloud/r/en-us/v21/functions-for-startdrive/introduction); FW6.1 UmacConfiguration and DriveDataEncryption [UMAC](https://docs.tia.siemens.cloud/r/en-us/v21/functions-for-startdrive/references/umacconfiguration-from-sinamics-fw-v6.1?contentId=mEuFMvHjKIHZXW03t8npdQ), [DDE](https://docs.tia.siemens.cloud/r/en-us/v21/functions-for-startdrive/references/drivedataencryption-from-sinamics-fw-v6.1?contentId=QLB~zWRjohOGkWM7iup6rQ) | Security activation/deactivation is a distinct change; encrypted data uses SecureString credentials. Do not weaken protection to make another operation succeed. Rights, certificates and secrets need exact policy, redaction and recovery. |
 | Safety and advanced functions | Retained members: SafetyAcceptanceTestProvider/Report.CreateProtocol, SafetyCommissioning, TestFunction, FunctionInUse and checksum/telegram families | Public names alone are insufficient to implement effects or certify safety. Pin official member descriptions, installed metadata and product/firmware/license applicability. Report generation, safety activation tests and actual safety acceptance are different obligations; coordinate D14/D18 and specialist qualification. |
 
-No general drive parameter CSV/XML import/export format was established by this
-audit. The portable observation schema is explicitly our own. Genuine supported
-files can be added only after documented format, encoding, identity and preservation
-contracts are known. Unresolved routes remain open rather than invented or removed.
+Three Siemens parameter export formats are now known from the column shapes the Siemens
+Mass Operation Tool V2.1 reader accepts, not invented: the TIA Portal Compare drives CSV, the
+TIA Portal user-defined list JSON (or its ZIP) and the SINAMICS STARTER / SIMOTION SCOUT CSV.
+`drive_parameter_import_preview` parses them read-only into `drive_parameter_set` rows
+([drives guide](../../guides/drives.md#importing-parameter-exports-drive_parameter_import_preview),
+`contracts/drive-parameter-import.v1.schema.json`); compatibility with genuine exports still
+needs files supplied by a maintainer. Export (writing such files) and STARTER/SCOUT XML remain
+out of scope. The portable observation schema of `drive_profile_review` stays explicitly our
+own. Unresolved routes remain open rather than invented or removed.
 
 ## Architecture and contracts
 

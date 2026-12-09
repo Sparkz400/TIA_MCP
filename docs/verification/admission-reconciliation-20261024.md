@@ -107,6 +107,12 @@ A second batch covered the remaining §9 boundaries
 | `library_open` killed after its receipt | **Held**: source unchanged, working copy partial |
 | Completed two-checkpoint library recovery, then fresh reopen | The recovered project keeps its fixture block. The recovered library has no master copies (its pre-change checkpoint), while the original keeps the applied `TiaMcp_IsEnabled`. |
 
+Since 7 November 2026 (PR 217), the call after the cancellation gets `PreviousOperationRunning` instead of `BridgeFaulted`.
+On 8 December 2026, `apply-cancel` was rerun with that expectation on an owned scratch (report
+`artifacts/ic08-report.json` in the main checkout; not a catalogued evidence ID). The Host was closed right after the
+refusal, which left the admission `outcomeUnknown`. The worker and its owned TIA then exited on their own, and
+reconciliation from a fresh Host **released** it: project `verifiedApplied`.
+
 Journal replacement now also retries sharing and lock violations, bounded at about
 1.5 s (PR #28). An external reader without delete sharing no longer fails a running
 mutation.

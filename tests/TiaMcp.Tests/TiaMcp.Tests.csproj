@@ -20,6 +20,7 @@
     <Compile Include="../../src/TiaMcp.Openness.V21/LibraryJournalStore.cs" Link="LibraryJournalStore.cs" />
     <Compile Include="../../src/TiaMcp.Openness.V21/LibraryDocumentNames.cs" Link="LibraryDocumentNames.cs" />
     <Compile Include="../../src/TiaMcp.Openness.V21/EngineeringSources.cs" Link="EngineeringSources.cs" />
+    <Compile Include="../../src/TiaMcp.Openness.V21/SclReservedIdentifiers.cs" Link="SclReservedIdentifiers.cs" />
     <Compile Include="../../src/TiaMcp.Openness.V21/GraphicalNetworkText.cs" Link="GraphicalNetworkText.cs" />
     <Compile Include="../../src/TiaMcp.Openness.V21/SafetyEditRules.cs" Link="SafetyEditRules.cs" />
     <Compile Include="../../src/TiaMcp.Openness.V21/SafetyReviewRules.cs" Link="SafetyReviewRules.cs" />
@@ -33,6 +34,7 @@
     <Compile Include="../../src/TiaMcp.Openness.V21/OpennessSession.TechnologySelection.cs" Link="OpennessSession.TechnologySelection.cs" />
     <Compile Include="../../src/TiaMcp.Openness.V21/OpennessSession.TechnologyReferences.cs" Link="OpennessSession.TechnologyReferences.cs" />
     <Compile Include="../../src/TiaMcp.Openness.V21/OpennessSession.TechnologyConnections.cs" Link="OpennessSession.TechnologyConnections.cs" />
+    <Compile Include="../../src/TiaMcp.Openness.V21/TechnologyConnectionRules.cs" Link="TechnologyConnectionRules.cs" />
     <Compile Include="../../src/TiaMcp.Openness.V21/OpennessSession.InspectionValues.cs" Link="OpennessSession.InspectionValues.cs" />
     <Compile Include="../../src/TiaMcp.Openness.V21/OpennessSession.ScanBudget.cs" Link="OpennessSession.ScanBudget.cs" />
     <Compile Include="../../src/TiaMcp.Openness.V21/DeviceCompilation.cs" Link="DeviceCompilation.cs" />
@@ -59,6 +61,7 @@
     <Compile Include="../../src/TiaMcp.Openness.V21/TagTableImportRules.cs" Link="TagTableImportRules.cs" />
     <Compile Include="../../src/TiaMcp.Openness.V21/CompileBaselineRules.cs" Link="CompileBaselineRules.cs" />
     <Compile Include="../../src/TiaMcp.Openness.V21/SourceRefreshRules.cs" Link="SourceRefreshRules.cs" />
+    <Compile Include="../../src/TiaMcp.Openness.V21/TemporarySourceRules.cs" Link="TemporarySourceRules.cs" />
     <Compile Include="../../src/TiaMcp.Openness.V21/UnresolvedSymbolRules.cs" Link="UnresolvedSymbolRules.cs" />
     <Compile Include="../../src/TiaMcp.Openness.V21/LibraryLocateRules.cs" Link="LibraryLocateRules.cs" />
     <Compile Include="../../src/TiaMcp.Openness.V21/PlcSourceScanner.cs" Link="PlcSourceScanner.cs" />

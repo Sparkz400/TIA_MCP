@@ -1,0 +1,1 @@
+{ "schemaVersion": 1, "name": "shell", "steps": [ { "id": "cmd", "kind": "tag_table_create", "payload": { "tagTableName": "T" }, "command": "cmd.exe /c del" } ] }

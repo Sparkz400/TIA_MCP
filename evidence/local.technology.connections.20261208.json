@@ -1,0 +1,103 @@
+{
+  "schema": "tia-mcp.evidence-summary.v1",
+  "evidenceId": "local.technology.connections.20261208",
+  "outcome": "passed",
+  "recordedAtUtc": "2026-12-09T01:41:15+00:00",
+  "source": {
+    "commit": "b9c5dc6dc38443e6087bf13df8432e111ba68684",
+    "dirty": false
+  },
+  "environment": {
+    "machine": "DESKTOP-8ANVMF8",
+    "os": "Windows-11-10.0.26100-SP0",
+    "tiaVersion": 21
+  },
+  "scope": "#361 to_connect connection sets (connections, sensorActivation, sensorChannel, replaceConnected, DuplicateWriter, AllowAllModules) and technology_connection_catalog on an owned scratch CPU 1511T-1 PN V4.1 with three SINAMICS G120C PN (two copied by hardware_copy_device), one TM PosInput 2 V2.0 and three TO_PositioningAxis 10.0 (two copied by to_copy).",
+  "limitations": [
+    "One owned scratch project; TO_PositioningAxis 10.0 is unprofiled on the CPU 1511T-1 PN and was created with unprofiledAcknowledged.",
+    "Torque on the G120C main telegram (telegram 1) is refused by Siemens at Connect (Target not available); torque on a drive telegram with torque data is not exercised.",
+    "AllowAllModules to the TM module connected its first channel, which another axis used, and the PLC compile refused the change (restored); the address form applied. V21 reads ConnectOption back as Default after an AllowAllModules connect.",
+    "Engineering only; nothing is downloaded and no axis moves."
+  ],
+  "binaries": [
+    {
+      "name": "host",
+      "files": 26,
+      "sha256": "feb6c00ddaeb6e443c87c71ca0d2124d02b51124e900922916771479712f5de4"
+    },
+    {
+      "name": "worker",
+      "files": 6,
+      "sha256": "7641ac8146a4a1d334bc9d38b1fe81a72dd7ba844eedf4e6d4f0e4713c588264"
+    }
+  ],
+  "runs": [
+    {
+      "report": "qualification.json",
+      "sha256": "364b5cdc68bf3df11419d7ed30dcf136be36f185acf54ddbca0ba7195d1d017b",
+      "bytes": 892727,
+      "completed": true,
+      "steps": [
+        "start owned TIA technology connections 361",
+        "create owned scratch technology connections 361",
+        "add the T-CPU",
+        "create CnVirtual",
+        "plug the TM PosInput 2",
+        "TM channel 0 MotionControl",
+        "TM channel 1 MotionControl",
+        "prepare hardware_add",
+        "apply hardware_add without compile or save",
+        "CPU on the subnet",
+        "drive on the subnet",
+        "drive on the IO system",
+        "copy the drive twice",
+        "drive_observe TiaMcpDrive",
+        "drive_observe CnDrive_2",
+        "drive_observe CnDrive_3",
+        "create CnAxis_1",
+        "copy CnAxis_1 twice",
+        "catalog before",
+        "refuse 17 rows",
+        "refuse one slot twice",
+        "refuse two actors on one telegram",
+        "refuse a safety telegram",
+        "refuse sensorIndex 4 of four sensors",
+        "refuse sensorActivation false with a target",
+        "three axes and two encoders in one change",
+        "catalog after the array change",
+        "torque on the main telegram beside an activation",
+        "refuse an actor onto a telegram another actor writes",
+        "refuse a swap without replaceConnected",
+        "refuse the same target again",
+        "swap two actors with replaceConnected",
+        "catalog after the swap",
+        "sensorActivation false on a connected encoder",
+        "AllowAllModules to the TM module",
+        "AllowAllModules to the TM channel addresses",
+        "sensorChannel 2 on a TM encoder",
+        "catalog final"
+      ],
+      "toolsPassed": [
+        "change_apply",
+        "change_prepare",
+        "change_restore",
+        "change_status",
+        "device_inventory",
+        "drive_observe",
+        "hardware_catalog_search",
+        "hardware_inspect",
+        "project_inventory",
+        "technology_connection_catalog",
+        "technology_read",
+        "tia_create_scratch",
+        "tia_detach",
+        "tia_session_status",
+        "tia_start"
+      ],
+      "toolsRejected": [
+        "change_apply",
+        "change_prepare"
+      ]
+    }
+  ]
+}

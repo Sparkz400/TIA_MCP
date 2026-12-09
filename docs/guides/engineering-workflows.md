@@ -27,6 +27,8 @@ Preparation returns `changeId`, `previewHash`, `preview`, `journalPath`, and `st
 
 `checkpointSave: true` **saves the entire current in-memory project**, including previously unsaved user edits, before creating `before.zap21`. Siemens requires a saved project for archiving. The worker will not apply a mutation unless that archive exists and its SHA-256 has been recorded. `save: true` after mutation requires `compile: true` and passed compile verification.
 
+To run changes of different kinds in a fixed order and save once at the end, use a [routine](routine.md) (`TiaMcp.Host.exe --routine` or `routine_run`). A routine prepares and applies each step through this same path, with `save: false`. Because of the checkpoint save described above, each step's checkpoint also saves the earlier steps.
+
 ### Unsaved edits that are not this tool's
 
 Someone may be editing the same project in the TIA editor while a change is prepared. Their unsaved edits would be saved by the checkpoint too. Every change result therefore carries `projectSave.unsavedEditsNotByThisTool`, a warning, not a refusal:
@@ -67,16 +69,21 @@ The Host reads at most 2 MiB of UTF-8 text (a BOM is dropped), inlines it as `so
 - `payload` with every string over 1 KiB replaced by its length and SHA-256, so you can match it to what you sent;
 - `compile` counts per target with up to 20 error messages, and `baselineComparison` with introduced and resolved findings.
 
-`omitted` names the fields left out. Pass `includeDetails: true` to any of the three tools for the full view; the journal at `journalPath` always keeps everything. Classic screen edits keep their own receipt summary.
+`omitted` names the fields left out. Pass `includeDetails: true` to any of the three tools for the full view; the journal at `journalPath` always keeps everything.
+
+A Classic screen edit (`hmi_classic_screen_edit`) summarizes to its decision facts (`summaryProfile: "classic-screen-decision-v1"`): `target` names the project, device and HMI once; `screens` lists each screen by its path below `target.hmiPath` with operation, readback state and preflight counts; `compile` has the counts per target with up to 20 errors, the baseline and the finding delta; `hmi` the content hashes before, after and after the save and the gate; `projectSave` the save flags; `readbacks` the role and path of each readback artifact; and, as in every change summary, `journalPath`, `progressPath` and the state, stages, failure and recovery fields. `detail: "standard"` returns the worker's Classic receipt (preview, compiler listing, HMI evidence without native XML), `change_status` with `detail: "full"` the complete view.
 
 ### Reporting progress
 
 Every change result and `change_status` carry `progress`:
 
 - `projectEditComplete`, true once the change is applied and saved, or restored
-- `milestones`: prepared, checkpoint saved, recovery archive created, project changed, readback verified, compiled, compiler succeeded, saved; each `done`, `notReached`, `skipped`, `pending` or, for the compiler, `yes`/`no`/`unknown`. `readbackVerified` is `done` when the change recorded a verified readback stage: `attribute_readback_verified` after an attribute write such as `tag_set`, or a stage ending in `_verified` or `_verified_after_save`. On an applied change it is `skipped` for a compile-only kind, which writes nothing to read back, and `notRecorded` for a kind that checks its result inside the mutation without recording a stage; `notRecorded` does not mean the check was left out
+- `milestones`: prepared, checkpoint saved, recovery archive created, project changed, readback verified, compiled, compiler succeeded, saved; each `done`, `notReached`, `skipped`, `pending` or, for the compiler, `yes`/`no`/`unknown`; `readbackVerified` can also be `notRecorded`, `differs` or `exportFailed`. `readbackVerified` is `done` when the change recorded a verified readback stage: `attribute_readback_verified` after an attribute write such as `tag_set`, or a stage ending in `_verified` or `_verified_after_save`. On an applied change it is `skipped` for a compile-only kind, which writes nothing to read back, and `notRecorded` for a kind that checks its result inside the mutation without recording a stage, or for `block_import_xml` applied without `compile: true` (its content readback runs only after a compile); `notRecorded` does not mean the check was left out.
+  - `block_import_xml` compares every imported block with its re-export after the compile ([content readback](#block-import-content-readback)). An equal readback is `done`. `differs` means TIA exported a block that is not the supplied one. `exportFailed` means no exported block differs, but TIA refused to export at least one block, which was therefore not compared. Either way the milestone's `blocks` lists each block with its `firstDifference` or `exportFailure` (at most 10, `blocksOmitted` counts the rest), and `summary` names the first one. The change itself stays applied: TIA imported and compiled it.
 - a one-line `summary`
 - `notCovered`, a reminder that repository work, MCP qualification and the running build are separate questions
+
+`change_status` of a change the worker no longer holds, after a worker restart for example, rebuilds `progress` from the saved journal. It leaves `progress` out while the journal shows `checkpointing`, `applying` or `restoring`, because the outcome of such an attempt is unknown.
 
 `change_status` with `progressOnly: true` reads the progress receipt while a change runs. It reports `currentPhase` with its elapsed time, and a `phaseFingerprint` that changes only when the state or a phase changes. An unchanged fingerprint means there is nothing new to tell the user.
 
@@ -95,6 +102,17 @@ Concise reports keep these apart, for example:
 - "The fix is merged and a new bundle is built, but this Host still runs the earlier build (`runningMatchesDisk` false); restart it to use the fix."
 
 Natively checked on 7 November 2026 (`local.progress.reporting.20261107`).
+
+### Block import content readback
+
+After the compile, `block_import_xml` exports every supplied block again without `DocumentInfo`. It compares each export with the supplied SimaticML and records the result in the readback with role `block-import-content`. One row per block holds `equal`, `firstDifference` or `exportFailure`, and the re-export as `artifact`. The comparison ignores:
+
+- export provenance (`DocumentInfo`)
+- multilingual texts whose texts are all empty, and whitespace inside `ObjectList` containers
+- formatting, attribute order and ID numbering
+- the comments of `Informative` interface members, such as the start information `Initial_Call` and `Remanence` of an OB
+
+TIA writes its own text into those comments when it creates an OB. `Blocks.Import` keeps none of them: not the exported text, not a changed one. It does keep the comment of an ordinary member. This was observed natively for an SCL OB and a LAD OB on 8 December 2026 ([record](../verification/block-import-informative-comments-20261208.md)). The row's `informativeCommentsNotKept` names the members whose supplied comment the import dropped. Everything else must be equal. The `readbackVerified` milestone reports the outcome ([reporting progress](#reporting-progress)), and the readback never fails a change that TIA imported and compiled.
 
 ### Confirmed intent
 
@@ -215,7 +233,7 @@ and checks that the result's `stages` list checkpoint save, mutation, compile,
 readback and final save separately, and that a failed apply still reports
 `compile.compilerSucceeded`.
 
-If the client cancels a call or the bridge times out after the request reached the worker, the operation keeps running in TIA: native Openness calls cannot be stopped, and the Host never terminates TIA for it. The call returns `CancelledOutcomeUnknown` or `TimeoutOutcomeUnknown`. Later calls are refused with `PreviousOperationRunning`, and nothing is sent until the operation finishes; then the Host records its late response and continues, and `change_status` shows the real outcome. A call that waits behind another bridge call for longer than the bridge timeout returns `QueueTimeout`; nothing was sent, so it is safe to repeat. A cancelled `change_apply` keeps its mutation admission `outcomeUnknown` until `engineering_admission_reconcile` verifies it; until then the same key is refused with `ResourceBusy`. Natively checked on 7 November 2026 (`local.bridge.cancellation.20261107`, [record](../verification/cancellation-20261107.md)).
+If the client cancels a call or the bridge times out after the request reached the worker, the operation keeps running in TIA: native Openness calls cannot be stopped, and the Host never terminates TIA for it. The call returns `CancelledOutcomeUnknown` or `TimeoutOutcomeUnknown`. Later calls are refused with `PreviousOperationRunning`, and nothing is sent until the operation finishes; then the Host records its late response and continues, and `change_status` shows the real outcome. A call that waits behind another bridge call for longer than the bridge timeout returns `QueueTimeout`; nothing was sent, so it is safe to repeat. An interrupted admitted mutation (`change_apply`, `change_restore`, `simulation_download`, `project_copy` and the other kinds the admission store lists) keeps its mutation admission `dispatchIntent` while the worker runs it, and the worker's own reply settles it as an in-time reply would: `returned`, or a structured failure under the same rule. So the next `change_apply` needs no `engineering_admission_reconcile` once the interrupted one has finished. Until then calls that reach the worker are refused with `PreviousOperationRunning`, `project_save` with `ResourceBusy` whose `awaitingWorkerReplyAdmissionIds` names the admission still awaiting its reply, `engineering_operation_status` of that admission id (`details.mutationAdmission.admissionId` of the interrupted call) shows `awaitingWorkerReply: true` and reconciling it is refused with `PreviousOperationRunning`. `change_status` with `progressOnly: true` reads the change's progress meanwhile without the worker. Only a real interruption still needs reconciliation: a pipe lost before the reply makes the admission `outcomeUnknown`, and a Host that ends first leaves it `dispatchIntent`; `engineering_admission_reconcile` verifies either as before, and nothing is sent again or replayed. Cancellation was natively checked on 7 November 2026 (`local.bridge.cancellation.20261107`, [record](../verification/cancellation-20261107.md)), the settlement from a late reply on 8 December 2026 ([record](../verification/late-reply-settlement-20261208.md)).
 
 A matching repeat of an application that reached a resolved outcome (`applied`, `restored`, `rolled_back` or `not_applied`) returns its recorded result without applying again. A failure before the recovery archive exists (for example the checkpoint save or archive itself) leaves the change `not_applied`: nothing was mutated, so it does not block a new preparation and has nothing to restore. An attempted change that failed or was interrupted cannot be retried automatically, even if its idempotency key is reused. Prepare another change only after reconciling the actual outcome: while a change on the same project is `recovery_required` (or still `checkpointing`, `applying` or `restoring`) in the same TIA process, `change_prepare` and `change_apply` refuse with `RecoveryRequired` and name that change, because the next checkpoint save would persist its failed edits and make it unrestorable. Run `change_restore` on it in an owned instance; otherwise `tia_detach` and start a new instance (which opens the saved files), or restart the worker. Every preview reports the project's unsaved state as `isModified`.
 
@@ -374,8 +392,9 @@ change. The call and graphical edits take one item per block (two items naming o
 block is read back against its own requested XML after the shared compile. `graphical_typed_edit`, `graph_import` and
 `call_connection_set` are not batched. Every kind's documented payload fields are listed in
 [`contracts/change-kinds.v1.json`](../../contracts/change-kinds.v1.json), also served as `tia://contracts/change-kinds.v1.json`. Any other field beside `items` is refused, and so is `items` on any
-other kind, except `tag_set` and `hardware_port_connect`, which take items of their own: a
-[cabling list](network-inspection.md#profinet-topology-review-and-device-replacement) for the latter.
+other kind, except `tag_set`, `hardware_port_connect` and `drive_parameter_connect`, which take items of their own: a
+[cabling list](network-inspection.md#profinet-topology-review-and-device-replacement) for `hardware_port_connect`, and
+BICO rows on one or more drive objects for [`drive_parameter_connect`](drives.md#connect-bico-interconnections-drive_parameter_connect).
 
 ```json
 {
@@ -562,7 +581,11 @@ just before the save instead of capturing every screen again: one full capture
 `afterSaveCapture: "reused-after-capture"` and the stage
 `hmi_saved_screen_content_reused`, and terminal reconciliation accepts that only
 with the marker. Evidence: in 46 applied field screen edits (40 up to 30 November,
-6 on 7 December 2026) the two captures never differed.
+6 on 7 December 2026) the two captures never differed. Since 8 December a screen edit
+can also take its preparation capture from the caller's own capture, its baseline
+compile from the previous screen edit's final compile, and skip the pre-import capture;
+each only while the project stays in one saved state ([reuse with fingerprint reuse
+on](hmi-engineering.md#reuse-with-fingerprint-reuse-on)). Offline tests only.
 
 ## Refresh from unchanged source
 
@@ -621,7 +644,7 @@ A patch covers standard SCL and STL code blocks; send a DB's whole source. TIA s
 
 `source_upsert` takes `items` like the other batch kinds: `{"scopePath": ..., "items": [<source payload>, <patch payload>, ...]}`, 1 to 100 items. All items run under one fingerprint check, one checkpoint archive, one compile pair and one save, and `change_restore` rolls the whole change back.
 
-- **One group per source.** TIA generates every block of one external source into one block group, which is why a single source whose existing blocks sit in different groups refuses with `GroupMismatch`. Give each group its own item instead. Each item is prepared with all `source_upsert` checks, including its own group check, and imported as its own external source.
+- **One group per source.** TIA generates every block of one external source into one block group, which is why a single source whose existing blocks sit in different groups refuses with `GroupMismatch`. Give each group its own item instead. Each item is prepared with all `source_upsert` checks, including its own group check, and imported as its own temporary external source (`TiaMcp_<changeId>_000`, `_001`, ...), which is deleted again right after its generation.
 - **No block twice.** Two items may not declare the same block. A refused item refuses the whole change before anything is written.
 - **One software scope.** Items in different software scopes refuse with `ScopeMismatch`. Each unit has its own external-source group and namespace, so prepare one change per unit.
 - **No SIMATIC_SD.** The `SIMATIC_SD` route imports one new block per change and stays a change of its own.
@@ -629,6 +652,17 @@ A patch covers standard SCL and STL code blocks; send a DB's whole source. TIA s
 - **Evidence covers every item.** The fingerprint, the `source-refresh-comparison` readback (rows carry `index`) and the post-save check that every declared block still exists cover every item in its own group.
 
 `sourceRef` works per item, but the inlined sources together must fit the 4 MiB bridge request (`RequestTooLarge`); split larger batches. Offline-tested only; several external sources under one compile have not been run natively yet.
+
+## Reserved words in SCL sources
+
+TIA cannot generate an SCL source in which a declared name is a reserved SCL identifier written without quotes, such as a UDT member `Counter : Int;`. That failure comes during apply, after the checkpoint, so the change ends `recovery_required`; on 8 December 2026 a field project then needed a TIA restart. `source_upsert` (language `SCL`, including `patch` and every batch item) and `type_source_upsert` therefore check the source offline while preparing, before the change's targets are read (for a `patch`, the patched text right after the block's source was generated), and refuse with `SclReservedIdentifier`. Nothing is written and no `changeId` is issued.
+
+- **Checked:** declared names in `VAR*` sections and `STRUCT` bodies (members, variables, constants, name lists, a name followed by `{ attributes }`), the names of `TYPE` and block declarations, and the first segment of a DB start value after `BEGIN`, also in instance DBs (`Counter := 5;`, `Counter.a := 5;`, `Counter[1] := 5;`).
+- **Passes:** quoted names (`"Counter" : Int;`), references in code (`#Counter`, `#s.Counter`, a call parameter `(Counter := 1)`), a later path segment (`s.Counter := 5;`), jump labels, and anything in comments (including multilingual `(/* ... */)`), strings, `REGION` and `TITLE =` titles, header values (`AUTHOR : ...`, `FAMILY : ...`), attribute blocks and initial values (`[TRUE, FALSE]`). A bare reference in code without `#` (`Counter := 1;`) generates and then fails to compile; that rolls back like any compile error and is not checked.
+- **The words** are the ones TIA V21 refused natively, not the whole keyword table of the TIA help. As a member or variable name: declaration words (`TYPE`, `VERSION`, `TITLE`, `NAME`, `AUTHOR`, `FAMILY`, `BEGIN`, `VAR`, `END_STRUCT`, ...), the classic data types (`BOOL`, `INT`, `REAL`, `TIME`, `DATE`, `TOD`, `STRING`, `CHAR`, `POINTER`, `ANY`, ...), `TRUE`, `FALSE`, `NULL`, `COUNTER`, `TIMER` and function block numbers (`FB1`). As a `TYPE` or block name also STL instructions and status bits (`A`, `O`, `L`, `T`, `CALL`, `NOP`, ...), some math functions (`ABS`, `SIN`, `SQRT`, `TRUNC`, ...) and addresses (`MW`, `IB`, `MW0`, `T1`, `DB10`). TIA accepts `IF`, `STEP`, `MAX`, `LTIME`, `DTL` and the `IEC_*` types as member names, and the pre-flight lets them through. The probe and the lists are in the [verification record](../verification/scl-reserved-words-20261208.md).
+- **The fix:** quote the name where it is declared and in DB start values. References in code stay as they are. `details.identifiers` lists up to 20 hits with `line` (1-based; TIA's own message counts lines from 0), `word`, `quoted` and `position`.
+
+STL/AWL and `SIMATIC_SD` sources are not checked.
 
 ## Unresolved symbols
 
@@ -702,7 +736,7 @@ Block/type/tag-table changes also accept an exact `scopePath` for a standard PLC
 | `project_simulation_enable` | `enabled: true` or `false` | Sets only `IsSimulationDuringBlockCompilationEnabled`, with checkpoint and a compile of every device: the setting changes how every PLC compiles, so no `plcPath` is needed in a project with several PLCs. Does not start or download to a simulator. |
 | `project_attributes_set` | `attributes: {...}` with any of `Author`, `Copyright`, `Family`, `Version` | Project-scoped string attributes that native attribute info reports readable and writable; preview shows before/requested values and apply records verified readback. `Comment` is multilingual and not writable here. |
 | `project_languages_set` | Any of `addActive: [...]`, `removeActive: [...]`, `referenceLanguage`, `editingLanguage` (culture names such as `"en-US"`) | Languages must be supported by the project. Removing the current or requested reference/editing language is refused, and both must be active afterwards. Apply adds, sets, then removes, and verifies the full active/reference/editing readback. Removing a language can discard its texts; the checkpoint archive is the way back. |
-| `source_upsert` | `language: "SCL"` or `"STL"`/`"AWL"`, `source`, `expectedBlockNames: [...]`; or `blockPath`, `patch: {baseSha256, edits}`; or `items: [...]` of either | Creates or updates the explicitly declared FB/FC/OB/DB set through an external source. Existing block languages must be preserved. Absolute references overlapping owned F-I/O refuse before generation because TIA may create implicit safety tags; the lexical scan conservatively includes comments and quoted text. A `patch` edits one SCL/STL code block's generated source by line ([patch a block's source](#patch-a-blocks-source)); `items` carries several sources of one software scope, each generated into its own group, under one checkpoint, compile and rollback ([several sources in one change](#several-sources-in-one-change)). |
+| `source_upsert` | `language: "SCL"` or `"STL"`/`"AWL"`, `source`, `expectedBlockNames: [...]`; or `blockPath`, `patch: {baseSha256, edits}`; or `items: [...]` of either | Creates or updates the explicitly declared FB/FC/OB/DB set through a temporary external source, which is deleted again right after generation ([temporary external source](#temporary-external-source)). Existing block languages must be preserved. Absolute references overlapping owned F-I/O refuse before generation because TIA may create implicit safety tags; the lexical scan conservatively includes comments and quoted text. A `patch` edits one SCL/STL code block's generated source by line ([patch a block's source](#patch-a-blocks-source)); `items` carries several sources of one software scope, each generated into its own group, under one checkpoint, compile and rollback ([several sources in one change](#several-sources-in-one-change)). An SCL source that declares a reserved word unquoted refuses with `SclReservedIdentifier` ([reserved words](#reserved-words-in-scl-sources)). |
 | `block_import_xml` | `xml`, `expectedBlockNames: [...]`; F-blocks: `safetyAcknowledged: true`, optional `safetyCredential` | Native SimaticML import for standard FB/FC/OB/DBs; also supports exported LAD/FBD XML round trips. With `safetyAcknowledged` it imports F-LAD/F-FBD/F-DB blocks through the safety route ([editing the safety program](#editing-the-safety-program)). Absolute I/O operands are checked against owned F-I/O before import, including graphical edits and project-ward VCI block imports; an unqualified XML I/O type or offset refuses on a PLC with F-I/O. |
 | `graph_import` | `graphRef` (retained GRAPH document) or `path` (inside the Host artifact directory), `expectedBlockNames: [one name]` | Imports one GRAPH v6 block document through the `block_import_xml` route. The Host refuses documents with reader errors, unsupported grammar or empty Interlock/Supervision modules (`EmptyNativeCondition`) first. Requires `compile=true`; the compiled block must re-export unchanged beyond `DocumentInfo` before saving. See the [GRAPH workflow](../reference/graph-host-workflow.md#native-export-and-import). To add, remove or rename steps and transitions, set comments/titles or set contact-series conditions, first run the Host-only `graph_edit` tool on a retained document and import its result handle ([typed edits](../reference/graph-host-workflow.md#typed-edits)); added steps/transitions can fail the exact readback. Verified (`local.graph_changes.20261028`). |
 | `graphical_operand_set` | `blockName` or `blockPath`, `networkId`, `accessUid`, `components: [...]`; F-blocks: `safetyAcknowledged: true`, optional `safetyCredential` | Changes selected existing symbolic operand components in a standard LAD/FBD network, or with `safetyAcknowledged` in an F-LAD/F-FBD network ([editing the safety program](#editing-the-safety-program)). See the narrow scope below. |
@@ -718,7 +752,7 @@ Block/type/tag-table changes also accept an exact `scopePath` for a standard PLC
 | `block_attributes_set` | `blockName` or `blockPath`, `attributes: {...}` | Writes `HeaderAuthor`, `HeaderFamily`, `HeaderName`, `HeaderVersion` on one standard, unprotected block; OBs also accept `PriorityNumber`, `CyclicTime`, `PhaseOffset` and `ProcessImagePartNumber`. Native attribute metadata must also report each one as writable. |
 | `block_protect` / `block_unprotect` | `blockName` or `blockPath`, `credential` (a `protected-credential-reference.v1` from the [Host credential store](../reference/protected-credentials.md)), optional `vaultName` | Know-how protects one standard unprotected block (before-XML backup) or unprotects one standard protected block, with compile, checkpoint and `IsKnowHowProtected` readback. F-blocks, safety units and generated blocks are refused. Plaintext passwords and unknown payload fields are refused; preview and journal hold only the reference and its expected public binding. At apply the Host checks the reference against its vault and hands the secret, sealed to that one apply, to the worker ([credential route](../reference/protected-credentials.md#change-apply-credential-route)); a mismatched, missing, retired or busy credential refuses before the checkpoint. |
 | `block_write_protection_set` | `blockName` or `blockPath`, `action: "define"`, `"change"`, `"enable"` or `"disable"`, `credential`, `newCredential` (only for `change`), optional `vaultName` | Native `PlcBlockWriteProtectionProvider` with `IsDefined`/`IsProtected` readback on one standard unprotected block. V21 cannot remove a defined password; `disable` only turns protection off. Same credential route and refusals as above; write protection needs its own credential (`resourceId: "write"`). |
-| `type_source_upsert` | `source`, `expectedTypeNames: [...]` | SCL source containing only complete `TYPE` declarations. |
+| `type_source_upsert` | `source`, `expectedTypeNames: [...]` | SCL source containing only complete `TYPE` declarations, generated through a temporary external source that is deleted again ([temporary external source](#temporary-external-source)). A reserved word declared unquoted refuses with `SclReservedIdentifier` ([reserved words](#reserved-words-in-scl-sources)). |
 | `plc_type_import_xml` | `xml`, `expectedTypeNames: [...]` | Native `SW.Types.PlcStruct` XML import. Protected existing types are rejected. |
 | `type_rename` | `typeName` or `typePath`, `newName` | Native rename of one unprotected UDT within its existing group, software scope and namespace. |
 | `type_delete` | `typeName` or `typePath`, `dependencyPolicy: "rejectReferenced"` | Deletes one unprotected UDT only after the conservative offline dependency scan succeeds. |
@@ -741,6 +775,7 @@ Block/type/tag-table changes also accept an exact `scopePath` for a standard PLC
 | `software_unit_publication_set` | `objectPath`, `attributes: { "Access": "Published" }` or `"Unpublished"` | Writes the native `Access` (`UnitAccessType`) attribute of one exact unit block or PLC data type when metadata declares it readable and writable, then reads it back. OBs and protected, safety, generated or PLC-root objects are refused. |
 | `software_unit_delete` | `unitPath`, optional `dependencyPolicy: "rejectReferenced"` | Deletes one empty standard unit (no blocks, types, tags/constants, user groups, external sources or user text lists). It is refused while any unit relation names it; empty tag tables and the unit's own relations go with it and are listed in the preview. |
 | `hardware_add` | `typeIdentifier`, `itemName`, `deviceName`, optional `configureScratchSecurity: true`, optional `failsafeRuntimeAccess: true` | Creates a device with the exact installed catalog identifier. The security option is restricted to newly created CPUs in the current worker-owned scratch project. `failsafeRuntimeAccess` (only with `configureScratchSecurity`) gives the generated runtime user "Full access including fail-safe" instead of "Full access", which an F-CPU compile requires. |
+| `hardware_copy_device` | `sourceHardwarePath` (exact device path), `copies` (1..256 rows of `name`, `headModuleName`, `ipAddress`, `subnetName`, optional `ioSystemName`), optional `targetGroupPath` (existing device user group), optional `replaceExisting: true` | Copies one device without PLC software (a SINAMICS drive device, for example) through a temporary project-library master copy: one `Devices.CreateFrom` per copy, device and head module renamed, the explicit address written, subnet and IO system connected; the master copy is deleted on success and on failure. Requires `compile=true`. Name, address, subnet, IO system, group and count errors refuse before the first write; a name collision refuses with `ObjectExists` unless `replaceExisting`, whose preview lists every device it deletes. A failure after the first write stops with `DeviceCopyIncomplete` naming the created and deleted devices; restore the checkpoint. See [drives](drives.md#copy-a-drive-device-hardware_copy_device). |
 | `hardware_plug` | `hardwarePath`, `typeIdentifier`, `name`, `positionNumber` | Uses `CanPlugNew` and `PlugNew` for a selected parent/slot. |
 | `hardware_delete` | `hardwarePath` | Deletes a non-built-in pluggable item. CPUs, HMIs and containers holding software are excluded. |
 | `hardware_attributes` | `hardwarePath`, `attributes: {...}` | Writes only the bridge's reviewed attribute subset when native metadata also permits read/write, and the item type's [capability profile](network-inspection.md#module-capability-profiles) declares it writable when one exists. On an IO controller's PROFINET interface the subset includes `DeviceReplacementWithoutExchangeableMedium` and `OverwriteDeviceNames` (booleans; overwriting needs device replacement on), not yet written natively ([device replacement](network-inspection.md#profinet-topology-review-and-device-replacement)). |
@@ -761,7 +796,7 @@ Block/type/tag-table changes also accept an exact `scopePath` for a standard PLC
 | `certificate_delete` | `hardwarePath`, `certificateId` | Deletes a local certificate only when no certificate attribute, runtime-managed supported service or UMC trusted id on its device references it and every such reference was readable. Program and online references are not scanned. |
 | `hmi_engineering` | `schemaVersion: 1`, `operation`, exact HMI `target`, `expectedContentHash`, plus the operation's fields ([schema](../../contracts/hmi-engineering.v1.schema.json)) | Classic `BackColor`/whole-object XML import; Unified tags, external PLC tags (root tags and global DB members), integrated connections, discrete/analog alarms, data/alarm logs, runtime settings (`StartScreen`), screens, screen items, tag dynamizations, event handlers (bounded raw script, never executed), item properties, faceplate placement and bindings. Every operation stays behind the closed HMI preservation gate; Classic `classic_xml_import`/`BackColor` and Unified `external_tag_create` have their own kinds below. See [HMI engineering](hmi-engineering.md). Not natively qualified. |
 | `hmi_text_list_import` | `schemaVersion: 1`, the Unified `hmiDevice` `target`, `expectedContentHash`, `recordId` of an `hmi_text_list_author` or `hmi_text_list_generate_set` record, `outputId` for a set | Imports one retained candidate pair with `HmiTextListComposition.Import`. The Host refuses content V21 would change; the candidate lists must read back exactly and every other list and HMI node unchanged; compiler errors and warnings must not change. Admitted in production for `unified-comfort` and `unified-pc` (natively qualified 31 October, `local.hmi.text-list-import.route.20261031`); see [text-list authoring](../reference/unified-text-list-authoring.md#importing-a-candidate-into-a-project). |
-| `hmi_classic_import` | The `hmi_engineering` payload of `classic_xml_import` (exact Classic screen or tag table, `xml`) or `scalar_property_set` (exact Classic screen, `properties: { BackColor }`) | The `hmi_engineering` bodies past the preservation gate: compile after the checkpoint, import with `ImportOptions.Override`, target readback, every other export unchanged, compiler errors and warnings unchanged. Admitted in production on `classic-comfort` (natively qualified 1 November, `local.hmi.classic-import.route.20261101`); templates, popups, slide-ins, global elements and the rest stay refused. See [HMI engineering](hmi-engineering.md). |
+| `hmi_classic_import` | The `hmi_engineering` payload of `classic_xml_import` (exact Classic screen or tag table, `xml`), `scalar_property_set` (exact Classic screen, `properties: { BackColor }`) or `classic_tag_table_create` (exact existing Classic tag table as `target`, `xml` the complete export of a new table) | The `hmi_engineering` bodies past the preservation gate: compile after the checkpoint, import with `ImportOptions.Override` (`classic_tag_table_create`: `ImportOptions.None` beside the target table, refused when a table or tag name is taken), target readback, every other export unchanged, compiler errors and warnings unchanged. Admitted in production on `classic-comfort` (natively qualified 1 November, `local.hmi.classic-import.route.20261101`); `classic_tag_table_create` on `classic-rt-advanced` only (8 December 2026); templates, popups, slide-ins, global elements and the rest stay refused. See [HMI engineering](hmi-engineering.md#creating-a-classic-tag-table). |
 | `hmi_screen_create` | The `hmi_engineering` payload of `screen_create` (the HMI itself, a new name, Width and Height equal to an existing screen's) or `item_create` (an exact screen, a new name, an allowlisted `itemType`, a rectangle within the screen) | Creates one Unified screen or screen item through the `hmi_engineering` body, with the same compile and preservation rules as `hmi_external_tag_create`; only the created node's typed subtree may appear. Admitted in production on `unified-comfort` and `unified-pc` (natively qualified 2 November, `local.hmi.screen-create.route.20261102`). See [HMI engineering](hmi-engineering.md). |
 | `hmi_dynamization_create` | The `hmi_engineering` payload of `dynamization_set` (an exact Unified screen item, one `bindings` entry) | Creates one tag dynamization through the `hmi_engineering` body with the same compile and preservation rules; a PLC-backed tag needs its proven owner. Admitted in production on `unified-comfort` and `unified-pc` (natively qualified 2 November, `local.hmi.dynamization.route.20261102`). See [HMI engineering](hmi-engineering.md). |
 | `hmi_event_handler_create` | The `hmi_engineering` payload of `event_handler_set` (an exact Unified screen or item, `eventType`, `script`) | Creates one script event handler through the `hmi_engineering` body with the same compile and preservation rules; the script is stored with CRLF line ends and never executed. Admitted in production on `unified-comfort` and `unified-pc` (natively qualified 2 November, `local.hmi.event-handler.route.20261102`). See [HMI engineering](hmi-engineering.md). |
@@ -770,11 +805,13 @@ Block/type/tag-table changes also accept an exact `scopePath` for a standard PLC
 | `to_create` | `name`, `typeIdentifier`, `version`, optional `parameters: {...}`, optional `unprofiledAcknowledged: true` | Creates a native technology object and applies requested initial scalar parameters within the same recovery checkpoint before its first compile. The CPU/type/version pair must be recorded as accepted in the [technology version profiles](#technology-version-profiles); a recorded refusal refuses with its native text and any other pair needs `unprofiledAcknowledged`. Parameter names, native types and exposed write access can be checked only after creation. The PLC's first motion object needs `compile=true`: the preview flags `firstMotionObject` and `change_apply` refuses `compile=false` with `CompileRequired` before the checkpoint (see [technology version profiles](#technology-version-profiles); rechecked natively, `local.technology.first-motion.20261101`). |
 | `to_parameters` | `technologyPath` or unique `name`, `parameters: {...}` | Up to 500 scalar TO parameters with known read/write access and explicit native types; see the scalar-write boundary below. `items` (1..100, one technology object each, all in the selected PLC) writes several objects under one fingerprint check, checkpoint, compile and save. |
 | `to_delete` | `technologyPath` or unique `name` | Deletes an existing technology object after an XML backup and project checkpoint. |
-| `to_connect` | `technologyPath` or unique `name`, `role` (`actor`, `sensor` + `sensorIndex`, `torque`, `encoder`, `measuringInput`, `outputCam`), one target: `hardwarePath` (module or PROFIdrive telegram), `hardwarePath` + `channelType`/`channelIoType`/`channelNumber`, `hardwarePath` + `channelIndex` (measuring input), `tagName`, `inputHardwarePath` + `outputHardwarePath`, `dbMemberPath`, `inputAddress`/`outputAddress`, or a drive's `hardwarePath` + `driveObjectNumber`/`driveObjectIndex` + `telegramType` (Startdrive); optional `connectOption` (`Default`, `AllowAllModules`) with the two-module, address and telegram targets | Connects one slot through the matching V21 `Connect` overload ([role/target matrix](#technology-connections)); a pair without one refuses at prepare with `UnsupportedTarget`. Apply reads back `IsConnected` and the reported module/channel/tag; the preview, fingerprint and `technologyAfter` reuse the `technology_read` connection rows. Requires `compile=true`. Verified (`local.technology_changes.20261028`, `local.composite_rebind.20261028`). |
+| `to_connect` | `technologyPath` or unique `name`, `role` (`actor`, `sensor` + `sensorIndex`, `torque`, `encoder`, `measuringInput`, `outputCam`), one target: `hardwarePath` (module or PROFIdrive telegram), `hardwarePath` + `channelType`/`channelIoType`/`channelNumber`, `hardwarePath` + `channelIndex` (measuring input), `tagName`, `inputHardwarePath` + `outputHardwarePath`, `dbMemberPath`, `inputAddress`/`outputAddress`, or a drive's `hardwarePath` + `driveObjectNumber`/`driveObjectIndex` + `telegramType` (Startdrive); optional `connectOption` (`Default`, `AllowAllModules`) with the two-module, address and telegram targets; sensor/encoder slots: optional `sensorActivation` (boolean; `false` takes no target) and `sensorChannel` (1..2); optional `replaceConnected: true`; or `connections`: 1..16 such rows (each with or inheriting `technologyPath`/`name`) | Connects one slot through the matching V21 `Connect` overload ([role/target matrix](#technology-connections)); a pair without one refuses at prepare with `UnsupportedTarget`. `connections` applies all rows in one checkpoint and compile, validated before the first write, with a per-slot progress and readback in the receipt. A connected slot moves only with `replaceConnected` (`ConnectedSlotNotAcknowledged`, naming the previous target); two actors on one output address answer `DuplicateWriter`; `AllowAllModules` rows carry `compatibilityUnverified` into the receipt. Apply reads back `IsConnected`, the reported module/channel/tag and `Sensor[n].Existent`/`Interface.Number`; the preview, fingerprint and `technologyAfter` reuse the `technology_read` connection rows. Requires `compile=true`. Verified (`local.technology_changes.20261028`, `local.composite_rebind.20261028`). |
 | `to_disconnect` | `technologyPath` or unique `name`, `role` (+ `sensorIndex`) | Disconnects one connected slot and verifies `IsConnected=false`. Requires `compile=true`; a TO that is invalid unconnected fails compilation and needs recovery. Verified (`local.technology_changes.20261028`, `local.composite_rebind.20261028`). |
 | `to_child_create` | `ownerPath`, `composition` (`OutputCams` or `MeasuringInputs`), `name`, `typeIdentifier`, `version` | Creates one output cam/cam track or measuring input under an existing owner and verifies it at its child path. Verified (`local.technology_changes.20261028`). |
+| `to_copy` | `technologyPath` (or unique `name`), `copies: [{ name, number? }]` (1..32), optional `targetGroupPath`, `createTargetGroup`, `keepDriveConnection` with `acknowledgeSharedDriveConnection`, `replaceExisting`, `compareParameters` | Copies one existing technology object (children included) in the same PLC through a temporary project-library master copy and `CreateFrom`: each copy is renamed, set to `AutoNumber=false` and given the DB number the preview lists (requested, else the lowest free one in payload order). Hardware connections are removed and read back disconnected unless `keepDriveConnection`; safety objects refuse; the master copy is always deleted. A real axis copy does not compile unconnected: apply with `compile=false`. Verified (`local.technology.copy.20261208`). See [copy a technology object](#copy-a-technology-object-to_copy). |
 | `drive_parameter_set` | `hardwarePath`, `driveObjectNumber`, `parameters: [{ name, expected, value }]` | Requires Startdrive. Writes 1..200 scalar parameters on one offline drive object; each `expected` must equal the value object `drive_observe` reports. BICO, Safety Integrated and commissioning/reset/identification parameters are refused; listed parameters are read back, dependent recalculation is not. See [drives](drives.md). |
 | `drive_parameter_copy` | `source` and each of `targets` (`hardwarePath` plus `driveObjectNumber` or `driveObjectIndex`), `parameters` (exact p-parameter names such as `p0305[0]`) | Requires Startdrive. Copies 1..64 p-parameters from the source drive object to 1..32 targets in one change; rows already equal are not written. Every row of every target is preflighted (scalar, one native type, protected numbers, declared limits) before the first write; written rows are read back and side effects recorded per target. No motor identification or controller calculation ([G-014](../reference/openness-gaps.md#g-014-calculate-motor-and-controller-data-of-a-drive-offline)). Not natively qualified. See [drives](drives.md#copy-motor-data-between-axes-drive_parameter_copy). |
+| `drive_parameter_connect` | `target` (`hardwarePath`, `driveObjectNumber` or `driveObjectIndex`, `name` such as `p1055[0]` or `c1055[0]`) and `source` (the same with an r- or p-parameter such as `r722.3`, `{ "constant": n }` or `{ "disconnect": true }`), or 1..64 such rows in `items` | Requires Startdrive. Writes BICO interconnections, constants or disconnections on offline drive objects of one device per row; every row is preflighted (exact names in `DriveObject.Parameters`, protected and safety numbers as target, source or current source, the target's `Value` access, same device, constant type and limits) before the first write; readback compares the reference identity, not display text. See [drives](drives.md#connect-bico-interconnections-drive_parameter_connect). |
 | `drive_telegram_set` | `hardwarePath`, `driveObjectNumber`, `operation` (`change`, `insert`, `erase`), `telegramType`, `expectedTelegrams` (that drive object's `snapshot.telegrams` from `drive_observe`); plus `telegramNumber` (change, insert `SupplementaryTelegram`) or `inputSize` and `outputSize` (insert `AdditionalTelegram`, in `Telegram.GetSize` units) | Requires Startdrive and `compile=true` (device project). Changes the number of the only main or supplementary telegram, or inserts/erases the only supplementary or additional telegram, after Startdrive's `CanChangeTelegram`/`CanInsert*` check. Safety telegrams are refused; torque/edge telegrams, size changes and PKW are not supported. Startdrive assigns addresses during the write, so the preview shows the current rows; apply reads back every telegram row, reports the I/O address shift and fails into checkpoint recovery on a collateral telegram change or an address overlap. Existing overlaps refuse at prepare. TO connections and tags are not rebound. Not natively qualified. |
 | `db_snapshot_create` | `blockPath` (standard GlobalDB/InstanceDB/ArrayDB), `downloadTicket` | Owned PLCSIM only: goes online on the `plc_online_compare` route, `ValueService.CreateSnapshot()` stores the instance's actual values as the DB snapshot in the project, then offline. The previous snapshot export is backed up and the readback export must differ. No ticket refuses with `PhysicalPlcRefused`. Verified on one global DB in PLCSIM (`local.online.snapshots.20261029`). |
 | `db_snapshot_load_actual` | `snapshotRecordId` from `db_snapshot_capture`, `acknowledgeActualValueWrite: true`, `downloadTicket` | Owned PLCSIM only: `ValueService.LoadSnapshotAsActualValues()` writes the stored snapshot into the instance. The Host binds the DB path, project path and snapshot hash from the reopened review; the stored snapshot must still hash equal at prepare and apply (`DbSnapshotChanged`). Apply requires `compile=false` and `save=false`. CPU values are not read back and the checkpoint cannot undo them. Verified on one global DB in PLCSIM (`local.online.snapshots.20261029`). |
@@ -816,6 +853,18 @@ Namespaced envelopes are validated separately from short names. Namespace reloca
 Use exact native namespace casing: same-name case-only namespace aliases are rejected conservatively rather than previewed as new objects. Four negative-only source/XML/type checks against the final Release binaries passed in `artifacts/object-model-namespace-guards.json`, with unchanged selected native payloads and no apply/save operation.
 
 The worker validates the import envelope and intended scope. It does not claim to be a complete SCL/STL compiler. TIA import/generation and compilation remain authoritative, and failures may leave a partially changed project with recovery artifacts.
+
+### Temporary external source
+
+`source_upsert` (except the `SIMATIC_SD` route) and `type_source_upsert` write the source into the PLC's or software unit's External source files as `TiaMcp_<changeId>` (a batch item: `TiaMcp_<changeId>_000`, `_001`, ...) and generate the blocks or types from it. The worker deletes that source again right after generation, before the compile and the save, so the saved project never contains it:
+
+- **Also on failure.** A generation that fails, for example on a syntax error, still deletes the source, and the change reports TIA's own error.
+- **Only what the change created.** The External source files are listed before the source is written; only sources that were not there before are deleted (the same check as `block_read format=generatedSource`). Your own sources stay.
+- **Evidence.** A readback row with role `temporary-external-source` names the source and lists `removed` and `leftInProject` (a batch has one row per item, with its `index`). The stage `temporary_source_removed` says it is gone.
+- **A source TIA refuses to delete** does not fail the change. The stage is then `temporary_source_left_in_project`, and the row names the source with `deleteFailures` and a `warning`. Delete it by hand under External source files in TIA Portal.
+- **Sources left by earlier builds.** Earlier builds never deleted the source, so a project may hold `TiaMcp_<32 hex characters>` sources from successful and failed changes. Nothing uses them; delete them under External source files.
+
+Nothing later in the apply reads the source: the refresh comparison, the post-save block check and the fingerprint read blocks and types only. Offline-tested only; see `docs/TODO.md`.
 
 ### Project metadata and languages
 
@@ -863,7 +912,7 @@ The walk itself is bounded separately at 200,000 visited objects; `filter.walkTr
 
 Group paths (`softwareScopes[].groups`) never count against `maxItems`. They have their own bound of the same size, shared by all scopes of one read; when it cuts the list, the scope carries `groupsTruncated`, `groupTruncation` gives the count, and `completeness.truncated` is set. `namePrefix` does not narrow group paths, only `groupPath` does. With `include` the group paths are left out, because the call names the sections it wants; `groupCoverage` says which applies. The V19 adapter refuses these filters with `UnsupportedOnTiaVersion`.
 
-`xref_query` on a global DB returns every reference to every member, which truncates at 2,000 items long before a question like "is `Real[210]` used anywhere?" is answered. Pass `memberPath`, relative to the queried block:
+`xref_query` on a global DB without `memberPath` lists every member as a source, used or not, down to the array elements of nested UDTs, with the references of each. On a large DB the 2,000-item budget runs out among unused members long before a question like "is `Real[210]` used anywhere?" is answered. Pass `memberPath`, relative to the queried block:
 
 - `Real[210]` or `Real[200..220]`: elements by constant index or range; several dimensions as `Matrix[1..2, 5]`;
 - `Station.Downholder.Enable`: a nested member; quote names with dots or spaces, as in `"Station 3000".Enable`.
@@ -877,7 +926,7 @@ Only matching locations are returned and counted. Each carries `memberMatch`:
 | `wholeArray` | The array is used without an index, for example passed as a parameter. |
 | `container` | A containing structure, or the whole block, is used as a whole. |
 
-`matchCounts` sums them. Matching uses TIA's referenced-as text of each location and, when that is empty, the symbolic text of its native source. V21 names member sources with their full text, such as `"Alarms".Bit[45]` below `"Alarms".Bit` below the DB; a bare source name is joined to its parent's. No `exact` row together with `completeness.complete: true` means no constant-index use; `indirect`, `wholeArray` and `container` rows are possible uses that the offline cross reference cannot resolve. Pointer, ANY and VARIANT accesses are not visible to it at all.
+`matchCounts` sums them. Matching uses TIA's referenced-as text of each location and, when that is empty, the symbolic text of its native source. V21 names member sources with their full text, such as `"Alarms".Bit[45]` below `"Alarms".Bit` below the DB; a bare source name is joined to its parent's. No `exact` row together with `completeness.complete: true` means no constant-index use; `indirect`, `wholeArray` and `container` rows are possible uses that the offline cross reference cannot resolve. Pointer, ANY and VARIANT accesses are not visible to it at all. A member of a UDT type also lists the UDT as a reference with access `Declaration`: that row is the type, not a user, but is counted as `container`, or as `exact` when the member itself is queried.
 
 An empty result is complete only when the walk met at least one native source that names the member (`completeness.memberSources`) and could read every native text that contains a requested member name. Otherwise `complete` is `false` with `incompleteReason`: `memberNotSeen` (check the spelling against `block_interface`; a member that does not exist and a source shape the filter cannot read look alike), `unparsedNativeText` or `truncated`.
 
@@ -932,6 +981,16 @@ For large stations use the compact reads: `project_inventory` with `compact: tru
 For tag and I/O lists, `software_inspect` with `include: "tags"` and `compact: true` returns every tag as name, data type and address without spending `maxItems` on blocks and constants. Check `truncation` and each table's `tagsTruncated`: a table that reports fewer tags than its `tagCount` was cut by `maxItems`. `namePrefix` matches tags and constants themselves as well: a table whose own name does not match lists only its matching tags and constants (`namePrefixMatches: "members"`), so `include: "constants"` with a constant prefix finds those constants in any table; a table named by the prefix is listed whole.
 
 `block_read` returns inline `xml` only up to 64 KiB and never together with `render: "text"`, unless `includeXml: true` (up to the worker's 512 KiB). `xmlOmitted` says why, and `artifact.path` always holds the full export for `artifact_read` or as `xmlRef`.
+
+### Find memory written by several blocks
+
+Two blocks that write the same DB element or M tag overwrite each other: for example two functions that both set and reset the same bits of a global error DB clear each other's alarms. With the same `index`, `plc_tag_usage` with `scope: "memory"` and `multipleWritersOnly: true` lists every such element, conflicts first; add `namePrefix` with the DB name to look at one DB.
+
+- Each row names the element (`MwErr.Bit[610]`, `MwErr.Station[2].Alarm`, `MwErr.Bit[620..624]` for a `MOVE_BLK` range, `MwErr.Bit[*]` for writes through a variable index, `MwFlag` with its `%M` address) and `pattern`: `conflict`, `latch` (some blocks only set, others only reset: a legitimate latch, for example alarms set in two places and acknowledged in a third), `review` or `single`.
+- `writers` are the blocks whose write surely reaches the element, with kinds (`assign`, `set`, `reset`, `setReset`, `out`, `call`) and locations (`N3`, or `N1 L7` for an SCL line). A write to an enclosing member or the whole array shows `access: "whole"` and the writer's own target in `via`.
+- `possibleWriters` are writes that may reach it: through a variable index (`access: "indirect"`, such as a `FOR` loop over the array), an open range, or an `IN_OUT` actual (`inOut`, with the callee's `parameter`). A row whose overlap rests on these alone has `possible: true`.
+
+This is static evidence over the exported blocks. Writes through pointers, `ANY`/`VARIANT`, `PEEK`/`POKE`, absolute DB addresses, `AT` overlays, the HMI or OPC UA, writes a callee makes through its own parameters and an FB's own writes to its instance data are not seen, and protected or skipped blocks are not scanned (`completeness.notCovered`). A single writer is therefore not proven.
 
 ### Native edits
 
@@ -1414,8 +1473,36 @@ and its telegrams join the change fingerprint, and apply reads back `IsConnected
 addresses as the slot's `InputAddress`/`OutputAddress`, which hold bit addresses (telegram byte 256 reads back as 2048).
 
 V21 refuses `Connect` on a connected slot ("Already connected"), and a real axis or encoder does not compile disconnected,
-so on a connected slot `to_connect` disconnects and connects within one checkpoint and compile; the preview reports
-`replacesConnection: true` beside the `connectionsBefore` rows.
+so moving a connected slot disconnects and connects within one checkpoint and compile. Since #361 this needs
+`replaceConnected: true`: without it prepare answers `ConnectedSlotNotAcknowledged` and names the previous target in its
+details; with it the preview row has `action: replace` and `replaces`, a warning names the previous target, and the
+single-slot preview keeps `replacesConnection: true` beside the `connectionsBefore` rows. A slot that already reports
+the requested target is `unchanged`; a change in which nothing would change answers `InvalidRequest`.
+
+Connection sets (#361). `connections` holds 1..16 slot rows of one or more objects of one PLC. Every row is parsed and
+planned before the first native call: unknown row fields, one slot twice, a `sensorIndex` beyond the object's sensor
+interfaces (`SensorIndexOutOfRange`), safety objects and telegrams (`SafetyBoundary`) and two actors writing one output
+address (`DuplicateWriter`, checked against every connected actor of the PLC; a slot the change moves releases its
+address) refuse with nothing written. Apply then disconnects (replace rows and `sensorActivation: false`), writes
+`Sensor[n].Existent` (`Sensor.Existent` for an external encoder), connects, writes `Sensor[n].Interface.Number`
+(`sensorChannel`, the encoder number within the telegram) and reads every slot back. A
+`technology-connection-progress` readback records each slot's completed steps and the failing step; any failure is a
+checkpoint recovery of the whole set. `sensorActivation: false` disconnects a connected encoder and writes Existent
+false. Connecting a slot does not set Existent: on a CPU 1511T-1 PN a second sensor connected while `Sensor[2].Existent`
+stayed false. An `AllowAllModules` row is `compatibilityUnverified`: the preview warns and the receipt's
+`technology-connection-readback` keeps the record with the target's type identifier. V21 reads `ConnectOption` back as
+`Default` after an `AllowAllModules` connect, so apply requires a requested `Default` to read back but only records the
+option an `AllowAllModules` slot reports. Duplicate writers are checked for actors only; two encoders on one channel are
+left to Siemens' compile, which refused it on the qualification fixture. The preview's `connectionPlan`
+lists each row's action, previous and planned target and planned address bits; the fingerprint covers every row's
+object, its encoder parameters, each telegram row's drive object and the PLC's actor writers. Copy-aware use:
+copy drives with `hardware_copy_device` and axes with `to_copy`, then connect the copies in one set; prepare
+re-resolves every row, so a path that a copy changed refuses instead of connecting a stale target.
+
+`technology_connection_catalog` is the read-only view: one row per slot of every technology object of a PLC (state
+`connected`, `unconnected`, `ambiguous`, `unreadable` or `notExposed`, the target identity and address bits as
+`technology_read` reports them) and a reverse index drive telegram → TO slots by exact address (slot bits = telegram
+byte start × 8). Matching is project-wide; the same address on drives of two IO systems reads as ambiguous.
 Refused pairs answer `UnsupportedTarget`; a missing or second target, a half address pair or a channel selector without
 `hardwarePath` answers `InvalidRequest`. Apply verifies `IsConnected` and the target the slot reports: the module, channel
 or tag, `InputModule`/`OutputModule`, `PathToDBMember` (quotes ignored), `InputAddress`/`OutputAddress`, `ChannelIndex` and
@@ -1483,6 +1570,60 @@ limits. These paths are revision-local selection/association paths; they do not
 prove durable identity or whether a native object is also exposed through another
 composition. Other services, associations, cam content and interpreter mappings are
 not expanded. [Source and portable evidence](../verification/technology-children-20261017.md).
+
+### Copy a technology object (`to_copy`)
+
+`to_copy` makes 1..32 copies of one existing technology object of the same PLC, for
+example eight axes from one configured axis. The source keeps its own type and
+version, so `to_create`'s [technology version profiles](#technology-version-profiles)
+do not apply; the source must exist natively.
+
+```json
+{"kind": "to_copy", "plcPath": "<plcPath>", "payload": {
+  "technologyPath": "<plcPath>/technology/Axis_1",
+  "copies": [{"name": "Axis_2", "number": 301}, {"name": "Axis_3", "number": 305}, {"name": "Axis_4"}]}}
+```
+
+- **Names.** Every copy name must be unused in the PLC: a block, a child object or the
+  source refuses with `ObjectExists`, and so does another top-level technology object
+  unless `replaceExisting: true`, which deletes it first (children and safety objects
+  are never replaced). Duplicate copy names refuse.
+- **DB numbers.** A requested `number` (1..59999) that a DB or technology object
+  already holds refuses with `BlockNumberCollision`. Every other copy, and every copied
+  child (output cams, measuring inputs) after its copy, takes the lowest free number in
+  payload order. `preview.technologyCopy.plan` lists each name, path and number with
+  `numberSource` (`requested` or `allocated`); the effects repeat them. The DB-number
+  inventory is part of the change fingerprint, so a DB created after the preview
+  makes apply refuse.
+- **Placement.** Top-level copies go into the source's group, or into
+  `targetGroupPath` (`<plcPath>/technology` or `<plcPath>/technology/groups/<escaped>/...`).
+  `createTargetGroup: true` creates the last segment of `targetGroupPath` as a new
+  technology group; no other tool creates technology groups. A child source (an output
+  cam or measuring input) is copied inside its own owner.
+- **Connections.** CreateFrom reproduces the source's hardware connections. Apply
+  disconnects every connected slot of each copy and its children and reads
+  `IsConnected=false` back. A real axis or encoder does not compile unconnected, so
+  apply such copies with `compile=false` and connect each copy with `to_connect`
+  before compiling. `keepDriveConnection: true` with
+  `acknowledgeSharedDriveConnection: true` keeps the connections (several objects on
+  one drive); without the acknowledgement it refuses with
+  `SharedConnectionNotAcknowledged`.
+- **Safety.** F-types, safety TO types and objects in an F-language refuse with
+  `SafetyBoundary`; know-how protected sources with `ProtectedObject`.
+- **Apply.** One temporary master copy of the source is created in the project
+  library root; each copy is `CreateFrom(masterCopy, Rename)`, renamed and renumbered
+  (`AutoNumber=false`), and a parameter sample (up to 24 scalars, one array element
+  and one non-scalar value in native order, or the request's `compareParameters`)
+  must equal the source before any disconnection. The master copy is deleted whether
+  the copies succeed or not, and the master-copy list must read back unchanged. The
+  receipt's `technology-copy-readback` row lists every copy with path, group, number,
+  children, connections and the parameter comparison; the journal's
+  `technology-copy-progress` row says which copies were created, so an interrupted
+  apply is recovered from the checkpoint with `change_restore` or `project_retrieve`.
+
+Not copied: the PLC program that calls the source, cam content beyond what CreateFrom
+copies, and anything in another PLC or project.
+[Verification record](../verification/technology-copy-20261208.md).
 
 ## Inspection attribute completeness
 

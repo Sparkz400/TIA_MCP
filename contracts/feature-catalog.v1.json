@@ -3929,6 +3929,46 @@
       ]
     },
     {
+      "id": "local.technology.copy.20261208",
+      "status": "passed",
+      "profile": {
+        "tiaVersion": 21,
+        "machine": "DESKTOP-8ANVMF8",
+        "sourceCommit": "be74ab961d96f844a75bb81418dd8e05aa54521e",
+        "passedScope": "scripts/qualify_technology_copy.py on Debug builds of be74ab96 (worktree claude/issue-355-to-copy) in an owned scratch CPU 1511-1 PN V4.1 with a SINAMICS G120C PN (OrderNumber:6SL3210-1KE21-3AF1/4.7.14) on the CPU's IO system, 45/45 steps. New: change kind to_copy (#355). Fixture: virtual TO_PositioningAxis CpAxis 10.0 (Modulo.Length 720) with a TO_OutputCam child, and a real TO_SpeedAxis CpSpeed 10.0 (DB 4) whose actor was connected to the drive's MainTelegram through to_connect. Three copies of CpSpeed (301 and 305 requested, 5 allocated) applied with compile=false: CreateFrom(Rename) from a temporary project-library master copy, renamed, AutoNumber=false and the previewed numbers read back, 24 sampled parameters equal to the source, the actor disconnected (technology_read IsConnected=false, the source still connected), the master copy deleted; change_restore removed them. keepDriveConnection with acknowledgement applied with the copy's actor still connected, then restored. Two copies of CpAxis into a new technology group CpLine (createTargetGroup; 5 allocated, 320 requested) with their output cams numbered 6 and 7, PLC compile (0 errors, 0 warnings) and save, Modulo parameters equal through technology_read. A copy of the output cam inside CpAxis (DB 8), compiled and saved. replaceExisting deleted CpLine/CpAxis_3 and copied CpAxis over it with DB 320 and both children renumbered, compiled and saved. Refused at prepare with nothing changed: a name a technology object or a block (MC_Servo) uses (ObjectExists), the source's DB number (BlockNumberCollision), duplicate names, an empty copy list and a child into a group (InvalidRequest), keepDriveConnection without acknowledgement (SharedConnectionNotAcknowledged), a missing group (GroupNotFound). Interruption: the exact worker (and the owned TIA) was terminated once the journal showed copy 0 verified; the progress row read copy 0 completed, copy 1 dispatching, copy 2 pending and the master copy created; a fresh Host released the admission once without replay, and the checkpoint archive retrieved by its hash held the nine technology objects of before and no copy."
+      },
+      "artifacts": [
+        "evidence/local.technology.copy.20261208.json"
+      ],
+      "limitations": [
+        "One owned scratch CPU 1511-1 PN V4.1 with one G120C PN (not commissioned in Startdrive); TO_SpeedAxis, TO_PositioningAxis (virtual) and TO_OutputCam 10.0 only. Other CPUs, TO types and versions, TO_Cam (needs a technology CPU), measuring inputs and safety TOs (refused by rule, no F-CPU fixture) are not exercised natively.",
+        "The copied speed axes were not compiled: a real axis does not compile unconnected, and connecting each copy to its own drive is a separate to_connect.",
+        "Parameter equality is a sample (24 or 25 scalars per axis, one array element and one non-scalar value), not every parameter.",
+        "The master-copy cleanup after a failing copy is covered offline only; natively the interruption left the master copy in the unsaved project, which the checkpoint recovery discards.",
+        "The raw report was not copied into the main checkout's artifacts/evidence store; it stays in the run's artifacts directory.",
+        "Engineering only; nothing is downloaded and no axis moves; the drive is never compiled."
+      ]
+    },
+    {
+      "id": "local.technology.connections.20261208",
+      "status": "passed",
+      "profile": {
+        "tiaVersion": 21,
+        "machine": "DESKTOP-8ANVMF8",
+        "sourceCommit": "b9c5dc6dc38443e6087bf13df8432e111ba68684",
+        "passedScope": "scripts/qualify_technology_connections.py on Debug builds of b9c5dc6d (worktree claude/issue-361-to-connections) in an owned scratch project with a CPU 1511T-1 PN V4.1 (OrderNumber:6ES7 511-1TL03-0AB0/V4.1), a compiled virtual axis, one TM PosInput 2 V2.0 with channels 0 and 1 in MotionControl mode and a SINAMICS G120C PN (OrderNumber:6SL3210-1KE21-3AF1/4.7.14) on the T-CPU's IO system, copied twice by hardware_copy_device; TO_PositioningAxis 10.0 CnAxis_1 (unprofiledAcknowledged) copied twice by to_copy; 38/38 steps. Refused at prepare with nothing changed: 17 rows and one slot twice (InvalidRequest), two actors on one telegram and an actor onto a telegram another axis writes (DuplicateWriter), a safety telegram (SafetyBoundary), sensorIndex 4 of four sensors (SensorIndexOutOfRange), sensorActivation false with a target (InvalidRequest), a swap without replaceConnected (ConnectedSlotNotAcknowledged naming the previous address bits), the same target again (InvalidRequest). One connections change connected the actors of the three axes to the three main telegrams (bits 2048, 2080, 2112) and two encoders of CnAxis_1 to TM channels 0 and 1 with sensorActivation true (Sensor[2].Existent written false->true) and sensorChannel 1, compiled with no error and read back per slot. technology_connection_catalog agreed with technology_read for every slot before and after each change, and its reverse index mapped each main telegram to exactly the connected actor, including after a swap of two actors applied with replaceConnected. A torque row on the main telegram with AllowAllModules beside a sensorActivation row: Siemens refused Connect (Target not available for input=2112 and output=2112); the progress readback named the written activation and the failing connect; change_restore returned Sensor[3].Existent to false. sensorActivation false disconnected sensor 1 and read Existent false back. AllowAllModules to the TM module connected its channel 0, already used by CnAxis_1, and the compile refused the change (restored); AllowAllModules to the TM channel 1 addresses (128/32) applied with compatibilityUnverified in preview and receipt, ConnectOption read back Default. sensorChannel 2 on a TM encoder applied and compiled."
+      },
+      "artifacts": [
+        "evidence/local.technology.connections.20261208.json"
+      ],
+      "limitations": [
+        "One owned scratch project; TO_PositioningAxis 10.0 is unprofiled on the CPU 1511T-1 PN and was created with unprofiledAcknowledged.",
+        "Torque on the G120C main telegram (telegram 1) is refused by Siemens at Connect (Target not available); torque on a drive telegram with torque data is not exercised.",
+        "AllowAllModules to the TM module connected its first channel, which another axis used, and the PLC compile refused the change (restored); the address form applied. V21 reads ConnectOption back as Default after an AllowAllModules connect.",
+        "Engineering only; nothing is downloaded and no axis moves."
+      ]
+    },
+    {
       "id": "local.library.drive_compile.20261030",
       "status": "passed",
       "profile": {
@@ -5181,6 +5221,41 @@
       ]
     },
     {
+      "id": "local.bridge.late-settlement.20261208",
+      "status": "passed",
+      "profile": {
+        "tiaVersion": 21,
+        "machine": "LT-PRG2024-03",
+        "sourceCommit": "c6287a8c3d2a195fd228d23447374c65306c522d",
+        "passedScope": "scripts/qualify_cancellation.py on Debug builds of b23a8162, two runs in owned TIA V21 scratches (CPU 1511-1 PN). Run 1, --interrupt timeout --timeout-seconds 30 --tags 100 (21/21 steps): tia_create_scratch outlasted the timeout and its scratch_create admission stayed dispatchIntent with awaitingWorkerReply until the worker's late reply settled it returned (returned.json) without a further worker call; an interrupted 100-tag change_prepare was read back through change_status; the 100-tag change_apply returned TimeoutOutcomeUnknown after 30.7 s with mutationAdmission dispatchIntent and awaitingWorkerReply. While the worker ran it, engineering_operation_status of the admission showed awaitingWorkerReply, engineering_admission_reconcile and a repeat change_apply were refused with PreviousOperationRunning, project_save with ResourceBusy listing the admission in awaitingWorkerReplyAdmissionIds, and change_status progressOnly answered (applying, batch-items-preflight). Reading files only, the admission became returned 44.9 s later; change_status then reported applied with one mutation_applied and changed_project_saved, the Host logged the late mutation_dispatch response, the held mutation_end and admissionLateSettlement outcome returned. Run 2, --interrupt cancel --tags 100 (Host timeouts 180/900 s, 20/20 steps): the client cancelled the 100-tag change_apply with notifications/cancelled while it was checkpointing; the same in-flight refusals held (reconcile and repeat apply PreviousOperationRunning, project_save ResourceBusy with awaitingWorkerReplyAdmissionIds, progressOnly checkpointing), the admission became returned 68.6 s later and the Host logged admissionLateSettlement with interruptedCode CancelledOutcomeUnknown, outcome returned. In both runs the same idempotency key returned the recorded result, engineering_admission_reconcile refused with InvalidOperationState, all 100 tags existed once, and a further tag_create applied in the same TIA without detach or reconciliation; every admission ended returned."
+      },
+      "artifacts": [
+        "evidence/local.bridge.late-settlement.20261208.json"
+      ],
+      "limitations": [
+        "Source commit c6287a8c differs from the built b23a8162 only in scripts, docs, contracts and this evidence; src, tests and every executable run are byte-identical to b23a8162.",
+        "One owned scratch CPU 1511-1 PN per run and one interruption point per call; the late reply succeeded every time. A late structured failure, a pipe lost before the reply and a Host that ends first are covered by managed tests only (MutationAdmissionChecks). Not rerun on a Classic screen apply; the dispatcher path is the same for every admitted mutation.",
+        "Admitted mutations travel as mutation_dispatch and get --timeout-seconds, not --long-timeout-seconds: tia_create_scratch timed out at 30 s in run 1 and at 180 s in run 2 although start and scratch creation are listed as long operations."
+      ]
+    },
+    {
+      "id": "local.bridge.long-deadline.20261208",
+      "status": "passed",
+      "profile": {
+        "tiaVersion": 21,
+        "machine": "LT-PRG2024-03",
+        "sourceCommit": "cf83bb7ec73f8569201ee7aec0595e9c0f090cbf",
+        "passedScope": "scripts/qualify_long_deadline.py on Debug builds of cf83bb7e in one owned TIA V21 scratch (CPU 1511-1 PN), 9/9 steps, Host --timeout-seconds 30 --long-timeout-seconds 900: tia_create_scratch answered in 107.5 s and a 100-tag tag_create change_apply (checkpoint save, compile, save) in 58.6 s, both without TimeoutOutcomeUnknown; their scratch_create and change_apply admissions became returned in time and the Host logged no late mutation_dispatch response. The change applied once (one mutation_applied, changed_project_saved) and all 100 tags existed once. The 100-tag change_prepare, which is not admitted, still ended TimeoutOutcomeUnknown at 30.0 s under --timeout-seconds and was read back with change_status."
+      },
+      "artifacts": [
+        "evidence/local.bridge.long-deadline.20261208.json"
+      ],
+      "limitations": [
+        "One owned scratch CPU 1511-1 PN, one run; scratch_create and change_apply only. change_restore, project_copy, project_upgrade, project_retrieve, simulation_download, simulation_provision_scratch_credential and plc_station_upload take the same dispatch path and are covered by the managed bridge test's rule only, as is an admitted kind that keeps --timeout-seconds (library_open).",
+        "No call outlasted --long-timeout-seconds here; such a call still ends TimeoutOutcomeUnknown and is settled by the worker's late reply (local.bridge.late-settlement.20261208)."
+      ]
+    },
+    {
       "id": "local.source-refresh.20261107",
       "status": "passed",
       "profile": {
@@ -5610,6 +5685,43 @@
       "limitations": [
         "A boundary record: no encoder was projected. On the G220 the encoder, like the motor, is a plugged hardware item; HardwareProjection set methods are refused.",
         "Encoder numbers 1..3 and drive families other than the G220 (G120C answers no HardwareProjection read at all) were not tried with SetEncoder."
+      ]
+    },
+    {
+      "id": "local.drives.activation.20261208",
+      "status": "passed",
+      "profile": {
+        "tiaVersion": 21,
+        "machine": "DESKTOP-8ANVMF8",
+        "sourceCommit": "8f528105cf29d2670cf9bd4adc6685d914c8563e",
+        "passedScope": "scripts/qualify_drive_activation.py on Debug builds of commit 8f528105, one owned scratch CPU 1511-1 PN with five drives added through hardware_add from the catalog entries of the 8 December family probe (SINAMICS G220 OrderNumber:6SL41xx-2xxxx-xxBx/V6.6/G220, S210 OrderNumber:6SL5310-1BE17-0xFx/V6.4/S210, S220 OrderNumber:6SL5140-3MA00-0Axx/V6.6/S220, S120 Integrated OrderNumber:6ES7615-xDS1x-0xxx/V5.2.3/S120, G120C PN OrderNumber:6SL3210-1KE32-4UF1/4.7.14) and compiled. Typed refusals changed nothing: missing acknowledgeCommissioningEffect (InvalidRequest), no DriveObjectActivation on the G120C and S210 and no FunctionInUse on the G120C (UnsupportedCapability), SafeStop1 and SetSIAxisType (SafetyBoundary), an unknown function (UnsupportedCapability), stale activation and function expectedState (ExpectedValueMismatch), a change that changes nothing and a duplicate batch row (InvalidRequest), batches whose second row is refused (UnsupportedCapability). drive_activation_set: a two-row batch deactivated the S220 and the S120 with checkpoint, device compile and save, read both back inactive with an empty cascade and the S120's telegram 393 kept, and was restored from its checkpoint (both active); a preview prepared before a competing deactivation refused at apply with StaleRevision; the S220 was activated again and read back. drive_function_in_use_set: the G220's BasicPositioner was activated and deactivated with readback through p2571 and the side-effect record (665 and 626 changed parameters, no Safety Integrated parameter). Recovery: an activation batch (S220, then G220, whose ChangeActivationState(Deactivate) returns false) and a function batch (G220 TechnologyController, then the S210's, which Startdrive refuses) failed at their second row with MutationVerificationFailed, recovery_required, and change_restore returned both to their checkpoints with the first rows' states unchanged."
+      },
+      "artifacts": [
+        "evidence/local.drives.activation.20261208.json"
+      ],
+      "limitations": [
+        "One drive object per container: the cascade list is checked empty, a multi-axis cascade is not exercised (V21 cannot create drive objects, G-005).",
+        "Startdrive V21 boundaries, not features: in this run the G220's only drive object refuses deactivation (false), DeactivateAndNotPresent on the S120 Integrated returns false (restored from the checkpoint) and the S210 refuses TechnologyController; the family probe (docs/verification/drive-activation-20261208.md) adds the S200 (deactivation false, TechnologyController refused) and the S220 control unit (both functions refused).",
+        "Offline engineering only; no online activation, download, RAM-to-ROM or motion."
+      ]
+    },
+    {
+      "id": "local.drives.safety-checksum.20261208",
+      "status": "passed",
+      "profile": {
+        "tiaVersion": 21,
+        "machine": "DESKTOP-8ANVMF8",
+        "sourceCommit": "635b058a27af65f8ee2b0ef2e1e6ad024968615e",
+        "passedScope": "scripts/qualify_drive_safety_checksum.py on Debug builds of the source of commit e4cc3cec (C# unchanged to the evidence commit), split over three owned scratch CPU 1511-1 PN projects (the owned TIA was repeatedly ended from outside) with drives added through hardware_add from the catalog entries of the 8 December activation probe (SINAMICS G220 OrderNumber:6SL41xx-2xxxx-xxBx/V6.6/G220, S210 OrderNumber:6SL5310-1BE17-0xFx/V6.4/S210, S200 OrderNumber:6SL5510-1BE17-0AFx/V6.5/S200, S220 OrderNumber:6SL5140-3MA00-0Axx/V6.6/S220, S120 Integrated OrderNumber:6ES7615-xDS1x-0xxx/V5.2.3/S120, G120C PN OrderNumber:6SL3210-1KE32-4UF1/4.7.14) and compiled. A Host without --enable-safety-changes refused the kind with SafetyChangesDisabled before the worker. Refusals changed nothing: G120C PN and S120 Integrated as not third-generation and an empty selection without emptyAcknowledged (UnsupportedCapability), the same drive object twice and an unknown field (InvalidRequest), an unknown drive object (DriveObjectNotFound), an unknown hardware path (HardwareNotFound), compile=true at apply (InvalidRequest, change stays prepared). G220, S210, S200 and S220 control unit each recalculated with checkpoint first: UpdateCheckSums() returned true, the change's comparison of every parameter (6098, 3221, 3048, 1873) and the runner's read of p/r 9300..10999 of every drive found no change, project saved. A batch S210, S200, S120 recalculated the two eligible rows and listed the S120 as ineligible; an acknowledged empty selection applied with checkpoint and no native call; a preview prepared before a competing drive_function_in_use_set refused with StaleRevision. Run B (DriveSafetyChecksumQualification build, not shipped): a fault injected after the checkpoint and before the native call left recovery_required and change_restore restored it unchanged; p9604 (SI Freigabe) written 0 to 1 on an S210 through the public DriveParameter.Value setter, after which UpdateCheckSums() returned true and changed exactly p9729 and p9799 (2711724449 to 3482083230) and p9829 and p9899 (2998055602 to 3440585987), nothing else."
+      },
+      "artifacts": [
+        "evidence/local.drives.safety-checksum.20261208.json"
+      ],
+      "limitations": [
+        "Catalog drives without configured safety functions: the call returned true and changed nothing on them. Only the safety enable p9604 of one S210 was set (in a qualification build), after which four reference checksums changed; a drive with configured monitoring functions, F-DI or PROFIsafe is not exercised, and the other checksum parameters of the kind's set are pinned by their parameter texts.",
+        "Whether one call also recalculates other drives of the project (Siemens: 'for all 3rd Gen Drives') is not established; the kind compares only the touched containers.",
+        "The G120C PN answered SafetyCommissioning with an object in early builds; the kind no longer reads it without FunctionInUse, so what UpdateCheckSums() does on a second-generation drive is not observed.",
+        "Recalculation only, offline: no commissioning, acceptance or validation, no safety program compile, no download, no online checksum comparison."
       ]
     },
     {
@@ -6096,6 +6208,150 @@
       "limitations": [
         "Null totals (a truncated library walk, an incomplete hmi_references scope, the project_snapshot_search hit cap) are not provoked natively; they are covered offline.",
         "Host-side pagers are covered by the offline Host harnesses only."
+      ]
+    },
+    {
+      "id": "local.routine.20261208",
+      "status": "passed",
+      "profile": {
+        "tiaVersion": 21,
+        "machine": "DESKTOP-8ANVMF8",
+        "sourceCommit": "7075fd488f08b7da1dbcffa82af66ec623df480f",
+        "passedScope": "scripts/qualify_routine.py on Debug builds of 7075fd48 in one owned TIA V21 scratch (CPU 1511-1 PN) with a SINAMICS G120C PN (OrderNumber:6SL3210-1KE21-3AF1/4.7.14): routine_run of tag_table_create, tag_create and drive_parameter_set p1120[0], each with its own changeId and key runId/stepId, then one project_save (saved, project unmodified afterwards; steps 1 and 2 persisted by the next step's checkpoint, step 3 by the final save), change_status applied, keys in each change journal, readbacks and routine_status equal to the run; a failing middle step (ParameterNotFound) with continueOnFailure true continued and saved once, with false halted, skipped the last step and the save and left the first step unsaved; a dry run prepared only; a drive_observe step (InvalidRoutine) and a project not open (RoutineProjectMismatch) were refused before any step. TiaMcp.Host.exe --routine --open: exit 0 with one save, exit 1 on a failing required step without a save (the detach discarded the applied step), exit 2 on an invalid routine without a worker; the reopened project showed the CLI's saved state."
+      },
+      "artifacts": [
+        "evidence/local.routine.20261208.json",
+        "docs/verification/routine-20261208.md"
+      ],
+      "limitations": [
+        "The routines use tag_table_create, tag_create and drive_parameter_set only; other change kinds run through the same change_prepare/change_apply path but were not exercised in a routine.",
+        "The failing step fails at change_prepare (ParameterNotFound). A step failing during change_apply and a Host or worker crash during a run are covered by offline tests only.",
+        "The CLI ran against a worker-owned instance (--open); --attach to a user-owned TIA is covered by offline tests only.",
+        "Offline engineering only; no online values, download or RAM-to-ROM."
+      ]
+    },
+    {
+      "id": "local.hostonly.openness-installations.20261208",
+      "status": "passed",
+      "profile": {
+        "tiaVersion": 21,
+        "machine": "DESKTOP-8ANVMF8",
+        "sourceCommit": "2e418ee0bb9695a966da0bdff97b9a7521bf597a",
+        "passedScope": "scripts/qualify_openness_installations.py on the Debug Host built from 2e418ee with --no-native-workers on this workstation (TIA V20 with PublicAPI 17..20 and TIA V21 Update 3 installed): four Host configurations (default, a missing --api-dir, the V20 monolith directory with --tia-version 21, --tia-version 19); every installation row, view, family, directory and assembly version compared with independent winreg and PowerShell reads; host_build_identity's opennessConfiguration; running Portal processes against Get-Process; no Siemens module loaded and no child process in the Host."
+      },
+      "artifacts": [
+        "evidence/local.hostonly.openness-installations.20261208.json"
+      ],
+      "limitations": [
+        "Host-only: no worker, TIA, Openness call or project is involved; the running Portal processes listed belonged to other sessions and were only read.",
+        "One workstation layout (V20 monolith with compatibility APIs 17..19, V21 modular net48 in Registry64 only); no TIA V19 installation, no V22 or non-default install path is qualified.",
+        "mode withUserInterface was not observed: every Portal running during the run had no main window visible to this session, so mode stayed unknown."
+      ]
+    },
+    {
+      "id": "local.object_schema.native.20261208",
+      "status": "passed",
+      "profile": {
+        "tiaVersion": 21,
+        "machine": "DESKTOP-8ANVMF8",
+        "sourceCommit": "15f4c838b9c4fb63d45b3848ca019fed73dea794",
+        "passedScope": "scripts/qualify_object_schema.py with the Debug Host and V21 worker built from 15f4c83 in one owned scratch CPU 1511-1 PN V4.1 with a virtual TO_PositioningAxis 10.0 and a SINAMICS G120C PN (OrderNumber:6SL3210-1KE21-3AF1/4.7.14), saved before the reads: object_schema of the Main block (values only for valuesFor, notFound, 7-row cursor paging equal to one full read, forged and foreign cursors refused), the CPU device item (composition counts, creation infos, childPath by index and name, CompositionNotFound), valid_types service, creation and generic (GetService<T>, 121 types paged by offset, MethodNotFound), object_service_probe SoftwareContainer, ServiceUnavailable for a reported but absent DriveObjectContainer, ServiceNotReported, ServiceNotAllowlisted, the axis with AxisHardwareConnectionProvider and OutputCamMeasuringInputContainer, the drive item's DriveObjectContainer and DriveObjects[0]; every read reported projectModifiedBefore/After false; openness_installations matched the owned V21 Portal."
+      },
+      "artifacts": [
+        "evidence/local.object_schema.native.20261208.json"
+      ],
+      "limitations": [
+        "One owned scratch CPU 1511-1 PN V4.1 with one virtual axis and one G120C PN 4.7.14 not connected to the CPU; other object kinds, HMI, safety units, other drives and firmware are not qualified.",
+        "No attribute of the read targets matched the sensitive-name pattern, so the exclusion of sensitive values is covered by the offline checks only.",
+        "Three earlier attempts on 8 December (UTC) failed: two runner defects fixed before this run, and one in which the owned TIA was gone during hardware_add of the same G120C PN (EngineeringObjectDisposedException, no application crash event); the drive is now added last.",
+        "Generic valid_types reflects the installed V21 Update 3 assemblies of this machine."
+      ]
+    },
+    {
+      "id": "local.drives.import.20261208",
+      "status": "passed",
+      "profile": {
+        "tiaVersion": 21,
+        "machine": "DESKTOP-8ANVMF8",
+        "sourceCommit": "acf0c65d6c512ce07fef92a127707477c94d961a",
+        "passedScope": "drive_parameter_import_preview on one owned scratch with a SINAMICS G120C PN (6SL3210-1KE21-3AF1, firmware 4.7.14): a two-axis Compare Drives CSV refused without selection (DriveImportAxisAmbiguous), then imported for sourceDriveName with read-only, BICO and other-axis rows skipped; a user-defined list ZIP imported with its root row and empty value skipped. Without a target the hand-off was a skeleton; with the drive object as target all 5 rows were ready, the payloads went unchanged through change_prepare/change_apply as drive_parameter_set, drive_observe read every value back and a second preview reported them unchanged."
+      },
+      "artifacts": [
+        "evidence/local.drives.import.20261208.json"
+      ],
+      "limitations": [
+        "Synthetic export files written for this repository (Compare Drives CSV and user-defined list ZIP with G120C PN parameter numbers), not genuine TIA Portal or STARTER/SCOUT exports; qualification against genuine exports needs files supplied by a maintainer.",
+        "One SINAMICS G120C PN with one index-addressed drive object; floating-point setpoint and ramp parameters of drive data set 0; offline values only."
+      ]
+    },
+    {
+      "id": "local.drives.device-copy.20261208",
+      "status": "passed",
+      "profile": {
+        "tiaVersion": 21,
+        "machine": "DESKTOP-8ANVMF8",
+        "sourceCommit": "2c5029d7971a7d1eadaa5ec1228be869e0bd4dc8",
+        "passedScope": "scripts/qualify_device_copy.py on Debug builds of the committed branch, two owned scratch CPU 1511-1 PN V4.1 projects with a SINAMICS G120C PN (OrderNumber:6SL3210-1KE21-3AF1/4.7.14) on the subnet DriveNet and the CPU's IO system DriveIoSystem. Run A (shipped worker): refusals DeviceCopyCountOutOfRange (0, 257), InvalidIpAddress (missing, broadcast), AddressConflict, AddressInUse, DuplicateCopyName, SubnetNotFound, IoSystemNotFound, GroupNotFound, ObjectExists and InvalidRequest (replacing the source, an item path) with device_inventory and master copies unchanged; three copies applied with checkpoint, compile and save and read back through the change, device_inventory, hardware_inspect and drive_observe, master copy deleted, source unchanged; a collision refused, then replaced with replaceExisting and restored; one G220 (V6.6) copy onto subnet and IO system applied; one S210 (V6.4) copy onto the IO system failed the compile (isochronous mode needs an isochronous cycle OB) and was restored. Run B (DeviceCopyQualification build): one copy into a device user group created by that build, and a failure injected after the second of three copies (DeviceCopyIncomplete, master copy deleted) restored from its checkpoint."
+      },
+      "artifacts": [
+        "evidence/local.drives.device-copy.20261208.json"
+      ],
+      "limitations": [
+        "G120C PN copies with one G220 copy and one S210 attempt (compile refused in isochronous mode); other families are not exercised.",
+        "The device user group and the injected failure exist only in a DeviceCopyQualification worker build; Startdrive drives are listed under notCompiled; offline engineering only."
+      ]
+    },
+    {
+      "id": "local.drives.bico.20261208",
+      "status": "passed",
+      "profile": {
+        "tiaVersion": 21,
+        "machine": "DESKTOP-8ANVMF8",
+        "sourceCommit": "daf14ceb4be7551f12e9b3f1ac8eb7da6386f4ac",
+        "passedScope": "scripts/qualify_drive_bico.py on Debug builds of commit daf14ceb, one owned scratch with two SINAMICS G120C PN (OrderNumber:6SL3210-1KE21-3AF1/4.7.14) and one G220 (OrderNumber:6SL41xx-0xxxx-xxFx/V6.6/G220): same-drive-object connect p1055[0] from r722.3, a batch of constant (p2103[0]=1), disconnect (p2104[0]) and connect (p1056[0] from r722.4), and on the G220 c1055[0] from r722.3 with c2103[0] disconnected; each applied with checkpoint and compile, read back by reference identity, confirmed by change_status and drive_observe and restored from its checkpoint. Refused before any write: p922 target and a Safety Integrated r9716 source (SafetyBoundary), an r-parameter target (ReadOnlyParameter), a non-parameter source, an unknown parameter and bit, a disconnect without interconnection, the wrong handle, a batch with one protected row, a stale preview (StaleRevision), and a source on another device (G120C to G120C and G120C to G220)."
+      },
+      "artifacts": [
+        "evidence/local.drives.bico.20261208.json"
+      ],
+      "limitations": [
+        "No connection between two drive objects of one device: every drive the fixture can add has one drive object and Startdrive V21 cannot add one (G-005).",
+        "The cross-device refusal is the worker's preflight; Startdrive's own setter refusal ('should be under the same device') was observed in an earlier uncurated run (C:/lq/367/bc_d2316652, dirty build)."
+      ]
+    },
+    {
+      "id": "local.library.compare-sweep.20261208",
+      "status": "passed",
+      "profile": {
+        "tiaVersion": 21,
+        "machine": "DESKTOP-8ANVMF8",
+        "sourceCommit": "b729f98f04f8c1bd216ab34927d64c41da07cd2f",
+        "passedScope": "scripts/qualify_library_compare_sweep.py on Debug builds of commit b729f98f in owned TIA V21 instances: reference global library SweepReference (PLC data types TiaMcpSweepInner 1.0.0 and 1.1.0 default, TiaMcpSweepOuter 1.0.0 requiring Inner 1.0.0, TiaMcpSweepExtra 1.0.0, one block master copy) swept in an empty owned Portal across ten inputs: three owned scratch projects (authoring A with Inner 1.0.0, Outer and Extra; editor E with Inner 1.0.0 and 1.1.0 default; consumer B with Outer, Inner 1.0.0 and a local type), the generation-one library and its archive, the reference's own saved copy, a corrupt .ap21, a .ap20, a .als21 and a missing path. Six compared from owned working copies (projects opened primary from a folder copy, libraries read-only, the archive retrieved read-only), each closed and its copy deleted; four failed per input (InputNotFound, InputOpenFailed with TIA's native message, UpgradeRequired, UnsupportedInput) and the sweep went on; aggregate named every failed input; complete. Type rows (referenceNewer, equal, missingInInput, missingInReference), the outdated dependency Outer 1.0.0 -> Inner 1.0.0 against reference default 1.1.0 in A, B, the library and the archive, and master-copy rows with content descriptions matched the fixture. Retained report.json (43666 bytes) and report.csv (29113 bytes) matched their sha256 and size; rows paged 7 at a time. Content hashes of every swept source folder and the archive were unchanged. Compare rows of every compared input equalled a direct library_compare (left = reference) on the same pair: libraries opened with library_open, B and A and E opened as primary with project_open. With B open as the primary project a second sweep read B in place (alreadyOpen, left open, rows equal to its working-copy rows), failed A with PrimaryProjectOpen and still compared a library."
+      },
+      "artifacts": [
+        "evidence/local.library.compare-sweep.20261208.json"
+      ],
+      "limitations": [
+        "Owned scratch fixtures only: one PLC per project, PLC data types and one block master copy; no UMAC-protected, multiuser or other-Portal-locked project, no library with uninstalled products, no large project.",
+        "V21 refuses CompareToLibrary in a secondary (read-only) project in both directions (observed in attempt 2 and a probe on 9 December), so project inputs are compared from an owned working copy opened primary and need an empty Portal; the time budget, a lost worker and truncation are covered by offline tests only.",
+        "Attempts 1 and 2 failed on fixture authoring and on the secondary-project refusal that led to the working-copy route; attempt 3 lost its owned TIA to an external process kill during fixture authoring; attempt 4 passed."
+      ]
+    },
+    {
+      "id": "local.project.estate-inventory.20261208",
+      "status": "passed",
+      "profile": {
+        "tiaVersion": 21,
+        "machine": "DESKTOP-8ANVMF8",
+        "sourceCommit": "1280996e4580cb1c950fddb3b11e491bd2f9db45",
+        "passedScope": "scripts/qualify_project_estate_inventory.py on Debug builds of commit 1280996e in owned TIA V21 instances: three owned scratch projects (A: CPU 1511-1 PN and a G120C PN 6SL3210-1KE32-4UF1/4.7.14 on its PROFINET IO system at 192.0.2.10/.21; B: CPU, G220 6SL41xx-2xxxx-xxBx/V6.6 and S210 6SL5310-1BE17-0xFx/V6.4, compiled; C: CPU only), the .zap21 archive of B, a corrupt .ap21, an .ap20, an .als21, a missing path and an ignored .txt, inventoried in one call in an empty owned Portal (19.5 s). Default openMode originalReadOnly: A, B and C opened as secondary read-only projects and closed, the archive retrieved into an owned folder; four failed per project (InputNotFound, InputOpenFailed with TIA's native message, UpgradeRequired, UnsupportedInput) and the run went on; complete. Rows: 9 devices, 5 drives (G120C identity native from its own item; G220 and S210 drive control items take the head module's native order number and firmware, identityFrom headModule; their motors are componentItems), 11 interfaces; firmware native everywhere (no inferred row). G220 and S210 Ethernet commissioning interfaces (InterfaceOperatingMode None, no IO connector/controller) classified ethernetNoIo and excluded from the drive network identity; G120C, S210 PROFINET (IoDevice) and CPU (IoController) interfaces profinetIo with IP and PROFINET device name. The archive inventoried as B. Retained report.json (35452 bytes) and report.csv (14358 bytes) matched sha256 and size; rows paged 7 at a time. Content hashes of every source folder and the archive unchanged. openMode workingCopy gave rows equal to the read-only open, deleted every copy and left the sources unchanged. Device and drive rows of A, B and C equal device_inventory and drive_observe on the project opened directly (project_open readOnly); the G120C head item's OrderNumber/FirmwareVersion, notExposed in device_inventory because GetAttributeInfos does not list them, were read by name and equal drive_observe."
+      },
+      "artifacts": [
+        "evidence/local.project.estate-inventory.20261208.json"
+      ],
+      "limitations": [
+        "Owned scratch fixtures only: one CPU per project, G120C PN, G220 and S210; no S120/S220, PROFIBUS, UMAC-protected, multiuser or other-Portal-locked project, no machine without Startdrive, no large project.",
+        "The time budget, project timeout, a lost worker and item truncation are covered by offline tests only.",
+        "Attempt 1 failed on G220/S210 drive identity (fixed), attempt 2 passed on an uncommitted build with the working copy as default and showed the read-only open equal, attempts 3 to 5 lost their owned TIA to an external process kill during fixture authoring; attempt 6 passed."
       ]
     }
   ],
@@ -6765,6 +7021,95 @@
       ],
       "acceptanceCriteria": [
         "AC-identity",
+        "AC-evidence"
+      ]
+    },
+    {
+      "featureId": "routine_run",
+      "domain": "changes",
+      "title": "Run an ordered routine of existing change kinds with one final save",
+      "mcpTools": [
+        "routine_run"
+      ],
+      "changeKind": null,
+      "api": {
+        "status": "available",
+        "reasons": [
+          "Orchestration over this repository's change_prepare, change_apply, project_save and tia_session_status; no further Siemens API."
+        ]
+      },
+      "implementation": {
+        "status": "implemented",
+        "limitations": [
+          "contracts/routine.v1.schema.json: 1..200 steps of kinds listed in contracts/change-kinds.v1.json, unique ids (ignoring case), at most 4 MiB; no command, shell or read step; payload members named like passwords, secrets or tokens and absolute file paths outside the artifact directory are refused. Payload content is checked by the worker at change_prepare.",
+          "Each step runs change_prepare (with the Host gates: --enable-safety-changes and the rest) and change_apply with checkpointSave=true, save=false and idempotency key <runId>/<stepId>, sequentially in the one attached session. change_apply's mandatory checkpoint saves the earlier in-memory edits before its recovery archive, so with N applied steps the first N-1 are on disk before the final save; the summary reports each step's persistence.",
+          "continueOnFailure per step or as routine default (false); a failed step whose policy stops the run skips the remaining steps and the final save. RecoveryRequired, ResourceBusy, a recovery_required or unknown apply outcome and other session refusals always stop the run. Nothing is retried or restored automatically.",
+          "save \"once\" ends with one project_save, admitted only in a worker-owned instance (refused before any step in an attached user-owned TIA: use noSave or save \"never\"). One routine at a time per Host; other client calls are not locked out between steps.",
+          "Journal routines/<runId>/journal.jsonl (flushed per record), the exact routine bytes and summary.json are retained. Also the Host verb --routine with --attach/--open, --routine-dry-run, --no-save, --continue-on-failure and --routine-json; exit 0, 1 (failed step, save or session) or 2 (invalid routine or options, contradiction with the session). No --change-directory: steps prepare under <artifacts>/changes."
+        ]
+      },
+      "qualification": {
+        "status": "verified",
+        "evidenceIds": [
+          "local.routine.20261208"
+        ]
+      },
+      "availability": {
+        "status": "conditional",
+        "reasons": [
+          "Catalog entry is not a current-target authorization or availability result."
+        ]
+      },
+      "prerequisites": [
+        "TIA V21 and authorized Windows user for native operations",
+        "An attached session with the routine's project open; save \"once\" needs a worker-owned instance (tia_start + project_open, or the CLI's --open)",
+        "Each step's own prerequisites, launch options and acknowledgements, as for change_prepare/change_apply"
+      ],
+      "acceptanceCriteria": [
+        "AC-identity",
+        "AC-preview",
+        "AC-recovery",
+        "AC-evidence"
+      ]
+    },
+    {
+      "featureId": "routine_status",
+      "domain": "changes",
+      "title": "Read a retained routine run from its journal",
+      "mcpTools": [
+        "routine_status"
+      ],
+      "changeKind": null,
+      "api": {
+        "status": "available",
+        "reasons": [
+          "Reads the Host's own retained routine journal; no Siemens API."
+        ]
+      },
+      "implementation": {
+        "status": "implemented",
+        "limitations": [
+          "Returns the final summary of a finished run, or for an interrupted run the steps its journal recorded, with a change that was dispatched but not finished marked outcomeUnknown (inspect it with change_status). A cut last journal line is reported, earlier damage refuses.",
+          "Without runId lists the newest runs (1..200). Never resumes, retries or recovers a run."
+        ]
+      },
+      "qualification": {
+        "status": "verified",
+        "evidenceIds": [
+          "local.routine.20261208"
+        ]
+      },
+      "availability": {
+        "status": "conditional",
+        "reasons": [
+          "Requires a run retained under this Host's artifact directory."
+        ]
+      },
+      "prerequisites": [
+        "Compatible .NET Host and bounded writable artifact storage"
+      ],
+      "acceptanceCriteria": [
+        "AC-recovery",
         "AC-evidence"
       ]
     },
@@ -7674,7 +8019,7 @@
     {
       "featureId": "plc_tag_usage",
       "domain": "inspection",
-      "title": "Report readers and writers of I/O tags from exported blocks",
+      "title": "Report I/O tag readers and writers and DB/M writers from exported blocks",
       "mcpTools": [
         "plc_tag_usage"
       ],
@@ -7692,7 +8037,9 @@
           "Static scan of the native XML files of a block_export index: LAD/FBD (FlgNet) wires and SCL (StructuredText) accesses, matched by the first component of a global symbol. STL and GRAPH networks are not scanned.",
           "Blocks outside the index, know-how protected and skipped blocks, technology objects, HMI, hardware-identifier access, PEEK/POKE and other indirect addressing are not covered; an unused tag is unused in the scanned code only.",
           "The exported files are not checked against the current project state.",
-          "Read/write direction in LAD/FBD follows the wire order and coil parts; unusual instruction pins can be classified by position only."
+          "Read/write direction in LAD/FBD follows the wire order and coil parts; unusual instruction pins can be classified by position only.",
+          "scope=memory (writers of global DB elements and M tags) is tested offline over native V21 Update 3 exports of an owned scratch (fixtures/tag-usage/native-owned-v21: SCL, LAD and FBD) and hand-written cases; it is not part of local.read_contracts.20261110. LAD/FBD MOVE_BLK ranges, LAD FB calls on a global instance and absolute %M operands have hand-written coverage only.",
+          "scope=memory does not see writes through pointers, ANY/VARIANT, PEEK/POKE, absolute DB addresses, AT overlays, HMI or OPC UA, writes a callee makes through its own parameters, an FB's own writes to its instance data, or edge memory bits; an index by a named constant or an expression counts as indirect. A single writer is not proven."
         ]
       },
       "qualification": {
@@ -8121,6 +8468,51 @@
       "prerequisites": [
         "TIA V21 and authorized Windows user for native operations",
         "Applicable native services and project protection state"
+      ],
+      "acceptanceCriteria": [
+        "AC-identity",
+        "AC-completeness",
+        "AC-evidence"
+      ]
+    },
+    {
+      "featureId": "technology_connection_catalog",
+      "domain": "technology",
+      "title": "Map drive telegrams and technology-object connection slots",
+      "mcpTools": [
+        "technology_connection_catalog"
+      ],
+      "changeKind": null,
+      "api": {
+        "status": "available",
+        "reasons": [
+          "V21 technology_read connection services (AxisHardwareConnectionProvider, EncoderHardwareConnectionProvider, MeasuringInput/OutputCam providers: IsConnected, InputAddress, OutputAddress) and Startdrive DriveObject.Telegrams[].Addresses (StartAddress, IoType)."
+        ]
+      },
+      "implementation": {
+        "status": "implemented",
+        "limitations": [
+          "Read-only. One row per connection slot of every technology object of one PLC, built from the rows technology_read returns, with state connected, unconnected, ambiguous, unreadable or notExposed; a reverse index drive telegram -> TO slots by exact address (slot bits = telegram byte start x 8), never by name or telegram type.",
+          "Drive telegrams are matched project-wide; the IO controller owning an address is not resolved, so the same address on drives of two PLCs reads as ambiguous. A slot connected to part of a telegram reads as unmatched. Without Startdrive the drive scan is unavailable and only the slot rows are returned.",
+          "Observation, not proof of electrical compatibility or machine safety.",
+          "Natively qualified with to_connect (local.technology.connections.20261208): the catalog agreed with technology_read before and after each change and its reverse index mapped each drive's main telegram to the connected actor."
+        ]
+      },
+      "qualification": {
+        "status": "verified",
+        "evidenceIds": [
+          "local.technology.connections.20261208"
+        ]
+      },
+      "availability": {
+        "status": "conditional",
+        "reasons": [
+          "Catalog entry is not a current-target authorization or availability result."
+        ]
+      },
+      "prerequisites": [
+        "TIA V21 and authorized Windows user for native operations",
+        "SINAMICS Startdrive V21 for the drive index"
       ],
       "acceptanceCriteria": [
         "AC-identity",
@@ -9174,7 +9566,7 @@
           "An interrupted apply is proven unchanged only when its project was last saved before the checkpoint archive was written; kinds whose outcome fingerprint needs prepared in-memory targets (HMI, attribute, tag/constant set, connection set, technology) stay held after a save or transport loss; library apply outputs and partial destinations stay held.",
           "Never replays, saves, powers or downloads.",
           "Natively qualified by process termination of the worker and its owned TIA, or of the Host, once per scenario; power loss, disk faults and remote-worker transport are not exercised.",
-          "Interrupted calls (since 7 November 2026, #217): a cancelled or timed-out request that reached the worker keeps running and is never replayed; later calls are refused with PreviousOperationRunning until it finishes, then its late response is recorded and the session continues without a Host restart (local.bridge.cancellation.20261107)."
+          "Interrupted calls (since 7 November 2026, #217): a cancelled or timed-out request that reached the worker keeps running and is never replayed; later calls are refused with PreviousOperationRunning until it finishes, then its late response is recorded and the session continues without a Host restart (local.bridge.cancellation.20261107). Since 8 December 2026 an interrupted admitted mutation keeps its admission dispatchIntent while the worker runs it, and the worker's late reply settles it as an in-time reply would (returned, or a structured failure under the same rule), so the next change needs no engineering_admission_reconcile; a pipe lost first makes it outcomeUnknown and a Host that ends first leaves it dispatchIntent, both reconciled as before (local.bridge.late-settlement.20261208). While that reply is awaited, engineering_admission_reconcile refuses with PreviousOperationRunning; once settled, with InvalidOperationState. Since 8 December 2026 an admitted mutation's dispatch gets the deadline of the operation it admitted, so change_apply, change_restore and tia_create_scratch get --long-timeout-seconds rather than --timeout-seconds (local.bridge.long-deadline.20261208)."
         ]
       },
       "qualification": {
@@ -9183,7 +9575,9 @@
           "local.engineering.interruption-matrix.20261027",
           "local.engineering.interruption.20261029",
           "local.engineering.boundaries.rerun.20261029",
-          "local.bridge.cancellation.20261107"
+          "local.bridge.cancellation.20261107",
+          "local.bridge.late-settlement.20261208",
+          "local.bridge.long-deadline.20261208"
         ]
       },
       "availability": {
@@ -10237,7 +10631,7 @@
           "Only explicit supported objects and scopes; native protection and typed validation still apply.",
           "One exact native group and namespace per change; cross-scope relocation and implicit namespace changes are rejected.",
           "The 17 October shared inspection-value repair bounds recursive display, excludes sensitive attribute getters, rejects duplicate metadata identities and distinguishes incomplete values/projections. It also changes software-unit relation display in the shared engineering fingerprint; that fingerprint remains incomplete metadata evidence. Linked synthetic-routine tests do not compile the native worker or qualify this source. Retained historical evidence is unchanged; repeat SDK/native qualification.",
-          "Content readback after compile (local.block-import.readback.20261126): each supplied block is exported again without DocumentInfo and compared ignoring empty multilingual texts, whitespace in ObjectList containers, formatting and ID numbering; an equal block reports readbackVerified done, a difference is recorded in the block-import-content readback without failing the change. Verified for an SCL FC, an optimized DB and LAD/FBD FBs.",
+          "Content readback after compile (local.block-import.readback.20261126): each supplied block is exported again without DocumentInfo and compared ignoring empty multilingual texts, whitespace in ObjectList containers, comments of Informative interface members (an OB's start information, which TIA does not import; named in informativeCommentsNotKept), formatting and ID numbering; an equal block reports readbackVerified done. A difference reports readbackVerified differs and an export TIA refuses exportFailed, each with the block and the first difference or the export failure in the milestone and the progress summary, without failing the change (offline tests only). Verified for an SCL FC, an optimized DB and LAD/FBD FBs; the Informative comment rule from native SCL and LAD OB imports on 8 December 2026 (fixtures/block-import-readback).",
           "F-LAD/F-FBD/F-DB documents with safetyAcknowledged (added 1 December, offline tests only), through the safety guards of safety_import_xml; never mixed with standard blocks. Not natively exercised."
         ]
       },
@@ -11134,6 +11528,61 @@
       ]
     },
     {
+      "featureId": "change.hardware_copy_device",
+      "domain": "drives",
+      "title": "Copy a drive device into named, addressed and networked copies through a temporary master copy",
+      "mcpTools": [
+        "change_prepare",
+        "change_apply",
+        "change_status",
+        "change_restore"
+      ],
+      "changeKind": "hardware_copy_device",
+      "api": {
+        "status": "available",
+        "reasons": [
+          "V21 Openness (Siemens.Engineering.Base): Device implements IMasterCopySource; Project.ProjectLibrary.MasterCopyFolder.MasterCopies (MasterCopyComposition.Create(IMasterCopySource)), MasterCopy.Delete(); DeviceComposition.CreateFrom(MasterCopy) on Project.Devices, Project.UngroupedDevicesGroup.Devices and DeviceUserGroup.Devices; HardwareObject.Name of the device and of its head module (DeviceItem.Classification HM); NetworkInterface.Nodes and IoConnectors with Node.ConnectToSubnet/DisconnectFromSubnet, IoConnector.ConnectToIoSystem/DisconnectFromIoSystem and the node's Address attribute."
+        ]
+      },
+      "implementation": {
+        "status": "partial",
+        "limitations": [
+          "Natively qualified in owned scratch CPU 1511-1 PN V4.1 projects (local.drives.device-copy.20261208): three copies of a SINAMICS G120C PN (OrderNumber:6SL3210-1KE21-3AF1/4.7.14) on one subnet and the CPU's IO system, read back through the change, device_inventory, hardware_inspect and drive_observe (listed parameters equal to the source's), source unchanged; typed refusals changed nothing; a name collision refused, then replaced with replaceExisting (the preview listing the deleted device) and restored from its checkpoint; one SINAMICS G220 (V6.6) copy onto the subnet and IO system applied with readback, while one S210 (V6.4) copy onto the IO system failed the compile (its drive control runs in isochronous mode, which needs an isochronous cycle OB in the CPU) and was restored. A DeviceCopyQualification worker build, which is not shipped, copied into a device user group it created and, with a failure injected after the second of three copies, reported both created devices, deleted the master copy and restored the checkpoint. G115D, S120 and drives inside an ET 200SP station are not exercised; no MCP route creates device user groups.",
+          "Same project only. The source is one exact device path without PLC software (a SINAMICS drive device, for example); a device item path, a device with PLC software or without exactly one head module, and a device without exactly one interface that can be an IO device (one node, at least one IO connector) refuse at prepare. The copy joins the IO system through the first IO connector (network_io_assign connectorIndex 0); a source assigned through another connector (shared device) refuses.",
+          "1..256 copies, each explicit: name, headModuleName, ipAddress (never guessed), subnetName (an existing project subnet) and optional ioSystemName (an existing IO system on that subnet). The copies land in the source's container or in an existing device user group (targetGroupPath). Names repeated in the request, invalid, reserved, repeated or used IPv4 addresses and unknown subnets, IO systems or groups refuse before the first write.",
+          "A copy whose name or head-module name collides with an existing device refuses with ObjectExists unless replaceExisting is true; then the preview lists every device the change deletes first. The source, a device with PLC software or F-I/O and a device of another head-module type are never replaced.",
+          "Apply creates one project-library master copy of the source, one Devices.CreateFrom per copy, renames the device and its head module, connects subnet and IO system, writes the address, and deletes the master copy in every case. A failure after the first write stops the change with DeviceCopyIncomplete, naming the created and deleted devices; change_restore returns to the checkpoint. Every copy is read back (names, head-module type, address, subnet and IO system identity, device_inventory rows) and the source and every other configured hardware row must be unchanged.",
+          "Copying reproduces the source's configuration: IO addresses and telegrams of the copies are not renumbered, so conflicts surface in the compile. Safety settings of a drive are copied as configured, not accepted. compile=true compiles every project device that has a compiler service; Startdrive drives are listed under notCompiled."
+        ]
+      },
+      "qualification": {
+        "status": "verified",
+        "evidenceIds": [
+          "local.drives.device-copy.20261208"
+        ]
+      },
+      "availability": {
+        "status": "conditional",
+        "reasons": [
+          "Requires TIA V21 Openness and, for drive devices, SINAMICS Startdrive V21 installed with its hardware catalog."
+        ]
+      },
+      "prerequisites": [
+        "TIA V21 and authorized Windows user for native operations",
+        "Applicable native services and project protection state",
+        "An existing subnet (and IO system) for the copies, for example from network_configure and network_io_assign",
+        "A verified recovery checkpoint; compile=true to save"
+      ],
+      "acceptanceCriteria": [
+        "AC-identity",
+        "AC-preserve",
+        "AC-preview",
+        "AC-native",
+        "AC-recovery",
+        "AC-evidence"
+      ]
+    },
+    {
       "featureId": "change.hardware_plug",
       "domain": "hardware",
       "title": "Plug a catalog-selected module into a valid slot",
@@ -11542,7 +11991,7 @@
     {
       "featureId": "change.to_connect",
       "domain": "technology",
-      "title": "Connect one technology connection slot to exact hardware or a tag",
+      "title": "Connect technology connection slots to exact hardware, drive telegrams or tags",
       "mcpTools": [
         "change_prepare",
         "change_apply",
@@ -11568,7 +12017,10 @@
           "Natively qualified on one owned scratch CPU 1511-1 PN V4.1 with a TM PosInput 2 V2.0, an AQ 2xU/I ST and a SINAMICS G120C PN on the IO system of the CPU (local.technology.motion_connections.20261030): a TO_ExternalEncoder 10.0 encoder on the TM PosInput item (Connect(DeviceItem)), then replaced through Connect(DeviceItem, DeviceItem, ConnectOption.Default) and Connect(Int32, Int32, ConnectOption.Default), each compiled, saved, read back and equal after a fresh Portal reopen; a channel replacement restored from its checkpoint. Typed refusals: measuring input on a tag, actor with connectOption on one module or with channelIndex (UnsupportedTarget); measuring input with an output address, actor with one address, encoder with only an input address (InvalidRequest).",
           "V21 refused on this fixture (failed applies restored): TO_MeasuringInput 10.0 on the TM PosInput item with channelIndex 0 and on its channel (\"Target not available for input=0 and output=-1\"); TO_SpeedAxis 10.0 actor on an AQ 2xU/I ST channel with the default and with Actor.Type 0 (\"Target not available for input=-1 and output=-1\"); encoder on a global DB member of type PD_TEL83 (\"No valid assignment for Encoder(MoEncoder)\"); Connect on a connected slot (\"Already connected\"), which to_connect now handles by disconnecting first within one checkpoint (replacesConnection).",
           "Drive telegrams: a G120C PN added through Openness exposes no telegram device item, so the DeviceItem target cannot reach it; the Startdrive telegram target (hardwarePath, driveObjectNumber/driveObjectIndex, telegramType) connects through the Startdrive SDR Connect(Telegram) overloads instead. A real TO_SpeedAxis actor on the G120C main telegram, with replacement, passed natively (local.technology.drive_telegram.20261108); torque on telegram 1 is refused by V21, and other telegrams, drives and roles are not exercised. SafetyTelegram is refused with SafetyBoundary.",
-          "V21 cannot export an inconsistent technology object, so the to_ kinds skip the XML backup for one (preview warning; the project checkpoint is the recovery). The first motion object adds MC_Servo and MC_Interpolator, which stay inconsistent without compile, so to_create refuses it with compile=false (CompileRequired, nothing written): create a compiled motion object before any created with compile=false."
+          "V21 cannot export an inconsistent technology object, so the to_ kinds skip the XML backup for one (preview warning; the project checkpoint is the recovery). The first motion object adds MC_Servo and MC_Interpolator, which stay inconsistent without compile, so to_create refuses it with compile=false (CompileRequired, nothing written): create a compiled motion object before any created with compile=false.",
+          "Connection sets (#361): connections holds 1..16 slot rows of one PLC applied in one checkpoint and compile; every row is parsed and planned before the first native call (unknown row fields, a slot twice, sensorIndex beyond the object's sensor interfaces: SensorIndexOutOfRange, safety objects and telegrams: SafetyBoundary, two actors on one output address across the PLC: DuplicateWriter). Apply disconnects, writes Sensor[n].Existent (sensorActivation), connects, writes Sensor[n].Interface.Number (sensorChannel 1..2) and reads every slot back; a technology-connection-progress readback records the completed and failing step per slot, and any failure is a checkpoint recovery of the whole set.",
+          "Connection sets (#361): a connected slot moves only with replaceConnected (ConnectedSlotNotAcknowledged otherwise, naming the previous target); a request in which nothing would change answers InvalidRequest. Earlier single-slot requests that relied on the silent replace must add replaceConnected. AllowAllModules rows are compatibilityUnverified in preview and receipt; Siemens alone decides whether the target suits the object.",
+          "Connection sets (#361): natively qualified on an owned scratch CPU 1511T-1 PN with three G120C PN (two copied by hardware_copy_device) and three TO_PositioningAxis 10.0 (two copied by to_copy), local.technology.connections.20261208; see docs/verification/technology-connection-sets-20261208.md for the exact outcomes and the torque boundary on the G120C main telegram."
         ]
       },
       "qualification": {
@@ -11577,7 +12029,8 @@
           "local.technology_changes.20261028",
           "local.composite_rebind.20261028",
           "local.technology.motion_connections.20261030",
-          "local.technology.drive_telegram.20261108"
+          "local.technology.drive_telegram.20261108",
+          "local.technology.connections.20261208"
         ]
       },
       "availability": {
@@ -11698,6 +12151,60 @@
         "TIA V21 and authorized Windows user for native operations",
         "Applicable native services and project protection state",
         "Owner technology object exposing OutputCamMeasuringInputContainer"
+      ],
+      "acceptanceCriteria": [
+        "AC-identity",
+        "AC-preserve",
+        "AC-preview",
+        "AC-native",
+        "AC-recovery",
+        "AC-evidence"
+      ]
+    },
+    {
+      "featureId": "change.to_copy",
+      "domain": "technology",
+      "title": "Copy a technology object 1..32 times in the same PLC with listed DB numbers",
+      "mcpTools": [
+        "change_prepare",
+        "change_apply",
+        "change_status",
+        "change_restore"
+      ],
+      "changeKind": "to_copy",
+      "api": {
+        "status": "available",
+        "reasons": [
+          "V21 MasterCopyComposition.Create(IMasterCopySource) on the project library's MasterCopyFolder, TechnologicalInstanceDBComposition.CreateFrom(MasterCopy, MasterCopyMode.Rename) (also on OutputCamMeasuringInputContainer.OutputCams/MeasuringInputs), MasterCopy.Delete, TechnologicalInstanceDB.Name, PlcBlock AutoNumber/Number, TechnologicalInstanceDBUserGroupComposition.Create and the hardware connection providers' Disconnect."
+        ]
+      },
+      "implementation": {
+        "status": "partial",
+        "limitations": [
+          "Natively qualified in an owned scratch CPU 1511-1 PN V4.1 with a G120C PN (local.technology.copy.20261208): three copies of a drive-connected TO_SpeedAxis with requested and allocated numbers, disconnected and restored; a kept connection; two copies of a virtual TO_PositioningAxis with its output cam into a new technology group, compiled and saved; a child output-cam copy; replaceExisting; typed refusals; an interrupted apply recovered from its checkpoint. Other CPUs, TO types and versions, measuring inputs and safety objects are not exercised natively.",
+          "Source: one existing technology object by exact technologyPath or unique name (top level, or an output cam/measuring input child, which is copied inside its owner). Safety objects (F-types, safety TO types, F-languages) refuse with SafetyBoundary, know-how protected sources with ProtectedObject; to_create's technology version profiles do not apply because the copy keeps the source's own type and version.",
+          "copies: 1..32 PLC-unique names; a name used by a block, a child or the source refuses (ObjectExists), one used by another top-level technology object only with replaceExisting (deleted first; children and safety objects never replaced). DB numbers 1..59999: a requested number that a DB or technology object holds refuses with BlockNumberCollision; the others take the lowest free numbers in payload order, the copied children's numbers following each copy. The preview lists every number; a changed number inventory makes apply refuse PreviewStale.",
+          "Apply: one temporary project-library master copy, CreateFrom per copy (Rename), rename, AutoNumber=false and the listed numbers on the copy and its children, a sampled parameter comparison with the source, then Disconnect of every connected slot unless keepDriveConnection (with acknowledgeSharedDriveConnection) and IsConnected=false read back. The master copy is deleted in every case and the master-copy list must read back unchanged; the journal's progress row says which copies were created.",
+          "targetGroupPath places top-level copies in an existing technology group; createTargetGroup creates its last segment. A real axis or encoder copy does not compile unconnected: apply it with compile=false and connect each copy (to_connect) before compiling. The PLC program calling the source is not copied or rebound; no cross-PLC or cross-project copy."
+        ]
+      },
+      "qualification": {
+        "status": "verified",
+        "evidenceIds": [
+          "local.technology.copy.20261208"
+        ]
+      },
+      "availability": {
+        "status": "conditional",
+        "reasons": [
+          "Catalog entry is not a current-target authorization or availability result."
+        ]
+      },
+      "prerequisites": [
+        "TIA V21 and authorized Windows user for native operations",
+        "Applicable native services and project protection state",
+        "A writable project library for the temporary master copy",
+        "A verified recovery checkpoint; compile=true to save"
       ],
       "acceptanceCriteria": [
         "AC-identity",
@@ -13524,7 +14031,7 @@
           "Safety units are rejected. An absolute input or output address (%I/%Q or %E/%A, bit to long word) inside the address range of an F-I/O the PLC owns, or may own, refuses at prepare and again before the native create with SafetyBoundary, because TIA makes such a tag a safety tag; nothing is created (1 November 2026; native run sl3 had created it first; the prepare refusal rechecked natively on an F-CPU with ET 200SP F-DI in local.safety.fio-routes.20261101). A created tag that TIA still reports as IsSafety fails verification and requires checkpoint recovery.",
           "Readback is exact: dataTypeName and logicalAddress must use the native normalized spelling (for example %M0.0).",
           "Compile verification (since 7 November 2026, #221): with compile=true the change's compile scope is compiled after the checkpoint and before the mutation, and apply fails only on an introduced or worsened error, a changed compile scope or incomplete diagnostics; unchanged findings elsewhere in that scope are listed in compile.baselineComparison (existing, resolved, introduced) and compilerSucceeded reports the compiler result separately (local.compile-baseline.unrelated-errors.20261107).",
-          "Interrupted calls (since 7 November 2026, #217): a cancelled or timed-out request that reached the worker keeps running and is never replayed; later calls are refused with PreviousOperationRunning until it finishes, then its late response is recorded and the session continues without a Host restart (local.bridge.cancellation.20261107).",
+          "Interrupted calls (since 7 November 2026, #217): a cancelled or timed-out request that reached the worker keeps running and is never replayed; later calls are refused with PreviousOperationRunning until it finishes, then its late response is recorded and the session continues without a Host restart (local.bridge.cancellation.20261107). Since 8 December 2026 an interrupted admitted mutation keeps its admission dispatchIntent while the worker runs it, and the worker's late reply settles it as an in-time reply would (returned, or a structured failure under the same rule), so the next change needs no engineering_admission_reconcile; a pipe lost first makes it outcomeUnknown and a Host that ends first leaves it dispatchIntent, both reconciled as before (local.bridge.late-settlement.20261208). Since 8 December 2026 an admitted mutation's dispatch gets the deadline of the operation it admitted, so change_apply, change_restore and tia_create_scratch get --long-timeout-seconds rather than --timeout-seconds (local.bridge.long-deadline.20261208).",
           "A tag on a drive's PROFIsafe telegram address is refused at prepare with SafetyBoundary since 7 November 2026; earlier only modules with Failsafe_FDestinationAddress counted as F-I/O (local.safety.drive-tags.20261107).",
           "change_prepare accepts optional confirmed intent (decisions, observedFacts, assumptions), recorded in the hash-bound preview, compared with earlier applied decisions of the project (previouslyConfirmed, conflicts) and never evaluated (local.change.confirmed-intent.20261107).",
           "Every change result and change_status carry progress (projectEditComplete, milestones, summary, notCovered); progressOnly adds phaseFingerprint, currentPhase and its elapsed time (local.progress.reporting.20261107).",
@@ -13538,6 +14045,8 @@
           "local.safety.fio-routes.20261101",
           "local.compile-baseline.unrelated-errors.20261107",
           "local.bridge.cancellation.20261107",
+          "local.bridge.late-settlement.20261208",
+          "local.bridge.long-deadline.20261208",
           "local.safety.drive-tags.20261107",
           "local.change.confirmed-intent.20261107",
           "local.progress.reporting.20261107",
@@ -28787,6 +29296,220 @@
       ]
     },
     {
+      "featureId": "change.drive_activation_set",
+      "domain": "drives",
+      "title": "Activate, deactivate or deactivate-and-mark-not-present drive objects (commissioning)",
+      "mcpTools": [
+        "change_prepare",
+        "change_apply",
+        "change_status",
+        "change_restore"
+      ],
+      "changeKind": "drive_activation_set",
+      "api": {
+        "status": "available",
+        "reasons": [
+          "V21 Startdrive Openness: DriveFunctionInterface.DriveObjectFunctions.DriveObjectActivation with ActivationState (DriveObjectActivationState Deactivate, Activate, DeactivateAndNotPresent; read only), IsActive and bool ChangeActivationState(DriveObjectActivationState)."
+        ]
+      },
+      "implementation": {
+        "status": "partial",
+        "limitations": [
+          "Natively qualified on an owned scratch CPU 1511-1 PN (local.drives.activation.20261208): a two-row batch deactivated a SINAMICS S220 control unit (V6.6) and an S120 Integrated (V5.2.3) with checkpoint, device compile and save, read back with an empty cascade and restored from its checkpoint; a stale preview refused with StaleRevision; the S220 was activated again; typed refusals changed nothing. Startdrive V21 answers per family: G120C PN and S210 expose no DriveObjectActivation; the G220's and S200's only drive object refuses deactivation (ChangeActivationState returns false, the change needs checkpoint recovery); DeactivateAndNotPresent returned false on the S120 Integrated.",
+          "acknowledgeCommissioningEffect: true is required. A single row or items (1..32), each with hardwarePath and exactly one drive object handle as drive_observe reports it, state active, inactive or deactivatedAndNotPresent and an optional expectedState. Every row is resolved and checked before the first write; a duplicate drive object, an unreadable state, a stale expectedState (ExpectedValueMismatch; PreviewStale at apply) or a change that would change nothing refuses. A drive object with a PROFIsafe telegram refuses with SafetyBoundary.",
+          "The identity of every target and the activation state of every drive object of every touched DriveObjectContainer are part of the change fingerprint. Apply calls ChangeActivationState per row; a false result or exception restores the earlier writes (recovery then required). Every state is read back; the readback lists the cascade (other drive objects of the touched containers whose state changed) and each target's telegrams before and after.",
+          "A drive object without DriveObjectActivation refuses with UnsupportedCapability. compile=true compiles every project device that has a compiler service; the drive itself is listed under notCompiled. Offline project only: no online activation, download or RAM-to-ROM; it does not verify machine safety and produces no motion."
+        ]
+      },
+      "qualification": {
+        "status": "verified",
+        "evidenceIds": [
+          "local.drives.activation.20261208"
+        ]
+      },
+      "availability": {
+        "status": "conditional",
+        "reasons": [
+          "Requires SINAMICS Startdrive V21 Openness, an offline project and a drive object whose DriveObjectFunctions expose DriveObjectActivation."
+        ]
+      },
+      "prerequisites": [
+        "TIA V21 and authorized Windows user for native operations",
+        "SINAMICS Startdrive V21 installed with its Openness assembly",
+        "Applicable native services and project protection state",
+        "A verified recovery checkpoint; compile=true to save"
+      ],
+      "acceptanceCriteria": [
+        "AC-identity",
+        "AC-preserve",
+        "AC-preview",
+        "AC-native",
+        "AC-recovery",
+        "AC-evidence"
+      ]
+    },
+    {
+      "featureId": "change.drive_function_in_use_set",
+      "domain": "drives",
+      "title": "Activate or deactivate a Startdrive function in use (basic positioner, technology controller) on drive objects",
+      "mcpTools": [
+        "change_prepare",
+        "change_apply",
+        "change_status",
+        "change_restore"
+      ],
+      "changeKind": "drive_function_in_use_set",
+      "api": {
+        "status": "available",
+        "reasons": [
+          "V21 Startdrive Openness: DriveFunctionInterface.FunctionInUse ('for 3rd Gen Drives') with bool Activate(FunctionKeys) and bool Deactivate(FunctionKeys); FunctionKeys BasicPositioner and TechnologyController. FunctionInUse has no state member; SetSIAxisType(RotaryLinearFlag) is a Safety Integrated setting and is never called."
+        ]
+      },
+      "implementation": {
+        "status": "partial",
+        "limitations": [
+          "Natively qualified on an owned scratch CPU 1511-1 PN (local.drives.activation.20261208): BasicPositioner activated and deactivated on a SINAMICS G220 (V6.6) with checkpoint, device compile, save, readback through p2571 and the side-effect record; a batch whose second row Startdrive refuses (TechnologyController on an S210) was recovery_required and restored from its checkpoint; typed refusals changed nothing. Family probe: the G220 accepts both functions, the S200 and S210 the basic positioner only, the S220 control unit neither; G120C PN and S120 expose no FunctionInUse.",
+          "acknowledgeCommissioningEffect: true is required. A single row or items (1..32), each with hardwarePath, exactly one drive object handle as drive_observe reports it, function BasicPositioner or TechnologyController, state active or inactive and an optional expectedState. Safety Integrated names refuse with SafetyBoundary, other names with UnsupportedCapability. Every row is checked before the first write.",
+          "The function state is read from the parameter Startdrive adds with the function (BasicPositioner p2571, TechnologyController p2201: active when listed with a value). Identity and function state of every row are part of the change fingerprint. Apply calls Activate or Deactivate per row; a false result or exception restores the earlier writes (recovery then required). Every state is read back; every other parameter whose value changed is recorded, and a changed Safety Integrated parameter (p9300..p10999) fails the change.",
+          "A drive object without FunctionInUse refuses with UnsupportedCapability. FunctionInUse does not list dependent parameters in advance. compile=true compiles every project device that has a compiler service; the drive itself is listed under notCompiled. Offline project only; activating a function produces no motion."
+        ]
+      },
+      "qualification": {
+        "status": "verified",
+        "evidenceIds": [
+          "local.drives.activation.20261208"
+        ]
+      },
+      "availability": {
+        "status": "conditional",
+        "reasons": [
+          "Requires SINAMICS Startdrive V21 Openness, an offline project and a third-generation drive object whose DriveFunctionInterface exposes FunctionInUse."
+        ]
+      },
+      "prerequisites": [
+        "TIA V21 and authorized Windows user for native operations",
+        "SINAMICS Startdrive V21 installed with its Openness assembly",
+        "Applicable native services and project protection state",
+        "A verified recovery checkpoint; compile=true to save"
+      ],
+      "acceptanceCriteria": [
+        "AC-identity",
+        "AC-preserve",
+        "AC-preview",
+        "AC-native",
+        "AC-recovery",
+        "AC-evidence"
+      ]
+    },
+    {
+      "featureId": "change.drive_parameter_connect",
+      "domain": "drives",
+      "title": "Connect, set or remove BICO interconnections of offline drive parameters",
+      "mcpTools": [
+        "change_prepare",
+        "change_apply",
+        "change_status",
+        "change_restore"
+      ],
+      "changeKind": "drive_parameter_connect",
+      "api": {
+        "status": "available",
+        "reasons": [
+          "V21 Startdrive Openness offline write (documented BICO example): DriveObject.Parameters.Find(string), DriveParameter.Bits, the DriveParameter.Value getter and setter (a source DriveParameter creates the interconnection, a number sets a fixed value), MinValue/MaxValue and IEngineeringObject.GetAttributeInfos() for the Value access."
+        ]
+      },
+      "implementation": {
+        "status": "partial",
+        "limitations": [
+          "Natively qualified on two SINAMICS G120C PN (4.7.14) and one G220 (V6.6) in an owned scratch (local.drives.bico.20261208): same-drive-object connect, constant, disconnect and a three-row batch, each applied with checkpoint, read back by reference identity, confirmed by drive_observe and restored from its checkpoint; protected and safety numbers, r-parameter targets, unknown names and bits, a disconnect without interconnection, the wrong handle, a stale preview and a source on another device refused before any write. A G220 names its command data set parameters cXXXX (c1055[0]).",
+          "One row { target, source } or 1..64 rows in items, on one or more drive objects; no target twice. Each end names hardwarePath, exactly one drive object handle as drive_observe reports it and an exact name pXXXX[i][.b] (cXXXX for a G220 command data set parameter, rXXXX for a source) without leading zeros. source is a parameter, { constant: n } or { disconnect: true } (the constant 0 on a target that holds an interconnection).",
+          "Only the public DriveObject.Parameters composition is used: a name it lacks refuses (ParameterNotFound), a source listed only by ReadParameters refuses (UnsupportedParameterValue), the undocumented advanced parameter composition is never used.",
+          "Every row is preflighted before the first write: protected and Safety Integrated numbers as target, source or current source (SafetyBoundary), exactly one readable and writable Value declaration of the target, its current value, a source on the same device (Startdrive refuses another device at the setter), the constant's type and declared limits. One refused row refuses the change.",
+          "The identities of every named drive object, every target's current value with its source identity and every source are part of the change fingerprint. Apply writes every row, restores the earlier writes when a native setter fails (recovery then required), reads every target back comparing the reference identity (hardware path, driveId, name, number, array index, bit), never display text, and records per drive object every other parameter whose value changed. No dependency graph is modeled.",
+          "A connection between two drive objects of one device is not qualified: every drive the owned fixtures can add (G120C PN, G220, G130/G150/S120/S150 CU320-2) has one drive object, and Startdrive V21 cannot add one (G-005). compile=true compiles every project device that has a compiler service; the drives are listed under notCompiled. No online write, download or RAM-to-ROM."
+        ]
+      },
+      "qualification": {
+        "status": "verified",
+        "evidenceIds": [
+          "local.drives.bico.20261208"
+        ]
+      },
+      "availability": {
+        "status": "conditional",
+        "reasons": [
+          "Requires SINAMICS Startdrive V21 Openness, an offline project and drive objects exposed through DriveObjectContainer."
+        ]
+      },
+      "prerequisites": [
+        "TIA V21 and authorized Windows user for native operations",
+        "SINAMICS Startdrive V21 installed with its Openness assembly",
+        "Applicable native services and project protection state",
+        "A verified recovery checkpoint; compile=true to save"
+      ],
+      "acceptanceCriteria": [
+        "AC-identity",
+        "AC-preserve",
+        "AC-preview",
+        "AC-native",
+        "AC-recovery",
+        "AC-evidence"
+      ]
+    },
+    {
+      "featureId": "change.drive_safety_checksum_recalculate",
+      "domain": "drives",
+      "title": "Recalculate the offline Safety Integrated checksums of drive objects (recalculation only, not commissioning or acceptance)",
+      "mcpTools": [
+        "change_prepare",
+        "change_apply",
+        "change_status",
+        "change_restore"
+      ],
+      "changeKind": "drive_safety_checksum_recalculate",
+      "api": {
+        "status": "available",
+        "reasons": [
+          "V21 Startdrive Openness (Siemens.Engineering.Startdrive.xml): DriveFunctionInterface.SafetyCommissioning (\"Execute CRC Calculation for 3rd Gen Drives\") and bool SafetyCommissioning.UpdateCheckSums() (\"Perform CRC Calculation for all 3rd Gen Drives\")."
+        ]
+      },
+      "implementation": {
+        "status": "partial",
+        "limitations": [
+          "The Host admits the kind only with --enable-safety-changes (SafetyChangesDisabled otherwise, before the worker). A single row or items (1..32), each with hardwarePath and exactly one drive object handle as drive_observe reports it; a drive object named twice refuses. A drive object is eligible when its DriveFunctionInterface exposes FunctionInUse (third-generation) and SafetyCommissioning, probed per drive object; SafetyCommissioning is not read on other drive objects. A selection without eligible row refuses with UnsupportedCapability unless emptyAcknowledged: true. The preview never calls UpdateCheckSums().",
+          "Identity, hardware type identifier, service availability and a SHA-256 of all parameter values of every target are part of the change fingerprint. Apply creates the checkpoint first, calls UpdateCheckSums() once per eligible row and stops at the first false or exception (SafetyChecksumNotRecalculated, recovery with change_restore); it compares every parameter of every drive object of the touched containers before and after and fails (MutationVerificationFailed) when anything other than the checksum state changed or a read was incomplete. compile=false is required: Startdrive drives have no compiler and a project compile would compile the safety program.",
+          "The checksum parameter set is pinned by the parameter texts of G220, S210 and S200, not by an observed change: on the catalog drives (no configured safety functions) the call returned true and changed nothing. Siemens documents the call as 'for all 3rd Gen Drives'; whether one call also recalculates other drives of the project is not documented, and the change compares only the touched containers.",
+          "Recalculation only: it configures, commissions, accepts and validates no safety function, writes no parameter, compiles no PLC or safety program and downloads nothing. A recalculated checksum is not a validated safety function. Offline project only."
+        ]
+      },
+      "qualification": {
+        "status": "verified",
+        "evidenceIds": [
+          "local.drives.safety-checksum.20261208"
+        ]
+      },
+      "availability": {
+        "status": "conditional",
+        "reasons": [
+          "Requires SINAMICS Startdrive V21 Openness, an offline project, a Host started with --enable-safety-changes and a third-generation drive object (FunctionInUse exposed) whose DriveFunctionInterface exposes SafetyCommissioning: natively G220, S210, S200 and the S220 control unit; G120C PN and S120 Integrated refuse."
+        ]
+      },
+      "prerequisites": [
+        "TIA V21 and authorized Windows user for native operations",
+        "SINAMICS Startdrive V21 installed with its Openness assembly",
+        "Host launched with --enable-safety-changes",
+        "A verified recovery checkpoint; compile=false"
+      ],
+      "acceptanceCriteria": [
+        "AC-identity",
+        "AC-preserve",
+        "AC-preview",
+        "AC-native",
+        "AC-recovery",
+        "AC-evidence"
+      ]
+    },
+    {
       "featureId": "change.drive_telegram_set",
       "domain": "drives",
       "title": "Change, insert or erase one telegram of an offline drive object",
@@ -28983,6 +29706,97 @@
       "acceptanceCriteria": [
         "AC-identity",
         "AC-completeness",
+        "AC-evidence"
+      ]
+    },
+    {
+      "featureId": "drive_parameter_import_preview",
+      "domain": "drives",
+      "title": "Preview a drive parameter export as drive_parameter_set rows",
+      "mcpTools": [
+        "drive_parameter_import_preview"
+      ],
+      "changeKind": null,
+      "api": {
+        "status": "available",
+        "reasons": [
+          "Host-side parsing of a committed artifact upload; no native API is needed to parse. The optional target pre-check reads the selected drive object through drive_observe (V21 Startdrive Openness DriveObject.Parameters), and the hand-off writes only through change.drive_parameter_set."
+        ]
+      },
+      "implementation": {
+        "status": "partial",
+        "limitations": [
+          "Read-only: it never writes, and the upload store already retains the original with its SHA-256. Parsing is not validation: without a target nothing is claimed about the values, and the hand-off is a skeleton without hardwarePath, handle or expected values.",
+          "The target pre-check covers one page (maxItems) of rows: exact name present, drive_observe's offline write candidate (p parameter of Parameters, scalar, not a protected number), conversion of the file text to the observed CLR type, declared limits and an unchanged current value. Only rows that pass enter the complete hand-off, with the observed value as expected; change_prepare rechecks every row natively.",
+          "File metadata (DeviceType, FirmwareVersion) is compared with the target's order number and firmware as warnings only, never as identity.",
+          "Bit rows (p1234.5) are imported but Startdrive lists no separate bit parameters, so the pre-check reports them notFound; BICO text is skipped because drive_parameter_set writes scalar values only."
+        ]
+      },
+      "qualification": {
+        "status": "verified",
+        "evidenceIds": [
+          "local.drives.import.20261208"
+        ]
+      },
+      "availability": {
+        "status": "conditional",
+        "reasons": [
+          "Requires a committed artifact upload; the target pre-check additionally requires Startdrive V21 Openness and the open project with the drive."
+        ]
+      },
+      "prerequisites": [
+        "Compatible .NET Host and bounded writable artifact storage",
+        "TIA V21 and authorized Windows user for native operations",
+        "SINAMICS Startdrive V21 installed with its Openness assembly"
+      ],
+      "acceptanceCriteria": [
+        "AC-identity",
+        "AC-completeness",
+        "AC-preview",
+        "AC-evidence"
+      ]
+    },
+    {
+      "featureId": "drive.parameter_import",
+      "domain": "drives",
+      "title": "Import TIA Compare Drives CSV, user-defined list JSON/ZIP and SCOUT/STARTER CSV parameter exports",
+      "mcpTools": [
+        "drive_parameter_import_preview"
+      ],
+      "changeKind": null,
+      "api": {
+        "status": "available",
+        "reasons": [
+          "Pure file parsing on the Host; no native API. The formats are the column shapes the Siemens Mass Operation Tool V2.1 reader accepts (docs/guides/drives.md#importing-parameter-exports-drive_parameter_import_preview)."
+        ]
+      },
+      "implementation": {
+        "status": "partial",
+        "limitations": [
+          "Compare Drives CSV: English Number and Parameter text headers, Value (<drive>) / Reference value (<drive>) columns with Unit (<drive>) / Reference unit (<drive>); a numeric Number is a p parameter. User-defined list: the JSON export or a ZIP whose only entry is UserDefinedList.json; names rebuilt as p<Number>[<Index>].<Bit>. STARTER/SCOUT: optional CF_EXP_DRVGRID_SYMBOL marker, Parameter/Parametertext, Offlinewert/Offline value <drive> and Einheit/Unit columns, trailing-H hex normalized. STARTER/SCOUT XML is not accepted.",
+          "UTF-8 (with or without BOM) and UTF-16 with BOM; invalid UTF-8 is read as code page 1252. ';', ',' or tab separators, quoted fields, CRLF/LF/CR. A decimal comma becomes a point; grouping separators are not interpreted. 8 MiB per file (also per expanded ZIP entry) and 100,000 data rows (truncated is reported).",
+          "Every row that is not imported has a skip category (readOnlyParameter, emptyValue, outsideSelectedAxis, headerRow, unrecognizedName, bicoReference, duplicate, duplicateConflict, malformedRow, rootRow); conflicting duplicates import neither value.",
+          "Compatibility with genuine TIA Portal and STARTER/SCOUT exports is not qualified: the golden and native files are synthetic, written for this repository from the documented column rules."
+        ]
+      },
+      "qualification": {
+        "status": "unverified",
+        "evidenceIds": []
+      },
+      "availability": {
+        "status": "conditional",
+        "reasons": [
+          "Requires an uploaded export file; no native product is invoked to parse it."
+        ]
+      },
+      "prerequisites": [
+        "Compatible .NET Host and bounded writable artifact storage",
+        "A drive parameter export uploaded with artifact_upload_*"
+      ],
+      "acceptanceCriteria": [
+        "AC-identity",
+        "AC-completeness",
+        "AC-preview",
         "AC-evidence"
       ]
     },
@@ -30263,7 +31077,7 @@
     {
       "featureId": "change.hmi_classic_import",
       "domain": "hmi",
-      "title": "Import a Classic screen or tag table, or set a screen BackColor",
+      "title": "Import a Classic screen or tag table, create a Classic tag table, or set a screen BackColor",
       "mcpTools": [
         "change_prepare",
         "change_apply",
@@ -30273,16 +31087,17 @@
       "api": {
         "status": "available",
         "reasons": [
-          "Installed V21 Classic public API used by the hmi_engineering bodies: Screen.Export and TagTable.Export (ExportOptions.WithDefaults); ScreenComposition (screen folder and screen user folder) and TagTableComposition Import(FileInfo, ImportOptions.Override) and Find(name); the HmiTarget's ICompilable service."
+          "Installed V21 Classic public API used by the hmi_engineering bodies: Screen.Export and TagTable.Export (ExportOptions.WithDefaults); ScreenComposition (screen folder and screen user folder) and TagTableComposition Import(FileInfo, ImportOptions.Override) and Find(name); TagTableComposition Import(FileInfo, ImportOptions.None) for classic_tag_table_create (V21 has no TagTableComposition.Create(name)); the HmiTarget's ICompilable service."
         ]
       },
       "implementation": {
         "status": "partial",
         "limitations": [
-          "payload: the hmi_engineering payload (contracts/hmi-engineering.v1.schema.json) of operation classic_xml_import (target an exact Classic screen or tag table from hmi_inspect; xml the complete supplied or edited native export of that one object) or scalar_property_set (target an exact Classic screen; properties {BackColor: canonical \"R, G, B\"}). Another operation or a Unified target refuses with InvalidRequest; the same payload under kind hmi_engineering stays refused with HmiPreservationUnavailable.",
+          "payload: the hmi_engineering payload (contracts/hmi-engineering.v1.schema.json) of operation classic_xml_import (target an exact Classic screen or tag table from hmi_inspect; xml the complete supplied or edited native export of that one object) scalar_property_set (target an exact Classic screen; properties {BackColor: canonical \"R, G, B\"}) or classic_tag_table_create (target an exact existing Classic tag table; xml the complete export document of one new tag table, created beside the target in its folder). Another operation or a Unified target refuses with InvalidRequest; the same payload under kind hmi_engineering stays refused with HmiPreservationUnavailable.",
           "Prepare captures every Classic HMI of the project (every exposed screen, template, popup, slide-in, global-elements, overview, tag-table, connection, cycle, script and text/graphic-list export). The capture is accepted only with the standing Classic export note (no public alarm composition; dependency closure and export stability unqualified); a capture failure, any other note or a Unified HMI in the project refuses with HmiPreservationUnavailable, and the content hash is the observed-artifacts hash. expectedContentHash must equal it; a StaleRevision refusal returns it. classic_xml_import admits only screens and tag tables (templates, popups, slide-ins, global elements, overview, scripts, lists, cycles and connections refuse with HmiPreservationUnavailable), requires one exported Hmi.* root of the same native type and Name (XmlScopeMismatch) and refuses library-linked screens; BackColor patches the exact exported scalar of the screen's own export.",
           "Apply requires compile=true and save=true. After the checkpoint it compiles the HmiTarget and captures the compiled state (stage hmi_baseline_compiled), then (stage hmi_native_write_started) imports with ImportOptions.Override through the owning composition and re-exports the re-found object: BackColor must read back as the prepared patched document apart from DocumentInfo/Created, an XML import as the supplied document apart from DocumentInfo, export-local object IDs and formatting. Every other export of the compiled capture must stay identical with the same artifact set, only the target's own export may differ, and the HMI's compiler errors and warnings must be unchanged by the write, compared with the compile after the checkpoint by state, text and path (CompileProblemsUnchanged, the hmi_text_list_import rule; Information rows are ignored); then the project is saved. change_restore retrieves the checkpoint into a new directory and requires the pre-change content hash.",
-          "Gate: this kind only, for these two operations; production admits classic-comfort, classic-rt-advanced and classic-basic, the profiles whose native qualification passed (1 and 2 November 2026), in any owned project whose HMIs are all Classic. Every other profile, operation and Classic object type stays behind the closed preservation gate, and hmi_engineering stays closed for every operation. Interrupted applies are a target kind for reconciliation: worker loss before the save releases the unchanged project, a lost save or a Host loss holds the admission for review; nothing is replayed.",
+          "classic_tag_table_create: prepare refuses a document that is not one exported Hmi.Tag.TagTable with a plain Name and at most 4096 uniquely named tags (XmlScopeMismatch) and a table or tag name the HMI already uses, compared ignoring case (HmiNameConflict). Apply checks the names again, imports with ImportOptions.None through the target table's folder composition, re-finds the table by name and requires its re-export to equal the document apart from DocumentInfo, export-local IDs and formatting; the capture leaves graphic lists out as for a tag-table import, and preservation allows exactly one new export, the created table's. Compile, save and change_restore as for classic_xml_import. Native evidence on an owned RT Advanced fixture: docs/verification/classic-station-screen-20261208.md.",
+          "Gate: this kind only; production admits classic_xml_import and scalar_property_set on classic-comfort, classic-rt-advanced and classic-basic, the profiles whose native qualification passed (1 and 2 November 2026), and classic_tag_table_create on classic-rt-advanced only (8 December 2026; classic-comfort and classic-basic only on a qualification Host), in any owned project whose HMIs are all Classic. Every other profile, operation and Classic object type stays behind the closed preservation gate, and hmi_engineering stays closed for every operation. Interrupted applies are a target kind for reconciliation: worker loss before the save releases the unchanged project, a lost save or a Host loss holds the admission for review; nothing is replayed.",
           "Native, 1 November (build 10763a35): the route passed on the desk-configured TP700 Comfort pair (local.hmi.classic-import.route.20261101, 63/63 checks): every refusal before any write; BackColor on both HMIs' Overview_A (identity separation), a no-op and a GridColor import of Overview_B, a no-op import of the start screen and a QualificationTags import adding one internal tag, each with every stage, no compiler problems, the target's independent re-export carrying exactly the intended delta, every other export unchanged, same-key replay and another key refused RecoveryRequired; a stale preview refused; checkpoint restore and a fresh reopen. Worker loss at the checkpoint, during the baseline compile, the native write and the compile and after the save, and Host loss at the checkpoint, the write and the save, reconciled without replay (local.hmi.classic-import.interruption.20261101, 8/8).",
           "Qualified on one desk-configured TP700 Comfort fixture (start screen set in the editor). Import(Override) of the start screen kept it natively, but the start-screen setting has no public getter, so the compile rule is its only guard. Other Classic devices, object types, customer projects, runtime and visual behavior are not covered.",
           "Lifecycle, 1 November (build 2431ccf9): on the same TP700 Comfort pair both compiles of every apply named only the target HmiTarget, both Host lifetimes ended normally (Host and worker exit 0, owned TIA process exited) and a new TIA process then reopened the saved project read-write at once (local.hmi.lifecycle.20261101, 72/72).",
@@ -30692,6 +31507,7 @@
         "status": "implemented",
         "limitations": [
           "Classic RT Advanced regular screens only. Does not qualify runtime appearance, PLC behavior, shared resources or other HMIs. Native compile and exact readback remain required.",
+          "station (8 December 2026): a device view from a layout spec, panels of rows cloned from captured prototypes (rectangle, header button, text fields, output IO field, line, LED faceplate instance, range-animated indicator) and bound to leaf members of one captured structured HMI tag; member paths must resolve in the captured tag export, a root that is not a plain identifier is quoted, FieldLength follows the FormatPattern, lines set their end points together, rich text is written unformatted in one culture. Bounded to 16 panels, 32 rows per panel and 512 items; layout findings are advisory. Compose saves its XML unformatted. LED cells are covered by offline tests only.",
           "4 November area bundle, typed composition, approximate preview and diagnostic-baseline changes are covered by synthetic/Host tests; no new native, runtime or speed qualification is claimed. Full regular-screen verification boundaries remain."
         ]
       },
@@ -30749,6 +31565,50 @@
         "status": "conditional",
         "reasons": [
           "Needs a hashed hmi_classic_screen_capture receipt with all tag tables; the retained artifact files stay local."
+        ]
+      },
+      "prerequisites": [
+        "Installed TIA V21 Openness; optional matching WinCC family module for native reads",
+        "Exact accessible project/device/runtime profile, license and protection state"
+      ],
+      "acceptanceCriteria": [
+        "AC-identity",
+        "AC-completeness",
+        "AC-evidence"
+      ]
+    },
+    {
+      "featureId": "hmi_classic_tag_tables",
+      "domain": "hmi",
+      "title": "Read named Classic HMI tag tables from their native exports",
+      "mcpTools": [
+        "hmi_classic_tag_tables"
+      ],
+      "changeKind": null,
+      "api": {
+        "status": "available",
+        "reasons": [
+          "Public Siemens.Engineering.Hmi.Tag.TagTable.Export of the installed V21 Siemens.Engineering.WinCC. The public Classic Tag exposes only Name and Parent (Openness gap G-011), so connection, PLC tag, data type, acquisition and members are read from that export."
+        ]
+      },
+      "implementation": {
+        "status": "partial",
+        "limitations": [
+          "Read-only: one exact Classic HMI (hmi_inspect identity) and 1..64 tag tables by exact native name (tableNames) or name prefix (tablePrefix). Table names are read and an unknown name or empty prefix match is refused (ObjectNotFound, with the available names) before the first export. A name held by tables in several folders selects each of them.",
+          "Exports only the selected tables: no screens, templates, pop-ups or other HMI content, no exclusive access, compile, save or project change. Each export is retained and hashed like the tag evidence of hmi_classic_screen_capture (sha256 and the timestamp-normalized contentSha256); tagCoverage lists the read tables and never counts as all tables, so hmi_classic_tag_references keeps requiring a capture with every table.",
+          "Per tag: name, connection, plcTag, dataType, hmiDataType, acquisitionCycle, acquisitionMode, accessMode and a nonempty logicalAddress as exported, and every structure/array member path flattened as the existing tag-reference checks spell it. Members have no data type in the native export (link list absent, natively checked 8 December 2026). Members are never cut: more than 32 levels or one million members per call refuse with TraversalLimit.",
+          "The inline answer is bounded by maxBytes (4096..1048576, default 49152): table headers always, then whole rows, then rows without members (membersOmitted), with truncated set; tagNames keeps only those root tags and lists the missing ones. detailArtifact (tag-tables.json) holds every row.",
+          "Classic HMIs of any profile are accepted; the native check of 8 December 2026 covered Classic RT Advanced only."
+        ]
+      },
+      "qualification": {
+        "status": "unverified",
+        "evidenceIds": []
+      },
+      "availability": {
+        "status": "conditional",
+        "reasons": [
+          "Needs an open project with the exact Classic HMI and the matching WinCC module; the exports stay local under the Host's hmi artifacts folder."
         ]
       },
       "prerequisites": [
@@ -30888,6 +31748,281 @@
       "prerequisites": [
         "TIA V21 and authorized Windows user for native operations",
         "An open project with the selected hardware"
+      ],
+      "acceptanceCriteria": [
+        "AC-identity",
+        "AC-completeness",
+        "AC-evidence"
+      ]
+    },
+    {
+      "featureId": "openness_installations",
+      "domain": "catalog",
+      "title": "List the installed TIA Openness APIs and check the Host's API directory",
+      "mcpTools": [
+        "openness_installations"
+      ],
+      "changeKind": null,
+      "api": {
+        "status": "available",
+        "reasons": [
+          "Host-only: reads HKLM\\SOFTWARE\\Siemens\\Automation\\Openness (64- and 32-bit registry views), the file and assembly versions of the Siemens.Engineering*.dll in each registered directory (System.Reflection.AssemblyName.GetAssemblyName, no load) and running Siemens.Automation.Portal processes; no Openness call, no Siemens assembly loaded, no TIA started or attached."
+        ]
+      },
+      "implementation": {
+        "status": "partial",
+        "limitations": [
+          "Rows per registered Openness version and PublicAPI version: the TIA version key, API and engineering versions, framework folder (modular V21+ layout <version>\\PublicAPI\\<api>\\net48), family (modular when the registry names Siemens.Engineering.Base, monolith when it names Siemens.Engineering), the registry views carrying the row, the directory's assemblies with file and assembly versions and public key token, whether the compile references are complete, and compatibilityApi when an older API is registered under a newer TIA (V20 registers PublicAPI 17..20).",
+          "hostConfiguration checks the Host's own --tia-version, --api-dir (or the default the worker would resolve: Registry64 key, else the setup default) and worker path: directory exists, expected family sentinel present, assembly versions agree, the worker's runtime references are present. An invalid configuration gives a reasonCode (ApiDirectoryMissing, ApiDirectoryUnreadable, SentinelMissing, FamilyMismatch, AssemblyUnreadable, AssemblyVersionMismatch, ApiDirectoryIncomplete) and suggestedApiDirectories of the same TIA major, compatibility APIs excluded. host_build_identity reports the same check as opennessConfiguration.",
+          "Running TIA processes are listed with installation root, mode withUserInterface or unknown (a TIA started without user interface is not distinguishable from a hidden window) and the matching registered installations; the process list needs no worker and attaches nothing.",
+          "Only Openness keys are read; the AllowList/Whitelist subtrees and every other registry value are not read or reported. Registry values unrelated to the API (for example paths of other products) are not returned.",
+          "Qualified Host-only on 8 December 2026 on one workstation with TIA V20 (PublicAPI 17..20) and V21 Update 3 by local.hostonly.openness-installations.20261208: rows, views, families, directories and assembly versions equal independent registry and PowerShell reads; the missing, FamilyMismatch and --tia-version 19 configurations; running Portals; no Siemens module loaded in the Host (docs/verification/openness-installations-20261208.md). withUserInterface was not observed."
+        ]
+      },
+      "qualification": {
+        "status": "verified",
+        "evidenceIds": [
+          "local.hostonly.openness-installations.20261208"
+        ]
+      },
+      "availability": {
+        "status": "conditional",
+        "reasons": [
+          "Windows only; on other platforms the report lists no installations and a warning."
+        ]
+      },
+      "prerequisites": [
+        "Compatible .NET host runtime; native workers are not required."
+      ],
+      "acceptanceCriteria": [
+        "AC-identity",
+        "AC-completeness",
+        "AC-evidence"
+      ]
+    },
+    {
+      "featureId": "object_schema",
+      "domain": "inspection",
+      "title": "Read the Openness schema (attributes, compositions, services, actions) of one resolved object",
+      "mcpTools": [
+        "object_schema"
+      ],
+      "changeKind": null,
+      "api": {
+        "status": "available",
+        "reasons": [
+          "V21 Siemens.Engineering.Base: IEngineeringObject.GetAttributeInfos(), GetCompositionInfos(), GetInvocationInfos(), GetCreationInfos(Type) and GetAttribute(String); IEngineeringServiceProvider.GetServiceInfos(); IEngineeringComposition for childPath steps and counts."
+        ]
+      },
+      "implementation": {
+        "status": "partial",
+        "limitations": [
+          "Targets resolve as object_resolve does (project, plc, block, type, tagTable, hardware, technology, softwareUnit, safetyUnit; HMI kinds refused), then an optional childPath of up to 8 {composition, index|name} steps through compositions the object lists.",
+          "Returns attribute rows (name, access, readable, writable, createRelevance, supported types, enum names, sensitive), composition rows (name, type, optional count with includeCompositionCounts, 10000 items scanned at most), service infos (type names only; services are never requested), invocation rows with parameters (never invoked) and with includeCreation the creation infos of each composition (never created).",
+          "Values are read only with includeValues and valuesFor (1..64 exact names): primitives, strings (4096 characters), enums, dates, Guid and Version; other types are displayOnly; names matching password, credential, private key, secret or token are excluded. Rows are paged (maxRows 1..2000, default 500) with an os1 cursor bound to a schema fingerprint; a changed schema refuses the cursor.",
+          "Never calls SetAttribute, Invoke, Create, Delete, GetService, export, compile or save; projectModifiedBefore/After are reported.",
+          "Natively qualified on 8 December 2026 by local.object_schema.native.20261208 (docs/verification/object-schema-20261208.md): the Main block, the CPU device item and a child item, a virtual axis and a G120C drive item in one owned saved scratch project; paging, cursor refusals, values only for valuesFor and an unmodified project after every read. A device item's GetServiceInfos lists the services of its class (a CPU item lists the drive services), so services are candidates, not proof that GetService returns one."
+        ]
+      },
+      "qualification": {
+        "status": "verified",
+        "evidenceIds": [
+          "local.object_schema.native.20261208"
+        ]
+      },
+      "availability": {
+        "status": "conditional",
+        "reasons": [
+          "Requires an attached V21 project; what an object lists depends on the object and the installed products."
+        ]
+      },
+      "prerequisites": [
+        "TIA V21 and authorized Windows user for native operations",
+        "An open project with the selected object"
+      ],
+      "acceptanceCriteria": [
+        "AC-identity",
+        "AC-completeness",
+        "AC-evidence"
+      ]
+    },
+    {
+      "featureId": "object_service_probe",
+      "domain": "inspection",
+      "title": "Read the schema of one allowlisted Openness service of a resolved object",
+      "mcpTools": [
+        "object_service_probe"
+      ],
+      "changeKind": null,
+      "api": {
+        "status": "available",
+        "reasons": [
+          "V21 Siemens.Engineering.Base: IEngineeringServiceProvider.GetServiceInfos() and GetService<T>() for one public service type; the service object's metadata as object_schema reads it."
+        ]
+      },
+      "implementation": {
+        "status": "partial",
+        "limitations": [
+          "Requests a service only when the target's GetServiceInfos reports that type and it is on the static allowlist of services whose request reads (ServiceNotReported, ServiceNotAllowlisted otherwise): SoftwareContainer, NetworkInterface, DriveObjectContainer, AxisHardwareConnectionProvider and OutputCamMeasuringInputContainer.",
+          "serviceChildPath walks compositions of the service object (for example DriveObjects of a DriveObjectContainer) with the object_schema rules; the result has the object_schema shape and bounds.",
+          "Never calls SetAttribute, Invoke, Create or Delete; projectModifiedBefore/After are reported.",
+          "Natively qualified on 8 December 2026 by local.object_schema.native.20261208 (docs/verification/object-schema-20261208.md): SoftwareContainer of a CPU item, AxisHardwareConnectionProvider and OutputCamMeasuringInputContainer of a virtual axis, DriveObjectContainer of a G120C PN item with serviceChildPath DriveObjects[0] to its DriveObject; ServiceUnavailable for DriveObjectContainer, which the CPU item reports but does not provide, ServiceNotReported and ServiceNotAllowlisted."
+        ]
+      },
+      "qualification": {
+        "status": "verified",
+        "evidenceIds": [
+          "local.object_schema.native.20261208"
+        ]
+      },
+      "availability": {
+        "status": "conditional",
+        "reasons": [
+          "Requires an attached V21 project; drive services need SINAMICS Startdrive V21."
+        ]
+      },
+      "prerequisites": [
+        "TIA V21 and authorized Windows user for native operations",
+        "An open project with the selected object"
+      ],
+      "acceptanceCriteria": [
+        "AC-identity",
+        "AC-completeness",
+        "AC-evidence"
+      ]
+    },
+    {
+      "featureId": "valid_types",
+      "domain": "inspection",
+      "title": "List the type names an object accepts for GetService, a composition's Create or a generic method",
+      "mcpTools": [
+        "valid_types"
+      ],
+      "changeKind": null,
+      "api": {
+        "status": "available",
+        "reasons": [
+          "V21 Siemens.Engineering.Base: GetServiceInfos(), GetCreationInfos(Type) of a listed composition, and reflection over the public Siemens.Engineering* assemblies of the worker's API directory for generic method constraints."
+        ]
+      },
+      "implementation": {
+        "status": "partial",
+        "limitations": [
+          "context service lists the types GetServiceInfos reports; creation lists each EngineeringCreationInfo type and parameters of one composition the object lists; generic lists the exported public types satisfying a generic parameter's constraints of a public generic method of the object's type (methodSignature disambiguates overloads), optionally with subtypes.",
+          "Metadata only: nothing is requested, created or invoked. Rows are paged (maxRows 1..2000, offset).",
+          "Natively qualified on 8 December 2026 by local.object_schema.native.20261208 (docs/verification/object-schema-20261208.md): service (equal to object_schema services), creation (DeviceItems of a CPU item: no creatable type listed) and generic (GetService<T> of HardwareObject: 121 IEngineeringService types, paged by offset), MethodNotFound."
+        ]
+      },
+      "qualification": {
+        "status": "verified",
+        "evidenceIds": [
+          "local.object_schema.native.20261208"
+        ]
+      },
+      "availability": {
+        "status": "conditional",
+        "reasons": [
+          "Requires an attached V21 project."
+        ]
+      },
+      "prerequisites": [
+        "TIA V21 and authorized Windows user for native operations",
+        "An open project with the selected object"
+      ],
+      "acceptanceCriteria": [
+        "AC-identity",
+        "AC-completeness",
+        "AC-evidence"
+      ]
+    },
+    {
+      "featureId": "library_compare_sweep",
+      "domain": "libraries",
+      "title": "Sweep one reference library across unopened project and library files with a retained comparison report",
+      "mcpTools": [
+        "library_compare_sweep"
+      ],
+      "changeKind": null,
+      "api": {
+        "status": "available",
+        "reasons": [
+          "V21 Siemens.Engineering.Base: ProjectComposition.Open(FileInfo, UmacDelegate, ProjectOpenMode.Primary) on an owned working copy, GlobalLibraryComposition.Open(FileInfo, OpenMode.ReadOnly) and Retrieve(FileInfo, DirectoryInfo, OpenMode.ReadOnly), Project.Close and UserGlobalLibrary.Close; GlobalLibrary/ProjectLibrary.CompareToLibrary(ISoftwareCompareTarget) as library_compare; LibraryType.Versions, LibraryTypeVersion.IsDefault, State, VersionNumber and Dependencies; MasterCopy.ContentDescriptions (ContentName, ContentType) and CreationDate. No new Siemens API beyond library_compare and library_query."
+        ]
+      },
+      "implementation": {
+        "status": "partial",
+        "limitations": [
+          "Natively qualified on owned scratch projects and libraries (local.library.compare-sweep.20261208): ten inputs (three projects, a library, its archive, the reference's saved copy and four failing files) with type, outdated-dependency and master-copy rows as the fixture predicts, compare rows equal to a direct library_compare on every compared pair, unchanged source content hashes, and a primary project already open read in place.",
+          "One call compares a registered reference library (referenceLibraryId from library_open or library_list) against up to maxInputs (default 100, at most 500) files: explicit absolute inputs and/or every TIA project, library, archive or session file of a folder (pattern, recursive by default), de-duplicated. More resolved inputs than maxInputs refuse the run (SweepLimitExceeded) before anything is opened.",
+          "Runs only in a worker-owned TIA (tia_start); the reference must be registered first. The original files are never opened: an .ap21 project's saved folder is copied into an owned working copy that is opened as the primary project, because V21 refuses CompareToLibrary in a secondary (read-only) project in both directions ('The operation is not permitted in a read-only context', 9 December 2026); an .al21 is copied and opened read-only, a .zal21 retrieved read-only from an owned snapshot; each is compared, closed without saving and its copy deleted. A project input therefore needs no primary project open in that Portal (else PrimaryProjectOpen; library inputs still compare); a primary project already open there is read in place and left open. Nothing is saved, compiled or upgraded; the saved files of each input are observed before and after (sourceState).",
+          "Per-input failures are rows and the sweep continues: V14..V20 inputs (UpgradeRequired), newer versions (UnsupportedVersion), multiuser .als and project archives (UnsupportedInput), missing files (InputNotFound) before any native call; TIA refusals (InputOpenFailed, ProjectLocked, PrimaryProjectOpen, UmacCredentialRequired, InputCompareFailed) with the native message. A lost or timed-out worker call stops the sweep (outcomeUnknown, the rest notRun); maxSeconds (default 3600) is checked before each input. A stopped or truncated run is never reported complete.",
+          "Rows per input: the native comparison rows exactly as library_compare (left = reference, right = input) with their name path; type pairs by type GUID with default and latest versions and versionStatus (equal, sameVersionDifferentGuid, referenceNewer, inputNewer, noDefault, missingInInput, missingInReference); for every version of every input type each required dependency version against the default in the input and in the reference (current, outdated, aheadOfDefault, differentVersionGuid, noDefault, missingInReference); master copies paired by path with their content descriptions and creation dates (content itself is not compared).",
+          "rowBudget (default 10000, at most 50000) bounds the native rows and the metadata entries per input; truncation is explicit per input and makes the run incomplete. The direct result carries summaries and counts only; every row is in the retained report artifacts/library-sweeps/<reportId>/report.json (report=csv adds report.csv) with sha256 and bytes, paged by the same tool with reportId, section, inputIndex, rowOffset and maxRows (checked against the recorded digest; never re-opens an input)."
+        ]
+      },
+      "qualification": {
+        "status": "verified",
+        "evidenceIds": [
+          "local.library.compare-sweep.20261208"
+        ]
+      },
+      "availability": {
+        "status": "conditional",
+        "reasons": [
+          "Requires a worker-owned TIA V21 instance and a registered reference library; UMAC-protected projects are not opened."
+        ]
+      },
+      "prerequisites": [
+        "TIA V21 and an authorized Windows user for native operations",
+        "tia_start with no project open, then library_open of the reference library"
+      ],
+      "acceptanceCriteria": [
+        "AC-identity",
+        "AC-completeness",
+        "AC-evidence"
+      ]
+    },
+    {
+      "featureId": "project_estate_inventory",
+      "domain": "inspection",
+      "title": "Inventory devices, drives and network identity across unopened project files with a retained report",
+      "mcpTools": [
+        "project_estate_inventory"
+      ],
+      "changeKind": null,
+      "api": {
+        "status": "available",
+        "reasons": [
+          "V21 Siemens.Engineering.Base: ProjectComposition.Open(FileInfo, UmacDelegate, ProjectOpenMode.Secondary) on the original (ProjectOpenMode.Primary on an owned working copy) and Retrieve(FileInfo, DirectoryInfo, UmacDelegate, ProjectOpenMode) for archives, Project.Close, Project.UsedProducts, TiaPortal.GetProcesses()/TiaPortalProcess.InstalledSoftware; Device/DeviceItem traversal and attributes as device_inventory (OrderNumber, FirmwareVersion, TypeIdentifier); NetworkInterface (InterfaceType, InterfaceOperatingMode, IoConnectors, IoControllers, Nodes) and Node attributes Address and PnDeviceName; Startdrive DriveObjectContainer discovery and drive object numbers as drive_inventory. No new Siemens API beyond device_inventory, drive_inventory and project_properties."
+        ]
+      },
+      "implementation": {
+        "status": "partial",
+        "limitations": [
+          "Natively qualified on owned scratch projects (local.project.estate-inventory.20261208): a CPU with a networked G120C PN, a CPU with a G220 and an S210, a CPU alone, an archive and four failing files in one call; rows equal device_inventory and drive_observe on the projects opened directly, commissioning interfaces excluded, read-only and working-copy opens giving equal rows, and unchanged source content hashes.",
+          "One call inventories up to maxProjects (default 50, at most 500) project files: explicit absolute projects and/or the files of a folder whose extension is on an explicit allowlist (default .ap21; recursive false by default), de-duplicated. More resolved projects than maxProjects refuse the run (SweepLimitExceeded) before anything is opened.",
+          "Runs only in a worker-owned TIA (tia_start) with no project open (else ProjectIsolationRequired). By default (openMode originalReadOnly) each .ap21 project is opened read-only with ProjectOpenMode.Secondary, which V21 reads in full and leaves byte-identical; openMode workingCopy copies the saved folder into an owned working copy opened primary instead; a .zap21 archive is retrieved into an owned folder. Each is read, closed without saving and any copy deleted. Nothing is saved, compiled or upgraded; the saved files of each project are observed before and after (sourceState). UMAC logins are never answered: a protected project fails with UmacCredentialRequired.",
+          "Per-project failures are rows and the run continues (continueOnError, default true): V14..V20 files (UpgradeRequired), newer versions (UnsupportedVersion), multiuser .als and other files (UnsupportedInput), missing files (InputNotFound) before any native call; TIA refusals (InputOpenFailed, ProjectLocked, UmacCredentialRequired, InputReadFailed) with the native message. A lost Portal or worker or a timed-out project (projectTimeoutSeconds, default 900) stops the run (outcomeUnknown, the rest notRun); maxSeconds (default 3600) is checked before each project. A stopped or truncated run is never reported complete.",
+          "Rows per project: devices (head item: CPU, else head module, else first item with an order number; order number, firmware, type identifier, item and drive counts, IP and PROFINET device names), drives (Startdrive drive hosts that list their own drive objects, with head module, order number and firmware from the nearest native attribute or else from the device's head module (identityFrom), type identifier, drive object numbers and ids, component items such as a G220 motor, network identity per interface) and interfaces (one per node: role profinetIo, ethernetNoIo, profibus..., IP, PROFINET device name, subnet). Firmware and order number are native or, when no native attribute exists, explicitly firmwareInferred/orderNumberInferred from the catalog type identifier (firmwareProvenance). A drive's commissioning interface is classified, not named: an Ethernet interface without IO operating mode, IO connector or IO controller on a device that hosts a drive is excluded from the drive's network identity and listed under excludedInterfaces.",
+          "maxItemsPerProject (default 5000, 100..50000) bounds the traversed device items per project; truncation is explicit and makes the run incomplete. The direct result carries project summaries and an aggregate (failed and not-run projects, file versions, used products, counts by type and firmware); every row is in the retained report artifacts/estate-inventories/<reportId>/report.json (format csv adds report.csv) with sha256 and bytes, paged by the same tool with reportId, section, projectIndex, rowOffset and maxRows (checked against the recorded digest; never re-opens a project)."
+        ]
+      },
+      "qualification": {
+        "status": "verified",
+        "evidenceIds": [
+          "local.project.estate-inventory.20261208"
+        ]
+      },
+      "availability": {
+        "status": "conditional",
+        "reasons": [
+          "Requires a worker-owned TIA V21 instance with no project open; drive rows require SINAMICS Startdrive V21; UMAC-protected projects are not opened."
+        ]
+      },
+      "prerequisites": [
+        "TIA V21 and an authorized Windows user for native operations",
+        "tia_start with no project open",
+        "SINAMICS Startdrive V21 for drive rows"
       ],
       "acceptanceCriteria": [
         "AC-identity",

@@ -91,7 +91,8 @@ Every Host option, its default and range are listed under
 
 For a portable Windows package, run `./scripts/Package.ps1 -Offline`. This builds
 only the Host and portable libraries, creates a ZIP with hashes and dependency
-notices, and writes an external MCP configuration beside the bundle. The portable
+notices, and writes an external MCP configuration beside the bundle, all under
+`artifacts/releases` unless `-OutputRoot` names another folder. The portable
 binary always disables native workers, including direct launches. It requires the
 .NET 10 ASP.NET Core shared runtime; Git is separately installed and optional.
 See [portable deployment and validation](docs/guides/deployment.md#portable-package-without-siemens)
