@@ -4,7 +4,7 @@
   "frozenFrom": {
     "catalog": "contracts/feature-catalog.v1.json",
     "catalogVersion": "0.5.5",
-    "catalogSha256": "51bac8467ca0c47c0e3e16e498f468fc40d2bfe4709b3d05e066160323425a9c",
+    "catalogSha256": "5172146c7176ada282da0e0c3f580f76a70cec56c5744d0d8dfc1871c0231ee2",
     "ledger": "docs/plans/release-obligations-20261015.json",
     "ledgerSha256": "5ad6d7bbf56bafce83a0016aaa5e48d0fda369dce536f7e1d1c7ec696ba1146d"
   },
@@ -12,19 +12,19 @@
     21
   ],
   "summary": {
-    "features": 520,
+    "features": 521,
     "support": {
       "descoped": 1,
       "limited": 360,
       "shipped": 119,
       "unavailable_target": 12,
-      "unqualified": 28
+      "unqualified": 29
     },
     "cells": {
       "blocked": 72,
       "bound": 2172,
       "descoped": 3,
-      "open": 91
+      "open": 97
     },
     "openCellsByOwner": {
       "D06": {
@@ -37,11 +37,15 @@
       },
       "D10": {
         "role": "Drives",
-        "open": 10
+        "open": 16
       },
       "D12": {
         "role": "Security and web",
         "open": 10
+      },
+      "D13": {
+        "role": "Technology and drives",
+        "open": 6
       },
       "D14": {
         "role": "Safety",
@@ -85,7 +89,7 @@
       },
       "X10": {
         "role": "Hardware and remote IO",
-        "open": 3
+        "open": 9
       },
       "X11": {
         "role": "PLC and typed",
@@ -26215,6 +26219,56 @@
           "evidenceIds": [
             "local.cax_export.20261028"
           ]
+        }
+      ]
+    },
+    {
+      "featureId": "change.drive_copy_with_technology_objects",
+      "domain": "drives",
+      "mcpTools": [
+        "change_prepare",
+        "change_apply",
+        "change_status",
+        "change_restore"
+      ],
+      "changeKind": "drive_copy_with_technology_objects",
+      "support": "unqualified",
+      "owners": [
+        "D10",
+        "D13",
+        "X10"
+      ],
+      "evidenceIds": [],
+      "cells": [
+        {
+          "gate": "AC-identity",
+          "status": "open",
+          "evidenceIds": []
+        },
+        {
+          "gate": "AC-preserve",
+          "status": "open",
+          "evidenceIds": []
+        },
+        {
+          "gate": "AC-preview",
+          "status": "open",
+          "evidenceIds": []
+        },
+        {
+          "gate": "AC-native",
+          "status": "open",
+          "evidenceIds": []
+        },
+        {
+          "gate": "AC-recovery",
+          "status": "open",
+          "evidenceIds": []
+        },
+        {
+          "gate": "AC-evidence",
+          "status": "open",
+          "evidenceIds": []
         }
       ]
     },
