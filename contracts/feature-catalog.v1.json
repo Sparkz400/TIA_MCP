@@ -6227,6 +6227,24 @@
         "G120C PN copies with one G220 copy and one S210 attempt (compile refused in isochronous mode); other families are not exercised.",
         "The device user group and the injected failure exist only in a DeviceCopyQualification worker build; Startdrive drives are listed under notCompiled; offline engineering only."
       ]
+    },
+    {
+      "id": "local.library.compare-sweep.20261208",
+      "status": "passed",
+      "profile": {
+        "tiaVersion": 21,
+        "machine": "DESKTOP-8ANVMF8",
+        "sourceCommit": "b729f98f04f8c1bd216ab34927d64c41da07cd2f",
+        "passedScope": "scripts/qualify_library_compare_sweep.py on Debug builds of commit b729f98f in owned TIA V21 instances: reference global library SweepReference (PLC data types TiaMcpSweepInner 1.0.0 and 1.1.0 default, TiaMcpSweepOuter 1.0.0 requiring Inner 1.0.0, TiaMcpSweepExtra 1.0.0, one block master copy) swept in an empty owned Portal across ten inputs: three owned scratch projects (authoring A with Inner 1.0.0, Outer and Extra; editor E with Inner 1.0.0 and 1.1.0 default; consumer B with Outer, Inner 1.0.0 and a local type), the generation-one library and its archive, the reference's own saved copy, a corrupt .ap21, a .ap20, a .als21 and a missing path. Six compared from owned working copies (projects opened primary from a folder copy, libraries read-only, the archive retrieved read-only), each closed and its copy deleted; four failed per input (InputNotFound, InputOpenFailed with TIA's native message, UpgradeRequired, UnsupportedInput) and the sweep went on; aggregate named every failed input; complete. Type rows (referenceNewer, equal, missingInInput, missingInReference), the outdated dependency Outer 1.0.0 -> Inner 1.0.0 against reference default 1.1.0 in A, B, the library and the archive, and master-copy rows with content descriptions matched the fixture. Retained report.json (43666 bytes) and report.csv (29113 bytes) matched their sha256 and size; rows paged 7 at a time. Content hashes of every swept source folder and the archive were unchanged. Compare rows of every compared input equalled a direct library_compare (left = reference) on the same pair: libraries opened with library_open, B and A and E opened as primary with project_open. With B open as the primary project a second sweep read B in place (alreadyOpen, left open, rows equal to its working-copy rows), failed A with PrimaryProjectOpen and still compared a library."
+      },
+      "artifacts": [
+        "evidence/local.library.compare-sweep.20261208.json"
+      ],
+      "limitations": [
+        "Owned scratch fixtures only: one PLC per project, PLC data types and one block master copy; no UMAC-protected, multiuser or other-Portal-locked project, no library with uninstalled products, no large project.",
+        "V21 refuses CompareToLibrary in a secondary (read-only) project in both directions (observed in attempt 2 and a probe on 9 December), so project inputs are compared from an owned working copy opened primary and need an empty Portal; the time budget, a lost worker and truncation are covered by offline tests only.",
+        "Attempts 1 and 2 failed on fixture authoring and on the secondary-project refusal that led to the working-copy route; attempt 3 lost its owned TIA to an external process kill during fixture authoring; attempt 4 passed."
+      ]
     }
   ],
   "features": [
@@ -31617,6 +31635,7 @@
       "implementation": {
         "status": "partial",
         "limitations": [
+          "Natively qualified on owned scratch projects and libraries (local.library.compare-sweep.20261208): ten inputs (three projects, a library, its archive, the reference's saved copy and four failing files) with type, outdated-dependency and master-copy rows as the fixture predicts, compare rows equal to a direct library_compare on every compared pair, unchanged source content hashes, and a primary project already open read in place.",
           "One call compares a registered reference library (referenceLibraryId from library_open or library_list) against up to maxInputs (default 100, at most 500) files: explicit absolute inputs and/or every TIA project, library, archive or session file of a folder (pattern, recursive by default), de-duplicated. More resolved inputs than maxInputs refuse the run (SweepLimitExceeded) before anything is opened.",
           "Runs only in a worker-owned TIA (tia_start); the reference must be registered first. The original files are never opened: an .ap21 project's saved folder is copied into an owned working copy that is opened as the primary project, because V21 refuses CompareToLibrary in a secondary (read-only) project in both directions ('The operation is not permitted in a read-only context', 9 December 2026); an .al21 is copied and opened read-only, a .zal21 retrieved read-only from an owned snapshot; each is compared, closed without saving and its copy deleted. A project input therefore needs no primary project open in that Portal (else PrimaryProjectOpen; library inputs still compare); a primary project already open there is read in place and left open. Nothing is saved, compiled or upgraded; the saved files of each input are observed before and after (sourceState).",
           "Per-input failures are rows and the sweep continues: V14..V20 inputs (UpgradeRequired), newer versions (UnsupportedVersion), multiuser .als and project archives (UnsupportedInput), missing files (InputNotFound) before any native call; TIA refusals (InputOpenFailed, ProjectLocked, PrimaryProjectOpen, UmacCredentialRequired, InputCompareFailed) with the native message. A lost or timed-out worker call stops the sweep (outcomeUnknown, the rest notRun); maxSeconds (default 3600) is checked before each input. A stopped or truncated run is never reported complete.",
@@ -31625,8 +31644,10 @@
         ]
       },
       "qualification": {
-        "status": "unverified",
-        "evidenceIds": []
+        "status": "verified",
+        "evidenceIds": [
+          "local.library.compare-sweep.20261208"
+        ]
       },
       "availability": {
         "status": "conditional",

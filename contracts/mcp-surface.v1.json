@@ -9521,6 +9521,24 @@
         "type": "object"
       }
     },
+    "library_compare_sweep": {
+      "inputSchema": {
+        "properties": {
+          "request": {
+            "additionalProperties": true,
+            "type": "object"
+          }
+        },
+        "required": [
+          "request"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "readOnlyHint": true
+      }
+    },
     "library_export": {
       "annotations": {
         "destructiveHint": false,

@@ -232,7 +232,7 @@ release. A deprecated tool names the release that deprecated it and its replacem
 | `library_capabilities` | Library capabilities | limited | library | frozen |  |  |
 | `library_close` | Library close | limited | library | frozen |  |  |
 | `library_compare` | Library compare | limited | library | frozen |  |  |
-| `library_compare_sweep` | Sweep one reference library across unopened project and library files with a retained comparison report | unqualified | library | experimental |  |  |
+| `library_compare_sweep` | Sweep one reference library across unopened project and library files with a retained comparison report | limited | library | frozen |  |  |
 | `library_export` | Export exact project library version as native documents | limited | library | frozen |  |  |
 | `library_list` | Library list | limited | library | frozen |  |  |
 | `library_locate` | Locate undefined blocks and PLC data types in libraries | unqualified | library | experimental |  |  |

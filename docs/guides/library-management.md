@@ -201,6 +201,10 @@ without opening any input again:
 `section` is `inputs` (default) or one of the row sections above; a report whose
 bytes no longer match its manifest is refused with `ArtifactChanged`.
 
+Qualified natively on owned scratch projects and libraries, with every compared
+input's rows equal to a direct `library_compare`
+([record](../verification/library-compare-sweep-20261208.md)).
+
 ## Implemented operation groups
 
 | Operation | Change kinds / tools | Important restriction |
