@@ -43,10 +43,10 @@ namespace TiaMcp.Openness.V21
             // An F-block is never changed by a batch: safetyAcknowledged beside items (or inside an item, BatchIndex) refuses here.
             if (Array.IndexOf(SafetyEditRules.Kinds, change.Kind) >= 0) SafetyEditRules.Requested(change.Kind, change.Payload, change.BatchIndex != null);
             // hardware_port_connect handles its own items (a cabling list, PnTopologyRules): the shared batch takes one software scope.
-            // The drive activation kinds (DriveActivationRules) and drive_parameter_connect (BICO rows) preflight their own items
-            // before the first write, so they never take the shared batch.
+            // The drive activation kinds (DriveActivationRules), drive_parameter_connect (BICO rows) and drive_parameter_set (one drive
+            // object per item, DriveParameterSetRules) preflight their own items before the first write, so they never take the shared batch.
             if (change.Kind != "hardware_port_connect" && change.Kind != DriveActivationRules.ActivationKind && change.Kind != DriveActivationRules.FunctionKind
-                && change.Kind != "drive_parameter_connect"
+                && change.Kind != "drive_parameter_connect" && change.Kind != DriveParameterSetRules.Kind
                 && change.Kind != DriveSafetyChecksumRules.Kind // preflights its own items (DriveSafetyChecksumRules)
                 && ChangeBatchRules.IsBatch(change.Kind, change.Payload)) return PrepareChangeBatch(change, project);
             var payload = change.Payload;
@@ -331,9 +331,23 @@ namespace TiaMcp.Openness.V21
                     PrepareVciChange(change, project, preview);
                     break;
                 case "drive_parameter_set":
-                    preview["parameterChanges"] = Startdrive(() => DriveParameterSet(change, project, false));
-                    effects.Add(new JObject { ["hardwarePath"] = payload["hardwarePath"].DeepClone(), [DriveObjectRules.Handle(payload)] = payload[DriveObjectRules.Handle(payload)].DeepClone(), ["action"] = change.Kind });
-                    ((JArray)preview["warnings"]).Add("Startdrive may recalculate dependent parameters. Apply reads the listed parameters back and records every other parameter whose value changed (readbacks role drive-parameter-side-effects). A value outside the parameter's declared limits refuses before anything is written. Offline project only: no online write, download or RAM-to-ROM.");
+                    if (DriveParameterSetRules.IsBatch(payload))
+                    {
+                        // One drive object per item (DriveParameterSetRules): preview.items lists each item's rows.
+                        preview["items"] = Startdrive(() => DriveParameterSet(change, project, false));
+                        foreach (var item in ((JArray)preview["items"]).OfType<JObject>())
+                        {
+                            string handle = DriveObjectRules.Handle(item);
+                            effects.Add(new JObject { ["index"] = item["index"].DeepClone(), ["hardwarePath"] = item["hardwarePath"].DeepClone(), [handle] = item[handle].DeepClone(), ["action"] = change.Kind });
+                        }
+                        ((JArray)preview["warnings"]).Add("All " + ((JArray)preview["items"]).Count + " drive objects share one checkpoint archive, one compile and one save. Every item was checked before anything is written; apply checks every item again before the first write, so one refused item refuses the whole change. A failure after the first write restores the earlier writes (best effort) and leaves the change recovery_required.");
+                    }
+                    else
+                    {
+                        preview["parameterChanges"] = Startdrive(() => DriveParameterSet(change, project, false));
+                        effects.Add(new JObject { ["hardwarePath"] = payload["hardwarePath"].DeepClone(), [DriveObjectRules.Handle(payload)] = payload[DriveObjectRules.Handle(payload)].DeepClone(), ["action"] = change.Kind });
+                    }
+                    ((JArray)preview["warnings"]).Add("Startdrive may recalculate dependent parameters. Apply reads the listed parameters back and records every other parameter whose value changed on each written drive object (readbacks role drive-parameter-side-effects). A value outside the parameter's declared limits refuses before anything is written. Offline project only: no online write, download or RAM-to-ROM.");
                     break;
                 case "drive_parameter_copy":
                     preview["parameterCopy"] = Startdrive(() => DriveParameterCopy(change, project, false));

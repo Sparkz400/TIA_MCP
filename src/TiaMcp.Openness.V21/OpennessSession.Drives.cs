@@ -474,28 +474,46 @@ namespace TiaMcp.Openness.V21
         }
 
         [MethodImpl(MethodImplOptions.NoInlining)]
-        private JObject DriveObjectFingerprint(EngineeringChange change, Project project)
+        private JToken DriveObjectFingerprint(EngineeringChange change, Project project)
         {
+            // A drive_parameter_set batch covers every item's drive object in item order.
+            if (change.Kind == DriveParameterSetRules.Kind && DriveParameterSetRules.IsBatch(change.Payload))
+                return new JArray(DriveParameterSetRules.Items(change.Payload).Select(item => { ChangeDriveObject(project, item.Payload, out var each); return (object)each; }).ToArray());
             ChangeDriveObject(project, change.Payload, out var identity);
             return identity;
         }
 
-        // Prepare (write=false) returns the preview; apply (write=true) rechecks every expected value, writes, then reads back.
-        [MethodImpl(MethodImplOptions.NoInlining)]
-        private JArray DriveParameterSet(EngineeringChange change, Project project, bool write)
+        // One drive object of a drive_parameter_set change, resolved and checked; nothing is written by building it.
+        private sealed class DriveParameterSetPlan
         {
-            var driveObject = ChangeDriveObject(project, change.Payload);
-            var rows = change.Payload["parameters"] as JArray;
-            if (rows == null || rows.Count == 0 || rows.Count > 200) throw new BridgeException("InvalidRequest", "parameters must list 1..200 drive parameters.");
-            var names = new HashSet<string>(StringComparer.Ordinal);
-            var targets = new List<DriveParameter>(); var values = new List<object>(); var befores = new List<object>(); var result = new JArray();
-            foreach (var token in rows)
+            internal DriveParameterSetRules.Item Item;
+            internal DriveObject DriveObject;
+            internal JObject Identity;
+            internal JArray Rows, Preview;
+            internal readonly HashSet<string> Names = new HashSet<string>(StringComparer.Ordinal);
+            internal readonly List<DriveParameter> Targets = new List<DriveParameter>();
+            internal readonly List<object> Values = new List<object>(), Befores = new List<object>();
+            internal Dictionary<string, JToken> SideBefore;
+            internal bool BeforeComplete;
+        }
+
+        // Every check of one item against the project as it is now: handle, exact names, protected numbers, scalar values,
+        // expected values, conversion and declared limits. Apply (write=true) answers a changed value with PreviewStale.
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private DriveParameterSetPlan DriveParameterSetPlanOf(Project project, DriveParameterSetRules.Item item, bool write)
+        {
+            var plan = new DriveParameterSetPlan { Item = item, Preview = new JArray() };
+            plan.DriveObject = ChangeDriveObject(project, item.Payload, out plan.Identity);
+            plan.Rows = item.Payload["parameters"] as JArray;
+            if (plan.Rows == null || plan.Rows.Count == 0 || plan.Rows.Count > DriveParameterSetRules.MaxParameters)
+                throw new BridgeException("InvalidRequest", "parameters must list 1.." + DriveParameterSetRules.MaxParameters + " drive parameters.");
+            foreach (var token in plan.Rows)
             {
                 var row = token as JObject;
                 if (row == null || row.Count != 3 || row["expected"] == null || row["value"] == null) throw new BridgeException("InvalidRequest", "Each parameter needs exactly name, expected and value.");
                 string name = ChangeText(row, "name", 256);
-                if (!names.Add(name)) throw new BridgeException("InvalidRequest", "Duplicate drive parameter: " + name);
-                var parameter = driveObject.Parameters.Find(name);
+                if (!plan.Names.Add(name)) throw new BridgeException("InvalidRequest", "Duplicate drive parameter: " + name);
+                var parameter = plan.DriveObject.Parameters.Find(name);
                 if (parameter == null || !string.Equals(parameter.Name, name, StringComparison.Ordinal)) throw new BridgeException("ParameterNotFound", "No drive parameter has the exact name: " + name);
                 if (DriveParameterProtected(parameter.Number)) throw new BridgeException("SafetyBoundary", "Safety Integrated, commissioning, reset, save and motor identification parameters require dedicated workflows: " + name + "." + DriveWriteRules.DedicatedRoute(parameter.Number));
                 var current = DriveValue(parameter, out object before);
@@ -505,25 +523,75 @@ namespace TiaMcp.Openness.V21
                 var converted = ConvertChangeValue(row["value"], before.GetType());
                 // Every row is checked before the first write, so an out-of-range value cannot leave earlier rows written.
                 DriveWriteRules.RequireWithinLimits(name, converted, DriveLimit(() => parameter.MinValue), DriveLimit(() => parameter.MaxValue));
-                targets.Add(parameter); values.Add(converted); befores.Add(before);
-                result.Add(new JObject { ["name"] = name, ["number"] = parameter.Number, ["arrayIndex"] = parameter.ArrayIndex, ["before"] = current, ["after"] = row["value"].DeepClone() });
+                plan.Targets.Add(parameter); plan.Values.Add(converted); plan.Befores.Add(before);
+                plan.Preview.Add(new JObject { ["name"] = name, ["number"] = parameter.Number, ["arrayIndex"] = parameter.ArrayIndex, ["before"] = current, ["after"] = row["value"].DeepClone() });
             }
-            if (!write) return result;
-            // The whole batch is preflighted before the first setter; a native failure after dispatch restores the earlier writes (best effort)
-            // and still requires checkpoint recovery.
-            var sideBefore = CaptureDriveSnapshot(driveObject, out bool beforeComplete);
-            CompensatingWrites.Apply(Enumerable.Range(0, targets.Count).ToList(), i => targets[i].Value = values[i], i => targets[i].Value = befores[i], i => rows[i].Value<string>("name"));
-            result = new JArray();
-            for (int i = 0; i < targets.Count; i++)
+            return plan;
+        }
+
+        // One item of a batch preview or readback: the item's index, payload handle and resolved driveId, then its rows.
+        private static JObject DriveParameterSetItemRow(DriveParameterSetPlan plan, string rowsName, JToken rows)
+        {
+            string handle = DriveObjectRules.Handle(plan.Item.Payload);
+            return new JObject { ["index"] = plan.Item.Index, ["hardwarePath"] = plan.Item.Payload["hardwarePath"].DeepClone(), [handle] = plan.Item.Payload[handle].DeepClone(),
+                ["driveId"] = plan.Identity["driveId"].DeepClone(), [rowsName] = rows };
+        }
+
+        // Prepare (write=false) returns the preview; apply (write=true) rechecks every expected value, writes, then reads back.
+        // A single payload returns its rows; a batch (payload.items, DriveParameterSetRules) returns one row per item. Every item
+        // is checked before the first write, at prepare and again at apply, so one refused item refuses the whole change.
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private JToken DriveParameterSet(EngineeringChange change, Project project, bool write)
+        {
+            bool batch = DriveParameterSetRules.IsBatch(change.Payload);
+            var plans = new List<DriveParameterSetPlan>();
+            foreach (var item in DriveParameterSetRules.Items(change.Payload))
             {
-                var expected = new JObject { ["kind"] = "scalar", ["type"] = values[i].GetType().FullName, ["text"] = DriveText(values[i]) };
-                var actual = DriveValue(targets[i], out _);
-                if (!JToken.DeepEquals(expected, actual)) throw new BridgeException("MutationVerificationFailed", "Drive parameter readback differs from the request: " + rows[i].Value<string>("name"));
-                result.Add(new JObject { ["name"] = rows[i].Value<string>("name"), ["value"] = actual });
+                if (!batch) { plans.Add(DriveParameterSetPlanOf(project, item, write)); continue; }
+                try { plans.Add(DriveParameterSetPlanOf(project, item, write)); }
+                catch (Exception error) { throw BatchItemFailure(error, item.Index, write ? "The preflight of all items refused the change before any item was written." : "The whole change is refused; nothing was written."); }
             }
-            var sideAfter = CaptureDriveSnapshot(driveObject, out bool afterComplete);
-            change.Readbacks.Add(new JObject { ["role"] = "drive-parameter-side-effects", ["sideEffects"] = DriveWriteRules.SideEffects(sideBefore, sideAfter, names, beforeComplete && afterComplete) });
-            return result;
+            if (batch)
+            {
+                DriveParameterSetRules.RequireDistinctObjects(plans.Select(plan => (plan.Item.Index, DriveParameterSetRules.ObjectKey(plan.Identity))).ToList());
+                for (int i = 0; i < plans.Count; i++)
+                    for (int j = i + 1; j < plans.Count; j++)
+                        if (Equals(plans[i].DriveObject, plans[j].DriveObject))
+                            throw new BridgeException("InvalidRequest", "items[" + plans[i].Item.Index + "] and items[" + plans[j].Item.Index + "] resolve to the same drive object; merge their parameters into one item. Nothing was written.");
+            }
+            if (!write) return batch ? new JArray(plans.Select(plan => (object)DriveParameterSetItemRow(plan, "parameterChanges", plan.Preview)).ToArray()) : (JToken)plans[0].Preview;
+            // Every drive object is read whole before the first write of the batch and again after the last, so a parameter that
+            // Startdrive recalculates on any of them because of any item's write is listed.
+            foreach (var plan in plans) plan.SideBefore = CaptureDriveSnapshot(plan.DriveObject, out plan.BeforeComplete);
+            // One compensating sequence over all rows of all items: a native failure restores every earlier write of the batch (best
+            // effort) and still requires checkpoint recovery.
+            var writes = plans.SelectMany(plan => Enumerable.Range(0, plan.Targets.Count).Select(row => (Plan: plan, Row: row))).ToList();
+            CompensatingWrites.Apply(writes, w => w.Plan.Targets[w.Row].Value = w.Plan.Values[w.Row], w => w.Plan.Targets[w.Row].Value = w.Plan.Befores[w.Row],
+                w => DriveParameterSetRules.RowLabel(w.Plan.Item, w.Plan.Rows[w.Row].Value<string>("name")));
+            var readbacks = new List<JArray>();
+            foreach (var plan in plans)
+            {
+                var result = new JArray();
+                for (int i = 0; i < plan.Targets.Count; i++)
+                {
+                    var expected = new JObject { ["kind"] = "scalar", ["type"] = plan.Values[i].GetType().FullName, ["text"] = DriveText(plan.Values[i]) };
+                    var actual = DriveValue(plan.Targets[i], out _);
+                    if (!JToken.DeepEquals(expected, actual))
+                        throw new BridgeException("MutationVerificationFailed", "Drive parameter readback differs from the request: " + DriveParameterSetRules.RowLabel(plan.Item, plan.Rows[i].Value<string>("name")),
+                            batch ? new JObject { ["index"] = plan.Item.Index } : null);
+                    result.Add(new JObject { ["name"] = plan.Rows[i].Value<string>("name"), ["value"] = actual });
+                }
+                readbacks.Add(result);
+            }
+            var sideEffects = plans.Select(plan =>
+            {
+                var after = CaptureDriveSnapshot(plan.DriveObject, out bool afterComplete);
+                return DriveWriteRules.SideEffects(plan.SideBefore, after, plan.Names, plan.BeforeComplete && afterComplete);
+            }).ToList();
+            change.Readbacks.Add(batch
+                ? new JObject { ["role"] = "drive-parameter-side-effects", ["items"] = new JArray(plans.Select((plan, i) => (object)DriveParameterSetItemRow(plan, "sideEffects", sideEffects[i])).ToArray()) }
+                : new JObject { ["role"] = "drive-parameter-side-effects", ["sideEffects"] = sideEffects[0] });
+            return batch ? new JArray(plans.Select((plan, i) => (object)DriveParameterSetItemRow(plan, "parameters", readbacks[i])).ToArray()) : (JToken)readbacks[0];
         }
 
         // Telegram rows of one drive object exactly as drive_observe reports them; a capture drive_observe would truncate refuses.
@@ -695,11 +763,20 @@ namespace TiaMcp.Openness.V21
         private JArray DriveTelegramFingerprint(EngineeringChange change, Project project) => DriveTelegramRows(ChangeDriveObject(project, change.Payload));
 
         [MethodImpl(MethodImplOptions.NoInlining)]
-        private JObject DriveParameterFingerprint(EngineeringChange change, Project project)
+        private JToken DriveParameterFingerprint(EngineeringChange change, Project project)
         {
-            var driveObject = ChangeDriveObject(project, change.Payload);
+            // A batch covers every item's listed parameters in item order.
+            if (DriveParameterSetRules.IsBatch(change.Payload))
+                return new JArray(DriveParameterSetRules.Items(change.Payload).Select(item => (object)DriveParameterValues(project, item.Payload)).ToArray());
+            return DriveParameterValues(project, change.Payload);
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private JObject DriveParameterValues(Project project, JObject payload)
+        {
+            var driveObject = ChangeDriveObject(project, payload);
             var values = new JObject();
-            foreach (var row in change.Payload["parameters"].OfType<JObject>())
+            foreach (var row in payload["parameters"].OfType<JObject>())
             {
                 string name = row.Value<string>("name");
                 var parameter = driveObject.Parameters.Find(name);
