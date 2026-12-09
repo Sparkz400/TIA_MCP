@@ -5,9 +5,9 @@ simulators you own (see the [README](../README.md)). Counts from catalog `0.5.5`
 
 | | |
 | --- | --- |
-| Feature catalog | `0.5.5` (26 November): 521 features, 479 verified, 42 unverified; 348 MCP tools ([catalog](../contracts/feature-catalog.v1.json)) |
-| Release matrix rows | 119 shipped, 360 limited, 29 unqualified, 12 unavailable on V21, 1 descoped (out of 1.0 scope) |
-| Matrix cells | 2,172 bound, **97 open**, 72 blocked, 3 descoped ([matrix](plans/release-matrix.v1.json)) |
+| Feature catalog | `0.5.5` (26 November): 521 features, 480 verified, 41 unverified; 348 MCP tools ([catalog](../contracts/feature-catalog.v1.json)) |
+| Release matrix rows | 119 shipped, 361 limited, 28 unqualified, 12 unavailable on V21, 1 descoped (out of 1.0 scope) |
+| Matrix cells | 2,178 bound, **91 open**, 72 blocked, 3 descoped ([matrix](plans/release-matrix.v1.json)) |
 | Release obligations | 0 of 44 accepted; the [TODO](TODO.md) was reconciled on 24 November against catalog `0.4.189` ([ledger](plans/release-obligations-20261015.md), [acceptance rules](plans/release-acceptance.md), [earlier review](verification/release-readiness-20261103.md)) |
 
 Release scope: every feasible capability ships before 1.0; missing prerequisites and

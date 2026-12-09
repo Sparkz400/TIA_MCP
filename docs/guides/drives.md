@@ -626,7 +626,11 @@ under one checkpoint and read back as a whole.
   drive firmware, other drive parameters and PLC program blocks are not changed. A routine
   ([routine](routine.md)) can run this kind as one step.
 
-Not natively qualified yet.
+Natively qualified on a CPU 1511T-1 PN with two G120C PN copies: the typed refusals, the copy with
+exact-address readback and a clean compile, and an apply failure restored from its checkpoint
+([record](../verification/drive-technology-copy-20261209.md)). Shared, safety, child-connected
+and know-how protected objects are covered offline only: the G120C main telegram carries no
+encoder, so no object could be connected to two drives.
 
 ## Connect BICO interconnections: `drive_parameter_connect`
 
