@@ -307,8 +307,8 @@
     },
     {
       "path": "contracts/feature-catalog.v1.json",
-      "sha256": "7a81980e51d4eda01b8a591560ddb28558600fecc5431aa44984915ae60c7b34",
-      "bytes": 2144193
+      "sha256": "5113c770b2c3225279c95b2ba6a3b932f52fc1e3a185888018d80db8913c634d",
+      "bytes": 2148115
     },
     {
       "path": "contracts/fixture-manifest.schema.json",
@@ -147052,7 +147052,15 @@
       ],
       "schemaBindings": [],
       "schemaReview": "unresolved",
-      "evidenceRefs": [],
+      "evidenceRefs": [
+        {
+          "id": "local.drives.import.v21.20261209",
+          "profileSha256": "f4deb0e1cb1e1586a3b22173137da911df01036c72bf7b4606569e74e269400d",
+          "artifacts": [
+            "evidence/local.drives.import.v21.20261209.json"
+          ]
+        }
+      ],
       "reviewState": "partial",
       "gaps": [
         "Transitive receiver/overload resolution is not proven; unknown source/schema changes invalidate all feature bindings.",
@@ -147375,6 +147383,13 @@
           "profileSha256": "b67a56df16bd7d875d0bec1727c6de608c662ceb6e7bef1a7d69b89019e4ac92",
           "artifacts": [
             "evidence/local.drives.import.20261209.json"
+          ]
+        },
+        {
+          "id": "local.drives.import.v21.20261209",
+          "profileSha256": "f4deb0e1cb1e1586a3b22173137da911df01036c72bf7b4606569e74e269400d",
+          "artifacts": [
+            "evidence/local.drives.import.v21.20261209.json"
           ]
         }
       ],
@@ -167957,6 +167972,11 @@
       "sha256": "fcaf7fe78b61f859e923c6e6a7c0634449790319b63d15e5a2649cf83924a911"
     },
     {
+      "path": "evidence/local.drives.import.v21.20261209.json",
+      "state": "observed",
+      "sha256": "930ad73a11e82114f943ab291c1314b174188038b87f7f8b5f41b780ff5a4c94"
+    },
+    {
       "path": "evidence/local.drives.index-status.20261101.json",
       "state": "observed",
       "sha256": "c4ffc8df75cfcc4f76fa36e8644072b3248ed54f362f0b6cc6dfcd9ceb391c6d"
@@ -169656,6 +169676,10 @@
     {
       "id": "local.drives.import.20261209",
       "profileSha256": "b67a56df16bd7d875d0bec1727c6de608c662ceb6e7bef1a7d69b89019e4ac92"
+    },
+    {
+      "id": "local.drives.import.v21.20261209",
+      "profileSha256": "f4deb0e1cb1e1586a3b22173137da911df01036c72bf7b4606569e74e269400d"
     },
     {
       "id": "local.drives.index-status.20261101",
