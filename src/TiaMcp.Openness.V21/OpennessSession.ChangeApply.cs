@@ -275,6 +275,9 @@ namespace TiaMcp.Openness.V21
                 case "to_child_create":
                     ApplyTechnologyChildCreate(change);
                     break;
+                case "to_copy":
+                    ApplyTechnologyCopy(change, project);
+                    break;
                 case "drive_parameter_set":
                     change.Readbacks.Add(new JObject { ["role"] = "drive-parameter-readback", ["parameters"] = Startdrive(() => DriveParameterSet(change, project, true)) });
                     break;

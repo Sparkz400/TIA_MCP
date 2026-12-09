@@ -292,6 +292,13 @@ Natively checked on one G120C PN with synthetic exports written for this reposit
 ([record](../verification/drive-parameter-import-20261208.md), `local.drives.import.20261208`): the preview's hand-off
 was prepared and applied unchanged and `drive_observe` read every value back. Compatibility with genuine TIA Portal or
 STARTER/SCOUT exports is not yet qualified; that needs exports supplied by a maintainer.
+## Copy the axis technology object: `to_copy`
+
+The PLC side of an axis copy is the change kind `to_copy`: 1..32 copies of one technology
+object (a speed or positioning axis with its output cams and measuring inputs), each with
+its name and the DB number the preview lists. The copies come without the source's drive
+connection; connect each one to its own drive with `to_connect`
+([copy a technology object](engineering-workflows.md#copy-a-technology-object-to_copy)).
 
 ## Compile warnings per axis
 

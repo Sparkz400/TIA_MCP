@@ -1,0 +1,112 @@
+{
+  "schema": "tia-mcp.evidence-summary.v1",
+  "evidenceId": "local.technology.copy.20261208",
+  "outcome": "passed",
+  "recordedAtUtc": "2026-12-08T23:55:22+00:00",
+  "source": {
+    "commit": "be74ab961d96f844a75bb81418dd8e05aa54521e",
+    "dirty": false
+  },
+  "environment": {
+    "machine": "DESKTOP-8ANVMF8",
+    "os": "Windows-11-10.0.26100-SP0",
+    "tiaVersion": 21
+  },
+  "scope": "scripts/qualify_technology_copy.py on Debug builds of be74ab96 (worktree claude/issue-355-to-copy) in an owned scratch CPU 1511-1 PN V4.1 with a SINAMICS G120C PN (OrderNumber:6SL3210-1KE21-3AF1/4.7.14) on the CPU's IO system, 45/45 steps. New: change kind to_copy (#355). Fixture: virtual TO_PositioningAxis CpAxis 10.0 (Modulo.Length 720) with a TO_OutputCam child, and a real TO_SpeedAxis CpSpeed 10.0 (DB 4) whose actor was connected to the drive's MainTelegram through to_connect. Three copies of CpSpeed (301 and 305 requested, 5 allocated) applied with compile=false: CreateFrom(Rename) from a temporary project-library master copy, renamed, AutoNumber=false and the previewed numbers read back, 24 sampled parameters equal to the source, the actor disconnected (technology_read IsConnected=false, the source still connected), the master copy deleted; change_restore removed them. keepDriveConnection with acknowledgement applied with the copy's actor still connected, then restored. Two copies of CpAxis into a new technology group CpLine (createTargetGroup; 5 allocated, 320 requested) with their output cams numbered 6 and 7, PLC compile (0 errors, 0 warnings) and save, Modulo parameters equal through technology_read. A copy of the output cam inside CpAxis (DB 8), compiled and saved. replaceExisting deleted CpLine/CpAxis_3 and copied CpAxis over it with DB 320 and both children renumbered, compiled and saved. Refused at prepare with nothing changed: a name a technology object or a block (MC_Servo) uses (ObjectExists), the source's DB number (BlockNumberCollision), duplicate names, an empty copy list and a child into a group (InvalidRequest), keepDriveConnection without acknowledgement (SharedConnectionNotAcknowledged), a missing group (GroupNotFound). Interruption: the exact worker (and the owned TIA) was terminated once the journal showed copy 0 verified; the progress row read copy 0 completed, copy 1 dispatching, copy 2 pending and the master copy created; a fresh Host released the admission once without replay, and the checkpoint archive retrieved by its hash held the nine technology objects of before and no copy.",
+  "limitations": [
+    "One owned scratch CPU 1511-1 PN V4.1 with one G120C PN (not commissioned in Startdrive); TO_SpeedAxis, TO_PositioningAxis (virtual) and TO_OutputCam 10.0 only. Other CPUs, TO types and versions, TO_Cam (needs a technology CPU), measuring inputs and safety TOs (refused by rule, no F-CPU fixture) are not exercised natively.",
+    "The copied speed axes were not compiled: a real axis does not compile unconnected, and connecting each copy to its own drive is a separate to_connect.",
+    "Parameter equality is a sample (24 or 25 scalars per axis, one array element and one non-scalar value), not every parameter.",
+    "The master-copy cleanup after a failing copy is covered offline only; natively the interruption left the master copy in the unsaved project, which the checkpoint recovery discards.",
+    "The raw report was not copied into the main checkout's artifacts/evidence store; it stays in the run's artifacts directory.",
+    "Engineering only; nothing is downloaded and no axis moves; the drive is never compiled."
+  ],
+  "binaries": [
+    {
+      "name": "net10.0-windows",
+      "files": 26,
+      "sha256": "e47364b6c3d46ac9a8bfb9e67da296efcb2641c7172607a2de1ca8723478c6ac"
+    },
+    {
+      "name": "net48",
+      "files": 6,
+      "sha256": "76b519f7d070b2461054319e31a39aff88d67fd135f620fa0d60c61d6820fd40"
+    }
+  ],
+  "runs": [
+    {
+      "report": "qualification.json",
+      "sha256": "e9d478003d37c8154bde37cf5332f40d60ca475f8a63d37d5450abc5e5b7dcda",
+      "bytes": 951053,
+      "completed": true,
+      "steps": [
+        "start owned TIA technology copy",
+        "create owned scratch technology copy",
+        "create TO_PositioningAxis 10.0 CpAxis",
+        "create output cam CpCam under CpAxis",
+        "prepare hardware_add",
+        "apply hardware_add without compile or save",
+        "put the CPU on MotionNet",
+        "put the drive on MotionNet",
+        "assign the drive to MotionIo",
+        "observe the drive for its telegrams",
+        "create TO_SpeedAxis 10.0 CpSpeed",
+        "connect CpSpeed actor to the drive's main telegram",
+        "read back connect CpSpeed actor to the drive's main telegram",
+        "prepare a probe preview for the source numbers",
+        "refuse a copy name a technology object uses",
+        "refuse a copy name a block uses (the generated MC_Servo OB)",
+        "refuse the DB number of the source",
+        "refuse duplicate copy names",
+        "refuse keepDriveConnection without acknowledgement",
+        "refuse a missing target group",
+        "refuse a child into a group",
+        "refuse an empty copy list",
+        "prepare three copies of the connected CpSpeed",
+        "apply three copies of the connected CpSpeed",
+        "technology_read shows every copy disconnected and the source connected",
+        "restore the connected copies",
+        "prepare a copy keeping the drive connection",
+        "apply a copy keeping the drive connection",
+        "read the kept actor connection",
+        "restore the shared-connection copy",
+        "prepare two copies of CpAxis into the new group CpLine",
+        "apply two copies of CpAxis into CpLine",
+        "technology_read lists the grouped copies with their output cams and Modulo parameters",
+        "prepare a copy of the output cam CpCam inside CpAxis",
+        "apply a copy of CpCam inside CpAxis as CpCamCopy",
+        "technology_read lists CpCamCopy under CpAxis",
+        "refuse an existing copy name without replaceExisting",
+        "prepare CpAxis over CpAxis_3 with replaceExisting",
+        "apply CpAxis over CpAxis_3",
+        "prepare three copies of CpSpeed to interrupt",
+        "wait until the journal shows the first copy verified",
+        "start owned TIA to reconcile the interrupted copy",
+        "reconcile the interrupted copy",
+        "start owned TIA to retrieve the checkpoint",
+        "the retrieved checkpoint holds no copy"
+      ],
+      "toolsPassed": [
+        "change_apply",
+        "change_prepare",
+        "change_restore",
+        "change_status",
+        "device_inventory",
+        "drive_observe",
+        "engineering_admission_reconcile",
+        "hardware_catalog_search",
+        "hardware_inspect",
+        "project_inventory",
+        "project_retrieve",
+        "technology_read",
+        "tia_create_scratch",
+        "tia_detach",
+        "tia_session_status",
+        "tia_start"
+      ],
+      "toolsRejected": [
+        "change_prepare"
+      ]
+    }
+  ]
+}

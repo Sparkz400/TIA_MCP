@@ -1643,6 +1643,26 @@
       "description": "Connects one slot through the matching V21 `Connect` overload ([role/target matrix](#technology-connections)); a pair without one refuses at prepare with `UnsupportedTarget`. Apply reads back `IsConnected` and the reported module/channel/tag; the preview, fingerprint and `technologyAfter` reuse the `technology_read` connection rows. Requires `compile=true`. Verified (`local.technology_changes.20261028`, `local.composite_rebind.20261028`).",
       "source": "docs/guides/engineering-workflows.md#supported-payloads"
     },
+    "to_copy": {
+      "featureId": "change.to_copy",
+      "title": "Copy a technology object 1..32 times in the same PLC with listed DB numbers",
+      "qualification": "verified",
+      "documented": true,
+      "payload": "`technologyPath` (or unique `name`), `copies: [{ name, number? }]` (1..32), optional `targetGroupPath`, `createTargetGroup`, `keepDriveConnection` with `acknowledgeSharedDriveConnection`, `replaceExisting`, `compareParameters`",
+      "fields": [
+        "technologyPath",
+        "name",
+        "copies",
+        "targetGroupPath",
+        "createTargetGroup",
+        "keepDriveConnection",
+        "acknowledgeSharedDriveConnection",
+        "replaceExisting",
+        "compareParameters"
+      ],
+      "description": "Copies one existing technology object (children included) in the same PLC through a temporary project-library master copy and `CreateFrom`: each copy is renamed, set to `AutoNumber=false` and given the DB number the preview lists (requested, else the lowest free one in payload order). Hardware connections are removed and read back disconnected unless `keepDriveConnection`; safety objects refuse; the master copy is always deleted. A real axis copy does not compile unconnected: apply with `compile=false`. Verified (`local.technology.copy.20261208`). See [copy a technology object](#copy-a-technology-object-to_copy).",
+      "source": "docs/guides/engineering-workflows.md#supported-payloads"
+    },
     "to_create": {
       "featureId": "change.to_create",
       "title": "Create a technology object by native type/version",

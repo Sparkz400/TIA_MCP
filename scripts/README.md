@@ -7,7 +7,7 @@ Entry points, qualification runners, helper modules and tests. Paths that curate
 | Location | Files |
 | --- | ---: |
 | PowerShell entry points (`*.ps1`) | 45 |
-| Qualification runners (`qualify_*`) | 181 |
+| Qualification runners (`qualify_*`) | 182 |
 | Probes (`probe_*.py`) | 18 |
 | Verifiers (`verify_*.py`) | 24 |
 | Test harnesses kept in `scripts/` (`test_*.py`) | 160 |
@@ -114,7 +114,7 @@ Most `qualify_*` scripts drive native TIA Portal or PLCSIM qualification and wri
 | sim | [`qualify_sim_network_mode.py`](qualify_sim_network_mode.py), [`qualify_sim_prune.py`](qualify_sim_prune.py) |
 | ssh | [`qualify_ssh_recovery.py`](qualify_ssh_recovery.py), [`qualify_ssh_transport.py`](qualify_ssh_transport.py) |
 | tag | [`qualify_tag_batch.py`](qualify_tag_batch.py), [`qualify_tag_rows.py`](qualify_tag_rows.py), [`qualify_tag_table_scope.py`](qualify_tag_table_scope.py) |
-| technology | [`qualify_technology_changes.py`](qualify_technology_changes.py), [`qualify_technology_families.py`](qualify_technology_families.py) |
+| technology | [`qualify_technology_changes.py`](qualify_technology_changes.py), [`qualify_technology_copy.py`](qualify_technology_copy.py), [`qualify_technology_families.py`](qualify_technology_families.py) |
 | testsuite | [`qualify_testsuite_application.py`](qualify_testsuite_application.py), [`qualify_testsuite_definitions.py`](qualify_testsuite_definitions.py), [`qualify_testsuite_native.py`](qualify_testsuite_native.py), [`qualify_testsuite_scope_editor.py`](qualify_testsuite_scope_editor.py), [`qualify_testsuite_scope_probe.py`](qualify_testsuite_scope_probe.py), [`qualify_testsuite_system.py`](qualify_testsuite_system.py) |
 | tia | [`qualify_tia_startup.py`](qualify_tia_startup.py), [`qualify_tia_v19.py`](qualify_tia_v19.py) |
 | translation | [`qualify_translation_category_probe.py`](qualify_translation_category_probe.py), [`qualify_translation_category_probe_exact.py`](qualify_translation_category_probe_exact.py), [`qualify_translation_import.py`](qualify_translation_import.py), [`qualify_translation_native.py`](qualify_translation_native.py) |

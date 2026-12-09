@@ -93,6 +93,8 @@ namespace TiaMcp.Openness.V21
                     AddTargetFeature(features, "change." + feature, directApi, "partial", "One role slot per change (actor, sensor, torque, encoder, measuringInput, outputCam); the role's connection service and the target/overload pair are checked at prepare. Requires compile=true; not natively qualified.");
                 AddTargetFeature(features, "change.to_child_create", ProbeCapabilityService<OutputCamMeasuringInputContainer>(technology, "technology", probes), "partial",
                     "Creates one OutputCams or MeasuringInputs child under this owner; Siemens validates the type/version pair during creation. Not natively qualified.");
+                AddTargetFeature(features, "change.to_copy", directApi, "partial",
+                    "Copies this object 1..32 times through a temporary project-library master copy and CreateFrom, with planned names, DB numbers and group; connections are removed unless keepDriveConnection. Safety objects are refused.");
                 metadata["technologyParameters"] = CapabilityTechnologyParameters(technology, budget, warnings);
                 metadata["technologyType"] = technology.OfSystemLibElement;
                 metadata["technologyVersion"] = technology.OfSystemLibVersion.ToString();
