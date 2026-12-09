@@ -94,6 +94,7 @@ internal static class ToolTitles
         ["library_capabilities"] = "Show library capabilities",
         ["library_close"] = "Close a library",
         ["library_compare"] = "Compare libraries",
+        ["library_compare_sweep"] = "Sweep a reference library across project and library files",
         ["library_export"] = "Export library content",
         ["library_list"] = "List libraries",
         ["library_open"] = "Open a library",
