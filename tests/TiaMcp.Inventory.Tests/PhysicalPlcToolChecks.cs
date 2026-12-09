@@ -8,10 +8,12 @@ using TiaMcp.Core;
 using TiaMcp.Host;
 
 /// <summary>
-/// plc_physical_* wrappers against a recording bridge: no worker, no PLC. The wrappers hold no gate of their own. The
-/// launch option decides whether they are registered (Program.cs) and the worker refuses with PhysicalOnlineDisabled;
-/// the acknowledgement rules are the worker's (PhysicalDownloadRules, covered in TiaMcp.Tests). What is checked here is
-/// what the Host owns: argument validation before any bridge call, the exact arguments sent, and how a refusal returns.
+/// plc_physical_* wrappers against a recording bridge: no worker, no PLC. The launch option decides whether they are
+/// registered (Program.cs); PhysicalOnlineGate refuses them in the wrappers and as the outermost bridge layer
+/// (HostBridge.Engineering) unless the Host has --physical-plc-online, and the worker refuses with PhysicalOnlineDisabled
+/// as well; the acknowledgement rules are the worker's (PhysicalDownloadRules, covered in TiaMcp.Tests). What is checked
+/// here is what the Host owns: the gate, argument validation before any bridge call, the exact arguments sent, and how a
+/// refusal returns.
 /// </summary>
 internal static class PhysicalPlcToolChecks
 {
@@ -149,5 +151,63 @@ internal static class PhysicalPlcToolChecks
                 detailed.StructuredContent!.Value.GetProperty("error").GetProperty("details").GetProperty("challenge").GetString() == "login", name + " keeps the details of a worker refusal");
             bridge.Refusal = null;
         }
+
+        await HostGate(check, artifacts, token);
+    }
+
+    // The Host-side gate: without --physical-plc-online nothing reaches the worker, whichever route sends the operation.
+    private static async Task HostGate(Action<bool, string> check, string artifacts, CancellationToken token)
+    {
+        var off = new HostOptions("", artifacts, null, 60, false, "", null);
+        var on = off with { PhysicalPlcOnline = true };
+        check(PhysicalOnlineGate.Rules.Any(rule => rule is ("plc_physical_", "--physical-plc-online", "PhysicalOnlineDisabled")), "plc_physical_* operations are gated by --physical-plc-online");
+        check(PhysicalOnlineGate.RuleFor("plc_online_compare") is null && PhysicalOnlineGate.RuleFor("plc_station_upload") is null && PhysicalOnlineGate.RuleFor("simulation_download") is null
+            && PhysicalOnlineGate.RuleFor("drive_observe") is null, "The simulation and offline operations are not gated");
+        // Every tool of the physical group sends a gated operation of its own name.
+        var physicalTools = typeof(PhysicalPlcTools).GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly)
+            .Select(method => method.GetCustomAttribute<McpServerToolAttribute>()?.Name).OfType<string>().ToArray();
+        check(physicalTools.Length == 4 && physicalTools.All(name => ToolGroups.Of(name) == "physical" && PhysicalOnlineGate.RuleFor(name) is not null),
+            "Every tool in the physical group is covered by the gate");
+        check(PhysicalOnlineGate.Refusal("plc_physical_download", on) is null && PhysicalOnlineGate.Refusal("plc_physical_download", off) is { Code: "PhysicalOnlineDisabled" } refusal
+            && refusal.Message.Contains("--physical-plc-online", StringComparison.Ordinal), "The gate admits plc_physical_* only with --physical-plc-online");
+
+        // The wrappers refuse before the bridge.
+        var bridge = new RecordingBridge();
+        var tools = new PhysicalPlcTools(bridge, off);
+        foreach (var (name, call) in new (string, Func<Task<CallToolResult>>)[]
+        {
+            ("plc_physical_targets", () => tools.Targets(token)), ("plc_physical_online_compare", () => tools.OnlineCompare("PC", "10.0.0.2", token)),
+            ("plc_physical_station_upload", () => tools.StationUpload("PC", "10.0.0.3", token)), ("plc_physical_download", () => tools.Download("PC", "10.0.0.4", "PLC_1", true, token)),
+        })
+        {
+            var result = await call();
+            check(result.IsError == true && Code(result) == "PhysicalOnlineDisabled" && bridge.Calls.Count == 0, name + " is refused by the Host without --physical-plc-online and never reaches the bridge");
+        }
+
+        // The bridge layer refuses gated operations and passes every other one unchanged.
+        var gated = new PhysicalOnlineBridge(bridge, off);
+        var thrown = await Assert(() => gated.CallAsync("plc_physical_download", new { }, token));
+        check(thrown is BridgeException { Code: "PhysicalOnlineDisabled" } && bridge.Calls.Count == 0, "The gate layer refuses plc_physical_download before the inner bridge");
+        await gated.CallAsync("project_open", new { path = "x" }, token);
+        check(bridge.Calls.Count == 1 && bridge.Calls[0].Operation == "project_open" && bridge.Calls[0].Token == token, "The gate layer passes other operations with their cancellation token");
+        await new PhysicalOnlineBridge(bridge, on).CallAsync("plc_physical_targets", null, token);
+        check(bridge.Calls.Count == 2 && bridge.Calls[1].Operation == "plc_physical_targets", "With --physical-plc-online the gate layer passes plc_physical_* to the inner bridge");
+
+        // The engineering chain the MCP server and the routine verb share has the gate outermost: with native workers disabled, a gated
+        // operation is refused by the gate, not by the disabled worker.
+        var disabled = off with { NoNativeWorkers = true };
+        await using var worker = HostBridge.Create(disabled);
+        var chain = HostBridge.Engineering(worker, disabled);
+        check(chain is PhysicalOnlineBridge, "HostBridge.Engineering returns the physical-online gate as the outermost layer");
+        var fromChain = await Assert(() => chain.CallAsync("plc_physical_download", new { }, token));
+        check(fromChain is BridgeException { Code: "PhysicalOnlineDisabled" }, "The engineering chain refuses plc_physical_download without --physical-plc-online");
+        var admitted = await Assert(() => HostBridge.Engineering(worker, disabled with { PhysicalPlcOnline = true }).CallAsync("plc_physical_download", new { }, token));
+        check(admitted is BridgeException { Code: not "PhysicalOnlineDisabled" }, "With --physical-plc-online the chain passes the operation on (here to the disabled worker)");
+    }
+
+    private static async Task<Exception?> Assert(Func<Task> call)
+    {
+        try { await call(); return null; }
+        catch (Exception error) { return error; }
     }
 }

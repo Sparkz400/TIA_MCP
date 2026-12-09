@@ -16,7 +16,7 @@
       <text x="1248" y="28" fill="#dfff00" text-anchor="end">OPEN SOURCE ↗</text>
     </g>
     <text x="26" y="210" font-family="Arial Black, Arial, Helvetica, sans-serif" font-size="154" font-weight="900" letter-spacing="-8">TIA MCP</text>
-    <text x="36" y="263" font-size="24" font-weight="700">MCP tooling for offline TIA Portal projects.</text>
+    <text x="36" y="263" font-size="24" font-weight="700">MCP tooling for TIA Portal projects.</text>
     <text x="36" y="302" font-family="Consolas, 'Courier New', monospace" font-size="16">TIA PORTAL V21 / PLCSIM ADVANCED V8</text>
     <g font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="700">
       <text x="850" y="79">01 / CLIENT</text>

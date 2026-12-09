@@ -17,6 +17,8 @@ public sealed record HostOptions(string WorkerPath, string ArtifactsDirectory, s
     public string? UaClientIdentity { get; init; }
     public bool NoNativeWorkers { get; init; }
     public bool PhysicalPlcOnline { get; init; }
+    // --physical-drive-online: the drive_online_* tools (online access to real SINAMICS drives); separate from --physical-plc-online.
+    public bool PhysicalDriveOnline { get; init; }
     public bool CheckOpennessRegistration { get; init; }
     // Selected --toolsets groups; null (--toolsets all) advertises every tool. Parse defaults to ToolGroups.Default.
     public IReadOnlySet<string>? Toolsets { get; init; }
@@ -82,6 +84,7 @@ public sealed record HostOptions(string WorkerPath, string ArtifactsDirectory, s
 #endif
         var componentQualification = false;
         var physicalPlcOnline = false;
+        var physicalDriveOnline = false;
         var testSuiteScopeProbe = false;
         var testSuiteQualification = false;
         var translationQualification = false;
@@ -101,6 +104,7 @@ public sealed record HostOptions(string WorkerPath, string ArtifactsDirectory, s
             var option = args[i];
             if (option == "--no-native-workers") { noNativeWorkers = true; continue; }
             if (option == "--physical-plc-online") { physicalPlcOnline = true; continue; }
+            if (option == "--physical-drive-online") { physicalDriveOnline = true; continue; }
             if (option == "--addin-handoff") { addInHandoff = true; continue; }
             if (option == "--git-allow-network-remote") { gitAllowNetworkRemote = true; continue; }
             if (option == "--enable-library-integrate-apply") { enableLibraryIntegrateApplyGiven = true; continue; } // the default; kept for existing launch configurations
@@ -212,7 +216,7 @@ public sealed record HostOptions(string WorkerPath, string ArtifactsDirectory, s
             try { remote = TiaMcp.Core.VersionControl.GitRemote.Parse(gitRemote, gitAllowNetworkRemote); }
             catch (BridgeException error) { throw new ArgumentException("--git-remote: " + error.Message); }
         }
-        return new HostOptions(worker, artifacts, api, timeout, diagnose, simulator, simulatorApi) { PhysicalPlcOnline = physicalPlcOnline, CheckOpennessRegistration = checkOpennessRegistration, UaClientIdentity = uaClientIdentity, AddInHandoff = addInHandoff, LibraryIntegrateApply = libraryIntegrateApply, FingerprintReuse = fingerprintReuse, ChangeArchiveRetentionDays = changeArchiveRetentionDays, AddInEnrollment = addInEnrollment, NoNativeWorkers = noNativeWorkers, Toolsets = toolsets, GitExecutable = gitExecutable, GitRemote = remote, LibraryLimits = libraryLimits, ComponentQualification = componentQualification, TestSuiteScopeProbe = testSuiteScopeProbe, TestSuiteQualification = testSuiteQualification, TranslationQualification = translationQualification, SafetyFParameterDiscovery = safetyFParameterDiscovery, WatchQualificationPoint = watchQualificationPoint, RuntimeQualificationPoint = runtimeQualificationPoint, HmiTextListQualificationProfile = hmiTextListQualification, HmiChangeQualificationProfile = hmiChangeQualification, TiaVersion = tiaVersion, LongTimeoutSeconds = longTimeout, QueueTimeoutSeconds = queueTimeout, EnableSafetyChanges = enableSafetyChanges };
+        return new HostOptions(worker, artifacts, api, timeout, diagnose, simulator, simulatorApi) { PhysicalPlcOnline = physicalPlcOnline, PhysicalDriveOnline = physicalDriveOnline, CheckOpennessRegistration = checkOpennessRegistration, UaClientIdentity = uaClientIdentity, AddInHandoff = addInHandoff, LibraryIntegrateApply = libraryIntegrateApply, FingerprintReuse = fingerprintReuse, ChangeArchiveRetentionDays = changeArchiveRetentionDays, AddInEnrollment = addInEnrollment, NoNativeWorkers = noNativeWorkers, Toolsets = toolsets, GitExecutable = gitExecutable, GitRemote = remote, LibraryLimits = libraryLimits, ComponentQualification = componentQualification, TestSuiteScopeProbe = testSuiteScopeProbe, TestSuiteQualification = testSuiteQualification, TranslationQualification = translationQualification, SafetyFParameterDiscovery = safetyFParameterDiscovery, WatchQualificationPoint = watchQualificationPoint, RuntimeQualificationPoint = runtimeQualificationPoint, HmiTextListQualificationProfile = hmiTextListQualification, HmiChangeQualificationProfile = hmiChangeQualification, TiaVersion = tiaVersion, LongTimeoutSeconds = longTimeout, QueueTimeoutSeconds = queueTimeout, EnableSafetyChanges = enableSafetyChanges };
     }
 
     // Whole seconds; a decimal such as 600.0 (JSON clients often send numbers that way) is accepted and rounded up.

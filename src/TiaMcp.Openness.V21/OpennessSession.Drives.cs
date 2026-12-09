@@ -338,8 +338,9 @@ namespace TiaMcp.Openness.V21
                 {
                     name = source.Name;
                     IEngineeringObject parent = source.Parent;
-                    for (int depth = 0; depth < 4 && parent != null && !(parent is DriveObject); depth++) parent = parent.Parent;
+                    for (int depth = 0; depth < 4 && parent != null && !(parent is DriveObject) && !(parent is OnlineDriveObject); depth++) parent = parent.Parent;
                     if (parent is DriveObject driveObject) owner = "DO" + driveObject.DriveObjectNumber;
+                    else if (parent is OnlineDriveObject onlineObject) owner = "DO" + onlineObject.DriveObjectNumber;
                 }
                 catch (Exception) { }
                 return new JObject { ["kind"] = "reference", ["driveId"] = owner, ["parameterName"] = name,

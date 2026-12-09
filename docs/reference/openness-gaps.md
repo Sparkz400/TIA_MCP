@@ -220,7 +220,9 @@ records; they were not re-run on those days.
   exception, while a G220 reads motor data sets 0 and 1); the same family also reports
   "Drive object number could not be retrieved" ([drives index record](../verification/drives-index-20261101.md)).
 - **Impact here:** The motor nameplate of a G120C cannot be set or verified through
-  Openness; the motor projection tool works on a G220 only.
+  Openness; the motor projection tool works on a G220 only. Without the drive object
+  numbers, the online drive tools compare a G120C's online drive objects with the
+  project's by count only ([real drives](physical-drive-online.md#guards)).
 - **Benefit if added:** The same offline motor configuration for the common compact
   G120 family as for a G220.
 - **Workaround:** Enter the motor data in the editor.

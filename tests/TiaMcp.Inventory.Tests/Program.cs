@@ -756,6 +756,7 @@ Directory.Delete(link);
 // current-user vault created under the output directory, never the user's own vault.
 int beforeWrappers = checks;
 await PhysicalPlcToolChecks.Run(Check, Path.Combine(output, "physical-plc-host"));
+await PhysicalDriveToolChecks.Run(Check, Path.Combine(output, "physical-drive-host"));
 int afterPhysical = checks;
 await UnifiedRuntimeToolChecks.Run(Check, Path.Combine(output, "unified-vaults"));
 int afterUnified = checks;

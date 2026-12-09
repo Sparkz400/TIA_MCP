@@ -8,7 +8,7 @@ notifications and its version. The tools themselves are listed by `feature_catal
 ## Tool groups (`--toolsets`)
 
 Every tool belongs to one group. Without `--toolsets` the Host advertises the `base` and `core`
-groups only. All groups, 322 tools on a default Host (the catalog has 349; the rest need a Host option such as `--physical-plc-online`), make the `tools/list` reply about 265 KB
+groups only. All groups, 322 tools on a default Host (the catalog has 356; the rest need a Host option such as `--physical-plc-online` or `--physical-drive-online`), make the `tools/list` reply about 265 KB
 (about 700 KB before the 0.9.0 redesign, when large [output schemas](#titles-and-output-schemas) were inline), and
 every advertised tool costs model context (many MCP clients also limit the number of tools per server or
 per request). Start the Host with `--toolsets`
@@ -42,7 +42,7 @@ value with `New-McpConfiguration.ps1 -Toolsets core,simulation` (or `Start-TiaMc
 | `cax` | `automationml_*`, `cax_export` |
 | `graph` | `graph_*` |
 | `base` (always) | `feature_catalog`, `host_build_identity`, `openness_installations`, `artifact_*`, and `review_list`, `review_reopen`, `review_page`, `review_artifact_read` for the retained records of the `automationml`, `composite_engineering`, `graph`, `opcua`, `runtime_handoff`, `translation` and `vci` workflows |
-| `physical` | `plc_physical_*`: route listing, online compare, station upload and download to a real PLC. Registered only when the Host runs with `--physical-plc-online` |
+| `physical` | `plc_physical_*`: route listing, online compare, station upload and download to a real PLC. Registered only when the Host runs with `--physical-plc-online`; without it the Host also refuses their operations before the worker ([real PLCs](physical-plc-online.md#gates)). `drive_online_*`: route listing, online parameter reads and writes, activation, RAM-to-ROM, download and upload of a real drive, likewise behind `--physical-drive-online` ([real drives](physical-drive-online.md#gates)) |
 | `reviews` | Supplied-evidence reviews and the other inspections: `access_*`, `addin_*`, `composite_*`, `connection_*`, `drive_*`, `multiuser_*`, `public_certificate_*`, `certificate_*`, `safety_*`, `software_unit_*`, `technology_profile_*`, `teamcenter_*`, `web_*` |
 
 A Host without native workers (`--no-native-workers` or the portable package) still lists native

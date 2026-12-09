@@ -67,7 +67,9 @@ with evidence from an owned fixture.
   (`OpennessSession.PhysicalOnline.cs`), so if this reproduces, `trustedCertificateSha256` cannot take effect on such
   a CPU and the download fails with an empty `onlineChallenges`. The challenge does arrive on PLCSIM (owned
   provisioning). Reproduce on an owned bench PLC as part of the real-PLC online access qualification under the 14 November feedback above (B05); if it holds,
-  record it as an Openness gap and make the refusal say that no challenge was raised.
+  record it as an Openness gap. Since 9 December (offline only) a physical route that fails after it started to connect
+  without any observed online challenge reports `failure.onlineChallengeRaised: false` with a note naming this finding
+  (`PhysicalDownloadRules.NoChallengeNote`); the gap stays unregistered until an owned PLC shows it.
 - [x] **P2 — Download pre-check as data:** the user read the editor's load preview (each entry, its status,
   message and action) from screenshots, and drove the editor with keyboard shortcuts and synthetic clicks, which
   were unreliable. `plc_physical_download` already returns every pre- and post-download prompt with its type,
@@ -99,7 +101,9 @@ with evidence from an owned fixture.
   `inconclusive` because TIA asks `DataBlockReinitialization` before any other question, so an abort at a later
   callback cannot be provoked with this change set. Answered: a download is stopped from its first pre-download
   callback before anything is loaded; no Openness gap. Left: `StopModules` (still refused by a worker exception; its
-  `NoAction` is unobserved), a fixture whose refused question comes after an answered one, and the physical route (B05).
+  `NoAction` is unobserved; rechecked 9 December and left unchanged, because the real-PLC path is the one that would
+  change and nothing offline shows what `NoAction` does), a fixture whose refused question comes after an answered one,
+  and the physical route (B05).
 - [x] **Password question refused from the card download's callback disposes the Portal:** found on 26 November
   (`local.followups.native.20261126`): `simulation_download` without `credentialMetadataPath` on a protected scratch CPU is refused correctly
   (`SimulationCredentialRequired`, `ticketState` `spent`), but the worker throws from TIA's `PlcMasterSecretPassword`
@@ -1127,8 +1131,10 @@ remediation, the fixed `workerVersion`, the release gate, pinned actions and the
   OpcUa.Runtime 93.2 %, Host 47.4 % (suites only: the post-suite Python checks that start the Host did not run), and
   Openness.V21 95.7 % of the 8,858 lines in the 124 of its 242 files that some test assembly compiles; the other
   118 worker files are not measured.
-- [ ] **Found by the new tests, left open:** `plc_physical_*` has no Host-side gate (only tool registration behind
-  `--physical-plc-online` and the worker refuse; the maintainer has not decided whether to add one). Closed the same
+- [x] **Found by the new tests:** `plc_physical_*` had no Host-side gate (only tool registration behind
+  `--physical-plc-online` and the worker refused). Added on 9 December with the maintainer's boundary decision
+  ([online access](#online-access-to-real-plcs-and-drives-9-december)): `PhysicalOnlineGate` refuses the operations in
+  the tool wrappers and as the outermost layer of the engineering bridge, so routines are covered too. Closed the same
   day: the successful `runtime_unified_connect` path is tested offline end to end, `ProjectReviewStore` refuses
   malformed review XML as `InvalidSnapshot`, the worker's exported-XML reader stops at 512 levels
   (`ExportedXmlTooDeep`), and `npm run test:explorer:scale` runs the 1,000-function browser check on a synthetic snapshot.
@@ -1228,7 +1234,7 @@ scripts/CI clean-up). Nothing here was qualified natively: the changes are cover
 
 ### Open matrix rows by owner
 
-Catalog `0.5.5` (the matrix's `frozenFrom.catalogVersion`, read on 26 November): 94 open cells in 29 `unqualified` rows, each row under its first owner (the matrix summary counts a shared row once per owner, so it also lists X08 with 9, L02 with 3 and L06 with 3); the matrix has 2,172 bound, 72 blocked and 3 descoped cells (the descoped cells were deferred until 25 November). Blocked rows are not listed, the descoped row is under [deferred rows](#deferred-rows). The blocker named is the one the catalog records (availability and limitations). The 29 October runs are in the [verification record](verification/native-reruns-20261029.md). Counted from `docs/plans/release-matrix.v1.json` by script on 26 November, after the [native runs of 26 November](verification/native-runs-20261126.md) bound 25 cells (the rows added from 14 to 20 November had none before); the 10 November reconciliation (catalog `0.4.180`, 28 open cells in 6 rows) is superseded by the rows added since, none of them with catalog evidence.
+Catalog `0.5.5` (the matrix's `frozenFrom.catalogVersion`, read on 26 November): 111 open cells in 36 `unqualified` rows, each row under its first owner (the matrix summary counts a shared row once per owner, so it also lists X08 with 9, L02 with 3 and L06 with 3); the matrix has 2,172 bound, 72 blocked and 3 descoped cells (the descoped cells were deferred until 25 November). Blocked rows are not listed, the descoped row is under [deferred rows](#deferred-rows). The blocker named is the one the catalog records (availability and limitations). The 29 October runs are in the [verification record](verification/native-reruns-20261029.md). Counted from `docs/plans/release-matrix.v1.json` by script on 26 November, after the [native runs of 26 November](verification/native-runs-20261126.md) bound 25 cells (the rows added from 14 to 20 November had none before); the 10 November reconciliation (catalog `0.4.180`, 28 open cells in 6 rows) is superseded by the rows added since, none of them with catalog evidence.
 
 | Owner | Open cells | Rows | Blocker |
 | --- | --- | --- | --- |
@@ -1240,7 +1246,7 @@ Catalog `0.5.5` (the matrix's `frozenFrom.catalogVersion`, read on 26 November):
 | D16 Physical runtime | 3 | `runtime.physical_plc` | Owned physical PLC |
 | L04 Explorer and integration | 3 | `plc_tag_references` | Not natively run yet: generated-source text, compiler message wording and the DB and type exports of a restructured PLC (see the entry below) |
 | L05 Qualification and libraries | 3 | `deployment.vm_qualification` | VMware guest |
-| D10 Drives | 10 | `change.drive_parameter_copy`, `drive.parameter_import` | `change.drive_parameter_copy`: not natively run yet, needs two drive objects of one type (see [ET 200SP-hosted drives](#field-findings-from-et-200sp-hosted-drives-1-december)); `drive.parameter_import`: genuine TIA Portal and STARTER exports supplied by a maintainer (see [drive parameter export import](#drive-parameter-export-import-8-december-359)) |
+| D10 Drives | 27 | `change.drive_parameter_copy`, `drive.parameter_import` | `change.drive_parameter_copy`: not natively run yet, needs two drive objects of one type (see [ET 200SP-hosted drives](#field-findings-from-et-200sp-hosted-drives-1-december)); `drive.parameter_import`: genuine TIA Portal and STARTER exports supplied by a maintainer (see [drive parameter export import](#drive-parameter-export-import-8-december-359)) |
 | X02 Libraries | 3 | `library_locate` | Not natively run yet |
 | X10 Hardware | 3 | `hardware_service_probe` | Not natively run yet: a discovery aid for the MICRO-DRIVE modules of G-017 (see [ET 200SP-hosted drives](#field-findings-from-et-200sp-hosted-drives-1-december)) |
 | D14 Safety | 9 | `safety_review`, `change.safety_fio_status_block_generate` | Not natively run yet: needs an owned F-CPU fixture with F-modules, a standard module and a drive with PROFIsafe telegram 30 (see [safety program review](#safety-program-review-and-f-io-addresses-1-december)) |
@@ -1442,6 +1448,34 @@ One box per obligation group of the [release ledger](plans/release-obligations-2
 - [x] **Explorer performance evidence:** warm/cold timings, memory and payload sizes next to the existing 1k/10k/50k tree and 500-node graph measurements ([1.0 checklist](history/1.0-release-checklist-20261013.md)). Measured on 1 November with `benchmark.cjs` and `browser-performance.mjs`: at 50k the cold/warm first viewport is 83/60 ms, the first cached search 4.1 ms, a 200-row search page 64,655 bytes and the snapshot 10.2 MB; every target holds ([record](verification/explorer-performance-20261101.md)). Timing the view inside a desktop MCP Apps host needs the desk; transport over SSH/VM stays with B07.
 - [x] **Vendor inputs:** all seven original PAL/DMC ZIPs were recovered byte-for-byte and native intake reran (`local.library_vendor.rerun.20261102`). The original missing reports remain [lost evidence](#lost-evidence); replacement runs are separately retained. [Record](verification/local-completion-20261102.md).
 - [ ] After full acceptance, choose the version, create the tag, write release notes with exact limitations, and attach the verified package, license and integrity manifest.
+
+## Online access to real PLCs and drives (9 December)
+
+The maintainer removed the project boundary that kept physical download, upload, going online and online drive writes
+out of the MCP ("remove that boundary", 9 December). Online access is in scope behind off-by-default Host options; the
+target-identity, acknowledgement, credential and worker-ownership guards stay
+([real PLCs](reference/physical-plc-online.md#guards)). Nothing here is qualified on physical hardware.
+
+- [x] **Docs and Host gate (PLC side):** README, SECURITY, STATUS, the wiki and the reference pages state the new scope;
+  the Host refuses `plc_physical_*` without `--physical-plc-online` before the worker (`PhysicalOnlineGate`); online
+  compare, station upload and download take the long deadline (`--long-timeout-seconds`), since a download ends with
+  the PLC and an ordinary timeout left its outcome unknown. Offline tests only.
+- [ ] **Bench qualification of the PLC side:** tracked by **Real-PLC online access, qualification** under the
+  [14 November feedback](#user-feedback-on-v090-14-november), with the open TLS-callback and `StopModules` findings
+  under the [20 November field findings](#field-findings-from-a-physical-download-20-november). Blocker: B05.
+- [x] **Online drive read (SD-06), offline tests:** `drive_online_targets` and `drive_online_read` behind their own
+  Host option `--physical-drive-online` (separate from `--physical-plc-online`, gated in the Host like it): an explicit
+  device name, route and configured address per call, named parameters only, online drive objects compared with the
+  project's, nothing written ([real drives](reference/physical-drive-online.md)). Fake-bridge and rules tests only.
+- [x] **Online drive writes (SD-07), offline tests:** `drive_online_parameter_set` (expected current value per row,
+  each write sent once and read back, no retry or restore), `drive_online_activation_set`, `drive_online_ram_to_rom`
+  (its own call; the only caller the IL guard allows), `drive_online_download` and `drive_online_upload` (into the open
+  project, never saved), behind `--physical-drive-online`; Safety Integrated, reset and save parameters refused
+  ([real drives](reference/physical-drive-online.md)). Fake-bridge, rules and IL-guard tests only.
+- [ ] **Bench qualification of online drive access:** the items under
+  [bench qualification](reference/physical-drive-online.md#bench-qualification) (which item carries each online
+  service per drive family, readback timing, RAM-to-ROM through any drive object, download options and questions,
+  persistence after power-off, the upload address, TLS, UMAC). Blocker: B05.
 
 ## Decisions for the maintainer
 
