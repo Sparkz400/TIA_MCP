@@ -9521,6 +9521,24 @@
         "type": "object"
       }
     },
+    "library_compare_sweep": {
+      "inputSchema": {
+        "properties": {
+          "request": {
+            "additionalProperties": true,
+            "type": "object"
+          }
+        },
+        "required": [
+          "request"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "readOnlyHint": true
+      }
+    },
     "library_export": {
       "annotations": {
         "destructiveHint": false,
@@ -10888,6 +10906,160 @@
         "type": "object"
       }
     },
+    "object_schema": {
+      "annotations": {
+        "destructiveHint": false,
+        "readOnlyHint": true
+      },
+      "inputSchema": {
+        "properties": {
+          "childPath": {
+            "default": null,
+            "description": "Optional steps below the resolved object: [{composition, index} or {composition, name}], at most 8; composition as object_schema lists it."
+          },
+          "includeAttributes": {
+            "default": true,
+            "type": "boolean"
+          },
+          "includeCompositionCounts": {
+            "default": false,
+            "description": "Count each listed composition's elements (GetComposition, up to 10000).",
+            "type": "boolean"
+          },
+          "includeCompositions": {
+            "default": true,
+            "type": "boolean"
+          },
+          "includeCreation": {
+            "default": false,
+            "type": "boolean"
+          },
+          "includeInvocations": {
+            "default": true,
+            "type": "boolean"
+          },
+          "includeServices": {
+            "default": true,
+            "type": "boolean"
+          },
+          "includeValues": {
+            "default": false,
+            "type": "boolean"
+          },
+          "maxRows": {
+            "default": 500,
+            "description": "Rows per page, 1..2000.",
+            "type": "integer"
+          },
+          "pageCursor": {
+            "default": null,
+            "description": "paging.pageCursor of the previous page of the same request.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "selectors": true,
+          "valuesFor": {
+            "default": null,
+            "description": "Attribute names whose values to read (1..64); requires includeValues. Sensitive names are excluded.",
+            "items": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "selectors"
+        ],
+        "type": "object"
+      }
+    },
+    "object_service_probe": {
+      "annotations": {
+        "destructiveHint": false,
+        "readOnlyHint": true
+      },
+      "inputSchema": {
+        "properties": {
+          "childPath": {
+            "default": null,
+            "description": "Optional steps below the resolved object: [{composition, index} or {composition, name}], at most 8; composition as object_schema lists it."
+          },
+          "includeAttributes": {
+            "default": true,
+            "type": "boolean"
+          },
+          "includeCompositionCounts": {
+            "default": false,
+            "type": "boolean"
+          },
+          "includeCompositions": {
+            "default": true,
+            "type": "boolean"
+          },
+          "includeCreation": {
+            "default": false,
+            "type": "boolean"
+          },
+          "includeInvocations": {
+            "default": true,
+            "type": "boolean"
+          },
+          "includeServices": {
+            "default": true,
+            "type": "boolean"
+          },
+          "includeValues": {
+            "default": false,
+            "type": "boolean"
+          },
+          "maxRows": {
+            "default": 500,
+            "type": "integer"
+          },
+          "pageCursor": {
+            "default": null,
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "selectors": true,
+          "serviceChildPath": {
+            "default": null,
+            "description": "Steps below the service object, as childPath."
+          },
+          "serviceType": {
+            "type": "string"
+          },
+          "valuesFor": {
+            "default": null,
+            "items": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "selectors",
+          "serviceType"
+        ],
+        "type": "object"
+      }
+    },
     "opcua_compare": {
       "annotations": {
         "destructiveHint": false,
@@ -11778,6 +11950,16 @@
         "type": "object"
       }
     },
+    "openness_installations": {
+      "annotations": {
+        "destructiveHint": false,
+        "readOnlyHint": true
+      },
+      "inputSchema": {
+        "properties": {},
+        "type": "object"
+      }
+    },
     "plc_alarm_inspect": {
       "annotations": {
         "destructiveHint": false,
@@ -12121,6 +12303,24 @@
           }
         },
         "type": "object"
+      }
+    },
+    "project_estate_inventory": {
+      "inputSchema": {
+        "properties": {
+          "request": {
+            "additionalProperties": true,
+            "type": "object"
+          }
+        },
+        "required": [
+          "request"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "readOnlyHint": true
       }
     },
     "project_health_review": {
@@ -39316,6 +39516,68 @@
             ]
           }
         },
+        "type": "object"
+      }
+    },
+    "valid_types": {
+      "annotations": {
+        "destructiveHint": false,
+        "readOnlyHint": true
+      },
+      "inputSchema": {
+        "properties": {
+          "childPath": {
+            "default": null,
+            "description": "Optional steps below the resolved object: [{composition, index} or {composition, name}], at most 8; composition as object_schema lists it."
+          },
+          "compositionName": {
+            "default": null,
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "context": {
+            "type": "string"
+          },
+          "genericParameter": {
+            "default": 0,
+            "type": "integer"
+          },
+          "includeSubtypes": {
+            "default": true,
+            "type": "boolean"
+          },
+          "maxRows": {
+            "default": 500,
+            "description": "Rows per page, 1..2000.",
+            "type": "integer"
+          },
+          "methodName": {
+            "default": null,
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "methodSignature": {
+            "default": null,
+            "description": "Exact signature when several generic methods share methodName.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "offset": {
+            "default": 0,
+            "type": "integer"
+          },
+          "selectors": true
+        },
+        "required": [
+          "selectors",
+          "context"
+        ],
         "type": "object"
       }
     },

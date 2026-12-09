@@ -32,6 +32,7 @@ public sealed class BridgeClient(BridgeOptions options) : IBridgeClient, IAsyncD
     {
         "attach", "start", "project_open", "project_open_copy", "project_copy", "project_archive", "project_upgrade", "project_retrieve",
         "change_apply", "change_restore", "scratch_create", "simulation_download", "simulation_provision_scratch_credential", "plc_station_upload", "plc_online_compare",
+        "library_compare_sweep_input", "project_estate_inventory_input",
     };
     private const int RecoveryExitGraceSeconds = 5;
     private readonly SemaphoreSlim _gate = new(1, 1);

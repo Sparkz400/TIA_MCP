@@ -1,0 +1,149 @@
+{
+  "schemaVersion": "drive-parameter-import-preview.v1",
+  "source": {
+    "artifactRef": "upload:golden",
+    "fileName": "starter-export.csv",
+    "sha256": "5129bdb63957dff4b657956a1ada24f7ebe0dfdd729a22d0f212aeee87cba708",
+    "bytes": 357
+  },
+  "format": "starterCsv",
+  "encoding": "utf-8",
+  "separator": ";",
+  "zipEntry": null,
+  "starterMarker": true,
+  "metadata": {
+    "deviceType": null,
+    "firmwareVersion": null,
+    "doClass": null,
+    "note": "File metadata is supplied text, never drive identity; a target pre-check compares it as a warning only."
+  },
+  "axes": [
+    {
+      "name": "SERVO_02",
+      "kind": "offline",
+      "column": "Offlinewert SERVO_02",
+      "unitColumn": "Einheit"
+    },
+    {
+      "name": "SERVO_03",
+      "kind": "offline",
+      "column": "Offlinewert SERVO_03",
+      "unitColumn": "Einheit"
+    }
+  ],
+  "selectedAxis": {
+    "name": "SERVO_02",
+    "kind": "offline",
+    "column": "Offlinewert SERVO_02",
+    "unitColumn": "Einheit"
+  },
+  "summary": {
+    "dataRows": 7,
+    "importedRows": 4,
+    "skippedRows": 3,
+    "blankLines": 0,
+    "skipCategories": {
+      "bicoReference": 1,
+      "readOnlyParameter": 1,
+      "unrecognizedName": 1
+    },
+    "maxBytes": 8388608,
+    "maxRows": 100000
+  },
+  "truncated": false,
+  "truncatedAtRow": null,
+  "digest": "366de4e1c38d3d0c7037615ebce10430583d2156ae1e152ab13ec75ddb8a0668",
+  "offset": 0,
+  "maxItems": 500,
+  "totalRows": 4,
+  "totalSkipped": 3,
+  "nextOffset": null,
+  "rows": [
+    {
+      "name": "p1120[0]",
+      "number": 1120,
+      "index": 0,
+      "bit": null,
+      "value": "10.5",
+      "valueKind": "decimal",
+      "rawValue": "10,5",
+      "normalization": "decimalComma",
+      "sourceRow": 3,
+      "sourceColumn": "Offlinewert SERVO_02",
+      "unit": "s",
+      "axis": "SERVO_02"
+    },
+    {
+      "name": "p2038",
+      "number": 2038,
+      "index": null,
+      "bit": null,
+      "value": "16",
+      "valueKind": "integer",
+      "rawValue": "0010H",
+      "normalization": "hexSuffix",
+      "sourceRow": 4,
+      "sourceColumn": "Offlinewert SERVO_02",
+      "unit": null,
+      "axis": "SERVO_02"
+    },
+    {
+      "name": "p2079.3",
+      "number": 2079,
+      "index": null,
+      "bit": 3,
+      "value": "1",
+      "valueKind": "integer",
+      "rawValue": "1",
+      "normalization": null,
+      "sourceRow": 6,
+      "sourceColumn": "Offlinewert SERVO_02",
+      "unit": null,
+      "axis": "SERVO_02"
+    },
+    {
+      "name": "p1082[0]",
+      "number": 1082,
+      "index": 0,
+      "bit": null,
+      "value": "3000",
+      "valueKind": "integer",
+      "rawValue": "3000",
+      "normalization": null,
+      "sourceRow": 8,
+      "sourceColumn": "Offlinewert SERVO_02",
+      "unit": "1/min",
+      "axis": "SERVO_02"
+    }
+  ],
+  "skipped": [
+    {
+      "row": 5,
+      "category": "bicoReference",
+      "detail": "p840[0] holds the BICO source \u0027SERVO_02: r722.0\u0027; drive_parameter_set writes scalar values only.",
+      "name": "p840[0]",
+      "column": "Offlinewert SERVO_02",
+      "value": "SERVO_02: r722.0"
+    },
+    {
+      "row": 7,
+      "category": "readOnlyParameter",
+      "detail": "r2 is a display (r) parameter and cannot be written.",
+      "name": "r2",
+      "column": "Parameter",
+      "value": null
+    },
+    {
+      "row": 9,
+      "category": "unrecognizedName",
+      "detail": "\u00271234\u0027 in column Parameter is not a parameter name (p/r, number, optional [index] and .bit).",
+      "name": "1234",
+      "column": "Parameter",
+      "value": null
+    }
+  ],
+  "warnings": [],
+  "nativeWrite": false,
+  "valuesValidated": false,
+  "note": "Parsing is not validation and not a native write. Values are file text; only a target pre-check reads the drive, and only change_prepare/change_apply of drive_parameter_set writes."
+}

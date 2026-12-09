@@ -44,6 +44,11 @@ internal static class SafetyChangeChecks
             var admitted = await Prepare(on, kind, """{"safetyAcknowledged":true}""");
             check(admitted.Code != "SafetyChangesDisabled" && admitted.Calls == 1, kind + " is prepared with --enable-safety-changes");
         }
+        // The drive Safety Integrated checksum recalculation carries no safetyAcknowledged; the kind alone is gated (#353).
+        var checksum = await Prepare(off, "drive_safety_checksum_recalculate", """{"hardwarePath":"/p/S210/items/Drive","driveObjectNumber":2}""");
+        check(checksum == ("SafetyChangesDisabled", 0), "drive_safety_checksum_recalculate is refused without the launch option and never reaches the worker (" + checksum + ")");
+        var checksumAdmitted = await Prepare(on, "drive_safety_checksum_recalculate", """{"hardwarePath":"/p/S210/items/Drive","driveObjectNumber":2}""");
+        check(checksumAdmitted.Code != "SafetyChangesDisabled" && checksumAdmitted.Calls == 1, "drive_safety_checksum_recalculate is prepared with --enable-safety-changes");
         var rename = await Prepare(off, "tag_set", """{"memberName":"A","safetyAcknowledged":true}""");
         check(rename == ("SafetyChangesDisabled", 0), "A safety tag rename is refused without the launch option");
         var moduleAddress = await Prepare(off, "hardware_address_set", """{"hardwarePath":"/p/FDQ","ioType":"Output","oldStartAddress":0,"startAddress":340,"safetyAcknowledged":true}""");

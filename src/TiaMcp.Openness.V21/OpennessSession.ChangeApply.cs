@@ -183,6 +183,9 @@ namespace TiaMcp.Openness.V21
                         change.ScratchSecurity = ConfigureNewScratchCpu(project, device, change.Directory, payload.Value<bool?>("failsafeRuntimeAccess") == true);
                     break;
                 }
+                case "hardware_copy_device":
+                    change.Readbacks.Add(new JObject { ["role"] = "device-copy-readback", ["copy"] = ApplyDeviceCopy(change, project) });
+                    break;
                 case "hardware_plug":
                     ApplyHardwarePlug(project, payload);
                     break;
@@ -275,6 +278,9 @@ namespace TiaMcp.Openness.V21
                 case "to_child_create":
                     ApplyTechnologyChildCreate(change);
                     break;
+                case "to_copy":
+                    ApplyTechnologyCopy(change, project);
+                    break;
                 case "drive_parameter_set":
                     change.Readbacks.Add(new JObject { ["role"] = "drive-parameter-readback", ["parameters"] = Startdrive(() => DriveParameterSet(change, project, true)) });
                     break;
@@ -284,8 +290,18 @@ namespace TiaMcp.Openness.V21
                 case "drive_telegram_set":
                     Startdrive(() => DriveTelegramSet(change, project, true));
                     break;
+                case "drive_parameter_connect":
+                    change.Readbacks.Add(new JObject { ["role"] = "drive-parameter-connect-readback", ["connections"] = Startdrive(() => DriveParameterConnect(change, project, true)) });
+                    break;
                 case "drive_motor_configure":
                     change.Readbacks.Add(new JObject { ["role"] = "drive-motor-readback", ["motor"] = Startdrive(() => DriveMotorConfigure(change, project, true)) });
+                    break;
+                case "drive_activation_set":
+                case "drive_function_in_use_set":
+                    ApplyDriveActivationKind(change, project);
+                    break;
+                case "drive_safety_checksum_recalculate":
+                    ApplyDriveSafetyChecksum(change, project);
                     break;
                 case "db_snapshot_create":
                 case "db_snapshot_load_actual":
@@ -461,6 +477,7 @@ namespace TiaMcp.Openness.V21
         private void CaptureTechnologyEvidence(EngineeringChange change)
         {
             if (!new[] { "to_create", "to_parameters", "to_connect", "to_disconnect", "to_child_create" }.Contains(change.Kind)) return;
+            if (change.Kind == "to_connect" && TechnologyConnectionRules.IsArray(change.Payload)) { CaptureTechnologyConnectionEvidence(change); return; }
             // A batch reads every item's object back; the parent's payload holds only items.
             if (change.BatchMembers != null)
             {
