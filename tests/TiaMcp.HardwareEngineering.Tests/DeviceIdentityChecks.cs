@@ -81,6 +81,13 @@ internal static class DeviceIdentityChecks
             && Row(limited, "connector.PnDeviceNumber").Value<string>("action") == "notRestored" && Row(limited, "telegrams[0/0]").Value<string>("startAddresses") == "notRestored"
             && Row(limited, "node.Address").Value<string>("action") == "restore",
             "an attribute the template does not declare readable and writable is notRestored with the reason, never written");
+        var generating = (JObject)reference.DeepClone();
+        generating["interface"]["node"]["writable"] = new JArray("Address", "PnDeviceNameAutoGeneration");
+        Check(Row(DeviceIdentityRules.Plan(target, generating, "target"), "node.PnDeviceName").Value<string>("action") == "restore",
+            "a directly set PROFINET device name is restored after generation is switched off, although a generating template does not declare the name writable");
+        var generated = (JObject)target.DeepClone();
+        generated["interface"]["node"]["attributes"]["PnDeviceNameAutoGeneration"] = true;
+        Check(Row(DeviceIdentityRules.Plan(generated, generating, "target"), "node.PnDeviceName").Value<string>("action") == "notRestored", "a generated PROFINET device name is not written");
         var unknownPartner = Identity("T1", 21, Main(1, 4, 256), partners: new JArray(new JObject { ["devicePath"] = null, ["indexPath"] = null, ["path"] = "elsewhere" }));
         Check(Row(DeviceIdentityRules.Plan(unknownPartner, reference, "target"), "port[0]").Value<string>("action") == "notRestored", "a port partner without device path and position is notRestored");
         var safety = Identity("T1", 21, Main(1, 4, 256));
