@@ -29469,6 +29469,58 @@
       ]
     },
     {
+      "featureId": "change.device_generation_change",
+      "domain": "drives",
+      "title": "Change a drive device's firmware or generation, gated by a native generation profile, with readback of what was kept",
+      "mcpTools": [
+        "change_prepare",
+        "change_apply",
+        "change_status",
+        "change_restore"
+      ],
+      "changeKind": "device_generation_change",
+      "api": {
+        "status": "available",
+        "reasons": [
+          "V21 Openness (Siemens.Engineering.Base): DeviceItem.ChangeType(string) on the head module; DeviceComposition.CreateWithItem(string, string, string), Device.Delete(), HardwareObject.Name; NetworkInterface.Nodes/IoConnectors with Node.ConnectToSubnet, IoConnector.ConnectToIoSystem and their declared attributes; NetworkPort.ConnectToPort; Address.StartAddress. V21 Startdrive Openness: DriveObjectContainer.DriveObjects, DriveObject.Parameters (Find, Value), DriveObject.Telegrams (TelegramNumber, CanChangeTelegram, Insert*Telegram)."
+        ]
+      },
+      "implementation": {
+        "status": "partial",
+        "limitations": [
+          "One Startdrive drive device per change (exact device path, no PLC/HMI software, a DriveObjectContainer and one head module). The target is an exact installed catalog identifier OrderNumber:<MLFB>/<firmware>[/<type>]; a lower firmware refuses with FirmwareDowngrade, an unchanged identifier with InvalidRequest.",
+          "Admission by the embedded contracts/device-generation-profiles.v1.json (metadata.deviceGenerationProfiles of tia_capabilities): an accepted cell (source, target, route) is admitted; a cell recorded as refused refuses at prepare with GenerationRouteRefused and Siemens' message; any other pair refuses with UnsupportedGeneration unless unprofiledAcknowledged is true with an explicit route. Cells come only from native runs on owned scratch projects.",
+          "Losses per class (deviceItems, driveObjects, parameters, bico, telegrams, addresses, network, ports, safetyDestination): the preview lists the cell's expected classes and observed differences and refuses with LossNotAcknowledged unless acceptLoss names each one; apply captures the device again (items, addresses, subnet/IO system/IP/PROFINET name and number, port partners, PROFIsafe attributes, telegrams, every parameter of DriveObject.Parameters) and fails with MutationVerificationFailed into change_restore when a class acceptLoss does not list differs. An incomplete parameter capture counts as a parameters difference.",
+          "inPlace: DeviceItem.ChangeType on the head module; V21 has no compatibility check before the write. recreate: DeviceComposition.CreateWithItem under temporary names, transfer of telegram numbers, differing scalar p-parameters and BICO references inside the device through public DriveObject.Parameters (never AdvancedParameters; telegram selection p922 and Safety Integrated numbers are never written), Device.Delete of the source, names, network identity, port partners and I/O start addresses restored; a failure after the first write stops with GenerationIncomplete naming the completed steps. No dummy drive objects, position-number heuristics, sleeps or UI automation.",
+          "Natively (local.drives.device-generation.20261209): G120C PN 4.7.10 -> 4.7.14 and S210 6SL5310-1BE17 V6.3 -> V6.4 in place; S120 CU320-2 PN V5.2 -> V5.2.3, G220 V6.4 -> V6.6, S120 CU320-2 PN -> S220 V6.6 and S210 6SL3210-5HB10 -> 6SL5310-1BB10 V6.4 refused in place and applied by recreate (the cross-generation cells lose parameters the target lacks and, S120 -> S220, telegram 999). Catalog drives without motor, encoder, safety configuration or axes only; an S120 with motor modules cannot be recreated because drive objects cannot be created (G-005).",
+          "DCC: a device exposing Drive Control Chart services refuses (DccOptionMissing without the option, UnsupportedCapability with it); a cell with requiresDcc refuses without the option. Technology objects, PLC tags and program references to a recreated device are not rebound (the mandatory compile reports them). Safety Integrated data is never written: a device with PROFIsafe data needs safetyDestination in acceptLoss. Offline engineering only; compile=true compiles every device, Startdrive drives are listed under notCompiled."
+        ]
+      },
+      "qualification": {
+        "status": "unverified",
+        "evidenceIds": []
+      },
+      "availability": {
+        "status": "conditional",
+        "reasons": [
+          "Requires TIA V21 Openness and SINAMICS Startdrive V21 with the source and target catalog entries installed; a source/target pair without a profile cell needs unprofiledAcknowledged and an explicit route."
+        ]
+      },
+      "prerequisites": [
+        "TIA V21 and authorized Windows user for native operations",
+        "SINAMICS Startdrive V21 installed with its Openness assembly and hardware catalog",
+        "A verified recovery checkpoint; compile=true to save"
+      ],
+      "acceptanceCriteria": [
+        "AC-identity",
+        "AC-preserve",
+        "AC-preview",
+        "AC-native",
+        "AC-recovery",
+        "AC-evidence"
+      ]
+    },
+    {
       "featureId": "change.drive_telegram_set",
       "domain": "drives",
       "title": "Change, insert or erase one telegram of an offline drive object",

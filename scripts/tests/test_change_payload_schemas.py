@@ -169,6 +169,14 @@ CASES = [
     ("drive_safety_checksum_recalculate", {"items": [{"hardwarePath": "/d", "driveObjectNumber": 1}], "emptyAcknowledged": False}, True),
     ("drive_safety_checksum_recalculate", {"items": [{"hardwarePath": "/d", "driveObjectNumber": 1, "emptyAcknowledged": True}]}, False),
     ("drive_safety_checksum_recalculate", {"items": []}, False),
+    # Device generation change (DeviceGenerationRules.Parse): an exact device path, a target identifier with firmware, known loss classes.
+    ("device_generation_change", {"hardwarePath": "/projects/P/devices/D", "targetTypeIdentifier": "OrderNumber:6SL3210-1KE11-8UF2/4.7.14"}, True),
+    ("device_generation_change", {"hardwarePath": "/projects/P/devices/D", "targetTypeIdentifier": "OrderNumber:6SL5140-3MA00-0Axx/V6.6/S220", "route": "recreate", "unprofiledAcknowledged": True, "acceptLoss": ["parameters", "ports"]}, True),
+    ("device_generation_change", {"hardwarePath": "/projects/P/devices/D", "targetTypeIdentifier": "OrderNumber:6SL3210-1KE11-8UF2"}, False),
+    ("device_generation_change", {"hardwarePath": "/projects/P/devices/D", "targetTypeIdentifier": "OrderNumber:6SL3210-1KE11-8UF2/4.7.14", "route": "swap"}, False),
+    ("device_generation_change", {"hardwarePath": "/projects/P/devices/D", "targetTypeIdentifier": "OrderNumber:6SL3210-1KE11-8UF2/4.7.14", "acceptLoss": ["dccCharts"]}, False),
+    ("device_generation_change", {"hardwarePath": "/projects/P/devices/D", "targetTypeIdentifier": "OrderNumber:6SL3210-1KE11-8UF2/4.7.14", "acceptLoss": ["ports", "ports"]}, False),
+    ("device_generation_change", {"targetTypeIdentifier": "OrderNumber:6SL3210-1KE11-8UF2/4.7.14"}, False),
 ]
 
 # Inline kinds without an example yet, each with the reason. A kind leaves this list by getting an example.

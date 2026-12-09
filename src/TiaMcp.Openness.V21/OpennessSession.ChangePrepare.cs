@@ -364,6 +364,9 @@ namespace TiaMcp.Openness.V21
                 case "drive_safety_checksum_recalculate":
                     PrepareDriveSafetyChecksum(change, project, preview);
                     break;
+                case DeviceGenerationRules.Kind:
+                    PrepareDeviceGeneration(change, project, preview);
+                    break;
                 case "certificate_create":
                 case "certificate_import":
                 case "certificate_assign":

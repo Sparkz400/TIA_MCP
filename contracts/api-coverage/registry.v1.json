@@ -3761,6 +3761,13 @@
       ]
     },
     {
+      "featureId": "change.device_generation_change",
+      "obligations": [
+        "D10",
+        "X10"
+      ]
+    },
+    {
       "featureId": "change.drive_motor_configure",
       "obligations": [
         "D10"
