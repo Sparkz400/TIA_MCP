@@ -15,7 +15,7 @@
       ]
     },
     "format": {
-      "enum": ["compareDrivesCsv", "userDefinedListJson", "starterCsv"]
+      "enum": ["compareDrivesCsv", "userDefinedListJson", "starterCsv", "userDefinedListCsv", "parameterViewCsv"]
     },
     "request": {
       "type": "object",
@@ -23,7 +23,7 @@
       "required": ["uploadRef"],
       "properties": {
         "uploadRef": { "type": "string", "pattern": "^upload:[a-f0-9]{32}$" },
-        "format": { "enum": ["auto", "compareDrivesCsv", "userDefinedListJson", "starterCsv"] },
+        "format": { "enum": ["auto", "compareDrivesCsv", "userDefinedListJson", "starterCsv", "userDefinedListCsv", "parameterViewCsv"] },
         "sourceDriveName": { "type": "string", "minLength": 1 },
         "referenceDriveName": { "type": "string", "minLength": 1 },
         "hardwarePath": { "type": "string", "minLength": 1 },
@@ -108,7 +108,7 @@
         "value": { "type": "string", "minLength": 1 },
         "valueKind": { "enum": ["integer", "decimal", "text"] },
         "rawValue": { "type": "string", "minLength": 1 },
-        "normalization": { "enum": [null, "decimalComma", "hexSuffix"] },
+        "normalization": { "enum": [null, "decimalComma", "hexSuffix", "enumText", "bitText"] },
         "sourceRow": { "type": "integer", "minimum": 1 },
         "sourceColumn": { "$ref": "#/$defs/text" },
         "unit": { "$ref": "#/$defs/optionalText" },
@@ -123,7 +123,7 @@
         "row": { "type": "integer", "minimum": 1 },
         "category": {
           "enum": ["readOnlyParameter", "emptyValue", "outsideSelectedAxis", "headerRow", "unrecognizedName", "bicoReference",
-                   "duplicate", "duplicateConflict", "malformedRow", "rootRow"]
+                   "duplicate", "duplicateConflict", "malformedRow", "rootRow", "ambiguousNumber", "bitOfImportedWord"]
         },
         "detail": { "type": "string", "minLength": 1 },
         "name": { "$ref": "#/$defs/optionalText" },
@@ -298,11 +298,27 @@
         "metadata": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["deviceType", "firmwareVersion", "doClass", "note"],
+          "required": ["deviceType", "firmwareVersion", "doClass", "orderNumber", "locale", "contextParameters", "note"],
           "properties": {
             "deviceType": { "$ref": "#/$defs/optionalText" },
             "firmwareVersion": { "$ref": "#/$defs/optionalText" },
             "doClass": { "$ref": "#/$defs/optionalText" },
+            "orderNumber": { "$ref": "#/$defs/optionalText" },
+            "locale": { "description": "The UI language a V21 CSV was saved in; it fixes the decimal separator.", "enum": ["en", "de", null] },
+            "contextParameters": {
+              "description": "Unit-system parameters (p100, p505, p595) a V21 user-defined list states; context, never rows to write.",
+              "type": ["array", "null"],
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["name", "label", "value"],
+                "properties": {
+                  "name": { "$ref": "#/$defs/parameterName" },
+                  "label": { "$ref": "#/$defs/optionalText" },
+                  "value": { "$ref": "#/$defs/text" }
+                }
+              }
+            },
             "note": { "type": "string" }
           }
         },

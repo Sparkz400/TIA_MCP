@@ -1,0 +1,375 @@
+{
+  "schemaVersion": "drive-parameter-import-preview.v1",
+  "source": {
+    "artifactRef": "upload:golden",
+    "fileName": "v21-parameter-view-compare.de.csv",
+    "sha256": "248e6a121cce647f1919d4ed66c76bd8bd80cf68dbcb40adbc2aa6ed450c401a",
+    "bytes": 2655
+  },
+  "format": "parameterViewCsv",
+  "encoding": "utf-8-bom",
+  "separator": ",",
+  "zipEntry": null,
+  "starterMarker": null,
+  "metadata": {
+    "deviceType": "G120C PN",
+    "firmwareVersion": "4.7.14",
+    "doClass": null,
+    "orderNumber": "6SL3210-1KE21-3AF1",
+    "locale": "de",
+    "contextParameters": null,
+    "note": "File metadata is supplied text, never drive identity; a target pre-check compares it as a warning only."
+  },
+  "axes": [
+    {
+      "name": "TiaMcpDriveItem",
+      "kind": "value",
+      "column": "Value",
+      "unitColumn": "DefaultValueUnit"
+    }
+  ],
+  "selectedAxis": {
+    "name": "TiaMcpDriveItem",
+    "kind": "value",
+    "column": "Value",
+    "unitColumn": "DefaultValueUnit"
+  },
+  "summary": {
+    "dataRows": 28,
+    "importedRows": 14,
+    "skippedRows": 14,
+    "blankLines": 2,
+    "skipCategories": {
+      "bicoReference": 4,
+      "bitOfImportedWord": 4,
+      "emptyValue": 1,
+      "readOnlyParameter": 5
+    },
+    "maxBytes": 8388608,
+    "maxRows": 100000
+  },
+  "truncated": false,
+  "truncatedAtRow": null,
+  "digest": "bc7a0128ae329080ca6f1f3eb90eeef511253f10a7f864a4dddee4902fb4c7d0",
+  "offset": 0,
+  "maxItems": 500,
+  "totalRows": 14,
+  "totalSkipped": 14,
+  "nextOffset": null,
+  "rows": [
+    {
+      "name": "p10",
+      "number": 10,
+      "index": null,
+      "bit": null,
+      "value": "1",
+      "valueKind": "integer",
+      "rawValue": "[1] Schnellinbetriebnahme",
+      "normalization": "enumText",
+      "sourceRow": 7,
+      "sourceColumn": "Value",
+      "unit": null,
+      "axis": "TiaMcpDriveItem"
+    },
+    {
+      "name": "p15",
+      "number": 15,
+      "index": null,
+      "bit": null,
+      "value": "7",
+      "valueKind": "integer",
+      "rawValue": "[7] Feldbus mit Datensatzumschaltung",
+      "normalization": "enumText",
+      "sourceRow": 8,
+      "sourceColumn": "Value",
+      "unit": null,
+      "axis": "TiaMcpDriveItem"
+    },
+    {
+      "name": "p100",
+      "number": 100,
+      "index": null,
+      "bit": null,
+      "value": "0",
+      "valueKind": "integer",
+      "rawValue": "[0] IEC (50 Hz Netz, SI-Einheiten)",
+      "normalization": "enumText",
+      "sourceRow": 14,
+      "sourceColumn": "Value",
+      "unit": null,
+      "axis": "TiaMcpDriveItem"
+    },
+    {
+      "name": "p133[0]",
+      "number": 133,
+      "index": 0,
+      "bit": null,
+      "value": "0",
+      "valueKind": "integer",
+      "rawValue": "0H",
+      "normalization": "hexSuffix",
+      "sourceRow": 15,
+      "sourceColumn": "Value",
+      "unit": null,
+      "axis": "TiaMcpDriveItem"
+    },
+    {
+      "name": "p505",
+      "number": 505,
+      "index": null,
+      "bit": null,
+      "value": "1",
+      "valueKind": "integer",
+      "rawValue": "[1] Einheitensystem SI",
+      "normalization": "enumText",
+      "sourceRow": 18,
+      "sourceColumn": "Value",
+      "unit": null,
+      "axis": "TiaMcpDriveItem"
+    },
+    {
+      "name": "p595",
+      "number": 595,
+      "index": null,
+      "bit": null,
+      "value": "1",
+      "valueKind": "integer",
+      "rawValue": "[1] %",
+      "normalization": "enumText",
+      "sourceRow": 19,
+      "sourceColumn": "Value",
+      "unit": null,
+      "axis": "TiaMcpDriveItem"
+    },
+    {
+      "name": "p612[0]",
+      "number": 612,
+      "index": 0,
+      "bit": null,
+      "value": "514",
+      "valueKind": "integer",
+      "rawValue": "202H",
+      "normalization": "hexSuffix",
+      "sourceRow": 20,
+      "sourceColumn": "Value",
+      "unit": null,
+      "axis": "TiaMcpDriveItem"
+    },
+    {
+      "name": "p756[0]",
+      "number": 756,
+      "index": 0,
+      "bit": null,
+      "value": "4",
+      "valueKind": "integer",
+      "rawValue": "[4] Spannungseingang bipolar (-10 V ... \u002B10 V)",
+      "normalization": "enumText",
+      "sourceRow": 25,
+      "sourceColumn": "Value",
+      "unit": null,
+      "axis": "TiaMcpDriveItem"
+    },
+    {
+      "name": "p1001[0]",
+      "number": 1001,
+      "index": 0,
+      "bit": null,
+      "value": "123.500",
+      "valueKind": "decimal",
+      "rawValue": "123,500",
+      "normalization": "decimalComma",
+      "sourceRow": 27,
+      "sourceColumn": "Value",
+      "unit": "1/min",
+      "axis": "TiaMcpDriveItem"
+    },
+    {
+      "name": "p1002[0]",
+      "number": 1002,
+      "index": 0,
+      "bit": null,
+      "value": "-234.250",
+      "valueKind": "decimal",
+      "rawValue": "-234,250",
+      "normalization": "decimalComma",
+      "sourceRow": 28,
+      "sourceColumn": "Value",
+      "unit": "1/min",
+      "axis": "TiaMcpDriveItem"
+    },
+    {
+      "name": "p1003[0]",
+      "number": 1003,
+      "index": 0,
+      "bit": null,
+      "value": "345.500",
+      "valueKind": "decimal",
+      "rawValue": "345,500",
+      "normalization": "decimalComma",
+      "sourceRow": 29,
+      "sourceColumn": "Value",
+      "unit": "1/min",
+      "axis": "TiaMcpDriveItem"
+    },
+    {
+      "name": "p1082[0]",
+      "number": 1082,
+      "index": 0,
+      "bit": null,
+      "value": "1500.000",
+      "valueKind": "decimal",
+      "rawValue": "1500,000",
+      "normalization": "decimalComma",
+      "sourceRow": 30,
+      "sourceColumn": "Value",
+      "unit": "1/min",
+      "axis": "TiaMcpDriveItem"
+    },
+    {
+      "name": "p1120[0]",
+      "number": 1120,
+      "index": 0,
+      "bit": null,
+      "value": "12.500",
+      "valueKind": "decimal",
+      "rawValue": "12,500",
+      "normalization": "decimalComma",
+      "sourceRow": 31,
+      "sourceColumn": "Value",
+      "unit": "s",
+      "axis": "TiaMcpDriveItem"
+    },
+    {
+      "name": "p1121[0]",
+      "number": 1121,
+      "index": 0,
+      "bit": null,
+      "value": "7.750",
+      "valueKind": "decimal",
+      "rawValue": "7,750",
+      "normalization": "decimalComma",
+      "sourceRow": 32,
+      "sourceColumn": "Value",
+      "unit": "s",
+      "axis": "TiaMcpDriveItem"
+    }
+  ],
+  "skipped": [
+    {
+      "row": 6,
+      "category": "readOnlyParameter",
+      "detail": "r2 is a display (r) parameter and cannot be written.",
+      "name": "r2",
+      "column": "Number",
+      "value": null
+    },
+    {
+      "row": 9,
+      "category": "readOnlyParameter",
+      "detail": "r39 is a display (r) parameter and cannot be written.",
+      "name": "r39",
+      "column": "Number",
+      "value": null
+    },
+    {
+      "row": 10,
+      "category": "readOnlyParameter",
+      "detail": "r39[0] is a display (r) parameter and cannot be written.",
+      "name": "r39[0]",
+      "column": "Number",
+      "value": null
+    },
+    {
+      "row": 11,
+      "category": "bicoReference",
+      "detail": "p43 is a BICO input (\u0027BI: Energieverbrauch Anzeige freigeben\u0027); drive_parameter_set writes scalar values only.",
+      "name": "p43",
+      "column": "Value",
+      "value": "0"
+    },
+    {
+      "row": 12,
+      "category": "readOnlyParameter",
+      "detail": "r46 is a display (r) parameter and cannot be written.",
+      "name": "r46",
+      "column": "Number",
+      "value": null
+    },
+    {
+      "row": 13,
+      "category": "readOnlyParameter",
+      "detail": "r46.0 is a display (r) parameter and cannot be written.",
+      "name": "r46.0",
+      "column": "Number",
+      "value": null
+    },
+    {
+      "row": 16,
+      "category": "bitOfImportedWord",
+      "detail": "p133[0].0 is a bit of p133[0], whose whole value is imported from its own row.",
+      "name": "p133[0].0",
+      "column": "Value",
+      "value": "0=Stern"
+    },
+    {
+      "row": 17,
+      "category": "bitOfImportedWord",
+      "detail": "p133[0].1 is a bit of p133[0], whose whole value is imported from its own row.",
+      "name": "p133[0].1",
+      "column": "Value",
+      "value": "0=Nein"
+    },
+    {
+      "row": 21,
+      "category": "bitOfImportedWord",
+      "detail": "p612[0].1 is a bit of p612[0], whose whole value is imported from its own row.",
+      "name": "p612[0].1",
+      "column": "Value",
+      "value": " 1=Ja"
+    },
+    {
+      "row": 22,
+      "category": "bitOfImportedWord",
+      "detail": "p612[0].12 is a bit of p612[0], whose whole value is imported from its own row.",
+      "name": "p612[0].12",
+      "column": "Value",
+      "value": "0=Nein (fest 20 \u00B0C)"
+    },
+    {
+      "row": 23,
+      "category": "bicoReference",
+      "detail": "p730 is a BICO input (\u0027BI: CU Signalquelle f\u00FCr Klemme DO 0\u0027); drive_parameter_set writes scalar values only.",
+      "name": "p730",
+      "column": "Value",
+      "value": "r52.3 CO/BO: Zustandswort 1: St\u00F6rung wirksam"
+    },
+    {
+      "row": 24,
+      "category": "emptyValue",
+      "detail": "No value for p756 in column Value.",
+      "name": "p756",
+      "column": "Value",
+      "value": null
+    },
+    {
+      "row": 26,
+      "category": "bicoReference",
+      "detail": "p771[0] holds the signal source \u0027r21 CO: Drehzahlistwert gegl\u00E4ttet\u0027; drive_parameter_set writes scalar values only.",
+      "name": "p771[0]",
+      "column": "Value",
+      "value": "r21 CO: Drehzahlistwert gegl\u00E4ttet"
+    },
+    {
+      "row": 33,
+      "category": "bicoReference",
+      "detail": "p2253[0] is a BICO input (\u0027CI: Technologieregler Sollwert 1\u0027); drive_parameter_set writes scalar values only.",
+      "name": "p2253[0]",
+      "column": "Value",
+      "value": "0%"
+    }
+  ],
+  "warnings": [],
+  "nativeWrite": false,
+  "valuesValidated": false,
+  "note": "Parsing is not validation and not a native write. Values are file text; only a target pre-check reads the drive, and only change_prepare/change_apply of drive_parameter_set writes."
+}

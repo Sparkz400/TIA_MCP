@@ -1,0 +1,26 @@
+﻿///*****CheckSum (Not to be modified)*****
+0x00A01EBDE7
+///*****General Information starts*****
+File type,User defined list
+File attributes,User defined parameter list with values
+Author,EXPORT-AUTHOR
+File creation date,12/9/2026 5:28:44 PM
+Project,TiaMcpScratch_20261209_151955_1735ffde
+Device name,TiaMcpDriveItem
+Device type,G120C PN
+Order number,6SL3210-1KE21-3AF1
+Firmware version,4.7.14
+Power Module type,PM G120C
+Power Module order number,6SL3210-1KE21-3AF1
+p100,IEC/NEMA Standards,0
+p505,Selecting the system of units,1
+p595,Technological unit selection,1
+///*****General Information ends*****
+
+Number,Label,Value,Unit,
+"p1001[0]","Fixed speed setpoint 1","123.500","rpm",
+"p1002[0]","Fixed speed setpoint 2","-234.250","rpm",
+"p1120[0]","Ramp-function generator ramp-up time","12.500","s",
+"p1121[0]","Ramp-function generator ramp-down time","7.750","s",
+"p1003[0]","Fixed speed setpoint 3","345.500","rpm",
+
