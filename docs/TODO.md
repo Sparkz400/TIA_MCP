@@ -626,6 +626,20 @@ written by hand from the format descriptions; none came from TIA Portal or START
   customer data) as a golden file. Then bind `drive.parameter_import`.
 - [ ] **STARTER export into a TIA drive:** no native run has applied a STARTER CSV; it needs a STARTER export of a
   drive type that has a TIA counterpart (G120 or S120) and a decision on how names from older firmware are mapped.
+## Technology-object copies (8 December)
+
+Issue #355: change kind `to_copy` copies one technology object 1..32 times through a temporary master copy and
+`CreateFrom`, with the DB numbers listed in the preview ([guide](guides/engineering-workflows.md#copy-a-technology-object-to_copy)).
+
+- [x] **Native run:** passed on 8 December, 45/45 steps (`local.technology.copy.20261208`,
+  [record](verification/technology-copy-20261208.md)): drive-connected speed-axis copies disconnected and restored, a
+  kept connection, positioning-axis copies with output cams into a new technology group (compiled, saved), a child copy,
+  `replaceExisting`, typed refusals and an interrupted apply recovered from its checkpoint.
+- [ ] **Copy the raw report into the evidence store:** the curating agent could not write to the main checkout, so
+  `C:/lq/355/tc_475ab2fe/qualification.json` (SHA-256 in the evidence summary) still needs copying to
+  `artifacts/evidence/local.technology.copy.20261208/`.
+- [ ] **Not exercised natively:** measuring-input children, `TO_Cam` on a technology CPU, other TO families and a
+  safety TO's refusal on an F-CPU fixture.
 
 ## Audit follow-ups (25 November)
 
@@ -783,7 +797,7 @@ scripts/CI clean-up). Nothing here was qualified natively: the changes are cover
 
 ### Open matrix rows by owner
 
-Catalog `0.5.5` (the matrix's `frozenFrom.catalogVersion`, read on 26 November): 91 open cells in 28 `unqualified` rows, each row under its first owner (the matrix summary counts a shared row once per owner, so it also lists X08 with 9, L02 with 3 and L06 with 3); the matrix has 2,127 bound, 72 blocked and 3 descoped cells (the descoped cells were deferred until 25 November). Blocked rows are not listed, the descoped row is under [deferred rows](#deferred-rows). The blocker named is the one the catalog records (availability and limitations). The 29 October runs are in the [verification record](verification/native-reruns-20261029.md). Counted from `docs/plans/release-matrix.v1.json` by script on 26 November, after the [native runs of 26 November](verification/native-runs-20261126.md) bound 25 cells (the rows added from 14 to 20 November had none before); the 10 November reconciliation (catalog `0.4.180`, 28 open cells in 6 rows) is superseded by the rows added since, none of them with catalog evidence.
+Catalog `0.5.5` (the matrix's `frozenFrom.catalogVersion`, read on 26 November): 91 open cells in 28 `unqualified` rows, each row under its first owner (the matrix summary counts a shared row once per owner, so it also lists X08 with 9, L02 with 3 and L06 with 3); the matrix has 2,133 bound, 72 blocked and 3 descoped cells (the descoped cells were deferred until 25 November). Blocked rows are not listed, the descoped row is under [deferred rows](#deferred-rows). The blocker named is the one the catalog records (availability and limitations). The 29 October runs are in the [verification record](verification/native-reruns-20261029.md). Counted from `docs/plans/release-matrix.v1.json` by script on 26 November, after the [native runs of 26 November](verification/native-runs-20261126.md) bound 25 cells (the rows added from 14 to 20 November had none before); the 10 November reconciliation (catalog `0.4.180`, 28 open cells in 6 rows) is superseded by the rows added since, none of them with catalog evidence.
 
 | Owner | Open cells | Rows | Blocker |
 | --- | --- | --- | --- |

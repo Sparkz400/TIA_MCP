@@ -775,6 +775,7 @@ Block/type/tag-table changes also accept an exact `scopePath` for a standard PLC
 | `to_connect` | `technologyPath` or unique `name`, `role` (`actor`, `sensor` + `sensorIndex`, `torque`, `encoder`, `measuringInput`, `outputCam`), one target: `hardwarePath` (module or PROFIdrive telegram), `hardwarePath` + `channelType`/`channelIoType`/`channelNumber`, `hardwarePath` + `channelIndex` (measuring input), `tagName`, `inputHardwarePath` + `outputHardwarePath`, `dbMemberPath`, `inputAddress`/`outputAddress`, or a drive's `hardwarePath` + `driveObjectNumber`/`driveObjectIndex` + `telegramType` (Startdrive); optional `connectOption` (`Default`, `AllowAllModules`) with the two-module, address and telegram targets | Connects one slot through the matching V21 `Connect` overload ([role/target matrix](#technology-connections)); a pair without one refuses at prepare with `UnsupportedTarget`. Apply reads back `IsConnected` and the reported module/channel/tag; the preview, fingerprint and `technologyAfter` reuse the `technology_read` connection rows. Requires `compile=true`. Verified (`local.technology_changes.20261028`, `local.composite_rebind.20261028`). |
 | `to_disconnect` | `technologyPath` or unique `name`, `role` (+ `sensorIndex`) | Disconnects one connected slot and verifies `IsConnected=false`. Requires `compile=true`; a TO that is invalid unconnected fails compilation and needs recovery. Verified (`local.technology_changes.20261028`, `local.composite_rebind.20261028`). |
 | `to_child_create` | `ownerPath`, `composition` (`OutputCams` or `MeasuringInputs`), `name`, `typeIdentifier`, `version` | Creates one output cam/cam track or measuring input under an existing owner and verifies it at its child path. Verified (`local.technology_changes.20261028`). |
+| `to_copy` | `technologyPath` (or unique `name`), `copies: [{ name, number? }]` (1..32), optional `targetGroupPath`, `createTargetGroup`, `keepDriveConnection` with `acknowledgeSharedDriveConnection`, `replaceExisting`, `compareParameters` | Copies one existing technology object (children included) in the same PLC through a temporary project-library master copy and `CreateFrom`: each copy is renamed, set to `AutoNumber=false` and given the DB number the preview lists (requested, else the lowest free one in payload order). Hardware connections are removed and read back disconnected unless `keepDriveConnection`; safety objects refuse; the master copy is always deleted. A real axis copy does not compile unconnected: apply with `compile=false`. Verified (`local.technology.copy.20261208`). See [copy a technology object](#copy-a-technology-object-to_copy). |
 | `drive_parameter_set` | `hardwarePath`, `driveObjectNumber`, `parameters: [{ name, expected, value }]` | Requires Startdrive. Writes 1..200 scalar parameters on one offline drive object; each `expected` must equal the value object `drive_observe` reports. BICO, Safety Integrated and commissioning/reset/identification parameters are refused; listed parameters are read back, dependent recalculation is not. See [drives](drives.md). |
 | `drive_parameter_copy` | `source` and each of `targets` (`hardwarePath` plus `driveObjectNumber` or `driveObjectIndex`), `parameters` (exact p-parameter names such as `p0305[0]`) | Requires Startdrive. Copies 1..64 p-parameters from the source drive object to 1..32 targets in one change; rows already equal are not written. Every row of every target is preflighted (scalar, one native type, protected numbers, declared limits) before the first write; written rows are read back and side effects recorded per target. No motor identification or controller calculation ([G-014](../reference/openness-gaps.md#g-014-calculate-motor-and-controller-data-of-a-drive-offline)). Not natively qualified. See [drives](drives.md#copy-motor-data-between-axes-drive_parameter_copy). |
 | `drive_telegram_set` | `hardwarePath`, `driveObjectNumber`, `operation` (`change`, `insert`, `erase`), `telegramType`, `expectedTelegrams` (that drive object's `snapshot.telegrams` from `drive_observe`); plus `telegramNumber` (change, insert `SupplementaryTelegram`) or `inputSize` and `outputSize` (insert `AdditionalTelegram`, in `Telegram.GetSize` units) | Requires Startdrive and `compile=true` (device project). Changes the number of the only main or supplementary telegram, or inserts/erases the only supplementary or additional telegram, after Startdrive's `CanChangeTelegram`/`CanInsert*` check. Safety telegrams are refused; torque/edge telegrams, size changes and PKW are not supported. Startdrive assigns addresses during the write, so the preview shows the current rows; apply reads back every telegram row, reports the I/O address shift and fails into checkpoint recovery on a collateral telegram change or an address overlap. Existing overlaps refuse at prepare. TO connections and tags are not rebound. Not natively qualified. |
@@ -1485,6 +1486,60 @@ limits. These paths are revision-local selection/association paths; they do not
 prove durable identity or whether a native object is also exposed through another
 composition. Other services, associations, cam content and interpreter mappings are
 not expanded. [Source and portable evidence](../verification/technology-children-20261017.md).
+
+### Copy a technology object (`to_copy`)
+
+`to_copy` makes 1..32 copies of one existing technology object of the same PLC, for
+example eight axes from one configured axis. The source keeps its own type and
+version, so `to_create`'s [technology version profiles](#technology-version-profiles)
+do not apply; the source must exist natively.
+
+```json
+{"kind": "to_copy", "plcPath": "<plcPath>", "payload": {
+  "technologyPath": "<plcPath>/technology/Axis_1",
+  "copies": [{"name": "Axis_2", "number": 301}, {"name": "Axis_3", "number": 305}, {"name": "Axis_4"}]}}
+```
+
+- **Names.** Every copy name must be unused in the PLC: a block, a child object or the
+  source refuses with `ObjectExists`, and so does another top-level technology object
+  unless `replaceExisting: true`, which deletes it first (children and safety objects
+  are never replaced). Duplicate copy names refuse.
+- **DB numbers.** A requested `number` (1..59999) that a DB or technology object
+  already holds refuses with `BlockNumberCollision`. Every other copy, and every copied
+  child (output cams, measuring inputs) after its copy, takes the lowest free number in
+  payload order. `preview.technologyCopy.plan` lists each name, path and number with
+  `numberSource` (`requested` or `allocated`); the effects repeat them. The DB-number
+  inventory is part of the change fingerprint, so a DB created after the preview
+  makes apply refuse.
+- **Placement.** Top-level copies go into the source's group, or into
+  `targetGroupPath` (`<plcPath>/technology` or `<plcPath>/technology/groups/<escaped>/...`).
+  `createTargetGroup: true` creates the last segment of `targetGroupPath` as a new
+  technology group; no other tool creates technology groups. A child source (an output
+  cam or measuring input) is copied inside its own owner.
+- **Connections.** CreateFrom reproduces the source's hardware connections. Apply
+  disconnects every connected slot of each copy and its children and reads
+  `IsConnected=false` back. A real axis or encoder does not compile unconnected, so
+  apply such copies with `compile=false` and connect each copy with `to_connect`
+  before compiling. `keepDriveConnection: true` with
+  `acknowledgeSharedDriveConnection: true` keeps the connections (several objects on
+  one drive); without the acknowledgement it refuses with
+  `SharedConnectionNotAcknowledged`.
+- **Safety.** F-types, safety TO types and objects in an F-language refuse with
+  `SafetyBoundary`; know-how protected sources with `ProtectedObject`.
+- **Apply.** One temporary master copy of the source is created in the project
+  library root; each copy is `CreateFrom(masterCopy, Rename)`, renamed and renumbered
+  (`AutoNumber=false`), and a parameter sample (up to 24 scalars, one array element
+  and one non-scalar value in native order, or the request's `compareParameters`)
+  must equal the source before any disconnection. The master copy is deleted whether
+  the copies succeed or not, and the master-copy list must read back unchanged. The
+  receipt's `technology-copy-readback` row lists every copy with path, group, number,
+  children, connections and the parameter comparison; the journal's
+  `technology-copy-progress` row says which copies were created, so an interrupted
+  apply is recovered from the checkpoint with `change_restore` or `project_retrieve`.
+
+Not copied: the PLC program that calls the source, cam content beyond what CreateFrom
+copies, and anything in another PLC or project.
+[Verification record](../verification/technology-copy-20261208.md).
 
 ## Inspection attribute completeness
 
