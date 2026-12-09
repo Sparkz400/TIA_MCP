@@ -454,7 +454,7 @@
     "drive_replace_from_reference": {
       "featureId": "change.drive_replace_from_reference",
       "title": "Replace drives from a reference drive while each target keeps its identity (names, network, telegram addresses, port topology)",
-      "qualification": "unverified",
+      "qualification": "verified",
       "documented": true,
       "payload": "`referenceHardwarePath`, `targetHardwarePaths` (1..64 exact device paths), `acknowledgeReplace: true`, optional `allowDifferentHeadModule`, `telegrams` (`target` or `reference`), `acceptAddressChange`, `acknowledgedTags`, `compareParameters`, `safetyAcknowledged`",
       "fields": [

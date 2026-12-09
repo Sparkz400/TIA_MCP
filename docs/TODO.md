@@ -706,9 +706,13 @@ restore helper (`DeviceIdentityRules`, `OpennessSession.DeviceIdentity.cs`) is m
   natively qualified; qualify it on a drive with a PROFIsafe telegram before claiming it.
 - [ ] **Other families:** only the SINAMICS G120C PN is exercised; G220, S210 (isochronous OB), S120 and drives inside
   an ET 200SP station are not.
-- [ ] **Hardware identifiers:** TIA Portal assigns new hardware identifiers to the recreated items, so system constants
-  of the targets can change. Report the changed constants in the preview, and find out whether any public member can
-  keep them.
+- [ ] **Hardware identifiers:** TIA Portal assigns hardware identifiers to the recreated items; natively all twelve
+  system constants of each G120C PN target changed when the freed identifiers were not the lowest free ones, and none
+  when they were (`local.drives.replace-from-reference.20261209`). Report the changed constants in the readback and
+  warn in the preview, and find out whether any public member can keep them.
+- [ ] **`network_configure` and a directly set PROFINET device name:** the change checks writability at prepare, so
+  `PnDeviceNameAutoGeneration: false` and `PnDeviceName` in one payload refuse (`AttributeNotWritable`); it takes two
+  changes today. Consider ordering the writes inside one change.
 - [ ] **Technology objects:** a target connected to a technology object is refused; consider disconnecting and
   reconnecting it inside the change (`to_connect` qualified in #361).
 - [ ] **Telegram ranges without a controller:** telegram addresses are not in `DeviceItem.Addresses`, so their
@@ -904,7 +908,7 @@ scripts/CI clean-up). Nothing here was qualified natively: the changes are cover
 
 ### Open matrix rows by owner
 
-Catalog `0.5.5` (the matrix's `frozenFrom.catalogVersion`, read on 26 November): 91 open cells in 28 `unqualified` rows, each row under its first owner (the matrix summary counts a shared row once per owner, so it also lists X08 with 9, L02 with 3 and L06 with 3); the matrix has 2,172 bound, 72 blocked and 3 descoped cells (the descoped cells were deferred until 25 November). Blocked rows are not listed, the descoped row is under [deferred rows](#deferred-rows). The blocker named is the one the catalog records (availability and limitations). The 29 October runs are in the [verification record](verification/native-reruns-20261029.md). Counted from `docs/plans/release-matrix.v1.json` by script on 26 November, after the [native runs of 26 November](verification/native-runs-20261126.md) bound 25 cells (the rows added from 14 to 20 November had none before); the 10 November reconciliation (catalog `0.4.180`, 28 open cells in 6 rows) is superseded by the rows added since, none of them with catalog evidence.
+Catalog `0.5.5` (the matrix's `frozenFrom.catalogVersion`, read on 26 November): 91 open cells in 28 `unqualified` rows, each row under its first owner (the matrix summary counts a shared row once per owner, so it also lists X08 with 9, L02 with 3 and L06 with 3); the matrix has 2,178 bound, 72 blocked and 3 descoped cells (the descoped cells were deferred until 25 November). Blocked rows are not listed, the descoped row is under [deferred rows](#deferred-rows). The blocker named is the one the catalog records (availability and limitations). The 29 October runs are in the [verification record](verification/native-reruns-20261029.md). Counted from `docs/plans/release-matrix.v1.json` by script on 26 November, after the [native runs of 26 November](verification/native-runs-20261126.md) bound 25 cells (the rows added from 14 to 20 November had none before); the 10 November reconciliation (catalog `0.4.180`, 28 open cells in 6 rows) is superseded by the rows added since, none of them with catalog evidence.
 
 | Owner | Open cells | Rows | Blocker |
 | --- | --- | --- | --- |
