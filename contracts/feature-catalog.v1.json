@@ -5634,6 +5634,24 @@
       ]
     },
     {
+      "id": "local.drives.activation.20261208",
+      "status": "passed",
+      "profile": {
+        "tiaVersion": 21,
+        "machine": "DESKTOP-8ANVMF8",
+        "sourceCommit": "8f528105cf29d2670cf9bd4adc6685d914c8563e",
+        "passedScope": "scripts/qualify_drive_activation.py on Debug builds of commit 8f528105, one owned scratch CPU 1511-1 PN with five drives added through hardware_add from the catalog entries of the 8 December family probe (SINAMICS G220 OrderNumber:6SL41xx-2xxxx-xxBx/V6.6/G220, S210 OrderNumber:6SL5310-1BE17-0xFx/V6.4/S210, S220 OrderNumber:6SL5140-3MA00-0Axx/V6.6/S220, S120 Integrated OrderNumber:6ES7615-xDS1x-0xxx/V5.2.3/S120, G120C PN OrderNumber:6SL3210-1KE32-4UF1/4.7.14) and compiled. Typed refusals changed nothing: missing acknowledgeCommissioningEffect (InvalidRequest), no DriveObjectActivation on the G120C and S210 and no FunctionInUse on the G120C (UnsupportedCapability), SafeStop1 and SetSIAxisType (SafetyBoundary), an unknown function (UnsupportedCapability), stale activation and function expectedState (ExpectedValueMismatch), a change that changes nothing and a duplicate batch row (InvalidRequest), batches whose second row is refused (UnsupportedCapability). drive_activation_set: a two-row batch deactivated the S220 and the S120 with checkpoint, device compile and save, read both back inactive with an empty cascade and the S120's telegram 393 kept, and was restored from its checkpoint (both active); a preview prepared before a competing deactivation refused at apply with StaleRevision; the S220 was activated again and read back. drive_function_in_use_set: the G220's BasicPositioner was activated and deactivated with readback through p2571 and the side-effect record (665 and 626 changed parameters, no Safety Integrated parameter). Recovery: an activation batch (S220, then G220, whose ChangeActivationState(Deactivate) returns false) and a function batch (G220 TechnologyController, then the S210's, which Startdrive refuses) failed at their second row with MutationVerificationFailed, recovery_required, and change_restore returned both to their checkpoints with the first rows' states unchanged."
+      },
+      "artifacts": [
+        "evidence/local.drives.activation.20261208.json"
+      ],
+      "limitations": [
+        "One drive object per container: the cascade list is checked empty, a multi-axis cascade is not exercised (V21 cannot create drive objects, G-005).",
+        "Startdrive V21 boundaries, not features: in this run the G220's only drive object refuses deactivation (false), DeactivateAndNotPresent on the S120 Integrated returns false (restored from the checkpoint) and the S210 refuses TechnologyController; the family probe (docs/verification/drive-activation-20261208.md) adds the S200 (deactivation false, TechnologyController refused) and the S220 control unit (both functions refused).",
+        "Offline engineering only; no online activation, download, RAM-to-ROM or motion."
+      ]
+    },
+    {
       "id": "local.library_integrate.candidate_shapes.embedding_parent.20261107",
       "status": "passed",
       "profile": {
@@ -29007,6 +29025,112 @@
         "status": "conditional",
         "reasons": [
           "Requires SINAMICS Startdrive V21 Openness, an offline project and drive objects exposed through DriveObjectContainer."
+        ]
+      },
+      "prerequisites": [
+        "TIA V21 and authorized Windows user for native operations",
+        "SINAMICS Startdrive V21 installed with its Openness assembly",
+        "Applicable native services and project protection state",
+        "A verified recovery checkpoint; compile=true to save"
+      ],
+      "acceptanceCriteria": [
+        "AC-identity",
+        "AC-preserve",
+        "AC-preview",
+        "AC-native",
+        "AC-recovery",
+        "AC-evidence"
+      ]
+    },
+    {
+      "featureId": "change.drive_activation_set",
+      "domain": "drives",
+      "title": "Activate, deactivate or deactivate-and-mark-not-present drive objects (commissioning)",
+      "mcpTools": [
+        "change_prepare",
+        "change_apply",
+        "change_status",
+        "change_restore"
+      ],
+      "changeKind": "drive_activation_set",
+      "api": {
+        "status": "available",
+        "reasons": [
+          "V21 Startdrive Openness: DriveFunctionInterface.DriveObjectFunctions.DriveObjectActivation with ActivationState (DriveObjectActivationState Deactivate, Activate, DeactivateAndNotPresent; read only), IsActive and bool ChangeActivationState(DriveObjectActivationState)."
+        ]
+      },
+      "implementation": {
+        "status": "partial",
+        "limitations": [
+          "Natively qualified on an owned scratch CPU 1511-1 PN (local.drives.activation.20261208): a two-row batch deactivated a SINAMICS S220 control unit (V6.6) and an S120 Integrated (V5.2.3) with checkpoint, device compile and save, read back with an empty cascade and restored from its checkpoint; a stale preview refused with StaleRevision; the S220 was activated again; typed refusals changed nothing. Startdrive V21 answers per family: G120C PN and S210 expose no DriveObjectActivation; the G220's and S200's only drive object refuses deactivation (ChangeActivationState returns false, the change needs checkpoint recovery); DeactivateAndNotPresent returned false on the S120 Integrated.",
+          "acknowledgeCommissioningEffect: true is required. A single row or items (1..32), each with hardwarePath and exactly one drive object handle as drive_observe reports it, state active, inactive or deactivatedAndNotPresent and an optional expectedState. Every row is resolved and checked before the first write; a duplicate drive object, an unreadable state, a stale expectedState (ExpectedValueMismatch; PreviewStale at apply) or a change that would change nothing refuses. A drive object with a PROFIsafe telegram refuses with SafetyBoundary.",
+          "The identity of every target and the activation state of every drive object of every touched DriveObjectContainer are part of the change fingerprint. Apply calls ChangeActivationState per row; a false result or exception restores the earlier writes (recovery then required). Every state is read back; the readback lists the cascade (other drive objects of the touched containers whose state changed) and each target's telegrams before and after.",
+          "A drive object without DriveObjectActivation refuses with UnsupportedCapability. compile=true compiles every project device that has a compiler service; the drive itself is listed under notCompiled. Offline project only: no online activation, download or RAM-to-ROM; it does not verify machine safety and produces no motion."
+        ]
+      },
+      "qualification": {
+        "status": "verified",
+        "evidenceIds": [
+          "local.drives.activation.20261208"
+        ]
+      },
+      "availability": {
+        "status": "conditional",
+        "reasons": [
+          "Requires SINAMICS Startdrive V21 Openness, an offline project and a drive object whose DriveObjectFunctions expose DriveObjectActivation."
+        ]
+      },
+      "prerequisites": [
+        "TIA V21 and authorized Windows user for native operations",
+        "SINAMICS Startdrive V21 installed with its Openness assembly",
+        "Applicable native services and project protection state",
+        "A verified recovery checkpoint; compile=true to save"
+      ],
+      "acceptanceCriteria": [
+        "AC-identity",
+        "AC-preserve",
+        "AC-preview",
+        "AC-native",
+        "AC-recovery",
+        "AC-evidence"
+      ]
+    },
+    {
+      "featureId": "change.drive_function_in_use_set",
+      "domain": "drives",
+      "title": "Activate or deactivate a Startdrive function in use (basic positioner, technology controller) on drive objects",
+      "mcpTools": [
+        "change_prepare",
+        "change_apply",
+        "change_status",
+        "change_restore"
+      ],
+      "changeKind": "drive_function_in_use_set",
+      "api": {
+        "status": "available",
+        "reasons": [
+          "V21 Startdrive Openness: DriveFunctionInterface.FunctionInUse ('for 3rd Gen Drives') with bool Activate(FunctionKeys) and bool Deactivate(FunctionKeys); FunctionKeys BasicPositioner and TechnologyController. FunctionInUse has no state member; SetSIAxisType(RotaryLinearFlag) is a Safety Integrated setting and is never called."
+        ]
+      },
+      "implementation": {
+        "status": "partial",
+        "limitations": [
+          "Natively qualified on an owned scratch CPU 1511-1 PN (local.drives.activation.20261208): BasicPositioner activated and deactivated on a SINAMICS G220 (V6.6) with checkpoint, device compile, save, readback through p2571 and the side-effect record; a batch whose second row Startdrive refuses (TechnologyController on an S210) was recovery_required and restored from its checkpoint; typed refusals changed nothing. Family probe: the G220 accepts both functions, the S200 and S210 the basic positioner only, the S220 control unit neither; G120C PN and S120 expose no FunctionInUse.",
+          "acknowledgeCommissioningEffect: true is required. A single row or items (1..32), each with hardwarePath, exactly one drive object handle as drive_observe reports it, function BasicPositioner or TechnologyController, state active or inactive and an optional expectedState. Safety Integrated names refuse with SafetyBoundary, other names with UnsupportedCapability. Every row is checked before the first write.",
+          "The function state is read from the parameter Startdrive adds with the function (BasicPositioner p2571, TechnologyController p2201: active when listed with a value). Identity and function state of every row are part of the change fingerprint. Apply calls Activate or Deactivate per row; a false result or exception restores the earlier writes (recovery then required). Every state is read back; every other parameter whose value changed is recorded, and a changed Safety Integrated parameter (p9300..p10999) fails the change.",
+          "A drive object without FunctionInUse refuses with UnsupportedCapability. FunctionInUse does not list dependent parameters in advance. compile=true compiles every project device that has a compiler service; the drive itself is listed under notCompiled. Offline project only; activating a function produces no motion."
+        ]
+      },
+      "qualification": {
+        "status": "verified",
+        "evidenceIds": [
+          "local.drives.activation.20261208"
+        ]
+      },
+      "availability": {
+        "status": "conditional",
+        "reasons": [
+          "Requires SINAMICS Startdrive V21 Openness, an offline project and a third-generation drive object whose DriveFunctionInterface exposes FunctionInUse."
         ]
       },
       "prerequisites": [

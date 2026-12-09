@@ -43,7 +43,9 @@ namespace TiaMcp.Openness.V21
             // An F-block is never changed by a batch: safetyAcknowledged beside items (or inside an item, BatchIndex) refuses here.
             if (Array.IndexOf(SafetyEditRules.Kinds, change.Kind) >= 0) SafetyEditRules.Requested(change.Kind, change.Payload, change.BatchIndex != null);
             // hardware_port_connect handles its own items (a cabling list, PnTopologyRules): the shared batch takes one software scope.
-            if (change.Kind != "hardware_port_connect" && ChangeBatchRules.IsBatch(change.Kind, change.Payload)) return PrepareChangeBatch(change, project);
+            // The drive activation kinds preflight their own items (DriveActivationRules).
+            if (change.Kind != "hardware_port_connect" && change.Kind != DriveActivationRules.ActivationKind && change.Kind != DriveActivationRules.FunctionKind
+                && ChangeBatchRules.IsBatch(change.Kind, change.Payload)) return PrepareChangeBatch(change, project);
             var payload = change.Payload;
             var preview = new JObject { ["effects"] = new JArray(), ["warnings"] = new JArray() };
             var effects = (JArray)preview["effects"];
@@ -341,6 +343,10 @@ namespace TiaMcp.Openness.V21
                     effects.Add(new JObject { ["hardwarePath"] = payload["hardwarePath"].DeepClone(), [DriveObjectRules.Handle(payload)] = payload[DriveObjectRules.Handle(payload)].DeepClone(),
                         ["operation"] = payload["operation"].DeepClone(), ["telegramType"] = payload["telegramType"].DeepClone(), ["action"] = change.Kind });
                     ((JArray)preview["warnings"]).Add("The telegram change moves PLC-side I/O addresses. Apply reads back every telegram row of the drive object and reports the address shift; a collateral telegram change or an address overlap fails after the write and requires checkpoint recovery. Technology-object connections, PLC tags and program references to the telegram are not rebound; the mandatory device compile validates the configuration. Offline project only: no download.");
+                    break;
+                case "drive_activation_set":
+                case "drive_function_in_use_set":
+                    PrepareDriveActivationKind(change, project, preview);
                     break;
                 case "certificate_create":
                 case "certificate_import":
