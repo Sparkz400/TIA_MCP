@@ -6407,6 +6407,23 @@
         "SINAMICS G120C PN drives only; G220, S210, safety drives (PROFIsafe destination restore) and telegrams: reference applied are not exercised.",
         "The injected failure exists only in a DriveReplaceQualification worker build; Startdrive drives are listed under notCompiled; offline engineering only."
       ]
+    },
+    {
+      "id": "local.drives.address-band.20261209",
+      "status": "passed",
+      "profile": {
+        "tiaVersion": 21,
+        "machine": "DESKTOP-8ANVMF8",
+        "sourceCommit": "45804401034d0dac63c44acfcf36fccd6cbca545",
+        "passedScope": "scripts/qualify_drive_address_band.py on Debug builds of the committed branch, two owned scratch CPU 1511-1 PN V4.1 projects with SINAMICS G120C PN drives D1..D3 (OrderNumber:6SL3210-1KE21-3AF1/4.7.14) on the CPU's IO system and two central DI 16x24VDC modules. Run A (shipped worker): the band plan listed all 8 ranges; an overlapping start address forced through hardware_address_set was refused by TIA Portal itself and restored; with a DI at I520 the proposal at alignment 16 from 512 skipped it; AddressChangeNotAccepted, AddressReferenced, ExpectedValueMismatch, AddressBandConflict (onto the DI, a cycle) and SafetyBoundary changed nothing; six telegram ranges moved, read back through readback, drive_observe, software_inspect and the plan, and restored; a payload listed in the wrong order was written in dependency order and restored. Run B (AddressBandQualification build): a failure injected before the second write returned AddressMovePartial with per-move outcomes and was restored."
+      },
+      "artifacts": [
+        "evidence/local.drives.address-band.20261209.json"
+      ],
+      "limitations": [
+        "SINAMICS G120C PN main telegram only, one PLC; no configured overlap could be produced natively (TIA Portal refused it), so the overlap listing is covered offline.",
+        "The injected failure exists only in an AddressBandQualification worker build; Startdrive drives are listed under notCompiled; offline engineering only."
+      ]
     }
   ],
   "features": [
@@ -11712,7 +11729,7 @@
       "implementation": {
         "status": "partial",
         "limitations": [
-          "Not yet natively qualified.",
+          "Natively qualified in owned scratch CPU 1511-1 PN V4.1 projects (local.drives.address-band.20261209) with three SINAMICS G120C PN drives (OrderNumber:6SL3210-1KE21-3AF1/4.7.14): AddressChangeNotAccepted, AddressReferenced, ExpectedValueMismatch, AddressBandConflict (onto a DI module and a two-move cycle) and SafetyBoundary refused with the band unchanged; six main telegram ranges moved with checkpoint, compile and save and read back through the readback, drive_observe, software_inspect and the band plan (other ranges and the PLC tag unchanged), then restored; a payload listed in the wrong order was written in dependency order and restored. An AddressBandQualification worker build, which is not shipped, failed before the second of three writes with AddressMovePartial (moved, failed, skipped) and restored. TIA Portal V21 itself refuses a start address that overlaps another range of the IO system, which the write order avoids.",
           "1..256 moves of Startdrive telegram address ranges (hardwarePath, drive object handle, telegram and address ids as drive_observe reports them, expectedStartAddress, startAddress) with acceptAddressChange: true. PROFIsafe telegrams are refused (SafetyBoundary); a telegram address must declare StartAddress readable and writable.",
           "Every planned range is checked against every configured Input and Output range of the project (device items and drive telegrams; same I/O type, shared or unresolved owning PLC) at prepare and again at apply (AddressBandConflict). The writes follow an order in which no write lands on a range that has not moved yet; moves that trade places refuse (cycle). PLC tags on an old or new range must be listed exactly in acknowledgedTags (AddressReferenced); a technology object connected to a moved drive refuses (TechnologyObjectConnected). Tags, program accesses, HMI connections and technology objects are never changed.",
           "Apply plans again (PreviewStale on any difference), writes in order and reads the whole band back: moved ranges at their new start, every other range unchanged, no overlap with a moved range. A failure after the first write stops with AddressMovePartial listing every move as moved, failed or skipped; change_restore returns the checkpoint. compile=true compiles every device with a compiler service (Startdrive drives are listed under notCompiled).",
@@ -11720,8 +11737,10 @@
         ]
       },
       "qualification": {
-        "status": "unverified",
-        "evidenceIds": []
+        "status": "verified",
+        "evidenceIds": [
+          "local.drives.address-band.20261209"
+        ]
       },
       "availability": {
         "status": "conditional",
@@ -29908,15 +29927,17 @@
       "implementation": {
         "status": "partial",
         "limitations": [
-          "Not yet natively qualified.",
+          "Natively qualified in owned scratch CPU 1511-1 PN V4.1 projects (local.drives.address-band.20261209) with three SINAMICS G120C PN drives (OrderNumber:6SL3210-1KE21-3AF1/4.7.14) on the CPU's IO system and two central DI modules: all 8 ranges (2 DeviceItem.Addresses, 6 Telegram.Addresses) with resolved owners; with one DI set into the target area, the proposal for the three drives at alignment 16 from byte 512 skipped it (inputs at 528, outputs at 512) and its changePayload applied as planned. No configured overlap could be produced natively (TIA Portal V21 refused the overlapping start address itself), so overlaps and conflictingDrives are covered offline only.",
           "Read-only. Every configured Input and Output range of the project (DeviceItem.Addresses of every item, Telegram.Addresses of every Startdrive drive object) with start byte, length in bits and owning PLCs; merged bands per I/O type; every overlap of two ranges of one I/O type that share an owning PLC or of which either owner is unresolved; the drives in an overlap. plcPath keeps one PLC's ranges and those with an unresolved owner.",
           "With driveHardwarePaths: per I/O type the lowest free range of the requested size (default: the drives' telegram ranges packed in order) at a power-of-two alignment within searchStart..searchEnd (default 0..32767, an S7-1500 I/O area), ignoring the selected drives' own ranges and ranges owned only by other PLCs; a planned start per telegram address and a drive_address_band_move changePayload. Nothing is reserved, no device state is changed (no IsIoDevice flip).",
           "Without Startdrive the drive telegram ranges are unavailable and reported so; a request naming drives then refuses."
         ]
       },
       "qualification": {
-        "status": "unverified",
-        "evidenceIds": []
+        "status": "verified",
+        "evidenceIds": [
+          "local.drives.address-band.20261209"
+        ]
       },
       "availability": {
         "status": "conditional",

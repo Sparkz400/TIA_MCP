@@ -854,7 +854,7 @@ the merged `bands` per I/O type and every `overlaps` pair: two ranges of one I/O
 overlap and that share an owning PLC, or of which either owner is unresolved (the rule
 `drive_replace_from_reference` uses). `conflictingDrives` names the drives in an overlap.
 `plcPath` limits the band to one PLC (ranges with an unresolved owner stay in). No overlap could
-be produced natively for the record: TIA Portal V21 refused the overlapping write itself, so
+be produced natively for the [record](../verification/drive-address-band-20261209.md): TIA Portal V21 refused the overlapping write itself, so
 the overlap listing is covered by the offline checks only.
 
 With `driveHardwarePaths` (device or drive item paths) it also proposes, per I/O type, the

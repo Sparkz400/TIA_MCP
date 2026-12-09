@@ -4,7 +4,7 @@
   "frozenFrom": {
     "catalog": "contracts/feature-catalog.v1.json",
     "catalogVersion": "0.5.5",
-    "catalogSha256": "19251a80802ffba31ba6f805824803b98773537cefb16cf1a2bbc83c77bbb5d0",
+    "catalogSha256": "6a257e31a2a25628212e702957b56ad7640143435e99f0a36e186fc2bd6b292d",
     "ledger": "docs/plans/release-obligations-20261015.json",
     "ledgerSha256": "5ad6d7bbf56bafce83a0016aaa5e48d0fda369dce536f7e1d1c7ec696ba1146d"
   },
@@ -15,16 +15,16 @@
     "features": 533,
     "support": {
       "descoped": 1,
-      "limited": 363,
+      "limited": 365,
       "shipped": 119,
       "unavailable_target": 12,
-      "unqualified": 38
+      "unqualified": 36
     },
     "cells": {
       "blocked": 72,
-      "bound": 2190,
+      "bound": 2199,
       "descoped": 3,
-      "open": 120
+      "open": 111
     },
     "openCellsByOwner": {
       "D06": {
@@ -37,7 +37,7 @@
       },
       "D10": {
         "role": "Drives",
-        "open": 36
+        "open": 27
       },
       "D12": {
         "role": "Security and web",
@@ -85,7 +85,7 @@
       },
       "X10": {
         "role": "Hardware and remote IO",
-        "open": 12
+        "open": 3
       },
       "X11": {
         "role": "PLC and typed",
@@ -5250,42 +5250,56 @@
         "change_restore"
       ],
       "changeKind": "drive_address_band_move",
-      "support": "unqualified",
+      "support": "limited",
       "owners": [
         "D10",
         "X10"
       ],
-      "evidenceIds": [],
+      "evidenceIds": [
+        "local.drives.address-band.20261209"
+      ],
       "cells": [
         {
           "gate": "AC-identity",
-          "status": "open",
-          "evidenceIds": []
+          "status": "bound",
+          "evidenceIds": [
+            "local.drives.address-band.20261209"
+          ]
         },
         {
           "gate": "AC-preserve",
-          "status": "open",
-          "evidenceIds": []
+          "status": "bound",
+          "evidenceIds": [
+            "local.drives.address-band.20261209"
+          ]
         },
         {
           "gate": "AC-preview",
-          "status": "open",
-          "evidenceIds": []
+          "status": "bound",
+          "evidenceIds": [
+            "local.drives.address-band.20261209"
+          ]
         },
         {
           "gate": "AC-native",
-          "status": "open",
-          "evidenceIds": []
+          "status": "bound",
+          "evidenceIds": [
+            "local.drives.address-band.20261209"
+          ]
         },
         {
           "gate": "AC-recovery",
-          "status": "open",
-          "evidenceIds": []
+          "status": "bound",
+          "evidenceIds": [
+            "local.drives.address-band.20261209"
+          ]
         },
         {
           "gate": "AC-evidence",
-          "status": "open",
-          "evidenceIds": []
+          "status": "bound",
+          "evidenceIds": [
+            "local.drives.address-band.20261209"
+          ]
         }
       ]
     },
@@ -27039,27 +27053,35 @@
         "drive_io_address_band_plan"
       ],
       "changeKind": null,
-      "support": "unqualified",
+      "support": "limited",
       "owners": [
         "D10",
         "X10"
       ],
-      "evidenceIds": [],
+      "evidenceIds": [
+        "local.drives.address-band.20261209"
+      ],
       "cells": [
         {
           "gate": "AC-identity",
-          "status": "open",
-          "evidenceIds": []
+          "status": "bound",
+          "evidenceIds": [
+            "local.drives.address-band.20261209"
+          ]
         },
         {
           "gate": "AC-completeness",
-          "status": "open",
-          "evidenceIds": []
+          "status": "bound",
+          "evidenceIds": [
+            "local.drives.address-band.20261209"
+          ]
         },
         {
           "gate": "AC-evidence",
-          "status": "open",
-          "evidenceIds": []
+          "status": "bound",
+          "evidenceIds": [
+            "local.drives.address-band.20261209"
+          ]
         }
       ]
     },
@@ -30257,6 +30279,21 @@
         {
           "path": "evidence/local.drives.activation.20261208.json",
           "sha256": "ce3204369593c4cdd2c22bf8c6fcac3cac3798b3c86c31cfb8c0cefcf962206a"
+        }
+      ],
+      "notRetained": []
+    },
+    {
+      "id": "local.drives.address-band.20261209",
+      "status": "passed",
+      "profile": {
+        "tiaVersion": 21
+      },
+      "sourceCommit": "45804401034d0dac63c44acfcf36fccd6cbca545",
+      "retained": [
+        {
+          "path": "evidence/local.drives.address-band.20261209.json",
+          "sha256": "96bb2fe4d726bba33cf22514e5cda9b88a94d19ca837b6da594239e47001cf71"
         }
       ],
       "notRetained": []
