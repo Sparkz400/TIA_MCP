@@ -29810,7 +29810,8 @@
           "Telegram addresses use the repository's hardware Address convention (start byte, length in bits); PLC ownership, PKW and hardware identifiers are not resolved.",
           "maxItems bounds all rows; parameters page per drive object with parameterOffset/nextParameterOffset and a 50,000-parameter scan bound. Motor/encoder configuration is read only for caller-supplied dataset/encoder numbers because their index ranges are undocumented; side-effect freedom of GetCurrent*Configuration is not natively verified.",
           "No online values, upload, download, RAM-to-ROM, activation, safety or motion.",
-          "Native observations (28 and 30 October 2026, local.drives.probe.20261030): on a SINAMICS G120C PN newly added to an owned scratch, Startdrive Openness cannot read DriveObject.DriveObjectNumber (\"could not be retrieved\"), neither before nor after a project_compile with save, and on 1 November 2026 also not on a drive commissioned in the Startdrive UI; drive_observe then dropped the drive object. A probe worker that skipped the number read the one drive object on both (1,998 parameters up to the item budget, MainTelegram 1), so drive_observe now reports it by driveObjectIndex with a warning (scopeComplete false)."
+          "Native observations (28 and 30 October 2026, local.drives.probe.20261030): on a SINAMICS G120C PN newly added to an owned scratch, Startdrive Openness cannot read DriveObject.DriveObjectNumber (\"could not be retrieved\"), neither before nor after a project_compile with save, and on 1 November 2026 also not on a drive commissioned in the Startdrive UI; drive_observe then dropped the drive object. A probe worker that skipped the number read the one drive object on both (1,998 parameters up to the item budget, MainTelegram 1), so drive_observe now reports it by driveObjectIndex with a warning (scopeComplete false).",
+          "advancedParameters (with allowNonPublicComposition: true and one hardwarePath) is not part of this feature's public route: it reads through the NON-PUBLIC AdvancedParameters composition, only with the Host option --enable-non-public-composition, and is described by the feature drives.non_public.advanced_parameters (unsupported, experimental). Without the option the Host refuses it with NonPublicCompositionDisabled before the worker; an ordinary call is unchanged."
         ]
       },
       "qualification": {
@@ -29830,6 +29831,99 @@
         "TIA V21 and authorized Windows user for native operations",
         "SINAMICS Startdrive V21 installed with its Openness assembly",
         "Applicable native services and project protection state"
+      ],
+      "acceptanceCriteria": [
+        "AC-identity",
+        "AC-completeness",
+        "AC-evidence"
+      ]
+    },
+    {
+      "featureId": "drive_advanced_parameters_probe",
+      "domain": "drives",
+      "title": "Probe the non-public AdvancedParameters composition per drive object",
+      "mcpTools": [
+        "drive_advanced_parameters_probe"
+      ],
+      "changeKind": null,
+      "api": {
+        "status": "unknown",
+        "reasons": [
+          "IEngineeringObject.GetComposition(string) is documented public API (Siemens.Engineering.Base.xml: returns null when the composition does not exist), and DriveParameterComposition.Find(string)/Count and DriveParameter Name/Number/ArrayIndex/Unit/Value are documented Startdrive members; the composition name AdvancedParameters is not: it occurs in none of the V21 Openness XML documentation files (PublicAPI/V21/net48, Startdrive.dll file version 2100.0.2300.2). Gap G-018 in docs/reference/openness-gaps.md. The route is a NON-PUBLIC workaround and may break with any TIA Portal or Startdrive update."
+        ]
+      },
+      "implementation": {
+        "status": "partial",
+        "limitations": [
+          "Per drive object of one hardwarePath or of every drive: probe available, absent or error with the reason, the returned type, the composition's Count and, for 1..64 parameterNames, which ones Find finds (found, notFound, lookupErrors). Reads no value.",
+          "Unsupported and experimental: the composition name is not in the V21 SDK metadata. At most one GetComposition(\"AdvancedParameters\") per drive object instance (memoized by reference and dropped when the session or project changes or an operation writes; natively, each request enumerates new DriveObject instances, so it is one call per drive object per request); a null result is absent, another type or an exception is error, each with the exact reason, and no other composition name is ever tried.",
+          "Reads only: no value is written through the composition, and every row reports offlineWriteCandidate false. Names are exact (pNNN, pNNN[i], rNNN...), 1..64 per call; Safety Integrated numbers p9300..p10999 are refused with SafetyBoundary; protected numbers (drive_parameter_set's list, e.g. p972) may be read and carry protectedNumber true. Every row carries provenance nonPublicComposition and source AdvancedParameters.",
+          "Offline project values only; drive_online_read does not use the fallback (docs/TODO.md).",
+          "Native result, 9 December 2026 (local.drives.advanced-parameters.20261209): on TIA Portal V21 with Startdrive (file version 2100.0.2300.2), GetComposition(\"AdvancedParameters\") threw EngineeringNotSupportedException ('AdvancedParameters' is not supported by type 'Siemens.Engineering.MC.Drives.DriveObject') on the offline drive objects of a G120C PN, an S120 CU320-2 PN and an S210. The probe reported error with that text, drive_observe refused with UnsupportedCapability, and no value was read through the fallback. The public ReadParameters listed p972 on all three and p307[0] on the G120C; the S210 listed r307[0] in Parameters."
+        ]
+      },
+      "qualification": {
+        "status": "unverified",
+        "evidenceIds": []
+      },
+      "availability": {
+        "status": "conditional",
+        "reasons": [
+          "Registered and admitted only with the Host option --enable-non-public-composition (off by default; V21 only, a V19 Host refuses it); the worker refuses without the same option. Whether a drive object has the composition is probed at runtime per drive object (drive_advanced_parameters_probe, tia_capabilities row nonPublicComposition.advancedParameters)."
+        ]
+      },
+      "prerequisites": [
+        "TIA V21 and authorized Windows user for native operations",
+        "SINAMICS Startdrive V21 installed with its Openness assembly",
+        "Host started with --enable-non-public-composition",
+        "A project with offline Startdrive drive devices"
+      ],
+      "acceptanceCriteria": [
+        "AC-identity",
+        "AC-completeness",
+        "AC-evidence"
+      ]
+    },
+    {
+      "featureId": "drives.non_public.advanced_parameters",
+      "domain": "drives",
+      "title": "Read drive parameters through the non-public AdvancedParameters composition",
+      "mcpTools": [
+        "drive_observe",
+        "drive_advanced_parameters_probe"
+      ],
+      "changeKind": null,
+      "api": {
+        "status": "unknown",
+        "reasons": [
+          "IEngineeringObject.GetComposition(string) is documented public API (Siemens.Engineering.Base.xml: returns null when the composition does not exist), and DriveParameterComposition.Find(string)/Count and DriveParameter Name/Number/ArrayIndex/Unit/Value are documented Startdrive members; the composition name AdvancedParameters is not: it occurs in none of the V21 Openness XML documentation files (PublicAPI/V21/net48, Startdrive.dll file version 2100.0.2300.2). Gap G-018 in docs/reference/openness-gaps.md. The route is a NON-PUBLIC workaround and may break with any TIA Portal or Startdrive update."
+        ]
+      },
+      "implementation": {
+        "status": "partial",
+        "limitations": [
+          "drive_observe advancedParameters with allowNonPublicComposition: true and one hardwarePath reads the named parameters into driveObjects[].advancedParameters (probe, reason, parameters with name, number, arrayIndex, unit, value; missing; errors) next to, never inside, the public snapshot and parameterSources. When no drive object of the path has the composition the call fails with UnsupportedCapability, naming each object's probe result.",
+          "Unsupported and experimental: the composition name is not in the V21 SDK metadata. At most one GetComposition(\"AdvancedParameters\") per drive object instance (memoized by reference and dropped when the session or project changes or an operation writes; natively, each request enumerates new DriveObject instances, so it is one call per drive object per request); a null result is absent, another type or an exception is error, each with the exact reason, and no other composition name is ever tried.",
+          "Reads only: no value is written through the composition, and every row reports offlineWriteCandidate false. Names are exact (pNNN, pNNN[i], rNNN...), 1..64 per call; Safety Integrated numbers p9300..p10999 are refused with SafetyBoundary; protected numbers (drive_parameter_set's list, e.g. p972) may be read and carry protectedNumber true. Every row carries provenance nonPublicComposition and source AdvancedParameters.",
+          "Offline project values only; drive_online_read does not use the fallback (docs/TODO.md).",
+          "Native result, 9 December 2026 (local.drives.advanced-parameters.20261209): on TIA Portal V21 with Startdrive (file version 2100.0.2300.2), GetComposition(\"AdvancedParameters\") threw EngineeringNotSupportedException ('AdvancedParameters' is not supported by type 'Siemens.Engineering.MC.Drives.DriveObject') on the offline drive objects of a G120C PN, an S120 CU320-2 PN and an S210. The probe reported error with that text, drive_observe refused with UnsupportedCapability, and no value was read through the fallback. The public ReadParameters listed p972 on all three and p307[0] on the G120C; the S210 listed r307[0] in Parameters."
+        ]
+      },
+      "qualification": {
+        "status": "unverified",
+        "evidenceIds": []
+      },
+      "availability": {
+        "status": "conditional",
+        "reasons": [
+          "Registered and admitted only with the Host option --enable-non-public-composition (off by default; V21 only, a V19 Host refuses it); the worker refuses without the same option. Whether a drive object has the composition is probed at runtime per drive object (drive_advanced_parameters_probe, tia_capabilities row nonPublicComposition.advancedParameters)."
+        ]
+      },
+      "prerequisites": [
+        "TIA V21 and authorized Windows user for native operations",
+        "SINAMICS Startdrive V21 installed with its Openness assembly",
+        "Host started with --enable-non-public-composition",
+        "A project with offline Startdrive drive devices"
       ],
       "acceptanceCriteria": [
         "AC-identity",

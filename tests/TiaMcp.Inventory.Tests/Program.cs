@@ -757,6 +757,7 @@ Directory.Delete(link);
 int beforeWrappers = checks;
 await PhysicalPlcToolChecks.Run(Check, Path.Combine(output, "physical-plc-host"));
 await PhysicalDriveToolChecks.Run(Check, Path.Combine(output, "physical-drive-host"));
+await NonPublicCompositionToolChecks.Run(Check, Path.Combine(output, "non-public-composition-host"));
 int afterPhysical = checks;
 await UnifiedRuntimeToolChecks.Run(Check, Path.Combine(output, "unified-vaults"));
 int afterUnified = checks;

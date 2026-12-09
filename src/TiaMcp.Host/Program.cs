@@ -108,6 +108,7 @@ try
             if (options.ComponentQualification) mcp.WithTools<ComponentQualificationTools>();
             if (options.PhysicalPlcOnline) mcp.WithTools<PhysicalPlcTools>();
             if (options.PhysicalDriveOnline) mcp.WithTools<PhysicalDriveTools>();
+            if (options.NonPublicComposition) mcp.WithTools<NonPublicCompositionTools>();
             if (options.TestSuiteScopeProbe) mcp.WithTools<TestSuiteScopeProbeTools>();
 #if TESTSUITE_QUALIFICATION
             if (options.TestSuiteQualification) mcp.WithTools<TestSuiteQualificationTools>();

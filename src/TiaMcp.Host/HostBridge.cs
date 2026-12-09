@@ -15,6 +15,7 @@ internal static class HostBridge
         if (options.ComponentQualification) workerArguments.Add("--component-qualification");
         if (options.TiaVersion == 21 && options.PhysicalPlcOnline) workerArguments.Add("--physical-plc-online");
         if (options.TiaVersion == 21 && options.PhysicalDriveOnline) workerArguments.Add("--physical-drive-online");
+        if (options.TiaVersion == 21 && options.NonPublicComposition) workerArguments.Add("--enable-non-public-composition");
         if (options.TestSuiteScopeProbe) workerArguments.Add("--testsuite-scope-probe");
         if (options.TranslationQualification) workerArguments.Add("--translation-qualification");
         if (options.HmiTextListQualificationProfile is { } profile) workerArguments.AddRange(["--hmi-text-list-qualification", profile]);
@@ -32,11 +33,12 @@ internal static class HostBridge
             Disabled: options.NoNativeWorkers, QueueTimeoutSeconds: options.QueueTimeoutSeconds, LongTimeoutSeconds: options.LongTimeoutSeconds));
 
     // The physical-online gate is the outermost layer: an operation that reaches a real PLC is refused before any other layer sees it.
+    // The non-public composition gate (#369) follows it: a drive call asking for the AdvancedParameters fallback is refused without --enable-non-public-composition.
     internal static IBridgeClient Engineering(BridgeClient bridge, HostOptions options)
     {
         IBridgeClient native = new CredentialRoute(options.WatchQualificationPoint is null ? bridge : new WatchQualificationBridge(bridge, options));
-        return new PhysicalOnlineBridge(new TiaMcp.Core.WatchTables.WatchTableDispatcher(native, options.ArtifactsDirectory,
+        return new PhysicalOnlineBridge(new NonPublicCompositionBridge(new TiaMcp.Core.WatchTables.WatchTableDispatcher(native, options.ArtifactsDirectory,
             allowUnqualifiedDocumentEdits: options.WatchQualificationPoint is not null, allowComponentQualification: options.ComponentQualification,
-            queueTimeout: TimeSpan.FromSeconds(options.QueueTimeoutSeconds ?? options.TimeoutSeconds)), options);
+            queueTimeout: TimeSpan.FromSeconds(options.QueueTimeoutSeconds ?? options.TimeoutSeconds)), options), options);
     }
 }

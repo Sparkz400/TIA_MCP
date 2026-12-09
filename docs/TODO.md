@@ -1316,7 +1316,7 @@ scripts/CI clean-up). Nothing here was qualified natively: the changes are cover
 
 ### Open matrix rows by owner
 
-Catalog `0.5.5` (the matrix's `frozenFrom.catalogVersion`, read on 26 November): 111 open cells in 36 `unqualified` rows, each row under its first owner (the matrix summary counts a shared row once per owner, so it also lists X08 with 9, L02 with 3 and L06 with 3); the matrix has 2,190 bound, 72 blocked and 3 descoped cells (the descoped cells were deferred until 25 November). Blocked rows are not listed, the descoped row is under [deferred rows](#deferred-rows). The blocker named is the one the catalog records (availability and limitations). The 29 October runs are in the [verification record](verification/native-reruns-20261029.md). Counted from `docs/plans/release-matrix.v1.json` by script on 26 November, after the [native runs of 26 November](verification/native-runs-20261126.md) bound 25 cells (the rows added from 14 to 20 November had none before); the 10 November reconciliation (catalog `0.4.180`, 28 open cells in 6 rows) is superseded by the rows added since, none of them with catalog evidence.
+Catalog `0.5.5` (the matrix's `frozenFrom.catalogVersion`, read on 26 November): 117 open cells in 38 `unqualified` rows, each row under its first owner (the matrix summary counts a shared row once per owner, so it also lists X08 with 9, L02 with 3 and L06 with 3); the matrix has 2,190 bound, 72 blocked and 3 descoped cells (the descoped cells were deferred until 25 November). Blocked rows are not listed, the descoped row is under [deferred rows](#deferred-rows). The blocker named is the one the catalog records (availability and limitations). The 29 October runs are in the [verification record](verification/native-reruns-20261029.md). Counted from `docs/plans/release-matrix.v1.json` by script on 26 November, after the [native runs of 26 November](verification/native-runs-20261126.md) bound 25 cells (the rows added from 14 to 20 November had none before); the 10 November reconciliation (catalog `0.4.180`, 28 open cells in 6 rows) is superseded by the rows added since, none of them with catalog evidence.
 
 | Owner | Open cells | Rows | Blocker |
 | --- | --- | --- | --- |
@@ -1328,7 +1328,7 @@ Catalog `0.5.5` (the matrix's `frozenFrom.catalogVersion`, read on 26 November):
 | D16 Physical runtime | 3 | `runtime.physical_plc` | Owned physical PLC |
 | L04 Explorer and integration | 3 | `plc_tag_references` | Not natively run yet: generated-source text, compiler message wording and the DB and type exports of a restructured PLC (see the entry below) |
 | L05 Qualification and libraries | 3 | `deployment.vm_qualification` | VMware guest |
-| D10 Drives | 27 | `change.drive_parameter_copy`, `drive.parameter_import` | `change.drive_parameter_copy`: not natively run yet, needs two drive objects of one type (see [ET 200SP-hosted drives](#field-findings-from-et-200sp-hosted-drives-1-december)); `drive.parameter_import`: genuine TIA Portal and STARTER exports supplied by a maintainer (see [drive parameter export import](#drive-parameter-export-import-8-december-359)) |
+| D10 Drives | 33 | `change.drive_parameter_copy`, `drive.parameter_import` | `change.drive_parameter_copy`: not natively run yet, needs two drive objects of one type (see [ET 200SP-hosted drives](#field-findings-from-et-200sp-hosted-drives-1-december)); `drive.parameter_import`: genuine TIA Portal and STARTER exports supplied by a maintainer (see [drive parameter export import](#drive-parameter-export-import-8-december-359)) |
 | X02 Libraries | 3 | `library_locate` | Not natively run yet |
 | X10 Hardware | 3 | `hardware_service_probe` | Not natively run yet: a discovery aid for the MICRO-DRIVE modules of G-017 (see [ET 200SP-hosted drives](#field-findings-from-et-200sp-hosted-drives-1-december)) |
 | D14 Safety | 9 | `safety_review`, `change.safety_fio_status_block_generate` | Not natively run yet: needs an owned F-CPU fixture with F-modules, a standard module and a drive with PROFIsafe telegram 30 (see [safety program review](#safety-program-review-and-f-io-addresses-1-december)) |
@@ -1558,6 +1558,21 @@ target-identity, acknowledgement, credential and worker-ownership guards stay
   [bench qualification](reference/physical-drive-online.md#bench-qualification) (which item carries each online
   service per drive family, readback timing, RAM-to-ROM through any drive object, download options and questions,
   persistence after power-off, the upload address, TLS, UMAC). Blocker: B05.
+- [x] **Non-public advanced parameters (#369), offline reads:** `--enable-non-public-composition` (off by default,
+  unsupported, experimental) admits `drive_observe` `advancedParameters` and `drive_advanced_parameters_probe`
+  through `GetComposition("AdvancedParameters")`. It is refused in the Host and the worker without the option,
+  reads only, and labels every row `provenance: nonPublicComposition`
+  ([drives](guides/drives.md#non-public-advanced-parameters-unsupported-experimental), gap G-018). Natively on V21,
+  the call throws `EngineeringNotSupportedException` on G120C PN, S120 and S210 drive objects, so the fallback reads
+  nothing there ([record](verification/drive-advanced-parameters-20261209.md)). The rows stay unverified and
+  experimental.
+- [ ] **`drive_online_read` through the non-public composition (follow-up of #369):** #369 asks only for the offline
+  read, so `drive_online_read` still reads only `Parameters` and `ReadParameters` of the online drive object. Whether
+  an `OnlineDriveObject` offers `AdvancedParameters` at all is unknown. Probe it on a physical drive before
+  implementing it. If it does, the online read would need the same two gates and labels, and SD-07's write
+  refusals stay in force. Blocker: B05 (no physical drive).
+- [ ] **Writes that need the non-public composition (#370 and the BICO work):** the restart (`p972`) and the
+  BICO reconnection use this fallback through the features that own them. #369 adds no write.
 
 ## Decisions for the maintainer
 
