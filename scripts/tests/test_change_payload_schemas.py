@@ -65,6 +65,15 @@ CASES = [
     ("to_copy", {"technologyPath": "x", "copies": [{"name": "A"}], "acknowledgeSharedDriveConnection": True}, False),
     ("to_copy", {"technologyPath": "x", "copies": [{"name": "A"}], "createTargetGroup": True}, False),
     ("to_copy", {"copies": [{"name": "A"}]}, False),
+    # Drive copy with its technology objects (DriveTechnologyCopyRules.Parse): the device part is hardware_copy_device's.
+    ("drive_copy_with_technology_objects", {"sourceHardwarePath": "/projects/P/devices/D", "copies": [{"name": "D2", "headModuleName": "A2", "ipAddress": "192.168.0.2", "subnetName": "S",
+        "technologyConnections": [{"technologyPath": "/p/technology/Axis", "role": "sensor", "sensorIndex": 0, "inputAddress": 8, "outputAddress": 8}], "technologyNames": {"/p/technology/Axis": "Axis_2"}}]}, True),
+    ("drive_copy_with_technology_objects", {"sourceHardwarePath": "x", "copies": [{"name": "D2", "headModuleName": "A2", "ipAddress": "192.168.0.2", "subnetName": "S"}], "technologyObjects": ["/p/technology/Axis"], "includeSharedTo": True,
+        "sharedToTargetCopy": {"/p/technology/Shared": ["D2"]}, "technologyTargetGroupPath": "/p/technology/groups/G"}, True),
+    ("drive_copy_with_technology_objects", {"sourceHardwarePath": "x", "copies": []}, False),
+    ("drive_copy_with_technology_objects", {"sourceHardwarePath": "x", "copies": [{"name": "D2", "headModuleName": "A2", "ipAddress": "192.168.0.2", "subnetName": "S"}], "replaceExisting": True}, False),
+    ("drive_copy_with_technology_objects", {"sourceHardwarePath": "x", "copies": [{"name": "D2", "headModuleName": "A2", "ipAddress": "192.168.0.2", "subnetName": "S", "technologyConnections": [{"role": "actor"}]}]}, False),
+    ("drive_copy_with_technology_objects", {"copies": [{"name": "D2", "headModuleName": "A2", "ipAddress": "192.168.0.2", "subnetName": "S"}]}, False),
     # BICO rows (DriveBicoRules.Rows): one { target, source } or items of them; a p-parameter target; three source forms.
     ("drive_parameter_connect", {"target": {"hardwarePath": "x", "driveObjectIndex": 0, "name": "p840[0]"}, "source": {"hardwarePath": "x", "driveObjectIndex": 0, "name": "r722.0"}}, True),
     ("drive_parameter_connect", {"items": [{"target": {"hardwarePath": "x", "driveObjectNumber": 2, "name": "p1070[0]"}, "source": {"constant": 0.5}},

@@ -1,0 +1,102 @@
+{
+  "schema": "tia-mcp.evidence-summary.v1",
+  "evidenceId": "local.drives.technology-copy.20261209",
+  "outcome": "passed",
+  "recordedAtUtc": "2026-12-09T06:28:17+00:00",
+  "source": {
+    "commit": "0dca872b700e3ff805269ed2e2afe016a50a78d2",
+    "dirty": false
+  },
+  "environment": {
+    "machine": "DESKTOP-8ANVMF8",
+    "os": "Windows-11-10.0.26100-SP0",
+    "tiaVersion": 21
+  },
+  "scope": "scripts/qualify_drive_technology_copy.py on Debug builds of commit 42e03380 (qualifier as of 0dca872b; no C# change between them) in an owned scratch CPU 1511T-1 PN V4.1 project with two SINAMICS G120C PN (OrderNumber:6SL3210-1KE21-3AF1/4.7.14) on the subnet MotionNet and IO system MotionIo, two TM PosInput 2 modules in motion control mode, the positioning axis DtPosAxis (actor on the source drive's main telegram, encoder on a TM channel), DtShared (actor on the second drive, encoder on a TM channel; V21 refused its encoder on the source drive's telegram) and the virtual axis DtVirtual. Five typed refusals (NoAssociatedTechnologyObjects with connectionTargetRequired, ConnectionTargetRequired naming the missing copy row, TechnologyObjectNotAssociated for DtShared and DtVirtual, InvalidRequest for an explicit row on the drive slot) left the project unchanged. Two copies applied with one checkpoint, compile (0 errors; drives notCompiled) and save: plan steps hardware_copy_device, to_copy, to_connect; each copy's DtPosAxis_DtDrive_n actor matched exactly its own drive's main telegram (2112 and 2144 bits) and nothing else, encoder on the requested TM channel, Sensor[1].Existent and Interface.Number equal to the source; the catalog's reverse index, drive_observe and the source objects and telegrams read independently. A torque row on the second copy's telegram failed at apply (Target not available) with DriveTechnologyCopyIncomplete and per-copy progress, and change_restore returned the project to the state before it.",
+  "limitations": [
+    "A shared object, a safety object, objects with connected children, know-how protected objects and drive objects other than the first are covered offline only: the G120C PN main telegram carries no encoder data, so no object could be connected to two drives.",
+    "G120C PN only; offline engineering, no download or motion."
+  ],
+  "binaries": [
+    {
+      "name": "net48",
+      "files": 6,
+      "sha256": "4e8e069059e2508b75466fc883a586b0fdb6804e50972652a31abedf48d78c49"
+    },
+    {
+      "name": "net10.0-windows",
+      "files": 26,
+      "sha256": "28286af76d571a0beec660af4641f6a86ac9a04af4d672e5e7d52b64c4e4c865"
+    }
+  ],
+  "runs": [
+    {
+      "report": "qualification.json",
+      "sha256": "27e9fbe4df8a392e0802fd2baaeb335d64731627f9d6ace936f3ba0ccff1257c",
+      "bytes": 1684196,
+      "completed": true,
+      "steps": [
+        "start owned TIA drive technology copy 371",
+        "create owned scratch drive technology copy 371",
+        "add the T-CPU",
+        "create DtVirtual",
+        "plug DtEnc1",
+        "DtEnc1 channel 0 MotionControl",
+        "DtEnc1 channel 1 MotionControl",
+        "plug DtEnc2",
+        "DtEnc2 channel 0 MotionControl",
+        "DtEnc2 channel 1 MotionControl",
+        "prepare hardware_add",
+        "apply hardware_add without compile or save",
+        "CPU on the subnet",
+        "drive on the subnet",
+        "drive on the IO system",
+        "copy the drive as DtOther",
+        "drive_observe TiaMcpDrive",
+        "drive_observe DtOther",
+        "create DtPosAxis",
+        "connect DtPosAxis",
+        "create DtShared",
+        "connect DtShared to both drives",
+        "connect DtShared to DtOther only",
+        "state before",
+        "catalog before",
+        "refuse no target for the TM encoder",
+        "refuse a target for one copy only",
+        "refuse an object on another drive only",
+        "refuse the virtual axis",
+        "refuse an explicit row for the drive slot",
+        "state after the refusals",
+        "copy the drive twice with its technology objects",
+        "catalog after the N=2 copy",
+        "independent readback of the N=2 copy",
+        "drive_observe DtDrive_1",
+        "drive_observe DtDrive_2",
+        "an injected failure in the second copy",
+        "state after restore",
+        "catalog final"
+      ],
+      "toolsPassed": [
+        "change_apply",
+        "change_prepare",
+        "change_restore",
+        "change_status",
+        "device_inventory",
+        "drive_observe",
+        "hardware_catalog_search",
+        "hardware_inspect",
+        "project_inventory",
+        "technology_connection_catalog",
+        "technology_read",
+        "tia_create_scratch",
+        "tia_detach",
+        "tia_session_status",
+        "tia_start"
+      ],
+      "toolsRejected": [
+        "change_apply",
+        "change_prepare"
+      ]
+    }
+  ]
+}

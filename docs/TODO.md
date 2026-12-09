@@ -729,6 +729,26 @@ gap, and gets no register entry. [G-014](reference/openness-gaps.md#g-014-calcul
   The kind no longer reads it on drive objects without `FunctionInUse`. Find out on an isolated TIA whether reading
   it there ends the process, and what `UpdateCheckSums()` does on a second-generation drive.
 
+## Drive copy with technology objects (9 December, #371)
+
+`drive_copy_with_technology_objects` copies a drive device N times with the technology objects connected to it by
+exact telegram address and binds each copy's objects to the copy's own drive, under one checkpoint
+([drives](guides/drives.md#copy-a-drive-with-its-technology-objects-drive_copy_with_technology_objects),
+[record](verification/drive-technology-copy-20261209.md)).
+
+- [ ] **A shared object natively:** the G120C PN main telegram (telegram 1) carries no encoder data, and V21 refused a
+  second object's encoder on its addresses ("Target not available"), so no object of the fixture could be connected to
+  two drives. The `sharedWithOtherDrive` skip, `SharedTechnologyObjectNotMapped` and the mapped copy are covered
+  offline only. Qualify them on drives with an encoder telegram (telegram 3 or 105 on an S120, S210 or G220).
+- [ ] **A safety technology object:** the fixture cannot create one; the `safety` skip and `SafetyBoundary` are covered
+  offline only.
+- [ ] **Objects with connected children, know-how protected objects and drive objects other than the first:** covered
+  offline only (`connectedChildObject`, `knowHowProtected`, `driveObjectNumber`).
+- [ ] **The per-copy report in the error details:** the change pipeline replaces a failed apply's error details with
+  the change view, so the per-copy progress is in the message and the `drive-technology-copy-progress` readback
+  (`details.readbacks`, `change_status`), not in `details.progress`. Decide whether the pipeline should keep a kind's
+  own failure details.
+
 ## Audit follow-ups (25 November)
 
 A check of the repository, the installed server and CI on 25 November. Fixed the same day, offline tests only: the
@@ -885,7 +905,7 @@ scripts/CI clean-up). Nothing here was qualified natively: the changes are cover
 
 ### Open matrix rows by owner
 
-Catalog `0.5.5` (the matrix's `frozenFrom.catalogVersion`, read on 26 November): 91 open cells in 28 `unqualified` rows, each row under its first owner (the matrix summary counts a shared row once per owner, so it also lists X08 with 9, L02 with 3 and L06 with 3); the matrix has 2,172 bound, 72 blocked and 3 descoped cells (the descoped cells were deferred until 25 November). Blocked rows are not listed, the descoped row is under [deferred rows](#deferred-rows). The blocker named is the one the catalog records (availability and limitations). The 29 October runs are in the [verification record](verification/native-reruns-20261029.md). Counted from `docs/plans/release-matrix.v1.json` by script on 26 November, after the [native runs of 26 November](verification/native-runs-20261126.md) bound 25 cells (the rows added from 14 to 20 November had none before); the 10 November reconciliation (catalog `0.4.180`, 28 open cells in 6 rows) is superseded by the rows added since, none of them with catalog evidence.
+Catalog `0.5.5` (the matrix's `frozenFrom.catalogVersion`, read on 26 November): 91 open cells in 28 `unqualified` rows, each row under its first owner (the matrix summary counts a shared row once per owner, so it also lists X08 with 9, L02 with 3 and L06 with 3); the matrix has 2,178 bound, 72 blocked and 3 descoped cells (the descoped cells were deferred until 25 November). Blocked rows are not listed, the descoped row is under [deferred rows](#deferred-rows). The blocker named is the one the catalog records (availability and limitations). The 29 October runs are in the [verification record](verification/native-reruns-20261029.md). Counted from `docs/plans/release-matrix.v1.json` by script on 26 November, after the [native runs of 26 November](verification/native-runs-20261126.md) bound 25 cells (the rows added from 14 to 20 November had none before); the 10 November reconciliation (catalog `0.4.180`, 28 open cells in 6 rows) is superseded by the rows added since, none of them with catalog evidence.
 
 | Owner | Open cells | Rows | Blocker |
 | --- | --- | --- | --- |

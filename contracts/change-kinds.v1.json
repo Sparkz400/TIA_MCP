@@ -370,6 +370,32 @@
       "description": "Requires Startdrive. Changes each drive object's activation state through `DriveObjectActivation.ChangeActivationState`. Every row is resolved and checked before the first write; a stale `expectedState` refuses, rows already in the requested state are not written. Apply reads every state back and reports the other drive objects of the touched containers whose state changed (cascade) and each target's telegrams before and after. Drive objects with a PROFIsafe telegram refuse with `SafetyBoundary`. See [activation](drives.md#activate-drive-objects-and-functions-commissioning).",
       "source": "docs/guides/drives.md#activate-drive-objects-and-functions-commissioning"
     },
+    "drive_copy_with_technology_objects": {
+      "featureId": "change.drive_copy_with_technology_objects",
+      "title": "Copy a drive with its associated technology objects and rebind each copy's connections to its own drive",
+      "qualification": "unverified",
+      "documented": true,
+      "payload": "`sourceHardwarePath` (exact drive device path), `copies` (1..32 rows of `name`, `headModuleName`, `ipAddress`, `subnetName`, optional `ioSystemName`, optional `technologyNames` (source `technologyPath` to name), optional `technologyConnections` (up to 16 `to_connect` rows naming the source `technologyPath`)), optional `targetGroupPath`, `technologyObjects` (exact paths), `technologyTargetGroupPath`, `includeSharedTo: true` with `sharedToTargetCopy` (shared `technologyPath` to copy names)",
+      "fields": [
+        "sourceHardwarePath",
+        "copies",
+        "name",
+        "headModuleName",
+        "ipAddress",
+        "subnetName",
+        "ioSystemName",
+        "technologyNames",
+        "technologyPath",
+        "technologyConnections",
+        "targetGroupPath",
+        "technologyObjects",
+        "technologyTargetGroupPath",
+        "includeSharedTo",
+        "sharedToTargetCopy"
+      ],
+      "description": "Copies a drive device N times with the technology objects connected to it by exact address (never by name) and binds each copy's objects to the copy's own drive, keeping encoder activation and channel: `hardware_copy_device`, one `to_copy` per object and `to_connect` rows under one checkpoint, per-copy progress and a whole-graph readback. Requires `compile=true`. Safety, protected, unresolved and shared objects are skipped and reported; a shared object needs `includeSharedTo` and an explicit `sharedToTargetCopy` (`SharedTechnologyObjectNotMapped`); a slot on a non-drive target needs a row per copy (`ConnectionTargetRequired`). A failure after the first write stops with `DriveTechnologyCopyIncomplete`; restore the checkpoint. See [drives](drives.md#copy-a-drive-with-its-technology-objects-drive_copy_with_technology_objects).",
+      "source": "docs/guides/engineering-workflows.md#supported-payloads"
+    },
     "drive_function_in_use_set": {
       "featureId": "change.drive_function_in_use_set",
       "title": "Activate or deactivate a Startdrive function in use (basic positioner, technology controller) on drive objects",
