@@ -2832,8 +2832,8 @@
     },
     {
       "path": "src/TiaMcp.Openness.V21/CompileOnlyRules.cs",
-      "sha256": "419908a2db101b9cca57af8c4ad559743e9a6131b76c5a42206cd5a56472bb07",
-      "bytes": 2743
+      "sha256": "62958d176dcdb30140db45b7d11ff6cff41343431b52e697f85e5fd67ceb7b91",
+      "bytes": 2775
     },
     {
       "path": "src/TiaMcp.Openness.V21/ContractDocument.cs",
