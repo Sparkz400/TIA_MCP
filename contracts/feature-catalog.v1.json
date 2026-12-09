@@ -5690,6 +5690,26 @@
       ]
     },
     {
+      "id": "local.drives.device-generation.20261209",
+      "status": "passed",
+      "profile": {
+        "tiaVersion": 21,
+        "machine": "DESKTOP-8ANVMF8",
+        "sourceCommit": "d5b875fa7b84f26abad39b73995fa3bbeb183526",
+        "passedScope": "scripts/spike_device_generation.py and scripts/qualify_device_generation.py on Debug builds of branch claude/issue-368-generation-change (binaries hashed here are the final build, commit d5b875fa) in owned scratch CPU 1511-1 PN projects with catalog drives on subnet GenNet. Spike (unprofiledAcknowledged, all losses accepted, each restored): in-place DeviceItem.ChangeType applied for G120C PN 4.7.10 to 4.7.14 (p3117 removed, p8807 text blanked, ramp values, telegrams, addresses and network kept) and S210 1BE17 V6.3 to V6.4 (no loss); ChangeType refused with 'Cannot change the type of the device item.' for S120 CU320-2 PN V5.2 to V5.2.3, G220 V6.4 to V6.6, S120 to S220 V6.6 and S210 5HB10 V5.2.3 to 1BB10 V6.4; the recreate route applied for those four (S120 and G220 no loss; S120 to S220 parameters and telegrams; S210 to 1BB10 parameters), each compiled with 0 errors, passed configured-hardware preservation and was restored. Qualification against the shipped profiles: seven typed refusals (UnsupportedGeneration, FirmwareDowngrade, GenerationRouteRefused, LossNotAcknowledged, InvalidRequest for an item path and an unknown loss class, SoftwareBearingHardware) changed nothing; a stale preview refused with StaleRevision; G120C 4.7.10 to 4.7.14 applied with acceptLoss parameters, read back by hardware_inspect and drive_observe; S210 V6.3 to V6.4 applied without loss and restored; S120 V5.2 to V5.2.3 chose recreate from its profile, applied without loss and restored."
+      },
+      "artifacts": [
+        "evidence/local.drives.device-generation.20261209.json"
+      ],
+      "limitations": [
+        "Catalog drives only: no motor, encoder, axis, macro, DCC or Safety Integrated configuration; S120 motor modules cannot be recreated through the public API (G-005).",
+        "Port interconnections, technology-object references and DCC targets on a recreated drive are covered by offline checks only.",
+        "The S210 V6.3 spike cell's restore was interrupted by an external end of TIA in the spike run; its applied and restored state is covered by the qualification run instead.",
+        "Earlier spike runs used earlier Debug builds of the branch that embedded fewer profile cells; the change behaviour was unchanged.",
+        "Offline engineering only; Startdrive drives have no device compiler and are listed under notCompiled."
+      ]
+    },
+    {
       "id": "local.library_integrate.candidate_shapes.embedding_parent.20261107",
       "status": "passed",
       "profile": {
@@ -29497,8 +29517,10 @@
         ]
       },
       "qualification": {
-        "status": "unverified",
-        "evidenceIds": []
+        "status": "verified",
+        "evidenceIds": [
+          "local.drives.device-generation.20261209"
+        ]
       },
       "availability": {
         "status": "conditional",
