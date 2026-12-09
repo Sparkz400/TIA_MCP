@@ -13,6 +13,7 @@ var token = config.GetProperty("token").GetString()!;
 var mode = config.GetProperty("mode").GetString()!;
 var eventsPath = Path.Combine(directory, "events.jsonl");
 var journalPath = Path.Combine(directory, "fake-journal.json");
+var releasePath = Path.Combine(directory, "release");
 var eventGate = new object();
 void Record(string kind, string? operation = null, string? id = null)
 {
@@ -96,10 +97,16 @@ async Task Handle(JsonElement request)
         if (mode == "partial-frame") { await Send("{\"protocolVersion\":1"); pipe.Dispose(); return; }
         if (mode == "wrong-id") { await Send(JsonSerializer.Serialize(new { protocolVersion = 1, id = "unexpected", success = true, result }) + "\n"); return; }
         if (mode == "malformed") { await Send("not-json\n"); return; }
-        if (mode is "timeout" or "kill-worker" or "kill-host" or "cancel")
+        if (mode is "kill-worker" or "kill-host")
         {
             await Task.Delay(Timeout.Infinite, lifetime.Token);
             return;
+        }
+        if (mode is "timeout" or "cancel")
+        {
+            // Hold the request past the Host's interruption until the harness releases it; then reply late on the intact pipe.
+            while (!File.Exists(releasePath)) await Task.Delay(50, lifetime.Token);
+            Record("released", operation, id);
         }
         result = journal;
     }

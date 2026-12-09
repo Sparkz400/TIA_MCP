@@ -53,6 +53,7 @@ void Reject(Action action)
 void Assert(bool value) { if (!value) throw new Exception("Assertion failed."); }
 ClassicScreenAreaTests.Run(Check);
 ClassicTagReferenceTests.Run(Check);
+ClassicTagTableTests.Run(Check);
 JObject Identity(string path = "/devices/HMI/hmi/Runtime/screens/Main/items/Widget") => new JObject {
     ["family"] = "unified", ["projectCopyId"] = "project-copy-a", ["sessionGeneration"] = "generation-a", ["hmiPath"] = "/devices/HMI/hmi/Runtime", ["objectPath"] = path };
 JObject Scalar() => new JObject { ["schemaVersion"] = 1, ["operation"] = "scalar_property_set", ["target"] = Identity(),
@@ -481,5 +482,8 @@ ClassicScreenEditTests.Run(Check);
 ClassicScreenCompileTests.Run(Check);
 ClassicScreenRecoveryTests.Run(Check);
 ClassicScreenWorkflowTests.Run(Check);
+ClassicScreenReuseTests.Run(Check);
+ClassicStationScreenTests.Run(Check);
+ClassicTagTableCreateTests.Run(Check);
 Console.WriteLine($"{passed} passed; {failed} failed. These are pure guard/preservation tests, not native qualification.");
 return failed == 0 ? 0 : 1;

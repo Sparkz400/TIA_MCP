@@ -196,6 +196,34 @@ its RT application share the station name (CHANGELOG, Fixed).
   refuses there too (full capture). The pre-import refusal itself needs an edit TIA does not flag in `IsModified`, which
   an ordinary editor edit cannot produce; it stays covered by unit tests only. Also measure whether `after` and
   `after-save` ever differ: in 40 field applies they never did, nor in 6 more on 7 December; with fingerprint reuse on, `after-save` is now taken from `after` ([7 December](#change-apply-time-on-a-field-project-7-december)).
+  On 8 December three field screens imported in two changes took about 55 minutes, 13 s of it in the imports; each
+  apply walked the device tree about ten times at 60–70 s per walk, partly in untimed gaps (6 and 12 minutes) and partly
+  inside the timed captures and compiles. Done the same day, offline tests only (CHANGELOG,
+  Changed): one offline check per mutation lease, HMI target and discovery locations kept for the lease while they
+  answer, phases for the Host and worker queues, exclusive access, the admission record and every target lookup, and
+  under `--enable-fingerprint-reuse` three reuses (the caller's capture at prepare, the previous final compile as
+  baseline, no pre-import capture after a deferred admission and an ungenerated baseline;
+  [guide](guides/hmi-engineering.md#reuse-with-fingerprint-reuse-on)). Not measured natively yet: it needs the configured
+  RT Advanced fixture of `prepare_hmi_fixture_ui.py`, whose preparation needs a person to save the start screen in the
+  TIA editor. Native check to run once on the merged branch, in an owned scratch TIA only:
+  - Fixture: the `configured.zap21` of `prepare_hmi_fixture_ui.py --profile classic-rt-advanced` (two regular
+    screens, zero compile errors), retrieved into a fresh owned copy as `qualify_hmi_classic_screen.py` does; Host
+    started with `--enable-fingerprint-reuse`.
+  - Round 1: `hmi_classic_screen_capture`; `change_prepare` (`hmi_classic_screen_edit`, BackColor of the first screen,
+    `expectedContentHash` from that capture); `change_apply`. Expected: state `applied`; `hmiEvidence.reuse.beforeCapture.used`
+    true with a `capture-before-reused` phase instead of `capture-before`; `phaseTimings` has `host-queue`, `worker-queue`, `admission-exclusive-access`,
+    `admission-record`, `admission-offline-check` (`reusedAdmissionProof` false), `dispatch-offline-check` and
+    `apply-offline-check` (both true), `resolve-hmi-target` and `resolve-screen-0`; `reuse.baselineCompile.used` false
+    (no earlier change in the session); `admissionContentProof` `deferred-to-pre-import`.
+  - Round 2: the same three calls for the second screen. Expected: `reuse.baselineCompile.used` true with stage
+    `hmi_baseline_compile_reused`; `reuse.preImportCapture.used` true with stage `hmi_pre_import_capture_skipped` and
+    `admissionContentProof` `save-state-unchanged-since-prepare`; `hmi_unrelated_content_preserved` and
+    `hmi_precise_readback_verified` present; an independent `hmi_classic_screen_capture` equals both candidates.
+  - Round 3: capture, then `project_save`, then prepare and apply for the first screen. Expected:
+    `reuse.beforeCapture.used` false with a reason and a `capture-before` phase; `reuse.baselineCompile.used` false
+    (`project_save` left the project last).
+  - Record each `change_apply` time, and the same three rounds on a Host without the option, where no `reuse` field
+    appears and every capture and compile runs.
 - [x] **`device_inventory` without `devicePath` failed with `InventoryFailure`** ("Inventory input or artifact could not
   be processed") on the same project; `hardware_inspect` with the device path (not its item) answered `HardwareNotFound`.
   Most likely cause, found by reading the code on 30 November (not yet confirmed natively): the IE CP and the RT
@@ -242,12 +270,28 @@ natively.
   6. The encoding TIA writes is UTF-8 with or without BOM; a code-page file would refuse with `UnsupportedSourceEncoding`.
   7. A block of a software unit with a namespace regenerates as the same block (`SourceScopeMismatch` otherwise).
 - [ ] **Native check of multi-source changes:** in an owned scratch with FCs in two block groups, run one `source_upsert` whose two `items` sit in different groups (one source, one patch), with compile and save.
-  - Each item's external source is created (named `TiaMcp_<changeId>_000`, `_001`) and generated into its own group.
+  - Each item's external source is created (named `TiaMcp_<changeId>_000`, `_001`), generated into its own group and deleted again right after its generation (see the next section).
   - The `source-refresh-comparison` rows carry each item's index.
   - The post-save check passes.
   - `change_restore` restores both blocks.
   - Also check a batch whose item 1 calls an FB that item 0 creates, applied in that order.
 - [ ] **Cross-scope source batches** (not built): items in different software units refuse with `ScopeMismatch`. Each unit has its own external-source group and namespace, and the batch shares one scope selector. Lift this only with per-item scope selection and a native run.
+
+## Temporary external sources removed (8 December)
+
+On a field project `source_upsert` and `type_source_upsert` had left their temporary external source
+(`TiaMcp_<changeId>`, a batch item `TiaMcp_<changeId>_NNN`) in the PLC's External source files after every apply,
+34 in one project, one of them from a type generation that failed on a syntax error. Both kinds now delete it right after
+generation, also when generation fails, and record the outcome (readback role `temporary-external-source`, stage
+`temporary_source_removed` or `temporary_source_left_in_project`;
+[guide](guides/engineering-workflows.md#temporary-external-source), CHANGELOG). Offline tests only.
+
+- [ ] **Native check of the source removal** on an owned scratch project, each with `compile: true` and save:
+  1. A `source_upsert` of one SCL FC applies; External source files hold no `TiaMcp_` source afterwards, also after a reopen, and the stage is `temporary_source_removed`.
+  2. A two-item `source_upsert` batch: both `TiaMcp_<changeId>_000` and `_001` are gone, with one row per item.
+  3. A `type_source_upsert` with a syntax error ends `recovery_required` with TIA's own error, and its source is gone from the project in memory.
+  4. A source the user created before the change stays.
+  5. The generated blocks and types keep compiling after their source is deleted, and the `source-refresh-comparison` of an unchanged refresh is unchanged.
 
 ## Missing library blocks after a compile (30 November)
 
@@ -595,36 +639,110 @@ the code, offline tests only; the causes below are hypotheses until the native c
 
 On a field project, `xref_query` with `blockName` set to a large global DB with nested UDT members and `maxItems:400` but no `memberPath` returned `EngineeringError` with
 `Siemens.Engineering.NonRecoverableException`, and the TIA Portal process ended. Nothing was lost: the project had
-been saved before. Six seconds earlier the same DB with `memberPath` had answered normally. Both routes make the same
-native `GetCrossReferences(CrossReferenceFilter.AllObjects)` call (`OpennessSession.cs`, the xref query), so the crash
-is either in the walk of `AddSources` (it reads `UnderlyingObject` and `ReferencedAs` on every source, reference and
-location; the `memberPath` walk does not read the same properties) or in a second native query on the same block
-shortly after the first. That is a hypothesis, not yet checked.
+been saved before. Six seconds earlier the same DB with `memberPath` had answered normally. TIA's own diagnostic
+report names the cause: the whole-query walk (`AddSources`) read `SourceObject.UnderlyingObject` of a source, and
+TIA's cross-reference service failed inside that getter (`ArgumentNullException`, passed on as
+`NonRecoverableException`). Fixed on 8 December: both walks read text properties only; the analysis tools,
+`hmi_references` and the library update edges ask for an object only through two text-guarded helpers, and the IL
+guard refuses the object-link reads anywhere else in the worker
+([record](verification/xref-whole-db-20261208.md)). Reaches the live Host only after `Package.ps1` and the elevated
+`Setup-TiaMcp.ps1`.
 
-- [ ] **Reproduce on an owned fixture:** a global DB with nested UDTs and a few hundred users; run `xref_query`
-  without `memberPath` twice, then with `memberPath`, with and without a pause in between. Record which call ends
-  TIA. If it is the walk, drop the `UnderlyingObject`/`ReferencedAs` reads from `AddSources` (or read them only on
-  request) and retest.
-- [ ] **Guard until then:** decide whether `xref_query` on a DB target without `memberPath` warns, refuses above a
-  member count, or keeps a smaller default `maxItems`. A crash ends the user's TIA session, so a refusal with a hint
-  to pass `memberPath` is cheaper than the crash.
+- [ ] **Reproduce on an owned fixture:** done headless on 8 December without a crash: a global DB with nested UDTs
+  and 300 users, whole queries twice, with `memberPath`, with and without a pause, up to `maxItems` 2000, members
+  added and removed in the session, bit slices, `HW_IOSYSTEM`/`HW_SUBMODULE`/`TON_TIME` members; 741 member sources
+  read `UnderlyingObject` as `null` without an exception ([record](verification/xref-whole-db-20261208.md)). Still
+  open: the same sequence in a Portal with user interface (the field Portal had one), and a member bounded by a
+  constant (`Array[1.."N"] of "UDT"`). If one of them ends TIA on a worker built before 8 December, rerun it on the
+  current worker to confirm the fix.
+- [x] **Guard:** decided on 8 December: no refusal or smaller default by member count. The field crash came within
+  400 rows, while one owned query read 741 object-less sources without failing, so a count does not separate a safe
+  query from a crashing one. The guard is the removal of the read plus `WorkerSafetyGuard.VerifyCrossReferenceObjectReads`
+  (`--verify-worker`, offline tests). The whole-query note now says that the budget runs out among unused members and
+  to pass `memberPath`.
+- [x] **The other readers of the same object links:** done offline on 8 December. `AddAnalysisSources`
+  (`call_graph`, `symbol_trace`, `change_impact`, `instance_lookup`, the safety reads), `HmiCrossReferenceSources`
+  (`hmi_references`) and `AddLibraryUpdateReferenceEdges` read no link themselves. They ask through
+  `CrossReferenceSourceObject` and `CrossReferenceTargetObject`, which read only after TIA's text shows an object
+  behind it:
+  - a source only at the top of its walk, which is the queried block or type itself; `hmi_references` also asks
+    nested HMI sources, but never below a PLC provider or a PLC object;
+  - a source or reference only when its name is no member, local, operand or element text
+    (`CrossReferenceMemberFilter.IsMemberText`: `"DB".x`, `#x`, `%…`, `x[i]`).
+
+  `Location.ReferencedAs` is no longer read, and `hasReferencedAsObject` is gone from the analysis evidence. The IL
+  guard allows each helper its one read and nothing else. Against the worker built before the change it lists exactly
+  the reads of the three walkers; against the changed worker it passes.
+
+  Every result the owned runs show stays the same: the DB source and the block and type references keep their object,
+  and member sources had none. Every owned run queried a DB, so none shows how V21 names what an FC uses, a PLC tag, a
+  constant or an HMI object. `IsMemberText` skips every name that starts with a quote or holds `[`. Where TIA gave
+  such a reference an object before, it is no longer read:
+  - a DB member an FC uses (`"DB".x`): its `blockPath` is now null, and the library update proof loses the edge, so
+    the update can refuse but never deletes more;
+  - a tag named `"Tag_1"`: `project_model` tag endpoints and the PLC-tag targets of `hmi_references` become
+    unresolved;
+  - an indexed HMI name at object level stops matching.
+
+  The native check is the next item.
+- [ ] **Native check of the analysis readers on the merged build:** build two workers in Debug, one from the commit
+  before this change (`a6fb0d91`) and one from the merged tree. On a fresh copy of the fixture project, in one owned
+  Portal each, run the probe's `run` phase once with each worker (`--worker`), with `--steps
+  'callgraph,symboltrace:"XrBig".Inputs.Sensors[1].Value,db:XrBits,callgraph,symboltrace:"XrBits".Bit[45],db:XrConst,callgraph,symboltrace:"XrBits".Bit[45],apply:tag,db:XrTagUse,callgraph,symboltrace:XrTag,apply:hw,db:XrHw,callgraph,symboltrace:"XrHw".Head.A'`.
+  The steps on `XrConst` and `XrTagUse` walk an FC, whose references are the member and tag uses in question
+  (`apply:tag` adds the tag `XrTag` and the FC `XrTagUse`). Expected:
+  - every step answers and the Portal stays up;
+  - `call_graph` on `XrBig` stops at 500 visited items with 0 unresolved calls, and on `XrHw` visits 70 items with
+    2 unresolved calls (runs r3 and r5 of the [record](verification/xref-whole-db-20261208.md#runs));
+  - `symbol_trace` of `"XrBig".Inputs.Sensors[1].Value` names `XrFc256`, `XrFc160` and `XrFb064`;
+  - both workers' `stepNN.json` files are equal apart from `hasReferencedAsObject` and the values of the run itself
+    (times, process ids, project name and path); so are the `identities` counts in report.json.
+
+  Then record how V21 names the member and tag references of the FC walks, and which of them the old worker gave an
+  object or a `blockPath`. If a tag reference comes back quoted (`"XrTag"`), treat a quoted name as member text only
+  when something follows the closing quote, with an offline test. If a member reference had an owner `blockPath`,
+  decide whether the owner should come from the native text. `hmi_references` and the library update proof have no
+  owned native run on either worker yet.
+- [ ] **An F-DB used only through its members:** the F-block delete check `SafetyBlockReferences` counts the users
+  from the F-DB's own cross-references. On `XrHw` the DB source listed no reference while FCs used its members, and
+  member sources have no owner block, so that check names no user for such a DB (`usage: unreferenced`). Nothing is
+  deleted wrongly: the export scan of every other block (`CheckDeleteDependencies`, `rejectReferenced`) still finds
+  the DB's name and refuses. Check natively on an owned F-DB, and if confirmed, count a member source's users for its
+  DB in the usage evidence.
+- [ ] **`Declaration` rows in `memberPath` results:** a UDT-typed member lists its UDT as a reference with access
+  `Declaration`. The filter counts that row as `container` (`Unit.Cell.Speed`) or `exact` (`Unit`), although it is
+  the type, not a user. Leave it out of `matchCounts` or give it its own `memberMatch`, with an offline test.
+- [ ] **Whole-DB budget spent on unused members:** V21 lists every member of a global DB as a source, used or not, so
+  a whole query on a large DB returns unused array elements until `maxItems` runs out (2,000 rows reached
+  `Inputs.Sensors[22]` of the fixture, none of the later members). Decide whether the whole query should skip member
+  sources without references in the budget, or list them only as a count.
 - [x] **memberPath on nested UDT members:** in the same session `memberPath:"IN.Sensors"` on that DB returned no
   match of any kind, although blocks of the project write members below it. Fixed offline on 7 December with the
   array-element false negative below (same cause: the walk quoted V21's qualified source names again);
-  `CrossReferenceMemberFilterTests` covers members two levels deep. Native confirmation is the item below.
+  `CrossReferenceMemberFilterTests` covers members two levels deep. Found natively on the branch build of 8 December; the merged-build run is the item below.
 - [ ] **memberPath false negative on array elements (7 December), native confirmation:** on a field project,
   `memberPath` `Bit[44..49]`, `Bit[50..53]` and `Bit` on a small global DB with `Bit : Array of Bool` returned 0 rows
-  with `complete: true`, although several FCs write those bits. A whole-DB query on the same small DB showed the
-  shape: member sources named with their full symbolic text (`"DB".Bit` below the DB source, `"DB".Bit[45]` below
-  the array source, path ending in the array) and an empty `referencedAsName`. Fixed offline: qualified source names
-  are used as they are, and an empty result is complete only when a native source names the member
-  (`incompleteReason` `memberNotSeen`, `unparsedNativeText`, `truncated`). Still to do on an owned scratch project
-  with the V21 worker built from this change: a global DB with a Bool array and a two-level UDT member, an SCL FC
-  writing `Bit[45]` and `Bit[46]` by constant index, one writing `Bit[#i]`, and one passing the whole array. Expect
-  `exact` for `Bit[45]`, `Bit[44..49]` and `Bit`, `indirect` and `wholeArray` rows, nothing for `Bit[50..53]` with
-  `complete: true`, and `memberNotSeen` for a misspelled member. Record what V21 puts in `referencedAsName`, which
-  this fix leaves deciding when it is not empty but which no native run has shown filled. Reaches the live Host only
-  after `Package.ps1` and the elevated `Setup-TiaMcp.ps1`.
+  with `complete: true`, although several FCs write those bits. Fixed offline: qualified source names are used as
+  they are, and an empty result is complete only when a native source names the member (`incompleteReason`
+  `memberNotSeen`, `unparsedNativeText`, `truncated`). A run on the branch build of 8 December met every expectation
+  below and found `referencedAsName` empty on every location
+  ([record](verification/xref-whole-db-20261208.md#memberpath-on-array-elements-and-nested-members-fixed-worker-m2)).
+  Still to do once on the merged build, on an owned scratch project only. The probe uses the Debug Host and worker
+  under `bin/Debug` (build the merged tree in Debug, or pass `--host` and `--worker`). Build the fixture with
+  `python -u scripts/probe_xref_whole_db.py build --artifacts <short dir>` (global DB `XrBits` with `Bit` and
+  `Spot : Array[0..63] of Bool` and `Unit : "XrUnit"`; `XrConst` writes `Bit[45]`, `Bit[46]`, `Spot[45]`, `Spot[46]`
+  and `Unit.Cell.Speed`; `XrVar` writes `Bit[#i]`; `XrWhole` passes `Bit` whole), then the `member` phase on a copy of
+  the saved project. Expected (`exact`/`indirect`/`wholeArray`/`container`): `Bit[45]` 1/1/1/0, `Bit[44..49]` 2/1/1/0,
+  `Bit` 4/0/0/0, `Bit[50..53]` 0/1/1/0 and `Spot[50..53]` 0/0/0/0 with `complete: true`, `Spot[44..49]` 2/0/0/0,
+  `Bitt` `complete: false` with `memberNotSeen`, `Unit.Cell.Speed` 1/0/0/1. The `container` count there is the
+  `Declaration` row of the item above; it drops to 0 if that item lands first.
+- [ ] **Native check of the crash fix on the merged build:** `--verify-worker` passes on the merged worker. Then, on a
+  copy of the same fixture project, in one owned Portal: `python -u scripts/probe_xref_whole_db.py run --artifacts
+  <short dir> --project <copy> --steps "member:Inputs.Sensors,sleep:6,whole,whole,whole:2000,apply:hw,db:XrHw,whole:2000"`.
+  Expected: every step answers and the Portal stays up; whole `XrBig` with `maxItems` 400 lists 141 sources and 130
+  references, with 2000 it lists 742 sources and 629 references, truncated at `"XrBig".Inputs.Sensors[22].History[*]`;
+  `XrHw` lists 41 sources and 14 references; no row carries `hasEngineeringObject` or `hasReferencedAsObject`.
+  Keep artifact directories short: TIA refuses project paths over 143 characters.
 
 ## Change apply time on a field project (7 December)
 
@@ -643,6 +761,212 @@ their own Host through `Start-TiaMcp.ps1 -EnableFingerprintReuse`; the default s
   by the preflight); a screen edit with reuse on shows `afterSaveCapture: "reused-after-capture"` and one capture
   phase less; `--change-archive-retention-days` deletes only an old applied archive and writes the receipt.
 - [ ] **Measure the saving:** compare `phaseTimings` of the next field changes with reuse on against those above.
+
+## Block import readback of an OB (8 December)
+
+A field `block_import_xml` of a LAD OB applied, compiled and saved. Its content readback was `equal: false` because TIA
+had dropped the comments of the Informative members `Initial_Call` and `Remanence`. The summary showed only
+`readbackVerified: notRecorded`, with a reason that also covered a refused export. Done on 8 December (CHANGELOG):
+
+- `readbackVerified` now reports `differs` or `exportFailed`, with the blocks and the first difference. The summary names them.
+- `change_status` rebuilds `progress` from a saved journal.
+- The readback ignores the comments of Informative members and names them in `informativeCommentsNotKept`.
+
+The milestone change is covered by offline tests only. The comment loss was reproduced natively on an owned scratch
+with an SCL OB and a LAD OB ([record](verification/block-import-informative-comments-20261208.md)).
+
+- [ ] **Native check of the milestone with a worker built from this change:** on an owned scratch, import the
+  scratch `Main` export again and expect `readbackVerified: done` with `informativeCommentsNotKept`
+  `[Initial_Call, Remanence]`. Restart the worker and call `change_status` on that change; expect `progress` from the
+  journal. A natively produced `differs` or `exportFailed` has not been seen yet. This reaches the live Host only
+  after `Package.ps1` and the elevated `Setup-TiaMcp.ps1`.
+- [ ] **Pending native check, can an Informative member's comment be kept or set?** The public
+  `Siemens.Engineering.SW.Blocks.Interface.Member` has no typed comment property, only `Name`, `Parent` and the
+  generic attribute access, and the documentation does not say how an OB's `PlcBlockInterface` is reached. Check on an
+  owned scratch OB:
+  - whether `GetAttributeInfos()` of `Initial_Call` lists a comment attribute, and whether `SetAttribute` on it is refused;
+  - whether the TIA editor lets a user edit, or reset to TIA's text, the comment of `Initial_Call` after an XML import
+    dropped it (this needs a TIA instance with its UI, not a user's field project).
+
+  If the editor can do it and the public API cannot, add a `G-NNN` entry to
+  [the gap register](reference/openness-gaps.md). Until then this is not a recorded gap.
+
+## Classic station views and tag-table creation (8 December)
+
+Adding a device view to a Classic HMI took a hand-written generator per field project and a tag table made in the
+editor. Done the same day (CHANGELOG): `hmi_classic_screen_compose` `station` builds the view from a layout spec over
+captured prototypes and one captured structured tag, and `hmi_classic_import` operation `classic_tag_table_create`
+creates a tag table from a complete export document. V21 `TagTableComposition` has `Import(FileInfo, ImportOptions)`,
+`CreateFrom(MasterCopy)` and `Find(String)` but no typed `Create(name)`, so creation goes through `Import` with
+`ImportOptions.None`; that is a route this project had not implemented, not an Openness gap. Native evidence on an
+owned RT Advanced fixture is in the [verification record](verification/classic-station-screen-20261208.md).
+
+- [ ] **Native check on the merged build:** the run in the record used this branch's own Host and worker. Repeat it
+  once with the merged Debug builds, in a scratch TIA only:
+  1. Build `scripts/native/HmiSeeder`, `src/TiaMcp.Openness.V21` and `src/TiaMcp.Host` (Debug) and register both
+     executables with `scripts/Register-DevOpennessWorker.ps1 -WorkerPath <exe>`.
+  2. Fixture: `HmiSeeder.exe station-fixture <new directory>`. Expected: `native-report.json` with
+     `fixture: classic-station-view`, `completed: true`, HMI and PLC compile 0 errors, `station.zap21` and its SHA-256.
+  3. Check: `python -u -B scripts/qualify_hmi_classic_station.py --host <TiaMcp.Host.exe> --worker <TiaMcp.Openness.V21.exe>
+     --fixture-report <fixture>/native-report.json --base <new short directory> --run-native`. Keep `--base` short (for
+     example `artifacts/st3` in the main checkout): a deep path makes `project_retrieve` refuse `RecoveryPathTooLong`.
+  4. Expected: `completed: true` with 12 of 12 checks. `classic_tag_table_create` of `Station_B` applies, compiles with
+     0 errors, re-exports equal to its document and a second create refuses `HmiNameConflict`. The two-panel view
+     composes to 22 items with 7 quoted `"StationB_DB.HMI".…` references, applies to `Station`, compiles with 0 errors
+     and re-exports equal to the composition. Host, worker and the owned TIA exit, and the fixture archive keeps its
+     SHA-256.
+- [ ] **Qualify `classic_tag_table_create` further:** the `ci-*` interruption scenarios on `classic-rt-advanced`, and
+  the route and interruption runs on `classic-comfort` and `classic-basic` (today admitted there only on a
+  qualification Host).
+- [ ] **LED cells natively:** the owned fixture has no faceplate type, so `led` cells (a faceplate instance with one
+  text property) are covered by offline tests only; check them on a fixture with an owned faceplate type.
+- [ ] **Indicator font:** an indicator keeps its prototype's font; taking the label prototype's font, as the field
+  generator did, is not offered. Add it only if a house style needs it.
+
+## Reserved words in SCL sources (8 December)
+
+On a field project a UDT member `Counter`, written unquoted, made TIA's generate-from-source fail; the change ended
+`recovery_required`, its external source stayed in the project and TIA had to be restarted. `source_upsert` (SCL) and
+`type_source_upsert` now refuse such a source at prepare with `SclReservedIdentifier`, before the project changes; the word
+list is what TIA V21 refused natively on a scratch PLC
+([verification](verification/scl-reserved-words-20261208.md),
+[guide](guides/engineering-workflows.md#reserved-words-in-scl-sources)).
+
+- [ ] **Native refusal check on the merged build:** run `rw5` again once this branch and the temporary-source cleanup
+  branch are merged. `rw5` passed on the first pre-flight commit; titles and header values changed after it and are
+  covered offline and by the `rw6` shapes run.
+  - Build the merged checkout in Debug: `src/TiaMcp.Host`, `src/TiaMcp.Openness.V21` and
+    `scripts/native/TagImportFixture`.
+  - With the cleanup branch in, tighten the last assertion of `run_refusal` in `scripts/probe_scl_reserved_words.py`
+    from "only `TiaMcp_<changeId>` sources are left" to "no new external source is left".
+  - Run `python scripts/probe_scl_reserved_words.py --mode refusal --artifacts <main checkout>/artifacts/rw7`. It uses
+    an owned `tia_start` and `tia_create_scratch` (CPU 1511-1 PN), never a user project, and detaches at the end.
+  - Expected, as in the [native refusal check](verification/scl-reserved-words-20261208.md#native-refusal-check):
+    - The inventory before is not modified.
+    - `type_source_upsert` with the member `Counter` unquoted on line 5 is refused with `SclReservedIdentifier`
+      (line 5, `"Counter"`) and no `changeId`.
+    - `source_upsert` of an FB with `VAR Timer : Int;` is refused.
+    - A batch of a neutral FC followed by that FB is refused with `details.index: 1`.
+    - The inventory after the refusals equals the inventory before.
+    - The quoted variants apply with compile and save, and no temporary external source is left.
+    - The report ends `PASSED`.
+- [ ] **STL/AWL and SIMATIC_SD sources are not checked:** probe whether their generate fails the same way on a
+  reserved declared name, and extend the pre-flight if it does.
+- [ ] **Other TIA versions:** the list holds V21 results only; repeat `scripts/probe_scl_reserved_words.py` when a
+  newer worker is added and record the difference.
+- [ ] **German mnemonics:** the probe project refused the international address names (`IB0`, `QW0`) and accepted the
+  German ones (`EB0`, `AW0`); a TYPE or block named like a German address in a project with German mnemonics was not
+  probed and is not refused.
+- [ ] **Live Host:** the field Host is a release bundle; the check reaches it only after `Package.ps1` and an elevated
+  `Setup-TiaMcp.ps1`.
+
+## Memory written by several blocks (8 December)
+
+In a field project two functions both set and reset the same elements of a global error DB, so each cleared the
+other's alarms; it was found by hand. `plc_tag_usage` with `scope: "memory"` now lists every DB element and M tag
+that more than one exported block writes, with a conflict/latch/review pattern (CHANGELOG). Tested offline over native
+V21 Update 3 exports of an owned scratch ([fixtures](../fixtures/tag-usage/native-owned-v21/README.md)). On 8 December
+a Host built from an earlier state of the branch ran the check below natively and gave the same rows as the offline
+fixture report; the final code has not run natively yet.
+
+- [ ] **Native check after merge:** in one owned TIA instance (`tia_start`), `project_open` the 8 December scratch
+  `TiaMcpScratch_20261208_094511_687d9685` kept on the development PC; it holds the fixture's blocks, which were built
+  with `type_source_upsert`, `source_upsert`, `tag_table_import_xml` and `block_import_xml` from hand-written sources.
+  If it is gone, rebuild an owned scratch (`tia_create_scratch`); this route is untested:
+  - the UDT `MwStation` (`Alarm : Bool`, `Count : Int`);
+  - the table `MwTags` from `tags.json`, and `Tag__639323201480535511` (`Bool`, `%M10.1`) under exactly that name in the
+    default table, because `MwSclConst` names it;
+  - the fixture XML files with `block_import_xml`, callees first: `MwErr`, `MwInc`, `MwCount`, `MwCountDb`, then
+    `MwSclConst`, `MwSclIndex`, `MwLadSet`, `MwLadSet2`, `MwFbdReset`, `MwFbdSr`. An import whose compile fails can
+    leave its change `recovery_required`.
+
+  Then:
+  - `block_export` with `kinds: "FB,FC,OB,GlobalDB,InstanceDB"`;
+  - `plc_tag_usage` with that `index` and `scope: "memory"`. Expected: 20 rows on the fixture blocks, the same as the
+    offline report `MemoryWriterChecks.cs` checks (6 `multipleWriters`, 9 `possiblyMultipleWriters`, 12 conflict,
+    2 review, 1 latch, `unresolvedCallActuals` 0, no block left unscanned), among them:
+    - `MwErr.Bit[611]`: `conflict`, certain writers `MwLadSet` (assign) and `MwSclConst` (set, reset);
+    - `MwErr.Bit[610]`: `conflict` with `possible: true`, `MwSclConst` (set, reset) by constant index against the
+      variable-index writers `MwSclIndex` (assign) and `MwLadSet` (set), both `access: "indirect"`;
+    - `MwErr.Bit[*]`: the same two variable-index writers;
+    - `MwErr.Bit[700]`: `latch`, set by `MwLadSet` and `MwLadSet2`, reset by `MwFbdReset`.
+
+    On the scratch, add one row for its own `TiaMcp_EnableGate_DB` (`single`, written by `Main`, `call`);
+  - the same with `namePrefix: "MwErr"` and `multipleWritersOnly: true`: 13 rows;
+  - without `scope`: the io report in its previous form;
+  - `tia_detach`, and check that the TIA process exits.
+
+- [ ] **Edge memory bits:** the edge bit of P/N contacts and coils and of `P_TRIG`/`N_TRIG` is written by the
+  instruction, and two blocks sharing one edge bit is the same bug class. They are not counted yet. Capture a native
+  LAD/FBD export first: an import of a `PContact` wired to a pin named `in` was refused (no such connection).
+- [ ] **LAD/FBD ranges and instances:** `MOVE_BLK`/`FILL_BLK` ranges and FB calls on a global instance in LAD/FBD
+  follow the SCL parameter names and have hand-written tests only; capture native exports.
+- [ ] **Writes inside callees:** a callee that writes its `IN_OUT` parameter makes the caller's actual a certain
+  writer; today every `IN_OUT` actual is a possible writer. Following the callee's own writes would settle it.
+
+## Interrupted applies and answer size (8 December)
+
+A field Classic screen apply outlasted `--timeout-seconds 900`; its admission stayed `outcomeUnknown` and the next
+`change_apply` was refused until `engineering_admission_reconcile`. Done the same day (CHANGELOG): the worker's late
+reply now settles the admission, checked natively through a Host timeout and a client cancellation
+(`local.bridge.late-settlement.20261208`, [record](verification/late-reply-settlement-20261208.md)), and Classic
+screen results and captures answer with their decision facts unless `detail` asks for more (offline tests and recorded
+owned-fixture journals only).
+
+- [x] **Admitted writes get the ordinary timeout:** `change_apply`, `change_restore`, `project_copy`,
+  `project_upgrade`, `project_retrieve`, `tia_create_scratch`, `simulation_download`,
+  `simulation_provision_scratch_credential` and `plc_station_upload` reach the worker as `mutation_dispatch`, which is
+  not in `BridgeClient.LongOperations`, so they get `--timeout-seconds` instead of `--long-timeout-seconds`
+  ([record](verification/late-reply-settlement-20261208.md#not-covered)). Done on 8 December: the bridge gives a
+  `mutation_dispatch` the deadline of the operation its lease admitted, so these writes get `--long-timeout-seconds`;
+  `library_open`, the watch fixtures and component window steps keep `--timeout-seconds`
+  ([Host options](guides/deployment.md#host-options), [record](verification/long-deadline-20261208.md)).
+- [x] **Stale cancellation expectations in two harnesses:** `scripts/qualify_reliability.py` (mode `cancel`, and
+  `BridgeFaulted` after a timeout) and the `apply-cancel` case of `scripts/qualify_interruption.py` still expected
+  `BridgeFaulted` after an interrupted call; since 7 November (PR 217) the bridge stays usable and answers
+  `PreviousOperationRunning` until the worker finishes. Done 8 December. The fake-worker modes `eof`,
+  `partial-frame`, `wrong-id`, `malformed` and `kill-worker` were stale too: since 20 November a fresh worker serves
+  the next call. `timeout`/`cancel` now assert the refusals while the test worker holds the request, the settlement by
+  its late reply and the same worker afterwards. The five lost-connection modes assert `outcomeUnknown`, a fresh
+  worker and `ResourceBusy` for the retried write. 11/11 modes pass
+  ([record](verification/session-reliability.md#recorded-local-result--8-december-2026)). `apply-cancel` passed
+  natively on an owned scratch (`artifacts/ic08-report.json`, main checkout): `PreviousOperationRunning` after the
+  cancellation, the admission `outcomeUnknown` once the Host closed, reconciliation from a fresh Host released it
+  (project `verifiedApplied`).
+- [ ] **A lost worker's lease release starts its replacement:** after `WorkerDisconnected`, `ProtocolMismatch` or
+  `InvalidResponse` on `mutation_dispatch`, `ForwardAdmitted`'s `finally` sends `mutation_end`. The faulted bridge
+  then waits up to 5 s for the old worker to exit and starts a fresh worker for it. Seen with the test worker in the
+  five lost-connection modes of `qualify_reliability.py`. From the source, the real worker refuses the unknown lease
+  (`MutationLeaseRequired`, ignored by the Host); not observed natively. Decide whether the release should be skipped
+  once the worker that issued the lease is gone.
+- [ ] **Classic decision summary and late settlement on a live Classic apply (run once on the merged build):** Host
+  from the Debug builds, `--toolsets all --timeout-seconds 300 --long-timeout-seconds 900`, a short `--artifacts`
+  directory, an owned TIA started with `tia_start`. Retrieve a copy of the owned fixture
+  `artifacts/n26/hps/classic-rt-advanced/baseline.zap21` (main checkout) with `project_retrieve`, and take the
+  `HMI_RT_1` identity from `hmi_inspect section=devices`.
+  1. `hmi_classic_screen_capture` without and with `detail: "full"`. Expected: the default has `summaryProfile:
+     "classic-screen-capture-v1"`, the same `contentHash` and `capture.sha256` as the full answer, `screens.count` equal
+     to the full map's keys, every `identity.hmiPath + screens.paths[i]` a key of that map, and no artifact map inline.
+  2. `change_prepare` `hmi_classic_screen_edit` (`classic_xml_import`) of one regular screen with its root `BackColor`
+     changed, as `scripts/qualify_hmi_classic_screen.py` builds it, then `change_apply` with `checkpointSave`,
+     `compile` and `save`. Expected default answer: `summaryProfile: "classic-screen-decision-v1"`, `state: "applied"`,
+     `target` once, one `screens` row with state and preflight, `hmi.contentHashBefore` and `hmi.contentHash`,
+     `projectSave.savedAfterApply: true`, top-level `journalPath`, `compile` counts per target, well under 20 KB.
+     `detail: "standard"` returns the worker receipt (`responseDetail: "standard"`), `change_status` with `detail:
+     "full"` the complete view. Note the apply's duration from the journal's `phaseTimings`.
+  3. Restart the Host with `--long-timeout-seconds` below that duration (at least 5) and apply a second `BackColor`
+     edit. Expected: `TimeoutOutcomeUnknown` with `details.mutationAdmission` `dispatchIntent` and `awaitingWorkerReply:
+     true`; the admission file becomes `returned` without a further call; `change_status` reports `applied`; a third
+     edit prepares and applies without `engineering_admission_reconcile`. `tia_start` and `project_retrieve` get the
+     same long deadline: if one is interrupted, wait until its admission or the worker settles before the next call
+     (`scripts/qualify_cancellation.py` shows how).
+- [ ] **Post-merge reruns of the recorded interruption checks:** on the merged Debug build, each in its own owned
+  scratch: `python scripts/qualify_cancellation.py --interrupt timeout --timeout-seconds 30 --tags 100 --artifacts
+  <short dir>` and `--interrupt cancel --tags 100` (expected: every step passes and every admission ends `returned`,
+  as in the [record](verification/late-reply-settlement-20261208.md)); `python scripts/qualify_long_deadline.py
+  --artifacts <short dir>` (expected as in its [record](verification/long-deadline-20261208.md)). Offline, no Siemens
+  calls: `python scripts/qualify_reliability.py --build-worker --host
+  src/TiaMcp.Host/bin/Debug/net10.0-windows/TiaMcp.Host.exe` (expected 11/11).
 
 ## Drive parameter export import (8 December, #359)
 
@@ -728,6 +1052,25 @@ gap, and gets no register entry. [G-014](reference/openness-gaps.md#g-014-calcul
   TIA ended during or after two previews that read it (other runs lost TIA without such a read, so the cause is open).
   The kind no longer reads it on drive objects without `FunctionInUse`. Find out on an isolated TIA whether reading
   it there ends the process, and what `UpdateCheckSums()` does on a second-generation drive.
+
+## Siemens reply to the Openness gap submission (9 December)
+
+Siemens technical support answered the submission of G-001 to G-015 and G-017 with the product manager's
+statements; they are recorded per entry in the [gap register](reference/openness-gaps.md). These checks decide
+whether an entry narrows, resolves or is withdrawn:
+
+- [ ] **G-002 on V21.1:** check `HmiScreen` export and import natively once TIA Portal V21.1 is installed; set the
+  entry to `resolved` with that record.
+- [ ] **G-005 through Device/DeviceItem:** on an owned scratch, plug a further drive item (for example a motor module)
+  into a SINAMICS control unit and see whether a drive object appears in `DriveObjectContainer.DriveObjects`.
+- [ ] **G-009 editor claim:** check in the editor whether `FOB_RTG1` shows cross-references; Siemens says it does not.
+- [ ] **G-013 language:** compile the owned fixture with an undefined block under a German UI and record whether
+  `CompilerResultMessage.Description` is English; if so, `UnresolvedSymbolRules` works on every UI language.
+- [ ] **G-015 safety-only compile:** check on an owned F-CPU scratch whether the editor offers a compile of the safety
+  program without the standard program (for example in the Safety Administration editor); if not, withdraw G-015.
+- [ ] **Open questions with Siemens:** G-007 (G120C PN motor/encoder read: call path sent, support statement asked)
+  and G-008 (safety program to the PLCSIM card reader: another route for F-CPUs or a separate request asked). Record the
+  answers in the register; send a code sample if Siemens asks for one.
 
 ## Audit follow-ups (25 November)
 
@@ -885,11 +1228,11 @@ scripts/CI clean-up). Nothing here was qualified natively: the changes are cover
 
 ### Open matrix rows by owner
 
-Catalog `0.5.5` (the matrix's `frozenFrom.catalogVersion`, read on 26 November): 91 open cells in 28 `unqualified` rows, each row under its first owner (the matrix summary counts a shared row once per owner, so it also lists X08 with 9, L02 with 3 and L06 with 3); the matrix has 2,172 bound, 72 blocked and 3 descoped cells (the descoped cells were deferred until 25 November). Blocked rows are not listed, the descoped row is under [deferred rows](#deferred-rows). The blocker named is the one the catalog records (availability and limitations). The 29 October runs are in the [verification record](verification/native-reruns-20261029.md). Counted from `docs/plans/release-matrix.v1.json` by script on 26 November, after the [native runs of 26 November](verification/native-runs-20261126.md) bound 25 cells (the rows added from 14 to 20 November had none before); the 10 November reconciliation (catalog `0.4.180`, 28 open cells in 6 rows) is superseded by the rows added since, none of them with catalog evidence.
+Catalog `0.5.5` (the matrix's `frozenFrom.catalogVersion`, read on 26 November): 94 open cells in 29 `unqualified` rows, each row under its first owner (the matrix summary counts a shared row once per owner, so it also lists X08 with 9, L02 with 3 and L06 with 3); the matrix has 2,172 bound, 72 blocked and 3 descoped cells (the descoped cells were deferred until 25 November). Blocked rows are not listed, the descoped row is under [deferred rows](#deferred-rows). The blocker named is the one the catalog records (availability and limitations). The 29 October runs are in the [verification record](verification/native-reruns-20261029.md). Counted from `docs/plans/release-matrix.v1.json` by script on 26 November, after the [native runs of 26 November](verification/native-runs-20261126.md) bound 25 cells (the rows added from 14 to 20 November had none before); the 10 November reconciliation (catalog `0.4.180`, 28 open cells in 6 rows) is superseded by the rows added since, none of them with catalog evidence.
 
 | Owner | Open cells | Rows | Blocker |
 | --- | --- | --- | --- |
-| X07 HMI | 16 | `change.hmi_classic_screen_edit`, `hmi_classic_screen_capture`, `hmi_classic_screen_compose`, `hmi_classic_tag_references` | Profile-wide, visual and runtime acceptance of the Classic screen workflow |
+| X07 HMI | 19 | `change.hmi_classic_screen_edit`, `hmi_classic_screen_capture`, `hmi_classic_screen_compose`, `hmi_classic_tag_references`, `hmi_classic_tag_tables` | Profile-wide, visual and runtime acceptance of the Classic screen workflow |
 | X13 SDK feasibility | 12 | `runtime_unified_credential_binding`, `_connect`, `_alarms`, `_alarm_acknowledge`, `_status`, `_disconnect` | A running WinCC Unified PC Runtime; not natively run yet |
 | D12 Security and web | 10 | `runtime_web_download`, `runtime_web_backup`, `runtime_web_alarm_acknowledge` | A connected session whose firmware advertises the method; backup and acknowledgement also need a bound owned PLCSIM endpoint (backup in STOP); the 26 November native run was blocked by the PLCSIM adapter's network setup |
 | D06 Test Suite | 9 | `testsuite_system_plan_prepare` | Operator setup (TS-Q03) |
@@ -953,9 +1296,9 @@ the catalog. The matrix was not changed.
   profile and for both Unified kinds: it does not separate HMI targets. Not covered: desk-configured fixtures and the
   other HMI kinds.
 
-Classic HMI screen work is **unqualified**, not deferred: X07 owns 16 open cells in
+Classic HMI screen work is **unqualified**, not deferred: X07 owns 19 open cells in
 `change.hmi_classic_screen_edit`, `hmi_classic_screen_capture`,
-`hmi_classic_screen_compose` and `hmi_classic_tag_references` (the three tools also list X08). Native two-screen batch
+`hmi_classic_screen_compose`, `hmi_classic_tag_references` and `hmi_classic_tag_tables` (the four tools also list X08). Native two-screen batch
 success, later-member failure, reverse-order rollback, lost-response reconciliation,
 fresh reopen and measured timing now pass on an owned RT Advanced fixture. The
 [3 November continuation](verification/classic-screen-workflow-draft-20261103.md)
@@ -969,6 +1312,49 @@ behavior and wider component/target coverage remain unqualified.
   imports, compiles without the "tag does not exist" findings it fixed, and reads back equal; a two-batch
   rename with a recapture in between. Check natively whether a function-list `Value` open link can name a
   non-tag object (text list, graphic list, script), which the report would list as unresolved.
+- [ ] **Named Classic tag tables (`hmi_classic_tag_tables`, added 8 December, X07/X08, 3 cells):** reads the
+  tables it is given from their native exports, without screens. Natively checked on 8 December 2026 on an owned
+  RT Advanced fixture only (see the [HMI engineering guide](guides/hmi-engineering.md#reading-tag-tables-without-a-screen-capture)).
+  Still open: RT Comfort/Basic and a large HMI (tens of tables, thousands of tags) for timing and the inline
+  bound; an array tag (`TagArrayMember`), which the fixture lacks; whether `hmi_classic_tag_references` should
+  accept partial `tagCoverage` for a check of named tables (today it refuses anything but all tables).
+  **Native check after the merge** (merged build, one owned headless TIA from `tia_start`, Host artifacts under a short
+  path such as `artifacts/ht5`; the 8 December run used the branch build):
+  1. Fixture: `project_retrieve` an owned copy of `artifacts/n26/hps/classic-rt-advanced/baseline.zap21` (HMI
+     `HMI_RT_1` with tables `QualificationTags` and `Standard-Variablentabelle`, PLC `PLC_A`). On `PLC_A` apply
+     `type_source_upsert` of UDT `StationUdt` (`Ready : Bool; Level : Int; Axis : Struct Position : Real; Done : Bool;
+     END_STRUCT;`) and `source_upsert` of DB `HmiDb` with `Station : "StationUdt"`.
+  2. Add tag `Station` to `QualificationTags` with `hmi_classic_import` `classic_xml_import`, copied from the exported
+     `SharedValue` tag: links `Connection` `HMI_Verbindung_1`, `ControllerTag` `HmiDb.Station`, `DataType` and
+     `HmiDataType` `StationUdt`, `AcquisitionCycle` `1 s`; `Length` 12 (TIA refuses any other length); members in
+     TIA's own layout, each `Hmi.Tag.TagStructureMember` with `AcquisitionTriggerMode` `Visible`, `LinearScaling`
+     false, empty `LogicalAddress`, `Name`, `ScalingHmiHigh` 100, `ScalingHmiLow` 0, `ScalingPlcHigh` 10,
+     `ScalingPlcLow` 0, empty `StartValue` and `SubstituteValue`, `SubstituteValueUsage` `None` and an empty
+     `Comment`, placed after the tag's `DisplayName` text and before its `TagValue` text, as TIA exports them. With
+     names only, TIA imports but the re-export differs (`NativePreservationMismatch`, `recovery_required`); then
+     import TIA's re-export (`hmi-classic-after.xml` in that change's folder) on a fresh copy instead. Take the `expectedContentHash` from `hmi_content_fingerprint` with `target` = the tag
+     table's identity, not the HMI's (the HMI identity hashes another scope and prepare refuses `StaleRevision`).
+     Expected: the change ends `applied` and saved.
+  3. `hmi_classic_tag_tables` with `tableNames: ["QualificationTags", "Standard-Variablentabelle"]`. Expected: both
+     tables in that order, `tagCoverage` the same two names; `SharedValue` with `dataType` `Int`; `Station` with
+     `connection` `HMI_Verbindung_1`, `plcTag` `HmiDb.Station`, `dataType` `StationUdt`, `acquisitionCycle` `1 s`,
+     `memberCount` 5 and `members` `Station.Ready`, `Station.Level`, `Station.Axis`, `Station.Axis.Position`,
+     `Station.Axis.Done`; `truncated` false; `nativeMutationPerformed` false.
+  4. `hmi_classic_screen_capture` (default `includeTags`) right after: each table's `contentSha256` equals the
+     capture's `tagArtifacts` entry. A capture with `includeTemplates: true` and `hmi_classic_tag_references`
+     `mode=report` give `nativeTagNameCount` 14 (the seven names, each also with a quoted root).
+  5. Refusals: `tableNames: ["QualificationTags", "qualificationtags", "Missing"]` gives `ObjectNotFound` with
+     `unknownTableNames` `["qualificationtags", "Missing"]` and `differOnlyInCase` `["QualificationTags"]`, and no
+     XML is exported; `tablePrefix: "Qual"` with `tagNames: ["Station", "Nope"]` returns only `Station` and
+     `tagsNotFound` `["Nope"]`; an identity from before `project_close` and reopen gives `StaleHmiIdentity`; a
+     Unified HMI identity (owned copy of `artifacts/n26/hps/unified-comfort/baseline.zap21`) gives `TargetIncompatible`. Truncation
+     needs more than 4 KiB of rows, which this fixture lacks: on an HMI with enough tags, `maxBytes` 4096 sets
+     `truncated` and `nextStep`, and `detailArtifact` still holds every row.
+  6. Timing: three alternating calls of the tool (both tables) and of the capture; record each call's `timing`
+     (8 December, branch build: 0.55 to 0.59 s against 1.46 to 1.57 s, first call 0.98 s).
+  7. RT Comfort and Basic: on owned copies of `classic-comfort/baseline.zap21` and `classic-basic/baseline.zap21`
+     (same folder), read every table `hmi_inspect section=tags` lists; expected: rows for every tag and
+     `contentSha256` equal to a capture's.
 - [x] **Templates and pop-ups in a tag rename:** since the screen edit took them into scope policy v2 on
   30 November 2026, the rename plan rewrites and batches them too. Slide-ins remain `noApplyRoute`.
 

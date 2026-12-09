@@ -86,6 +86,18 @@ namespace TiaMcp.Openness.V21
 
         private static string Join(string parentText, string text) => parentText == null ? text : parentText + "." + text;
 
+        /// <summary>True when TIA's name text of a cross-reference source or reference cannot name an engineering object of its own:
+        /// empty, a member of a block ("DB".Bit, the form V21 gives the member sources of a DB), a local (#Station), an absolute
+        /// operand (%DB1.DBX0.0) or an array element (Bit[45]). TIA V21 can end its own process when asked for the object behind
+        /// such a source (docs/verification/xref-whole-db-20261208.md), so the worker never asks. Folder names and type names
+        /// are not used: they follow the TIA user interface language.</summary>
+        internal static bool IsMemberText(string name)
+        {
+            if (string.IsNullOrWhiteSpace(name)) return true;
+            char first = name.TrimStart()[0];
+            return first == '"' || first == '#' || first == '%' || name.IndexOf('[') >= 0;
+        }
+
         /// <summary>True when the text names the requested member: its names in order, indices ignored. A walk that never meets
         /// such a source cannot tell an unused member from a source shape it does not understand.</summary>
         internal bool Addresses(string text)

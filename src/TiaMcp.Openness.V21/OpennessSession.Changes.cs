@@ -204,7 +204,9 @@ namespace TiaMcp.Openness.V21
             if (!compile && (change.Kind == FioStatusBlockKind || IsSafetyReviewedChange(change))) throw new BridgeException("InvalidRequest", "Safety changes require compile=true: the safety program is compiled with the change, so the safety signatures after the change are current.");
             if (change.Kind == "cax_import") RequireCaxImportRoute();
             var project = ProjectForChange(change);
-            EnsureProjectOffline(project);
+            // Reuses the offline proof of this lease's mutation_begin (EnsureAdmittedProjectOffline), then drops it.
+            EnsureAdmittedProjectOffline(project, change, "apply");
+            _leaseOfflineProject = null;
             using (SharedMutationExclusive("TIA MCP: checkpoint and apply " + change.Kind))
             {
                 string currentFingerprint = MeasureChange(change, "stale-revision-fingerprint", () => EngineeringFingerprint(change, project));
@@ -239,6 +241,7 @@ namespace TiaMcp.Openness.V21
                     safetyLoggedOn = SafetyLogin(change);
                     InvalidateHmiObservations();
                     change.UnsavedEditsAtCheckpoint = AssessUnsavedEdits(project, "checkpoint");
+                    if (change.Kind == "hmi_classic_screen_edit") change.SaveStateBeforeCheckpoint = ReadSaveState(project);
                     MeasureChange(change, "checkpoint-save", () => { project.Save(); return true; });
                     change.Stages.Add("prechange_project_saved");
                     change.ArchivePath = Path.Combine(change.Directory, "before.zap21");
@@ -380,6 +383,7 @@ namespace TiaMcp.Openness.V21
                         ? ClassicScreenCapturedFingerprint(change, project, change.HmiEvidence["after-save"] as JObject)
                         : MeasureChange(change, "after-fingerprint", () => EngineeringFingerprint(change, project));
                     change.State = "applied";
+                    change.AppliedHmiSessionGeneration = _hmiSessionGeneration;
                     RecordToolLeftSaveState(project, "change_apply", change.Id, change.Kind);
                     WriteChangeJournal(change);
                 }
@@ -436,6 +440,8 @@ namespace TiaMcp.Openness.V21
             var result = Envelope();
             result["changeId"] = id; result["journal"] = data; result["journalPath"] = journal;
             result["recoveredFromDisk"] = true; result["automaticRetryAllowed"] = false;
+            // The same milestones (and a readback difference) as a live change; none for a step the journal shows in flight.
+            if (ChangeMilestoneRules.FromJournal(data) is JObject progress) result["progress"] = progress;
             result["note"] = "Journal records the last durable observation. A crashed applying/checkpointing state has an uncertain outcome and must not be replayed.";
             return data.Value<string>("kind") == "hmi_classic_screen_edit" && args.Value<bool?>("includeDetails") != true ? ClassicScreenReceipts.Compact(result) : result;
         }
@@ -634,7 +640,7 @@ namespace TiaMcp.Openness.V21
             if (change.BatchProgress != null) view["batchProgress"] = change.BatchProgress.DeepClone();
             view["fingerprintContent"] = FingerprintContentView(change);
             view["progressPath"] = Path.Combine(change.Directory, "progress.json");
-            view["progress"] = ChangeMilestoneRules.From(change.State, change.Stages, change.Compilation);
+            view["progress"] = ChangeMilestoneRules.From(change.State, change.Stages, change.Compilation, change.Readbacks);
             view["projectSave"] = ProjectSaveView(change, (JObject)view["progress"]);
             return change.Kind == "hmi_classic_screen_edit" && !includeDetails ? ClassicScreenReceipts.Compact(view) : view;
         }
@@ -752,6 +758,10 @@ namespace TiaMcp.Openness.V21
             internal string BlockNumberKey;
             // A batch change: the item progress of the phase running now or finished last (ChangeBatchRules.ItemProgress).
             internal JObject BatchProgress;
+            // hmi_classic_screen_edit only (ClassicScreenReuseRules): the save state right before the checkpoint save, and the
+            // HMI session generation the change was applied in. In memory only; never part of the preview or the journal.
+            internal FingerprintSaveState SaveStateBeforeCheckpoint;
+            internal string AppliedHmiSessionGeneration;
         }
     }
 }

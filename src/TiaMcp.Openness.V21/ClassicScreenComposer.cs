@@ -12,9 +12,15 @@ namespace TiaMcp.Model
     internal static partial class ClassicScreenComposer
     {
         internal static XDocument Compose(XDocument original, IReadOnlyDictionary<string, XDocument> sources, JObject request)
+            => Compose(original, sources, request, null, out _);
+
+        /// <summary>Composes the screen; with request.station also its station view, whose member paths resolve against
+        /// tagTables (the captured tag exports). station receives the station summary, or null without a station view.</summary>
+        internal static XDocument Compose(XDocument original, IReadOnlyDictionary<string, XDocument> sources, JObject request, IEnumerable<XDocument> tagTables, out JObject station)
         {
             if (request["components"] != null && !(request["components"] is JArray) || request["removeItems"] != null && !(request["removeItems"] is JArray))
                 throw new ArgumentException("components and removeItems must be arrays.");
+            if (request["station"] != null && !(request["station"] is JObject)) throw new ArgumentException("station must be an object.");
             var result = new XDocument(original);
             AddLayers(result, sources, request);
             var components = request["components"] as JArray ?? new JArray();
@@ -75,6 +81,7 @@ namespace TiaMcp.Model
                 if (list == null) { list = new XElement("ObjectList"); layers[layerIndex].Add(list); }
                 list.Add(item);
             }
+            station = request["station"] is JObject spec ? AddStation(result, sources, spec, tagTables) : null;
             foreach (var item in ClassicScreenPreflight.Items(result))
             {
                 var list = item.Element("ObjectList");

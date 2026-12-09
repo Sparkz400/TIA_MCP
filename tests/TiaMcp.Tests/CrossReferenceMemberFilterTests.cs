@@ -103,6 +103,21 @@ internal static class CrossReferenceMemberFilterTests
         return Task.CompletedTask;
     }
 
+    // Native texts of the owned fixture (docs/verification/xref-whole-db-20261208.md, runs r1, r3 and r5): only the DB source and
+    // the block and type references had an engineering object; every member source had none. The worker asks TIA for an object
+    // only where the name is no member text, and for a source only at the top of the walk (bare member names, see above, are nested).
+    internal static Task MemberTextNamesNoObject()
+    {
+        foreach (var name in new[] { "XrHw", "XrBits", "XrHwUse", "XrFb064", "XrUnit", "Motor 1" })
+            Check.Equal(false, CrossReferenceMemberFilter.IsMemberText(name));
+        // A bare dotted name is not member text by itself (an HMI tag member has an object); nested PLC sources are never asked.
+        Check.Equal(false, CrossReferenceMemberFilter.IsMemberText("Head.A"));
+        foreach (var name in new[] { "\"XrHw\".Head", "\"XrHw\".Head.A", "\"XrBits\".Bit[45]", "\"XrBits\".Bit[*]", " \"XrBig\".Inputs.Sensors[1].History[*]",
+            "#Station.Downholder.Enable", "%DB1.DBX0.0", "%M10.0", "Bit[45]", "", "   ", null! })
+            Check.Equal(true, CrossReferenceMemberFilter.IsMemberText(name));
+        return Task.CompletedTask;
+    }
+
     internal static Task InvalidMemberPathsAreRefused()
     {
         foreach (var pattern in new[] { "", "Real[", "Real[a]", "Real[5..1]", "Real[1..2..3]", "Real]", new string('a', 513) })
