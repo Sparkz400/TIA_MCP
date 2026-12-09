@@ -14,6 +14,7 @@ internal static class HostBridge
         if (options.TiaVersion == 21 && options.SimulatorApiDirectory is not null) workerArguments.AddRange(["--sim-api-dir", options.SimulatorApiDirectory]);
         if (options.ComponentQualification) workerArguments.Add("--component-qualification");
         if (options.TiaVersion == 21 && options.PhysicalPlcOnline) workerArguments.Add("--physical-plc-online");
+        if (options.TiaVersion == 21 && options.PhysicalDriveOnline) workerArguments.Add("--physical-drive-online");
         if (options.TestSuiteScopeProbe) workerArguments.Add("--testsuite-scope-probe");
         if (options.TranslationQualification) workerArguments.Add("--translation-qualification");
         if (options.HmiTextListQualificationProfile is { } profile) workerArguments.AddRange(["--hmi-text-list-qualification", profile]);

@@ -21,6 +21,7 @@ machines it can reach and confirms a safe state before each call that changes on
   the operations without it.
 - **Worker-owned instance only.** The operations run only in a TIA started with `tia_start`; a user-owned TIA is never
   taken online.
+- Real SINAMICS drives have their own option, `--physical-drive-online`, and tools: [real drives](physical-drive-online.md).
 
 | Tool | What it does | Writes to the PLC |
 | --- | --- | --- |

@@ -16,6 +16,10 @@ online `plc_physical_*` operations take the long deadline, and a failed connecti
 challenge. Offline tests only; bench qualification (B05) stays open
 ([TODO](../TODO.md#online-access-to-real-plcs-and-drives-9-december)).
 
+**Online drive read (SD-06):** `drive_online_targets` and `drive_online_read` read named parameters of a real SINAMICS
+drive online behind the new `--physical-drive-online` Host option, gated in the Host like the real-PLC tools and
+separate from them ([real drives](../reference/physical-drive-online.md)). Fake-bridge and rules tests only.
+
 ## 26 November 2026
 
 **Quality pass (evening):** CA1822 (non-public members), CA1825 and CA1310 are build errors; `src/TiaMcp.Core` and

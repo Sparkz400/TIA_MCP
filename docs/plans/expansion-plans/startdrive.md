@@ -17,6 +17,10 @@ for every online write, no logins or passwords (UMAC only through the local cred
 parameter written online, no implicit RAM-to-ROM, and a worker-owned TIA only. The 1.0 scope disposition of
 `drives.engineering` (25 November) is unchanged; qualification needs a physical drive (B05).
 
+SD-06, first part (9 December): `drive_online_targets` and `drive_online_read` behind `--physical-drive-online`
+read named parameters online and compare the online drive objects with the project's; nothing is written. Offline
+tests only ([real drives](../../reference/physical-drive-online.md)). Drive upload and the SD-07 routes are open.
+
 ## Source audit and reusable foundations
 
 `src/TiaMcp.Openness.V21` has no Startdrive/DriveParameter/SDR adapter. The catalog's

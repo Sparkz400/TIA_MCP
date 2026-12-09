@@ -29,8 +29,12 @@ offline drive objects of one device ([below](#connect-bico-interconnections-driv
 natively on two G120C PN and a G220. There is no encoder change kind: the G220 refuses `SetEncoder` the same way
 ([encoder projection](../verification/drive-motor-configure-20261108.md#encoder-projection)). The
 [Startdrive plan](../plans/expansion-plans/startdrive.md) lists the remaining
-work (PKW edits, TO connection, DRIVE-CLiQ, online access,
+work (PKW edits, TO connection, DRIVE-CLiQ, online writes,
 download, activation, security, safety).
+
+Online parameter reads of a real drive (`drive_online_targets`, `drive_online_read`) work outside
+these offline tools, behind the off-by-default Host option `--physical-drive-online`; see
+[real drives](../reference/physical-drive-online.md).
 
 ## Observe drives: `drive_observe`
 

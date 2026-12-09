@@ -170,6 +170,8 @@ namespace TiaMcp.Openness.V21
                 case "opcua_engineering_inspect": return OpcUaEngineeringInspect(arguments);
                 case "opcua_engineering_export": return OpcUaEngineeringExport(arguments);
                 case "drive_observe": return Startdrive(() => DriveObserve(arguments));
+                case "drive_online_targets": return Startdrive(() => DriveOnlineTargets(arguments));
+                case "drive_online_read": return Startdrive(() => DriveOnlineRead(arguments));
                 case "safety_inspect": return SafetyInspect(arguments);
                 case "safety_review": return SafetyReview(arguments);
                 case "access_inspect": return AccessInspect(arguments);

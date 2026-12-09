@@ -4,7 +4,7 @@
   "frozenFrom": {
     "catalog": "contracts/feature-catalog.v1.json",
     "catalogVersion": "0.5.5",
-    "catalogSha256": "05b08f3948d9b896a5d49f20b8c015dc2ac6dd956300b16d4c3f037a7fc49920",
+    "catalogSha256": "a0250bc5812283231a958cc52ab42490bd981c2d9eb2cd5db4a55546442486a5",
     "ledger": "docs/plans/release-obligations-20261015.json",
     "ledgerSha256": "5ad6d7bbf56bafce83a0016aaa5e48d0fda369dce536f7e1d1c7ec696ba1146d"
   },
@@ -12,19 +12,19 @@
     21
   ],
   "summary": {
-    "features": 521,
+    "features": 523,
     "support": {
       "descoped": 1,
       "limited": 360,
       "shipped": 119,
       "unavailable_target": 12,
-      "unqualified": 29
+      "unqualified": 31
     },
     "cells": {
       "blocked": 72,
       "bound": 2172,
       "descoped": 3,
-      "open": 94
+      "open": 99
     },
     "openCellsByOwner": {
       "D06": {
@@ -37,7 +37,7 @@
       },
       "D10": {
         "role": "Drives",
-        "open": 10
+        "open": 15
       },
       "D12": {
         "role": "Security and web",
@@ -26790,6 +26790,61 @@
             "local.drives.index.20261101",
             "local.drives.index-status.20261101"
           ]
+        }
+      ]
+    },
+    {
+      "featureId": "drive_online_targets",
+      "domain": "drives",
+      "mcpTools": [
+        "drive_online_targets"
+      ],
+      "changeKind": null,
+      "support": "unqualified",
+      "owners": [
+        "D10"
+      ],
+      "evidenceIds": [],
+      "cells": [
+        {
+          "gate": "AC-identity",
+          "status": "open",
+          "evidenceIds": []
+        },
+        {
+          "gate": "AC-evidence",
+          "status": "open",
+          "evidenceIds": []
+        }
+      ]
+    },
+    {
+      "featureId": "drive_online_read",
+      "domain": "drives",
+      "mcpTools": [
+        "drive_online_read"
+      ],
+      "changeKind": null,
+      "support": "unqualified",
+      "owners": [
+        "D10"
+      ],
+      "evidenceIds": [],
+      "cells": [
+        {
+          "gate": "AC-identity",
+          "status": "open",
+          "evidenceIds": []
+        },
+        {
+          "gate": "AC-completeness",
+          "status": "open",
+          "evidenceIds": []
+        },
+        {
+          "gate": "AC-evidence",
+          "status": "open",
+          "evidenceIds": []
         }
       ]
     },

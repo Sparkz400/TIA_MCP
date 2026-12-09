@@ -29620,6 +29620,97 @@
       ]
     },
     {
+      "featureId": "drive_online_targets",
+      "domain": "drives",
+      "title": "List routes, configured addresses and drive objects for a real drive",
+      "mcpTools": [
+        "drive_online_targets"
+      ],
+      "changeKind": null,
+      "api": {
+        "status": "available",
+        "reasons": [
+          "OnlineProvider.Configuration modes, PcInterfaces and TargetInterfaces on the drive's item or its nearest parent item; NetworkInterface node Address attributes of the drive's device; DriveObjectContainer.DriveObjects."
+        ]
+      },
+      "implementation": {
+        "status": "partial",
+        "limitations": [
+          "Registered only with --physical-drive-online, and without it the Host refuses the operation before the worker (PhysicalOnlineGate); the real-PLC option does not admit it. Not qualified on a physical drive.",
+          "Which device item of a drive offers OnlineProvider is not documented for every drive family: the drive's own item is tried first, then its parent items, and the one found is reported as onlineItemPath.",
+          "Nothing goes online."
+        ]
+      },
+      "qualification": {
+        "status": "unverified",
+        "evidenceIds": []
+      },
+      "availability": {
+        "status": "conditional",
+        "reasons": [
+          "Catalog entry is not a current-target authorization or availability result."
+        ]
+      },
+      "prerequisites": [
+        "TIA V21 and authorized Windows user for native operations",
+        "SINAMICS Startdrive V21 installed with its Openness assembly",
+        "Host started with --physical-drive-online",
+        "A worker-owned instance started with tia_start",
+        "A Startdrive drive device in the open project"
+      ],
+      "acceptanceCriteria": [
+        "AC-identity",
+        "AC-evidence"
+      ]
+    },
+    {
+      "featureId": "drive_online_read",
+      "domain": "drives",
+      "title": "Read named parameters of a real drive online",
+      "mcpTools": [
+        "drive_online_read"
+      ],
+      "changeKind": null,
+      "api": {
+        "status": "available",
+        "reasons": [
+          "OnlineProvider.GoOnline/GoOffline with ConnectionConfiguration.ApplyConfiguration; DeviceItem.GetService<OnlineDriveObjectContainer>().OnlineDriveObjects; OnlineDriveObject.DriveObjectNumber, Parameters.Find and ReadParameters.Find (DriveParameter and ReadDriveParameter values)."
+        ]
+      },
+      "implementation": {
+        "status": "partial",
+        "limitations": [
+          "Registered only with --physical-drive-online, and without it the Host refuses the operation before the worker (PhysicalOnlineGate). Not qualified on a physical drive: no drive was available when it was written.",
+          "Needs expectedDeviceName (the drive's device name in the project) and an explicit route: PG/PC interface, target interface and expectedAddress, which must be an address the project configures on the drive's device. PLCSIM interfaces are refused; logins and passwords are never answered; TLS is trusted only for a user-supplied certificate SHA-256.",
+          "Reads only named parameters (1..64 names and/or numbers, every index of a number), never the whole parameter list; writes nothing and takes the drive offline again in every case.",
+          "Online drive objects are compared with the project's (numbers, or count only where Startdrive cannot read a project drive object number); a difference is reported as driveObjects.matches false, not refused.",
+          "Value rows have drive_observe's shape; access is unknown. Which item carries OnlineDriveObjectContainer is tried in order (the drive's item, then its parent items) and reported."
+        ]
+      },
+      "qualification": {
+        "status": "unverified",
+        "evidenceIds": []
+      },
+      "availability": {
+        "status": "conditional",
+        "reasons": [
+          "Catalog entry is not a current-target authorization or availability result."
+        ]
+      },
+      "prerequisites": [
+        "TIA V21 and authorized Windows user for native operations",
+        "SINAMICS Startdrive V21 installed with its Openness assembly",
+        "Host started with --physical-drive-online",
+        "A worker-owned instance started with tia_start",
+        "A physical SINAMICS drive reachable through a named PG/PC interface"
+      ],
+      "acceptanceCriteria": [
+        "AC-identity",
+        "AC-completeness",
+        "AC-evidence"
+      ]
+    },
+    {
       "featureId": "drive_inventory",
       "domain": "drives",
       "title": "Read a joined drive, telegram, tag and technology-object inventory",
