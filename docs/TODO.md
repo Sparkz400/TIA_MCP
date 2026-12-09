@@ -1563,14 +1563,19 @@ target-identity, acknowledgement, credential and worker-ownership guards stay
   through `GetComposition("AdvancedParameters")`. It is refused in the Host and the worker without the option,
   reads only, and labels every row `provenance: nonPublicComposition`
   ([drives](guides/drives.md#non-public-advanced-parameters-unsupported-experimental), gap G-018). Natively on V21,
-  the call throws `EngineeringNotSupportedException` on G120C PN, S120 and S210 drive objects, so the fallback reads
-  nothing there ([record](verification/drive-advanced-parameters-20261209.md)). The rows stay unverified and
+  the name is refused on an offline `DriveObject` (`EngineeringNotSupportedException`, G120C PN, S120 and S210), so
+  the fallback reads nothing there; online drive objects are untested ([record](verification/drive-advanced-parameters-20261209.md)). The rows stay unverified and
   experimental.
-- [ ] **`drive_online_read` through the non-public composition (follow-up of #369):** #369 asks only for the offline
-  read, so `drive_online_read` still reads only `Parameters` and `ReadParameters` of the online drive object. Whether
-  an `OnlineDriveObject` offers `AdvancedParameters` at all is unknown. Probe it on a physical drive before
-  implementing it. If it does, the online read would need the same two gates and labels, and SD-07's write
-  refusals stay in force. Blocker: B05 (no physical drive).
+- [ ] **Probe `AdvancedParameters` on an `OnlineDriveObject` (bench drive; follow-up of #369, needed by #370's
+  restart):** V21 refuses the name on an offline `DriveObject` (three families, gap G-018). Online drive objects are
+  untested, because no physical drive was attached. The V21 metadata documents `GetComposition` on
+  `OnlineDriveObject` and types its `Parameters` as `DriveParameterComposition`. The restart route #370 cites,
+  `SetAdvancedParameters(("p972", 1))`, is not an Openness member but a helper-library extension of SINAMICS SDC.
+  On a bench drive, call `GetComposition("AdvancedParameters")` once per online drive object through
+  `drive_online_read`, behind `--physical-drive-online` and `--enable-non-public-composition`. Record
+  available/absent/error and whether `p972` is found, and read nothing else. Record the result in G-018 and
+  #370. If the composition exists, the online read keeps the two gates and labels, and SD-07's write refusals
+  stay in force until #370 decides the restart write. Blocker: B05 (no physical drive).
 - [ ] **Writes that need the non-public composition (#370 and the BICO work):** the restart (`p972`) and the
   BICO reconnection use this fallback through the features that own them. #369 adds no write.
 

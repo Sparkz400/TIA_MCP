@@ -200,12 +200,15 @@ An ordinary `drive_observe` is unchanged either way.
   with `SafetyBoundary`. Protected numbers such as `p972` can be read and are marked
   `protectedNumber: true`. Writes stay with the features that own them.
 
-**Native result (9 December 2026):** on TIA Portal V21 with Startdrive, the composition is
-not reachable this way. On offline drive objects of a G120C PN, an S120 CU320-2 PN and an S210,
+**Native result (9 December 2026):** on V21, the name is refused on an **offline** `DriveObject`
+(tested on three drive families). Online drive objects are untested, because no physical drive
+was attached. On the offline drive objects of a G120C PN, an S120 CU320-2 PN and an S210,
 `GetComposition("AdvancedParameters")` threw `EngineeringNotSupportedException`
 ("'AdvancedParameters' is not supported by type 'Siemens.Engineering.MC.Drives.DriveObject'").
 The probe reports `error` with that text, `drive_observe` refuses with `UnsupportedCapability`,
-and no value has ever been read through the fallback. The public compositions already give the
+and no value has ever been read through the fallback. The fallback covers offline drive objects
+only. `drive_online_read` does not use it, although `OnlineDriveObject` documents the same
+`GetComposition`; probing it on a bench drive is open in [TODO](../TODO.md). The public compositions already give the
 two example names: `ReadParameters` lists `p972` on all three drives and `p307[0]` on the G120C,
 and the S210 lists `r307[0]` in `Parameters`. Try `drive_observe` with `parameterNumbers` first
 ([native record](../verification/drive-advanced-parameters-20261209.md)).

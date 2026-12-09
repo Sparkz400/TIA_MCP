@@ -9,6 +9,11 @@ it reads drive parameters through `((IEngineeringObject)driveObject).GetComposit
 composition name the V21 Openness SDK metadata does not document ([drives guide](../guides/drives.md#non-public-advanced-parameters-unsupported-experimental),
 gap G-018 in the [Openness gap register](../reference/openness-gaps.md)).
 
+**Result in one line:** on V21, the name is refused on an **offline** `DriveObject`, tested on three drive families.
+Online drive objects are **untested**, because no physical drive was attached. The fallback addresses offline drive
+objects only. The online route of #370's restart (`p972` on an `OnlineDriveObject`) is therefore neither confirmed
+nor ruled out.
+
 The run used Debug builds of commit `121a2989` on TIA Portal V21 with Startdrive (`Siemens.Engineering.Startdrive.dll`
 file version 2100.0.2300.2, assembly version 21.0.0.0). It worked in one owned scratch CPU 1511-1 PN V4.1, which
 received three offline drives from the catalog, each with its default drive objects and nothing configured:
@@ -73,4 +78,12 @@ second run is the evidence.
 - No value was read through the fallback. On this installation the composition name is not supported by `DriveObject`
   for these families, so the read path has not run natively; it is covered only by the offline rules tests.
 - Offline engineering only. Catalog default drive objects only: the S120 control unit, no servo axis, no G220. Not
-  tested: an online drive object (`drive_online_read`, see [TODO](../TODO.md)), Startdrive updates, or a TIA Portal Add-In context.
+  tested: Startdrive updates and a TIA Portal Add-In context. An `OnlineDriveObject` was not tested either, because no
+  physical drive was attached. The V21 metadata documents `GetComposition` on `OnlineDriveObject` as well, and types
+  its `Parameters` as `DriveParameterComposition`. The probe on a bench drive is open in [TODO](../TODO.md) (B05,
+  with #370's restart).
+- Metadata check, 9 December 2026: neither `AdvancedParameters` nor `SetAdvancedParameters` occurs in any XML or
+  public assembly of `PublicAPI/V21/net48`, and `DriveParameterComposition` has no such member. The `SetAdvancedParameters`
+  that #370 cites from SINAMICS SDC is, by static analysis, an extension method of SDC's own helper library. It runs
+  the request in a separate helper process that attaches a second Openness client to the TIA Portal instance. It is
+  not an Openness API (gap G-018).

@@ -307,8 +307,8 @@
     },
     {
       "path": "contracts/feature-catalog.v1.json",
-      "sha256": "74f9d1ba2ef2a2620751c8ea0798a9bc4b7155a6c863e3beb75ddfdb88c4bcbf",
-      "bytes": 2152676
+      "sha256": "1f0eb62fbae33cc6e81c69d9f0b38adbfd315da061db2da9c6f73b35fa5e9266",
+      "bytes": 2153306
     },
     {
       "path": "contracts/fixture-manifest.schema.json",
