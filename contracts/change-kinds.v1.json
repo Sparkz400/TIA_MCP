@@ -402,7 +402,7 @@
     "drive_address_band_move": {
       "featureId": "change.drive_address_band_move",
       "title": "Move drive telegram start addresses into a free IO address band (re-verified, ordered, read back)",
-      "qualification": "unverified",
+      "qualification": "verified",
       "documented": true,
       "payload": "`moves` (1..256 rows of `hardwarePath`, `driveObjectNumber` or `driveObjectIndex`, `telegram`, `address`, `expectedStartAddress`, `startAddress`), `acceptAddressChange: true`, optional `acknowledgedTags`",
       "fields": [

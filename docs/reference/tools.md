@@ -115,7 +115,7 @@ release. A deprecated tool names the release that deprecated it and its replacem
 | Tool | Feature | Support | Toolset | 1.0 contract | Host option | Also in |
 | --- | --- | --- | --- | --- | --- | --- |
 | `drive_inventory` | Read a joined drive, telegram, tag and technology-object inventory | limited | reviews | frozen |  |  |
-| `drive_io_address_band_plan` | Verify the IO address band of drives and propose a free range | unqualified | core | experimental |  |  |
+| `drive_io_address_band_plan` | Verify the IO address band of drives and propose a free range | limited | core | frozen |  |  |
 | `drive_observe` | Read offline SINAMICS drive objects, parameters and telegrams | limited | core | frozen |  |  |
 | `drive_online_activation_set` | Change the activation state of a drive object of a real drive online | unqualified | physical | experimental | `--physical-drive-online` |  |
 | `drive_online_download` | Download the saved project's drive to a real drive | unqualified | physical | experimental | `--physical-drive-online` |  |

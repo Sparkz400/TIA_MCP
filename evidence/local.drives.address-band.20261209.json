@@ -1,0 +1,167 @@
+{
+  "schema": "tia-mcp.evidence-summary.v1",
+  "evidenceId": "local.drives.address-band.20261209",
+  "outcome": "passed",
+  "recordedAtUtc": "2026-12-09T16:14:10+00:00",
+  "source": {
+    "commit": "45804401034d0dac63c44acfcf36fccd6cbca545",
+    "dirty": false
+  },
+  "environment": {
+    "machine": "DESKTOP-8ANVMF8",
+    "os": "Windows-11-10.0.26100-SP0",
+    "tiaVersion": 21
+  },
+  "scope": "scripts/qualify_drive_address_band.py on Debug builds of commit 45804401 in two owned scratch CPU 1511-1 PN V4.1 projects, each with SINAMICS G120C PN drives D1, D2, D3 (OrderNumber:6SL3210-1KE21-3AF1/4.7.14) on the subnet DriveNet and the CPU's IO system (main telegram inputs and outputs at 256, 260, 264) and two central DI 16x24VDC modules (OrderNumber:6ES7 521-7BH00-0AB0/V1.0) DI_A at I0 and DI_B. Run A (shipped worker): drive_io_address_band_plan listed all 8 ranges (2 DeviceItem.Addresses, 6 Telegram.Addresses) with resolved owners and no overlap. A forced overlap (hardware_address_set of DI_A onto D2's input start 260) was refused by TIA Portal itself at set_StartAddress ('address already in use, next free address 268'), the change went recovery_required and change_restore returned the band. DI_B was set to I520 (fragmentation) and a tag D1Status on %IW256. The plan for D1..D3 at alignment 16 from byte 512 proposed inputs at 528 (skipping DI_B) and outputs at 512 with a 6-move changePayload. Refusals with the band unchanged: AddressChangeNotAccepted, AddressReferenced (D1Status), ExpectedValueMismatch, AddressBandConflict (D3 input onto DI_B), AddressBandConflict cycle (D1/D2 outputs trading places), SafetyBoundary. Apply of the payload with acceptAddressChange and the tag acknowledged: checkpoint, compile (0 errors, drives notCompiled), save; readback without mismatch or conflict; independent drive_observe, software_inspect and a second plan found inputs 528/544/560, outputs 512/528/544, DI_A and DI_B unchanged, no overlap and D1Status still %IW256; change_restore returned band and drive_observe to the state before. A second change listing D1's output onto D2's output start before D2's output to 1024 was written D2 first (writeOrder [1, 0]), read back and restored. Run B (AddressBandQualification worker build): a failure injected before the second of three input moves returned AddressMovePartial (moved, failed, skipped; cause QualificationFaultInjected), recovery_required, the first range moved and the others unchanged; change_restore returned the band to its state before.",
+  "limitations": [
+    "SINAMICS G120C PN main telegram 1 only, one PLC; other drive families, several telegrams per drive object and drives on several PLCs are not exercised.",
+    "No configured overlap was produced natively: TIA Portal V21 refused the overlapping start address itself, so overlap listing, conflictingDrives and overlapsResolvedByMove are covered offline only.",
+    "No technology object connected to a drive (TechnologyObjectConnected offline only) and no safety telegram beyond the payload refusal.",
+    "The injected failure exists only in an AddressBandQualification=true worker build (run B, C:/lq/370/qworker); the shipped worker has none.",
+    "Offline engineering only; no download or commissioning. Drive restart and safety-parameter copy of #370 need a real drive and are not part of this evidence."
+  ],
+  "binaries": [
+    {
+      "name": "net10.0-windows",
+      "files": 26,
+      "sha256": "84cf46cd0f66bd742f121398719fa708753ed2a4c35f38e13a5ddfa1476c9b16"
+    },
+    {
+      "name": "net48",
+      "files": 6,
+      "sha256": "733c3579162726062e2c9bc8c359b6f14fcee04d23422763be4f6e7e0f035e37"
+    },
+    {
+      "name": "qworker",
+      "files": 6,
+      "sha256": "7f794d7342a1a80a5dba4b79627d9746f4b94e96057b6114100c31a04ed6edc3"
+    }
+  ],
+  "runs": [
+    {
+      "report": "qualification.json",
+      "sha256": "cb8ea16b1780ef7658806bdaa57cc2b91ab900884efb51de3360d36f72ba46e5",
+      "bytes": 909937,
+      "completed": true,
+      "steps": [
+        "start owned TIA address band",
+        "create owned scratch address band",
+        "prepare network_configure",
+        "apply network_configure without compile",
+        "prepare hardware_add",
+        "apply hardware_add without compile",
+        "prepare network_configure",
+        "apply network_configure without compile",
+        "prepare network_io_assign",
+        "apply network_io_assign",
+        "prepare hardware_add",
+        "apply hardware_add without compile",
+        "prepare network_configure",
+        "apply network_configure without compile",
+        "prepare network_io_assign",
+        "apply network_io_assign",
+        "prepare hardware_add",
+        "apply hardware_add without compile",
+        "prepare network_configure",
+        "apply network_configure without compile",
+        "prepare network_io_assign",
+        "apply network_io_assign",
+        "apply hardware_plug",
+        "apply hardware_plug",
+        "plan: the band after the fixture",
+        "force an overlap: DI_A onto D2's input",
+        "prepare hardware_address_set",
+        "apply hardware_address_set",
+        "prepare tag_table_create",
+        "apply tag_table_create",
+        "prepare tag_create",
+        "apply tag_create",
+        "plan: overlaps and the proposal for D1..D3",
+        "refuse: no acceptAddressChange",
+        "refuse: D1Status not acknowledged",
+        "refuse: a stale expectedStartAddress",
+        "refuse: D3's input onto DI_B",
+        "refuse: D1 and D2 outputs trading places",
+        "refuse: a PROFIsafe telegram",
+        "prepare drive_address_band_move",
+        "apply drive_address_band_move",
+        "plan, drive_observe and software_inspect read the moved band back",
+        "restore the band move",
+        "prepare drive_address_band_move",
+        "apply drive_address_band_move",
+        "restore the ordered move"
+      ],
+      "toolsPassed": [
+        "change_apply",
+        "change_prepare",
+        "change_restore",
+        "drive_io_address_band_plan",
+        "drive_observe",
+        "hardware_catalog_search",
+        "hardware_inspect",
+        "project_inventory",
+        "software_inspect",
+        "tia_create_scratch",
+        "tia_detach",
+        "tia_session_status",
+        "tia_start"
+      ],
+      "toolsRejected": [
+        "change_apply",
+        "change_prepare"
+      ]
+    },
+    {
+      "report": "qualification.json",
+      "sha256": "9e52a6523551e15039689884bd155db72c90c7e69d23bf169761ece30c85452e",
+      "bytes": 537506,
+      "completed": true,
+      "steps": [
+        "start owned TIA address band fault",
+        "create owned scratch address band fault",
+        "prepare network_configure",
+        "apply network_configure without compile",
+        "prepare hardware_add",
+        "apply hardware_add without compile",
+        "prepare network_configure",
+        "apply network_configure without compile",
+        "prepare network_io_assign",
+        "apply network_io_assign",
+        "prepare hardware_add",
+        "apply hardware_add without compile",
+        "prepare network_configure",
+        "apply network_configure without compile",
+        "prepare network_io_assign",
+        "apply network_io_assign",
+        "prepare hardware_add",
+        "apply hardware_add without compile",
+        "prepare network_configure",
+        "apply network_configure without compile",
+        "prepare network_io_assign",
+        "apply network_io_assign",
+        "apply hardware_plug",
+        "apply hardware_plug",
+        "prepare drive_address_band_move",
+        "apply with a failure injected before the second write",
+        "restore the partial move"
+      ],
+      "toolsPassed": [
+        "change_apply",
+        "change_prepare",
+        "change_restore",
+        "change_status",
+        "drive_io_address_band_plan",
+        "hardware_catalog_search",
+        "hardware_inspect",
+        "project_inventory",
+        "tia_create_scratch",
+        "tia_detach",
+        "tia_session_status",
+        "tia_start"
+      ],
+      "toolsRejected": [
+        "change_apply"
+      ]
+    }
+  ]
+}
