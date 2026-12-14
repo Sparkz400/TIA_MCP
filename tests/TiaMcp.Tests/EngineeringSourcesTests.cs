@@ -99,6 +99,37 @@ namespace TiaMcp.Tests
             Check.Equal("A", EngineeringSources.DeclaredBlocks("FUNCTION \"A\" : Void VAR_TEMP \"Type\" : Int; END_VAR BEGIN #Type := 1; #Function := #Resource; END_FUNCTION")[0]);
         }
 
+        internal static async Task NativeSimaticSdHeadersAreScannedAsPragmas()
+        {
+            // Shape of a V21 ExportAsDocuments header (owned names): one key per line, often a byte order mark,
+            // a block number and an MLC title id that the .s7res companion resolves.
+            const string header = "{\r\n    S7_Optimized := \"TRUE\";\r\n    S7_PreferredLanguage := \"LAD\";\r\n    S7_BlockTitle := \"MLC_3aB\";\r\n    S7_BlockNumber := \"1234\";\r\n    S7_Version := \"0.1\"\r\n}\r\n";
+            const string body = "FUNCTION_BLOCK \"TiaMcpSdGate\"\r\nVAR_INPUT\r\n    Enable : Bool;\r\nEND_VAR\r\n{ S7_Language := \"LAD\" }\r\nNETWORK\r\nEND_NETWORK\r\nEND_FUNCTION_BLOCK\r\n";
+            foreach (var source in new[] { header + body, "\uFEFF" + header + body, header.Replace("\"LAD\"", "\"SCL\"") + body, header.Replace("\"LAD\"", "\"STL\"") + body })
+            {
+                Check.Equal("TiaMcpSdGate", EngineeringSources.DeclaredBlocks(EngineeringSources.SimaticSdDeclarationEnvelope(source)).Single());
+                Check.Equal(("FB", 1234), EngineeringSources.SimaticSdBlockNumber(source));
+            }
+            string unnumbered = header.Replace("    S7_BlockNumber := \"1234\";\r\n", "");
+            Check.Equal("TiaMcpSdGate", EngineeringSources.DeclaredBlocks(EngineeringSources.SimaticSdDeclarationEnvelope(unnumbered + body)).Single());
+            Check.Equal(null, EngineeringSources.SimaticSdBlockNumber(unnumbered + body));
+            Check.Equal(("FC", 7), EngineeringSources.SimaticSdBlockNumber("{ S7_BlockNumber := \"7\"; S7_PreferredLanguage := \"FBD\" }\nFUNCTION \"TiaMcpSdFc\" : Void\nEND_FUNCTION\n"));
+
+            // Only the listed keys with quote-free values are pragmas; anything else stays content and is refused.
+            foreach (var invalid in new[]
+            {
+                header.Replace("S7_Version", "S7_Unknown") + body,
+                header.Replace("\"LAD\"", "\"F_LAD\"") + body,
+                header.Replace("\"1234\"", "\"12a\"") + body,
+                header.Replace("\"MLC_3aB\"", "\"x\" FUNCTION_BLOCK \"Hidden\"") + body,
+                header.Replace("S7_Version := \"0.1\"", "S7_Version := \"0.1\" FUNCTION_BLOCK \"Hidden\" END_FUNCTION_BLOCK") + body
+            })
+                await Check.ThrowsAsync<EngineeringBridgeException>(() => Task.FromResult(EngineeringSources.DeclaredBlocks(EngineeringSources.SimaticSdDeclarationEnvelope(invalid))));
+            // Two pinned numbers cannot both be checked for collisions.
+            var twoNumbers = await Check.ThrowsAsync<EngineeringBridgeException>(() => Task.FromResult(EngineeringSources.SimaticSdBlockNumber(header + header.Replace("1234", "5") + body)));
+            Check.Equal("InvalidSource", twoNumbers.Code);
+        }
+
         internal static async Task ScopeAndBalanceAreEnforced()
         {
             foreach (var invalid in new[]
