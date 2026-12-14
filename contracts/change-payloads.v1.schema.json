@@ -8014,6 +8014,11 @@
        "maxLength": 512,
        "description": "A committed upload or artifact reference instead of inline source; the Host inlines its exact text."
       },
+      "resources": {
+       "type": "string",
+       "maxLength": 2097152,
+       "description": "SIMATIC_SD only: the .s7res companion of the .s7dcl (its multilingual texts, which S7_BlockTitle and MLC ids in the source refer to), imported beside it."
+      },
       "expectedBlockNames": {
        "type": "array",
        "minItems": 1,
@@ -8090,6 +8095,13 @@
          "expectedBlockNames": {
           "maxItems": 1
          }
+        }
+       },
+       "else": {
+        "not": {
+         "required": [
+          "resources"
+         ]
         }
        }
       }

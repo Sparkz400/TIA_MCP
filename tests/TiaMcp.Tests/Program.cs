@@ -432,6 +432,7 @@ internal static partial class Program
             ("Source lexer ignores declarations inside comments and literals", EngineeringSourcesTests.CommentsAndLiteralsDoNotCreateDeclarations),
             ("Source preview rejects unbalanced and out-of-scope declarations", EngineeringSourcesTests.ScopeAndBalanceAreEnforced),
             ("Source lexer reads REGION titles and #identifiers as text, not keywords", EngineeringSourcesTests.RegionTitlesAndLocalIdentifiersAreNotKeywords),
+            ("SIMATIC SD scan reads native export headers as pragmas and reports a pinned block number", EngineeringSourcesTests.NativeSimaticSdHeadersAreScannedAsPragmas),
             ("SCL pre-flight refuses unquoted reserved declared names with line, word and quoted fix", SclReservedIdentifiersTests.UnquotedReservedNamesAreRefused),
             ("SCL pre-flight passes quoted names, comments, strings and references", SclReservedIdentifiersTests.QuotedCommentedAndReferencedNamesPass),
             ("SCL pre-flight reads titles and header values as text", SclReservedIdentifiersTests.TitlesAndHeaderValuesPass),

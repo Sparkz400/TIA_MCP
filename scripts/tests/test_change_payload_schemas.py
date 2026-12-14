@@ -128,6 +128,8 @@ CASES = [
     # Sources, VCI, OPC UA, HMI and Test Suite.
     ("source_upsert", {"language": "scl", "source": "x", "expectedBlockNames": ["A"]}, True),
     ("source_upsert", {"language": "SIMATIC_SD", "source": "x", "expectedBlockNames": ["A", "B"]}, False),
+    ("source_upsert", {"language": "SIMATIC_SD", "source": "x", "resources": "MultiLingualTexts:", "expectedBlockNames": ["A"]}, True),
+    ("source_upsert", {"language": "SCL", "source": "x", "resources": "MultiLingualTexts:", "expectedBlockNames": ["A"]}, False),
     # Patch mode (SourcePatchRules.cs, OpennessSession.SourcePatch.cs): the worker generates the block's source itself.
     ("source_upsert", {"blockPath": "/b", "patch": {"baseSha256": "a" * 64, "edits": [{"line": 1, "expected": "x", "text": None}]}}, True),
     ("source_upsert", {"blockName": "A", "language": "awl", "expectedBlockNames": ["A"], "patch": {"baseSha256": "a" * 64, "edits": [{"line": 2, "expected": "", "insertAfter": ["y"]}]}}, True),
