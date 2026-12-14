@@ -609,10 +609,10 @@ namespace TiaMcp.Openness.V21
                     if (!File.Exists(file) || ChangeFileHash(file) != artifact.Value<string>("sha256"))
                         throw new BridgeException("ArtifactChanged", "Captured tag-table preservation evidence changed after preview.");
                 }
-            // A text-list import reads its TextLibrary file next to the configuration file.
-            foreach (var file in change.Backups.OfType<JObject>().Where(b => b.Value<string>("role") == "hmi-text-list-candidate-library").Select(b => (JObject)b["artifact"]))
+            // A text-list import reads its TextLibrary file next to the configuration file; a SIMATIC SD import its .s7res.
+            foreach (var file in change.Backups.OfType<JObject>().Where(b => b.Value<string>("role") == "hmi-text-list-candidate-library" || b.Value<string>("role") == "simatic-sd-resources").Select(b => (JObject)b["artifact"]))
                 if (!File.Exists(file.Value<string>("path")) || ChangeFileHash(file.Value<string>("path")) != file.Value<string>("sha256"))
-                    throw new BridgeException("ArtifactChanged", "Prepared TextLibrary candidate changed after preview.");
+                    throw new BridgeException("ArtifactChanged", "Prepared companion file (TextLibrary candidate or .s7res) changed after preview.");
         }
 
         private JObject ChangeView(EngineeringChange change, bool includeDetails = false)

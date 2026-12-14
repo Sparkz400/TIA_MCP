@@ -114,20 +114,32 @@ namespace TiaMcp.Openness.V21
 
         private void ValidateXmlBlockNumbers(XDocument document, PlcSelection plc, EngineeringChange change)
         {
-            var budget = new ScanBudget(50000);
-            var existing = AllBlocks(plc, budget).ToArray();
-            if (budget.Truncated) throw new BridgeException("TraversalLimit", "Block-number collision check is incomplete.");
+            var existing = BlocksForNumberCheck(plc);
             foreach (var element in document.Root.Elements().Where(e => e.Name.LocalName.StartsWith("SW.Blocks.", StringComparison.Ordinal)))
             {
                 var attributes = element.Element("AttributeList");
                 string name = attributes?.Element("Name")?.Value;
                 if (!int.TryParse(attributes?.Element("Number")?.Value, out var number) || number < 1) continue;
                 string type = element.Name.LocalName.Substring("SW.Blocks.".Length);
-                string kind = type == "GlobalDB" || type == "InstanceDB" ? "DB" : type;
-                string targetPath = ObjectIdentity.ObjectPath(change.GroupPath, name, change.Namespace);
-                if (existing.Any(block => block.Item.Number == number && block.Path != targetPath && BlockNumberKind(block.Item) == kind))
-                    throw new BridgeException("BlockNumberCollision", "XML block " + name + " names a number already used by an unpreviewed block. Remove the explicit Number and use auto-numbering for creation.");
+                RefuseBlockNumberCollision(existing, change, name, type == "GlobalDB" || type == "InstanceDB" ? "DB" : type, number,
+                    "XML block " + name + " names a number already used by an unpreviewed block. Remove the explicit Number and use auto-numbering for creation.");
             }
+        }
+
+        private static BlockEntry[] BlocksForNumberCheck(PlcSelection plc)
+        {
+            var budget = new ScanBudget(50000);
+            var existing = AllBlocks(plc, budget).ToArray();
+            if (budget.Truncated) throw new BridgeException("TraversalLimit", "Block-number collision check is incomplete.");
+            return existing;
+        }
+
+        // Same number space (FB, FC, OB or DB), same number, another block than the target: refused, as auto-numbering avoids it.
+        private static void RefuseBlockNumberCollision(BlockEntry[] existing, EngineeringChange change, string name, string kind, int number, string message)
+        {
+            string targetPath = ObjectIdentity.ObjectPath(change.GroupPath, name, change.Namespace);
+            if (existing.Any(block => block.Item.Number == number && block.Path != targetPath && BlockNumberKind(block.Item) == kind))
+                throw new BridgeException("BlockNumberCollision", message);
         }
 
         private static string BlockNumberKind(PlcBlock block)

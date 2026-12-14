@@ -416,6 +416,9 @@ namespace TiaMcp.Openness.V21
             string language = ChangeText(payload, "language", 16).ToUpperInvariant();
             if (language != "SCL" && language != "STL" && language != "AWL" && language != "SIMATIC_SD") throw new BridgeException("UnsupportedLanguage", "Source writes accept SCL, STL/AWL or explicit new-block SIMATIC_SD documents.");
             string source = ChangeText(payload, "source", 2 * 1024 * 1024);
+            // A native .s7dcl starts with a byte order mark; the file below gets its own, so a kept one would be doubled.
+            if (language == "SIMATIC_SD") source = source.TrimStart('\uFEFF');
+            if (payload["resources"] != null && language != "SIMATIC_SD") throw new BridgeException("InvalidRequest", "resources (the .s7res companion) is accepted only with language SIMATIC_SD.");
             RejectFIoBlockContent(plc, source, false);
             string declarationSource = language == "SIMATIC_SD" ? EngineeringSources.SimaticSdDeclarationEnvelope(source) : source;
             var declared = EngineeringSources.DeclaredBlocks(declarationSource);
@@ -440,12 +443,27 @@ namespace TiaMcp.Openness.V21
                 if (old != null && !(old.Item is DataBlock) && old.Item.ProgrammingLanguage.ToString() != nativeLanguage)
                     throw new BridgeException("LanguageConversionNotSupported", "Source update must preserve the existing language of " + name + ". Use a dedicated conversion workflow if conversion is intended.");
             }
+            var pinnedNumber = language == "SIMATIC_SD" ? EngineeringSources.SimaticSdBlockNumber(source) : null;
+            if (pinnedNumber != null)
+            {
+                RefuseBlockNumberCollision(BlocksForNumberCheck(plc), change, expected[0], pinnedNumber.Value.Kind, pinnedNumber.Value.Number,
+                    "The SIMATIC SD header pins S7_BlockNumber " + pinnedNumber.Value.Number + ", which another " + pinnedNumber.Value.Kind + " already uses. Remove the S7_BlockNumber line to let TIA assign a free number.");
+                preview["blockNumber"] = new JObject { ["kind"] = pinnedNumber.Value.Kind, ["number"] = pinnedNumber.Value.Number };
+            }
             // The patched source must regenerate exactly the block it was generated from: same group, namespace and name.
             if (patched != null && findOld(expected[0], false)?.Path != patched.Path)
                 throw new BridgeException("SourceScopeMismatch", "The patched source of " + patched.Path + " resolves to another target block in this scope, group or namespace; the patch would not update the block it was generated from. Nothing was changed.");
             change.InputPath = Path.Combine(change.Directory, language == "SIMATIC_SD" ? "requested.s7dcl" : language == "SCL" ? "requested.scl" : "requested.awl");
             File.WriteAllText(change.InputPath, source, new UTF8Encoding(true));
             change.InputHash = ChangeFileHash(change.InputPath);
+            // ImportFromDocuments reads <name>.s7res beside <name>.s7dcl: the multilingual texts its MLC ids refer to.
+            // shortcut: inline text only, no resourcesRef; add one if a companion outgrows 2 MiB.
+            if (language == "SIMATIC_SD" && payload["resources"] != null)
+            {
+                string resources = Path.ChangeExtension(change.InputPath, ".s7res");
+                File.WriteAllText(resources, ChangeText(payload, "resources", 2 * 1024 * 1024).TrimStart('\uFEFF'), new UTF8Encoding(true));
+                change.Backups.Add(new JObject { ["role"] = "simatic-sd-resources", ["artifact"] = ChangeArtifact(resources) });
+            }
             preview["language"] = language;
             if (patched != null) CompleteSourcePatchPreview(change, patched, preview);
         }
