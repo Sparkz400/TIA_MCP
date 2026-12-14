@@ -34,8 +34,27 @@ namespace TiaMcp.Openness.V21
             // only this exact, bounded pragma for declaration scanning; the native
             // import receives the original bytes. All other top-level content
             // still goes through the normal strict declaration lexer.
-            return Regex.Replace(source, @"(?m)^[ \t]*\{\s*(?:(?:S7_Optimized\s*:=\s*""(?:TRUE|FALSE)""|S7_PreferredLanguage\s*:=\s*""(?:LAD|FBD)""|S7_Language\s*:=\s*""(?:LAD|FBD)""|S7_Version\s*:=\s*""[0-9]+\.[0-9]+"")\s*;?\s*)+\}[ \t]*(?:\r?\n|$)", "", RegexOptions.CultureInvariant);
+            return SimaticSdPragma.Replace(source, "");
         }
+
+        // S7_BlockNumber of the stripped SIMATIC SD pragmas and the number space of the declaration they precede (FB, FC, OB, DB);
+        // null when no number is pinned. The caller checks it for collisions, as block_import_xml does for Number.
+        internal static (string Kind, int Number)? SimaticSdBlockNumber(string source)
+        {
+            var numbers = SimaticSdPragma.Matches(source).Cast<Match>().SelectMany(m => m.Groups["number"].Captures.Cast<Capture>()).ToArray();
+            if (numbers.Length == 0) return null;
+            if (numbers.Length > 1) throw new BridgeException("InvalidSource", "A SIMATIC SD document may pin at most one S7_BlockNumber.");
+            if (!int.TryParse(numbers[0].Value, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out int number) || number < 1)
+                throw new BridgeException("InvalidSource", "S7_BlockNumber must be a positive block number.");
+            var keyword = LexSource(SimaticSdDeclarationEnvelope(source)).FirstOrDefault(t => t.Kind == SourceTokenKind.Word)?.Text.ToUpperInvariant();
+            string kind = keyword == "FUNCTION_BLOCK" ? "FB" : keyword == "FUNCTION" ? "FC" : keyword == "ORGANIZATION_BLOCK" ? "OB" : keyword == "DATA_BLOCK" ? "DB"
+                : throw new BridgeException("InvalidSource", "S7_BlockNumber must precede a block declaration.");
+            return (kind, number);
+        }
+
+        // A native ExportAsDocuments header: one { ... } pragma of known keys with quote-free values, one key per line or all on
+        // one, often after a byte order mark. S7_BlockTitle names an MLC text id of the .s7res companion.
+        private static readonly Regex SimaticSdPragma = new Regex(@"(?m)^\uFEFF?[ \t]*\{\s*(?:(?:S7_Optimized\s*:=\s*""(?:TRUE|FALSE)""|S7_(?:Preferred)?Language\s*:=\s*""(?:LAD|FBD|SCL|STL)""|S7_Version\s*:=\s*""[0-9]+\.[0-9]+""|S7_BlockNumber\s*:=\s*""(?<number>[0-9]+)""|S7_BlockTitle\s*:=\s*""[^""\r\n]*"")\s*;?\s*)+\}[ \t]*(?:\r?\n|$)", RegexOptions.CultureInvariant);
 
         internal static string[] NamedXmlObjects(XDocument document, string elementName)
         {
