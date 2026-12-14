@@ -1206,6 +1206,17 @@ resolver package; all three started natively on V21 Upd3. The recommendation is 
 - [ ] **Version guard in the worker's resolver:** `ResolveSiemens` matches by simple name only
   (`ReferenceMatchesDefinition` on .NET Framework), so it hands any requested `Siemens.Engineering.*` version the
   installed file. Keep that while V21.1 is open; afterwards decide whether to refuse other major versions there too.
+## SIMATIC SD documents (14 December)
+
+`source_upsert` `SIMATIC_SD` now reads native export headers and passes an optional `.s7res`
+([guide](guides/engineering-workflows.md#import-a-simatic-sd-document)). Open:
+
+- [ ] **Native re-import:** on an owned fixture FB with a title, network titles and a pinned number, export with
+  `block_read format=simaticSd`, delete the block, re-import the unchanged `.s7dcl` with its `resources`, compile and
+  compare. Repeat without `resources` and record whether TIA refuses the document or drops the texts.
+- [ ] **Existing blocks:** the route refuses a block that already exists, so export, edit, re-import cannot update a block.
+  Replacing one needs an override import, the block backup and a readback, like `block_import_xml`.
+
 ## Audit follow-ups (25 November)
 
 A check of the repository, the installed server and CI on 25 November. Fixed the same day, offline tests only: the
