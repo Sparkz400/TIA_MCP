@@ -766,6 +766,22 @@ their own Host through `Start-TiaMcp.ps1 -EnableFingerprintReuse`; the default s
   phase less; `--change-archive-retention-days` deletes only an old applied archive and writes the receipt.
 - [ ] **Measure the saving:** compare `phaseTimings` of the next field changes with reuse on against those above.
 
+## Cross-reference read speed (15 December)
+
+`xref_query` with `memberPath` reads each source's name once, and with `--enable-xref-reference-filter` asks TIA only for
+referenced sources (`ObjectsWithReferences`), repeating the walk with `AllObjects` when no source names the member. On the
+owned fixture every result was identical and the queries took about half the time
+([timing note](verification/xref-speed-20261215.md)). `symbol_trace`/`change_impact` now report `timings`.
+
+- [ ] **Turn the filter on by default?** It was compared on one owned fixture, up to `maxItems` 400. Before it becomes the
+  default, compare a field-sized DB with nested UDT members and `maxItems` 2000 (the 742-source query), filter on and off,
+  on a copy, and check that the locations stay identical.
+- [ ] **Faster `symbol_trace`:** about three quarters of its time is the source walk's text-property reads, not the
+  `Parent` climb or TIA's query ([where it goes](verification/xref-speed-20261215.md#where-symbol_trace-spends-its-time)).
+  Read each property once and only where the result uses it, then time one `change_impact` on the field project.
+- [ ] **Cross-reference cache:** proposed, not built ([design](verification/xref-speed-20261215.md#proposed-not-built-a-cross-reference-cache));
+  first check natively whether an unsaved editor edit and a compile move `IsModified`/`LastModified`.
+
 ## Change speed on a large project (15 December)
 
 Seven PLC changes and one Classic screen change took 57 minutes, mostly fixed cost per change
