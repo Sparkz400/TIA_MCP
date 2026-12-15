@@ -392,9 +392,56 @@ namespace TiaMcp.Openness.V21
             VerifyBlockTargets(change, plc, safety);
             if (safety) EnsureSafetyWritable(plc.Software);
             else RejectFIoBlockContent(plc, File.ReadAllText(change.InputPath), true);
+            change.BlockImportDispatched = true;
             MutationBlockGroup(change, plc).Blocks.Import(new FileInfo(change.InputPath), ImportOptions.Override);
+            change.BlockImportReturned = true;
             VerifyExpectedBlocksExist(change, plc);
             if (safety) change.SafetyAfter = ReadSafety(plc.Software);
+        }
+
+        // A standard block XML import that Blocks.Import itself refused (15 December: "No import will be performed", a LAD part
+        // out of power-flow order) ended recovery_required and blocked every later prepare until a worker restart. Each target
+        // that existed is exported again and must equal its before-export (RequireNativePreservation: provenance, formatting and
+        // ID numbering ignored) in the same block path; each target that did not exist must still be absent. Then nothing of the
+        // change was written, and it ends not_applied. Anything else, including a failed export, leaves recovery_required.
+        // Safety blocks (signatures, login) and batches are not covered.
+        private void VerifyRefusedBlockImport(EngineeringChange change)
+        {
+            if (!change.BlockImportDispatched || change.BlockImportReturned || change.BatchMembers != null || IsSafetyBlockChange(change)) return;
+            var rows = new JArray();
+            try
+            {
+                var plc = SelectPlc(change.Selector);
+                var backedUp = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                int index = 0;
+                foreach (var backup in change.Backups.OfType<JObject>())
+                {
+                    string name = backup.Value<string>("blockName"), before = backup["artifact"]?.Value<string>("path");
+                    if (name == null || before == null || backup["role"] != null) throw new BridgeException("RecoveryRequired", "A target has no XML before-export.");
+                    backedUp.Add(name);
+                    var block = FindBlockByName(plc, name, true, change);
+                    if (block.Path != backup.Value<string>("blockPath")) throw new BridgeException("RecoveryRequired", "The target " + name + " is at another path than before the import.");
+                    if (ChangeFileHash(before) != backup["artifact"].Value<string>("sha256")) throw new BridgeException("RecoveryRequired", "The before-export of " + name + " changed.");
+                    string after = Path.Combine(change.Directory, "after-refused-import-" + index++ + ".xml");
+                    block.Item.Export(new FileInfo(after), ExportOptions.WithDefaults, DocumentInfoOptions.None);
+                    EngineeringSources.RequireNativePreservation(EngineeringSources.ReadXml(File.ReadAllText(before)), EngineeringSources.ReadXml(File.ReadAllText(after)));
+                    rows.Add(new JObject { ["block"] = name, ["before"] = ChangeArtifact(before), ["after"] = ChangeArtifact(after), ["equal"] = true });
+                }
+                foreach (var name in change.BlockNames.Where(name => !backedUp.Contains(name)))
+                {
+                    if (FindBlockByName(plc, name, false, change, false) != null) throw new BridgeException("RecoveryRequired", "The new block " + name + " exists after the refused import.");
+                    rows.Add(new JObject { ["block"] = name, ["absent"] = true });
+                }
+            }
+            catch (Exception error) when (!(error is OutOfMemoryException))
+            {
+                change.Readbacks.Add(new JObject { ["role"] = "refused-import-unverified", ["blocks"] = rows, ["chain"] = NativeFailureText.Chain(error) });
+                return;
+            }
+            change.Readbacks.Add(new JObject { ["role"] = "refused-import-unchanged", ["blocks"] = rows,
+                ["note"] = "TIA refused the import. Every existing target equals its before-export and every new target is absent, so nothing of this change was written. The checkpoint save and the baseline compile ran; compile results may be unsaved." });
+            change.Stages.Add("block_import_refused_unchanged_verified");
+            change.State = "not_applied";
         }
 
         // Content readback of block_import_xml after compile (an imported block is exported reliably only once it is consistent):

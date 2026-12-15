@@ -49,7 +49,9 @@ def body(h):
         return prepared
 
     def content(prepared):
-        return h.tool("change_status", {"changeId": prepared["changeId"], "includeDetails": True})["fingerprintContent"]
+        counts = h.tool("change_status", {"changeId": prepared["changeId"], "includeDetails": True})["fingerprintContent"]
+        # fullReadReasons names why each full read did not reuse; the checks compare the counts.
+        return {key: counts[key] for key in ("fullReads", "reusedForSavedState")}
 
     def apply(label, kind, prepared, save=True):
         started = time.monotonic()

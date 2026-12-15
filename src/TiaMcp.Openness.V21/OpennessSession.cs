@@ -62,7 +62,10 @@ namespace TiaMcp.Openness.V21
                     arguments?["operation"]?.Type == JTokenType.String ? arguments.Value<string>("operation") : null,
                     (arguments?["arguments"] as JObject)?["changeId"]?.Type == JTokenType.String ? arguments["arguments"].Value<string>("changeId") : null,
                     _sharedMutationOperation, _sharedMutationArguments?["changeId"]?.Type == JTokenType.String ? _sharedMutationArguments.Value<string>("changeId") : null))
+            {
                 _projectContent.Clear();
+                _projectContentDrops++;
+            }
             // A kept screen capture survives only the reads of the capture workflow (ClassicScreenReuseRules.KeepsCapture).
             if (!TiaMcp.Model.ClassicScreenReuseRules.KeepsCapture(operation)) _classicScreenCapture = null;
             try { return Dispatch(operation, arguments); }

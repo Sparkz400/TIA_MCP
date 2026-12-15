@@ -93,7 +93,12 @@ internal static class EngineeringFingerprintTests
         Check.Equal<string?>(null, cache.Find(Saved(path: @"C:\p\Other.ap21"), "tag_set\n"));
         Check.Equal<string?>(null, cache.Find(Saved(), "source_upsert\nFC1"));
         Check.Equal<string?>(null, cache.Find(null!, "tag_set\n"));
+        // The journal names why a read was not reused.
+        Check.Equal<string?>(null, cache.MissReason(Saved(), "tag_set\n"));
+        Check.Equal("saveStateChanged", cache.MissReason(Saved(modified: true), "tag_set\n"));
+        Check.Equal("otherKind", cache.MissReason(Saved(), "source_upsert\nFC1"));
         cache.Clear();
+        Check.Equal("noneKept", cache.MissReason(Saved(), "tag_set\n"));
         Check.Equal<string?>(null, cache.Find(Saved(), "tag_set\n"));
         return Task.CompletedTask;
     }
@@ -138,6 +143,37 @@ internal static class EngineeringFingerprintTests
         Check.Equal(FingerprintContentRules.Variant("source_upsert", new[] { "Fc2", "FC1" }), FingerprintContentRules.Variant("source_upsert", new[] { "fc1", "FC2", "fc2" }));
         Check.Equal(false, FingerprintContentRules.Variant("source_upsert", new[] { "FC1" }) == FingerprintContentRules.Variant("source_upsert", new[] { "FC1", "FC2" }));
         Check.Equal(false, FingerprintContentRules.Variant("tag_set", null!) == FingerprintContentRules.Variant("tag_delete", null!));
+        Check.Equal(false, FingerprintContentRules.Variant("source_upsert", new[] { "FC1" }) == FingerprintContentRules.Variant("source_upsert", new[] { "FC1" }, new[] { "FC1" }));
+        return Task.CompletedTask;
+    }
+
+    // 15 December: six block_import_xml changes in a row, each on another block, read the whole project at every prepare.
+    // A read without an inconsistent block serves every target set; with one, only the target set it was made for.
+    internal static Task KeptProjectContentServesOtherTargetsWithoutInconsistentBlocks()
+    {
+        string fc1 = FingerprintContentRules.Variant("block_import_xml", new[] { "FC1" }), fc2 = FingerprintContentRules.Variant("block_import_xml", new[] { "FC2" });
+        Check.Equal(true, FingerprintContentRules.ServesTargets(fc1, fc2, 0));
+        Check.Equal(true, FingerprintContentRules.ServesTargets(fc1, fc1, 2));
+        Check.Equal(false, FingerprintContentRules.ServesTargets(fc1, fc2, 1));
+        Check.Equal(false, FingerprintContentRules.ServesTargets(null!, fc2, 1));
+        return Task.CompletedTask;
+    }
+
+    // 15 December: a six-item source_upsert batch prepared every item for 148 s and again in the apply's preflight for 142 s.
+    internal static Task BatchPreflightIsSkippedOnlyInTheSavedStateOfPreparation()
+    {
+        static string? Reason(bool on = true, string kind = "source_upsert", FingerprintSaveState? prepared = null, long preparedDrops = 3, FingerprintSaveState? now = null, long nowDrops = 3) =>
+            FingerprintContentRules.BatchPreflightRunReason(on, kind, prepared ?? Saved(), preparedDrops, now ?? Saved(), nowDrops);
+        Check.Equal<string?>(null, Reason());
+        Check.Equal("reuseOff", Reason(on: false));
+        Check.Equal("kindNotCovered", Reason(kind: "tag_create"));
+        Check.Equal("unsavedAtPrepare", Reason(prepared: Saved(modified: true)));
+        Check.Equal("unsavedAtPrepare", Reason(prepared: Saved(process: null)));
+        Check.Equal("otherWorkerOperation", Reason(nowDrops: 4));
+        Check.Equal("saveStateChanged", Reason(now: Saved(modified: true)));
+        Check.Equal("saveStateChanged", Reason(now: Saved("2026-11-10T10:00:01.0000000|Utc")));
+        Check.Equal("saveStateChanged", Reason(now: Saved(process: 101)));
+        Check.Equal("saveStateChanged", FingerprintContentRules.BatchPreflightRunReason(true, "source_upsert", Saved(), 3, null!, 3));
         return Task.CompletedTask;
     }
 

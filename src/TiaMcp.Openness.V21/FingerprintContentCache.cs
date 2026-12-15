@@ -24,7 +24,8 @@ namespace TiaMcp.Openness.V21
     // at prepare, twice during shared-mutation admission, before the checkpoint and after the save. Between an applied-and-saved
     // change and the next one the project is usually untouched, so the last read is kept and reused, but only while TIA reports
     // the project as saved (IsModified false) with the same LastModified, in the same TIA process, for the same change kind and
-    // target blocks. The fingerprint value is the one a full read would produce; anything else is read again.
+    // target blocks (the target set only while the kept read holds an inconsistent block, ServesTargets). The fingerprint
+    // value is the one a full read would produce; anything else is read again, and the journal names why (MissReason).
     //
     // The cache holds one entry. It is dropped before every worker operation that is not part of the prepare/apply/status
     // sequence of a prepared (non-library) change, and by the worker itself before it saves, mutates or closes a project,
@@ -36,8 +37,15 @@ namespace TiaMcp.Openness.V21
         private string _variant;
         private T _content;
 
-        internal T Find(FingerprintSaveState now, string variant) =>
-            _content != null && now != null && now.SameSavedStateAs(_state) && string.Equals(variant, _variant, StringComparison.Ordinal) ? _content : null;
+        internal T Find(FingerprintSaveState now, string variant) => MissReason(now, variant) == null ? _content : null;
+
+        /// <summary>Why Find returns nothing, or null when it returns the kept content: fingerprintContent.fullReadReasons.</summary>
+        internal string MissReason(FingerprintSaveState now, string variant)
+        {
+            if (_content == null) return "noneKept";
+            if (now == null || !now.SameSavedStateAs(_state)) return "saveStateChanged";
+            return string.Equals(variant, _variant, StringComparison.Ordinal) ? null : "otherKind";
+        }
 
         /// <summary>Keeps the content only if the project was saved, and in the same saved state, both before and after it was read.</summary>
         internal bool Store(FingerprintSaveState before, FingerprintSaveState after, string variant, T content)
@@ -74,13 +82,40 @@ namespace TiaMcp.Openness.V21
         private static bool EngineeringChange(string operation, string changeId) =>
             (operation == "change_apply" || operation == "change_restore") && !string.IsNullOrEmpty(changeId) && !changeId.StartsWith("lib-", StringComparison.Ordinal);
 
-        /// <summary>What the kept content depends on besides the project: the kind (inconsistent data types refuse per kind,
-        /// tag imports read block metadata only) and the target blocks (an inconsistent target refuses, a bystander does not).</summary>
-        internal static string Variant(string kind, System.Collections.Generic.IEnumerable<string> targetBlockNames)
+        /// <summary>The cache key besides the project: the kind (inconsistent data types refuse per kind, tag imports read block
+        /// metadata only), with the target blocks (an inconsistent target refuses, a bystander does not) and the inconsistent
+        /// targets that source_upsert replaces from generated source, each upper-cased and sorted.</summary>
+        internal static string Variant(string kind, System.Collections.Generic.IEnumerable<string> targetBlockNames, System.Collections.Generic.IEnumerable<string> generatedSourceTargets = null)
+            => kind + "\n" + Names(targetBlockNames) + (generatedSourceTargets == null ? "" : "\ngenerated\n" + Names(generatedSourceTargets));
+
+        private static string Names(System.Collections.Generic.IEnumerable<string> blockNames)
         {
             var names = new System.Collections.Generic.SortedSet<string>(StringComparer.Ordinal);
-            foreach (string name in targetBlockNames ?? Array.Empty<string>()) names.Add((name ?? "").ToUpperInvariant());
-            return kind + "\n" + string.Join("\n", names);
+            foreach (string name in blockNames ?? Array.Empty<string>()) names.Add((name ?? "").ToUpperInvariant());
+            return string.Join("\n", names);
         }
+
+        /// <summary>Whether a read made for keptTargets (a Variant) also serves targets. The target set changes a block's entry only
+        /// for an inconsistent block (EngineeringFingerprintRules.ReadBlockContent): a read without one holds the same content for
+        /// every target set, as on 15 December, when each field change targeted another block and every prepare read in full.</summary>
+        /// <summary>Why a source_upsert batch must run its apply-time preflight (every item prepared again), or null when it may
+        /// skip it: reuse is on, the project was saved when the items were checked at preparation, no worker operation outside
+        /// the prepare/apply sequence ran since (operationDrops counts them), and the project is in that same saved state now,
+        /// right before the first write, after the checkpoint save and the baseline compile. Everything the source_upsert
+        /// checks read (PLC selection, scope, group and namespace, the target blocks with their language, consistency and
+        /// protection, F-I/O address ranges, block numbers, a patch's generated source) is project content, so the saved state
+        /// stands for all of it. The baseline compile compiles unchanged sources: it can make an inconsistent block
+        /// consistent, which no source_upsert check refuses. On 15 December the preflight took 142 s after a 148 s preparation.</summary>
+        internal static string BatchPreflightRunReason(bool reuseEnabled, string kind, FingerprintSaveState prepared, long preparedDrops, FingerprintSaveState now, long nowDrops)
+        {
+            if (!reuseEnabled) return "reuseOff";
+            if (kind != "source_upsert") return "kindNotCovered";
+            if (prepared == null || !prepared.Saved) return "unsavedAtPrepare";
+            if (nowDrops != preparedDrops) return "otherWorkerOperation";
+            return prepared.SameSavedStateAs(now) ? null : "saveStateChanged";
+        }
+
+        internal static bool ServesTargets(string keptTargets, string targets, int keptInconsistentBlocks)
+            => keptInconsistentBlocks == 0 || string.Equals(keptTargets, targets, StringComparison.Ordinal);
     }
 }
