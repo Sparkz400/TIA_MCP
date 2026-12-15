@@ -112,6 +112,9 @@ internal static class ChangeInputAndCompactionTests
         single["preview"]!.AsObject().Remove("items");
         single["preview"]!["payload"] = new JsonObject { ["blockPath"] = "/p/plc/CPU/blocks/Scale", ["patch"] = edits.DeepClone() };
         Check.Equal("preview.sourcePatch.diff", ChangeResultCompaction.Compact(single)!["preview"]!["payload"]!["patch"]!["see"]!.GetValue<string>());
+        // A diff too long to stay inline keeps the edits (bounded) instead, so the summary still shows one of them.
+        single["preview"]!["sourcePatch"]!["diff"] = new string('x', ChangeResultCompaction.MaxDiff + 1);
+        Check.Equal(true, ChangeResultCompaction.Compact(single)!["preview"]!["payload"]!["patch"]!["edits"] is not null);
         var huge = (JsonObject)view.DeepClone();
         huge["preview"]!["sourcePatch"]!["diff"] = new string('x', ChangeResultCompaction.MaxDiff + 1);
         Check.Equal(true, ChangeResultCompaction.Compact(huge)!["preview"]!["sourcePatch"]!["diff"]!["omitted"]!.GetValue<bool>());
@@ -353,9 +356,8 @@ internal static class ChangeInputAndCompactionTests
         var items = summary["items"]!.AsArray();
         Check.Equal(count, items.Count);
         Check.Equal("New" + (count - 1), items[count - 1]!["attributes"]![0]!["after"]!.GetValue<string>());
-        // The echoed request's items are not repeated: preview.items is the complete list.
-        Check.Equal(count, summary["payload"]!["items"]!["count"]!.GetValue<int>());
-        Check.Equal("preview.items[].payload", summary["payload"]!["items"]!["see"]!.GetValue<string>());
+        // The echoed request stays bounded; preview.items is the complete list. Its rows carry no payload here, so the echo stays.
+        Check.Equal(ChangeResultCompaction.MaxArray + 1, summary["payload"]!["items"]!.AsArray().Count);
         return Task.CompletedTask;
     }
 

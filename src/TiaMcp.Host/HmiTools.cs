@@ -10,7 +10,7 @@ namespace TiaMcp.Host;
 public sealed partial class TiaTools
 {
     [McpServerTool(Name = "hmi_classic_screen_capture", ReadOnly = true, Destructive = false, OpenWorld = false)]
-    [Description("Capture all regular screens, screen templates and pop-up screens of one exact Classic RT Advanced HMI under exclusive access. Request: projectPath, target identity, optional includeTags=false or tagReferences, includeTemplates=true (slide-ins for hmi_classic_tag_references). Optional area:{plcPath,blockFolderPath,...} also collects up to 64 PLC blocks, types and HMI members; inconsistent blocks return CompileRequired (the plc_compile route). Returns contentHash and hashed artifacts. No compilation or project mutation; runtime behavior unverified.")]
+    [Description("Capture all regular screens, screen templates and pop-up screens of one exact Classic RT Advanced HMI under exclusive access. Request: projectPath, target identity (or hmiPath alone), optional includeTags=false or tagReferences, includeTemplates=true (slide-ins for hmi_classic_tag_references). Optional area:{plcPath,blockFolderPath,...} also collects up to 64 PLC blocks, types and HMI members; inconsistent blocks return CompileRequired (the plc_compile route). Returns contentHash and hashed artifacts. No compilation or project mutation; runtime behavior unverified.")]
     public async Task<CallToolResult> HmiClassicScreenCapture(JsonElement request, CancellationToken cancellationToken,
         [Description("summary (default): contentHash, capture receipt, identity, counts and each screen's path below identity.hmiPath (screenPath = identity.hmiPath + path). full: the per-screen artifact maps inline.")] string? detail = null)
     {

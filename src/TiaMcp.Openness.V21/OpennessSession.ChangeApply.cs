@@ -438,7 +438,15 @@ namespace TiaMcp.Openness.V21
                         if (ChangeFileHash(before) != backup["artifact"].Value<string>("sha256")) throw new BridgeException("RecoveryRequired", "The before-export of " + name + " changed.");
                         string after = Path.Combine(change.Directory, "after-refused-import-" + (attempt == 0 ? "" : attempt + "-") + index++ + ".xml");
                         block.Item.Export(new FileInfo(after), ExportOptions.WithDefaults, DocumentInfoOptions.None);
-                        EngineeringSources.RequireNativePreservation(EngineeringSources.ReadXml(File.ReadAllText(before)), EngineeringSources.ReadXml(File.ReadAllText(after)));
+                        if (member.BlockImportReturned)
+                        {
+                            // Imported again from this export, so compared as the content readback compares an import: TIA keeps no
+                            // comment of an OB's Informative members and numbers UIds again (EngineeringSources.ImportedBlockDifference).
+                            XElement Block(string path) => EngineeringSources.ReadXml(File.ReadAllText(path)).Root.Elements().First(e => e.Name.LocalName.StartsWith("SW.Blocks.", StringComparison.Ordinal));
+                            string difference = EngineeringSources.ImportedBlockDifference(Block(before), Block(after));
+                            if (difference != null) throw new BridgeException("RecoveryRequired", "The restored block " + name + " differs from its before-export: " + difference);
+                        }
+                        else EngineeringSources.RequireNativePreservation(EngineeringSources.ReadXml(File.ReadAllText(before)), EngineeringSources.ReadXml(File.ReadAllText(after)));
                         var row = new JObject { ["block"] = name, ["before"] = ChangeArtifact(before), ["after"] = ChangeArtifact(after), ["equal"] = true };
                         if (member.BatchIndex is int item) row["index"] = item;
                         rows.Add(row);
@@ -459,15 +467,15 @@ namespace TiaMcp.Openness.V21
             }
             var refused = change.BatchMembers?.FirstOrDefault(member => member.BlockImportDispatched && !member.BlockImportReturned);
             int written = change.BatchMembers?.Count(member => member.BlockImportReturned) ?? 0;
+            // The batch as a whole was dispatched and refused: change_restore still finds it a refused import (a readback)
+            // once the failed apply has dropped its members.
+            if (change.BatchMembers != null) change.BlockImportDispatched = true;
             if (written > 0)
             {
                 change.Readbacks.Add(new JObject { ["role"] = "batch-import-rolled-back", ["blocks"] = rows, ["refusedIndex"] = refused?.BatchIndex, ["writtenItems"] = written,
                     ["note"] = "TIA refused items[" + refused?.BatchIndex + "]. The " + written + " item(s) written before it were imported again from their before-exports, and every target of the dispatched items now equals its before-export, so none of this change remains. The checkpoint save ran; the re-imports and the rollback compile are unsaved." });
                 change.Stages.Add(ChangeMilestoneRules.BatchImportRolledBackStage);
                 change.State = "rolled_back";
-                // The batch as a whole was dispatched and refused: change_restore still finds it a refused import (a readback)
-                // once the failed apply has dropped its members.
-                change.BlockImportDispatched = true;
                 return;
             }
             change.Readbacks.Add(new JObject { ["role"] = "refused-import-unchanged", ["blocks"] = rows,
