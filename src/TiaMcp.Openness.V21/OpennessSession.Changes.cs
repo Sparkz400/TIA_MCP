@@ -250,12 +250,13 @@ namespace TiaMcp.Openness.V21
                     InvalidateHmiObservations();
                     change.UnsavedEditsAtCheckpoint = AssessUnsavedEdits(project, "checkpoint");
                     if (change.Kind == "hmi_classic_screen_edit" || (FingerprintReuse && PlcBaselineReuseRules.Kinds.Contains(change.Kind))) change.SaveStateBeforeCheckpoint = ReadSaveState(project);
-                    // Decided before the checkpoint save, which would hide edits made outside the chain. HMI and hardware restores verify the
-                    // retrieved project against this change's own before-manifest, and a screen edit's terminal reconciliation needs the archive
-                    // in its own change directory, so those kinds always write their own.
+                    // Decided before the checkpoint save, which would hide edits made outside the chain. Hardware restores verify the retrieved
+                    // project against this change's own before-manifest, so those kinds always write their own. An HMI change whose capture
+                    // covers its selected HMI only reuses it and is verified against the chain's first change on that HMI (SessionArchiveRules).
                     _sessionArchives.TryGetValue(change.ProjectPath ?? "", out var sessionArchive);
-                    string ownArchiveBasis = SessionArchiveRules.OwnArchiveBasis(SessionArchiveReuse, change.NeedsOwnArchive || change.Kind == "hmi_classic_screen_edit" || IsHmiChangeKind(change.Kind) || HardwareEngineeringRules.Applies(change.Kind), sessionArchive,
-                        ReadSaveState(project), () => File.Exists(sessionArchive.ArchivePath) && ChangeFileHash(sessionArchive.ArchivePath) == sessionArchive.ArchiveHash);
+                    var hmiScope = SelectedHmiScope(change);
+                    string ownArchiveBasis = SessionArchiveRules.OwnArchiveBasis(SessionArchiveReuse, change.NeedsOwnArchive || (IsHmiChangeKind(change.Kind) && hmiScope == null) || HardwareEngineeringRules.Applies(change.Kind), sessionArchive,
+                        ReadSaveState(project), () => File.Exists(sessionArchive.ArchivePath) && ChangeFileHash(sessionArchive.ArchivePath) == sessionArchive.ArchiveHash, hmiScope);
                     MeasureChange(change, "checkpoint-save", () => { project.Save(); return true; });
                     change.Stages.Add("prechange_project_saved");
                     if (ownArchiveBasis == null)
@@ -263,6 +264,13 @@ namespace TiaMcp.Openness.V21
                         change.ArchivePath = sessionArchive.ArchivePath;
                         change.ArchiveHash = sessionArchive.ArchiveHash;
                         change.CheckpointArchive = new JObject { ["reused"] = true, ["createdByChangeId"] = sessionArchive.CreatedByChangeId, ["alsoRollsBack"] = new JArray(sessionArchive.ChangeIds) };
+                        if (hmiScope != null)
+                        {
+                            var reference = SessionArchiveRules.HmiRecoveryReference(sessionArchive, hmiScope);
+                            change.HmiRecoveryContentHash = reference.BeforeContentHash;
+                            change.CheckpointArchive["hmiRecoveryReference"] = new JObject { ["changeId"] = reference.ChangeId, ["contentHash"] = reference.BeforeContentHash,
+                                ["note"] = "A retrieval of this archive must show this HMI content: the \"before\" capture of the chain's first change on this HMI target. The in-place screen rollback uses this change's own before-exports." };
+                        }
                         change.Stages.Add("recovery_archive_reused");
                     }
                     else
@@ -411,7 +419,8 @@ namespace TiaMcp.Openness.V21
                     if (IsSafetyBlockChange(change) || IsSafetyReviewedChange(change)) WriteSafetyReview(change);
                     change.AfterFingerprint = change.Kind == "hmi_classic_screen_edit"
                         ? ClassicScreenCapturedFingerprint(change, project, change.HmiEvidence["after-save"] as JObject)
-                        : MeasureChange(change, "after-fingerprint", () => EngineeringFingerprint(change, project));
+                        : MeasureChange(change, "after-fingerprint", () => EngineeringFingerprint(change, project, incremental: PlcBaselineReuseRules.Kinds.Contains(change.Kind) && !IsSafetyBlockChange(change)));
+                    change.AdmittedProjectContent = null;
                     change.State = "applied";
                     change.AppliedHmiSessionGeneration = _hmiSessionGeneration;
                     if (save) KeepAppliedClassicCapture(change, project);
@@ -425,6 +434,7 @@ namespace TiaMcp.Openness.V21
                             if (ownArchiveBasis != null) _sessionArchives[change.ProjectPath] = sessionArchive = new SessionArchive(change.ArchivePath, change.ArchiveHash, change.Id);
                             sessionArchive.ChangeIds.Add(change.Id);
                             sessionArchive.Left = left;
+                            SessionArchiveRules.RecordHmiScope(sessionArchive, hmiScope);
                         }
                         else _sessionArchives.Remove(change.ProjectPath ?? "");
                     }
@@ -453,6 +463,7 @@ namespace TiaMcp.Openness.V21
                         // The primary failure is reported either way; the journal names why no after-fingerprint was recorded.
                         catch (Exception fingerprint) { change.Readbacks.Add(new JObject { ["role"] = "after-fingerprint-failure", ["chain"] = NativeFailureText.Chain(fingerprint) }); }
                     else { change.AttributeTarget = null; change.TagBatchTargets = null; change.BatchMembers = null; }
+                    change.AdmittedProjectContent = null;
                     change.Stages.Add("change_finished_with_failure");
                     // Once the checkpoint saved, the project's unsaved state is what this change and its rollback left.
                     if (change.Stages.Any(stage => (string)stage == "prechange_project_saved")) RecordToolLeftSaveState(project, "change_apply", change.Id, change.Kind);
@@ -469,6 +480,17 @@ namespace TiaMcp.Openness.V21
                 try { WriteChangeJournal(change); } catch (Exception journal) when (IntentRules.IsLogWriteFailure(journal)) { /* The applied journal is already durable. */ }
             }
             return ChangeView(change);
+        }
+
+        // The capture scope of an HMI change that may share the session archive: a Classic screen edit (screens, templates and pop-ups of
+        // the selected HMI) or a Classic tag-table import under the tag-tables-only policy. Every other HMI capture spans all HMI targets
+        // of the project, which another chained change could have changed, so those kinds write their own archive (null).
+        private static HmiScope SelectedHmiScope(EngineeringChange change)
+        {
+            string policy = change.HmiBeforeManifest?.Value<string>("scopePolicy");
+            bool selected = change.Kind == "hmi_classic_screen_edit" && policy == HmiPreservationRules.ClassicScreenPolicy
+                || change.Kind == ClassicImportReuseRules.Kind && policy == HmiPreservationRules.ClassicTagTablesOnlyPolicy;
+            return selected ? new HmiScope(change.Id, change.Payload?["target"]?.Value<string>("hmiPath"), change.Kind, policy, change.HmiBeforeManifest.Value<string>("contentHash")) : null;
         }
 
         private static void CopySharedArchive(EngineeringChange change)
@@ -756,7 +778,13 @@ namespace TiaMcp.Openness.V21
             : new JObject { ["signal"] = UnsavedEditRules.Signal, ["atPrepare"] = change.UnsavedEditsAtPrepare?.DeepClone(), ["atCheckpoint"] = change.UnsavedEditsAtCheckpoint?.DeepClone() };
 
         // How often this change's fingerprints read the whole project and how often they reused the last read of the same saved state.
-        private static JObject FingerprintContentView(EngineeringChange change) => new JObject { ["fullReads"] = change.ProjectContentReads, ["reusedForSavedState"] = change.ProjectContentReuses, ["fullReadReasons"] = new JArray(change.ProjectContentMisses) };
+        private static JObject FingerprintContentView(EngineeringChange change)
+        {
+            var view = new JObject { ["fullReads"] = change.ProjectContentReads, ["reusedForSavedState"] = change.ProjectContentReuses, ["fullReadReasons"] = new JArray(change.ProjectContentMisses),
+                ["nativeFingerprintMilliseconds"] = change.NativeFingerprintMilliseconds };
+            if (change.IncrementalFingerprint != null) view["incrementalAfterFingerprint"] = change.IncrementalFingerprint.DeepClone();
+            return view;
+        }
 
         private static string DecisionLog(string changesDirectory) => Path.Combine(changesDirectory, "intent-decisions.jsonl");
 
@@ -841,6 +869,15 @@ namespace TiaMcp.Openness.V21
             internal int ProjectContentReads, ProjectContentReuses;
             // Why each full read did not reuse the kept read (FingerprintContentCache.MissReason, or reuseOff/otherTargetsWithInconsistentBlocks/safetyCoverageChanged).
             internal readonly List<string> ProjectContentMisses = new List<string>();
+            // The project content of the last fingerprint while the change was prepared (the stale-revision check's), until the
+            // after-fingerprint takes unchanged bystanders' native results from it (IncrementalFingerprintRules); then dropped.
+            internal ProjectContent AdmittedProjectContent;
+            internal JObject IncrementalFingerprint;
+            // An HMI change on a reused session archive: the content hash a retrieval must show (SessionArchiveRules.HmiRecoveryReference).
+            internal string HmiRecoveryContentHash;
+            // hmi_classic_screen_edit with reuse on: the objects its pre-import and "after" captures export (ClassicScreenCaptureScope).
+            internal HashSet<string> HmiCaptureScope;
+            internal long NativeFingerprintMilliseconds;
             // A batch: the save state and the count of non-change worker operations when its items were checked at preparation.
             // Blocks.Import was called and did not return (VerifyRefusedBlockImport).
             internal bool BlockImportDispatched, BlockImportReturned;

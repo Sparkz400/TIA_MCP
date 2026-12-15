@@ -174,4 +174,45 @@ namespace TiaMcp.Model
         internal const string PreImportSkipNote = "The pre-import capture was not taken: the project kept the saved state it had at preparation (same TIA process, path and save time, no unsaved edits), and the baseline compile generated nothing. " +
             "The prepare capture is the reference for the unrelated-content check and rollback. The screens this change overwrites are covered by that save-state marker alone: an edit to them made since preparation without saving would show as unsaved edits and keeps the capture.";
     }
+
+    /// <summary>With --enable-fingerprint-reuse, the pre-import and "after" captures of hmi_classic_screen_edit export only the edited
+    /// objects and the objects whose export names one of them (a screen that uses an edited template, opens an edited pop-up or
+    /// activates an edited screen); every other entry is carried over from the reference capture (before, or pre-import for "after")
+    /// without exporting it again. The manifest keeps the full artifact set, the screen scope policy and the full content hash, so the
+    /// stale check, the unrelated-content check, the after-save fingerprint, the next preparation's reuse and terminal reconciliation
+    /// compare as before. On 15 December each of these captures exported 140 objects in 34 s.</summary>
+    /// <remarks>Coverage reduction: an object outside that set that changed between the reference capture and this one (by the
+    /// write, the compile or an edit outside the worker) is not detected by these two captures. A Classic screen import writes only
+    /// its own screen; edits outside the worker change the save state, which the reuse rules check. The failure, rollback, compile
+    /// retry, recovery and terminal reconciliation captures stay full and compare every object.</remarks>
+    internal static class ClassicScreenCaptureScope
+    {
+        internal const string Note = "Assembled capture (--enable-fingerprint-reuse): the objects listed in hmiEvidence.captureScope were exported; every other screen, template and pop-up is carried over from the reference capture with its recorded hashes and was not exported again. The failure, rollback, recovery and terminal-reconciliation captures export every object.";
+
+        /// <summary>Whether this capture stage is assembled.</summary>
+        internal static bool Applies(bool enabled, string kind, string stage) => enabled && kind == "hmi_classic_screen_edit" && (stage == "pre-import" || stage == "after");
+
+        /// <summary>The objects exported by an assembled capture, with why: the edited objects, and every object of the reference
+        /// capture whose export contains an edited object's exact name as an element value or an attribute value.</summary>
+        internal static JArray Objects(IEnumerable<string> editedPaths, IEnumerable<string> editedNames, JObject reference, Func<string, string> readExport)
+        {
+            var edited = new HashSet<string>(editedPaths, StringComparer.Ordinal);
+            var rows = new JArray(edited.OrderBy(p => p, StringComparer.Ordinal).Select(p => (object)new JObject { ["path"] = p, ["reason"] = "edited" }).ToArray());
+            var tokens = editedNames.Where(n => !string.IsNullOrEmpty(n)).Distinct(StringComparer.Ordinal)
+                .SelectMany(n => new[] { (n, ">" + System.Security.SecurityElement.Escape(n) + "<"), (n, "\"" + System.Security.SecurityElement.Escape(n) + "\"") }).ToArray();
+            foreach (var artifact in ((reference?["artifacts"] as JObject) ?? new JObject()).Properties().OrderBy(p => p.Name, StringComparer.Ordinal))
+            {
+                if (edited.Contains(artifact.Name)) continue;
+                string text = readExport(artifact.Value.Value<string>("path"));
+                var names = tokens.Where(t => text.IndexOf(t.Item2, StringComparison.Ordinal) >= 0).Select(t => t.Item1).Distinct(StringComparer.Ordinal).ToArray();
+                if (names.Length > 0) rows.Add(new JObject { ["path"] = artifact.Name, ["reason"] = "references", ["names"] = new JArray(names) });
+            }
+            return rows;
+        }
+
+        /// <summary>The entry an assembled capture carries over for identity, or null when it must export it: a listed object, or one
+        /// the reference capture does not hold.</summary>
+        internal static JObject Carried(ISet<string> exported, JObject reference, string identity)
+            => exported.Contains(identity) || !(reference?["artifacts"]?[identity] is JObject kept) ? null : (JObject)kept.DeepClone();
+    }
 }

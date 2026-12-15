@@ -234,4 +234,37 @@ internal static class EngineeringFingerprintTests
         Check.Equal("inconsistentMetadataOnly", bystander.Mode);
         return Task.CompletedTask;
     }
+
+    // 15 December: block_read and block_interface ran between consecutive block imports and each prepare read the whole PLC again.
+    internal static Task PureReadsKeepProjectContentWithReuseOn()
+    {
+        foreach (string read in new[] { "block_read", "block_interface", "xref_query", "software_inspect", "tag_table_read", "hmi_classic_tag_tables", "hmi_classic_screen_capture" })
+            Check.Equal(true, FingerprintContentRules.KeepsAcrossRead(read));
+        // Writes, saves, opens, attaches and online operations still drop it.
+        foreach (string? other in new[] { "project_save", "project_open", "attach", "detach", "start", "change_restore", "plc_loadable_generate", "project_archive", "watch_apply_native", "", null })
+            Check.Equal(false, FingerprintContentRules.KeepsAcrossRead(other!));
+        return Task.CompletedTask;
+    }
+
+    internal static Task IncrementalAfterFingerprintTakesOnlyUnchangedBystanders()
+    {
+        static Newtonsoft.Json.Linq.JObject Entry(string name = "FC1", string modified = "2026-12-15T07:25:00.0000000Z", bool consistent = true, int number = 1, string mode = "nativeFingerprints") =>
+            new() { ["name"] = name, ["path"] = Plc + "/blocks/" + name, ["number"] = number, ["language"] = "LAD", ["modified"] = modified, ["protected"] = false,
+                ["consistent"] = consistent, ["nativeSystemGroup"] = false, ["fingerprintMode"] = mode, ["fingerprints"] = new Newtonsoft.Json.Linq.JArray(new Newtonsoft.Json.Linq.JObject { ["id"] = "Code", ["value"] = "1" }) };
+        static Newtonsoft.Json.Linq.JObject Now(Newtonsoft.Json.Linq.JObject entry) { var now = (Newtonsoft.Json.Linq.JObject)entry.DeepClone(); now.Remove("fingerprintMode"); now.Remove("fingerprints"); return now; }
+        var admitted = Entry();
+        Check.Equal(true, IncrementalFingerprintRules.Reuses(admitted, Now(admitted), target: false));
+        Check.Equal(true, IncrementalFingerprintRules.Reuses(Entry(mode: "metadataNoNativeProvider"), Now(admitted), target: false));
+        // A target, a block the change or its compile touched (new modification time, number, consistency), or one without an admitted native result reads again.
+        Check.Equal(false, IncrementalFingerprintRules.Reuses(admitted, Now(admitted), target: true));
+        Check.Equal(false, IncrementalFingerprintRules.Reuses(admitted, Now(Entry(modified: "2026-12-15T07:26:00.0000000Z")), target: false));
+        Check.Equal(false, IncrementalFingerprintRules.Reuses(admitted, Now(Entry(number: 2)), target: false));
+        Check.Equal(false, IncrementalFingerprintRules.Reuses(Entry(consistent: false, mode: "inconsistentMetadataOnly"), Now(Entry()), target: false));
+        Check.Equal(false, IncrementalFingerprintRules.Reuses(null!, Now(admitted), target: false));
+        // A new block has no admitted entry; the index is by path.
+        var index = IncrementalFingerprintRules.Index(new Newtonsoft.Json.Linq.JArray(new Newtonsoft.Json.Linq.JObject { ["blocks"] = new Newtonsoft.Json.Linq.JArray(admitted, Entry("FB2")) }));
+        Check.Equal(2, index.Count);
+        Check.Equal(false, index.ContainsKey(Plc + "/blocks/FC3"));
+        return Task.CompletedTask;
+    }
 }

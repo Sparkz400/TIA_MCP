@@ -35,7 +35,8 @@ namespace TiaMcp.Openness.V21
                 HmiPreservationRules.RequireUnrelatedPreserved(ClassicScreenRecoveryRules.RequireManifest(baseline),
                     ClassicScreenRecoveryRules.RequireManifest(current), touched.Select(m => m.Payload["target"].Value<string>("objectPath")), Array.Empty<string>());
                 // A missing/corrupt checkpoint or backup is never replaced with reconstructed XML.
-                RequireScreenRecoveryFile(change.Directory, new JObject { ["path"] = change.ArchivePath, ["sha256"] = change.ArchiveHash });
+                // A reused session archive is copied into the change on failure; when that copy failed it is checked where it lies.
+                RequireScreenRecoveryFile(ClassicScreenRecoveryRules.ArchiveDirectory(change.Directory, change.CheckpointArchive), new JObject { ["path"] = change.ArchivePath, ["sha256"] = change.ArchiveHash });
                 change.Stages.Add("hmi_rollback_started");
                 WriteChangeJournal(change);
                 // Check every backup before restoring any member. Restore only attempted writes,
@@ -195,7 +196,8 @@ namespace TiaMcp.Openness.V21
                                 throw new BridgeException("RecoveryEvidenceInvalid", "A batch input differs from the retained prepared request.");
                         }
                     }
-                    RequireScreenRecoveryFile(directory, new JObject { ["path"] = journal["recoveryArchive"], ["sha256"] = journal["recoveryArchiveSha256"] });
+                    RequireScreenRecoveryFile(ClassicScreenRecoveryRules.ArchiveDirectory(directory, journal["checkpointArchive"] as JObject),
+                        new JObject { ["path"] = journal["recoveryArchive"], ["sha256"] = journal["recoveryArchiveSha256"] });
                     foreach (var artifact in ((JObject)manifest["artifacts"]).Properties()) RequireScreenRecoveryFile(directory, artifact.Value as JObject);
                     result["retainedArtifactsVerified"] = true;
                     var payload = (JObject)journal["preview"]["payload"].DeepClone();
