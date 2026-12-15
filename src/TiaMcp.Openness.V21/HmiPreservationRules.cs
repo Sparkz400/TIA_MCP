@@ -154,6 +154,37 @@ namespace TiaMcp.Model
         internal static void RequireClassicDocumentPreservation(XDocument expected, XDocument actual)
             => RequireExactDocument(NormalizeClassicExport(expected), NormalizeClassicExport(actual));
 
+        /// <summary>The two documents the readback of a Classic import (screen, tag table, created table, added tag) compares
+        /// (OpennessSession.RequireClassicReadback): the re-export must equal the supplied document as EngineeringSources.RequireNativePreservation compares (DocumentInfo, export-local IDs, formatting
+        /// ignored), after two rules on both sides. A MultilingualText whose texts are all empty is dropped, and with it an
+        /// ObjectList left without elements: V21 adds an empty TagValue text (de/en/nl items with empty Text) to an imported tag
+        /// that the document omitted (field, 15 December 2026), and an empty text carries the same content as none. A PLC-linked
+        /// root tag whose supplied element has no Length keeps none in the readback either: TIA derives it from the PLC data type.</summary>
+        internal static XDocument[] ClassicReadbackForms(XDocument expected, XDocument actual)
+        {
+            var supplied = new XDocument(expected);
+            var exported = new XDocument(actual);
+            var derived = new HashSet<string>(RootTags(supplied).Where(t => TagText(t, "Length") == null && t.Elements("LinkList").Elements("ControllerTag").Any() != null)
+                .Select(t => TagText(t, "Name")).Where(n => n != null), StringComparer.Ordinal);
+            foreach (var tag in RootTags(exported).Where(t => derived.Contains(TagText(t, "Name") ?? "")))
+                tag.Elements("AttributeList").Elements("Length").Remove();
+            DropEmptyTexts(supplied);
+            DropEmptyTexts(exported);
+            return new[] { supplied, exported };
+        }
+
+        private static string TagText(XElement tag, string attribute) => tag.Elements("AttributeList").Elements(attribute).FirstOrDefault()?.Value;
+
+        private static IEnumerable<XElement> RootTags(XDocument document)
+            => document.Root?.Elements().Where(e => e.Name.LocalName == "Hmi.Tag.TagTable").Elements("ObjectList").Elements("Hmi.Tag.Tag") ?? Enumerable.Empty<XElement>();
+
+        private static void DropEmptyTexts(XDocument document)
+        {
+            foreach (var text in document.Descendants().Where(e => e.Name.LocalName == "MultilingualText").ToList())
+                if (text.Descendants().Where(e => e.Name.LocalName == "Text").All(t => string.IsNullOrWhiteSpace(t.Value))) text.Remove();
+            foreach (var list in document.Descendants().Where(e => e.Name.LocalName == "ObjectList" && !e.HasElements).ToList()) list.Remove();
+        }
+
         internal static string ScopeHash(string family, IDictionary<string, string> nativeArtifactHashes, bool complete, string scopePolicy = null)
         {
             HmiRecipeRules.RequireFamily(family);

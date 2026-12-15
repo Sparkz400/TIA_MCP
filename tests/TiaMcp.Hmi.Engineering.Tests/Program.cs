@@ -486,5 +486,6 @@ ClassicScreenReuseTests.Run(Check);
 ClassicImportReuseTests.Run(Check);
 ClassicStationScreenTests.Run(Check);
 ClassicTagTableCreateTests.Run(Check);
+ClassicTagAddTests.Run(Check);
 Console.WriteLine($"{passed} passed; {failed} failed. These are pure guard/preservation tests, not native qualification.");
 return failed == 0 ? 0 : 1;
