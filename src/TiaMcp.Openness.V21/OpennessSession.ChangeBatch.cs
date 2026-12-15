@@ -94,7 +94,9 @@ namespace TiaMcp.Openness.V21
             }
             // Every kind's apply reads its own write back before it returns.
             change.Readbacks.Add(new JObject { ["role"] = "batch-items-applied", ["verifiedItems"] = change.BatchMembers.Count });
-            change.Stages.Add("batch_items_verified");
+            // block_import_xml only checks that its blocks exist at the write; its content readback runs after the compile
+            // (block_import_content_verified), so a batch without compile reports notRecorded like a single import.
+            if (change.Kind != "block_import_xml") change.Stages.Add("batch_items_verified");
         }
 
         private void PreflightBatchItems(EngineeringChange change, Project project)
