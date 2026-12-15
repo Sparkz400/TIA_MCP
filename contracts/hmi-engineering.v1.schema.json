@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://tia-mcp.local/contracts/hmi-engineering.v1.schema.json",
   "title": "Prepared HMI engineering payload",
-  "description": "Payload of change_prepare kind hmi_engineering, and of kind hmi_classic_screen_edit (classic_xml_import of an existing Classic RT Advanced regular screen, screen template or pop-up screen, with all regular screens, templates and pop-ups of that HMI compared and shared resources/other HMIs explicitly excluded), and of kinds hmi_classic_import (operations classic_xml_import, scalar_property_set and classic_tag_table_create on Classic; classic_tag_table_create names an existing tag table as target and imports the complete export document of a new table beside it), hmi_external_tag_create (operation external_tag_create on Unified), hmi_screen_create (operations screen_create and item_create on Unified), hmi_dynamization_create (operation dynamization_set on Unified) and hmi_event_handler_create (operation event_handler_set on Unified). All writes use existing change_apply/change_status/change_restore. Available native setters do not qualify a target; server-side exact-profile preservation and acceptance gates remain authoritative.",
+  "description": "Payload of change_prepare kind hmi_engineering, and of kind hmi_classic_screen_edit (classic_xml_import of an existing Classic RT Advanced regular screen, screen template or pop-up screen, with all regular screens, templates and pop-ups of that HMI compared and shared resources/other HMIs explicitly excluded), and of kinds hmi_classic_import (operations classic_xml_import, scalar_property_set, classic_tag_table_create and classic_tag_add on Classic; classic_tag_table_create names an existing tag table as target and imports the complete export document of a new table beside it; classic_tag_add adds one PLC-backed tag to the target table, built by the worker from a captured tag of the same PLC data type), hmi_external_tag_create (operation external_tag_create on Unified), hmi_screen_create (operations screen_create and item_create on Unified), hmi_dynamization_create (operation dynamization_set on Unified) and hmi_event_handler_create (operation event_handler_set on Unified). All writes use existing change_apply/change_status/change_restore. Available native setters do not qualify a target; server-side exact-profile preservation and acceptance gates remain authoritative.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -32,7 +32,8 @@
         "item_create",
         "dynamization_set",
         "event_handler_set",
-        "classic_tag_table_create"
+        "classic_tag_table_create",
+        "classic_tag_add"
       ]
     },
     "target": {
@@ -247,80 +248,106 @@
       }
     },
     "connection": {
-      "$ref": "hmi-identity.v2.schema.json",
-      "description": "Exact Unified hmiConnection on the target HMI; its PLC owner is proven from native CommunicationManagement endpoints."
+      "anyOf": [
+        {
+          "$ref": "hmi-identity.v2.schema.json",
+          "description": "Exact Unified hmiConnection on the target HMI; its PLC owner is proven from native CommunicationManagement endpoints."
+        },
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "description": "classic_tag_add: the exact name of the Classic HMI connection to the PLC."
+        }
+      ]
     },
     "plcTag": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "plcPath",
-        "objectPath",
-        "kind"
-      ],
-      "properties": {
-        "projectPath": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "plcPath",
+            "objectPath",
+            "kind"
+          ],
+          "properties": {
+            "projectPath": {
+              "type": "string",
+              "minLength": 1
+            },
+            "plcPath": {
+              "type": "string",
+              "minLength": 1
+            },
+            "scopePath": {
+              "type": "string",
+              "minLength": 1
+            },
+            "objectPath": {
+              "type": "string",
+              "minLength": 1
+            },
+            "kind": {
+              "enum": [
+                "tag",
+                "block"
+              ]
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "namespace": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "memberPath": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 32,
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128,
+                "description": "One unquoted member name (letter or underscore, then letters, digits or underscores); no indices or quotes."
+              }
+            }
+          },
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "block"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "memberPath"
+            ]
+          },
+          "else": {
+            "properties": {
+              "memberPath": false
+            }
+          },
+          "description": "Exact root PLC tag-table tag identity, or exact root global DB identity plus the unquoted memberPath of one scalar non-array member, as returned by hmi_references; it must belong to the connection's native partner PLC."
+        },
+        {
           "type": "string",
-          "minLength": 1
-        },
-        "plcPath": {
-          "type": "string",
-          "minLength": 1
-        },
-        "scopePath": {
-          "type": "string",
-          "minLength": 1
-        },
-        "objectPath": {
-          "type": "string",
-          "minLength": 1
-        },
-        "kind": {
-          "enum": [
-            "tag",
-            "block"
-          ]
-        },
-        "name": {
-          "type": "string",
-          "minLength": 1
-        },
-        "namespace": {
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "memberPath": {
-          "type": "array",
-          "minItems": 1,
-          "maxItems": 32,
-          "items": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 128,
-            "description": "One unquoted member name (letter or underscore, then letters, digits or underscores); no indices or quotes."
-          }
+          "minLength": 3,
+          "maxLength": 1024,
+          "description": "classic_tag_add: the data block member path as hmi_classic_tag_tables reports plcTag, for example DB_Name.Member.Sub or \"Block\".Array[1].Member."
         }
-      },
-      "if": {
-        "properties": {
-          "kind": {
-            "const": "block"
-          }
-        }
-      },
-      "then": {
-        "required": [
-          "memberPath"
-        ]
-      },
-      "else": {
-        "properties": {
-          "memberPath": false
-        }
-      },
-      "description": "Exact root PLC tag-table tag identity, or exact root global DB identity plus the unquoted memberPath of one scalar non-array member, as returned by hmi_references; it must belong to the connection's native partner PLC."
+      ]
+    },
+    "acquisitionCycle": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "description": "classic_tag_add only: the exact name of an acquisition cycle of the HMI, for example 1 s."
     },
     "xml": {
       "type": "string",
@@ -526,6 +553,12 @@
                 "const": "unified"
               }
             }
+          },
+          "connection": {
+            "type": "object"
+          },
+          "plcTag": {
+            "type": "object"
           }
         }
       }
@@ -967,6 +1000,53 @@
           "xmlArtifact": false,
           "additionalScreens": false,
           "xmlRef": false
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "classic_tag_add"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "name",
+          "plcTag",
+          "connection",
+          "acquisitionCycle"
+        ],
+        "properties": {
+          "name": {
+            "maxLength": 128
+          },
+          "plcTag": {
+            "type": "string"
+          },
+          "connection": {
+            "type": "string"
+          },
+          "dataType": false,
+          "properties": false,
+          "placement": false,
+          "bindings": false,
+          "target": {
+            "properties": {
+              "family": {
+                "const": "classic"
+              },
+              "kind": {
+                "const": "hmiTagTable"
+              }
+            }
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "acquisitionCycle": false
         }
       }
     }

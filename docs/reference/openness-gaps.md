@@ -369,6 +369,9 @@ records; they were not re-run on those days.
   start and substitute value) but no link list, so not even the export names a member's
   data type ([HMI engineering](../guides/hmi-engineering.md#reading-tag-tables-without-a-screen-capture)).
   That the public `Tag` of this fixture shows only `Name` is still to be recorded natively.
+  Write side (2026-12-15, same metadata file): `Siemens.Engineering.Hmi.Tag.TagComposition`
+  has `CreateFrom(MasterCopy)`, `Import(FileInfo, ImportOptions)` and `Find`, but no typed
+  `Create`, so a PLC-linked Classic tag can be added only by importing tag-table XML.
 - **Impact here:** Reading which PLC variable an HMI tag shows needs a native export of
   the whole tag table per call (the export also records its creation time, so it cannot
   serve as a stable fingerprint) and an XML parse.
@@ -377,7 +380,9 @@ records; they were not re-run on those days.
 - **Workaround:** `TagTable.Export` and parsing `Hmi.Tag.Tag` (`AttributeList`, `LinkList`,
   `Hmi.Tag.TagStructureMember` / `Hmi.Tag.TagArrayMember`), as `hmi_inspect` does since
   2026-11-30 and `hmi_classic_tag_tables` does for named tables, without screens, since
-  2026-12-08. Public API, but slower and bound to the export format.
+  2026-12-08. Public API, but slower and bound to the export format. Adding a tag:
+  `hmi_classic_import` operation `classic_tag_add` clones an exported tag of the same PLC
+  type and re-imports the table (since 2026-12-15, no native run yet).
 - **Suggested API:** Read-only `Connection`, `PlcTag`, `DataType`, `AcquisitionCycle`,
   `AcquisitionMode`, `AccessMode` and a `Members` composition on the Classic `Tag`, as the
   Unified `HmiTag` offers.

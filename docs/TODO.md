@@ -883,6 +883,18 @@ owned RT Advanced fixture is in the [verification record](verification/classic-s
 - [ ] **Qualify `classic_tag_table_create` further:** the `ci-*` interruption scenarios on `classic-rt-advanced`, and
   the route and interruption runs on `classic-comfort` and `classic-basic` (today admitted there only on a
   qualification Host).
+- [ ] **Run `classic_tag_add` and the tag-table recovery natively** on the owned station fixture
+  (`scripts/native/HmiSeeder` `station-fixture`, RT Advanced), on a retrieved copy in a worker-owned TIA and once attached:
+  1. Add `StationB_DB.HMI` to `Station_A` (reference tag `StationA_DB.HMI`): applies, the readback passes with V21's empty
+     `TagValue`, compile 0 errors.
+  2. Refusals before any import: a taken name, an unknown connection, a member made not accessible from HMI in
+     `StationValues`, a data type without a reference tag.
+  3. A `classic_xml_import` of the table with `Length` 84 for a `StationValues` tag refuses with `HmiTagLengthUnproven`;
+     the same tag without `Length` applies.
+  4. A forced failure after the import (for example a compile error) ends `rolled_back` with the table equal to its
+     before export; `change_restore` on a `recovery_required` change in an attached TIA ends `not_applied` or `applied`.
+  Until then `classic_tag_add` is admitted on `classic-rt-advanced` because it writes through the qualified
+  `classic_xml_import` route of a table.
 - [ ] **LED cells natively:** the owned fixture has no faceplate type, so `led` cells (a faceplate instance with one
   text property) are covered by offline tests only; check them on a fixture with an owned faceplate type.
 - [ ] **Indicator font:** an indicator keeps its prototype's font; taking the label prototype's font, as the field
