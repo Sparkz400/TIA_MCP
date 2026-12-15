@@ -238,10 +238,16 @@ other object named those screens, so each would have exported 4 (export median 1
 
 This is a coverage reduction: an object outside that set that changed between the
 reference capture and the capture after the import is not detected by these two
-captures. A Classic screen import writes only its own screen, and an edit outside the
-worker changes the save state that every reuse rule checks. The failure, rollback,
+captures. That includes a baseline compile that changes such an object, which the
+pre-import capture used to detect (it did not happen in 13 field journals). A Classic
+screen import writes only its own screen, and an edit outside the worker changes the save
+state that every reuse rule checks. The reduction carries across a chain: the next
+preparation copies the kept capture after the import, which is assembled, so an object
+outside every edited set is exported again only by a capture that is not copied (after a
+save state change, a drop of the kept capture or a worker restart). The failure, rollback,
 compile-retry, recovery and terminal-reconciliation captures still export every object,
-so a rollback or reconciliation compares the carried entries with fresh exports.
+so a rollback or reconciliation compares the carried entries with fresh exports; a missed
+drift makes those comparisons refuse, not pass.
 
 #### Classic tag-table imports with fingerprint reuse on
 
@@ -354,7 +360,7 @@ evidence; profile-wide, visual and runtime qualification remain unverified.
    integer byte count must match the retained file. The path
    must be absolute and inside the Host artifact root. Changed bytes, malformed
    references, symbolic links and junctions refuse before native preparation.
-   The first member also accepts `xmlRef`, as described under
+   Every member also accepts `xmlRef` (since 15 December 2026; before, only the first), as described under
    [large Classic exports](#large-classic-exports-by-reference).
    The Host inlines every member's XML into one bridge request, which is limited to
    4 MiB. Requests carry XML as it is apart from JSON's own escapes (since 30 November

@@ -25,7 +25,7 @@ two 4-screen edits and two tag-table imports, the projected saving is about 6–
 
 ## 1. Assembled screen capture
 
-The field journal of one 4-screen edit (screens 3022, 3024, 3026 and 3027) shows the apply exporting
+The field journal of one 4-screen edit shows the apply exporting
 all 140 Classic screens, templates and pop-ups twice: before the import (`capture-pre-import`) and
 after it (`capture-after`). No other object named the four screens.
 
@@ -41,9 +41,14 @@ same scope policy and the same hash rule, so every comparison and the gate are u
 `manifest.assembled` lists what was exported and what was carried over, and `hmiEvidence.captureScope`
 lists the objects and why each one was chosen.
 
-**Coverage change.** An import that changes an object which neither is an edited screen nor names
-one would go unseen at these two stages. The prepare capture, and the failure, rollback, retry,
-recovery and reconcile captures, still export everything.
+**Coverage change.** A change to an object which neither is an edited screen nor names one goes
+unseen at these two stages. That includes a baseline compile that changes such an object, which the
+pre-import capture used to detect (`baselineCompileChangedCapture` was false in 13 of 13 field
+journals). The reduction carries across a chain: the next preparation copies the kept "after"
+capture, which is now assembled, so such an object is exported again only by a capture that is not
+copied (after a save state change, a drop of the kept capture or a worker restart). The failure,
+rollback, retry, recovery and reconcile captures still export everything; a missed drift makes
+their comparison refuse, so it fails closed.
 
 ## 2. Session archive for HMI changes
 

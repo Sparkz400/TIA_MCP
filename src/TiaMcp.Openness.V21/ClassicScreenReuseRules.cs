@@ -183,8 +183,9 @@ namespace TiaMcp.Model
     /// compare as before. On 15 December each of these captures exported 140 objects in 34 s.</summary>
     /// <remarks>Coverage reduction: an object outside that set that changed between the reference capture and this one (by the
     /// write, the compile or an edit outside the worker) is not detected by these two captures. A Classic screen import writes only
-    /// its own screen; edits outside the worker change the save state, which the reuse rules check. The failure, rollback, compile
-    /// retry, recovery and terminal reconciliation captures stay full and compare every object.</remarks>
+    /// its own screen; edits outside the worker change the save state, which the reuse rules check. The reduction carries across a
+    /// chain, since the next preparation copies the kept "after" capture (KeepAppliedClassicCapture). The failure, rollback, compile
+    /// retry, recovery and terminal reconciliation captures stay full and compare every object, so a missed drift refuses there.</remarks>
     internal static class ClassicScreenCaptureScope
     {
         internal const string Note = "Assembled capture (--enable-fingerprint-reuse): the objects listed in hmiEvidence.captureScope were exported; every other screen, template and pop-up is carried over from the reference capture with its recorded hashes and was not exported again. The failure, rollback, recovery and terminal-reconciliation captures export every object.";
