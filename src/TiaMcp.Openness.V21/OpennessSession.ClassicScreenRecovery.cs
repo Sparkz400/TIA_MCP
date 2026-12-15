@@ -55,7 +55,7 @@ namespace TiaMcp.Openness.V21
                         ?? throw new BridgeException("RecoveryRequired", "Rollback did not restore an original screen identity.");
                     string readback = Path.Combine(member.Directory, "hmi-rollback-screen.xml");
                     ClassicObjectExport(restored)(new FileInfo(readback));
-                    EngineeringSources.RequireNativePreservation(HmiPreservationRules.ReadXml(File.ReadAllText(before)), HmiPreservationRules.ReadXml(File.ReadAllText(readback)));
+                    RequireClassicReadback(HmiPreservationRules.ReadXml(File.ReadAllText(before)), HmiPreservationRules.ReadXml(File.ReadAllText(readback)));
                     change.Readbacks.Add(new JObject { ["role"] = "hmi-rollback-screen", ["artifact"] = ChangeArtifact(readback) });
                     int index = change.HmiScreenMembers.IndexOf(member);
                     change.HmiEvidence["screens"][index]["state"] = "rollback_readback_verified";
