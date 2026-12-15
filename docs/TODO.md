@@ -766,6 +766,32 @@ their own Host through `Start-TiaMcp.ps1 -EnableFingerprintReuse`; the default s
   phase less; `--change-archive-retention-days` deletes only an old applied archive and writes the receipt.
 - [ ] **Measure the saving:** compare `phaseTimings` of the next field changes with reuse on against those above.
 
+## Change speed on a large project (15 December)
+
+Seven PLC changes and one Classic screen change took 57 minutes, mostly fixed cost per change
+([timing note](verification/change-speed-20261215.md)). Done the same day, offline tests only: the kept
+fingerprint read serves another target set when it holds no inconsistent block; a `source_upsert` batch skips
+its apply preflight in the saved state of preparation; a block XML import that TIA refuses ends `not_applied`
+once every target re-exports unchanged; a power-flow order warning at prepare; `hmi_classic_tag_tables` keeps
+the kept screen capture; a PLC block change reuses the previous clean compile as its baseline; `change_restore`
+re-checks a refused import in an attached instance.
+
+- [ ] **Native check on an owned fixture (reuse on):** two `block_import_xml` changes on different blocks, the
+  second prepare reused (`fullReadReasons` empty for it); a `source_upsert` batch with `batch_items_preflight_skipped`,
+  or `ranBecause` naming why not (does the baseline compile leave `IsModified` false?); a LAD import TIA refuses
+  ending `not_applied` with `block_import_refused_targets_unchanged`, then a new prepare on the project accepted; two
+  block changes in a row, the second with `baseline_compile_reused`, and the same verdict as a fresh baseline would give;
+  `change_restore` on a refused import left `recovery_required` in an attached instance, ending `not_applied`.
+- [ ] **Native probe of TIA's power-flow order rule:** one refused document and one accepted document with parts
+  after their feeders cannot tell what V21's import checks. Probe on an owned scratch project: a part on
+  a branch after later branches, a part feeding a box EN, Accesses after Parts. Turn the warning into a refusal only
+  for what TIA refuses.
+- [ ] **Maintainer decision:** checkpoint archive per change or per work session, or with
+  `DiscardRestorableDataAndCompressed` ([options](verification/change-speed-20261215.md#5-checkpoint-cost-decision-needed-not-implemented));
+  skipping the pre-import screen capture after a real baseline compile (11 of 11 field captures were unchanged).
+- [ ] **Faster batch preparation:** a six-item `source_upsert` batch took 148 s to prepare with every shared-lookup
+  counter at 0; find why the items do not share one project walk.
+
 ## Drive parameter batches (9 December)
 
 Setting p1520/p1521 on five S210 drives (third-generation Startdrive, TIA V21) took five `drive_parameter_set`

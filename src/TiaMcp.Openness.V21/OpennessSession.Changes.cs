@@ -249,7 +249,7 @@ namespace TiaMcp.Openness.V21
                     safetyLoggedOn = SafetyLogin(change);
                     InvalidateHmiObservations();
                     change.UnsavedEditsAtCheckpoint = AssessUnsavedEdits(project, "checkpoint");
-                    if (change.Kind == "hmi_classic_screen_edit") change.SaveStateBeforeCheckpoint = ReadSaveState(project);
+                    if (change.Kind == "hmi_classic_screen_edit" || (FingerprintReuse && PlcBaselineReuseRules.Kinds.Contains(change.Kind))) change.SaveStateBeforeCheckpoint = ReadSaveState(project);
                     // Decided before the checkpoint save, which would hide edits made outside the chain. HMI and hardware restores verify the
                     // retrieved project against this change's own before-manifest, and a screen edit's terminal reconciliation needs the archive
                     // in its own change directory, so those kinds always write their own.
@@ -280,9 +280,12 @@ namespace TiaMcp.Openness.V21
                     if (compile && UsesCompileBaseline(change))
                     {
                         // The same scope compiles before and after, so unchanged unrelated findings do not fail the change (#221).
-                        change.CompileBaseline = CompileEngineeringChange(change, project);
+                        string refusal = null;
+                        change.CompileBaseline = ReusablePlcBaselineCompile(change, project, out refusal) ?? MeasureChange(change, "baseline-compile", () => CompileEngineeringChange(change, project));
+                        if (refusal != null) change.CompileBaseline["reuseRefused"] = refusal;
                         if (change.Kind == TagTableImportRules.Kind) change.TagTableEvidence["baselineCompile"] = change.CompileBaseline;
-                        change.Stages.Add(change.Kind == TagTableImportRules.Kind ? "tag_table_baseline_compile_finished" : "baseline_compile_finished");
+                        change.Stages.Add(change.Kind == TagTableImportRules.Kind ? "tag_table_baseline_compile_finished"
+                            : change.CompileBaseline["reusedFrom"] != null ? "baseline_compile_reused" : "baseline_compile_finished");
                         WriteChangeJournal(change);
                         // Without complete baseline diagnostics only a clean compile can pass; the tag import refuses outright.
                         if (change.Kind == TagTableImportRules.Kind && !CompilationEvidenceRules.IsCompleted(change.CompileBaseline))
@@ -442,6 +445,7 @@ namespace TiaMcp.Openness.V21
                     else change.Readbacks.Add(new JObject { ["role"] = "native-exception", ["chain"] = NativeFailureText.Chain(ex) });
                     CaptureTechnologyEvidence(change);
                     if (mutationReached) RecoverFailedClassicScreen(change, project);
+                    if (mutationReached) VerifyRefusedBlockImport(change);
                     if (change.State != "rolled_back" && change.State != "not_applied")
                         try { change.AfterFingerprint = EngineeringFingerprint(change, project); }
                         // The primary failure is reported either way; the journal names why no after-fingerprint was recorded.
@@ -519,6 +523,24 @@ namespace TiaMcp.Openness.V21
         {
             var change = GetEngineeringChange(args);
             if (ChangeMilestoneRules.RestoreAlreadyDone(change.State, ChangeText(args, "previewHash", 64), change.PreviewHash)) return ChangeView(change);
+            // A refused block import that could not be read back when it failed is read back now; equal targets end it not_applied
+            // and release the project, also in an attached instance. Otherwise an owned instance goes on to the archive retrieval.
+            string refusedImport = ChangeMilestoneRules.RefusedImportRestoreRoute(change.State, IsRefusedBlockImport(change), change.Stages);
+            if (refusedImport == "readback") return ChangeView(change);
+            if (refusedImport == "recheck")
+            {
+                var checkedProject = ProjectForChange(change);
+                bool modifiedBefore;
+                try { modifiedBefore = checkedProject.IsModified; }
+                catch (Exception error) when (!(error is OutOfMemoryException)) { modifiedBefore = true; }
+                VerifyRefusedBlockImport(change);
+                // An export can leave a saved project modified; the next checkpoint must count that as this tool's.
+                RecordIfThisReadModified(checkedProject, modifiedBefore, "change_restore");
+                WriteChangeJournal(change);
+                if (change.State == "not_applied" || !_ownsPortal)
+                    return change.State == "not_applied" ? ChangeView(change) : throw new BridgeException("RecoveryRequired",
+                        "The targets of the refused import could not be shown unchanged (see the refused-import-unverified readback). Retry once TIA releases the project, or recover manually from the checkpoint archive.", ChangeView(change));
+            }
             // A scoped fingerprint never authorizes replacing the whole project; only the imported tables are restored.
             if (change.Kind == TagTableImportRules.Kind) return RestoreScopedTagImport(change, args);
             if (change.FingerprintCoverage?["inconsistentBlocksMetadataOnly"] is JArray bystanders && bystanders.Count > 0)
@@ -732,7 +754,7 @@ namespace TiaMcp.Openness.V21
             : new JObject { ["signal"] = UnsavedEditRules.Signal, ["atPrepare"] = change.UnsavedEditsAtPrepare?.DeepClone(), ["atCheckpoint"] = change.UnsavedEditsAtCheckpoint?.DeepClone() };
 
         // How often this change's fingerprints read the whole project and how often they reused the last read of the same saved state.
-        private static JObject FingerprintContentView(EngineeringChange change) => new JObject { ["fullReads"] = change.ProjectContentReads, ["reusedForSavedState"] = change.ProjectContentReuses };
+        private static JObject FingerprintContentView(EngineeringChange change) => new JObject { ["fullReads"] = change.ProjectContentReads, ["reusedForSavedState"] = change.ProjectContentReuses, ["fullReadReasons"] = new JArray(change.ProjectContentMisses) };
 
         private static string DecisionLog(string changesDirectory) => Path.Combine(changesDirectory, "intent-decisions.jsonl");
 
@@ -815,6 +837,13 @@ namespace TiaMcp.Openness.V21
             // Set for changes prepared in this session; other fingerprint callers (library changes, reconciliation replays) always read in full.
             internal bool ReuseProjectContent;
             internal int ProjectContentReads, ProjectContentReuses;
+            // Why each full read did not reuse the kept read (FingerprintContentCache.MissReason, or reuseOff/otherTargetsWithInconsistentBlocks/safetyCoverageChanged).
+            internal readonly List<string> ProjectContentMisses = new List<string>();
+            // A batch: the save state and the count of non-change worker operations when its items were checked at preparation.
+            // Blocks.Import was called and did not return (VerifyRefusedBlockImport).
+            internal bool BlockImportDispatched, BlockImportReturned;
+            internal FingerprintSaveState BatchItemsCheckedState;
+            internal long BatchItemsCheckedDrops;
             internal string[] TagBatchTablePaths;
             internal List<TagBatchTarget> TagBatchTargets;
             // payload.items on the kinds of ChangeBatchRules: one prepared member change per item.

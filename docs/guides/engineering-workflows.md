@@ -114,6 +114,10 @@ After the compile, `block_import_xml` exports every supplied block again without
 
 TIA writes its own text into those comments when it creates an OB. `Blocks.Import` keeps none of them: not the exported text, not a changed one. It does keep the comment of an ordinary member. This was observed natively for an SCL OB and a LAD OB on 8 December 2026 ([record](../verification/block-import-informative-comments-20261208.md)). The row's `informativeCommentsNotKept` names the members whose supplied comment the import dropped. Everything else must be equal. The `readbackVerified` milestone reports the outcome ([reporting progress](#reporting-progress)), and the readback never fails a change that TIA imported and compiled.
 
+When `Blocks.Import` itself refuses the document (for example "No import will be performed" with "Die Elemente müssen nach dem Stromfluss sortiert werden"), the worker exports every target that existed again and compares it with its before-export as the native preservation check does (provenance, formatting and ID numbering ignored), in the same block path, and checks that every new target is still absent. If all hold, the change ends `not_applied` with the stage `block_import_refused_targets_unchanged` and a readback with role `refused-import-unchanged`, so the next `change_prepare` is not blocked. The checkpoint save has run, and the baseline compile unless it was reused; their results may be unsaved. Any other outcome, including a failed export, stays `recovery_required` with a `refused-import-unverified` readback. `change_restore` on such a change runs the same check again first, also in an attached user-owned instance, and needs no matching after-fingerprint for it: when the targets are now unchanged (for example once TIA has released the project), the change ends `not_applied` and the project is released without ending the worker. If they still differ or cannot be read, an attached instance gets `RecoveryRequired` and the change stays as it was; a worker-owned instance goes on to the archive retrieval with its usual checks. On a target that really differs, import its `before-*.xml` export again by hand (it is in the change directory) and call `change_restore` once more. In an attached instance the admission of this recheck reads no fingerprint and plans no retrieval (resource effect `refusedImportReadback`); calling it again after `not_applied` returns the change unchanged. The same holds for `graph_import` and the single-item graphical edits, which import their prepared XML the same way; safety blocks and batches are not covered. Before 15 December such a refusal ended `recovery_required`, and on an attached user-owned TIA only a worker restart cleared it (about 7 minutes in the field).
+
+Preparation adds a warning when a LAD/FBD network lists a part before a part that feeds one of its pins. Native exports always list the feeder first, but the order alone does not decide TIA's refusal: it refused one such document on 15 December 2026 and imported another on 8 December whose networks list parts after the parts they feed. So it only warns ([timing note](../verification/change-speed-20261215.md#3-refused-lad-import)).
+
 ### Confirmed intent
 
 `change_prepare` accepts an optional `intent` with the task's confirmed machine decisions, kept apart from what was observed and what is only assumed:
@@ -488,6 +492,37 @@ Other reads are shared the same way, each built when an item first needs it:
 - The PLC's data types, which `type_rename` walked about four times per item (target,
   scope, namespace ownership, new-name collision), are walked once.
 
+With reuse on (`--enable-fingerprint-reuse`, [fingerprint reuse between
+changes](#fingerprint-reuse-between-changes)), a `source_upsert` batch skips the
+apply-time preflight when TIA reports the project in the same saved state right before
+the first write as when the items were checked at preparation (same TIA process, path
+and `LastModified`, `IsModified` false), and no other worker operation ran in between.
+Everything the `source_upsert` checks read is project content, so that save state
+stands for all of it; the stale-revision check runs as before. The stage
+`batch_items_preflight_skipped` and a readback with role
+`batch-items-preflight-skipped` record it; otherwise the `batch-items-preflight` entry
+names why it ran (`ranBecause`: `unsavedAtPrepare`, `otherWorkerOperation`,
+`saveStateChanged`, `kindNotCovered`). If TIA marks the project modified after a
+baseline compile that ran, the preflight still runs with `saveStateChanged`; that has not been
+observed natively yet. A reused baseline (below) runs no compile. On 15 December 2026 the preflight of a six-item SCL batch took
+142 s after a 148 s preparation. The other batch kinds still preflight every time.
+
+With reuse on, the baseline compile of a standard PLC block change (`block_import_xml`,
+`source_upsert`, `graph_import`, `graphical_*`, `call_parameter_set`,
+`call_connection_set`) takes the final compile of the previous change instead of
+compiling again, when all of these hold: that change is the one this worker last left the
+project with, it is an applied block change of the same kinds and not a safety change,
+its final compile is complete, error-free and of the same PLC, and the project is in the
+saved state that change left both before the checkpoint save and after it. TIA reports
+errors again on every compile, so in that state a fresh baseline has no errors either, and
+warnings do not decide these kinds. The stage is `baseline_compile_reused` and
+`compileBaseline.reusedFrom` names the change; otherwise `compileBaseline.reuseRefused`
+says why it compiled. A compile that runs is timed as `baseline-compile` in
+`phaseTimings`. Warning rows of the previous change's own blocks may then be listed as
+`resolved` in `baselineComparison` without being fixed, because TIA reports a warning only
+when it recompiles the object; the verdict does not change. Tag-table imports, which fail on new warnings, safety changes and HMI kinds
+keep their own baseline (Classic screen edits reuse theirs as described in the HMI guide).
+
 `phaseTimings` records `batch-items-prepare`, `batch-items-preflight` and
 `batch-items-write` with the item count and the shared reads made in that phase:
 `plcSelections`, `blockIndexBuilds`, `typeIndexBuilds`, `symbolIndexBuilds`,
@@ -543,8 +578,15 @@ under these conditions only:
 - TIA reports the project as saved (`IsModified` false) with the same
   `LastModified`, in the same TIA process and at the same project path, as when
   the content was read. It was in that state before and after the read.
-- The change has the same kind and the same target blocks as the read. OPC UA
-  kinds, library changes and reconciliation always read in full.
+- The read is of the same sort: a tag-table import reads block metadata only and a
+  `library` change refuses inconsistent data types, so each reads apart; every other
+  kind shares the read, so a block import can reuse what an SCL batch left. The target
+  blocks must be the same only when the read found an inconsistent block: the target set changes nothing else
+  in the read (an inconsistent target refuses, an inconsistent bystander is covered by
+  its metadata). Until 15 December 2026 the target blocks always had to match, so a
+  series of changes each on another block read the whole project at every prepare
+  (field run: six `block_import_xml`, 25 to 30 s each). OPC UA kinds, library changes
+  and reconciliation always read in full.
 - Nothing but the steps of a prepared change ran in between. Any other worker
   operation, for example a `block_read` or `software_inspect`, drops the kept read,
   and so does the worker itself before it saves, changes or closes a project. Its
@@ -556,7 +598,11 @@ fingerprint value is the one a full read gives for that state, so previews,
 `StaleRevision`, `change_restore` and reconciliation compare the same hashes as
 before. With reuse, a change that follows another of the same kind reads the
 project once (its outcome) instead of five times; `fingerprintContent` in the full
-change view and the journal reports `fullReads` and `reusedForSavedState`.
+change view and the journal reports `fullReads`, `reusedForSavedState` and
+`fullReadReasons`, one reason per full read: `noneKept` (nothing kept, for example
+after a `block_read` or `software_inspect` between two changes), `saveStateChanged`,
+`otherKind`, `otherTargetsWithInconsistentBlocks`, `safetyCoverageChanged`,
+`opcUaKind` or `reuseOff`.
 
 What this relies on is TIA's own save state: an edit made outside the worker
 between two steps must either turn `IsModified` true or, once saved, change

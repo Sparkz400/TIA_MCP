@@ -38,12 +38,14 @@ namespace TiaMcp.Model
             internal JObject Manifest;
         }
 
-        // Reads of the capture workflow (capture, compose, inspect, prepare and status). Every other worker operation drops the kept
-        // capture first, so no write, save, open, close, attach or apply of this worker is ever covered by the save-state marker.
+        // Reads of the capture workflow (capture, compose, inspect, tag tables, prepare and status). Every other worker operation drops
+        // the kept capture first, so no write, save, open, close, attach or apply of this worker is ever covered by the save-state marker.
+        // hmi_classic_tag_tables only exports the named HMI tag tables; on 15 December it ran between the capture and the
+        // prepare of a screen edit and dropped the capture, so the prepare captured again (34 s).
         private static readonly HashSet<string> CaptureWorkflowReads = new HashSet<string>(StringComparer.Ordinal)
         {
             "bridge_info", "session_status", "change_status", "discover", "hmi_inspect", "hmi_references", "hmi_capabilities",
-            "hmi_classic_tag_references", "hmi_classic_screen_compose", "hmi_classic_screen_capture", "hmi_content_fingerprint", "change_prepare"
+            "hmi_classic_tag_references", "hmi_classic_tag_tables", "hmi_classic_screen_compose", "hmi_classic_screen_capture", "hmi_content_fingerprint", "change_prepare"
         };
 
         /// <summary>Whether the worker keeps its last screen capture across this operation.</summary>
