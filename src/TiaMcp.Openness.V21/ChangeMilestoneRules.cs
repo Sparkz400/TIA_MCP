@@ -30,7 +30,7 @@ namespace TiaMcp.Openness.V21
             var milestones = new JArray(
                 Row("prepared", state == "preparing" ? "pending" : "done"),
                 Row("checkpointSaved", Step(Has("prechange_project_saved"), mutated)),
-                Row("recoveryArchiveCreated", Step(Has("recovery_archive_created"), mutated)),
+                Row("recoveryArchiveCreated", Step(Has("recovery_archive_created") || Has("recovery_archive_reused"), mutated)),
                 Row("projectChanged", Step(mutated, compiled)),
                 readbackRow,
                 Row("compiled", compilation == null && state == "applied" ? "skipped" : Step(compiled, saved)),

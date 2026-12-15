@@ -447,8 +447,8 @@
     },
     {
       "path": "contracts/mcp-surface.v1.json",
-      "sha256": "2b6965c8c0ca44dba1b06327ad0d2e3ce5f057030bc21933771ddfa055e0e727",
-      "bytes": 1248271
+      "sha256": "e700b7c01e11bc47f0c8427f594b5ae11dea98ef9a1ee9c4a21eb5e9c7392053",
+      "bytes": 1248303
     },
     {
       "path": "contracts/multiuser-observations.v1.schema.json",
@@ -1232,8 +1232,8 @@
     },
     {
       "path": "src/TiaMcp.Core/Engineering/ChangeResultCompaction.cs",
-      "sha256": "6f56f6f14e652f4f3426a0067e33effcc9f2a429df8c7bd6ccfe0913f3689be0",
-      "bytes": 17584
+      "sha256": "1c39524bc688f1beba41f53017441e3d87e02ad010f264beb1a81e351c32e777",
+      "bytes": 17605
     },
     {
       "path": "src/TiaMcp.Core/Engineering/ClassicScreenBatchBudget.cs",
@@ -2192,13 +2192,13 @@
     },
     {
       "path": "src/TiaMcp.Host/HostBridge.cs",
-      "sha256": "afb8f513328401df76bc62cff621cc3abe18c1996015b7061500d433d2b5882d",
-      "bytes": 3155
+      "sha256": "5d65eb7d5e74baeb84c9cc7f975d388e02e93bf6624c8ec2c9af336136337d69",
+      "bytes": 3273
     },
     {
       "path": "src/TiaMcp.Host/HostOptions.cs",
-      "sha256": "15d0d6d155af1679c2053ae0930f28b9eb0a0ea4b11791849d38d26f8afb676e",
-      "bytes": 21214
+      "sha256": "aea040228c1ed74964648098af6201cfaa491215b7dc70269e6cd3224233c3b3",
+      "bytes": 21655
     },
     {
       "path": "src/TiaMcp.Host/IoMap.cs",
@@ -2777,8 +2777,8 @@
     },
     {
       "path": "src/TiaMcp.Openness.V21/ChangeMilestoneRules.cs",
-      "sha256": "df58e97a881de777b4611435ee4c29f72a023cba644305abf497de73b573225f",
-      "bytes": 12468
+      "sha256": "3bcd36169ee2e50721674583a24d8d52b1a3fb4793411074e5267eb146feee72",
+      "bytes": 12502
     },
     {
       "path": "src/TiaMcp.Openness.V21/ClassicScreenAdmissionRules.cs",
@@ -3247,8 +3247,8 @@
     },
     {
       "path": "src/TiaMcp.Openness.V21/OpennessSession.Changes.cs",
-      "sha256": "9c31f8c0d7ad4aaae50b63c6cf89c29555daf78bb9f26db4344bb27eee25bc10",
-      "bytes": 71626
+      "sha256": "fc909d3569106255fbd28068fa7e61d15fd33c22b4d2e470f86f29a68cead2c5",
+      "bytes": 75867
     },
     {
       "path": "src/TiaMcp.Openness.V21/OpennessSession.ClassicScreenArea.cs",
@@ -3602,8 +3602,8 @@
     },
     {
       "path": "src/TiaMcp.Openness.V21/OpennessSession.PlcComponentCoordinator.cs",
-      "sha256": "aaa18146ee1300df5937939f265aba09ddf12f74fa4949d5c5e92724dd23a39f",
-      "bytes": 21619
+      "sha256": "1069e0845c3739fb4fec17d914cacc36aad6477cf1bf30ca31a998d8acb44df4",
+      "bytes": 21669
     },
     {
       "path": "src/TiaMcp.Openness.V21/OpennessSession.PlcComponentQualification.cs",
@@ -4032,8 +4032,8 @@
     },
     {
       "path": "src/TiaMcp.Openness.V21/Program.cs",
-      "sha256": "531fbb85f2f3ad2adf87849d3c31b25ee9a3b93037856ad1b13972f0e5beb4da",
-      "bytes": 11243
+      "sha256": "390b38a72d902c1efd12f49883dc152c658899fd55ed70cdb6aaf6cdbeacf11a",
+      "bytes": 11479
     },
     {
       "path": "src/TiaMcp.Openness.V21/ProjectIndexStore.cs",
@@ -4114,6 +4114,11 @@
       "path": "src/TiaMcp.Openness.V21/SclReservedIdentifiers.cs",
       "sha256": "b69da4453772ee1ca17cf7a7bb05a62d556547d0cedf99fda0976ddab3061d5e",
       "bytes": 17318
+    },
+    {
+      "path": "src/TiaMcp.Openness.V21/SessionArchiveRules.cs",
+      "sha256": "fd0a130dbb0b85ace8706148018875cdac2cb93bdde8bf1bc186c767bc4a9131",
+      "bytes": 2596
     },
     {
       "path": "src/TiaMcp.Openness.V21/SimulationDiscoveryObserver.cs",
@@ -12036,9 +12041,9 @@
         {
           "path": "src/TiaMcp.Host/HostOptions.cs",
           "name": "Parse",
-          "line": 54,
-          "endLine": 220,
-          "sha256": "b6108fda3dc2036c6fa7e8d283714244628bde22e406662cddd03a9129f51f22"
+          "line": 56,
+          "endLine": 224,
+          "sha256": "b66708f3f81546715b35551b891ad39d6df3f9b6b7f1315523d50ac03336393a"
         },
         {
           "path": "src/TiaMcp.Host/IoMap.cs",
@@ -15526,9 +15531,9 @@
         {
           "path": "src/TiaMcp.Host/HostOptions.cs",
           "name": "Parse",
-          "line": 54,
-          "endLine": 220,
-          "sha256": "b6108fda3dc2036c6fa7e8d283714244628bde22e406662cddd03a9129f51f22"
+          "line": 56,
+          "endLine": 224,
+          "sha256": "b66708f3f81546715b35551b891ad39d6df3f9b6b7f1315523d50ac03336393a"
         },
         {
           "path": "src/TiaMcp.Host/IoMap.cs",
@@ -17039,8 +17044,8 @@
         {
           "path": "src/TiaMcp.Host/HostBridge.cs",
           "name": "Create",
-          "line": 30,
-          "endLine": 32,
+          "line": 31,
+          "endLine": 33,
           "sha256": "7fa6d86ac150293c151b8c47cfa56e93a7103f6f78f04a779e1e7843bb17d0bb"
         },
         {
@@ -18347,8 +18352,8 @@
         {
           "path": "src/TiaMcp.Host/HostBridge.cs",
           "name": "Create",
-          "line": 30,
-          "endLine": 32,
+          "line": 31,
+          "endLine": 33,
           "sha256": "7fa6d86ac150293c151b8c47cfa56e93a7103f6f78f04a779e1e7843bb17d0bb"
         },
         {
@@ -18705,9 +18710,9 @@
         {
           "path": "src/TiaMcp.Host/HostOptions.cs",
           "name": "Parse",
-          "line": 54,
-          "endLine": 220,
-          "sha256": "b6108fda3dc2036c6fa7e8d283714244628bde22e406662cddd03a9129f51f22"
+          "line": 56,
+          "endLine": 224,
+          "sha256": "b66708f3f81546715b35551b891ad39d6df3f9b6b7f1315523d50ac03336393a"
         },
         {
           "path": "src/TiaMcp.Host/IoMap.cs",
@@ -20824,9 +20829,9 @@
         {
           "path": "src/TiaMcp.Host/HostOptions.cs",
           "name": "Parse",
-          "line": 54,
-          "endLine": 220,
-          "sha256": "b6108fda3dc2036c6fa7e8d283714244628bde22e406662cddd03a9129f51f22"
+          "line": 56,
+          "endLine": 224,
+          "sha256": "b66708f3f81546715b35551b891ad39d6df3f9b6b7f1315523d50ac03336393a"
         },
         {
           "path": "src/TiaMcp.Host/IoMap.cs",
@@ -21853,9 +21858,9 @@
         {
           "path": "src/TiaMcp.Host/HostOptions.cs",
           "name": "Parse",
-          "line": 54,
-          "endLine": 220,
-          "sha256": "b6108fda3dc2036c6fa7e8d283714244628bde22e406662cddd03a9129f51f22"
+          "line": 56,
+          "endLine": 224,
+          "sha256": "b66708f3f81546715b35551b891ad39d6df3f9b6b7f1315523d50ac03336393a"
         },
         {
           "path": "src/TiaMcp.Host/IoMap.cs",
@@ -26079,9 +26084,9 @@
         {
           "path": "src/TiaMcp.Host/HostOptions.cs",
           "name": "Parse",
-          "line": 54,
-          "endLine": 220,
-          "sha256": "b6108fda3dc2036c6fa7e8d283714244628bde22e406662cddd03a9129f51f22"
+          "line": 56,
+          "endLine": 224,
+          "sha256": "b66708f3f81546715b35551b891ad39d6df3f9b6b7f1315523d50ac03336393a"
         },
         {
           "path": "src/TiaMcp.Host/IoMap.cs",
@@ -28675,9 +28680,9 @@
         {
           "path": "src/TiaMcp.Host/HostOptions.cs",
           "name": "Parse",
-          "line": 54,
-          "endLine": 220,
-          "sha256": "b6108fda3dc2036c6fa7e8d283714244628bde22e406662cddd03a9129f51f22"
+          "line": 56,
+          "endLine": 224,
+          "sha256": "b66708f3f81546715b35551b891ad39d6df3f9b6b7f1315523d50ac03336393a"
         },
         {
           "path": "src/TiaMcp.Host/IoMap.cs",
@@ -32245,9 +32250,9 @@
         {
           "path": "src/TiaMcp.Host/HostOptions.cs",
           "name": "Parse",
-          "line": 54,
-          "endLine": 220,
-          "sha256": "b6108fda3dc2036c6fa7e8d283714244628bde22e406662cddd03a9129f51f22"
+          "line": 56,
+          "endLine": 224,
+          "sha256": "b66708f3f81546715b35551b891ad39d6df3f9b6b7f1315523d50ac03336393a"
         },
         {
           "path": "src/TiaMcp.Host/IoMap.cs",
@@ -32663,9 +32668,9 @@
         {
           "path": "src/TiaMcp.Host/HostOptions.cs",
           "name": "Parse",
-          "line": 54,
-          "endLine": 220,
-          "sha256": "b6108fda3dc2036c6fa7e8d283714244628bde22e406662cddd03a9129f51f22"
+          "line": 56,
+          "endLine": 224,
+          "sha256": "b66708f3f81546715b35551b891ad39d6df3f9b6b7f1315523d50ac03336393a"
         },
         {
           "path": "src/TiaMcp.Host/IoMap.cs",
@@ -33086,9 +33091,9 @@
         {
           "path": "src/TiaMcp.Host/HostOptions.cs",
           "name": "Parse",
-          "line": 54,
-          "endLine": 220,
-          "sha256": "b6108fda3dc2036c6fa7e8d283714244628bde22e406662cddd03a9129f51f22"
+          "line": 56,
+          "endLine": 224,
+          "sha256": "b66708f3f81546715b35551b891ad39d6df3f9b6b7f1315523d50ac03336393a"
         },
         {
           "path": "src/TiaMcp.Host/IoMap.cs",
@@ -33445,9 +33450,9 @@
         {
           "path": "src/TiaMcp.Host/HostOptions.cs",
           "name": "Parse",
-          "line": 54,
-          "endLine": 220,
-          "sha256": "b6108fda3dc2036c6fa7e8d283714244628bde22e406662cddd03a9129f51f22"
+          "line": 56,
+          "endLine": 224,
+          "sha256": "b66708f3f81546715b35551b891ad39d6df3f9b6b7f1315523d50ac03336393a"
         },
         {
           "path": "src/TiaMcp.Host/IoMap.cs",
@@ -35261,9 +35266,9 @@
         {
           "path": "src/TiaMcp.Host/HostOptions.cs",
           "name": "Parse",
-          "line": 54,
-          "endLine": 220,
-          "sha256": "b6108fda3dc2036c6fa7e8d283714244628bde22e406662cddd03a9129f51f22"
+          "line": 56,
+          "endLine": 224,
+          "sha256": "b66708f3f81546715b35551b891ad39d6df3f9b6b7f1315523d50ac03336393a"
         },
         {
           "path": "src/TiaMcp.Host/IoMap.cs",
@@ -37195,9 +37200,9 @@
         {
           "path": "src/TiaMcp.Host/HostOptions.cs",
           "name": "Parse",
-          "line": 54,
-          "endLine": 220,
-          "sha256": "b6108fda3dc2036c6fa7e8d283714244628bde22e406662cddd03a9129f51f22"
+          "line": 56,
+          "endLine": 224,
+          "sha256": "b66708f3f81546715b35551b891ad39d6df3f9b6b7f1315523d50ac03336393a"
         },
         {
           "path": "src/TiaMcp.Host/IoMap.cs",
@@ -38438,9 +38443,9 @@
         {
           "path": "src/TiaMcp.Host/HostOptions.cs",
           "name": "Parse",
-          "line": 54,
-          "endLine": 220,
-          "sha256": "b6108fda3dc2036c6fa7e8d283714244628bde22e406662cddd03a9129f51f22"
+          "line": 56,
+          "endLine": 224,
+          "sha256": "b66708f3f81546715b35551b891ad39d6df3f9b6b7f1315523d50ac03336393a"
         },
         {
           "path": "src/TiaMcp.Host/IoMap.cs",
@@ -41080,9 +41085,9 @@
         {
           "path": "src/TiaMcp.Host/HostOptions.cs",
           "name": "Parse",
-          "line": 54,
-          "endLine": 220,
-          "sha256": "b6108fda3dc2036c6fa7e8d283714244628bde22e406662cddd03a9129f51f22"
+          "line": 56,
+          "endLine": 224,
+          "sha256": "b66708f3f81546715b35551b891ad39d6df3f9b6b7f1315523d50ac03336393a"
         },
         {
           "path": "src/TiaMcp.Host/IoMap.cs",
@@ -42457,9 +42462,9 @@
         {
           "path": "src/TiaMcp.Host/HostOptions.cs",
           "name": "Parse",
-          "line": 54,
-          "endLine": 220,
-          "sha256": "b6108fda3dc2036c6fa7e8d283714244628bde22e406662cddd03a9129f51f22"
+          "line": 56,
+          "endLine": 224,
+          "sha256": "b66708f3f81546715b35551b891ad39d6df3f9b6b7f1315523d50ac03336393a"
         },
         {
           "path": "src/TiaMcp.Host/IoMap.cs",
@@ -44477,9 +44482,9 @@
         {
           "path": "src/TiaMcp.Host/HostOptions.cs",
           "name": "Parse",
-          "line": 54,
-          "endLine": 220,
-          "sha256": "b6108fda3dc2036c6fa7e8d283714244628bde22e406662cddd03a9129f51f22"
+          "line": 56,
+          "endLine": 224,
+          "sha256": "b66708f3f81546715b35551b891ad39d6df3f9b6b7f1315523d50ac03336393a"
         },
         {
           "path": "src/TiaMcp.Host/IoMap.cs",
@@ -50085,9 +50090,9 @@
         {
           "path": "src/TiaMcp.Host/HostOptions.cs",
           "name": "Parse",
-          "line": 54,
-          "endLine": 220,
-          "sha256": "b6108fda3dc2036c6fa7e8d283714244628bde22e406662cddd03a9129f51f22"
+          "line": 56,
+          "endLine": 224,
+          "sha256": "b66708f3f81546715b35551b891ad39d6df3f9b6b7f1315523d50ac03336393a"
         },
         {
           "path": "src/TiaMcp.Host/IoMap.cs",
@@ -54823,9 +54828,9 @@
         {
           "path": "src/TiaMcp.Host/HostOptions.cs",
           "name": "Parse",
-          "line": 54,
-          "endLine": 220,
-          "sha256": "b6108fda3dc2036c6fa7e8d283714244628bde22e406662cddd03a9129f51f22"
+          "line": 56,
+          "endLine": 224,
+          "sha256": "b66708f3f81546715b35551b891ad39d6df3f9b6b7f1315523d50ac03336393a"
         },
         {
           "path": "src/TiaMcp.Host/IoMap.cs",
@@ -75086,9 +75091,9 @@
         {
           "path": "src/TiaMcp.Host/HostOptions.cs",
           "name": "Parse",
-          "line": 54,
-          "endLine": 220,
-          "sha256": "b6108fda3dc2036c6fa7e8d283714244628bde22e406662cddd03a9129f51f22"
+          "line": 56,
+          "endLine": 224,
+          "sha256": "b66708f3f81546715b35551b891ad39d6df3f9b6b7f1315523d50ac03336393a"
         },
         {
           "path": "src/TiaMcp.Host/IoMap.cs",
@@ -76920,9 +76925,9 @@
         {
           "path": "src/TiaMcp.Host/HostOptions.cs",
           "name": "Parse",
-          "line": 54,
-          "endLine": 220,
-          "sha256": "b6108fda3dc2036c6fa7e8d283714244628bde22e406662cddd03a9129f51f22"
+          "line": 56,
+          "endLine": 224,
+          "sha256": "b66708f3f81546715b35551b891ad39d6df3f9b6b7f1315523d50ac03336393a"
         },
         {
           "path": "src/TiaMcp.Host/IoMap.cs",
