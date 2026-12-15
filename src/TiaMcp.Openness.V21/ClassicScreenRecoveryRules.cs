@@ -29,16 +29,18 @@ namespace TiaMcp.Model
             string state = journal.Value<string>("state");
             var stages = new HashSet<string>((journal["stages"] as JArray)?.Values<string>() ?? Enumerable.Empty<string>(), StringComparer.Ordinal);
             string[] required = state == "applied"
-                ? new[] { "recovery_archive_created", "hmi_precise_readback_verified", "compile_finished", "hmi_unrelated_content_preserved", "changed_project_saved" }
+                ? new[] { "hmi_precise_readback_verified", "compile_finished", "hmi_unrelated_content_preserved", "changed_project_saved" }
                 : state == "rolled_back"
-                    ? new[] { "recovery_archive_created", "hmi_rollback_imported", "hmi_rollback_compiled", "hmi_rollback_saved", "hmi_rollback_verified" }
+                    ? new[] { "hmi_rollback_imported", "hmi_rollback_compiled", "hmi_rollback_saved", "hmi_rollback_verified" }
                     : throw new ArgumentException("The change has no verified terminal screen outcome; an in-progress or failed rollback cannot release ownership.");
             var evidence = journal["hmiEvidence"] as JObject;
             // An applied edit's saved content is either captured again after the save, or (fingerprint reuse) taken from the
             // verified pre-save capture and marked so.
             bool savedContent = state != "applied" || stages.Contains("hmi_saved_screen_content_verified")
                 || stages.Contains(SavedContentReusedStage) && evidence?.Value<string>("afterSaveCapture") == ReusedAfterCapture && evidence["after"] is JObject;
-            if (required.Any(s => !stages.Contains(s)) || !savedContent || string.IsNullOrWhiteSpace(journal.Value<string>("afterFingerprint")))
+            // The recovery archive was written for this change, or (--enable-session-archive) the session archive was reused.
+            bool archived = stages.Contains("recovery_archive_created") || stages.Contains("recovery_archive_reused");
+            if (required.Any(s => !stages.Contains(s)) || !archived || !savedContent || string.IsNullOrWhiteSpace(journal.Value<string>("afterFingerprint")))
                 throw new ArgumentException("The terminal journal lacks required native verification stages.");
             // Legacy single-screen journals predate member receipts; a batch must never take that fallback.
             if ((evidence?["screens"] != null || journal["preview"]["payload"]["additionalScreens"] != null
@@ -83,6 +85,16 @@ namespace TiaMcp.Model
             var manifest = evidence?[state == "applied" ? "after-save" : "rollback-after-save"] as JObject;
             RequireManifest(manifest);
             return manifest;
+        }
+
+        /// <summary>The directory a screen change's recovery archive must lie in: its own, or for a reused session archive that was not
+        /// copied into the change on failure, the directory of the change that wrote it (a sibling below the same changes directory).</summary>
+        internal static string ArchiveDirectory(string changeDirectory, JObject checkpointArchive)
+        {
+            if (checkpointArchive?.Value<bool?>("reused") != true || checkpointArchive["copiedFrom"] != null) return changeDirectory;
+            string creator = checkpointArchive.Value<string>("createdByChangeId");
+            if (creator == null || !Guid.TryParseExact(creator, "N", out _)) throw new ArgumentException("The reused recovery archive names no valid creating change.");
+            return Path.Combine(Path.GetDirectoryName(Path.GetFullPath(changeDirectory).TrimEnd(Path.DirectorySeparatorChar)), "change-" + creator);
         }
 
         internal static Dictionary<string, string> RequireManifest(JObject manifest)

@@ -250,16 +250,26 @@ namespace TiaMcp.Openness.V21
             Directory.CreateDirectory(directory);
             var artifacts = new JObject();
             var capture = new HmiPreservationCapture(directory, projectPath, target.Family, target.Path, stage);
+            // With reuse on, the pre-import and "after" captures export only the objects of hmiEvidence.captureScope (ClassicScreenCaptureScope).
+            string referenceStage = stage == "after" && change.HmiEvidence?["preImport"] is JObject ? "pre-import" : "before";
+            var reference = change.HmiCaptureScope == null || !ClassicScreenCaptureScope.Applies(FingerprintReuse, change.Kind, stage) ? null
+                : referenceStage == "pre-import" ? (JObject)change.HmiEvidence["preImport"] : change.HmiBeforeManifest;
+            Func<string, JObject> carry = reference == null ? null : (Func<string, JObject>)(identity => ClassicScreenCaptureScope.Carried(change.HmiCaptureScope, reference, identity));
             capture.Capture(() =>
             {
                 var hmi = (Siemens.Engineering.Hmi.HmiTarget)target.Software;
                 foreach (var screen in ClassicScreens(hmi.ScreenFolder.Screens, hmi.ScreenFolder.Folders, "/screens", 0))
-                    CaptureHmiArtifact(directory, target.Path + screen.Item1, artifacts, capture, f => screen.Item2.Export(f, ExportOptions.WithDefaults));
+                    CaptureHmiArtifact(directory, target.Path + screen.Item1, artifacts, capture, f => screen.Item2.Export(f, ExportOptions.WithDefaults), carry);
                 // Policy v2: templates and pop-ups can be edited too, so they are captured and compared like regular screens.
-                CaptureClassicEngineeringFolder(hmi.ScreenTemplateFolder, "ScreenTemplates", target.Path + "/screenTemplates", directory, artifacts, capture, 0);
-                CaptureClassicEngineeringFolder(hmi.ScreenPopupFolder, "ScreenPopups", target.Path + "/screenPopups", directory, artifacts, capture, 0);
+                CaptureClassicEngineeringFolder(hmi.ScreenTemplateFolder, "ScreenTemplates", target.Path + "/screenTemplates", directory, artifacts, capture, 0, carry);
+                CaptureClassicEngineeringFolder(hmi.ScreenPopupFolder, "ScreenPopups", target.Path + "/screenPopups", directory, artifacts, capture, 0, carry);
             }, () => artifacts.Count);
             var manifest = capture.Manifest(change.Kind, artifacts, new JArray(HmiPreservationRules.ClassicScreenExportNote), new JArray(HmiTargetView(target)));
+            if (reference != null)
+            {
+                int exported = artifacts.Properties().Count(p => change.HmiCaptureScope.Contains(p.Name) || reference["artifacts"]?[p.Name] == null);
+                manifest["assembled"] = new JObject { ["reference"] = referenceStage, ["exported"] = exported, ["carriedOver"] = artifacts.Count - exported, ["note"] = ClassicScreenCaptureScope.Note };
+            }
             string path = capture.SaveManifest(manifest);
             change.Readbacks.Add(new JObject { ["role"] = "hmi-" + stage + "-preservation-manifest", ["artifact"] = ChangeArtifact(path) });
             return manifest;
@@ -328,7 +338,8 @@ namespace TiaMcp.Openness.V21
         }
 
         [MethodImpl(MethodImplOptions.NoInlining)]
-        private static void CaptureClassicEngineeringFolder(IEngineeringObject folder, string composition, string prefix, string directory, JObject artifacts, HmiPreservationCapture capture, int depth)
+        private static void CaptureClassicEngineeringFolder(IEngineeringObject folder, string composition, string prefix, string directory, JObject artifacts, HmiPreservationCapture capture, int depth,
+            Func<string, JObject> carry = null)
         {
             if (folder == null) return;
             if (depth > 32) throw new BridgeException("TraversalLimit", "Classic preservation folder nesting exceeds 32.");
@@ -342,13 +353,13 @@ namespace TiaMcp.Openness.V21
                     else if (native is Siemens.Engineering.Hmi.Screen.ScreenPopup popup) popup.Export(file, ExportOptions.WithDefaults);
                     else if (native is Siemens.Engineering.Hmi.RuntimeScripting.VBScript script) script.Export(file, ExportOptions.WithDefaults);
                     else throw new BridgeException("HmiExportUnsupported", "The exact Classic folder member lacks an allowlisted public export route: " + native.GetType().FullName);
-                });
+                }, carry);
             }
             foreach (IEngineeringObject child in (IEnumerable)folder.GetComposition("Folders"))
             {
                 string name = child.GetAttribute("Name") as string;
                 if (string.IsNullOrWhiteSpace(name)) throw new BridgeException("HmiIdentityUnavailable", "A native preservation folder has no exact name.");
-                CaptureClassicEngineeringFolder(child, composition, prefix + "/folders/" + Segment(name), directory, artifacts, capture, depth + 1);
+                CaptureClassicEngineeringFolder(child, composition, prefix + "/folders/" + Segment(name), directory, artifacts, capture, depth + 1, carry);
             }
         }
 
@@ -397,9 +408,16 @@ namespace TiaMcp.Openness.V21
             missing.Add(HmiPreservationRules.UnifiedTypedReadbackNote);
         }
 
-        private static void CaptureHmiArtifact(string directory, string identity, JObject artifacts, HmiPreservationCapture capture, Action<FileInfo> exporter)
+        // carry: an assembled capture's entry kept from its reference capture instead of an export (ClassicScreenCaptureScope.Carried).
+        private static void CaptureHmiArtifact(string directory, string identity, JObject artifacts, HmiPreservationCapture capture, Action<FileInfo> exporter, Func<string, JObject> carry = null)
         {
             if (artifacts.Count >= HmiPreservationBudget.MaxArtifacts) throw new BridgeException("TraversalLimit", HmiPreservationBudget.LimitMessage);
+            if (carry?.Invoke(identity) is JObject carried)
+            {
+                if (artifacts.Property(identity, StringComparison.Ordinal) != null) throw new BridgeException("AmbiguousTarget", "Duplicate exact HMI export identity: " + identity);
+                artifacts.Add(identity, carried);
+                return;
+            }
             string path = Path.Combine(directory, "native-" + artifacts.Count + ".xml");
             capture.Run("classic-export", identity, path, () =>
             {
@@ -671,6 +689,14 @@ namespace TiaMcp.Openness.V21
                 if (screenEdit && !ClassicScreenCompileRules.Completed(change.HmiEvidence["baselineCompile"] as JObject))
                     throw new BridgeException("BaselineCompileUnavailable", "The compiler did not return complete recognized diagnostics. No candidate was imported; inspect baselineCompile.");
                 bool skippedGeneration = reusedBaseline == null && ClassicScreenCompileRules.SkippedGeneration(change.HmiEvidence["baselineCompile"] as JObject);
+                // With reuse on, the pre-import and "after" captures export only the edited objects and the objects naming them.
+                if (screenEdit && FingerprintReuse)
+                {
+                    var scope = ClassicScreenCaptureScope.Objects(change.HmiScreenMembers.Select(m => m.Payload["target"].Value<string>("objectPath")),
+                        ClassicScreenCompileRules.EditedScreenNames(change.Payload), change.HmiBeforeManifest, File.ReadAllText);
+                    change.HmiCaptureScope = new HashSet<string>(scope.Select(row => row.Value<string>("path")), StringComparer.Ordinal);
+                    change.HmiEvidence["captureScope"] = new JObject { ["objects"] = scope, ["note"] = ClassicScreenCaptureScope.Note };
+                }
                 // With reuse on, an unchanged project whose baseline generated nothing keeps the prepare capture as its reference.
                 string captureNeeded = screenEdit ? ClassicScreenReuseRules.PreImportRefusal(FingerprintReuse, change.HmiEvidence.Value<string>("admissionContentProof"),
                     reusedBaseline != null, skippedGeneration, change.HmiEvidence["baselineCompileFirstAttempt"] != null, change.SaveStateBeforeCheckpoint, ReadSaveState(project)) : "";
@@ -1389,7 +1415,8 @@ namespace TiaMcp.Openness.V21
         {
             var actual = CaptureHmiEngineeringScope(change, recovered, "recovery");
             RequireHmiScope(change, actual); RequireHmiScope(change, change.HmiBeforeManifest);
-            if (actual.Value<string>("contentHash") != change.HmiBeforeManifest.Value<string>("contentHash"))
+            // A reused session archive predates earlier chained changes: it holds the content the chain's first change on this HMI captured.
+            if (actual.Value<string>("contentHash") != (change.HmiRecoveryContentHash ?? change.HmiBeforeManifest.Value<string>("contentHash")))
                 throw new BridgeException("PreservationMismatch", "Retrieved HMI content does not match the pre-change complete native content hash; the recovered copy is retained for inspection.", actual);
             change.HmiEvidence["recovery"] = actual;
             change.HmiEvidence["recoveryVerified"] = true;

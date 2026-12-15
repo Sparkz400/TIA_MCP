@@ -384,10 +384,37 @@
       }
     },
     "xmlRef": {
-      "type": "string",
-      "minLength": 1,
-      "maxLength": 4096,
-      "description": "Instead of xml: a committed artifact_upload ref (upload:<id>) or a file below the Host artifact directory, at most 2 MiB UTF-8. The Host inlines the exact text as xml and records inputReference."
+      "description": "Instead of xml: a committed artifact_upload ref (upload:<id>) or a file below the Host artifact directory, or {path, sha256, bytes?} as artifact results report it (refused unless the file still has that hash); at most 2 MiB UTF-8. The Host inlines the exact text as xml and records inputReference. hmi_classic_screen_edit also takes it in each additionalScreens member.",
+      "oneOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "path",
+            "sha256"
+          ],
+          "properties": {
+            "path": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[A-Fa-f0-9]{64}$"
+            },
+            "bytes": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        }
+      ]
     },
     "inputReference": {
       "type": "object",
@@ -444,11 +471,19 @@
             "required": [
               "xmlArtifact"
             ]
+          },
+          {
+            "required": [
+              "xmlRef"
+            ]
           }
         ],
         "properties": {
           "target": {
             "$ref": "hmi-identity.v2.schema.json"
+          },
+          "xmlRef": {
+            "$ref": "#/properties/xmlRef"
           },
           "xml": {
             "type": "string",
