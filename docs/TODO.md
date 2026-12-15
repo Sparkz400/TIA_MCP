@@ -803,7 +803,7 @@ re-checks a refused import in an attached instance.
   a branch after later branches, a part feeding a box EN, Accesses after Parts. Turn the warning into a refusal only
   for what TIA refuses.
 - [ ] **Maintainer decision:** checkpoint archive per change or per work session, or with
-  `DiscardRestorableDataAndCompressed` ([options](verification/change-speed-20261215.md#5-checkpoint-cost-decision-needed-not-implemented));
+  `DiscardRestorableDataAndCompressed` ([options](verification/change-speed-20261215.md#5-checkpoint-cost-not-changed-here));
   skipping the pre-import screen capture after a real baseline compile (11 of 11 field captures were unchanged).
 - [ ] **Native check of the second pass ([note](verification/change-speed-20261215b.md)) on an owned fixture:**
   a `block_read` between two `block_import_xml` changes, the second prepare reused; `incrementalAfterFingerprint`
