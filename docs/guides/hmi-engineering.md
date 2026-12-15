@@ -338,6 +338,10 @@ read-write reopen on an owned RT Advanced fixture. This is bounded fixture
 evidence; profile-wide, visual and runtime qualification remain unverified.
 
 1. Call `hmi_classic_screen_capture` with the exact project and HMI identity. It
+   also takes `projectPath` and `hmiPath` alone, without `target` (since 15 December
+   2026; for example after a worker restart, when an earlier identity is stale): the
+   worker resolves the one HMI at that exact path or refuses, and `identity` in the
+   answer is the identity it resolved. It
    returns the regular-screen `contentHash` and a hashed capture receipt; the receipt
    at `capture.path` lists every native XML artifact with its path and SHA-256.
    `includeTags=false` omits structured-tag exports. By default the answer names

@@ -32,6 +32,13 @@ internal static class ObjectIdentityTests
         Check.Equal("/other/path", ObjectIdentity.Absolute(Plc, "blocks", "/other/path"));
         Check.Equal("groups/G", ObjectIdentity.Absolute(null!, "blocks", "groups/G"));
         Check.Equal(null, ObjectIdentity.Absolute(Plc, "blocks", null!));
+        // A change item's blockPath (source_upsert patch, 15 December 2026: a relative path failed with a bare ObjectNotFound).
+        string unit = Plc + "/units/U";
+        Check.Equal(fc, ObjectIdentity.AbsoluteBlockPath("blocks/groups/04_Stations/groups/X/fc1360", null!, null!, () => Plc));
+        Check.Equal(fc, ObjectIdentity.AbsoluteBlockPath("groups/04_Stations/groups/X/fc1360", null!, Plc, () => throw new InvalidOperationException("The PLC was read.")));
+        Check.Equal(unit + "/blocks/Enable", ObjectIdentity.AbsoluteBlockPath("Enable", unit, Plc, () => Plc));
+        Check.Equal(null, ObjectIdentity.AbsoluteBlockPath(fc, null!, null!, () => throw new InvalidOperationException("The PLC was read.")));
+        Check.Equal(null, ObjectIdentity.AbsoluteBlockPath(" ", null!, null!, () => Plc));
         return Task.CompletedTask;
     }
 

@@ -813,6 +813,30 @@ re-checks a refused import in an attached instance.
 - [ ] **Faster batch preparation:** a six-item `source_upsert` batch took 148 s to prepare with every shared-lookup
   counter at 0; find why the items do not share one project walk.
 
+## Field fix batch (15 December)
+
+Two SCL patches, three LAD imports and one Classic screen took about 23 minutes; about 8 of them went to one
+refused LAD batch and its manual recovery. Done the same day, offline tests only
+([workflow](guides/engineering-workflows.md#a-refused-batch-item)): every FlgNet is checked offline at prepare
+(`DanglingConnection`, `DuplicateNetworkUid`), a batch over all items first; a `block_import_xml` batch refused at
+item n imports items 0..n-1 again from their before-exports, compiles and ends `rolled_back`, and `change_restore`
+rechecks such a batch read-only in an attached TIA; the content readback ignores UId renumbering; a change payload's
+`blockPath` may be relative to the PLC or scope; summaries keep a patch's edits once (the diff); and
+`hmi_classic_screen_capture` resolves the identity from `hmiPath` alone. The guide now recommends
+`--enable-fingerprint-reuse` for field batches and says when it should default on.
+
+- [ ] **Native check on an owned fixture:** a three-item LAD batch whose item 2 TIA refuses, ending `rolled_back`
+  with `block_import_batch_rolled_back` and the next prepare accepted; the same with the rollback made to fail
+  (`recovery_required`), then the before-exports imported by hand and `change_restore` ending `rolled_back` in an
+  attached instance; a LAD import that adds an Access reading back `done`; `hmi_classic_screen_capture` with
+  `hmiPath` only.
+- [ ] **Rollback of a written item that created a block:** delete the created block instead of refusing the rollback
+  (`batch-import-rollback-not-covered`); the graphical-edit batches are not covered either.
+- [ ] **`change_restore` of such a batch in a worker-owned instance:** the admission reads the change fingerprint
+  before the recheck, which refuses with `FingerprintUnavailable` while a written block is inconsistent.
+- [ ] **`tia_attach` after a worker stopped by hand:** the first call returned `WorkerExited`, the second attached.
+  Find whether the Host can tell an exited worker before it dispatches.
+
 ## Drive parameter batches (9 December)
 
 Setting p1520/p1521 on five S210 drives (third-generation Startdrive, TIA V21) took five `drive_parameter_set`

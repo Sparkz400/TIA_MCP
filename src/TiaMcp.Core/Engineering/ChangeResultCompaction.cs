@@ -55,7 +55,13 @@ public static class ChangeResultCompaction
             if (preview["items"] is JsonArray items) summary["items"] = new JsonArray(items.Select(item => BoundWithPatch(item)).ToArray());
             // A source_upsert patch: its unified diff is what the client reviews, so it stays inline up to MaxDiff.
             if (preview["sourcePatch"] is JsonObject patch) summary["sourcePatch"] = SourcePatch(patch);
-            if (preview["payload"] is JsonObject payload) summary["payload"] = Payload(payload);
+            if (preview["payload"] is JsonObject payload)
+            {
+                summary["payload"] = Payload(payload);
+                // One copy of each request part: preview.items[].payload echoes every item, and the reviewed diff a patch's edits.
+                if (preview["items"] is JsonArray && payload["items"] is JsonArray requested) summary["payload"]!["items"] = Reference(requested, "preview.items[].payload", requested.Count);
+                if (preview["sourcePatch"] is not null && payload["patch"] is JsonNode edits) summary["payload"]!["patch"] = Reference(edits, "preview.sourcePatch.diff");
+            }
             if (preview["intent"] is JsonObject intent)
                 summary["intent"] = new JsonObject { ["conflicts"] = Bound(intent["conflicts"]?.DeepClone()), ["previouslyConfirmed"] = Bound(intent["previouslyConfirmed"]?.DeepClone()) };
             if (preview["backups"] is JsonArray backups) summary["backups"] = Artifacts(backups);
@@ -260,8 +266,20 @@ public static class ChangeResultCompaction
     private static JsonNode? BoundWithPatch(JsonNode? item)
     {
         var bounded = Bound(item?.DeepClone());
-        if (item is JsonObject row && row["sourcePatch"] is JsonObject patch && bounded is JsonObject result) result["sourcePatch"] = SourcePatch(patch);
+        if (item is JsonObject row && row["sourcePatch"] is JsonObject patch && bounded is JsonObject result)
+        {
+            result["sourcePatch"] = SourcePatch(patch);
+            if (row["payload"]?["patch"] is JsonNode edits && result["payload"] is JsonObject payload) payload["patch"] = Reference(edits, "sourcePatch.diff");
+        }
         return bounded;
+    }
+
+    // A request part shown elsewhere in the same summary: its SHA-256 (of its JSON), its item count and where to read it.
+    private static JsonObject Reference(JsonNode node, string see, int? count = null)
+    {
+        var result = new JsonObject { ["omitted"] = true, ["sha256"] = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(node.ToJsonString()))), ["see"] = see };
+        if (count is int items) result["count"] = items;
+        return result;
     }
 
     public static JsonNode? Bound(JsonNode? node)
