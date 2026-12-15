@@ -81,9 +81,9 @@ static class ClassicScreenReuseTests
         });
 
         check("Any operation outside the capture workflow's reads drops the kept capture", () => {
-            foreach (string read in new[] { "hmi_classic_screen_capture", "hmi_content_fingerprint", "hmi_classic_screen_compose", "hmi_inspect", "change_prepare", "change_status", "session_status", "hmi_classic_tag_tables" })
+            foreach (string read in new[] { "hmi_classic_screen_capture", "hmi_content_fingerprint", "hmi_classic_screen_compose", "hmi_inspect", "change_prepare", "change_status", "session_status", "hmi_classic_tag_tables", "mutation_end" })
                 Assert(ClassicScreenReuseRules.KeepsCapture(read), read + " keeps");
-            foreach (string write in new[] { "mutation_begin", "mutation_dispatch", "mutation_end", "project_save", "project_open", "project_close", "attach", "detach", "change_restore", "hmi_text_list_export", "block_read", "", null })
+            foreach (string write in new[] { "mutation_begin", "mutation_dispatch", "project_save", "project_open", "project_close", "attach", "detach", "change_restore", "hmi_text_list_export", "block_read", "", null })
                 Assert(!ClassicScreenReuseRules.KeepsCapture(write), (write ?? "null") + " drops");
         });
 

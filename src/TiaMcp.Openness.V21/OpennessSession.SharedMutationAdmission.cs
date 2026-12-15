@@ -44,7 +44,7 @@ namespace TiaMcp.Openness.V21
                 if (timed != null) RecordHostQueue(timed, args["host"] as JObject, received);
                 TimeChangePhase(timed, "admission-exclusive-access", () => _sharedMutationLease = _portal.ExclusiveAccess("TIA MCP: shared resource admission " + operation));
                 if (operation == "change_apply" && _changes.TryGetValue(arguments.Value<string>("changeId") ?? "", out var observedChange)
-                    && observedChange.Kind == "hmi_classic_screen_edit") _hmiLeaseObservations = new TiaMcp.Model.HmiLeaseObservations();
+                    && (observedChange.Kind == "hmi_classic_screen_edit" || observedChange.Kind == TiaMcp.Model.ClassicImportReuseRules.Kind)) _hmiLeaseObservations = new TiaMcp.Model.HmiLeaseObservations();
                 _sharedMutationScope = SharedMutationResolve();
                 _sharedMutationBegunUtc = DateTime.UtcNow;
                 var begun = new JObject { ["leaseToken"] = _sharedMutationToken, ["scope"] = _sharedMutationScope.DeepClone(),

@@ -30,6 +30,10 @@ namespace TiaMcp.Model
         // A Classic tag-table import cannot write graphic lists, so its capture leaves them out while their native export stays
         // blocked (HmiNativeExportSafety); every other Classic export is still captured and compared.
         internal const string ClassicTagTablePolicy = "classic-tag-table-import-without-graphic-lists-v1";
+        // With --enable-fingerprint-reuse a Classic tag-table import captures only the tag tables of its own HMI: the import writes
+        // one table (classic_tag_table_create adds one beside it), and tag names are unique across an HMI's tables.
+        internal const string ClassicTagTablesOnlyPolicy = "classic-tag-tables-selected-hmi-v1";
+        internal const string ClassicTagTablesOnlyNote = "Only the Classic tag tables of the selected HMI are exported and compared (Host --enable-fingerprint-reuse). Screens, templates, pop-ups, slide-ins, global/overview screens, connections, cycles, scripts, text and graphic lists and other HMI targets are not exported or compared; a tag-table import writes none of them, and references to its tags are checked only by the compile comparison. This is not whole-HMI preservation.";
         internal const string ClassicGraphicListExcludedNote = "Classic graphic lists are not exported or compared: their native export is blocked after an HmiOpenLink conversion failure terminated TIA Portal. A tag-table import does not write graphic lists; their content and references to them are not verified by this capture.";
 
         internal static string Hash(string value)
@@ -156,7 +160,7 @@ namespace TiaMcp.Model
             if (!complete) throw new ArgumentException("PreservationUnavailable: incomplete HMI exports/readback cannot establish a content fingerprint.");
             if (nativeArtifactHashes == null || nativeArtifactHashes.Count == 0 || nativeArtifactHashes.Count > 50000)
                 throw new ArgumentException("A bounded, nonempty complete native-artifact manifest is required.");
-            if (scopePolicy != null && scopePolicy != ClassicScreenPolicy && scopePolicy != ClassicTagTablePolicy) throw new ArgumentException("Unknown preservation scope policy.");
+            if (scopePolicy != null && scopePolicy != ClassicScreenPolicy && scopePolicy != ClassicTagTablePolicy && scopePolicy != ClassicTagTablesOnlyPolicy) throw new ArgumentException("Unknown preservation scope policy.");
             var text = new StringBuilder("hmi-preservation-v1\n" + family + "\n" + (scopePolicy == null ? "" : scopePolicy + "\n"));
             foreach (var pair in nativeArtifactHashes.OrderBy(p => p.Key, StringComparer.Ordinal))
             {

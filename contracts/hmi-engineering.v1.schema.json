@@ -41,7 +41,7 @@
     "expectedContentHash": {
       "type": "string",
       "pattern": "^[A-Fa-f0-9]{64}$",
-      "description": "Complete native family-specific content hash; never an explorer metadata revision or partial export hash."
+      "description": "Complete native family-specific content hash of the kind's scope (hmi_content_fingerprint); never an explorer metadata revision or partial export hash. hmi_classic_import also accepts the target object's own contentSha256 (hmi_classic_tag_tables)."
     },
     "properties": {
       "type": "object",
