@@ -19,6 +19,9 @@ namespace TiaMcp.Openness.V21
             var members = new List<EngineeringChange>();
             // Every item keeps all of its own checks; they read the PLC selection, its scopes and its blocks from one shared
             // walk (OpennessSession.BatchLookups.cs). Preparation writes nothing, so the walk stays exact for every item.
+            // The state the items are checked against; the apply may skip its preflight while the project keeps it.
+            change.BatchItemsCheckedState = ReadSaveState(project);
+            change.BatchItemsCheckedDrops = _projectContentDrops;
             using (var shared = BeginBatchLookups(project))
             {
                 MeasureChange(change, "batch-items-prepare", () => { PrepareBatchItems(change, project, payloads, rows, members); return true; });
@@ -44,7 +47,7 @@ namespace TiaMcp.Openness.V21
             preview["items"] = rows;
             ((JArray)preview["effects"]).Add(new JObject { ["action"] = change.Kind, ["itemCount"] = members.Count, ["items"] = "preview.items lists every item with its own effects." });
             ((JArray)preview["warnings"]).Add("All " + members.Count + " items share one checkpoint archive, one compile and one save. A refusal on any item at preparation refuses the whole change. " +
-                "At apply each item repeats its own checks when its turn comes; a failure after the first write leaves the whole change recovery_required.");
+                "At apply each item repeats its own checks before the first write (a source_upsert batch skips that while the project stays in the saved state it had at preparation, with --enable-fingerprint-reuse); a failure after the first write leaves the whole change recovery_required.");
             return preview;
         }
 
@@ -81,8 +84,21 @@ namespace TiaMcp.Openness.V21
             // the kind's checks read (block index, type index, scope names, dependency scan, F-I/O ranges) once for all items.
             using (var shared = BeginBatchLookups(project))
             {
-                MeasureChange(change, "batch-items-preflight", () => { PreflightBatchItems(change, project); return true; });
-                RecordBatchLookups(change, "batch-items-preflight", shared.Lookups, change.BatchMembers.Count);
+                string preflightReason = FingerprintContentRules.BatchPreflightRunReason(change.ReuseProjectContent, change.Kind,
+                    change.BatchItemsCheckedState, change.BatchItemsCheckedDrops, ReadSaveState(project), _projectContentDrops);
+                if (preflightReason == null)
+                {
+                    // Nothing the items' checks read can have changed since preparation (BatchPreflightRunReason).
+                    change.Stages.Add("batch_items_preflight_skipped");
+                    change.Readbacks.Add(new JObject { ["role"] = "batch-items-preflight-skipped", ["basis"] = "saveStateUnchangedSincePrepare",
+                        ["note"] = "The project was in the same saved state (TIA process, path, LastModified, no unsaved edits) when the items were checked at preparation and right before the first write, and no other worker operation ran in between; the items were not prepared again." });
+                }
+                else
+                {
+                    MeasureChange(change, "batch-items-preflight", () => { PreflightBatchItems(change, project); return true; });
+                    RecordBatchLookups(change, "batch-items-preflight", shared.Lookups, change.BatchMembers.Count);
+                    if (change.ReuseProjectContent) change.PhaseTimings.OfType<JObject>().Last()["ranBecause"] = preflightReason;
+                }
                 // Nothing was written yet. From the first write on, each shared structure stays on only for the kinds whose
                 // apply keeps it exact (ChangeBatchRules.*DuringWrites); the F-I/O ranges stay for all, as no kind writes hardware.
                 var kept = KeepSharedLookupsForWrites(shared.Lookups, change.Kind);

@@ -37,6 +37,8 @@ namespace TiaMcp.Openness.V21
             internal JArray Hardware = new JArray(), Software = new JArray(), SafetyStates = new JArray();
             internal JArray GeneratedExclusions = new JArray(), MissingProviders = new JArray(), InconsistentBystanders = new JArray(), GeneratedSourceTargets = new JArray();
             internal int NativeFingerprintBlocks;
+            // The target set the read was made for (FingerprintContentRules.Variant); it matters only with an inconsistent block.
+            internal string Targets;
             internal readonly List<Tuple<string, PlcSoftware>> Plcs = new List<Tuple<string, PlcSoftware>>();
             internal readonly List<bool> SafetyCoverage = new List<bool>();
 
@@ -45,13 +47,15 @@ namespace TiaMcp.Openness.V21
             {
                 var copy = new ProjectContent { Hardware = (JArray)Hardware.DeepClone(), Software = (JArray)Software.DeepClone(), SafetyStates = safetyStates ?? (JArray)SafetyStates.DeepClone(),
                     GeneratedExclusions = (JArray)GeneratedExclusions.DeepClone(), MissingProviders = (JArray)MissingProviders.DeepClone(),
-                    InconsistentBystanders = (JArray)InconsistentBystanders.DeepClone(), GeneratedSourceTargets = (JArray)GeneratedSourceTargets.DeepClone(), NativeFingerprintBlocks = NativeFingerprintBlocks };
+                    InconsistentBystanders = (JArray)InconsistentBystanders.DeepClone(), GeneratedSourceTargets = (JArray)GeneratedSourceTargets.DeepClone(), NativeFingerprintBlocks = NativeFingerprintBlocks, Targets = Targets };
                 copy.Plcs.AddRange(Plcs); copy.SafetyCoverage.AddRange(SafetyCoverage);
                 return copy;
             }
         }
 
         private readonly FingerprintContentCache<ProjectContent> _projectContent = new FingerprintContentCache<ProjectContent>();
+        // Worker operations outside the prepare/apply/status sequence of a prepared change (FingerprintContentRules.Keeps).
+        private long _projectContentDrops;
         /// <summary>Set by --enable-fingerprint-reuse. Off by default: every fingerprint reads the whole project.</summary>
         internal bool FingerprintReuse { get; set; }
 
@@ -81,9 +85,12 @@ namespace TiaMcp.Openness.V21
         private ProjectContent ProjectContentFor(EngineeringChange change, Project project, bool tagImport, HashSet<string> targets, JArray opcUa)
         {
             bool reusable = change.ReuseProjectContent && opcUa == null;
-            string variant = FingerprintContentRules.Variant(change.Kind, targets);
+            string targetKey = FingerprintContentRules.Variant(change.Kind, targets, change.GeneratedSourceTargets);
             var before = ProjectSaveState(project);
-            var kept = reusable ? _projectContent.Find(before, variant) : null;
+            string miss = reusable ? _projectContent.MissReason(before, change.Kind) : opcUa != null ? "opcUaKind" : "reuseOff";
+            var kept = miss == null ? _projectContent.Find(before, change.Kind) : null;
+            if (kept != null && !FingerprintContentRules.ServesTargets(kept.Targets, targetKey, kept.InconsistentBystanders.Count + kept.GeneratedSourceTargets.Count))
+            { kept = null; miss = "otherTargetsWithInconsistentBlocks"; }
             if (kept != null)
             {
                 // Safety states are read fresh. A changed signature coverage changes how protected generated blocks are read, so it reads in full.
@@ -93,10 +100,13 @@ namespace TiaMcp.Openness.V21
                     change.ProjectContentReuses++;
                     return kept.Copy(safetyStates);
                 }
+                miss = "safetyCoverageChanged";
             }
             var content = ReadProjectContent(change, project, tagImport, targets, opcUa);
+            content.Targets = targetKey;
             change.ProjectContentReads++;
-            if (reusable) _projectContent.Store(before, ProjectSaveState(project), variant, content.Copy(null));
+            change.ProjectContentMisses.Add(miss);
+            if (reusable) _projectContent.Store(before, ProjectSaveState(project), change.Kind, content.Copy(null));
             else _projectContent.Clear();
             return content;
         }

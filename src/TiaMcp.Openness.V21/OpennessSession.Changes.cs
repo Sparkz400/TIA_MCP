@@ -404,6 +404,7 @@ namespace TiaMcp.Openness.V21
                     else change.Readbacks.Add(new JObject { ["role"] = "native-exception", ["chain"] = NativeFailureText.Chain(ex) });
                     CaptureTechnologyEvidence(change);
                     if (mutationReached) RecoverFailedClassicScreen(change, project);
+                    if (mutationReached) VerifyRefusedBlockImport(change);
                     if (change.State != "rolled_back" && change.State != "not_applied")
                         try { change.AfterFingerprint = EngineeringFingerprint(change, project); }
                         // The primary failure is reported either way; the journal names why no after-fingerprint was recorded.
@@ -668,7 +669,7 @@ namespace TiaMcp.Openness.V21
             : new JObject { ["signal"] = UnsavedEditRules.Signal, ["atPrepare"] = change.UnsavedEditsAtPrepare?.DeepClone(), ["atCheckpoint"] = change.UnsavedEditsAtCheckpoint?.DeepClone() };
 
         // How often this change's fingerprints read the whole project and how often they reused the last read of the same saved state.
-        private static JObject FingerprintContentView(EngineeringChange change) => new JObject { ["fullReads"] = change.ProjectContentReads, ["reusedForSavedState"] = change.ProjectContentReuses };
+        private static JObject FingerprintContentView(EngineeringChange change) => new JObject { ["fullReads"] = change.ProjectContentReads, ["reusedForSavedState"] = change.ProjectContentReuses, ["fullReadReasons"] = new JArray(change.ProjectContentMisses) };
 
         private static string DecisionLog(string changesDirectory) => Path.Combine(changesDirectory, "intent-decisions.jsonl");
 
@@ -747,6 +748,13 @@ namespace TiaMcp.Openness.V21
             // Set for changes prepared in this session; other fingerprint callers (library changes, reconciliation replays) always read in full.
             internal bool ReuseProjectContent;
             internal int ProjectContentReads, ProjectContentReuses;
+            // Why each full read did not reuse the kept read (FingerprintContentCache.MissReason, or reuseOff/otherTargetsWithInconsistentBlocks/safetyCoverageChanged).
+            internal readonly List<string> ProjectContentMisses = new List<string>();
+            // A batch: the save state and the count of non-change worker operations when its items were checked at preparation.
+            // Blocks.Import was called and did not return (VerifyRefusedBlockImport).
+            internal bool BlockImportDispatched, BlockImportReturned;
+            internal FingerprintSaveState BatchItemsCheckedState;
+            internal long BatchItemsCheckedDrops;
             internal string[] TagBatchTablePaths;
             internal List<TagBatchTarget> TagBatchTargets;
             // payload.items on the kinds of ChangeBatchRules: one prepared member change per item.
