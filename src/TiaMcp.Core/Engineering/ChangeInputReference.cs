@@ -24,14 +24,15 @@ public static class ChangeInputReference
     };
 
     /// <summary>Returns the payload unchanged unless it names a reference for its kind; a reference for another kind is refused.</summary>
-    /// <remarks>A source_upsert batch resolves each item's sourceRef the same way, recording inputReference in that item; the
-    /// whole request stays bounded by <see cref="BridgeProtocol.MaxRequestBytes"/> (RequestTooLarge), so split larger batches.</remarks>
+    /// <remarks>A source_upsert or block_import_xml batch resolves each item's sourceRef or xmlRef the same way, recording
+    /// inputReference in that item; the whole request stays bounded by <see cref="BridgeProtocol.MaxRequestBytes"/>
+    /// (RequestTooLarge), so split larger batches.</remarks>
     public static JsonElement Resolve(string kind, JsonElement payload, string artifactsRoot, Func<string, (string Path, string FileName, string Sha256)> resolveUpload)
     {
         if (payload.ValueKind != JsonValueKind.Object) return payload;
         var args = JsonNode.Parse(payload.GetRawText())!.AsObject();
         bool changed = false;
-        if (kind == "source_upsert" && args["items"] is JsonArray items)
+        if (kind is "source_upsert" or "block_import_xml" && args["items"] is JsonArray items)
             for (int index = 0; index < items.Count; index++)
                 if (items[index] is JsonObject item)
                     try { changed |= ResolveObject(kind, item, artifactsRoot, resolveUpload); }
