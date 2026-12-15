@@ -12,14 +12,14 @@ static class GateAdmissionTests
     // The natively qualified scope of each kind (1 November 2026): what production admits, with or without a qualification profile.
     static bool Qualified(string kind, string profile, string operation, string type)
         => kind == "hmi_classic_import" ? profile is "classic-comfort" or "classic-rt-advanced" or "classic-basic" && (operation == "scalar_property_set" || operation == "classic_xml_import" && (type == Screen || type == TagTable))
-                || profile == "classic-rt-advanced" && operation == "classic_tag_table_create" && type == TagTable // 8 December 2026
+                || profile == "classic-rt-advanced" && operation is "classic_tag_table_create" or "classic_tag_add" && type == TagTable // 8 and 15 December 2026
             : kind == "hmi_external_tag_create" ? profile is "unified-comfort" or "unified-pc" && operation == "external_tag_create"
             : kind == "hmi_screen_create" ? profile is "unified-comfort" or "unified-pc" && operation is "screen_create" or "item_create" // 2 November 2026
             : kind == "hmi_dynamization_create" ? profile is "unified-comfort" or "unified-pc" && operation == "dynamization_set" // 2 November 2026
             : kind == "hmi_event_handler_create" && profile is "unified-comfort" or "unified-pc" && operation == "event_handler_set";
     // Creating a tag table passed native qualification on RT Advanced only; a qualification Host of another kind profile may run it to qualify that profile.
     static bool QualificationOnly(string kind, string profile, string operation, string type, string qualification)
-        => kind == "hmi_classic_import" && operation == "classic_tag_table_create" && type == TagTable && profile is "classic-comfort" or "classic-basic" && qualification == profile;
+        => kind == "hmi_classic_import" && operation is "classic_tag_table_create" or "classic_tag_add" && type == TagTable && profile is "classic-comfort" or "classic-basic" && qualification == profile;
     static bool Open(string kind, string profile, string operation, string type, string qualification)
     {
         var gate = HmiEngineeringRules.KindGate(kind, Family(profile), profile, operation, type, qualification);
@@ -44,7 +44,7 @@ static class GateAdmissionTests
                             Assert(open || HmiEngineeringRules.KindGate(kind, Family(profile), profile, operation, type).Value<string>("reasonCode") == "HmiPreservationUnavailable", "reason code");
                             opened += open ? 1 : 0;
                         }
-            Assert(opened == 3 * (3 + 2) + 1 + 2 * 3 + 2 * 2 * 3 + 2 * 3 + 2 * 3, "three Classic profiles: BackColor (three types), screen and tag-table import; tag-table create on RT Advanced; external_tag_create on two profiles (three types each); screen_create and item_create on two profiles (three types each); dynamization_set and event_handler_set on two profiles (three types each): " + opened);
+            Assert(opened == 3 * (3 + 2) + 1 + 1 + 2 * 3 + 2 * 2 * 3 + 2 * 3 + 2 * 3, "three Classic profiles: BackColor (three types), screen and tag-table import; tag-table create and tag add on RT Advanced; external_tag_create on two profiles (three types each); screen_create and item_create on two profiles (three types each); dynamization_set and event_handler_set on two profiles (three types each): " + opened);
             foreach (string kind in new[] { "hmi_engineering", "hmi_text_list_import", "invented", null })
                 Reject(() => HmiEngineeringRules.KindGate(kind, "classic", "classic-comfort", "classic_xml_import", Screen), "unknown kind " + kind);
         });

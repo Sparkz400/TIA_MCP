@@ -457,6 +457,7 @@ namespace TiaMcp.Openness.V21
                     else change.Readbacks.Add(new JObject { ["role"] = "native-exception", ["chain"] = NativeFailureText.Chain(ex) });
                     CaptureTechnologyEvidence(change);
                     if (mutationReached) RecoverFailedClassicScreen(change, project);
+                    if (mutationReached) RecoverFailedClassicTagTableImport(change, project);
                     if (mutationReached) VerifyRefusedBlockImport(change);
                     if (change.State != "rolled_back" && change.State != "not_applied")
                         try { change.AfterFingerprint = EngineeringFingerprint(change, project); }
@@ -549,7 +550,7 @@ namespace TiaMcp.Openness.V21
             if (ChangeMilestoneRules.RestoreAlreadyDone(change.State, ChangeText(args, "previewHash", 64), change.PreviewHash)) return ChangeView(change);
             // A refused block import that could not be read back when it failed is read back now; equal targets end it not_applied
             // and release the project, also in an attached instance. Otherwise an owned instance goes on to the archive retrieval.
-            string refusedImport = ChangeMilestoneRules.RefusedImportRestoreRoute(change.State, IsRefusedBlockImport(change), change.Stages);
+            string refusedImport = ChangeMilestoneRules.RefusedImportRestoreRoute(change.State, HasInPlaceRecheck(change), change.Stages);
             if (refusedImport == "readback") return ChangeView(change);
             if (refusedImport == "recheck")
             {
@@ -558,12 +559,16 @@ namespace TiaMcp.Openness.V21
                 try { modifiedBefore = checkedProject.IsModified; }
                 catch (Exception error) when (!(error is OutOfMemoryException)) { modifiedBefore = true; }
                 VerifyRefusedBlockImport(change);
+                RecheckClassicTagTableImport(change);
                 // An export can leave a saved project modified; the next checkpoint must count that as this tool's.
                 RecordIfThisReadModified(checkedProject, modifiedBefore, "change_restore");
                 WriteChangeJournal(change);
-                if (change.State == "not_applied" || !_ownsPortal)
-                    return change.State == "not_applied" ? ChangeView(change) : throw new BridgeException("RecoveryRequired",
-                        "The targets of the refused import could not be shown unchanged (see the refused-import-unverified readback). Retry once TIA releases the project, or recover manually from the checkpoint archive.", ChangeView(change));
+                // A tag-table recheck may also find the prepared document in place: applied, not saved by this change.
+                if (change.State == "not_applied" || change.State == "applied" || !_ownsPortal)
+                    return change.State != "recovery_required" ? ChangeView(change) : throw new BridgeException("RecoveryRequired",
+                        IsClassicTagTableImport(change)
+                            ? "The tag tables could not be shown equal to the before capture or, apart from the target, to the prepared document (see the hmi-recheck-unverified readback). Import the retained before-export of the target table again by hand, or recover from the checkpoint archive, then call change_restore once more."
+                            : "The targets of the refused import could not be shown unchanged (see the refused-import-unverified readback). Retry once TIA releases the project, or recover manually from the checkpoint archive.", ChangeView(change));
             }
             // A scoped fingerprint never authorizes replacing the whole project; only the imported tables are restored.
             if (change.Kind == TagTableImportRules.Kind) return RestoreScopedTagImport(change, args);
