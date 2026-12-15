@@ -39,14 +39,15 @@
       "title": "Import explicit native standard blocks",
       "qualification": "verified",
       "documented": true,
-      "payload": "`xml`, `expectedBlockNames: [...]`; F-blocks: `safetyAcknowledged: true`, optional `safetyCredential`",
+      "payload": "`xml`, `expectedBlockNames: [...]`; F-blocks: `safetyAcknowledged: true`, optional `safetyCredential`; or `items: [...]` of standard documents",
       "fields": [
         "xml",
         "expectedBlockNames",
         "safetyAcknowledged",
-        "safetyCredential"
+        "safetyCredential",
+        "items"
       ],
-      "description": "Native SimaticML import for standard FB/FC/OB/DBs; also supports exported LAD/FBD XML round trips. With `safetyAcknowledged` it imports F-LAD/F-FBD/F-DB blocks through the safety route ([editing the safety program](#editing-the-safety-program)). Absolute I/O operands are checked against owned F-I/O before import, including graphical edits and project-ward VCI block imports; an unqualified XML I/O type or offset refuses on a PLC with F-I/O.",
+      "description": "Native SimaticML import for standard FB/FC/OB/DBs; also supports exported LAD/FBD XML round trips. `items` carries documents of several block groups of one software scope under one checkpoint, compile and readback ([several LAD blocks in one change](#several-lad-blocks-in-one-change)). With `safetyAcknowledged` it imports F-LAD/F-FBD/F-DB blocks through the safety route ([editing the safety program](#editing-the-safety-program)). Absolute I/O operands are checked against owned F-I/O before import, including graphical edits and project-ward VCI block imports; an unqualified XML I/O type or offset refuses on a PLC with F-I/O.",
       "source": "docs/guides/engineering-workflows.md#supported-payloads"
     },
     "block_number_set": {

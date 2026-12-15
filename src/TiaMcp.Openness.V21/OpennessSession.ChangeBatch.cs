@@ -214,10 +214,22 @@ namespace TiaMcp.Openness.V21
         {
             if (members.Count > 0 && members[0].Kind == "source_upsert")
                 ChangeBatchRules.RequireDistinctBlocks(members.Select(m => ((m.EffectivePayload ?? m.Payload).Value<string>("language"), m.Namespace, m.BlockNames)).ToList());
+            if (members.Count > 0 && members[0].Kind == "block_import_xml")
+            {
+                ChangeBatchRules.RequireDistinctBlocks(members.Select(m => ((string)null, m.Namespace, m.BlockNames)).ToList());
+                ChangeBatchRules.RequireDistinctBlockNumbers(members.Select(m => XmlBlockNumberKeys(EngineeringSources.ReadXml(File.ReadAllText(m.InputPath)))).ToList());
+            }
             bool numbers = members.Count > 0 && members[0].Kind == "block_number_set";
             ChangeBatchRules.RequireDistinct(members.Select(m => (DescribeBatchTarget(m), BatchProduced(m))), numbers ? "BlockNumberCollision" : "ObjectExists", numbers ? "block number" : "name");
             ChangeBatchRules.RequireUnnested(members.Select(m => ChangeBatchRules.GroupTarget(m.Kind, m.Payload)).ToArray());
         }
+
+        // The explicit numbers of a block XML document's top-level blocks, keyed per block kind as ValidateXmlBlockNumbers checks them.
+        private static string[] XmlBlockNumberKeys(System.Xml.Linq.XDocument document) => document.Root.Elements()
+            .Where(e => e.Name.LocalName.StartsWith("SW.Blocks.", StringComparison.Ordinal))
+            .Select(e => (Type: e.Name.LocalName.Substring("SW.Blocks.".Length), Number: e.Element("AttributeList")?.Element("Number")?.Value))
+            .Where(b => int.TryParse(b.Number, out int n) && n > 0)
+            .Select(b => (b.Type == "GlobalDB" || b.Type == "InstanceDB" || b.Type == "ArrayDB" ? "DB" : b.Type) + " " + int.Parse(b.Number)).ToArray();
 
         // The resolved identity of the object a member edits; creating kinds edit none.
         private static string DescribeBatchTarget(EngineeringChange member)

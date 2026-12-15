@@ -79,6 +79,21 @@ namespace TiaMcp.Model
             return position + 2 == parts.Length - 1 && parts[position] == "namespaces" ? position : -1;
         }
 
+        /// <summary>The absolute form of a block, type or group path written relative to <paramref name="root"/> (a PLC or software
+        /// scope path): "groups/A/fc1" and "blocks/groups/A/fc1" with folder "blocks" both become root/blocks/groups/A/fc1, and
+        /// "units/U/..." or "safetyUnits/U/..." stays below root. A trailing "/" is dropped. An absolute path (leading "/"), a
+        /// blank path or a missing root is returned unchanged.</summary>
+        internal static string Absolute(string root, string folder, string path)
+        {
+            if (string.IsNullOrWhiteSpace(path) || string.IsNullOrWhiteSpace(root)) return path;
+            string trimmed = path.Trim().TrimEnd('/');
+            if (path.StartsWith("/", StringComparison.Ordinal)) return trimmed.Length == 0 ? path : trimmed;
+            if (trimmed.StartsWith("./", StringComparison.Ordinal)) trimmed = trimmed.Substring(2);
+            bool below = trimmed == folder || trimmed.StartsWith(folder + "/", StringComparison.Ordinal)
+                || trimmed.StartsWith("units/", StringComparison.Ordinal) || trimmed.StartsWith("safetyUnits/", StringComparison.Ordinal);
+            return root.TrimEnd('/') + "/" + (below ? "" : folder + (trimmed.Length == 0 ? "" : "/")) + trimmed;
+        }
+
         internal static bool IsGeneratedPath(string path) => path != null &&
             (path.IndexOf("/blocks/systemGroups/", StringComparison.Ordinal) >= 0 || path.IndexOf("/types/systemGroups/", StringComparison.Ordinal) >= 0);
 

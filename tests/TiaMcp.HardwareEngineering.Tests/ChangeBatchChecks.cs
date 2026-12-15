@@ -19,7 +19,7 @@ internal static class ChangeBatchChecks
         Check(!ChangeBatchRules.IsBatch("tag_set", Batch(Create("A"))), "tag_set keeps its own batch route");
         Check(!ChangeBatchRules.IsBatch("source_upsert", new JObject { ["source"] = "x" }) && !ChangeBatchRules.IsBatch("block_delete", new JObject { ["items"] = JValue.CreateNull() }),
               "a payload without items is never a batch");
-        foreach (string kind in new[] { "graphical_typed_edit", "type_delete", "group_delete", "type_source_upsert", "block_import_xml", "tag_table_import_xml", "hardware_attributes", "plc_compile" })
+        foreach (string kind in new[] { "graphical_typed_edit", "type_delete", "group_delete", "type_source_upsert", "safety_import_xml", "graph_import", "tag_table_import_xml", "hardware_attributes", "plc_compile" })
             Check(Refused(() => ChangeBatchRules.IsBatch(kind, Batch(Create("A")))) == "InvalidRequest", kind + " refuses items");
 
         // source_upsert: one source per item (one generation target group each), so blocks of different groups share one change.
@@ -35,6 +35,18 @@ internal static class ChangeBatchChecks
         Check(Refused(() => ChangeBatchRules.RequireDistinctBlocks(new[] { ("SCL", "", new[] { "A" }), ("simatic_sd", "", new[] { "B" }) })) == "InvalidRequest"
               && Message(() => ChangeBatchRules.RequireDistinctBlocks(new[] { ("SCL", "", new[] { "A" }), ("SIMATIC_SD", "", new[] { "B" }) })).StartsWith("items[1] uses the SIMATIC_SD route", StringComparison.Ordinal),
               "the SIMATIC SD route stays a change of its own");
+
+        // block_import_xml: one document per item (one import group each), so LAD blocks of different groups share one change.
+        Check(ChangeBatchRules.IsBatch("block_import_xml", Batch(new JObject { ["xml"] = "<Document />", ["expectedBlockNames"] = new JArray("A") }))
+              && ChangeBatchRules.PreflightsApart("block_import_xml") && !ChangeBatchRules.IsStructured("block_import_xml") && !ChangeBatchRules.KeepsBlockIndexDuringWrites("block_import_xml"),
+              "block_import_xml batches one document per item, preflights apart and walks natively during its writes");
+        Check(Message(() => ChangeBatchRules.RequireDistinctBlocks(new[] { ((string)null, "", new[] { "Fc3005" }), ((string)null, "", new[] { "FC3005" }) })).StartsWith("items[0] and items[1] both declare block FC3005; a block comes from one item only", StringComparison.Ordinal),
+              "a block in two import items refuses");
+        Check(Refused(() => ChangeBatchRules.RequireDistinctBlockNumbers(new[] { new[] { "FC 3005", "FB 1360" }, new[] { "DB 1360" }, Array.Empty<string>(), null })) == null,
+              "distinct block numbers pass, and one number of two block kinds is two numbers");
+        Check(Refused(() => ChangeBatchRules.RequireDistinctBlockNumbers(new[] { new[] { "FC 3005" }, new[] { "FB 1" }, new[] { "FC 3005" } })) == "BlockNumberCollision"
+              && Message(() => ChangeBatchRules.RequireDistinctBlockNumbers(new[] { new[] { "FC 3005" }, new[] { "FB 1" }, new[] { "FC 3005" } })).StartsWith("items[0] and items[2] both import a block numbered FC 3005", StringComparison.Ordinal),
+              "one explicit number of one block kind in two import items refuses, naming both items");
 
         // Technology objects: one object per item, the PLC root as the batch scope.
         Check(ChangeBatchRules.IsBatch("to_parameters", Batch(new JObject { ["name"] = "Axis_1", ["parameters"] = new JObject { ["Modulo.Enable"] = true } }))
