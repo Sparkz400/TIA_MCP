@@ -598,7 +598,8 @@ instance the user owns, where `change_restore` does not run, it is only a manual
 fallback. A Host started with `--enable-session-archive` (`Start-TiaMcp.ps1
 -EnableSessionArchive`) writes that archive once per work session instead: the
 first change on a project writes it, and later changes reuse it. It is **off by
-default**. With it on, every change still saves the project before it changes
+default**, because the native qualification runs and their evidence assume that
+`change_restore` returns to the state right before each change. With it on, every change still saves the project before it changes
 it, and still writes its per-block and per-screen before-exports. The
 `RecoveryRequired` lock and the `StaleRevision` check are unchanged.
 
@@ -621,12 +622,16 @@ Any of these breaks the chain:
 - a new worker, another TIA process or another project
 - a deleted or altered archive
 
-Two kinds always write their own archive:
+Some changes always write their own archive:
 
-- `hmi_classic_screen_edit`, because its terminal reconciliation needs the
-  archive in its own change directory.
+- HMI kinds and hardware kinds. Their restore checks the retrieved project
+  against the change's own before-capture, which an older archive would not
+  match. `hmi_classic_screen_edit` also needs the archive in its own change
+  directory for terminal reconciliation.
 - The typed step of the PLC component coordinator, because its archive is the
-  component's initial checkpoint.
+  component's initial checkpoint. It also starts no chain.
+
+An HMI or hardware change's own archive starts a new chain for the changes after it.
 
 The result and the journal show the decision in `checkpointArchive`:
 
@@ -646,7 +651,11 @@ newest change of a chain can be restored. For an earlier change, `change_restore
 refuses with `StaleRevision` and names the later changes in
 `laterChangesOnArchive`. For most kinds the fingerprint check would refuse it anyway, but a screen-scoped fingerprint would not. The
 restore still archives the current state first and retrieves into a new
-directory, so nothing is overwritten. To undo a single change of a chain, prepare
+directory, so nothing is overwritten. That also holds for a failed change
+(`recovery_required`): restoring it discards the earlier, good changes of its
+chain as well. A failed change that reused the archive keeps its own copy in its
+change directory (`checkpointArchive.copiedFrom`, or `copyFailure` if the copy
+failed), so archive retention cannot remove it. To undo a single change of a chain, prepare
 the inverse edit from that change's before-exports. `--change-archive-retention-days`
 prunes the shared archive with the first change that wrote it. After that,
 restoring a later change of the chain refuses with `CheckpointInvalid`.
