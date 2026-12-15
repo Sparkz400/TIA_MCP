@@ -183,4 +183,39 @@ internal static class TemporarySourceTests
         Check.Equal("pending", (string)milestones["milestones"]!.Single(m => (string)m["milestone"]! == "projectChanged")["status"]!);
         return Task.CompletedTask;
     }
+
+    // A block XML import that TIA refused and whose targets re-exported unchanged (VerifyRefusedBlockImport) reads as
+    // checkpointed but not changed, and its stage is not taken for a readback of a change.
+    internal static Task RefusedImportReadsAsNotChanged()
+    {
+        var view = ChangeMilestoneRules.From("not_applied", new JArray("prechange_project_saved", "recovery_archive_created", "baseline_compile_finished",
+            "block_import_refused_targets_unchanged", "change_finished_with_failure"), null);
+        string Status(string name) => (string)view["milestones"]!.Single(m => (string)m["milestone"]! == name)["status"]!;
+        Check.Equal("done", Status("recoveryArchiveCreated"));
+        Check.Equal("notReached", Status("projectChanged"));
+        Check.Equal("notReached", Status("readbackVerified"));
+        Check.Equal("The change failed before the project was changed; prepare a new change.", (string)view["summary"]!);
+        // A failure that may have written keeps counting the archive stage as reached.
+        var unresolved = ChangeMilestoneRules.From("recovery_required", new JArray("prechange_project_saved", "recovery_archive_created", "baseline_compile_finished",
+            "change_finished_with_failure"), null);
+        Check.Equal("done", (string)unresolved["milestones"]!.Single(m => (string)m["milestone"]! == "projectChanged")["status"]!);
+        return Task.CompletedTask;
+    }
+
+    internal static Task RefusedImportRestoreRoutes()
+    {
+        var finished = new JArray("recovery_archive_created", ChangeMilestoneRules.RefusedImportUnchangedStage, "change_finished_with_failure");
+        var stages = new JArray("recovery_archive_created", "change_finished_with_failure");
+        Check.Equal("recheck", ChangeMilestoneRules.RefusedImportRestoreRoute("recovery_required", true, stages));
+        Check.Equal("readback", ChangeMilestoneRules.RefusedImportRestoreRoute("not_applied", true, finished));
+        Check.Equal<string?>(null, ChangeMilestoneRules.RefusedImportRestoreRoute("not_applied", true, stages));
+        Check.Equal<string?>(null, ChangeMilestoneRules.RefusedImportRestoreRoute("recovery_required", false, stages));
+        Check.Equal<string?>(null, ChangeMilestoneRules.RefusedImportRestoreRoute("applied", true, stages));
+        // An attached instance only rechecks or reads back; a worker-owned one may go on to the retrieval after a recheck.
+        Check.Equal(true, ChangeMilestoneRules.AdmitsArchiveRetrieval(null, false));
+        Check.Equal(true, ChangeMilestoneRules.AdmitsArchiveRetrieval("recheck", true));
+        Check.Equal(false, ChangeMilestoneRules.AdmitsArchiveRetrieval("recheck", false));
+        Check.Equal(false, ChangeMilestoneRules.AdmitsArchiveRetrieval("readback", true));
+        return Task.CompletedTask;
+    }
 }

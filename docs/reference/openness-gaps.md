@@ -369,6 +369,10 @@ records; they were not re-run on those days.
   start and substitute value) but no link list, so not even the export names a member's
   data type ([HMI engineering](../guides/hmi-engineering.md#reading-tag-tables-without-a-screen-capture)).
   That the public `Tag` of this fixture shows only `Name` is still to be recorded natively.
+  Write side (2026-12-15, same metadata file): `Siemens.Engineering.Hmi.Tag.TagComposition`
+  has `CreateFrom(MasterCopy)`, `Import(FileInfo, ImportOptions)` and `Find`, but no typed
+  `Create`; this project adds a PLC-linked Classic tag by importing tag-table XML (the generic
+  `IEngineeringObject.Create` of the tag table was not tried natively).
 - **Impact here:** Reading which PLC variable an HMI tag shows needs a native export of
   the whole tag table per call (the export also records its creation time, so it cannot
   serve as a stable fingerprint) and an XML parse.
@@ -377,7 +381,9 @@ records; they were not re-run on those days.
 - **Workaround:** `TagTable.Export` and parsing `Hmi.Tag.Tag` (`AttributeList`, `LinkList`,
   `Hmi.Tag.TagStructureMember` / `Hmi.Tag.TagArrayMember`), as `hmi_inspect` does since
   2026-11-30 and `hmi_classic_tag_tables` does for named tables, without screens, since
-  2026-12-08. Public API, but slower and bound to the export format.
+  2026-12-08. Public API, but slower and bound to the export format. Adding a tag:
+  `hmi_classic_import` operation `classic_tag_add` clones an exported tag of the same PLC
+  type and re-imports the table (since 2026-12-15, no native run yet).
 - **Suggested API:** Read-only `Connection`, `PlcTag`, `DataType`, `AcquisitionCycle`,
   `AcquisitionMode`, `AccessMode` and a `Members` composition on the Classic `Tag`, as the
   Unified `HmiTag` offers.
@@ -745,6 +751,44 @@ records; they were not re-run on those days.
 - **Suggested API:** A `UserDefinedParameterList` composition on `DriveObject` with save/load to a
   `FileInfo`, and a parameter view export (optionally compared with the factory setting or another
   drive) to a `FileInfo` or as values.
+
+### G-020: Tell whether a Classic HMI object changed without exporting it
+
+- **Status:** open
+- **Area:** HMI Classic
+- **Found:** 2026-12-15, TIA Portal V21, `Siemens.Engineering.WinCC`
+- **Missing:** A modification marker for a Classic HMI object. This could be a last-modified time, a
+  revision number or a content checksum on a screen, screen template, pop-up screen or tag table, or
+  on the `HmiTarget`. PLC blocks have `ModifiedDate`, `CodeModifiedDate` and `InterfaceModifiedDate`;
+  the Classic objects have no counterpart.
+- **Editor equivalent:** The editor tracks changes per object: the project tree marks changed objects
+  until the project is compiled or saved, and the HMI compile rebuilds only what changed.
+- **Evidence:** Reflection over the installed `PublicAPI/V21/net48/Siemens.Engineering.WinCC.dll`
+  (2026-12-15) lists these public properties: `Siemens.Engineering.Hmi.Screen.Screen`,
+  `ScreenTemplate` and `ScreenPopup` have `Parent` and `Name` only. `Siemens.Engineering.Hmi.Tag.TagTable`
+  has `Parent`, `Tags`, `IsSystemObject` and `Name`. `Siemens.Engineering.Hmi.HmiTarget` has its
+  compositions plus `Author`, `Name` and `Parent`. The member list of `Siemens.Engineering.WinCC.xml`
+  agrees. `Siemens.Engineering.Step7.xml` documents `PlcBlock.ModifiedDate`, `CodeModifiedDate` and
+  `InterfaceModifiedDate`. Attributes reachable only at run time through `GetAttributeInfos` were not
+  probed natively.
+- **Impact here:** To prove that unrelated content survived a change, the worker has to export every
+  object it compares, before and after the write. On a field HMI with 247 Classic objects one export of
+  all of them took 74–83 s, and a single tag-table import exported them about seven times. The
+  project's save state (`IsModified`, `LastModified`) is the only cheap change signal, and it covers the
+  whole project.
+- **Benefit if added:** Tools that check or review HMI changes could re-export only the objects that
+  changed, as they already can for PLC blocks. Incremental backups, diffs and version control of Classic
+  HMIs could work the same way.
+- **Workaround:** Export every compared object, narrow the compared scope to what a change can write
+  (a tag-table import compares only tag tables, see
+  [HMI engineering](../guides/hmi-engineering.md#classic-tag-table-imports-with-fingerprint-reuse-on)),
+  and reuse a capture while the project's save state is unchanged. Public API only; this costs either
+  time or coverage.
+- **Suggested API:** A read-only `ModifiedDate` (or a revision counter) on the Classic `Screen`,
+  `ScreenTemplate`, `ScreenPopup`, `TagTable` and the other exportable Classic objects, as `PlcBlock`
+  has. Siemens answered G-011 that Openness is extended only for WinCC Unified. The public members in
+  `Siemens.Engineering.WinCCUnified.xml` (V21) name no modification, revision or change marker on any
+  `Siemens.Engineering.HmiUnified` type either, so the request applies to Unified as well.
 
 ## Submissions
 

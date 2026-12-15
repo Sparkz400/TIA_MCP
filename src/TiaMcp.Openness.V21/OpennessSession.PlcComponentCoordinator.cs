@@ -71,6 +71,7 @@ namespace TiaMcp.Openness.V21
                 }
                 if (!_session._changes.TryGetValue(id ?? "", out var graphical) || graphical.Kind != "graphical_typed_edit" || graphical.ProjectPath != _plan.Project.Path.FullName)
                     throw new BridgeException("UnsupportedComponentStep", "Only the exact freshly prepared typed change in this project is eligible.");
+                graphical.NeedsOwnArchive = true;
                 var result = _session.ChangeApply(arguments);
                 result["componentIdempotencyKeyHash"] = ChangeHash(graphical.IdempotencyKey);
                 return result;

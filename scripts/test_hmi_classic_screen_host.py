@@ -49,6 +49,9 @@ def main():
                 refused(dict(xmlArtifact={**reference, 'bytes': size}))
             refused(dict(xml=raw.decode()), 'WorkerNotFound')
             refused(dict(xmlArtifact=reference, additionalScreens=[dict(target={}, xmlArtifact=reference)]), 'WorkerNotFound')
+            # xmlRef takes the same {path, sha256, bytes?} shape, in the payload and in each additional screen.
+            refused(dict(xmlRef={**reference, 'bytes': len(raw)}, additionalScreens=[dict(target={}, xmlRef=reference)]), 'WorkerNotFound')
+            refused(dict(xmlRef=reference, additionalScreens=[dict(target={}, xmlRef={**reference, 'sha256': '0' * 64})]), 'ArtifactChanged')
             for value in (None, 'path', [], {}, dict(path=str(candidate)), dict(sha256=reference['sha256']),
                           dict(path=12, sha256=reference['sha256']), dict(path=str(candidate), sha256=None),
                           dict(path=str(candidate), sha256='z' * 64), {**reference, 'extra': True}):
@@ -67,7 +70,7 @@ def main():
             outside = root / 'outside'
             outside.mkdir()
             (outside / candidate.name).write_bytes(raw)
-            refused(dict(xmlArtifact={**reference, 'path': str(outside / candidate.name)}))
+            refused(dict(xmlArtifact={**reference, 'path': str(outside / candidate.name)}), 'ArtifactPathDenied')
             link = artifacts / 'linked'
             if os.name == 'nt':
                 subprocess.run('cmd.exe /d /v:off /c mklink /J "%TIA_TEST_LINK%" "%TIA_TEST_TARGET%"',

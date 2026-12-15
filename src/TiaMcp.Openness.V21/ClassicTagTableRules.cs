@@ -24,19 +24,26 @@ namespace TiaMcp.Model
         {
             internal IReadOnlyList<string> TableNames;
             internal string TablePrefix;
+            internal bool AllTables;
             internal ISet<string> TagNames;
             internal int MaxBytes = DefaultInlineBytes;
         }
 
         /// <summary>Validated before TIA is touched. Exactly one of tableNames (exact native names, request order, duplicates
-        /// dropped) or tablePrefix; optional tagNames (exact root tag names) and maxBytes for the inline answer.</summary>
+        /// dropped), tablePrefix or allTables:true; optional tagNames (exact root tag names) and maxBytes for the inline answer.</summary>
         internal static Request ReadRequest(JObject args)
         {
             if (args == null) throw Invalid("A request object is required.");
             var request = new Request();
-            bool names = args["tableNames"] != null, prefix = args["tablePrefix"] != null;
-            if (names == prefix) throw Invalid("Select tag tables with tableNames (exact native names) or tablePrefix, not both.");
-            if (names) request.TableNames = Strings(args["tableNames"], "tableNames", MaxTables, MaxTableNameLength).Distinct(StringComparer.Ordinal).ToList();
+            bool names = args["tableNames"] != null, prefix = args["tablePrefix"] != null, all = args["allTables"] != null;
+            if ((names ? 1 : 0) + (prefix ? 1 : 0) + (all ? 1 : 0) != 1)
+                throw Invalid("Select tag tables with exactly one of tableNames (exact native names), tablePrefix or allTables:true.");
+            if (all)
+            {
+                if (args["allTables"].Type != JTokenType.Boolean || !(bool)args["allTables"]) throw Invalid("allTables must be true when given.");
+                request.AllTables = true;
+            }
+            else if (names) request.TableNames = Strings(args["tableNames"], "tableNames", MaxTables, MaxTableNameLength).Distinct(StringComparer.Ordinal).ToList();
             else
             {
                 var value = args["tablePrefix"];
@@ -85,6 +92,11 @@ namespace TiaMcp.Model
                     throw new BridgeException("ObjectNotFound", "Unknown Classic HMI tag table name(s): " + string.Join(", ", unknown)
                         + ". Names are exact and case-sensitive; nothing was exported.", Available(inventory, unknown, null));
             }
+            else if (request.AllTables)
+            {
+                selected.AddRange(Enumerable.Range(0, inventory.Count));
+                if (selected.Count == 0) throw new BridgeException("ObjectNotFound", "This Classic HMI has no tag tables; nothing was exported.", Available(inventory, null, null));
+            }
             else
             {
                 selected.AddRange(Enumerable.Range(0, inventory.Count).Where(i => inventory[i].StartsWith(request.TablePrefix, StringComparison.Ordinal)));
@@ -93,8 +105,13 @@ namespace TiaMcp.Model
                         + "\" (case-sensitive); nothing was exported.", Available(inventory, null, request.TablePrefix));
             }
             if (selected.Count > MaxTables)
+            {
+                // The names are already read, so the refusal lists them: allTables on a large HMI still tells the caller what exists.
+                var details = Available(inventory, null, null);
+                details["selectedTableCount"] = selected.Count; details["maximum"] = MaxTables;
                 throw new BridgeException("TraversalLimit", "The selection names " + selected.Count + " tag tables; read at most " + MaxTables
-                    + " per call. Nothing was exported.", new JObject { ["selectedTableCount"] = selected.Count, ["maximum"] = MaxTables });
+                    + " per call (availableTableNames lists them; select with tableNames or tablePrefix). Nothing was exported.", details);
+            }
             return selected;
         }
 

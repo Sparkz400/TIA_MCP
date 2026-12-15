@@ -170,9 +170,9 @@ public sealed partial class TiaTools
         => Call("tag_table_read", new { tagTableName, tagTablePath, projectName, plcPath, scopePath, artifactDirectory = ExportDirectory }, cancellationToken);
 
     [McpServerTool(Name = "block_interface", ReadOnly = true, Destructive = false, OpenWorld = false)]
-    [Description("Inspect block/DB interface members and declared start values from native XML. These are offline declarations, not runtime values.")]
-    public Task<CallToolResult> BlockInterface(CancellationToken cancellationToken, string? blockName = null, string? blockPath = null, string? projectName = null, string? plcPath = null, int maxItems = 500, string? scopePath = null)
-        => Call("block_interface", new { blockName, blockPath, projectName, plcPath, scopePath, maxItems = Limit(maxItems), artifactDirectory = ExportDirectory }, cancellationToken);
+    [Description("Inspect block/DB interface members and declared start values from native XML. These are offline declarations, not runtime values. memberPath (e.g. Station.Downholder; indices ignored) returns only that member with its subtree and its ancestors; maxItems then bounds those rows.")]
+    public Task<CallToolResult> BlockInterface(CancellationToken cancellationToken, string? blockName = null, string? blockPath = null, string? projectName = null, string? plcPath = null, int maxItems = 500, string? scopePath = null, string? memberPath = null)
+        => Call("block_interface", new { blockName, blockPath, projectName, plcPath, scopePath, memberPath, maxItems = Limit(maxItems), artifactDirectory = ExportDirectory }, cancellationToken);
 
     [McpServerTool(Name = "hardware_inspect", ReadOnly = true, Destructive = false, OpenWorld = false)]
     [Description("Inspect configured hardware attributes, addresses, channels, subnets, I/O-controller/connector associations, port interconnections, MRP instances and GSD identities, with exact owners or explicit unresolved coverage. hardwarePath: an item or device path (all its items). Offline only; no wiring inference, scan or PLC connection. compact=true: identity, I/O ranges and channels only (saves maxItems). topology=true: review the IO system of the IO controller at hardwarePath: IO-device port partners, device-replacement options, and devices the compile would warn need a configured topology.")]
@@ -364,7 +364,7 @@ public sealed partial class TiaTools
         || payload.ValueKind == JsonValueKind.Object && payload.TryGetProperty("safetyAcknowledged", out _);
 
     [McpServerTool(Name = "change_apply", Destructive = true, OpenWorld = false)]
-    [Description("Apply a prepared offline change exactly once with its previewHash and a unique idempotencyKey. checkpointSave explicitly saves current edits before the recovery archive. A failed hmi_classic_screen_edit attempts one verified in-place restore (rolled_back, not_applied or recovery_required). Never retries the candidate, downloads or changes runtime values. After a lost response inspect change_status. Returns a summary unless includeDetails=true. compile.warningsComplete=false: TIA compiles changes only, so 0 warnings is not \"no warnings\"; editor rebuild all lists all (G-012).")]
+    [Description("Apply a prepared offline change exactly once with its previewHash and a unique idempotencyKey. checkpointSave must be true: it saves all unsaved edits before the recovery archive. A failed hmi_classic_screen_edit attempts one verified in-place restore (rolled_back, not_applied or recovery_required). Never retries the candidate, downloads or changes runtime values. After a lost response see change_status. Returns a summary unless includeDetails=true. compile.warningsComplete=false: TIA compiles changes only, so 0 warnings is not \"no warnings\"; editor rebuild all lists all (G-012).")]
     public async Task<CallToolResult> ChangeApply(string changeId, string previewHash, string idempotencyKey, bool checkpointSave, CancellationToken cancellationToken, bool compile = true, bool save = true, bool includeDetails = false,
         [Description(DetailDescription)] string? detail = null)
         => Compacted(await Call("change_apply", new { changeId, previewHash, idempotencyKey, checkpointSave, compile, save }, cancellationToken), Level(detail, includeDetails));
@@ -472,7 +472,7 @@ public sealed partial class TiaTools
     }
 
     [McpServerTool(Name = "change_restore", Destructive = true, OpenWorld = false)]
-    [Description("Recover a change checkpoint into a new project directory in a worker-owned TIA instance. Preserves the current state first; never overwrites the original archive or closes a user-owned TIA instance.")]
+    [Description("Recover a change checkpoint into a new project directory in a worker-owned TIA instance. Preserves the current state first; never overwrites the original archive or closes a user-owned TIA instance. A recovery_required block import that TIA refused is first read back, also in an attached instance: targets equal to their before-exports end it not_applied.")]
     public Task<CallToolResult> ChangeRestore(string changeId, string previewHash, CancellationToken cancellationToken)
         => Call("change_restore", new
         {

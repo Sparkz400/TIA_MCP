@@ -496,6 +496,7 @@ namespace TiaMcp.Openness.V21
                     throw new BridgeException("LanguageConversionNotSupported", "XML update must retain the existing block language: " + target.Name);
             }
             ValidateXmlBlockNumbers(document, plc, change);
+            if (GraphicalFlowOrder.Warning(document) is string flowOrder) ((JArray)preview["warnings"]).Add(flowOrder);
             change.InputPath = Path.Combine(change.Directory, "requested.xml");
             File.WriteAllText(change.InputPath, xml, new UTF8Encoding(true));
             change.InputHash = ChangeFileHash(change.InputPath);
@@ -550,6 +551,7 @@ namespace TiaMcp.Openness.V21
             EngineeringSources.BlockDeclarations(document);
             // As safety_import_xml: an F-block may access F-I/O; the F-compile of every device checks it.
             if (!safety) RejectFIoBlockContent(plc, document.ToString(SaveOptions.DisableFormatting), true);
+            if (GraphicalFlowOrder.Warning(document) is string flowOrder) ((JArray)preview["warnings"]).Add(flowOrder);
             change.InputPath = Path.Combine(change.Directory, "requested.xml");
             File.WriteAllText(change.InputPath, document.ToString(SaveOptions.DisableFormatting), new UTF8Encoding(true));
             change.InputHash = ChangeFileHash(change.InputPath);

@@ -392,9 +392,63 @@ namespace TiaMcp.Openness.V21
             VerifyBlockTargets(change, plc, safety);
             if (safety) EnsureSafetyWritable(plc.Software);
             else RejectFIoBlockContent(plc, File.ReadAllText(change.InputPath), true);
+            change.BlockImportDispatched = true;
             MutationBlockGroup(change, plc).Blocks.Import(new FileInfo(change.InputPath), ImportOptions.Override);
+            change.BlockImportReturned = true;
             VerifyExpectedBlocksExist(change, plc);
             if (safety) change.SafetyAfter = ReadSafety(plc.Software);
+        }
+
+        // A standard block XML import that Blocks.Import itself refused (15 December: "No import will be performed", a LAD part
+        // out of power-flow order) ended recovery_required and blocked every later prepare until a worker restart. Each target
+        // that existed is exported again and must equal its before-export (RequireNativePreservation: provenance, formatting and
+        // ID numbering ignored) in the same block path; each target that did not exist must still be absent. Then nothing of the
+        // change was written, and it ends not_applied. Anything else, including a failed export, leaves recovery_required.
+        // Safety blocks (signatures, login) and batches are not covered.
+        // A native block import that threw before it returned; only such a change is checked by VerifyRefusedBlockImport.
+        private static bool IsRefusedBlockImport(EngineeringChange change) =>
+            change.BlockImportDispatched && !change.BlockImportReturned && change.BatchMembers == null && !IsSafetyBlockChange(change);
+
+        // Also run again by change_restore while the change is recovery_required (ChangeRestore), in a worker-owned or attached
+        // instance: a project TIA still held after the refusal can be read back later without ending the worker.
+        private void VerifyRefusedBlockImport(EngineeringChange change)
+        {
+            if (!IsRefusedBlockImport(change)) return;
+            var rows = new JArray();
+            int attempt = change.Readbacks.Count(row => (row.Value<string>("role") ?? "").StartsWith("refused-import-", StringComparison.Ordinal));
+            try
+            {
+                var plc = SelectPlc(change.Selector);
+                var backedUp = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                int index = 0;
+                foreach (var backup in change.Backups.OfType<JObject>())
+                {
+                    string name = backup.Value<string>("blockName"), before = backup["artifact"]?.Value<string>("path");
+                    if (name == null || before == null || backup["role"] != null) throw new BridgeException("RecoveryRequired", "A target has no XML before-export.");
+                    backedUp.Add(name);
+                    var block = FindBlockByName(plc, name, true, change);
+                    if (block.Path != backup.Value<string>("blockPath")) throw new BridgeException("RecoveryRequired", "The target " + name + " is at another path than before the import.");
+                    if (ChangeFileHash(before) != backup["artifact"].Value<string>("sha256")) throw new BridgeException("RecoveryRequired", "The before-export of " + name + " changed.");
+                    string after = Path.Combine(change.Directory, "after-refused-import-" + (attempt == 0 ? "" : attempt + "-") + index++ + ".xml");
+                    block.Item.Export(new FileInfo(after), ExportOptions.WithDefaults, DocumentInfoOptions.None);
+                    EngineeringSources.RequireNativePreservation(EngineeringSources.ReadXml(File.ReadAllText(before)), EngineeringSources.ReadXml(File.ReadAllText(after)));
+                    rows.Add(new JObject { ["block"] = name, ["before"] = ChangeArtifact(before), ["after"] = ChangeArtifact(after), ["equal"] = true });
+                }
+                foreach (var name in change.BlockNames.Where(name => !backedUp.Contains(name)))
+                {
+                    if (FindBlockByName(plc, name, false, change, false) != null) throw new BridgeException("RecoveryRequired", "The new block " + name + " exists after the refused import.");
+                    rows.Add(new JObject { ["block"] = name, ["absent"] = true });
+                }
+            }
+            catch (Exception error) when (!(error is OutOfMemoryException))
+            {
+                change.Readbacks.Add(new JObject { ["role"] = "refused-import-unverified", ["blocks"] = rows, ["chain"] = NativeFailureText.Chain(error) });
+                return;
+            }
+            change.Readbacks.Add(new JObject { ["role"] = "refused-import-unchanged", ["blocks"] = rows,
+                ["note"] = "TIA refused the import. Every existing target equals its before-export and every new target is absent, so nothing of this change was written. The checkpoint save ran, and the baseline compile unless it was reused; their results may be unsaved." });
+            change.Stages.Add(ChangeMilestoneRules.RefusedImportUnchangedStage);
+            change.State = "not_applied";
         }
 
         // Content readback of block_import_xml after compile (an imported block is exported reliably only once it is consistent):
@@ -402,28 +456,31 @@ namespace TiaMcp.Openness.V21
         // Equal blocks record block_import_content_verified (readbackVerified done). A difference, or an export TIA refuses, is
         // recorded in the readback row; the milestone then reports differs or exportFailed with the block and the first difference
         // (ChangeMilestoneRules). It never fails a change that TIA imported and compiled.
+        // A batch compares every item's blocks with that item's own requested XML, in one readback row; each block row names its item.
         private void ReadBackImportedBlocks(EngineeringChange change)
         {
             var plc = SelectPlc(change.Selector);
-            var supplied = EngineeringSources.ReadXml(File.ReadAllText(change.InputPath)).Root.Elements()
-                .Where(e => e.Name.LocalName.StartsWith("SW.Blocks.", StringComparison.Ordinal)).ToList();
+            var supplied = (change.BatchMembers ?? new List<EngineeringChange> { change }).SelectMany(member => EngineeringSources.ReadXml(File.ReadAllText(member.InputPath)).Root.Elements()
+                .Where(e => e.Name.LocalName.StartsWith("SW.Blocks.", StringComparison.Ordinal)).Select(element => (Member: member, Element: element))).ToList();
             var rows = new JArray();
             bool equal = supplied.Count > 0;
             for (int index = 0; index < supplied.Count; index++)
             {
-                string name = supplied[index].Element("AttributeList")?.Element("Name")?.Value;
+                var (member, element) = supplied[index];
+                string name = element.Element("AttributeList")?.Element("Name")?.Value;
                 var row = new JObject { ["block"] = name };
+                if (member.BatchIndex is int item) row["index"] = item;
                 try
                 {
-                    string readback = Path.Combine(change.Directory, "after-import-" + index + ".xml");
-                    FindBlockByName(plc, name, true, change).Item.Export(new FileInfo(readback), ExportOptions.WithDefaults, DocumentInfoOptions.None);
+                    string readback = Path.Combine(member.Directory, "after-import-" + index + ".xml");
+                    FindBlockByName(plc, name, true, member).Item.Export(new FileInfo(readback), ExportOptions.WithDefaults, DocumentInfoOptions.None);
                     row["artifact"] = ChangeArtifact(readback);
                     var exported = EngineeringSources.ReadXml(File.ReadAllText(readback)).Root.Elements()
                         .FirstOrDefault(e => e.Name.LocalName.StartsWith("SW.Blocks.", StringComparison.Ordinal));
-                    string difference = exported == null ? "The export holds no block." : EngineeringSources.ImportedBlockDifference(supplied[index], exported);
+                    string difference = exported == null ? "The export holds no block." : EngineeringSources.ImportedBlockDifference(element, exported);
                     row["equal"] = difference == null;
                     if (difference != null) row["firstDifference"] = difference;
-                    var notKept = exported == null ? Array.Empty<string>() : EngineeringSources.InformativeCommentsNotKept(supplied[index], exported);
+                    var notKept = exported == null ? Array.Empty<string>() : EngineeringSources.InformativeCommentsNotKept(element, exported);
                     if (notKept.Length > 0) row["informativeCommentsNotKept"] = new JArray(notKept);
                 }
                 catch (Exception error) when (error is EngineeringException || error is IOException || error is System.Xml.XmlException || error is BridgeException)

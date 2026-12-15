@@ -363,10 +363,11 @@ def main():
     parser.add_argument('--users', type=int, default=300)
     parser.add_argument('--host', type=Path, default=ROOT / 'src/TiaMcp.Host/bin/Debug/net10.0-windows/TiaMcp.Host.exe')
     parser.add_argument('--worker', type=Path, default=ROOT / 'src/TiaMcp.Openness.V21/bin/Debug/net48/TiaMcp.Openness.V21.exe')
+    parser.add_argument('--host-option', action='append', default=[], help='Extra Host option, e.g. --enable-xref-reference-filter (repeatable).')
     args = parser.parse_args()
     root = args.artifacts.resolve()
     root.mkdir(parents=True, exist_ok=False)
-    client = Client(args.host.resolve(), 900, ['--worker', str(args.worker.resolve()), '--artifacts', str(root)])
+    client = Client(args.host.resolve(), 900, ['--worker', str(args.worker.resolve()), '--artifacts', str(root), *args.host_option])
     report = {'phase': args.phase, 'completed': False, 'binaries': {'host': str(args.host.resolve()), 'worker': str(args.worker.resolve())},
               'steps': [], 'toolCalls': client.tool_calls}
 

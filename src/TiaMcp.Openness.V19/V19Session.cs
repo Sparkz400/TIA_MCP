@@ -332,7 +332,7 @@ namespace TiaMcp.Openness.V19
         private JObject BlockRead(JObject args)
         {
             if (args.Value<string>("format") != null) throw new BridgeException("UnsupportedOnTiaVersion", "The V19 adapter exports native XML only; simaticSd and generatedSource formats are V21-only.");
-            RefuseV21Options(args, "render", "culture");
+            RefuseV21Options(args, "render", "culture", "blockPaths");
             var plc = SelectInspectionPlc(args, "blockPath");
             string path = args.Value<string>("blockPath");
             string name = args.Value<string>("blockName");

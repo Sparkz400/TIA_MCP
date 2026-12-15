@@ -549,6 +549,29 @@
    ],
    "additionalProperties": true
   },
+  "common.xmlArtifactRef": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "path",
+    "sha256"
+   ],
+   "properties": {
+    "path": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 4096
+    },
+    "sha256": {
+     "type": "string",
+     "pattern": "^[A-Fa-f0-9]{64}$"
+    },
+    "bytes": {
+     "type": "integer",
+     "minimum": 0
+    }
+   }
+  },
   "common.sourcePatch": {
    "type": "object",
    "description": "Line edits on the block's generated source. The worker generates the source again at preparation; another SHA-256 refuses with SourcePatchBaseMismatch, another current text of an edited line with SourcePatchLineMismatch.",
@@ -923,100 +946,229 @@
    ]
   },
   "block_import_xml": {
-   "type": "object",
-   "properties": {
-    "xml": {
-     "type": "string",
-     "maxLength": 2097152
-    },
-    "xmlRef": {
-     "type": "string",
-     "minLength": 1,
-     "maxLength": 512,
-     "description": "Committed upload or artifact reference instead of inline xml."
-    },
-    "expectedBlockNames": {
-     "type": "array",
-     "minItems": 1,
-     "maxItems": 100,
-     "uniqueItems": true,
-     "items": {
-      "type": "string",
-      "minLength": 1
-     }
-    },
-    "scopePath": {
-     "type": "string",
-     "minLength": 1,
-     "maxLength": 4096
-    },
-    "groupPath": {
-     "type": "string",
-     "minLength": 1,
-     "maxLength": 2048
-    },
-    "namespace": {
-     "type": "string",
-     "maxLength": 256
-    },
-    "blockPath": {
-     "type": "string",
-     "minLength": 1,
-     "maxLength": 4096
-    },
-    "safetyAcknowledged": {
-     "const": true,
-     "description": "Selects an F-block target (F-LAD/F-FBD; F-DB for block_import_xml and block_delete). Needs a Host started with --enable-safety-changes. Refused beside or inside items."
-    },
-    "safetyCredential": {
-     "$ref": "#/$defs/common.credential",
-     "description": "Reference to the safety program password (purpose safetyProgram), only when the safety program is password protected and TIA is not logged on. Requires safetyAcknowledged."
-    },
-    "vaultName": {
-     "$ref": "#/$defs/common.vaultName"
-    }
-   },
-   "required": [
-    "expectedBlockNames"
-   ],
-   "additionalProperties": true,
+   "description": "One XML document, or a batch: items (1..100 documents of one software scope; each item is imported into its own block group, so blocks of different groups go in one change; no block in two items; no safetyAcknowledged) plus optional scopePath. One item replaces whole blocks, so it carries any number of changed networks per block.",
    "oneOf": [
     {
+     "type": "object",
+     "properties": {
+      "xml": {
+       "type": "string",
+       "maxLength": 2097152
+      },
+      "xmlRef": {
+       "description": "Instead of inline xml: a committed upload ref (upload:<id>) or a path below the Host artifact directory, or {path, sha256, bytes?} as artifact results report it (refused unless the file still has that hash).",
+       "oneOf": [
+        {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 512
+        },
+        {
+         "$ref": "#/$defs/common.xmlArtifactRef"
+        }
+       ]
+      },
+      "expectedBlockNames": {
+       "type": "array",
+       "minItems": 1,
+       "maxItems": 100,
+       "uniqueItems": true,
+       "items": {
+        "type": "string",
+        "minLength": 1
+       }
+      },
+      "scopePath": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 4096
+      },
+      "groupPath": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 2048
+      },
+      "namespace": {
+       "type": "string",
+       "maxLength": 256
+      },
+      "blockPath": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 4096
+      },
+      "safetyAcknowledged": {
+       "const": true,
+       "description": "Selects an F-block target (F-LAD/F-FBD; F-DB for block_import_xml and block_delete). Needs a Host started with --enable-safety-changes. Refused beside or inside items."
+      },
+      "safetyCredential": {
+       "$ref": "#/$defs/common.credential",
+       "description": "Reference to the safety program password (purpose safetyProgram), only when the safety program is password protected and TIA is not logged on. Requires safetyAcknowledged."
+      },
+      "vaultName": {
+       "$ref": "#/$defs/common.vaultName"
+      }
+     },
      "required": [
-      "xml"
-     ]
-    },
-    {
-     "required": [
-      "xmlRef"
-     ]
-    }
-   ],
-   "not": {
-    "anyOf": [
-     {
-      "required": [
-       "sourceRef"
+      "expectedBlockNames"
+     ],
+     "additionalProperties": true,
+     "oneOf": [
+      {
+       "required": [
+        "xml"
+       ]
+      },
+      {
+       "required": [
+        "xmlRef"
+       ]
+      }
+     ],
+     "not": {
+      "anyOf": [
+       {
+        "required": [
+         "sourceRef"
+        ]
+       },
+       {
+        "required": [
+         "xmlRef",
+         "inputReference"
+        ]
+       },
+       {
+        "required": [
+         "items"
+        ]
+       }
       ]
      },
-     {
-      "required": [
-       "xmlRef",
-       "inputReference"
-      ]
-     },
-     {
-      "required": [
-       "items"
+     "dependentRequired": {
+      "safetyCredential": [
+       "safetyAcknowledged"
       ]
      }
-    ]
-   },
-   "dependentRequired": {
-    "safetyCredential": [
-     "safetyAcknowledged"
-    ]
-   }
+    },
+    {
+     "type": "object",
+     "properties": {
+      "items": {
+       "type": "array",
+       "minItems": 1,
+       "maxItems": 100,
+       "items": {
+        "type": "object",
+        "properties": {
+         "xml": {
+          "type": "string",
+          "maxLength": 2097152
+         },
+         "xmlRef": {
+          "description": "Instead of inline xml: a committed upload ref (upload:<id>) or a path below the Host artifact directory, or {path, sha256, bytes?} as artifact results report it (refused unless the file still has that hash).",
+          "oneOf": [
+           {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+           },
+           {
+            "$ref": "#/$defs/common.xmlArtifactRef"
+           }
+          ]
+         },
+         "expectedBlockNames": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 100,
+          "uniqueItems": true,
+          "items": {
+           "type": "string",
+           "minLength": 1
+          }
+         },
+         "scopePath": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+         },
+         "groupPath": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048
+         },
+         "namespace": {
+          "type": "string",
+          "maxLength": 256
+         },
+         "blockPath": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+         },
+         "vaultName": {
+          "$ref": "#/$defs/common.vaultName"
+         },
+         "items": false
+        },
+        "required": [
+         "expectedBlockNames"
+        ],
+        "additionalProperties": true,
+        "oneOf": [
+         {
+          "required": [
+           "xml"
+          ]
+         },
+         {
+          "required": [
+           "xmlRef"
+          ]
+         }
+        ],
+        "not": {
+         "anyOf": [
+          {
+           "required": [
+            "sourceRef"
+           ]
+          },
+          {
+           "required": [
+            "xmlRef",
+            "inputReference"
+           ]
+          },
+          {
+           "required": [
+            "safetyAcknowledged"
+           ]
+          },
+          {
+           "required": [
+            "safetyCredential"
+           ]
+          }
+         ]
+        }
+       }
+      },
+      "scopePath": {
+       "type": [
+        "string",
+        "null"
+       ],
+       "maxLength": 4096
+      }
+     },
+     "required": [
+      "items"
+     ],
+     "additionalProperties": false
+    }
+   ]
   },
   "block_number_set": {
    "oneOf": [

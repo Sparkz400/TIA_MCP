@@ -62,6 +62,41 @@ namespace TiaMcp.Openness.V21
             return null;
         }
 
+        // block_read also takes blockPath and blockPaths relative to the selected PLC (or scopePath), as project_inventory's group
+        // paths read below it: "groups/04_Stations/groups/X/fc1" or "blocks/groups/...". The PLC is selected only for a relative path.
+        private JObject AbsoluteBlockPaths(JObject args)
+        {
+            bool Relative(JToken token) => token?.Type == JTokenType.String && !string.IsNullOrWhiteSpace((string)token) && !((string)token).StartsWith("/", StringComparison.Ordinal);
+            var paths = args["blockPaths"] as JArray;
+            if (!Relative(args["blockPath"]) && !(paths?.Any(Relative) ?? false)) return args;
+            var result = (JObject)args.DeepClone();
+            // A PLC named by plcPath, scopePath or an absolute path of the batch; otherwise the project's only PLC (or AmbiguousTarget).
+            if (string.IsNullOrWhiteSpace(result.Value<string>("plcPath")))
+                result["plcPath"] = ObjectIdentity.PlcPath(args.Value<string>("scopePath")) ?? paths?.Select(token => ObjectIdentity.PlcPath(token.Type == JTokenType.String ? (string)token : null)).FirstOrDefault(plc => plc != null);
+            var plc = SelectPlc(result);
+            result["plcPath"] = plc.Path;
+            string root = string.IsNullOrWhiteSpace(args.Value<string>("scopePath")) ? plc.Path : args.Value<string>("scopePath");
+            if (Relative(args["blockPath"])) result["blockPath"] = ObjectIdentity.Absolute(root, "blocks", args.Value<string>("blockPath"));
+            if (paths != null) result["blockPaths"] = new JArray(paths.Select(token => Relative(token) ? ObjectIdentity.Absolute(root, "blocks", (string)token) : token));
+            return result;
+        }
+
+        // A blockPath that names no block: the refusal names the absolute form and the blocks of the same name, so the next call can use one.
+        private BridgeException BlockPathNotFound(JObject args, string code)
+        {
+            string path = args.Value<string>("blockPath");
+            string name = Uri.UnescapeDataString(path.Substring(path.LastIndexOf('/') + 1));
+            string plcPath = ObjectIdentity.PlcPath(path) ?? args.Value<string>("plcPath");
+            var closest = new JArray();
+            try { closest.Add(ResolveObjectTarget(new JObject { ["projectName"] = args["projectName"], ["plcPath"] = plcPath, ["kind"] = "block", ["name"] = name }).Identity["objectPath"]); }
+            catch (BridgeException error) when (error.Details?["candidates"] is JArray candidates) { foreach (var candidate in candidates.Take(5)) closest.Add(candidate["objectPath"]); }
+            catch (BridgeException) { /* No block of that name, or no PLC to search: the refusal says so. */ }
+            return new BridgeException(code, "No block has blockPath " + path + ". blockPath is the absolute objectPath that project_inventory lists (" + (plcPath ?? "<plcPath>") +
+                "/blocks/groups/<group>/<block>) or a path relative to the selected PLC (groups/<group>/<block>); blockName finds a block by name. " +
+                (closest.Count > 0 ? "Blocks named " + name + ": " + string.Join(", ", closest.Select(token => (string)token)) + "." : "No block is named " + name + "."),
+                new JObject { ["blockPath"] = path, ["closestMatches"] = closest });
+        }
+
         // block_read with blockPaths: the exports of several exact blocks of one PLC in one call. The project and PLC are selected once and
         // each block is found by its path; a block that cannot be exported is an entry with its error, not a failure of the call. Entries
         // are compact: the files, their size and the network count, never the XML or the rendered text.

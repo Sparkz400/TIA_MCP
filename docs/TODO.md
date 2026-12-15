@@ -766,6 +766,53 @@ their own Host through `Start-TiaMcp.ps1 -EnableFingerprintReuse`; the default s
   phase less; `--change-archive-retention-days` deletes only an old applied archive and writes the receipt.
 - [ ] **Measure the saving:** compare `phaseTimings` of the next field changes with reuse on against those above.
 
+## Cross-reference read speed (15 December)
+
+`xref_query` with `memberPath` reads each source's name once, and with `--enable-xref-reference-filter` asks TIA only for
+referenced sources (`ObjectsWithReferences`), repeating the walk with `AllObjects` when no source names the member. On the
+owned fixture every result was identical and the queries took about half the time
+([timing note](verification/xref-speed-20261215.md)). `symbol_trace`/`change_impact` now report `timings`.
+
+- [ ] **Turn the filter on by default?** It was compared on one owned fixture, up to `maxItems` 400. Before it becomes the
+  default, compare a field-sized DB with nested UDT members and `maxItems` 2000 (the 742-source query), filter on and off,
+  on a copy, and check that the locations stay identical.
+- [ ] **Faster `symbol_trace`:** about three quarters of its time is the source walk's text-property reads, not the
+  `Parent` climb or TIA's query ([where it goes](verification/xref-speed-20261215.md#where-symbol_trace-spends-its-time)).
+  Read each property once and only where the result uses it, then time one `change_impact` on the field project.
+- [ ] **Cross-reference cache:** proposed, not built ([design](verification/xref-speed-20261215.md#proposed-not-built-a-cross-reference-cache));
+  first check natively whether an unsaved editor edit and a compile move `IsModified`/`LastModified`.
+
+## Change speed on a large project (15 December)
+
+Seven PLC changes and one Classic screen change took 57 minutes, mostly fixed cost per change
+([timing note](verification/change-speed-20261215.md)). Done the same day, offline tests only: the kept
+fingerprint read serves another target set when it holds no inconsistent block; a `source_upsert` batch skips
+its apply preflight in the saved state of preparation; a block XML import that TIA refuses ends `not_applied`
+once every target re-exports unchanged; a power-flow order warning at prepare; `hmi_classic_tag_tables` keeps
+the kept screen capture; a PLC block change reuses the previous clean compile as its baseline; `change_restore`
+re-checks a refused import in an attached instance.
+
+- [ ] **Native check on an owned fixture (reuse on):** two `block_import_xml` changes on different blocks, the
+  second prepare reused (`fullReadReasons` empty for it); a `source_upsert` batch with `batch_items_preflight_skipped`,
+  or `ranBecause` naming why not (does the baseline compile leave `IsModified` false?); a LAD import TIA refuses
+  ending `not_applied` with `block_import_refused_targets_unchanged`, then a new prepare on the project accepted; two
+  block changes in a row, the second with `baseline_compile_reused`, and the same verdict as a fresh baseline would give;
+  `change_restore` on a refused import left `recovery_required` in an attached instance, ending `not_applied`.
+- [ ] **Native probe of TIA's power-flow order rule:** one refused document and one accepted document with parts
+  after their feeders cannot tell what V21's import checks. Probe on an owned scratch project: a part on
+  a branch after later branches, a part feeding a box EN, Accesses after Parts. Turn the warning into a refusal only
+  for what TIA refuses.
+- [ ] **Maintainer decision:** checkpoint archive per change or per work session, or with
+  `DiscardRestorableDataAndCompressed` ([options](verification/change-speed-20261215.md#5-checkpoint-cost-not-changed-here));
+  skipping the pre-import screen capture after a real baseline compile (11 of 11 field captures were unchanged).
+- [ ] **Native check of the second pass ([note](verification/change-speed-20261215b.md)) on an owned fixture:**
+  a `block_read` between two `block_import_xml` changes, the second prepare reused; `incrementalAfterFingerprint`
+  with `reusedNativeResults` > 0 and the same after-fingerprint a full read gives; two screen edits in a row, the
+  second with `checkpointArchive.reused` and `hmiRecoveryReference`; a screen edit whose `manifest.assembled`
+  exports only the edited screens and those naming them, with the same `contentHash` a full capture gives.
+- [ ] **Faster batch preparation:** a six-item `source_upsert` batch took 148 s to prepare with every shared-lookup
+  counter at 0; find why the items do not share one project walk.
+
 ## Drive parameter batches (9 December)
 
 Setting p1520/p1521 on five S210 drives (third-generation Startdrive, TIA V21) took five `drive_parameter_set`
@@ -841,6 +888,18 @@ owned RT Advanced fixture is in the [verification record](verification/classic-s
 - [ ] **Qualify `classic_tag_table_create` further:** the `ci-*` interruption scenarios on `classic-rt-advanced`, and
   the route and interruption runs on `classic-comfort` and `classic-basic` (today admitted there only on a
   qualification Host).
+- [ ] **Run `classic_tag_add` and the tag-table recovery natively** on the owned station fixture
+  (`scripts/native/HmiSeeder` `station-fixture`, RT Advanced), on a retrieved copy in a worker-owned TIA and once attached:
+  1. Add `StationB_DB.HMI` to `Station_A` (reference tag `StationA_DB.HMI`): applies, the readback passes with V21's empty
+     `TagValue`, compile 0 errors.
+  2. Refusals before any import: a taken name, an unknown connection, a member made not accessible from HMI in
+     `StationValues`, a data type without a reference tag.
+  3. A `classic_xml_import` of the table with `Length` 84 for a `StationValues` tag refuses with `HmiTagLengthUnproven`;
+     the same tag without `Length` applies.
+  4. A forced failure after the import (for example a compile error) ends `rolled_back` with the table equal to its
+     before export; `change_restore` on a `recovery_required` change in an attached TIA ends `not_applied` or `applied`.
+  Until then `classic_tag_add` is admitted on `classic-rt-advanced` because it writes through the qualified
+  `classic_xml_import` route of a table.
 - [ ] **LED cells natively:** the owned fixture has no faceplate type, so `led` cells (a faceplate instance with one
   text property) are covered by offline tests only; check them on a fixture with an owned faceplate type.
 - [ ] **Indicator font:** an indicator keeps its prototype's font; taking the label prototype's font, as the field

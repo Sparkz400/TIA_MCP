@@ -62,7 +62,11 @@ namespace TiaMcp.Openness.V21
                     arguments?["operation"]?.Type == JTokenType.String ? arguments.Value<string>("operation") : null,
                     (arguments?["arguments"] as JObject)?["changeId"]?.Type == JTokenType.String ? arguments["arguments"].Value<string>("changeId") : null,
                     _sharedMutationOperation, _sharedMutationArguments?["changeId"]?.Type == JTokenType.String ? _sharedMutationArguments.Value<string>("changeId") : null))
-                _projectContent.Clear();
+            {
+                // With reuse on, a pure read keeps the content; the saved-state marker still guards it (FingerprintContentRules.KeepsAcrossRead).
+                if (!FingerprintReuse || !FingerprintContentRules.KeepsAcrossRead(operation)) _projectContent.Clear();
+                _projectContentDrops++;
+            }
             // A kept screen capture survives only the reads of the capture workflow (ClassicScreenReuseRules.KeepsCapture).
             if (!TiaMcp.Model.ClassicScreenReuseRules.KeepsCapture(operation)) _classicScreenCapture = null;
             try { return Dispatch(operation, arguments); }
@@ -546,10 +550,16 @@ namespace TiaMcp.Openness.V21
             string render = args.Value<string>("render");
             if (render != null && render != "text") throw new BridgeException("InvalidRequest", "render accepts only text.");
             if (render != null && args.Value<string>("format") != null) throw new BridgeException("InvalidRequest", "render=text reads the native XML export; it cannot be combined with format.");
+            args = AbsoluteBlockPaths(args);
             if (args["blockPaths"] != null) return BlockReadBatch(args, render);
-            if (args.Value<string>("format") != null) return FormatRead(args, "block", "blockPath", "blockName");
-            // includeXml=false: the caller reads the artifact itself, so the export is not sent over the pipe a second time.
-            return ExportBlock(SelectBlock(args), render, args.Value<string>("culture"), args.Value<bool?>("includeXml") ?? true, ArtifactDirectory(args));
+            try
+            {
+                if (args.Value<string>("format") != null) return FormatRead(args, "block", "blockPath", "blockName");
+                // includeXml=false: the caller reads the artifact itself, so the export is not sent over the pipe a second time.
+                return ExportBlock(SelectBlock(args), render, args.Value<string>("culture"), args.Value<bool?>("includeXml") ?? true, ArtifactDirectory(args));
+            }
+            catch (BridgeException error) when ((error.Code == "ObjectNotFound" || error.Code == "BlockNotFound") && !string.IsNullOrWhiteSpace(args.Value<string>("blockPath")))
+            { throw BlockPathNotFound(args, error.Code); }
         }
 
         private JObject ExportBlock(BlockSelection selected, string render, string culture, bool includeXml, string directory)
@@ -628,17 +638,31 @@ namespace TiaMcp.Openness.V21
             int max = Limit(args, 500);
             var budget = new ScanBudget(max);
             var rows = new JArray();
-            var native = service.GetCrossReferences(CrossReferenceFilter.AllObjects);
             string memberPath = args.Value<string>("memberPath");
+            bool referencedOnly = CrossReferenceMemberFilter.ReferencedSourcesOnly(XrefReferenceFilter, memberPath != null);
+            var native = service.GetCrossReferences(referencedOnly ? CrossReferenceFilter.ObjectsWithReferences : CrossReferenceFilter.AllObjects);
             var result = Envelope();
             if (memberPath != null)
             {
                 // Only matching locations take result budget; the walk itself has a separate, larger bound.
                 var filter = new CrossReferenceMemberFilter(memberPath);
-                var walk = new ScanBudget(MemberWalkLimit);
-                var counts = new JObject { ["exact"] = 0, ["indirect"] = 0, ["wholeArray"] = 0, ["container"] = 0 };
-                var coverage = new MemberWalkCoverage();
-                AddMemberSources(native.Sources, null, filter, rows, budget, walk, counts, coverage, 0, blockTarget);
+                ScanBudget walk;
+                JObject counts;
+                MemberWalkCoverage coverage;
+                string nativeFilter = referencedOnly ? "ObjectsWithReferences" : "AllObjects";
+                while (true)
+                {
+                    walk = new ScanBudget(MemberWalkLimit);
+                    counts = new JObject { ["exact"] = 0, ["indirect"] = 0, ["wholeArray"] = 0, ["container"] = 0 };
+                    coverage = new MemberWalkCoverage();
+                    AddMemberSources(native.Sources, null, filter, rows, budget, walk, counts, coverage, 0, blockTarget);
+                    if (!CrossReferenceMemberFilter.RepeatWithAllObjects(referencedOnly, coverage.MemberSources, budget.Truncated || walk.Truncated)) break;
+                    referencedOnly = false;
+                    nativeFilter = "AllObjects, after ObjectsWithReferences returned no source of the member";
+                    rows.Clear();
+                    budget = new ScanBudget(max);
+                    native = service.GetCrossReferences(CrossReferenceFilter.AllObjects);
+                }
                 result["memberPath"] = filter.MemberPath;
                 result["matchCounts"] = counts;
                 result["memberCoverage"] = "Locations are matched by TIA's referenced-as text, or when that is empty by the symbolic text of the native source (\"DB\".Bit[45]); bare source names are joined to their parent's. exact: the member, or a constant index inside the range. indirect: a variable or expression index that may hit the range. wholeArray: the array is used without an index (e.g. passed as a parameter). container: a containing structure is used as a whole. Only exact proves a use; absence of rows proves no use only when completeness.complete is true.";
@@ -648,7 +672,7 @@ namespace TiaMcp.Openness.V21
                     : coverage.MemberSources == 0 ? "memberNotSeen" : null;
                 result["completeness"] = new JObject { ["complete"] = reason == null, ["truncated"] = budget.Truncated, ["walkTruncated"] = walk.Truncated,
                     ["maxItems"] = max, ["visitedItems"] = walk.Used, ["walkLimit"] = MemberWalkLimit,
-                    ["memberSources"] = coverage.MemberSources, ["unparsedTexts"] = coverage.UnparsedTexts, ["incompleteReason"] = reason,
+                    ["memberSources"] = coverage.MemberSources, ["unparsedTexts"] = coverage.UnparsedTexts, ["nativeFilter"] = nativeFilter, ["incompleteReason"] = reason,
                     ["incompleteMeaning"] = reason == "memberNotSeen" ? "No native source names the member path. Check its spelling against block_interface; an absent member and a source shape this filter does not read look the same, so the empty result proves nothing."
                         : reason == "unparsedNativeText" ? "A native source name or referenced-as text that contains a requested member name is not a member path this filter can read; its locations may be missing."
                         : reason == "truncated" ? "The walk or the result stopped at a bound; narrow memberPath or raise maxItems." : null,
@@ -681,13 +705,15 @@ namespace TiaMcp.Openness.V21
             foreach (var source in sources)
             {
                 if (!walk.Take() || budget.Truncated) return;
+                // Each native property is read once per object: every read is a call into TIA.
+                string sourceName = source.Name;
                 // The queried object is the root; V21 names its member sources with their full symbolic text ("DB".Bit[45]).
-                string sourceText = CrossReferenceMemberFilter.SourceText(parentText, source.Name, out bool parsed);
-                if (!parsed && filter.MayConcern(source.Name)) coverage.UnparsedTexts++;
+                string sourceText = CrossReferenceMemberFilter.SourceText(parentText, sourceName, out bool parsed);
+                if (!parsed && filter.MayConcern(sourceName)) coverage.UnparsedTexts++;
                 if (filter.Addresses(sourceText)) coverage.MemberSources++;
                 // A use of the queried block itself as a whole (e.g. the DB passed as a parameter) may reach any member. The block
                 // source carries its bare name; a member source listed at the top would carry quotes or an index.
-                bool whole = blockTarget && depth == 0 && (source.Name ?? "").IndexOfAny(new[] { '"', '[' }) < 0;
+                bool whole = blockTarget && depth == 0 && (sourceName ?? "").IndexOfAny(new[] { '"', '[' }) < 0;
                 JArray references = null;
                 foreach (var reference in source.References)
                 {
@@ -709,7 +735,7 @@ namespace TiaMcp.Openness.V21
                             if (references == null)
                             {
                                 references = new JArray();
-                                rows.Add(new JObject { ["source"] = new JObject { ["name"] = source.Name, ["path"] = source.Path, ["memberChain"] = sourceText,
+                                rows.Add(new JObject { ["source"] = new JObject { ["name"] = sourceName, ["path"] = source.Path, ["memberChain"] = sourceText,
                                     ["address"] = source.Address, ["typeName"] = source.TypeName }, ["references"] = references });
                             }
                             locations = new JArray();
@@ -718,7 +744,7 @@ namespace TiaMcp.Openness.V21
                         }
                         locations.Add(new JObject { ["memberMatch"] = kind, ["access"] = location.Access.ToString(), ["address"] = location.Address,
                             ["name"] = location.Name, ["referenceLocation"] = location.ReferenceLocation, ["referenceType"] = location.ReferenceType.ToString(),
-                            ["referencedAsName"] = location.ReferencedAsName, ["typeName"] = location.TypeName });
+                            ["referencedAsName"] = referencedAs, ["typeName"] = location.TypeName });
                     }
                 }
                 AddMemberSources(source.Children, sourceText, filter, rows, budget, walk, counts, coverage, depth + 1, blockTarget);
