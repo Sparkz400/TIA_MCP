@@ -662,11 +662,12 @@ A patch covers standard SCL and STL code blocks; send a DB's whole source. TIA s
 `block_import_xml` takes `items` like `source_upsert`: `{"scopePath": ..., "items": [<xml payload>, ...]}`, 1 to 100 items, each an ordinary `block_import_xml` payload (`xml` or `xmlRef`, `expectedBlockNames`, optional `groupPath` or `blockPath`, `namespace`). All items run under one fingerprint check, one checkpoint archive, one compile pair, one [content readback](#block-import-content-readback) and one save, and `change_restore` rolls the whole change back.
 
 - **Whole blocks, so any number of networks.** An item replaces the blocks it declares with the supplied SimaticML. Edit every changed network of a block in its `block_read` export and import it once; there is no limit of one network per change. The graphical kinds still batch one item per block, because two edits of one block would have to be applied to one export in order.
-- **One group per item.** One document is imported into one block group, as before. Put the blocks of each group into their own item; items may sit in different groups of one software scope. Items in different scopes refuse with `ScopeMismatch`.
+- **One group per item.** One document is imported into one block group, as before. Put the blocks of each group into their own item; items may sit in different groups of one software scope. An item that only updates existing blocks finds their group itself: leave out `groupPath`. Items in different scopes refuse with `ScopeMismatch`.
 - **No block twice, no number twice.** Two items may not declare the same block, nor the same explicit `Number` for blocks of one kind (`BlockNumberCollision`). Each item is checked against the unchanged project with every single-change check, and checked again before the first write; a refused item refuses the whole change before anything is written.
 - **Standard blocks only.** `safetyAcknowledged` is refused beside or inside `items`, and an item with F-blocks refuses with `SafetyBoundary`: F-blocks stay changes of their own.
 - **Order matters.** Items are imported in their order before the one compile. Put a block that a later item calls or instantiates in an earlier item.
-- **Evidence covers every item.** The preview lists each item with its effects and its XML by length and SHA-256. The `block-import-content` readback holds one row per block, with the item's `index`, compared with that item's own XML.
+- **A refused item leaves the earlier ones written.** If TIA refuses the import of item n at apply, items 0..n-1 are already imported; the change ends `recovery_required`, its message names the item and how many were written, and `change_restore` returns to the checkpoint. Check each document (for example with `block_read` `render: "text"` of the edited export) before batching it.
+- **Evidence covers every item.** The preview lists each item with its effects and its XML by length and SHA-256. The `block-import-content` readback holds one row per block, with the item's `index`, compared with that item's own XML; the `readbackVerified` milestone reports `done`, `differs` or `exportFailed` over all of them as for a single import.
 
 `xmlRef` works per item, but the inlined documents together must fit the 4 MiB bridge request (`RequestTooLarge`); split larger batches.
 
@@ -674,13 +675,14 @@ A patch covers standard SCL and STL code blocks; send a DB's whole source. TIA s
 {
   "kind": "block_import_xml",
   "payload": { "items": [
-    { "xmlRef": "upload:...", "expectedBlockNames": ["fc3005_Station"], "groupPath": "groups/04_Stations/groups/3000" },
-    { "xmlRef": "upload:...", "expectedBlockNames": ["fb1360_Belt", "fc1360_Belt"], "groupPath": "groups/04_Stations/groups/1360" }
+    { "xmlRef": "upload:...", "expectedBlockNames": ["fc3005_Station"] },
+    { "xmlRef": "upload:...", "expectedBlockNames": ["fb1360_Belt", "fc1360_Belt"] },
+    { "xmlRef": "upload:...", "expectedBlockNames": ["fc1361_NewBelt"], "groupPath": "groups/04_Stations/groups/1360" }
   ] }
 }
 ```
 
-On a field batch of 5 LAD blocks in different groups, 2 of them with two changed networks, the edits took 6 changes at about 145 s of fixed overhead each (checkpoint, compile, readback, save). As one change they pay that overhead once; each further item adds only its own preparation, preflight, import and readback. The expected saving is roughly 10 to 12 minutes for that batch; it is an estimate, not a measurement. Offline-tested only; several documents under one compile have not been run natively yet.
+On a field batch of 5 LAD blocks in different groups, 2 of them with two changed networks, the edits took 6 changes at about 145 s of fixed overhead each (checkpoint, compile, readback, save). As one change they pay that overhead once; each further item adds only its own preparation, preflight, import and readback. The expected saving is roughly 10 to 12 minutes for that batch at today's overhead; it is an estimate, not a measurement, and it shrinks as the fixed overhead per change shrinks. Offline-tested only; several documents under one compile have not been run natively yet.
 
 ## Import a SIMATIC SD document
 
@@ -764,7 +766,7 @@ still require the normal identity and reuse checks.
 
 Selectors inside a payload refer to the PLC chosen by the outer `plcPath`, or to exact hardware paths returned by inventory/`engineering_read`.
 
-Block/type/tag-table changes also accept an exact `scopePath` for a standard PLC or software unit and an optional existing `groupPath`, absolute or relative to the scope (`groups/04_Stations`). Existing objects retain their parent group: omit `groupPath` for an update, or name the current group in any of those spellings (case and escaping do not matter). A different group refuses with `GroupMismatch`, whose message and `details` name the current group. Use `blockPath`, `typePath` or `tagTablePath` for an exact existing target. Rename/delete/graphical operand operations accept `blockPath` without a redundant `blockName`. A short name shared by scopes or namespaces is rejected as ambiguous. Nonempty block/type namespaces appear explicitly in canonical paths as `.../namespaces/<namespace>/<name>`. Source uses the native `NAMESPACE` / `END_NAMESPACE` wrapper; XML's namespace must agree with an exact selected path. Each import targets one scope, group and namespace. See [canonical identities and scope routing](../reference/object-model.md).
+Block/type/tag-table changes also accept an exact `scopePath` for a standard PLC or software unit and an optional existing `groupPath`, absolute or relative to the scope (`groups/04_Stations`; a group name that needs escaping, such as one with a space, is written escaped as `project_inventory` lists it). Existing objects retain their parent group: omit `groupPath` for an update, or name the current group in any of those spellings (case and escaping do not matter). A different group refuses with `GroupMismatch`, whose message and `details` name the current group. Use `blockPath`, `typePath` or `tagTablePath` for an exact existing target. Rename/delete/graphical operand operations accept `blockPath` without a redundant `blockName`. A short name shared by scopes or namespaces is rejected as ambiguous. Nonempty block/type namespaces appear explicitly in canonical paths as `.../namespaces/<namespace>/<name>`. Source uses the native `NAMESPACE` / `END_NAMESPACE` wrapper; XML's namespace must agree with an exact selected path. Each import targets one scope, group and namespace. See [canonical identities and scope routing](../reference/object-model.md).
 
 | Kind | Payload | Current scope |
 |---|---|---|

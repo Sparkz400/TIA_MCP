@@ -281,6 +281,9 @@ internal static class TagTableImportTests
         Check.Equal("notReached", Readback(failed));
         Check.Equal("notReached", Readback(ChangeMilestoneRules.From("recovery_required", Stages([.. head, "compile_only_requested", "compile_finished", "change_finished_with_failure"]), new JObject { ["compilerSucceeded"] = false })));
         Check.Equal("pending", Readback(prepared));
+        // A block_import_xml batch (no batch_items_verified stage): notRecorded without compile, done once its content compared equal.
+        Check.Equal("notRecorded", Readback(ChangeMilestoneRules.From("applied", Stages([.. head, "batch_items_preflighted", "changed_project_saved"]), null)));
+        Check.Equal("done", Readback(ChangeMilestoneRules.From("applied", Stages([.. head, "batch_items_preflighted", "compile_finished", "block_import_content_verified", "changed_project_saved"]), new JObject { ["compilerSucceeded"] = true })));
         return Task.CompletedTask;
     }
 
@@ -320,6 +323,13 @@ internal static class TagTableImportTests
         Check.Equal(true, row.Value<string>("reason")!.Contains("found a difference in block 'Main': " + Difference, StringComparison.Ordinal));
         Check.Equal("The project edit is applied and saved. The content readback found a difference in block 'Main': " + Difference + ".", differs.Value<string>("summary"));
         Check.Equal(true, differs.Value<bool>("projectEditComplete"));
+
+        // A batch: one row holds every item's blocks; one differing block of the second item still reports differs and names it.
+        var first = Block("Fc3005"); first["index"] = 0;
+        var second = Block("Fb1360", Difference); second["index"] = 1;
+        var batch = Milestone(ChangeMilestoneRules.From("applied", Stages([.. applied, "batch_items_preflighted"]), compiled, Content(first, second)));
+        Check.Equal("differs", batch.Value<string>("status"));
+        Check.Equal("Fb1360", batch["blocks"]!.Single()!.Value<string>("block"));
 
         // An export TIA refused: a different status and wording, nothing claims a difference.
         var refused = ChangeMilestoneRules.From("applied", Stages(applied), compiled, Content(Block("Main", exportFailure: "The block is inconsistent.")));

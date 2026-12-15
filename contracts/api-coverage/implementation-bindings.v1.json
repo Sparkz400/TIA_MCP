@@ -3252,8 +3252,8 @@
     },
     {
       "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangeBatch.cs",
-      "sha256": "ed9e5c4f6ebe971d35f1a9cd588d8b31759115b858e28f3555da233caadad2a4",
-      "bytes": 18216
+      "sha256": "859f6877c5a0cb527ca774352b93c31937ac03ba6548d9abb75e4120d8141626",
+      "bytes": 18496
     },
     {
       "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangeFingerprint.cs",
@@ -108601,8 +108601,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangeBatch.cs",
               "name": "RequireIndependentItems",
-              "line": 213,
-              "endLine": 225,
+              "line": 215,
+              "endLine": 227,
               "sha256": "1d17370d645b7f38cdfa097a966782959c0187b3051a7c6f8f4a76d364abf208"
             },
             {
@@ -109287,8 +109287,8 @@
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangeBatch.cs",
               "name": "ApplyChangeBatch",
               "line": 77,
-              "endLine": 98,
-              "sha256": "352e25543d7f5312a21518eb13537005d25333d51aac6830c98149e2aaeee5e8"
+              "endLine": 100,
+              "sha256": "f3c26bbcca28ff00342db84b166ad3e440e89fc3c21d4dbb380193b1b3c8ad83"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.CpuMemoryBytes.cs",
@@ -109972,8 +109972,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangeBatch.cs",
               "name": "PreflightBatchItems",
-              "line": 100,
-              "endLine": 133,
+              "line": 102,
+              "endLine": 135,
               "sha256": "a8c2feccafa8fdf605c6add461c231270058d4e3198825a7715abf345e6618ff"
             },
             {
@@ -109986,8 +109986,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangeBatch.cs",
               "name": "WriteBatchItems",
-              "line": 135,
-              "endLine": 155,
+              "line": 137,
+              "endLine": 157,
               "sha256": "c6693e0b10b411b70b297a076e7b4b9dec30893c4468389ca975cc553398847c"
             },
             {
@@ -111032,8 +111032,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangeBatch.cs",
               "name": "RequireIndependentItems",
-              "line": 213,
-              "endLine": 225,
+              "line": 215,
+              "endLine": 227,
               "sha256": "1d17370d645b7f38cdfa097a966782959c0187b3051a7c6f8f4a76d364abf208"
             },
             {
@@ -111718,8 +111718,8 @@
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangeBatch.cs",
               "name": "ApplyChangeBatch",
               "line": 77,
-              "endLine": 98,
-              "sha256": "352e25543d7f5312a21518eb13537005d25333d51aac6830c98149e2aaeee5e8"
+              "endLine": 100,
+              "sha256": "f3c26bbcca28ff00342db84b166ad3e440e89fc3c21d4dbb380193b1b3c8ad83"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.CpuMemoryBytes.cs",
@@ -112403,8 +112403,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangeBatch.cs",
               "name": "PreflightBatchItems",
-              "line": 100,
-              "endLine": 133,
+              "line": 102,
+              "endLine": 135,
               "sha256": "a8c2feccafa8fdf605c6add461c231270058d4e3198825a7715abf345e6618ff"
             },
             {
@@ -112417,8 +112417,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangeBatch.cs",
               "name": "WriteBatchItems",
-              "line": 135,
-              "endLine": 155,
+              "line": 137,
+              "endLine": 157,
               "sha256": "c6693e0b10b411b70b297a076e7b4b9dec30893c4468389ca975cc553398847c"
             },
             {
@@ -113494,8 +113494,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangeBatch.cs",
               "name": "RequireIndependentItems",
-              "line": 213,
-              "endLine": 225,
+              "line": 215,
+              "endLine": 227,
               "sha256": "1d17370d645b7f38cdfa097a966782959c0187b3051a7c6f8f4a76d364abf208"
             },
             {
@@ -114180,8 +114180,8 @@
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangeBatch.cs",
               "name": "ApplyChangeBatch",
               "line": 77,
-              "endLine": 98,
-              "sha256": "352e25543d7f5312a21518eb13537005d25333d51aac6830c98149e2aaeee5e8"
+              "endLine": 100,
+              "sha256": "f3c26bbcca28ff00342db84b166ad3e440e89fc3c21d4dbb380193b1b3c8ad83"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.CpuMemoryBytes.cs",
@@ -114865,8 +114865,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangeBatch.cs",
               "name": "PreflightBatchItems",
-              "line": 100,
-              "endLine": 133,
+              "line": 102,
+              "endLine": 135,
               "sha256": "a8c2feccafa8fdf605c6add461c231270058d4e3198825a7715abf345e6618ff"
             },
             {
@@ -114879,8 +114879,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangeBatch.cs",
               "name": "WriteBatchItems",
-              "line": 135,
-              "endLine": 155,
+              "line": 137,
+              "endLine": 157,
               "sha256": "c6693e0b10b411b70b297a076e7b4b9dec30893c4468389ca975cc553398847c"
             },
             {
@@ -115925,8 +115925,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangeBatch.cs",
               "name": "RequireIndependentItems",
-              "line": 213,
-              "endLine": 225,
+              "line": 215,
+              "endLine": 227,
               "sha256": "1d17370d645b7f38cdfa097a966782959c0187b3051a7c6f8f4a76d364abf208"
             },
             {
@@ -116611,8 +116611,8 @@
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangeBatch.cs",
               "name": "ApplyChangeBatch",
               "line": 77,
-              "endLine": 98,
-              "sha256": "352e25543d7f5312a21518eb13537005d25333d51aac6830c98149e2aaeee5e8"
+              "endLine": 100,
+              "sha256": "f3c26bbcca28ff00342db84b166ad3e440e89fc3c21d4dbb380193b1b3c8ad83"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.CpuMemoryBytes.cs",
@@ -117296,8 +117296,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangeBatch.cs",
               "name": "PreflightBatchItems",
-              "line": 100,
-              "endLine": 133,
+              "line": 102,
+              "endLine": 135,
               "sha256": "a8c2feccafa8fdf605c6add461c231270058d4e3198825a7715abf345e6618ff"
             },
             {
@@ -117310,8 +117310,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangeBatch.cs",
               "name": "WriteBatchItems",
-              "line": 135,
-              "endLine": 155,
+              "line": 137,
+              "endLine": 157,
               "sha256": "c6693e0b10b411b70b297a076e7b4b9dec30893c4468389ca975cc553398847c"
             },
             {
@@ -118356,8 +118356,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangeBatch.cs",
               "name": "RequireIndependentItems",
-              "line": 213,
-              "endLine": 225,
+              "line": 215,
+              "endLine": 227,
               "sha256": "1d17370d645b7f38cdfa097a966782959c0187b3051a7c6f8f4a76d364abf208"
             },
             {
@@ -119042,8 +119042,8 @@
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangeBatch.cs",
               "name": "ApplyChangeBatch",
               "line": 77,
-              "endLine": 98,
-              "sha256": "352e25543d7f5312a21518eb13537005d25333d51aac6830c98149e2aaeee5e8"
+              "endLine": 100,
+              "sha256": "f3c26bbcca28ff00342db84b166ad3e440e89fc3c21d4dbb380193b1b3c8ad83"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.CpuMemoryBytes.cs",
@@ -119727,8 +119727,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangeBatch.cs",
               "name": "PreflightBatchItems",
-              "line": 100,
-              "endLine": 133,
+              "line": 102,
+              "endLine": 135,
               "sha256": "a8c2feccafa8fdf605c6add461c231270058d4e3198825a7715abf345e6618ff"
             },
             {
@@ -119741,8 +119741,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangeBatch.cs",
               "name": "WriteBatchItems",
-              "line": 135,
-              "endLine": 155,
+              "line": 137,
+              "endLine": 157,
               "sha256": "c6693e0b10b411b70b297a076e7b4b9dec30893c4468389ca975cc553398847c"
             },
             {
@@ -120787,8 +120787,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangeBatch.cs",
               "name": "RequireIndependentItems",
-              "line": 213,
-              "endLine": 225,
+              "line": 215,
+              "endLine": 227,
               "sha256": "1d17370d645b7f38cdfa097a966782959c0187b3051a7c6f8f4a76d364abf208"
             },
             {
@@ -121473,8 +121473,8 @@
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangeBatch.cs",
               "name": "ApplyChangeBatch",
               "line": 77,
-              "endLine": 98,
-              "sha256": "352e25543d7f5312a21518eb13537005d25333d51aac6830c98149e2aaeee5e8"
+              "endLine": 100,
+              "sha256": "f3c26bbcca28ff00342db84b166ad3e440e89fc3c21d4dbb380193b1b3c8ad83"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.CpuMemoryBytes.cs",
@@ -122158,8 +122158,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangeBatch.cs",
               "name": "PreflightBatchItems",
-              "line": 100,
-              "endLine": 133,
+              "line": 102,
+              "endLine": 135,
               "sha256": "a8c2feccafa8fdf605c6add461c231270058d4e3198825a7715abf345e6618ff"
             },
             {
@@ -122172,8 +122172,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangeBatch.cs",
               "name": "WriteBatchItems",
-              "line": 135,
-              "endLine": 155,
+              "line": 137,
+              "endLine": 157,
               "sha256": "c6693e0b10b411b70b297a076e7b4b9dec30893c4468389ca975cc553398847c"
             },
             {
@@ -123218,8 +123218,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangeBatch.cs",
               "name": "RequireIndependentItems",
-              "line": 213,
-              "endLine": 225,
+              "line": 215,
+              "endLine": 227,
               "sha256": "1d17370d645b7f38cdfa097a966782959c0187b3051a7c6f8f4a76d364abf208"
             },
             {
@@ -123904,8 +123904,8 @@
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangeBatch.cs",
               "name": "ApplyChangeBatch",
               "line": 77,
-              "endLine": 98,
-              "sha256": "352e25543d7f5312a21518eb13537005d25333d51aac6830c98149e2aaeee5e8"
+              "endLine": 100,
+              "sha256": "f3c26bbcca28ff00342db84b166ad3e440e89fc3c21d4dbb380193b1b3c8ad83"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.CpuMemoryBytes.cs",
@@ -124589,8 +124589,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangeBatch.cs",
               "name": "PreflightBatchItems",
-              "line": 100,
-              "endLine": 133,
+              "line": 102,
+              "endLine": 135,
               "sha256": "a8c2feccafa8fdf605c6add461c231270058d4e3198825a7715abf345e6618ff"
             },
             {
@@ -124603,8 +124603,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangeBatch.cs",
               "name": "WriteBatchItems",
-              "line": 135,
-              "endLine": 155,
+              "line": 137,
+              "endLine": 157,
               "sha256": "c6693e0b10b411b70b297a076e7b4b9dec30893c4468389ca975cc553398847c"
             },
             {
@@ -125649,8 +125649,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangeBatch.cs",
               "name": "RequireIndependentItems",
-              "line": 213,
-              "endLine": 225,
+              "line": 215,
+              "endLine": 227,
               "sha256": "1d17370d645b7f38cdfa097a966782959c0187b3051a7c6f8f4a76d364abf208"
             },
             {
@@ -126335,8 +126335,8 @@
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangeBatch.cs",
               "name": "ApplyChangeBatch",
               "line": 77,
-              "endLine": 98,
-              "sha256": "352e25543d7f5312a21518eb13537005d25333d51aac6830c98149e2aaeee5e8"
+              "endLine": 100,
+              "sha256": "f3c26bbcca28ff00342db84b166ad3e440e89fc3c21d4dbb380193b1b3c8ad83"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.CpuMemoryBytes.cs",
@@ -127020,8 +127020,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangeBatch.cs",
               "name": "PreflightBatchItems",
-              "line": 100,
-              "endLine": 133,
+              "line": 102,
+              "endLine": 135,
               "sha256": "a8c2feccafa8fdf605c6add461c231270058d4e3198825a7715abf345e6618ff"
             },
             {
@@ -127034,8 +127034,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.ChangeBatch.cs",
               "name": "WriteBatchItems",
-              "line": 135,
-              "endLine": 155,
+              "line": 137,
+              "endLine": 157,
               "sha256": "c6693e0b10b411b70b297a076e7b4b9dec30893c4468389ca975cc553398847c"
             },
             {
