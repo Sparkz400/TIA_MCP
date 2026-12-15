@@ -79,7 +79,7 @@ namespace TiaMcp.Openness.V21
             return new JObject { ["effects"] = new JArray(effect), ["warnings"] = new JArray("Native compile does not qualify HMI runtime behavior."),
                 ["hmiEvidence"] = change.HmiEvidence.DeepClone(), ["compileRequired"] = true, ["saveRequired"] = true,
                 ["preservationPolicy"] = change.Kind == "hmi_classic_screen_edit" ? HmiPreservationRules.ClassicScreenPolicy + "; " + HmiPreservationRules.ClassicScreenExportNote : HmiEngineeringRules.TagTableDocumentOperations.Contains(operation)
-                    ? "hmi-family-specific-exact-v1; the target's readback ignores DocumentInfo, export-local IDs, formatting, all-empty multilingual texts and a TIA-derived Length the document omitted (HmiPreservationRules.RequireClassicReadback); every other export Classic export-time DocumentInfo.Created only"
+                    ? "hmi-family-specific-exact-v1; the target's readback ignores DocumentInfo, export-local IDs, formatting, in a tag-table document all-empty multilingual texts and a TIA-derived Length the document omitted (HmiPreservationRules.RequireClassicReadback); every other export Classic export-time DocumentInfo.Created only"
                     : "hmi-family-specific-exact-v1; no PLC normalization; Classic export-time DocumentInfo.Created only" };
         }
 

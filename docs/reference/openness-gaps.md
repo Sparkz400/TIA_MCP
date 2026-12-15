@@ -371,7 +371,8 @@ records; they were not re-run on those days.
   That the public `Tag` of this fixture shows only `Name` is still to be recorded natively.
   Write side (2026-12-15, same metadata file): `Siemens.Engineering.Hmi.Tag.TagComposition`
   has `CreateFrom(MasterCopy)`, `Import(FileInfo, ImportOptions)` and `Find`, but no typed
-  `Create`, so a PLC-linked Classic tag can be added only by importing tag-table XML.
+  `Create`; this project adds a PLC-linked Classic tag by importing tag-table XML (the generic
+  `IEngineeringObject.Create` of the tag table was not tried natively).
 - **Impact here:** Reading which PLC variable an HMI tag shows needs a native export of
   the whole tag table per call (the export also records its creation time, so it cannot
   serve as a stable fingerprint) and an XML parse.

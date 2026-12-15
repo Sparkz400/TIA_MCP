@@ -154,9 +154,9 @@ namespace TiaMcp.Model
         internal static void RequireClassicDocumentPreservation(XDocument expected, XDocument actual)
             => RequireExactDocument(NormalizeClassicExport(expected), NormalizeClassicExport(actual));
 
-        /// <summary>The two documents the readback of a Classic import (screen, tag table, created table, added tag) compares
+        /// <summary>The two documents the readback of a Classic import compares; for a tag-table document (tag table, created table, added tag)
         /// (OpennessSession.RequireClassicReadback): the re-export must equal the supplied document as EngineeringSources.RequireNativePreservation compares (DocumentInfo, export-local IDs, formatting
-        /// ignored), after two rules on both sides. A MultilingualText whose texts are all empty is dropped, and with it an
+        /// ignored), after two rules on both sides; any other document (a screen) is compared unchanged. A MultilingualText whose texts are all empty is dropped, and with it an
         /// ObjectList left without elements: V21 adds an empty TagValue text (de/en/nl items with empty Text) to an imported tag
         /// that the document omitted (field, 15 December 2026), and an empty text carries the same content as none. A PLC-linked
         /// root tag whose supplied element has no Length keeps none in the readback either: TIA derives it from the PLC data type.</summary>
@@ -164,7 +164,9 @@ namespace TiaMcp.Model
         {
             var supplied = new XDocument(expected);
             var exported = new XDocument(actual);
-            var derived = new HashSet<string>(RootTags(supplied).Where(t => TagText(t, "Length") == null && t.Elements("LinkList").Elements("ControllerTag").Any() != null)
+            // Tag tables only: screen readback stays strict.
+            if (supplied.Root?.Elements().Any(e => e.Name.LocalName == "Hmi.Tag.TagTable") != true) return new[] { supplied, exported };
+            var derived = new HashSet<string>(RootTags(supplied).Where(t => TagText(t, "Length") == null && t.Elements("LinkList").Elements("ControllerTag").Any())
                 .Select(t => TagText(t, "Name")).Where(n => n != null), StringComparer.Ordinal);
             foreach (var tag in RootTags(exported).Where(t => derived.Contains(TagText(t, "Name") ?? "")))
                 tag.Elements("AttributeList").Elements("Length").Remove();
