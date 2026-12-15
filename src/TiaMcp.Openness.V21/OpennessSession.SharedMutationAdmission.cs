@@ -298,11 +298,21 @@ namespace TiaMcp.Openness.V21
                     add("workspace", change.Directory, "legacyJournalCheckpointOutput");
                     if (!string.IsNullOrEmpty(change.InputPath)) add("workspace", change.InputPath, "reviewedMutationInput");
                     if (ChangeText(args, "previewHash", 64) != change.PreviewHash) throw new BridgeException("PreviewMismatch", "Preview hash differs.");
+                    string refusedImport = operation == "change_restore" ? ChangeMilestoneRules.RefusedImportRestoreRoute(change.State, IsRefusedBlockImport(change), change.Stages) : null;
                     if (operation == "change_restore" && change.State == "restored")
                     {
                         add("project", change.ProjectPath, "completedRecoveryReceiptReadback");
                         add("project", change.RecoveredProject?.Value<string>("path"), "completedRecoveredProjectReceiptReadback");
                         observation["receiptSha256"] = SharedMutationHash(ChangeView(change)); observation["idempotentReadback"] = true;
+                    }
+                    else if (!ChangeMilestoneRules.AdmitsArchiveRetrieval(refusedImport, _ownsPortal))
+                    {
+                        // A refused-import recheck only exports its targets and writes the journal (ChangeRestore); it needs no
+                        // fingerprint, whose after-value may be missing, and plans no retrieval. A finished one is a readback.
+                        EnsureAdmittedProjectOffline(ProjectForChange(change), null, _sharedMutationScope == null ? "admission" : "dispatch");
+                        add("project", change.ProjectPath, "refusedImportReadback");
+                        observation["previewHash"] = change.PreviewHash; observation["idempotentReadback"] = refusedImport == "readback";
+                        if (refusedImport == "readback") observation["receiptSha256"] = SharedMutationHash(ChangeView(change));
                     }
                     else
                     {
@@ -319,7 +329,9 @@ namespace TiaMcp.Openness.V21
                         observation["previewHash"] = change.PreviewHash; observation["idempotentReadback"] = returnedApply;
                         string expected = operation == "change_apply" ? change.BaseFingerprint : change.AfterFingerprint;
                         // A scoped tag restore checks every captured table itself and never replaces the project (#218).
-                        bool scopedRestore = operation == "change_restore" && change.Kind == TagTableImportRules.Kind;
+                        // A refused import is rechecked first; its after-fingerprint may be missing (the project was held). The
+                        // retrieval after a failed recheck still compares the after-fingerprint itself (ChangeRestore).
+                        bool scopedRestore = operation == "change_restore" && (change.Kind == TagTableImportRules.Kind || refusedImport == "recheck");
                         if (!returnedApply && !scopedRestore && observation.Value<string>("fingerprint") != expected) throw new BridgeException("StaleRevision", "Project changed since its retained preparation or outcome.");
                         if (operation == "change_apply" && !returnedApply && (change.Kind.StartsWith("db_snapshot_", StringComparison.Ordinal) || change.Kind == "simulation_download_online"))
                         {

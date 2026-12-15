@@ -114,6 +114,8 @@ namespace TiaMcp.Openness.V21
                     journal.Value<string>("state") == "applied" && after != null && current.Value<string>("outcomeFingerprint") == after);
                 return;
             }
+            var recheck = check.Row("refusedImportReadback");
+            if (recheck != null) check.Prove(recheck, "unchanged", "A refused-import recheck only exports its targets and writes the change journal; it never imports, saves, closes or retrieves the project.");
             var original = check.Row("preserveAndRecover");
             if (original != null)
             {

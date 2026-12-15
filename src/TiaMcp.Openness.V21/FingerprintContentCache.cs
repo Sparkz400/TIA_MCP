@@ -23,8 +23,8 @@ namespace TiaMcp.Openness.V21
     // A change fingerprint reads the whole project (hardware, software scopes, every block's native fingerprints) on every run:
     // at prepare, twice during shared-mutation admission, before the checkpoint and after the save. Between an applied-and-saved
     // change and the next one the project is usually untouched, so the last read is kept and reused, but only while TIA reports
-    // the project as saved (IsModified false) with the same LastModified, in the same TIA process, for the same change kind and
-    // target blocks (the target set only while the kept read holds an inconsistent block, ServesTargets). The fingerprint
+    // the project as saved (IsModified false) with the same LastModified, in the same TIA process, for the same sort of read
+    // (ContentKind) and target blocks (the target set only while the kept read holds an inconsistent block, ServesTargets). The fingerprint
     // value is the one a full read would produce; anything else is read again, and the journal names why (MissReason).
     //
     // The cache holds one entry. It is dropped before every worker operation that is not part of the prepare/apply/status
@@ -94,6 +94,11 @@ namespace TiaMcp.Openness.V21
             foreach (string name in blockNames ?? Array.Empty<string>()) names.Add((name ?? "").ToUpperInvariant());
             return string.Join("\n", names);
         }
+
+        /// <summary>The cache key of a read: what of the change kind the project-wide read depends on. A tag-table import reads
+        /// block metadata only, and a library change refuses an inconsistent data type (EngineeringFingerprintRules.RequireConsistentType);
+        /// every other kind reads the same content, so a change of another kind can reuse it (an SCL batch, then block imports).</summary>
+        internal static string ContentKind(string kind, bool tagImport) => tagImport ? "tagImportBlockMetadataOnly" : kind == "library" ? "library" : "project";
 
         /// <summary>Whether a read made for keptTargets (a Variant) also serves targets. The target set changes a block's entry only
         /// for an inconsistent block (EngineeringFingerprintRules.ReadBlockContent): a read without one holds the same content for
