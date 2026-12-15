@@ -420,6 +420,8 @@ namespace TiaMcp.Model
             if (kind == "hmi_classic_screen_edit") return StandingNotesOnly(manifest, KindFamily(kind), notes) && ClassicScreenScopeOnly(manifest);
             if (kind == "hmi_classic_import" && manifest?.Value<string>("scopePolicy") == HmiPreservationRules.ClassicTagTablePolicy)
                 return ClassicTagTableScopeOnly(manifest);
+            if (kind == "hmi_classic_import" && manifest?.Value<string>("scopePolicy") == HmiPreservationRules.ClassicTagTablesOnlyPolicy)
+                return ClassicTagTablesOnly(manifest);
             return StandingNotesOnly(manifest, KindFamily(kind), notes) && manifest?["scopePolicy"] == null;
         }
 
@@ -428,7 +430,8 @@ namespace TiaMcp.Model
         /// "tag does not exist" findings in screens that already reference them. Any new or worsened finding still fails.</summary>
         internal static bool AllowsResolvedCompileProblems(string kind, JObject beforeManifest)
             => kind == "hmi_classic_screen_edit"
-                || kind == "hmi_classic_import" && beforeManifest?.Value<string>("scopePolicy") == HmiPreservationRules.ClassicTagTablePolicy;
+                || kind == "hmi_classic_import" && (beforeManifest?.Value<string>("scopePolicy") == HmiPreservationRules.ClassicTagTablePolicy
+                    || beforeManifest?.Value<string>("scopePolicy") == HmiPreservationRules.ClassicTagTablesOnlyPolicy);
 
         // The tag-table import scope: the full Classic capture without graphic lists. Every target must record the excluded
         // graphic-list note next to the standing note, and no graphic-list artifact may appear in it.
@@ -443,6 +446,20 @@ namespace TiaMcp.Model
             int standing = missing.Count(n => (string)n == HmiPreservationRules.ClassicExportNote);
             return excluded == targets.Count && standing == targets.Count
                 && artifacts.Properties().All(p => p.Name.IndexOf("/graphicLists/", StringComparison.Ordinal) < 0);
+        }
+
+        // The reuse scope of a tag-table import: one Classic HMI, only its tag tables, and exactly the tag-tables-only note.
+        private static bool ClassicTagTablesOnly(JObject manifest)
+        {
+            string hmiPath = manifest.Value<string>("hmiPath");
+            var artifacts = manifest["artifacts"] as JObject;
+            var targets = manifest["targets"] as JArray;
+            var missing = manifest["missingCoverage"] as JArray;
+            return manifest.Value<string>("family") == "classic" && !string.IsNullOrWhiteSpace(hmiPath) && targets?.Count == 1
+                && targets[0].Value<string>("hmiPath") == hmiPath
+                && missing?.Count == 1 && (string)missing[0] == HmiPreservationRules.ClassicTagTablesOnlyNote
+                && artifacts != null && artifacts.Count > 0
+                && artifacts.Properties().All(p => p.Name.StartsWith(hmiPath + "/tagTables/", StringComparison.Ordinal));
         }
 
         private static bool ClassicScreenScopeOnly(JObject manifest)
