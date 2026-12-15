@@ -534,6 +534,17 @@ Check(wrapped.GetProperty("$defs").GetProperty("result").GetProperty("properties
         Check(failed.IsError == true && error["error"]!["code"]!.GetValue<string>() == code && error["blocks"] is null && error["nextOffset"] is null, "A " + code + " ends block_export instead of skipping the remaining blocks");
     }
 
+    // block_read blockPaths: the paths go out in one worker call without inline XML; a single-block selector beside them refuses before any call.
+    calls.Clear();
+    bridgeHandler = (_, arguments) => Entries(arguments);
+    var many = JsonNode.Parse(Text(await blockTools.BlockRead(default, blockPaths: [plc + "/blocks/FB001", plc + "/blocks/FB002"], render: "text")))!;
+    Check(calls.Count == 1 && calls[0].Operation == "block_read" && calls[0].Arguments.GetProperty("blockPaths").GetArrayLength() == 2
+        && !calls[0].Arguments.GetProperty("includeXml").GetBoolean() && calls[0].Arguments.GetProperty("render").GetString() == "text"
+        && !calls[0].Arguments.TryGetProperty("blockPath", out _) && many["results"]!.AsArray().Count == 2, "block_read blockPaths reads every path in one worker call");
+    Refused(() => blockTools.BlockRead(default, blockPath: plc + "/blocks/FB001", blockPaths: [plc + "/blocks/FB002"]).GetAwaiter().GetResult(), "blockPaths with blockPath");
+    Refused(() => blockTools.BlockRead(default, format: "simaticSd", blockPaths: [plc + "/blocks/FB002"]).GetAwaiter().GetResult(), "blockPaths with format");
+    Check(calls.Count == 1, "A refused blockPaths call reaches no worker");
+
     // More than 2000 matches: the inventory is read page by page (blockOffset), every match is reachable and complete is true only at the end.
     JsonElement InventoryPage(int total, int offset, bool walkCut = false)
     {
