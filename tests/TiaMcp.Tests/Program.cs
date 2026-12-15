@@ -510,6 +510,7 @@ internal static partial class Program
             ("Cross-reference member filter matches array elements by constant index and range", CrossReferenceMemberFilterTests.ArrayElementsMatchByConstantIndexAndRange),
             ("Cross-reference member filter reports indirect, whole-array and container uses separately", CrossReferenceMemberFilterTests.PossibleUsesAreReportedSeparately),
             ("Cross-reference member filter refuses invalid member paths", CrossReferenceMemberFilterTests.InvalidMemberPathsAreRefused),
+            ("Cross-reference reference filter repeats a walk that saw no member source", CrossReferenceMemberFilterTests.ReferenceFilterFallsBackWhenTheMemberIsNotSeen),
             ("Cross-reference member filter finds array elements under qualified native source names", CrossReferenceMemberFilterTests.QualifiedNativeSourceNamesFindArrayElements),
             ("Cross-reference member filter needs a source of the member before an empty result is complete", CrossReferenceMemberFilterTests.EmptyResultsNeedTheMemberSeen),
             ("Cross-reference member, local, operand and element texts name no engineering object", CrossReferenceMemberFilterTests.MemberTextNamesNoObject),

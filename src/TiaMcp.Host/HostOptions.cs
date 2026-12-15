@@ -38,6 +38,8 @@ public sealed record HostOptions(string WorkerPath, string ArtifactsDirectory, s
     public bool FingerprintReuse { get; init; }
     // Off by default: later changes reuse the session's first recovery archive, so change_restore of the newest change rolls back the whole chain (SessionArchiveRules).
     public bool SessionArchiveReuse { get; init; }
+    // Off by default until qualified natively: xref_query with memberPath asks TIA only for sources that have references (XrefFilterRules).
+    public bool XrefReferenceFilter { get; init; }
     // Off (null) by default: --change-archive-retention-days N deletes the recovery archive of applied changes older than N days at startup (ChangeArchiveRetention).
     public int? ChangeArchiveRetentionDays { get; init; }
     internal TiaMcp.Core.AddIns.AddInEnrollment? AddInEnrollment { get; init; }
@@ -80,6 +82,7 @@ public sealed record HostOptions(string WorkerPath, string ArtifactsDirectory, s
         var enableLibraryIntegrateApplyGiven = false;
         var fingerprintReuse = false;
         var sessionArchiveReuse = false;
+        var xrefReferenceFilter = false;
         int? changeArchiveRetentionDays = null;
         TiaMcp.Core.AddIns.AddInEnrollment? addInEnrollment = null;
 #if OFFLINE_PACKAGE
@@ -118,6 +121,7 @@ public sealed record HostOptions(string WorkerPath, string ArtifactsDirectory, s
             if (option == "--disable-library-integrate-apply") { libraryIntegrateApply = false; continue; }
             if (option == "--enable-fingerprint-reuse") { fingerprintReuse = true; continue; }
             if (option == "--enable-session-archive") { sessionArchiveReuse = true; continue; }
+            if (option == "--enable-xref-reference-filter") { xrefReferenceFilter = true; continue; }
             if (option == "--enable-safety-changes") { enableSafetyChanges = true; continue; }
             if (option == "--diagnose") { diagnose = true; continue; }
             if (option == "--check-openness-registration") { checkOpennessRegistration = true; continue; }
@@ -213,8 +217,8 @@ public sealed record HostOptions(string WorkerPath, string ArtifactsDirectory, s
             throw new ArgumentException("--enable-library-integrate-apply and --disable-library-integrate-apply exclude each other.");
         if (tiaVersion == 19 && (componentQualification || testSuiteScopeProbe || testSuiteQualification || translationQualification || safetyFParameterDiscovery || enableSafetyChanges ||
             watchQualificationPoint is not null || runtimeQualificationPoint is not null || hmiTextListQualification is not null || hmiChangeQualification is not null ||
-            addInHandoff || enableLibraryIntegrateApplyGiven || !libraryIntegrateApply || fingerprintReuse || nonPublicComposition || sessionArchiveReuse))
-            throw new ArgumentException("--tia-version 19 runs the read-only V19 adapter; qualification modes, Add-In handoff, library apply, fingerprint reuse, session archive and non-public composition options are V21-only.");
+            addInHandoff || enableLibraryIntegrateApplyGiven || !libraryIntegrateApply || fingerprintReuse || nonPublicComposition || sessionArchiveReuse || xrefReferenceFilter))
+            throw new ArgumentException("--tia-version 19 runs the read-only V19 adapter; qualification modes, Add-In handoff, library apply, fingerprint reuse, session archive, the xref reference filter and non-public composition options are V21-only.");
         worker ??= TiaWorkerPath(root, packaged, tiaVersion);
         if (gitAllowNetworkRemote && gitRemote is null) throw new ArgumentException("--git-allow-network-remote requires --git-remote.");
         TiaMcp.Core.VersionControl.GitRemote? remote = null;
@@ -224,7 +228,7 @@ public sealed record HostOptions(string WorkerPath, string ArtifactsDirectory, s
             try { remote = TiaMcp.Core.VersionControl.GitRemote.Parse(gitRemote, gitAllowNetworkRemote); }
             catch (BridgeException error) { throw new ArgumentException("--git-remote: " + error.Message); }
         }
-        return new HostOptions(worker, artifacts, api, timeout, diagnose, simulator, simulatorApi) { PhysicalPlcOnline = physicalPlcOnline, PhysicalDriveOnline = physicalDriveOnline, NonPublicComposition = nonPublicComposition, CheckOpennessRegistration = checkOpennessRegistration, UaClientIdentity = uaClientIdentity, AddInHandoff = addInHandoff, LibraryIntegrateApply = libraryIntegrateApply, FingerprintReuse = fingerprintReuse, SessionArchiveReuse = sessionArchiveReuse, ChangeArchiveRetentionDays = changeArchiveRetentionDays, AddInEnrollment = addInEnrollment, NoNativeWorkers = noNativeWorkers, Toolsets = toolsets, GitExecutable = gitExecutable, GitRemote = remote, LibraryLimits = libraryLimits, ComponentQualification = componentQualification, TestSuiteScopeProbe = testSuiteScopeProbe, TestSuiteQualification = testSuiteQualification, TranslationQualification = translationQualification, SafetyFParameterDiscovery = safetyFParameterDiscovery, WatchQualificationPoint = watchQualificationPoint, RuntimeQualificationPoint = runtimeQualificationPoint, HmiTextListQualificationProfile = hmiTextListQualification, HmiChangeQualificationProfile = hmiChangeQualification, TiaVersion = tiaVersion, LongTimeoutSeconds = longTimeout, QueueTimeoutSeconds = queueTimeout, EnableSafetyChanges = enableSafetyChanges };
+        return new HostOptions(worker, artifacts, api, timeout, diagnose, simulator, simulatorApi) { PhysicalPlcOnline = physicalPlcOnline, PhysicalDriveOnline = physicalDriveOnline, NonPublicComposition = nonPublicComposition, CheckOpennessRegistration = checkOpennessRegistration, UaClientIdentity = uaClientIdentity, AddInHandoff = addInHandoff, LibraryIntegrateApply = libraryIntegrateApply, FingerprintReuse = fingerprintReuse, SessionArchiveReuse = sessionArchiveReuse, XrefReferenceFilter = xrefReferenceFilter, ChangeArchiveRetentionDays = changeArchiveRetentionDays, AddInEnrollment = addInEnrollment, NoNativeWorkers = noNativeWorkers, Toolsets = toolsets, GitExecutable = gitExecutable, GitRemote = remote, LibraryLimits = libraryLimits, ComponentQualification = componentQualification, TestSuiteScopeProbe = testSuiteScopeProbe, TestSuiteQualification = testSuiteQualification, TranslationQualification = translationQualification, SafetyFParameterDiscovery = safetyFParameterDiscovery, WatchQualificationPoint = watchQualificationPoint, RuntimeQualificationPoint = runtimeQualificationPoint, HmiTextListQualificationProfile = hmiTextListQualification, HmiChangeQualificationProfile = hmiChangeQualification, TiaVersion = tiaVersion, LongTimeoutSeconds = longTimeout, QueueTimeoutSeconds = queueTimeout, EnableSafetyChanges = enableSafetyChanges };
     }
 
     // Whole seconds; a decimal such as 600.0 (JSON clients often send numbers that way) is accepted and rounded up.

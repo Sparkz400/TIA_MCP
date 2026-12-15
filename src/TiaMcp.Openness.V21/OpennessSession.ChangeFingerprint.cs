@@ -59,6 +59,9 @@ namespace TiaMcp.Openness.V21
         /// <summary>Set by --enable-fingerprint-reuse. Off by default: every fingerprint reads the whole project.</summary>
         internal bool FingerprintReuse { get; set; }
 
+        /// <summary>Set by --enable-xref-reference-filter. Off by default: xref_query memberPath walks every source of the target.</summary>
+        internal bool XrefReferenceFilter { get; set; }
+
         private FingerprintSaveState ProjectSaveState(Project project)
         {
             var saved = project.LastModified;
