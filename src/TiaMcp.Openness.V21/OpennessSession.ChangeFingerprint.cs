@@ -231,7 +231,7 @@ namespace TiaMcp.Openness.V21
                 snapshot["tagTableContent"] = new JArray(CaptureTagImportScope(change, "fingerprint").Select(row =>
                     new JObject { ["path"] = row["path"].DeepClone(), ["contentSha256"] = row["contentSha256"].DeepClone() }));
             if (opcUa != null) snapshot["opcUa"] = opcUa;
-            if (IsHmiChangeKind(change.Kind)) snapshot["hmiContent"] = HmiEngineeringFingerprint(change, project);
+            if (IsHmiChangeKind(change.Kind)) snapshot["hmiContent"] = HmiEngineeringFingerprint(change, project, locationIndependent);
             if (change.Kind == "project_languages_set") snapshot["languageSettings"] = ProjectLanguageView(project.LanguageSettings);
             if (change.Kind.StartsWith("connection_", StringComparison.Ordinal)) snapshot["connections"] = ConnectionFingerprint(project, change.Payload);
             if (HardwareEngineeringRules.Applies(change.Kind)) snapshot["configuredHardware"] = CaptureHardwareEngineering(project, change.Kind, change.Payload, FParameterNames(change));

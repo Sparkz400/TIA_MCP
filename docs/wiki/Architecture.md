@@ -84,7 +84,8 @@ Within one mutation lease the worker checks once that the project is offline and
 the HMI target's location; screen contents are read again after every compile, import
 and save. With `--enable-fingerprint-reuse` a screen edit also reuses the caller's
 capture, the previous final compile and the prepared capture while the project stays in
-one saved state ([where a screen change spends its time](https://github.com/Sparkz400/TIA_MCP/blob/main/docs/guides/hmi-engineering.md#where-a-screen-change-spends-its-time)).
+one saved state ([where a screen change spends its time](https://github.com/Sparkz400/TIA_MCP/blob/main/docs/guides/hmi-engineering.md#where-a-screen-change-spends-its-time)). A Classic tag-table import with that option compares only the HMI's tag tables and
+exports them twice per apply instead of the whole HMI seven times ([tag-table imports](https://github.com/Sparkz400/TIA_MCP/blob/main/docs/guides/hmi-engineering.md#classic-tag-table-imports-with-fingerprint-reuse-on)).
 
 Batch reconciliation now requires a receipt for every member, and captured
 artifact reads reject symbolic links and junctions. The

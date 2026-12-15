@@ -212,6 +212,84 @@ path, the same save time, and no unsaved edits (`IsModified` false). Each decisi
 The checkpoint archive, one full capture before the write and one after it, the precise
 readback, the compile finding delta and every refusal remain in every case.
 
+Since 15 December 2026 a fourth result is reused: an applied screen edit that saved
+keeps its verified capture (the one its save wrote, `afterSaveCapture`
+`reused-after-capture`) as the receipt, so the next screen edit of that HMI copies it at
+preparation (about 2 s instead of a 35 s export). Pass the previous change's
+`hmi.contentHash` as `expectedContentHash`; the same save-state rules apply. A
+`change_prepare` keeps its own capture too, so a preparation refused for a stale hash
+and prepared again copies it. A refused preparation returns the hashes only
+([below](#classic-tag-table-imports-with-fingerprint-reuse-on)). The captures after the
+baseline compile and after the import are unchanged.
+
+#### Classic tag-table imports with fingerprint reuse on
+
+Before 15 December 2026 a single `hmi_classic_import` of a tag table exported the whole
+Classic HMI seven or more times. A field journal from that day (one HMI with 247 Classic
+objects, 38 of them tag tables) shows 74 s and 75 s at preparation (capture and
+fingerprint), 78 s, 83 s and 77 s at admission, dispatch and stale-revision check, and
+80 s after the baseline compile. A successful apply then adds the capture after the import
+and the after-fingerprint, so the captures alone take about 10 minutes.
+
+With `--enable-fingerprint-reuse` a tag-table import (`classic_xml_import` or
+`classic_tag_table_create` on a Classic tag table) changes in these ways.
+
+- **Only tag tables are captured.** Scope policy `classic-tag-tables-selected-hmi-v1`
+  covers every tag table of the selected HMI and nothing else. The import writes one
+  table, and a created table appears beside it. Tag names are unique across an HMI's
+  tables, so a name collision could only reach another table, and every table is
+  compared. **Coverage reduction:** screens, templates, pop-ups, slide-ins,
+  global and overview screens, connections, cycles, scripts, text and graphic lists and
+  other HMI targets are no longer exported or compared for this kind. A broken tag
+  reference shows only through the compile comparison. The note
+  `ClassicTagTablesOnlyNote` is in every manifest's `missingCoverage`. On that field HMI
+  the 38 tag tables took 28 s to export, 21.7 s of it for one large table.
+- **The scope is fixed per change.** The policy recorded in the change's "before" capture
+  decides its pre-import, after, recovery and restore captures, also after a worker
+  restart. The policy is part of the content hash, so a hash from another scope never
+  matches. `hmi_content_fingerprint` with kind `hmi_classic_import` and the change's
+  `operation` returns this scope's hash when the Host runs with reuse on.
+- **The target's own hash is accepted.** For `hmi_classic_import`, `expectedContentHash`
+  may be the scope's `contentHash` or the target table's `contentSha256`, as
+  `hmi_classic_tag_tables` returns it. This applies with reuse off too. The target is
+  bound exactly, and the rest of the scope is compared before and after the write either
+  way.
+- **The preparation captures once.** Its fingerprint takes the "before" capture under
+  the same exclusive access. A kept capture of the same scope and saved state is copied
+  instead (`reuse.beforeCapture`), from `hmi_content_fingerprint`, from an earlier
+  preparation or from the last applied and saved import.
+- **The admission defers to the pre-import capture.** The admission, dispatch and
+  stale-revision fingerprints take the prepared hash when preparation saw a saved project
+  (`IsModified` false) and the project has the same process, path, save time and HMI
+  session now. `admissionContentProof` is then `deferred-to-pre-import`, and the capture
+  after the checkpoint and the baseline compile must equal the prepared capture. A
+  difference stops the change with `StaleRevision` before anything is imported. As with
+  any import failure after the checkpoint, the change then ends `recovery_required`, and
+  `change_restore` returns to the checkpoint. In any
+  other state the admission captures once, and dispatch and the stale-revision check
+  reuse that capture within the lease.
+- **The saved content is the verified after capture.** Only the save runs in between, so
+  the after-fingerprint takes the hash of the "after" capture: stage
+  `hmi_saved_content_reused`, `afterSaveCapture` `reused-after-capture`. That capture is
+  then kept for the next preparation.
+
+The capture after the baseline compile and the capture after the import still run, as
+do the checkpoint archive, the target's exact readback, the compile comparison and every
+refusal. **Expected** cost of a single tag-table import on that field HMI, from the
+per-export timings of the 15 December capture (not measured after this change):
+preparation about 30 s, or about 2 s with a kept capture. Apply captures take about 60 s
+(pre-import and after) instead of about 8 minutes. The checkpoint archive (about 24 s)
+and the two HMI compiles are unchanged.
+
+A `StaleRevision` refusal of a preparation no longer carries the whole baseline (about
+150 KB on that HMI). It carries `contentHash` (also at `baseline.contentHash`, for the
+two-pass pattern), `targetContentSha256` for `hmi_classic_import`, the scope policy,
+the artifact count and the manifest path. The full baseline stays in the change journal.
+
+The public Classic object model has no modification marker for a screen or tag table
+([G-020](../reference/openness-gaps.md#g-020-tell-whether-a-classic-hmi-object-changed-without-exporting-it)),
+so every comparison still needs a native export of each object it covers.
+
 ### Preparing the screen change
 
 The `hmi_classic_screen_capture` tool returns the scope hash directly. The
@@ -702,7 +780,10 @@ Classic export but leaves graphic lists out under scope policy
 excluded graphic-list note next to the standing Classic note. The policy is part of the
 content hash, so a hash from this scope does not match a whole-HMI capture. A tag-table
 import does not write graphic lists. Their content and references to them are not
-verified. Screen imports and every other kind still refuse while lists exist.
+verified. Screen imports and every other kind still refuse while lists exist. With
+`--enable-fingerprint-reuse` the tag-table import captures only the HMI's tag tables
+(`classic-tag-tables-selected-hmi-v1`, see
+[tag-table imports with fingerprint reuse on](#classic-tag-table-imports-with-fingerprint-reuse-on)).
 Its apply accepts compiler findings that disappear, as the bounded screen edit does:
 new tags resolve "tag does not exist" findings in screens that already reference them.
 Any new or worsened error or warning still fails the change. Every HMI change kind lists up to 20,000 compiler rows, so a large baseline is compared in full.
