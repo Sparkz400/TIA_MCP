@@ -593,8 +593,8 @@ namespace TiaMcp.Openness.V21
         private static JObject PreviewPayload(EngineeringChange change)
         {
             var payload = (JObject)change.Payload.DeepClone();
-            // A source batch's items carry their own sources, each persisted as that item's prepared input: by length and hash too.
-            if (change.Kind == "source_upsert" && change.BatchMembers != null && payload["items"] is JArray items)
+            // A source or block XML batch's items carry their own text, each persisted as that item's prepared input: by length and hash too.
+            if ((change.Kind == "source_upsert" || change.Kind == "block_import_xml") && change.BatchMembers != null && payload["items"] is JArray items)
                 foreach (var item in items.OfType<JObject>()) HashPersistedText(item);
             // A Classic screen reconciliation re-reads its exact request from the journal preview.
             if (change.InputPath == null || change.Kind == "hmi_classic_screen_edit") return payload;

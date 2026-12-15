@@ -116,6 +116,14 @@ internal static class ChangeInputAndCompactionTests
             Check.Equal(xml, resolved["xml"]!.GetValue<string>());
             Check.Equal("upload", resolved["inputReference"]!["origin"]!.GetValue<string>());
             Check.Equal(reference, resolved["inputReference"]!["reference"]!.GetValue<string>());
+            // A block_import_xml batch inlines each item's xmlRef in that item.
+            var batch = JsonNode.Parse(ChangeInputReference.Resolve("block_import_xml", Payload(new
+            {
+                items = new object[] { new { xmlRef = reference, expectedBlockNames = new[] { "B" } }, new { xml, expectedBlockNames = new[] { "C" } } },
+            }), root, store.ResolveCommitted).GetRawText())!;
+            Check.Equal(xml, batch["items"]![0]!["xml"]!.GetValue<string>());
+            Check.Equal(reference, batch["items"]![0]!["inputReference"]!["reference"]!.GetValue<string>());
+            Check.Equal(null, batch["items"]![1]!["inputReference"]);
             return Task.CompletedTask;
         }
         finally { Directory.Delete(root, true); }

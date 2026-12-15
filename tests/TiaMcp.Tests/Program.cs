@@ -224,6 +224,7 @@ internal static partial class Program
             ("Safety capability blockers preserve native import eligibility", CapabilityRulesTests.SafetyImportEligibilityPreservesNativeBoundary),
             ("Object identities distinguish exact paths and scoped names", ObjectIdentityTests.ExactPathsAndScopedNames),
             ("Object identities resolve canonical scope boundaries", ObjectIdentityTests.CanonicalPathScopes),
+            ("Relative block and group paths resolve below the selected PLC or scope", ObjectIdentityTests.RelativePathsBecomeAbsolute),
             ("Duplicate native names require exact scope or path", ObjectIdentityTests.DuplicateNamesRequireScope),
             ("Mutations reject mixed or contradictory software scopes", ObjectIdentityTests.MutationScopeSelection),
             ("Generated native groups cannot be confused with user folder names", ObjectIdentityTests.GeneratedGroupBoundary),

@@ -25,7 +25,7 @@ Preparation returns `changeId`, `previewHash`, `preview`, `journalPath`, and `st
 }
 ```
 
-`checkpointSave: true` **saves the entire current in-memory project**, including previously unsaved user edits, before creating `before.zap21`. Siemens requires a saved project for archiving. The worker will not apply a mutation unless that archive exists and its SHA-256 has been recorded. `save: true` after mutation requires `compile: true` and passed compile verification.
+`checkpointSave` is required and must be `true`; `false` or a missing value refuses with `InvalidRequest`. `checkpointSave: true` **saves the entire current in-memory project**, including previously unsaved user edits, before creating `before.zap21`. Siemens requires a saved project for archiving. The worker will not apply a mutation unless that archive exists and its SHA-256 has been recorded. `save: true` after mutation requires `compile: true` and passed compile verification.
 
 To run changes of different kinds in a fixed order and save once at the end, use a [routine](routine.md) (`TiaMcp.Host.exe --routine` or `routine_run`). A routine prepares and applies each step through this same path, with `save: false`. Because of the checkpoint save described above, each step's checkpoint also saves the earlier steps.
 
@@ -386,10 +386,11 @@ inherits: `constant_set`, `tag_create`, `constant_create`, `tag_delete`,
 `constant_delete`, `tag_table_create`, `tag_table_rename`, `block_rename`,
 `block_attributes_set`, `type_rename`, `block_number_set`, `group_create`,
 `group_rename`, `block_delete`, `call_parameter_set`, `graphical_operand_set`, `graphical_network_patch`,
-`graphical_network_insert` and `source_upsert` ([several sources in one change](#several-sources-in-one-change)). A `block_delete` batch checks each item's dependencies against the unchanged project, so a
+`graphical_network_insert`, `source_upsert` ([several sources in one change](#several-sources-in-one-change)) and `block_import_xml` ([several LAD blocks in one change](#several-lad-blocks-in-one-change)). A `block_delete` batch checks each item's dependencies against the unchanged project, so a
 block that another block of the same batch references is still refused: delete the referencing block in an earlier
 change. The call and graphical edits take one item per block (two items naming one block are refused); each item's
-block is read back against its own requested XML after the shared compile. `graphical_typed_edit`, `graph_import` and
+block is read back against its own requested XML after the shared compile. To change several networks of one block in one
+change, import the whole edited block with `block_import_xml` instead ([several LAD blocks in one change](#several-lad-blocks-in-one-change)). `graphical_typed_edit`, `graph_import` and
 `call_connection_set` are not batched. Every kind's documented payload fields are listed in
 [`contracts/change-kinds.v1.json`](../../contracts/change-kinds.v1.json), also served as `tia://contracts/change-kinds.v1.json`. Any other field beside `items` is refused, and so is `items` on any
 other kind, except `tag_set`, `hardware_port_connect`, `drive_parameter_connect` and `drive_parameter_set`, which take items
@@ -738,6 +739,33 @@ A patch covers standard SCL and STL code blocks; send a DB's whole source. TIA s
 
 `sourceRef` works per item, but the inlined sources together must fit the 4 MiB bridge request (`RequestTooLarge`); split larger batches. Offline-tested only; several external sources under one compile have not been run natively yet.
 
+## Several LAD blocks in one change
+
+`block_import_xml` takes `items` like `source_upsert`: `{"scopePath": ..., "items": [<xml payload>, ...]}`, 1 to 100 items, each an ordinary `block_import_xml` payload (`xml` or `xmlRef`, `expectedBlockNames`, optional `groupPath` or `blockPath`, `namespace`). All items run under one fingerprint check, one checkpoint archive, one compile pair, one [content readback](#block-import-content-readback) and one save, and `change_restore` rolls the whole change back.
+
+- **Whole blocks, so any number of networks.** An item replaces the blocks it declares with the supplied SimaticML. Edit every changed network of a block in its `block_read` export and import it once; there is no limit of one network per change. The graphical kinds still batch one item per block, because two edits of one block would have to be applied to one export in order.
+- **One group per item.** One document is imported into one block group, as before. Put the blocks of each group into their own item; items may sit in different groups of one software scope. An item that only updates existing blocks finds their group itself: leave out `groupPath`. Items in different scopes refuse with `ScopeMismatch`.
+- **No block twice, no number twice.** Two items may not declare the same block, nor the same explicit `Number` for blocks of one kind (`BlockNumberCollision`). Each item is checked against the unchanged project with every single-change check, and checked again before the first write; a refused item refuses the whole change before anything is written.
+- **Standard blocks only.** `safetyAcknowledged` is refused beside or inside `items`, and an item with F-blocks refuses with `SafetyBoundary`: F-blocks stay changes of their own.
+- **Order matters.** Items are imported in their order before the one compile. Put a block that a later item calls or instantiates in an earlier item.
+- **A refused item leaves the earlier ones written.** If TIA refuses the import of item n at apply, items 0..n-1 are already imported; the change ends `recovery_required`, its message names the item and how many were written, and `change_restore` returns to the checkpoint. Check each document (for example with `block_read` `render: "text"` of the edited export) before batching it.
+- **Evidence covers every item.** The preview lists each item with its effects and its XML by length and SHA-256. The `block-import-content` readback holds one row per block, with the item's `index`, compared with that item's own XML; the `readbackVerified` milestone reports `done`, `differs` or `exportFailed` over all of them as for a single import.
+
+`xmlRef` works per item, but the inlined documents together must fit the 4 MiB bridge request (`RequestTooLarge`); split larger batches.
+
+```json
+{
+  "kind": "block_import_xml",
+  "payload": { "items": [
+    { "xmlRef": "upload:...", "expectedBlockNames": ["fc3005_Station"] },
+    { "xmlRef": "upload:...", "expectedBlockNames": ["fb1360_Belt", "fc1360_Belt"] },
+    { "xmlRef": "upload:...", "expectedBlockNames": ["fc1361_NewBelt"], "groupPath": "groups/04_Stations/groups/1360" }
+  ] }
+}
+```
+
+On a field batch of 5 LAD blocks in different groups, 2 of them with two changed networks, the edits took 6 changes at about 145 s of fixed overhead each (checkpoint, compile, readback, save). As one change they pay that overhead once; each further item adds only its own preparation, preflight, import and readback. The expected saving is roughly 10 to 12 minutes for that batch at today's overhead; it is an estimate, not a measurement, and it shrinks as the fixed overhead per change shrinks. Offline-tested only; several documents under one compile have not been run natively yet.
+
 ## Import a SIMATIC SD document
 
 `source_upsert` with `language: "SIMATIC_SD"` imports one `.s7dcl` document as one new block through `ImportFromDocuments`. The change must compile. It refuses when a block of the declared name already exists; this route does not replace blocks. Since 14 December 2026 a document that `block_read` exported with `format: "simaticSd"` can be sent unchanged:
@@ -820,7 +848,7 @@ still require the normal identity and reuse checks.
 
 Selectors inside a payload refer to the PLC chosen by the outer `plcPath`, or to exact hardware paths returned by inventory/`engineering_read`.
 
-Block/type/tag-table changes also accept an exact `scopePath` for a standard PLC or software unit and an optional existing `groupPath`. Existing objects retain their parent group. Use `blockPath`, `typePath` or `tagTablePath` for an exact existing target. Rename/delete/graphical operand operations accept `blockPath` without a redundant `blockName`. A short name shared by scopes or namespaces is rejected as ambiguous. Nonempty block/type namespaces appear explicitly in canonical paths as `.../namespaces/<namespace>/<name>`. Source uses the native `NAMESPACE` / `END_NAMESPACE` wrapper; XML's namespace must agree with an exact selected path. Each import targets one scope, group and namespace. See [canonical identities and scope routing](../reference/object-model.md).
+Block/type/tag-table changes also accept an exact `scopePath` for a standard PLC or software unit and an optional existing `groupPath`, absolute or relative to the scope (`groups/04_Stations`; a group name that needs escaping, such as one with a space, is written escaped as `project_inventory` lists it). Existing objects retain their parent group: omit `groupPath` for an update, or name the current group in any of those spellings (case and escaping do not matter). A different group refuses with `GroupMismatch`, whose message and `details` name the current group. Use `blockPath`, `typePath` or `tagTablePath` for an exact existing target. Rename/delete/graphical operand operations accept `blockPath` without a redundant `blockName`. A short name shared by scopes or namespaces is rejected as ambiguous. Nonempty block/type namespaces appear explicitly in canonical paths as `.../namespaces/<namespace>/<name>`. Source uses the native `NAMESPACE` / `END_NAMESPACE` wrapper; XML's namespace must agree with an exact selected path. Each import targets one scope, group and namespace. See [canonical identities and scope routing](../reference/object-model.md).
 
 | Kind | Payload | Current scope |
 |---|---|---|
@@ -832,7 +860,7 @@ Block/type/tag-table changes also accept an exact `scopePath` for a standard PLC
 | `project_attributes_set` | `attributes: {...}` with any of `Author`, `Copyright`, `Family`, `Version` | Project-scoped string attributes that native attribute info reports readable and writable; preview shows before/requested values and apply records verified readback. `Comment` is multilingual and not writable here. |
 | `project_languages_set` | Any of `addActive: [...]`, `removeActive: [...]`, `referenceLanguage`, `editingLanguage` (culture names such as `"en-US"`) | Languages must be supported by the project. Removing the current or requested reference/editing language is refused, and both must be active afterwards. Apply adds, sets, then removes, and verifies the full active/reference/editing readback. Removing a language can discard its texts; the checkpoint archive is the way back. |
 | `source_upsert` | `language: "SCL"` or `"STL"`/`"AWL"`, `source`, `expectedBlockNames: [...]`; or `language: "SIMATIC_SD"` with one new block and optional `resources` (its `.s7res`); or `blockPath`, `patch: {baseSha256, edits}`; or `items: [...]` of SCL/STL sources or patches | Creates or updates the explicitly declared FB/FC/OB/DB set through a temporary external source, which is deleted again right after generation ([temporary external source](#temporary-external-source)). Existing block languages must be preserved. Absolute references overlapping owned F-I/O refuse before generation because TIA may create implicit safety tags; the lexical scan conservatively includes comments and quoted text. A `patch` edits one SCL/STL code block's generated source by line ([patch a block's source](#patch-a-blocks-source)); `items` carries several sources of one software scope, each generated into its own group, under one checkpoint, compile and rollback ([several sources in one change](#several-sources-in-one-change)). An SCL source that declares a reserved word unquoted refuses with `SclReservedIdentifier` ([reserved words](#reserved-words-in-scl-sources)). A native SIMATIC SD export can be imported unchanged as a new block ([SIMATIC SD document](#import-a-simatic-sd-document)). |
-| `block_import_xml` | `xml`, `expectedBlockNames: [...]`; F-blocks: `safetyAcknowledged: true`, optional `safetyCredential` | Native SimaticML import for standard FB/FC/OB/DBs; also supports exported LAD/FBD XML round trips. With `safetyAcknowledged` it imports F-LAD/F-FBD/F-DB blocks through the safety route ([editing the safety program](#editing-the-safety-program)). Absolute I/O operands are checked against owned F-I/O before import, including graphical edits and project-ward VCI block imports; an unqualified XML I/O type or offset refuses on a PLC with F-I/O. |
+| `block_import_xml` | `xml`, `expectedBlockNames: [...]`; F-blocks: `safetyAcknowledged: true`, optional `safetyCredential`; or `items: [...]` of standard documents | Native SimaticML import for standard FB/FC/OB/DBs; also supports exported LAD/FBD XML round trips. `items` carries documents of several block groups of one software scope under one checkpoint, compile and readback ([several LAD blocks in one change](#several-lad-blocks-in-one-change)). With `safetyAcknowledged` it imports F-LAD/F-FBD/F-DB blocks through the safety route ([editing the safety program](#editing-the-safety-program)). Absolute I/O operands are checked against owned F-I/O before import, including graphical edits and project-ward VCI block imports; an unqualified XML I/O type or offset refuses on a PLC with F-I/O. |
 | `graph_import` | `graphRef` (retained GRAPH document) or `path` (inside the Host artifact directory), `expectedBlockNames: [one name]` | Imports one GRAPH v6 block document through the `block_import_xml` route. The Host refuses documents with reader errors, unsupported grammar or empty Interlock/Supervision modules (`EmptyNativeCondition`) first. Requires `compile=true`; the compiled block must re-export unchanged beyond `DocumentInfo` before saving. See the [GRAPH workflow](../reference/graph-host-workflow.md#native-export-and-import). To add, remove or rename steps and transitions, set comments/titles or set contact-series conditions, first run the Host-only `graph_edit` tool on a retained document and import its result handle ([typed edits](../reference/graph-host-workflow.md#typed-edits)); added steps/transitions can fail the exact readback. Verified (`local.graph_changes.20261028`). |
 | `graphical_operand_set` | `blockName` or `blockPath`, `networkId`, `accessUid`, `components: [...]`; F-blocks: `safetyAcknowledged: true`, optional `safetyCredential` | Changes selected existing symbolic operand components in a standard LAD/FBD network, or with `safetyAcknowledged` in an F-LAD/F-FBD network ([editing the safety program](#editing-the-safety-program)). See the narrow scope below. |
 | `graphical_typed_edit` | Wrapper `model` plus exact `blockPath` or new-block scope/namespace; optional explicit `instances` | Versioned LAD power flow or FBD dataflow, exact declarations and hash-bound native profiles. Boolean/comparison/call/timer/counter families (MOVE, arithmetic, TONR and edge detectors are accepted but have no captured profile yet), supported edits/insertion/creation and coordinated instance effects use mandatory compile and complete native readback. See [typed builders](typed-lad-fbd-builders.md) for the supported target matrix and separate qualification gates. |
@@ -1037,6 +1065,8 @@ These read-only routes are verified (`local.read_contracts.20261028`); its fixtu
 ## LAD/FBD editing
 
 ### Reading networks as text
+
+`block_read` takes `blockPath` (and each of `blockPaths`) as the absolute `objectPath` from `project_inventory`, or relative to the selected PLC (or `scopePath`): `groups/04_Stations/groups/1360/fc1360_Belt` and `blocks/groups/...` both resolve below the PLC's blocks. A path that names no block refuses with a message that shows the absolute form and lists the blocks of that name (`details.closestMatches`).
 
 `block_read` with `render: "text"` adds each network as readable text next to the unchanged XML artifact: `networks[]` with `number`, `id`, `language`, `title`, `comment` and `text`. The whole block in one piece is the `textArtifact` file; the response does not repeat it. For example:
 

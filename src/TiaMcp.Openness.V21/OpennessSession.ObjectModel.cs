@@ -214,10 +214,17 @@ namespace TiaMcp.Openness.V21
                 throw new BridgeException("GeneratedObject", "Generated system-group objects are not eligible for direct mutation.");
             var parentPaths = matches.Select(match => ObjectIdentity.ParentPath(match.Item2)).Distinct(StringComparer.Ordinal).ToArray();
             if (parentPaths.Length > 1) throw new BridgeException("GroupMismatch", "Targets occupy different native groups. Split this change so each import has one exact destination.");
-            string requestedGroup = change.Payload.Value<string>("groupPath");
-            change.GroupPath = requestedGroup ?? parentPaths.FirstOrDefault() ?? change.ScopePath + (objectKind == "block" ? "/blocks" : objectKind == "type" ? "/types" : "/tags");
+            string folder = objectKind == "block" ? "blocks" : objectKind == "type" ? "types" : "tags";
+            // groupPath may be written relative to the scope ("groups/04_Stations" or "blocks/groups/04_Stations"). For an update it
+            // only has to name the target's current group: a spelling that differs in case or escaping resolves to that group.
+            string requestedGroup = ObjectIdentity.Absolute(change.ScopePath, folder, change.Payload.Value<string>("groupPath"));
+            if (parentPaths.Length == 1 && requestedGroup != null && string.Equals(Uri.UnescapeDataString(requestedGroup), Uri.UnescapeDataString(parentPaths[0]), StringComparison.OrdinalIgnoreCase))
+                requestedGroup = parentPaths[0];
+            change.GroupPath = requestedGroup ?? parentPaths.FirstOrDefault() ?? change.ScopePath + "/" + folder;
             if (parentPaths.Length == 1 && parentPaths[0] != change.GroupPath)
-                throw new BridgeException("GroupMismatch", "Updates must preserve the current native group; movement is not part of this mutation.");
+                throw new BridgeException("GroupMismatch", "Updates must preserve the current native group " + parentPaths[0] + ", and groupPath names " + change.GroupPath +
+                    ". Omit groupPath for an update (or select the block by blockPath); moving an existing object to another group is not part of this mutation.",
+                    new JObject { ["currentGroupPath"] = parentPaths[0], ["requestedGroupPath"] = change.GroupPath });
             // Resolving here rejects invented or generated group paths before a checkpoint is saved.
             if (objectKind == "block") MutationBlockGroup(change, plc);
             else if (objectKind == "type") MutationTypeGroup(change, plc);
