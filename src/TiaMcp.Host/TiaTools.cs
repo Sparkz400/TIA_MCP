@@ -74,8 +74,17 @@ public sealed partial class TiaTools(IBridgeClient bridge, HostOptions options)
                 throw new McpException("blockPaths replaces blockPath and blockName, and cannot be combined with format.");
             ExportRetention.Prune(Path.Combine(options.ArtifactsDirectory, "exports"));
             // The worker checks 1-50 paths of one PLC and answers each block as an entry (OpennessSession.BlockExport.cs).
-            return await Call("block_read", new { projectName, plcPath, scopePath, blockPaths, render, culture, includeXml = false,
-                artifactDirectory = Path.Combine(options.ArtifactsDirectory, "exports") }, cancellationToken);
+            return await Call("block_read", new
+            {
+                projectName,
+                plcPath,
+                scopePath,
+                blockPaths,
+                render,
+                culture,
+                includeXml = false,
+                artifactDirectory = Path.Combine(options.ArtifactsDirectory, "exports")
+            }, cancellationToken);
         }
         RequireBlock(blockPath, blockName);
         ExportRetention.Prune(Path.Combine(options.ArtifactsDirectory, "exports"));
