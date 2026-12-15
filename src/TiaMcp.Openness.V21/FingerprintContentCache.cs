@@ -79,6 +79,20 @@ namespace TiaMcp.Openness.V21
             }
         }
 
+        // Reads that export or list project content and write nothing (--enable-fingerprint-reuse). On 15 December block_read and
+        // block_interface between consecutive block imports dropped the kept read, so every prepare read the whole PLC again (24-31 s).
+        // They still count as operations outside the change sequence (BatchPreflightRunReason). An export that leaves the project
+        // modified is caught by the save-state marker, as an edit outside the worker is.
+        private static readonly System.Collections.Generic.HashSet<string> ContentReads = new System.Collections.Generic.HashSet<string>(StringComparer.Ordinal)
+        {
+            "discover", "project_inventory", "block_read", "block_interface", "xref_query", "software_inspect", "type_read", "tag_table_read",
+            "call_graph", "symbol_trace", "instance_lookup", "plc_tag_references", "hmi_inspect", "hmi_references", "hmi_capabilities",
+            "hmi_classic_tag_tables", "hmi_classic_tag_references", "hmi_classic_screen_compose", "hmi_classic_screen_capture", "hmi_content_fingerprint"
+        };
+
+        /// <summary>True for a read that keeps the kept project content when reuse is on (it is still dropped when reuse is off).</summary>
+        internal static bool KeepsAcrossRead(string operation) => operation != null && ContentReads.Contains(operation);
+
         private static bool EngineeringChange(string operation, string changeId) =>
             (operation == "change_apply" || operation == "change_restore") && !string.IsNullOrEmpty(changeId) && !changeId.StartsWith("lib-", StringComparison.Ordinal);
 
@@ -122,5 +136,39 @@ namespace TiaMcp.Openness.V21
 
         internal static bool ServesTargets(string keptTargets, string targets, int keptInconsistentBlocks)
             => keptInconsistentBlocks == 0 || string.Equals(keptTargets, targets, StringComparison.Ordinal);
+    }
+
+    /// <summary>The after-fingerprint of a standard PLC block change with --enable-fingerprint-reuse: every block's metadata is
+    /// read again, but a block's native fingerprints are taken from the read the change was admitted with when the block is no
+    /// target and its metadata (name, path, number, language, modification time, protection, consistency, system-group provenance)
+    /// is unchanged. Between that read and the after-fingerprint only this worker's checkpoint save, compiles, write and save ran
+    /// under the exclusive lease; a compile rewrites no source, and a block it regenerates (an instance DB) gets a new modification
+    /// time. A block whose native fingerprints changed without its modification time would keep its admitted fingerprints: a later
+    /// full read (change_restore after the kept read was dropped) then differs and refuses as StaleRevision.</summary>
+    internal static class IncrementalFingerprintRules
+    {
+        private static readonly string[] Metadata = { "name", "path", "number", "language", "modified", "protected", "consistent", "nativeSystemGroup" };
+
+        /// <summary>The admitted read's block entries by path.</summary>
+        internal static System.Collections.Generic.Dictionary<string, Newtonsoft.Json.Linq.JObject> Index(Newtonsoft.Json.Linq.JArray software)
+        {
+            var index = new System.Collections.Generic.Dictionary<string, Newtonsoft.Json.Linq.JObject>(StringComparer.Ordinal);
+            foreach (var scope in software ?? new Newtonsoft.Json.Linq.JArray())
+                foreach (var block in (scope["blocks"] as Newtonsoft.Json.Linq.JArray) ?? new Newtonsoft.Json.Linq.JArray())
+                    if (block is Newtonsoft.Json.Linq.JObject entry && entry.Value<string>("path") is string path) index[path] = entry;
+            return index;
+        }
+
+        /// <summary>Whether the admitted entry's native result stands for this block now: no target, a native result was taken
+        /// (fingerprints, or no provider), and every metadata field is equal.</summary>
+        internal static bool Reuses(Newtonsoft.Json.Linq.JObject admitted, Newtonsoft.Json.Linq.JObject now, bool target)
+        {
+            if (target || admitted == null || now == null) return false;
+            string mode = admitted.Value<string>("fingerprintMode");
+            if (mode != "nativeFingerprints" && mode != "metadataNoNativeProvider") return false;
+            foreach (string field in Metadata)
+                if (!Newtonsoft.Json.Linq.JToken.DeepEquals(admitted[field], now[field])) return false;
+            return true;
+        }
     }
 }

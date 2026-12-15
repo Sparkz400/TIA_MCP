@@ -46,6 +46,37 @@ static class ClassicScreenReuseTests
     {
         void Assert(bool value, string what = "Reuse assertion failed") { if (!value) throw new Exception(what); }
 
+        check("An assembled screen capture exports the edited objects and those naming them, and carries the rest", () => {
+            // 15 December: pre-import and "after" each exported all 140 screens, templates and pop-ups in 34 s for a 4-screen edit.
+            Assert(ClassicScreenCaptureScope.Applies(true, "hmi_classic_screen_edit", "pre-import") && ClassicScreenCaptureScope.Applies(true, "hmi_classic_screen_edit", "after"), "hot stages assembled");
+            foreach (string stage in new[] { "before", "fingerprint", "failure", "rollback", "rollback-after-save", "compile-retry", "final-compile-retry", "recovery", "terminal-reconcile", "after-save" })
+                Assert(!ClassicScreenCaptureScope.Applies(true, "hmi_classic_screen_edit", stage), stage + " stays full");
+            Assert(!ClassicScreenCaptureScope.Applies(false, "hmi_classic_screen_edit", "after") && !ClassicScreenCaptureScope.Applies(true, "hmi_classic_import", "after"), "off or other kind stays full");
+            var exports = new Dictionary<string, string>
+            {
+                [@"C:\c\main.xml"] = "<Document><Hmi.Screen.Screen><AttributeList><Name>Main</Name></AttributeList><LinkList><Template><Name>Menu</Name></Template></LinkList></Hmi.Screen.Screen></Document>",
+                [@"C:\c\menu.xml"] = "<Document><Hmi.Screen.ScreenTemplate><AttributeList><Name>Menu</Name></AttributeList></Hmi.Screen.ScreenTemplate></Document>",
+                [@"C:\c\other.xml"] = "<Document><Hmi.Screen.Screen><AttributeList><Name>Other</Name></AttributeList><Value>MenuX</Value></Hmi.Screen.Screen></Document>",
+                [@"C:\c\amp.xml"] = "<Document><Value>A &amp; B</Value></Document>"
+            };
+            var reference = new JObject { ["artifacts"] = new JObject {
+                [Hmi + "/screens/Main"] = new JObject { ["path"] = @"C:\c\main.xml", ["sha256"] = "1", ["contentSha256"] = "1" },
+                [Hmi + "/screenTemplates/Menu"] = new JObject { ["path"] = @"C:\c\menu.xml", ["sha256"] = "2", ["contentSha256"] = "2" },
+                [Hmi + "/screens/Other"] = new JObject { ["path"] = @"C:\c\other.xml", ["sha256"] = "3", ["contentSha256"] = "3" },
+                [Hmi + "/screens/Amp"] = new JObject { ["path"] = @"C:\c\amp.xml", ["sha256"] = "4", ["contentSha256"] = "4" } } };
+            // Editing the template exports it and the screen that uses it; a longer name containing it (MenuX) does not count.
+            var rows = ClassicScreenCaptureScope.Objects(new[] { Hmi + "/screenTemplates/Menu" }, new[] { "Menu" }, reference, path => exports[path]);
+            Assert(rows.Count == 2 && (string)rows[0]["path"] == Hmi + "/screenTemplates/Menu" && (string)rows[0]["reason"] == "edited", "edited first");
+            Assert((string)rows[1]["path"] == Hmi + "/screens/Main" && (string)rows[1]["reason"] == "references" && (string)rows[1]["names"][0] == "Menu", "referencing screen");
+            // Names are matched in their escaped XML form.
+            Assert(ClassicScreenCaptureScope.Objects(new[] { Hmi + "/screens/X" }, new[] { "A & B" }, reference, path => exports[path]).Count == 2, "escaped name");
+            var exported = new HashSet<string>(rows.Select(r => (string)r["path"]));
+            // Listed objects and objects the reference does not hold are exported; the rest is carried with its recorded hashes.
+            Assert(ClassicScreenCaptureScope.Carried(exported, reference, Hmi + "/screens/Main") == null, "listed exported");
+            Assert(ClassicScreenCaptureScope.Carried(exported, reference, Hmi + "/screens/New") == null, "unknown exported");
+            var carried = ClassicScreenCaptureScope.Carried(exported, reference, Hmi + "/screens/Other");
+            Assert(carried != null && (string)carried["contentSha256"] == "3" && !ReferenceEquals(carried, reference["artifacts"][Hmi + "/screens/Other"]), "carried copy");
+        });
         check("A kept capture is reused at preparation only for the same content, target, session and saved state", () => {
             var manifest = Manifest(out _);
             string hash = manifest.Value<string>("contentHash");

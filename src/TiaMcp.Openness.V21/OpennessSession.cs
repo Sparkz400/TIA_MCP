@@ -63,7 +63,8 @@ namespace TiaMcp.Openness.V21
                     (arguments?["arguments"] as JObject)?["changeId"]?.Type == JTokenType.String ? arguments["arguments"].Value<string>("changeId") : null,
                     _sharedMutationOperation, _sharedMutationArguments?["changeId"]?.Type == JTokenType.String ? _sharedMutationArguments.Value<string>("changeId") : null))
             {
-                _projectContent.Clear();
+                // With reuse on, a pure read keeps the content; the saved-state marker still guards it (FingerprintContentRules.KeepsAcrossRead).
+                if (!FingerprintReuse || !FingerprintContentRules.KeepsAcrossRead(operation)) _projectContent.Clear();
                 _projectContentDrops++;
             }
             // A kept screen capture survives only the reads of the capture workflow (ClassicScreenReuseRules.KeepsCapture).

@@ -219,8 +219,29 @@ preparation (about 2 s instead of a 35 s export). Pass the previous change's
 `hmi.contentHash` as `expectedContentHash`; the same save-state rules apply. A
 `change_prepare` keeps its own capture too, so a preparation refused for a stale hash
 and prepared again copies it. A refused preparation returns the hashes only
-([below](#classic-tag-table-imports-with-fingerprint-reuse-on)). The captures after the
-baseline compile and after the import are unchanged.
+([below](#classic-tag-table-imports-with-fingerprint-reuse-on)).
+
+Also since 15 December 2026 the pre-import capture (when it is not skipped) and the
+capture after the import are **assembled** with reuse on. They export only the edited
+screens, templates and pop-ups and every object whose export names one of them (a
+screen that uses an edited template, opens an edited pop-up or activates an edited
+screen: the exact name as an element or attribute value). Every other entry is carried
+over from the reference capture (the preparation capture, or the pre-import capture for
+the capture after the import) with its recorded hashes. The manifest keeps the full
+artifact set, the policy `classic-screens-templates-popups-selected-hmi-v2` and the full
+content hash, so the stale check, the comparison after the import, the after-save
+fingerprint, the next preparation's reuse and terminal reconciliation compare exactly as
+before. `hmiEvidence.captureScope` lists the exported objects with the reason, and the
+manifest's `assembled` says how many were exported and carried. On 15 December the two
+captures exported all 140 objects of the field HMI in 34 s each for a 4-screen edit; no
+other object named those screens, so each would have exported 4 (export median 178 ms).
+
+This is a coverage reduction: an object outside that set that changed between the
+reference capture and the capture after the import is not detected by these two
+captures. A Classic screen import writes only its own screen, and an edit outside the
+worker changes the save state that every reuse rule checks. The failure, rollback,
+compile-retry, recovery and terminal-reconciliation captures still export every object,
+so a rollback or reconciliation compares the carried entries with fresh exports.
 
 #### Classic tag-table imports with fingerprint reuse on
 

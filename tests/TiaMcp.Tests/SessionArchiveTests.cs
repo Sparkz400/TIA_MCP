@@ -62,4 +62,34 @@ internal static class SessionArchiveTests
         Check.Equal("done", (string)progress["milestones"]!.Single(m => (string)m["milestone"]! == "recoveryArchiveCreated")["status"]!);
         return Task.CompletedTask;
     }
+
+    // 15 December: hmi_classic_import and hmi_classic_screen_edit wrote their own archive every time (kindNeedsOwnArchive, 23 s, ~100 MB).
+    internal static Task HmiChangesReuseTheArchiveOnlyForTheScopeTheChainFirstCaptured()
+    {
+        const string hmi = "/projects/P/devices/HMI/hmi/RT", other = "/projects/P/devices/HMI2/hmi/RT";
+        static HmiScope Screen(string id, string path = hmi, string hash = "h1") => new(id, path, "hmi_classic_screen_edit", "classic-screens-templates-popups-selected-hmi-v2", hash);
+        var chain = Chain();
+        // No HMI change on the chain yet (a PLC import came first): the screen edit reuses the archive and is its own reference.
+        Check.Equal<string?>(null, SessionArchiveRules.OwnArchiveBasis(true, false, chain, State(), () => true, Screen("2")));
+        Check.Equal("h1", SessionArchiveRules.HmiRecoveryReference(chain, Screen("2")).BeforeContentHash);
+        SessionArchiveRules.RecordHmiScope(chain, Screen("2"));
+        // A second screen edit on the same HMI is verified against the first one's "before" capture, which is what the archive holds.
+        Check.Equal<string?>(null, SessionArchiveRules.OwnArchiveBasis(true, false, chain, State(), () => true, Screen("3", hash: "h2")));
+        Check.Equal("h1", SessionArchiveRules.HmiRecoveryReference(chain, Screen("3", hash: "h2")).BeforeContentHash);
+        Check.Equal("2", SessionArchiveRules.HmiRecoveryReference(chain, Screen("3", hash: "h2")).ChangeId);
+        SessionArchiveRules.RecordHmiScope(chain, Screen("3", hash: "h2"));
+        Check.Equal("h1", chain.HmiScopes[hmi].BeforeContentHash);
+        // Another scope on the same HMI cannot be compared with that capture: it writes its own archive.
+        var tagTables = new HmiScope("4", hmi, "hmi_classic_import", "classic-tag-tables-selected-hmi-v1", "t1");
+        Check.Equal("otherHmiScopeOnArchive", SessionArchiveRules.OwnArchiveBasis(true, false, chain, State(), () => true, tagTables));
+        // Another HMI target has no capture on the chain yet; a change without a known scope writes its own.
+        Check.Equal<string?>(null, SessionArchiveRules.OwnArchiveBasis(true, false, chain, State(), () => true, new HmiScope("5", other, "hmi_classic_import", "classic-tag-tables-selected-hmi-v1", "t1")));
+        Check.Equal("hmiScopeUnknown", SessionArchiveRules.OwnArchiveBasis(true, false, chain, State(), () => true, Screen("6", path: null!)));
+        Check.Equal("hmiScopeUnknown", SessionArchiveRules.OwnArchiveBasis(true, false, chain, State(), () => true, Screen("6", hash: null!)));
+        // The chain conditions still come first.
+        Check.Equal("projectChangedOutsideChain", SessionArchiveRules.OwnArchiveBasis(true, false, chain, State(modified: true), () => true, Screen("7")));
+        // A change that writes its own archive is its own reference.
+        Check.Equal("h9", SessionArchiveRules.HmiRecoveryReference(null!, Screen("8", hash: "h9")).BeforeContentHash);
+        return Task.CompletedTask;
+    }
 }
