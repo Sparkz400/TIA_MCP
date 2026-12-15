@@ -31,6 +31,7 @@
     <Compile Include="../../src/TiaMcp.Openness.V21/TagAddressRules.cs" Link="TagAddressRules.cs" />
     <Compile Include="../../src/TiaMcp.Openness.V21/ExportedXml.cs" Link="ExportedXml.cs" />
     <Compile Include="../../src/TiaMcp.Openness.V21/CrossReferenceMemberFilter.cs" Link="CrossReferenceMemberFilter.cs" />
+    <Compile Include="../../src/TiaMcp.Openness.V21/InterfaceMemberPath.cs" Link="InterfaceMemberPath.cs" />
     <Compile Include="../../src/TiaMcp.Openness.V21/SoftwareObjectFilter.cs" Link="SoftwareObjectFilter.cs" />
     <Compile Include="../../src/TiaMcp.Openness.V21/GraphicalUidRenumbering.cs" Link="GraphicalUidRenumbering.cs" />
     <Compile Include="../../src/TiaMcp.Openness.V21/OpennessSession.TechnologySelection.cs" Link="OpennessSession.TechnologySelection.cs" />

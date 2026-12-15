@@ -1,3 +1,4 @@
+using Newtonsoft.Json.Linq;
 using TiaMcp.Openness.V21;
 using EngineeringBridgeException = TiaMcp.Openness.V21.BridgeException;
 
@@ -144,5 +145,25 @@ internal static class CrossReferenceMemberFilterTests
         Check.Equal(3, CrossReferenceMemberFilter.Parse("\"A.B\".C[1].D")!.Length);
         Check.Equal("A.B", CrossReferenceMemberFilter.Parse("\"A.B\".C[1].D")![0].Name);
         return Task.CompletedTask;
+    }
+
+    internal static Task InterfaceMemberPathKeepsOnlyThePath()
+    {
+        static JObject Row(string name, params JObject[] members) => new() { ["name"] = name, ["members"] = new JArray(members) };
+        var rows = new JArray(Row("Station", Row("Downholder", Row("Enable"), Row("Done")), Row("Clamp")), Row("Other"));
+        var kept = InterfaceMemberPath.Filter(rows, InterfaceMemberPath.Parse("\"station\".downholder"));
+        Check.Equal(1, kept.Count);
+        Check.Equal(1, ((JArray)kept[0]!["members"]!).Count);
+        Check.Equal("Downholder", (string?)kept[0]!["members"]![0]!["name"]);
+        Check.Equal(2, ((JArray)kept[0]!["members"]![0]!["members"]!).Count);
+        Check.Equal(4, InterfaceMemberPath.Count(kept));
+        Check.Equal(2, ((JArray)rows[0]!["members"]!).Count);
+        Check.Equal(0, InterfaceMemberPath.Filter(rows, InterfaceMemberPath.Parse("Station.Missing")).Count);
+        Check.Equal("Axis/Position", string.Join("/", InterfaceMemberPath.Parse("Axis[3].Position")));
+        foreach (string bad in new[] { "", "\"a", "a[1" })
+            Check.Equal(true, Throws(() => InterfaceMemberPath.Parse(bad)));
+        return Task.CompletedTask;
+
+        static bool Throws(Action action) { try { action(); return false; } catch (EngineeringBridgeException) { return true; } }
     }
 }

@@ -52,7 +52,7 @@ A `detail` code may change in a minor release; branch on it only together with i
 | `ArtifactChanged` | stable | TiaMcp.Core, TiaMcp.Host, TiaMcp.OpcUa.Cli, TiaMcp.Openness.V21 |
 | `ArtifactExists` | detail | TiaMcp.Openness.V19, TiaMcp.Openness.V21 |
 | `ArtifactInvalid` | detail | TiaMcp.Core |
-| `ArtifactPathDenied` | stable | TiaMcp.Core |
+| `ArtifactPathDenied` | stable | TiaMcp.Core, TiaMcp.Host |
 | `ArtifactRootMismatch` | detail | TiaMcp.Core |
 | `ArtifactUnavailable` | stable | TiaMcp.Core, TiaMcp.Host |
 | `AssignmentDrift` | detail | TiaMcp.Openness.V21 |

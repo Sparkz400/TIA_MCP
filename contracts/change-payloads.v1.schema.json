@@ -549,6 +549,29 @@
    ],
    "additionalProperties": true
   },
+  "common.xmlArtifactRef": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "path",
+    "sha256"
+   ],
+   "properties": {
+    "path": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 4096
+    },
+    "sha256": {
+     "type": "string",
+     "pattern": "^[A-Fa-f0-9]{64}$"
+    },
+    "bytes": {
+     "type": "integer",
+     "minimum": 0
+    }
+   }
+  },
   "common.sourcePatch": {
    "type": "object",
    "description": "Line edits on the block's generated source. The worker generates the source again at preparation; another SHA-256 refuses with SourcePatchBaseMismatch, another current text of an edited line with SourcePatchLineMismatch.",
@@ -933,10 +956,17 @@
        "maxLength": 2097152
       },
       "xmlRef": {
-       "type": "string",
-       "minLength": 1,
-       "maxLength": 512,
-       "description": "Committed upload or artifact reference instead of inline xml."
+       "description": "Instead of inline xml: a committed upload ref (upload:<id>) or a path below the Host artifact directory, or {path, sha256, bytes?} as artifact results report it (refused unless the file still has that hash).",
+       "oneOf": [
+        {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 512
+        },
+        {
+         "$ref": "#/$defs/common.xmlArtifactRef"
+        }
+       ]
       },
       "expectedBlockNames": {
        "type": "array",
@@ -1036,10 +1066,17 @@
           "maxLength": 2097152
          },
          "xmlRef": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 512,
-          "description": "Committed upload or artifact reference instead of inline xml."
+          "description": "Instead of inline xml: a committed upload ref (upload:<id>) or a path below the Host artifact directory, or {path, sha256, bytes?} as artifact results report it (refused unless the file still has that hash).",
+          "oneOf": [
+           {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+           },
+           {
+            "$ref": "#/$defs/common.xmlArtifactRef"
+           }
+          ]
          },
          "expectedBlockNames": {
           "type": "array",

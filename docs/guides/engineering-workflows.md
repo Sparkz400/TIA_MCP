@@ -58,7 +58,10 @@ Limits:
 A long SCL source or a full LAD block XML does not have to be pasted into the call. `source_upsert` takes `sourceRef` instead of `source`, and `block_import_xml` takes `xmlRef` instead of `xml`. The reference is either:
 
 - a committed upload, `upload:<id>` from `artifact_upload_begin`/`chunk`/`commit`, or
-- a file below the Host's artifact directory, relative to it or absolute, such as an earlier `block_read` export you edited.
+- a file below the Host's artifact directory, relative to it or absolute, such as an earlier `block_read` export you edited, or
+- since 15 December 2026, `{path, sha256, bytes?}`, the shape artifact results report: the Host refuses it with `ArtifactChanged` unless the file still has that SHA-256 (and byte count).
+
+A path outside the artifact directory refuses with `ArtifactPathDenied`; its message names the directory, so copy or export the file there, or upload it.
 
 The Host reads at most 2 MiB of UTF-8 text (a BOM is dropped), inlines it as `source`/`xml` and records `payload.inputReference` with the reference, byte count and SHA-256. The worker then treats it exactly like inline text: the preview, its hash and `requested.scl`/`requested.xml` cover the exact bytes, so later changes to the referenced file do not affect a prepared change. Once the text is persisted as that prepared input file, `preview.payload` shows `source`/`xml` as `{bytes, sha256}` of its UTF-8 text rather than repeating it (Classic screen edits keep the text, which their reconciliation re-reads). Links and junctions, paths outside the artifact directory, both forms at once and a reference on another kind are refused.
 
@@ -587,10 +590,17 @@ under these conditions only:
   series of changes each on another block read the whole project at every prepare
   (field run: six `block_import_xml`, 25 to 30 s each). OPC UA kinds, library changes
   and reconciliation always read in full.
-- Nothing but the steps of a prepared change ran in between. Any other worker
-  operation, for example a `block_read` or `software_inspect`, drops the kept read,
-  and so does the worker itself before it saves, changes or closes a project. Its
-  own writes therefore never depend on the save state.
+- Nothing but the steps of a prepared change and pure reads ran in between. The
+  reads that keep it are listed in `FingerprintContentRules` (`block_read`,
+  `block_interface`, `xref_query`, `software_inspect`, `tag_table_read`, `type_read`,
+  `call_graph`, `symbol_trace`, `instance_lookup`, `plc_tag_references`, discovery,
+  inventory and the HMI reads). They export or list content and write nothing; an
+  export that leaves the project modified changes the save state, and the next read
+  is full. Until 15 December 2026 any of them dropped the kept read: on the field run
+  a `block_read` or `block_interface` between two block imports made every prepare
+  read the whole PLC again (24 to 31 s). Every other worker operation drops it, and
+  so does the worker itself before it saves, changes or closes a project. Its own
+  writes therefore never depend on the save state.
 
 Safety signatures, runtime groups and the safety login state are read fresh every
 time, and so are the kind-specific parts such as the requested tag attributes. The
@@ -600,9 +610,29 @@ before. With reuse, a change that follows another of the same kind reads the
 project once (its outcome) instead of five times; `fingerprintContent` in the full
 change view and the journal reports `fullReads`, `reusedForSavedState` and
 `fullReadReasons`, one reason per full read: `noneKept` (nothing kept, for example
-after a `block_read` or `software_inspect` between two changes), `saveStateChanged`,
+after a `project_save` or a change apply), `saveStateChanged`,
 `otherKind`, `otherTargetsWithInconsistentBlocks`, `safetyCoverageChanged`,
-`opcUaKind` or `reuseOff`.
+`opcUaKind` or `reuseOff`. `nativeFingerprintMilliseconds` is the time the native
+block fingerprint calls took, so a slow read can be told apart from a slow walk.
+
+**Incremental outcome fingerprint.** The read for the recorded outcome (the
+after-fingerprint) cannot reuse anything kept: the change saved the project. With
+reuse on, for the standard PLC block kinds (`block_import_xml`, `source_upsert`,
+`graph_import` and the graphical and call edits; not F-blocks) it still walks every
+device item, scope and block, but takes a block's native fingerprints from the
+read the apply was admitted with when the block is no target and its name, path,
+number, language, modification time, protection, consistency and system-group
+provenance are unchanged. Targets, new blocks and blocks the write or a compile
+touched (an instance DB the compile regenerated gets a new modification time) are
+read natively. `fingerprintContent.incrementalAfterFingerprint` reports
+`reusedNativeResults`, `readNativeResults` and their time. What this rests on: only
+the worker's own checkpoint save, compiles, write and save ran in between, under
+its exclusive lease, and a compile rewrites no source. A block whose native
+fingerprints changed without a new modification time would keep its admitted
+fingerprints; a later full read (`change_restore` after the kept read was dropped)
+would then differ and refuse with `StaleRevision`, so the error fails closed. Not
+natively measured yet; field estimate in
+[change-speed-20261215b](../verification/change-speed-20261215b.md).
 
 What this relies on is TIA's own save state: an edit made outside the worker
 between two steps must either turn `IsModified` true or, once saved, change
@@ -669,22 +699,39 @@ Any of these breaks the chain:
 - a new worker, another TIA process or another project
 - a deleted or altered archive
 
+Since 15 December 2026 a Classic screen edit (`hmi_classic_screen_edit`) and a
+Classic tag-table import under the tag-tables-only scope (`hmi_classic_import` with
+`--enable-fingerprint-reuse`) reuse the session archive too. Their capture covers
+the selected HMI only. Their in-place screen rollback uses the before-exports in
+their own change directory, which they still write. A retrieval of the shared
+archive restores the state before the first change of the chain, so the restore
+compares the retrieved HMI content with the "before" capture of the chain's first
+change on the same HMI target (`checkpointArchive.hmiRecoveryReference`), not with
+the change's own. Such a change writes its own archive instead (`basis`
+`otherHmiScopeOnArchive`) when an earlier change of the chain captured another scope
+of the same HMI (a tag-table import, then a screen edit), because those captures
+cannot be compared. Terminal reconciliation of a screen edit accepts the shared
+archive in the creating change's directory, and the in-place rollback of a failed
+screen edit checks the copy it made of the shared archive (or the shared archive
+when that copy failed).
+
 Some changes always write their own archive:
 
-- HMI kinds and hardware kinds. Their restore checks the retrieved project
-  against the change's own before-capture, which an older archive would not
-  match. `hmi_classic_screen_edit` also needs the archive in its own change
-  directory for terminal reconciliation.
+- Hardware kinds, and HMI kinds whose capture spans every HMI target of the
+  project (Unified and text-list kinds, other Classic imports). Their restore
+  checks the retrieved project against the change's own before-capture, which an
+  older archive would not match.
 - The typed step of the PLC component coordinator, because its archive is the
   component's initial checkpoint. It also starts no chain.
 
-An HMI or hardware change's own archive starts a new chain for the changes after it.
+Such a change's own archive starts a new chain for the changes after it.
 
 The result and the journal show the decision in `checkpointArchive`:
 
 - A change that wrote its own archive has `reused: false` and a `basis`:
   `noSessionArchive`, `projectChangedOutsideChain`, `saveStateUnavailable`,
-  `archiveMissingOrChanged` or `kindNeedsOwnArchive`.
+  `archiveMissingOrChanged`, `kindNeedsOwnArchive`, `hmiScopeUnknown` or
+  `otherHmiScopeOnArchive`.
 - A change that reused the archive has `reused: true`, `createdByChangeId` and
   `alsoRollsBack`, and its stages list `recovery_archive_reused` instead of
   `recovery_archive_created`. Its `recoveryArchive` and `recoveryArchiveSha256`
@@ -1064,7 +1111,7 @@ The per-FB ProDiag provider, `ImportSupervisionSettingsFromXlsx`, safety units a
 
 ## Data inspection and nested references
 
-`block_interface` and `type_read` retain the unchanged native XML artifact and its SHA-256 while returning normalized declarations and sections. Members expose `pathComponents`, their owning `section`, `declarationKind`, native `dataType`, declared start/default value text and nested `members`. Quoted type names remain declarations; they do not establish a unique UDT/FB identity or namespace. Instance DB metadata retains native `InstanceOfName`/`InstanceOfNumber`, and multi-instance interfaces retain their Input/Output/InOut section layout.
+`block_interface` and `type_read` retain the unchanged native XML artifact and its SHA-256 while returning normalized declarations and sections. `block_interface` takes `memberPath` (since 15 December 2026), dot-separated member names such as `Station.Downholder`, compared without case, with array indices ignored: the answer keeps only that member with its whole subtree and its ancestors with only the child on the path, and `memberFilter` reports whether it matched and how many rows it kept. The whole export is still parsed and retained, and `maxItems` then bounds the kept rows; more rows refuse and ask for a deeper member. A large global DB answered 190 KB for one member before. Members expose `pathComponents`, their owning `section`, `declarationKind`, native `dataType`, declared start/default value text and nested `members`. Quoted type names remain declarations; they do not establish a unique UDT/FB identity or namespace. Instance DB metadata retains native `InstanceOfName`/`InstanceOfNumber`, and multi-instance interfaces retain their Input/Output/InOut section layout.
 
 Arrays include literal signed bounds, rank, element type and nested array type declarations. `elementValues` contains only exported `Subelement` overrides, including the native path, start/default value text, XML and line number. Plain integer index tuples are checked against literal bounds. Symbolic bounds, compound/native subelement paths, wrong-rank and out-of-range indices remain explicit through `pathResolved: false` and `unresolvedReason`. Absent elements are not filled with guessed defaults; expressions and byte offsets are not evaluated. Unknown XML remains in the original artifact, and traversal limits remain visible.
 

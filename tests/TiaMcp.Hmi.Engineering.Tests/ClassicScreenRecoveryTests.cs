@@ -49,6 +49,8 @@ static class ClassicScreenRecoveryTests
         return journal;
     }
 
+    static void Equal(string expected, string actual) { if (expected != actual) throw new Exception("Expected " + expected + ", got " + actual); }
+
     public static void Run(Action<string, Action> check)
     {
         void Reject(Action action) { try { action(); } catch (ArgumentException) { return; } throw new Exception("Expected recovery refusal"); }
@@ -119,6 +121,24 @@ static class ClassicScreenRecoveryTests
             var noAfter = Reused(); ((JObject)noAfter["hmiEvidence"]).Remove("after"); Reject(() => ClassicScreenRecoveryRules.TerminalManifest(noAfter));
             var noStage = Reused(); var list = (JArray)noStage["stages"]; list.Remove(list.First(s => (string)s == ClassicScreenRecoveryRules.SavedContentReusedStage));
             Reject(() => ClassicScreenRecoveryRules.TerminalManifest(noStage));
+        });
+        check("Classic recovery accepts a reused session archive and looks for it beside the change", () => {
+            foreach (bool rollback in new[] { false, true }) {
+                var journal = Journal(rollback);
+                var stages = (JArray)journal["stages"];
+                stages.First(n => n.Value<string>() == "recovery_archive_created").Replace("recovery_archive_reused");
+                ClassicScreenRecoveryRules.TerminalManifest(journal);
+                stages.First(n => n.Value<string>() == "recovery_archive_reused").Remove();
+                Reject(() => ClassicScreenRecoveryRules.TerminalManifest(journal));
+            }
+            string own = Path.Combine(Path.GetTempPath(), "changes", "change-" + new string('1', 32)), creator = new string('2', 32);
+            Equal(own, ClassicScreenRecoveryRules.ArchiveDirectory(own, null));
+            Equal(own, ClassicScreenRecoveryRules.ArchiveDirectory(own, new JObject { ["reused"] = false, ["basis"] = "noSessionArchive" }));
+            Equal(Path.Combine(Path.GetTempPath(), "changes", "change-" + creator), ClassicScreenRecoveryRules.ArchiveDirectory(own, new JObject { ["reused"] = true, ["createdByChangeId"] = creator }));
+            // A failed change copied the shared archive into its own directory.
+            Equal(own, ClassicScreenRecoveryRules.ArchiveDirectory(own, new JObject { ["reused"] = true, ["createdByChangeId"] = creator, ["copiedFrom"] = "x" }));
+            Reject(() => ClassicScreenRecoveryRules.ArchiveDirectory(own, new JObject { ["reused"] = true, ["createdByChangeId"] = "..\\outside" }));
+            Reject(() => ClassicScreenRecoveryRules.ArchiveDirectory(own, new JObject { ["reused"] = true }));
         });
         check("Classic recovery refuses new compiler errors, changed warnings and incomplete diagnostics", () => {
             foreach (string failure in new[] { "error", "warning", "truncated", "missingBaseline", "missingTarget" }) {

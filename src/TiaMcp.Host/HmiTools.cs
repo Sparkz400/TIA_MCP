@@ -32,7 +32,7 @@ public sealed partial class TiaTools
         => Call("hmi_classic_tag_references", HmiArguments(request), cancellationToken);
 
     [McpServerTool(Name = "hmi_classic_tag_tables", ReadOnly = true, Destructive = false, OpenWorld = false)]
-    [Description("Read named tag tables of one exact Classic HMI from their native exports only; unlike hmi_classic_screen_capture it exports no screens and no other tables. Request: projectPath, target identity, tableNames (exact) or tablePrefix, optional tagNames, maxBytes. Per table: hashed export artifact and each tag's name, connection, plcTag, dataType, acquisitionCycle and flattened member paths; detailArtifact holds all. Unknown names refuse before export. No project change.")]
+    [Description("Read named tag tables of one exact Classic HMI from their native exports only; unlike hmi_classic_screen_capture it exports no screens and no other tables. Request: projectPath, target identity, one of tableNames (exact), tablePrefix or allTables:true (at most 64 tables; above that it refuses with all names), optional tagNames, maxBytes. Per table: hashed export artifact and each tag's name, connection, plcTag, dataType, acquisitionCycle and flattened member paths; detailArtifact holds all. Unknown names refuse before export. No project change.")]
     public Task<CallToolResult> HmiClassicTagTables(JsonElement request, CancellationToken cancellationToken)
         => Call("hmi_classic_tag_tables", HmiArguments(request), cancellationToken);
 
@@ -86,7 +86,7 @@ public sealed partial class TiaTools
                 || expectedHash.Length != 64 || !expectedHash.All(Uri.IsHexDigit))
                 throw new ArgumentException("Use xml or xmlArtifact {path,sha256,bytes?}, never both; artifact paths and SHA-256 values must be strings.");
             if (!Path.IsPathFullyQualified(inputPath)) throw new ArgumentException("Screen artifact paths must be absolute.");
-            string path = store.TryResolve(inputPath) ?? throw new ArgumentException("Screen artifacts must be retained under this Host's artifact root.");
+            string path = store.TryResolve(inputPath) ?? throw new BridgeException("ArtifactPathDenied", store.DeniedMessage);
             if (new FileInfo(path).Length > 8 * 1024 * 1024) throw new ArgumentException("Screen XML artifact exceeds its byte bound.");
             store.Read(path, 0, 1); // Reuse the junction/symlink guard.
             using var stream = File.OpenRead(path);

@@ -219,8 +219,35 @@ preparation (about 2 s instead of a 35 s export). Pass the previous change's
 `hmi.contentHash` as `expectedContentHash`; the same save-state rules apply. A
 `change_prepare` keeps its own capture too, so a preparation refused for a stale hash
 and prepared again copies it. A refused preparation returns the hashes only
-([below](#classic-tag-table-imports-with-fingerprint-reuse-on)). The captures after the
-baseline compile and after the import are unchanged.
+([below](#classic-tag-table-imports-with-fingerprint-reuse-on)).
+
+Also since 15 December 2026 the pre-import capture (when it is not skipped) and the
+capture after the import are **assembled** with reuse on. They export only the edited
+screens, templates and pop-ups and every object whose export names one of them (a
+screen that uses an edited template, opens an edited pop-up or activates an edited
+screen: the exact name as an element or attribute value). Every other entry is carried
+over from the reference capture (the preparation capture, or the pre-import capture for
+the capture after the import) with its recorded hashes. The manifest keeps the full
+artifact set, the policy `classic-screens-templates-popups-selected-hmi-v2` and the full
+content hash, so the stale check, the comparison after the import, the after-save
+fingerprint, the next preparation's reuse and terminal reconciliation compare exactly as
+before. `hmiEvidence.captureScope` lists the exported objects with the reason, and the
+manifest's `assembled` says how many were exported and carried. On 15 December the two
+captures exported all 140 objects of the field HMI in 34 s each for a 4-screen edit; no
+other object named those screens, so each would have exported 4 (export median 178 ms).
+
+This is a coverage reduction: an object outside that set that changed between the
+reference capture and the capture after the import is not detected by these two
+captures. That includes a baseline compile that changes such an object, which the
+pre-import capture used to detect (it did not happen in 13 field journals). A Classic
+screen import writes only its own screen, and an edit outside the worker changes the save
+state that every reuse rule checks. The reduction carries across a chain: the next
+preparation copies the kept capture after the import, which is assembled, so an object
+outside every edited set is exported again only by a capture that is not copied (after a
+save state change, a drop of the kept capture or a worker restart). The failure, rollback,
+compile-retry, recovery and terminal-reconciliation captures still export every object,
+so a rollback or reconciliation compares the carried entries with fresh exports; a missed
+drift makes those comparisons refuse, not pass.
 
 #### Classic tag-table imports with fingerprint reuse on
 
@@ -333,7 +360,7 @@ evidence; profile-wide, visual and runtime qualification remain unverified.
    integer byte count must match the retained file. The path
    must be absolute and inside the Host artifact root. Changed bytes, malformed
    references, symbolic links and junctions refuse before native preparation.
-   The first member also accepts `xmlRef`, as described under
+   Every member also accepts `xmlRef` (since 15 December 2026; before, only the first), as described under
    [large Classic exports](#large-classic-exports-by-reference).
    The Host inlines every member's XML into one bridge request, which is limited to
    4 MiB. Requests carry XML as it is apart from JSON's own escapes (since 30 November
@@ -547,7 +574,9 @@ you name and no screen. Export stays the route because the public Classic tag ex
 nothing but its name ([G-011](../reference/openness-gaps.md#g-011-read-the-connection-plc-tag-and-data-type-of-a-classic-hmi-tag)).
 
 1. Call it with the exact project and HMI identity from `hmi_inspect section=devices`
-   and either `tableNames` (exact, case-sensitive) or `tablePrefix`. `tagNames` keeps
+   and one of `tableNames` (exact, case-sensitive), `tablePrefix` or `allTables: true`
+   (since 15 December 2026; at most 64 tables, above that it refuses with
+   `TraversalLimit` and lists every table name, so you can then select). `tagNames` keeps
    only those root tags and lists the ones not found; `maxBytes` bounds the answer.
 2. The table names are read before anything is exported. An unknown name, or a
    prefix that matches nothing, refuses with `ObjectNotFound` and lists the available
@@ -907,7 +936,7 @@ A native Classic export is often too large to send inline; a tag table with stru
 - a committed upload, `upload:<id>` from `artifact_upload_begin`/`chunk`/`commit`, or
 - a file below the Host artifact directory, relative to it or absolute, such as a `hmi_classic_screen_capture` export you edited.
 
-The Host reads at most 2 MiB of UTF-8 text, inlines it as `xml` and records `inputReference` with the reference, byte count and SHA-256. The preview hash covers the inlined text as it does inline `xml`. `xml`, `xmlArtifact` and `xmlRef` are mutually exclusive. `additionalScreens` members keep `xml` or `xmlArtifact`. The same mechanism serves `source_upsert` and `block_import_xml` ([large inputs](engineering-workflows.md#large-inputs-and-summary-results)).
+The Host reads at most 2 MiB of UTF-8 text, inlines it as `xml` and records `inputReference` with the reference, byte count and SHA-256. The preview hash covers the inlined text as it does inline `xml`. `xml`, `xmlArtifact` and `xmlRef` are mutually exclusive. Since 15 December 2026 `xmlRef` also takes `{path, sha256, bytes?}`, the shape of `xmlArtifact` and of artifact results, and is refused with `ArtifactChanged` unless the file still has that hash; and each `additionalScreens` member takes `xmlRef` in either shape too, besides `xml` or `xmlArtifact`. A path outside the artifact directory refuses with `ArtifactPathDenied`, whose message names the directory. The same mechanism serves `source_upsert` and `block_import_xml` ([large inputs](engineering-workflows.md#large-inputs-and-summary-results)).
 
 No request field can override native qualification or preservation availability. Unknown fields, mixed operation payloads, client qualification flags, stale identities, metadata hashes and incomplete required scope are rejected. Basic, Comfort, RT Advanced, RT Professional, Unified Comfort and Unified PC remain separate profiles; no support is inherited merely from shared API types. Diagnostics retain observed profile, catalog identifier, runtime version and native assembly identity where available.
 
