@@ -395,6 +395,52 @@ namespace TiaMcp.Openness.V21
             return incoming.Attribute("ID").Value;
         }
 
+        /// <summary>Structural check of every FlgNet in a block XML document, offline and before anything is exported or written:
+        /// no UId is defined twice in a network, and every IdentCon/NameCon in its Wires names a direct child of its Parts (an
+        /// IdentCon an Access). TIA refuses either only inside Blocks.Import, after the checkpoint and any earlier batch item were
+        /// written: on 15 December 2026 a new Access nested inside another Access's array-index Component passed preparation and
+        /// preflight, and the write failed with "'IdentCon' does not exist at the object with UID '56'".</summary>
+        internal static void RequireConnectedNetworks(XDocument document)
+        {
+            foreach (var network in document.Descendants().Where(e => e.Name.LocalName == "FlgNet"))
+            {
+                string block = network.AncestorsAndSelf().FirstOrDefault(e => e.Parent == document.Root)?.Element("AttributeList")?.Element("Name")?.Value;
+                string networkId = network.Ancestors().FirstOrDefault(e => e.Name.LocalName == "SW.Blocks.CompileUnit")?.Attribute("ID")?.Value;
+                string where = "Block " + (block ?? "?") + ", network " + (networkId ?? "?") + (((IXmlLineInfo)network).HasLineInfo() ? " (line " + ((IXmlLineInfo)network).LineNumber + ")" : "");
+                Newtonsoft.Json.Linq.JObject Details(string uid) => new Newtonsoft.Json.Linq.JObject { ["block"] = block, ["networkId"] = networkId, ["uid"] = uid };
+                var defined = new Dictionary<string, XElement>(StringComparer.Ordinal);
+                foreach (var definition in network.Descendants().Where(e => e.Name.LocalName != "IdentCon" && e.Name.LocalName != "NameCon" && e.Attribute("UId") != null))
+                {
+                    string uid = definition.Attribute("UId").Value;
+                    if (defined.TryGetValue(uid, out var first))
+                        throw new BridgeException("DuplicateNetworkUid", where + ": UId " + uid + " is defined twice (" + first.Name.LocalName + " and " + definition.Name.LocalName +
+                            "). Every Access, Part, Call and Wire needs its own UId within the network. Nothing was changed.", Details(uid));
+                    defined[uid] = definition;
+                }
+                var parts = network.Elements().FirstOrDefault(e => e.Name.LocalName == "Parts");
+                var wires = network.Elements().FirstOrDefault(e => e.Name.LocalName == "Wires");
+                if (wires == null) continue;
+                foreach (var connector in wires.Descendants().Where(e => e.Name.LocalName == "IdentCon" || e.Name.LocalName == "NameCon"))
+                {
+                    string uid = connector.Attribute("UId")?.Value;
+                    string wire = connector.Ancestors().FirstOrDefault(e => e.Name.LocalName == "Wire")?.Attribute("UId")?.Value ?? "?";
+                    defined.TryGetValue(uid ?? "", out var target);
+                    string problem = target == null ? "no element of the network defines it"
+                        : target.Parent != parts ? "it is " + Describe(target) + ", not a direct child of Parts"
+                        : connector.Name.LocalName == "IdentCon" && target.Name.LocalName != "Access" ? "it is a " + target.Name.LocalName + "; an IdentCon connects an Access" : null;
+                    if (problem != null)
+                        throw new BridgeException("DanglingConnection", where + ": the " + connector.Name.LocalName + " of Wire " + wire + " names UId " + uid + ", but " + problem +
+                            ". TIA would refuse the import only at write (\"'" + connector.Name.LocalName + "' does not exist at the object with UID\"). Nothing was changed.", Details(uid));
+                }
+            }
+        }
+
+        private static string Describe(XElement element)
+        {
+            var outer = element.Ancestors().FirstOrDefault(e => e.Attribute("UId") != null && e.Name.LocalName != "FlgNet");
+            return "a " + element.Name.LocalName + (outer == null ? " outside Parts" : " nested inside " + outer.Name.LocalName + " " + outer.Attribute("UId").Value);
+        }
+
         internal static void RequireNativePreservation(XDocument expected, XDocument actual)
         {
             if (expected.Root?.Name != "Document" || actual.Root?.Name != "Document")
@@ -433,11 +479,36 @@ namespace TiaMcp.Openness.V21
                 // element-free list keeps, e.g. after its empty texts were dropped) is formatting.
                 foreach (var list in copy.DescendantsAndSelf().Where(e => e.Name.LocalName == "ObjectList"))
                     list.Nodes().OfType<XText>().Where(t => string.IsNullOrWhiteSpace(t.Value)).ToList().ForEach(t => t.Remove());
+                foreach (var network in copy.Descendants().Where(e => e.Name.LocalName == "FlgNet" || e.Name.LocalName == "StructuredText").ToList())
+                    RenumberUids(network);
                 return NormalizeNativeDocument(new XDocument(new XElement("Document", copy)));
             }
             var left = Normalized(supplied).Root.Elements().First();
             var right = Normalized(exported).Root.Elements().First();
             return FirstDifference(left, right, "/" + left.Name.LocalName);
+        }
+
+        /// <summary>UIds are local to one network and TIA numbers them again on import: Access parts first, then from 21 in document
+        /// order (a supplied document that added an Access read back "Access[9]@UId: '56' supplied, '30' exported", 15 December 2026).
+        /// Both sides of the content readback therefore list a FlgNet's Access parts first, number every UId definition in document
+        /// order and point each IdentCon/NameCon at its definition's new number (an unresolved one keeps a marked value, so it still
+        /// differs). Other reordering, such as instructions in another order, still reads back as a difference.</summary>
+        private static void RenumberUids(XElement network)
+        {
+            var parts = network.Elements().FirstOrDefault(e => e.Name.LocalName == "Parts");
+            if (network.Name.LocalName == "FlgNet" && parts != null)
+                parts.ReplaceNodes(parts.Elements().Where(e => e.Name.LocalName == "Access").Concat(parts.Elements().Where(e => e.Name.LocalName != "Access")).ToList());
+            bool Connector(XElement e) => e.Name.LocalName == "IdentCon" || e.Name.LocalName == "NameCon";
+            var map = new Dictionary<string, string>(StringComparer.Ordinal);
+            int next = 21;
+            foreach (var definition in network.Descendants().Where(e => e.Attribute("UId") != null && !Connector(e)).ToList())
+            {
+                string number = (next++).ToString(System.Globalization.CultureInfo.InvariantCulture);
+                if (!map.ContainsKey(definition.Attribute("UId").Value)) map[definition.Attribute("UId").Value] = number;
+                definition.SetAttributeValue("UId", number);
+            }
+            foreach (var connector in network.Descendants().Where(e => e.Attribute("UId") != null && Connector(e)))
+                connector.SetAttributeValue("UId", map.TryGetValue(connector.Attribute("UId").Value, out string number) ? number : "unresolved:" + connector.Attribute("UId").Value);
         }
 
         /// <summary>The Informative interface members whose supplied comment has text that the re-export lacks: what the content
