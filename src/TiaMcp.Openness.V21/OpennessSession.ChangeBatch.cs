@@ -53,6 +53,13 @@ namespace TiaMcp.Openness.V21
 
         private void PrepareBatchItems(EngineeringChange change, Project project, JObject[] payloads, JArray rows, List<EngineeringChange> members)
         {
+            // The offline structure check of every item first, so a broken item refuses before any item exports its targets.
+            if (change.Kind == "block_import_xml")
+                for (int index = 0; index < payloads.Length; index++)
+                {
+                    try { EngineeringSources.RequireConnectedNetworks(EngineeringSources.ReadXml(ChangeText(payloads[index], "xml", 2 * 1024 * 1024))); }
+                    catch (Exception error) { throw BatchItemFailure(error, index, "The whole change is refused; nothing was written."); }
+                }
             var progress = new BatchItemReporter(change, "prepare", payloads.Length);
             for (int index = 0; index < payloads.Length; index++)
             {
@@ -162,7 +169,8 @@ namespace TiaMcp.Openness.V21
                     // Native TIA failures are wrapped too: the caller must learn which item failed and how many were written.
                     catch (Exception error)
                     {
-                        throw BatchItemFailure(error, index, index == 0 ? "No item was written before it." : "Items 0.." + (index - 1) + " were already written; recover from the checkpoint.");
+                        throw BatchItemFailure(error, index, index == 0 ? "No item was written before it." : "Items 0.." + (index - 1) + " were already written" + (change.Kind == "block_import_xml"
+                            ? "; when TIA refused the import itself, the failed apply imports them again from their before-exports (see the change state)." : "; recover from the checkpoint."));
                     }
                     // A source item's temporary external source, removed or left, is reported by the parent, also for the failed item.
                     finally { TemporarySourceRules.Collect(change.BatchMembers[index].Readbacks, change.Readbacks, index); }

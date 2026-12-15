@@ -404,40 +404,52 @@ namespace TiaMcp.Openness.V21
         // that existed is exported again and must equal its before-export (RequireNativePreservation: provenance, formatting and
         // ID numbering ignored) in the same block path; each target that did not exist must still be absent. Then nothing of the
         // change was written, and it ends not_applied. Anything else, including a failed export, leaves recovery_required.
-        // Safety blocks (signatures, login) and batches are not covered.
+        // A block_import_xml batch is checked over every item that was dispatched; items written before the refused one are first
+        // imported again from their before-exports (RollBackRefusedBatchImport), and the change then ends rolled_back.
+        // Safety blocks (signatures, login) are not covered.
         // A native block import that threw before it returned; only such a change is checked by VerifyRefusedBlockImport.
-        private static bool IsRefusedBlockImport(EngineeringChange change) =>
-            change.BlockImportDispatched && !change.BlockImportReturned && change.BatchMembers == null && !IsSafetyBlockChange(change);
+        private static bool IsRefusedBlockImport(EngineeringChange change) => !IsSafetyBlockChange(change) && (change.BatchMembers == null
+            ? change.BlockImportDispatched && !change.BlockImportReturned
+            : change.Kind == "block_import_xml" && change.BatchMembers.Any(member => member.BlockImportDispatched && !member.BlockImportReturned));
 
         // Also run again by change_restore while the change is recovery_required (ChangeRestore), in a worker-owned or attached
-        // instance: a project TIA still held after the refusal can be read back later without ending the worker.
+        // instance: a project TIA still held after the refusal can be read back later without ending the worker. That recheck
+        // only exports; it never imports (admission effect refusedImportReadback).
         private void VerifyRefusedBlockImport(EngineeringChange change)
         {
             if (!IsRefusedBlockImport(change)) return;
             var rows = new JArray();
             int attempt = change.Readbacks.Count(row => (row.Value<string>("role") ?? "").StartsWith("refused-import-", StringComparison.Ordinal));
+            var members = change.BatchMembers?.Where(member => member.BlockImportDispatched).ToList() ?? new List<EngineeringChange> { change };
             try
             {
                 var plc = SelectPlc(change.Selector);
-                var backedUp = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
                 int index = 0;
-                foreach (var backup in change.Backups.OfType<JObject>())
+                foreach (var member in members)
                 {
-                    string name = backup.Value<string>("blockName"), before = backup["artifact"]?.Value<string>("path");
-                    if (name == null || before == null || backup["role"] != null) throw new BridgeException("RecoveryRequired", "A target has no XML before-export.");
-                    backedUp.Add(name);
-                    var block = FindBlockByName(plc, name, true, change);
-                    if (block.Path != backup.Value<string>("blockPath")) throw new BridgeException("RecoveryRequired", "The target " + name + " is at another path than before the import.");
-                    if (ChangeFileHash(before) != backup["artifact"].Value<string>("sha256")) throw new BridgeException("RecoveryRequired", "The before-export of " + name + " changed.");
-                    string after = Path.Combine(change.Directory, "after-refused-import-" + (attempt == 0 ? "" : attempt + "-") + index++ + ".xml");
-                    block.Item.Export(new FileInfo(after), ExportOptions.WithDefaults, DocumentInfoOptions.None);
-                    EngineeringSources.RequireNativePreservation(EngineeringSources.ReadXml(File.ReadAllText(before)), EngineeringSources.ReadXml(File.ReadAllText(after)));
-                    rows.Add(new JObject { ["block"] = name, ["before"] = ChangeArtifact(before), ["after"] = ChangeArtifact(after), ["equal"] = true });
-                }
-                foreach (var name in change.BlockNames.Where(name => !backedUp.Contains(name)))
-                {
-                    if (FindBlockByName(plc, name, false, change, false) != null) throw new BridgeException("RecoveryRequired", "The new block " + name + " exists after the refused import.");
-                    rows.Add(new JObject { ["block"] = name, ["absent"] = true });
+                    var backedUp = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                    foreach (var backup in member.Backups.OfType<JObject>())
+                    {
+                        string name = backup.Value<string>("blockName"), before = backup["artifact"]?.Value<string>("path");
+                        if (name == null || before == null || backup["role"] != null) throw new BridgeException("RecoveryRequired", "A target has no XML before-export.");
+                        backedUp.Add(name);
+                        var block = FindBlockByName(plc, name, true, member);
+                        if (block.Path != backup.Value<string>("blockPath")) throw new BridgeException("RecoveryRequired", "The target " + name + " is at another path than before the import.");
+                        if (ChangeFileHash(before) != backup["artifact"].Value<string>("sha256")) throw new BridgeException("RecoveryRequired", "The before-export of " + name + " changed.");
+                        string after = Path.Combine(change.Directory, "after-refused-import-" + (attempt == 0 ? "" : attempt + "-") + index++ + ".xml");
+                        block.Item.Export(new FileInfo(after), ExportOptions.WithDefaults, DocumentInfoOptions.None);
+                        EngineeringSources.RequireNativePreservation(EngineeringSources.ReadXml(File.ReadAllText(before)), EngineeringSources.ReadXml(File.ReadAllText(after)));
+                        var row = new JObject { ["block"] = name, ["before"] = ChangeArtifact(before), ["after"] = ChangeArtifact(after), ["equal"] = true };
+                        if (member.BatchIndex is int item) row["index"] = item;
+                        rows.Add(row);
+                    }
+                    foreach (var name in member.BlockNames.Where(name => !backedUp.Contains(name)))
+                    {
+                        if (FindBlockByName(plc, name, false, member, false) != null) throw new BridgeException("RecoveryRequired", "The new block " + name + " exists after the refused import.");
+                        var row = new JObject { ["block"] = name, ["absent"] = true };
+                        if (member.BatchIndex is int item) row["index"] = item;
+                        rows.Add(row);
+                    }
                 }
             }
             catch (Exception error) when (!(error is OutOfMemoryException))
@@ -445,10 +457,73 @@ namespace TiaMcp.Openness.V21
                 change.Readbacks.Add(new JObject { ["role"] = "refused-import-unverified", ["blocks"] = rows, ["chain"] = NativeFailureText.Chain(error) });
                 return;
             }
+            var refused = change.BatchMembers?.FirstOrDefault(member => member.BlockImportDispatched && !member.BlockImportReturned);
+            int written = change.BatchMembers?.Count(member => member.BlockImportReturned) ?? 0;
+            if (written > 0)
+            {
+                change.Readbacks.Add(new JObject { ["role"] = "batch-import-rolled-back", ["blocks"] = rows, ["refusedIndex"] = refused?.BatchIndex, ["writtenItems"] = written,
+                    ["note"] = "TIA refused items[" + refused?.BatchIndex + "]. The " + written + " item(s) written before it were imported again from their before-exports, and every target of the dispatched items now equals its before-export, so none of this change remains. The checkpoint save ran; the re-imports and the rollback compile are unsaved." });
+                change.Stages.Add(ChangeMilestoneRules.BatchImportRolledBackStage);
+                change.State = "rolled_back";
+                // The batch as a whole was dispatched and refused: change_restore still finds it a refused import (a readback)
+                // once the failed apply has dropped its members.
+                change.BlockImportDispatched = true;
+                return;
+            }
             change.Readbacks.Add(new JObject { ["role"] = "refused-import-unchanged", ["blocks"] = rows,
                 ["note"] = "TIA refused the import. Every existing target equals its before-export and every new target is absent, so nothing of this change was written. The checkpoint save ran, and the baseline compile unless it was reused; their results may be unsaved." });
             change.Stages.Add(ChangeMilestoneRules.RefusedImportUnchangedStage);
             change.State = "not_applied";
+        }
+
+        // Called once from the failed apply of a block_import_xml batch, inside its exclusive lease (as RecoverFailedClassicTagTableImport):
+        // the items written before the refused one are imported again from their before-exports, in reverse order and into the group
+        // they were imported into, then the PLC is compiled, because TIA exports (and fingerprints) an imported block only once it is
+        // consistent. VerifyRefusedBlockImport then decides. BatchImportRollbackRules says which batches are covered; any other batch,
+        // and any failure here, leaves recovery_required with the reason in the journal.
+        private void RollBackRefusedBatchImport(EngineeringChange change)
+        {
+            if (!IsRefusedBlockImport(change) || change.BatchMembers == null || change.State != "recovery_required") return;
+            var plan = BatchImportRollbackRules.Decide(change.BatchMembers.Select(member => new BatchImportRollbackRules.Member
+            {
+                Dispatched = member.BlockImportDispatched, Returned = member.BlockImportReturned, BlockNames = member.BlockNames,
+                BackedUpBlocks = member.Backups.OfType<JObject>().Where(b => b["role"] == null).Select(b => b.Value<string>("blockName")).ToArray(),
+            }).ToList());
+            if (plan.Refusal != null) { change.Readbacks.Add(new JObject { ["role"] = "batch-import-rollback-not-covered", ["reason"] = plan.Refusal }); return; }
+            if (plan.Written.Length == 0) return;
+            var rows = new JArray();
+            try
+            {
+                var plc = SelectPlc(change.Selector);
+                change.Stages.Add("batch_import_rollback_started");
+                WriteChangeJournal(change);
+                foreach (int index in plan.Written.Reverse())
+                {
+                    var member = change.BatchMembers[index];
+                    foreach (var backup in member.Backups.OfType<JObject>())
+                    {
+                        string name = backup.Value<string>("blockName"), before = backup["artifact"].Value<string>("path");
+                        if (ChangeFileHash(before) != backup["artifact"].Value<string>("sha256")) throw new BridgeException("RecoveryRequired", "The before-export of " + name + " changed.");
+                        MutationBlockGroup(member, plc).Blocks.Import(new FileInfo(before), ImportOptions.Override);
+                        rows.Add(new JObject { ["index"] = index, ["block"] = name, ["imported"] = ChangeArtifact(before) });
+                    }
+                }
+                DropBlockIndex(plc);
+                change.Stages.Add("batch_import_rollback_imported");
+                WriteChangeJournal(change);
+                var compile = PlcCompilation.Compile(plc.Software.GetService<ICompilable>(), plc.Path, null, DeviceCompilation.ComparisonMessageBudget);
+                change.Readbacks.Add(new JObject { ["role"] = "batch-import-rollback-compile", ["compile"] = compile });
+                foreach (int index in plan.Written)
+                    foreach (var name in change.BatchMembers[index].Backups.OfType<JObject>().Select(b => b.Value<string>("blockName")))
+                        if (!FindBlockByName(plc, name, true, change.BatchMembers[index]).Item.IsConsistent)
+                            throw new BridgeException("RecoveryRequired", "The restored block " + name + " is still inconsistent after the compile; see the batch-import-rollback-compile readback.");
+                change.Stages.Add("batch_import_rollback_compiled");
+            }
+            catch (Exception error) when (!(error is OutOfMemoryException))
+            {
+                change.RecoveryFailure = "The in-place rollback of the written items did not complete: " + error.Message;
+                change.Readbacks.Add(new JObject { ["role"] = "batch-import-rollback-failed", ["blocks"] = rows, ["chain"] = NativeFailureText.Chain(error) });
+            }
         }
 
         // Content readback of block_import_xml after compile (an imported block is exported reliably only once it is consistent):
@@ -492,7 +567,7 @@ namespace TiaMcp.Openness.V21
                 rows.Add(row);
             }
             change.Readbacks.Add(new JObject { ["role"] = ChangeMilestoneRules.ContentReadbackRole, ["blocks"] = rows, ["equal"] = equal,
-                ["rule"] = "Export provenance (DocumentInfo), empty multilingual texts, comments of Informative interface members (an OB's start information, whose comment TIA does not import; informativeCommentsNotKept names them), formatting, attribute order and ID numbering are ignored; everything else must be equal." });
+                ["rule"] = "Export provenance (DocumentInfo), empty multilingual texts, comments of Informative interface members (an OB's start information, whose comment TIA does not import; informativeCommentsNotKept names them), formatting, attribute order and ID numbering are ignored, and so is the UId numbering inside a network (Access parts compared first, UIds numbered in document order, connectors following them); everything else, including the order of instructions and wires, must be equal." });
             if (equal) change.Stages.Add("block_import_content_verified");
             WriteChangeJournal(change);
         }

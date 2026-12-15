@@ -211,11 +211,37 @@ internal static class TemporarySourceTests
         Check.Equal<string?>(null, ChangeMilestoneRules.RefusedImportRestoreRoute("not_applied", true, stages));
         Check.Equal<string?>(null, ChangeMilestoneRules.RefusedImportRestoreRoute("recovery_required", false, stages));
         Check.Equal<string?>(null, ChangeMilestoneRules.RefusedImportRestoreRoute("applied", true, stages));
+        // A refused block_import_xml batch whose written items were imported again and read back is a readback too.
+        var rolledBack = new JArray("recovery_archive_created", ChangeMilestoneRules.BatchImportRolledBackStage, "change_finished_with_failure");
+        Check.Equal("readback", ChangeMilestoneRules.RefusedImportRestoreRoute("rolled_back", true, rolledBack));
+        Check.Equal<string?>(null, ChangeMilestoneRules.RefusedImportRestoreRoute("rolled_back", true, stages));
         // An attached instance only rechecks or reads back; a worker-owned one may go on to the retrieval after a recheck.
         Check.Equal(true, ChangeMilestoneRules.AdmitsArchiveRetrieval(null, false));
         Check.Equal(true, ChangeMilestoneRules.AdmitsArchiveRetrieval("recheck", true));
         Check.Equal(false, ChangeMilestoneRules.AdmitsArchiveRetrieval("recheck", false));
         Check.Equal(false, ChangeMilestoneRules.AdmitsArchiveRetrieval("readback", true));
+        return Task.CompletedTask;
+    }
+
+    // 15 December 2026: a block_import_xml batch refused at items[2] after items 0..1 were imported. Which batches the failed apply rolls back in place.
+    internal static Task RefusedBatchImportRollbackPlans()
+    {
+        static BatchImportRollbackRules.Member Item(bool dispatched, bool returned, string[] names, string[]? backedUp = null) =>
+            new() { Dispatched = dispatched, Returned = returned, BlockNames = names, BackedUpBlocks = backedUp ?? names };
+        var field = BatchImportRollbackRules.Decide(new[] { Item(true, true, new[] { "FB1" }), Item(true, true, new[] { "FB2", "FB3" }), Item(true, false, new[] { "FB4" }), Item(false, false, new[] { "FC5" }) });
+        Check.Equal<string?>(null, field.Refusal);
+        Check.Equal(2, field.RefusedIndex);
+        Check.Equal("0,1", string.Join(",", field.Written));
+        // Refused at the first item: nothing to import again, the read-back decides (not_applied).
+        var first = BatchImportRollbackRules.Decide(new[] { Item(true, false, new[] { "FB1" }), Item(false, false, new[] { "FB2" }) });
+        Check.Equal<string?>(null, first.Refusal);
+        Check.Equal(0, first.Written.Length);
+        // A written item that created a block has no before-export: not covered, the change stays recovery_required.
+        var created = BatchImportRollbackRules.Decide(new[] { Item(true, true, new[] { "FB1", "FC9" }, new[] { "FB1" }), Item(true, false, new[] { "FB2" }) });
+        Check.Equal(true, created.Refusal?.Contains("FC9", StringComparison.Ordinal) == true);
+        // Every item returned (the failure came after the writes), or items out of order: not covered.
+        Check.Equal(true, BatchImportRollbackRules.Decide(new[] { Item(true, true, new[] { "FB1" }), Item(true, true, new[] { "FB2" }) }).Refusal != null);
+        Check.Equal(true, BatchImportRollbackRules.Decide(new[] { Item(true, true, new[] { "FB1" }), Item(true, false, new[] { "FB2" }), Item(true, true, new[] { "FB3" }) }).Refusal != null);
         return Task.CompletedTask;
     }
 }
