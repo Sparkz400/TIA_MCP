@@ -616,7 +616,7 @@ after a `project_save` or a change apply), `saveStateChanged`,
 `opcUaKind` or `reuseOff`. `nativeFingerprintMilliseconds` is the time the native
 block fingerprint calls took, so a slow read can be told apart from a slow walk.
 
-**Should it default on?** Yes, once the one open check below (edits made by hand in the TIA user interface) has passed; until then the default stays off, as decided on 25 November. The field fix batch of 15 December 2026 (2 SCL patches, 3 LAD imports, 1 Classic screen on a large V21 project, about 23 minutes end to end) ran without it and paid for it: every `prepare-fingerprint` of a single-block change took 24 to 25 s and was read again at admission and before the checkpoint, and a `source_upsert` batch spent 38 s in a preflight that repeated every check of its preparation, against 42 s for its write. For comparison, `after-fingerprint` took 16 to 17 s and the checkpoint archive 22.7 to 24 s per change, and a `plc_compile` prepare read only 3 s. With reuse on, the repeated reads of an unchanged saved project are skipped and that preflight with them. For field batches on an attached TIA in which nobody edits the project by hand while a change runs, start the Host with `--enable-fingerprint-reuse`; leave it off while someone works in the same project in the TIA user interface.
+**Should it default on?** Yes, once the one open check below (edits made by hand in the TIA user interface) has passed; until then the default stays off, as decided on 25 November. The field fix batch of 15 December 2026 (2 SCL patches, 3 LAD imports, 1 Classic screen on a large V21 project, about 23 minutes end to end) ran without it and paid for it: every `prepare-fingerprint` of a single-block change took 24 to 25 s and was read again at admission and before the checkpoint, and a `source_upsert` batch spent 38 s in a preflight that repeated every check of its preparation, against 42 s for its write. For comparison, `after-fingerprint` took 16 to 17 s and the checkpoint archive 22.7 to 24 s per change, and a `plc_compile` prepare read only 3 s. With reuse on, the repeated reads of an unchanged saved project are skipped, and a `source_upsert` batch skips that preflight while the project keeps the saved state it had at preparation (offline-tested; not yet observed natively, see [the timing note](../verification/change-speed-20261215.md#2-scl-batch-preflight)). Other batch kinds still preflight. For field batches on an attached TIA in which nobody edits the project by hand while a change runs, start the Host with `--enable-fingerprint-reuse`; leave it off while someone works in the same project in the TIA user interface.
 
 **Incremental outcome fingerprint.** The read for the recorded outcome (the
 after-fingerprint) cannot reuse anything kept: the change saved the project. With
@@ -850,6 +850,19 @@ A patch covers standard SCL and STL code blocks; send a DB's whole source. TIA s
 
 `xmlRef` works per item, but the inlined documents together must fit the 4 MiB bridge request (`RequestTooLarge`); split larger batches.
 
+```json
+{
+  "kind": "block_import_xml",
+  "payload": { "items": [
+    { "xmlRef": "upload:...", "expectedBlockNames": ["fc3005_Station"] },
+    { "xmlRef": "upload:...", "expectedBlockNames": ["fb1360_Belt", "fc1360_Belt"] },
+    { "xmlRef": "upload:...", "expectedBlockNames": ["fc1361_NewBelt"], "groupPath": "groups/04_Stations/groups/1360" }
+  ] }
+}
+```
+
+On a field batch of 5 LAD blocks in different groups, 2 of them with two changed networks, the edits took 6 changes at about 145 s of fixed overhead each (checkpoint, compile, readback, save). As one change they pay that overhead once; each further item adds only its own preparation, preflight, import and readback. The expected saving is roughly 10 to 12 minutes for that batch at today's overhead; it is an estimate, not a measurement, and it shrinks as the fixed overhead per change shrinks. Offline-tested only; several documents under one compile have not been run natively yet.
+
 ### Network structure check
 
 `block_import_xml` (single and batch), `safety_import_xml`, `graph_import` and the graphical edits check every `FlgNet` of the document offline at prepare, before any export or write:
@@ -865,24 +878,11 @@ When TIA refuses item n of a `block_import_xml` batch inside `Blocks.Import`, th
 
 1. Items n-1 down to 0 are imported again from their `before-*.xml` exports, into the group they were imported into. The SHA-256 of each export is checked first.
 2. The PLC is compiled, because TIA exports (and fingerprints) an imported block only once it is consistent. The compile is recorded as the `batch-import-rollback-compile` readback; every restored block must be consistent afterwards.
-3. Every target of items 0..n is exported again and must equal its before-export, at the same block path, as for a [single refused import](#block-import-content-readback).
+3. Every target of items 0..n is exported again and must equal its before-export, at the same block path. The refused item's targets are compared as for a [single refused import](#block-import-content-readback); the re-imported ones as the content readback compares an import, because TIA keeps no comment of an OB's `Informative` members through an import.
 
 If all of that holds, the change ends `rolled_back` with the stage `block_import_batch_rolled_back` and a `batch-import-rolled-back` readback, and the next `change_prepare` is not blocked. The checkpoint save has run; the re-imports and the rollback compile are not saved. A refusal at item 0 ends `not_applied` as a single import does.
 
 It covers only batches it can restore exactly: the refused item is the last one dispatched, and every target of a written item existed before (an item that created a block has no before-export; `batch-import-rollback-not-covered` names it). Any other case, and any failure, leaves `recovery_required` with `batch-import-rollback-failed` or `refused-import-unverified` and the reason. `change_restore` then rechecks the targets read-only, also in an attached user-owned TIA, without a fingerprint: import the named `before-*.xml` exports again by hand, compile, and call `change_restore`; equal targets end the change `rolled_back` and release the project without ending the worker. On the field run of 15 December 2026 the same situation ended `recovery_required`, `change_restore` refused with `FingerprintUnavailable` because the written FBs were inconsistent, and only stopping the worker by hand released the project (about 8 minutes). Offline tests only; the rollback has not run natively yet.
-
-```json
-{
-  "kind": "block_import_xml",
-  "payload": { "items": [
-    { "xmlRef": "upload:...", "expectedBlockNames": ["fc3005_Station"] },
-    { "xmlRef": "upload:...", "expectedBlockNames": ["fb1360_Belt", "fc1360_Belt"] },
-    { "xmlRef": "upload:...", "expectedBlockNames": ["fc1361_NewBelt"], "groupPath": "groups/04_Stations/groups/1360" }
-  ] }
-}
-```
-
-On a field batch of 5 LAD blocks in different groups, 2 of them with two changed networks, the edits took 6 changes at about 145 s of fixed overhead each (checkpoint, compile, readback, save). As one change they pay that overhead once; each further item adds only its own preparation, preflight, import and readback. The expected saving is roughly 10 to 12 minutes for that batch at today's overhead; it is an estimate, not a measurement, and it shrinks as the fixed overhead per change shrinks. Offline-tested only; several documents under one compile have not been run natively yet.
 
 ## Import a SIMATIC SD document
 

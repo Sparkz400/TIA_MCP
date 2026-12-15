@@ -59,8 +59,9 @@ public static class ChangeResultCompaction
             {
                 summary["payload"] = Payload(payload);
                 // One copy of each request part: preview.items[].payload echoes every item, and the reviewed diff a patch's edits.
-                if (preview["items"] is JsonArray && payload["items"] is JsonArray requested) summary["payload"]!["items"] = Reference(requested, "preview.items[].payload", requested.Count);
-                if (preview["sourcePatch"] is not null && payload["patch"] is JsonNode edits) summary["payload"]!["patch"] = Reference(edits, "preview.sourcePatch.diff");
+                if (preview["items"] is JsonArray rows && rows.All(row => row?["payload"] is not null) && payload["items"] is JsonArray requested)
+                    summary["payload"]!["items"] = Reference(requested, "preview.items[].payload", requested.Count);
+                if (DiffInline(preview["sourcePatch"]) && payload["patch"] is JsonNode edits) summary["payload"]!["patch"] = Reference(edits, "preview.sourcePatch.diff");
             }
             if (preview["intent"] is JsonObject intent)
                 summary["intent"] = new JsonObject { ["conflicts"] = Bound(intent["conflicts"]?.DeepClone()), ["previouslyConfirmed"] = Bound(intent["previouslyConfirmed"]?.DeepClone()) };
@@ -269,10 +270,13 @@ public static class ChangeResultCompaction
         if (item is JsonObject row && row["sourcePatch"] is JsonObject patch && bounded is JsonObject result)
         {
             result["sourcePatch"] = SourcePatch(patch);
-            if (row["payload"]?["patch"] is JsonNode edits && result["payload"] is JsonObject payload) payload["patch"] = Reference(edits, "sourcePatch.diff");
+            if (DiffInline(patch) && row["payload"]?["patch"] is JsonNode edits && result["payload"] is JsonObject payload) payload["patch"] = Reference(edits, "sourcePatch.diff");
         }
         return bounded;
     }
+
+    // Whether SourcePatch keeps the diff inline; only then do the edits not need their own copy.
+    private static bool DiffInline(JsonNode? patch) => patch?["diff"] is JsonValue value && value.TryGetValue(out string? diff) && diff.Length <= MaxDiff;
 
     // A request part shown elsewhere in the same summary: its SHA-256 (of its JSON), its item count and where to read it.
     private static JsonObject Reference(JsonNode node, string see, int? count = null)

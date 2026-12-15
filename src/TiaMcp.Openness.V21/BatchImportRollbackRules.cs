@@ -31,7 +31,7 @@ namespace TiaMcp.Openness.V21
         internal static Plan Decide(IReadOnlyList<Member> members)
         {
             var refused = Enumerable.Range(0, members.Count).Where(i => members[i].Dispatched && !members[i].Returned).ToArray();
-            if (refused.Length != 1) return new Plan { RefusedIndex = -1, Written = new int[0], Refusal = "No single item was refused inside the native import." };
+            if (refused.Length != 1) return new Plan { RefusedIndex = -1, Written = Array.Empty<int>(), Refusal = "No single item was refused inside the native import." };
             int index = refused[0];
             var written = Enumerable.Range(0, index).ToArray();
             if (written.Any(i => !members[i].Dispatched || !members[i].Returned) || Enumerable.Range(index + 1, members.Count - index - 1).Any(i => members[i].Dispatched))
