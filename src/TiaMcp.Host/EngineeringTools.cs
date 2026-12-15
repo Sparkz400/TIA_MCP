@@ -472,7 +472,7 @@ public sealed partial class TiaTools
     }
 
     [McpServerTool(Name = "change_restore", Destructive = true, OpenWorld = false)]
-    [Description("Recover a change checkpoint into a new project directory in a worker-owned TIA instance. Preserves the current state first; never overwrites the original archive or closes a user-owned TIA instance.")]
+    [Description("Recover a change checkpoint into a new project directory in a worker-owned TIA instance. Preserves the current state first; never overwrites the original archive or closes a user-owned TIA instance. A recovery_required block import that TIA refused is first read back, also in an attached instance: targets equal to their before-exports end it not_applied.")]
     public Task<CallToolResult> ChangeRestore(string changeId, string previewHash, CancellationToken cancellationToken)
         => Call("change_restore", new
         {

@@ -93,7 +93,12 @@ internal static class EngineeringFingerprintTests
         Check.Equal<string?>(null, cache.Find(Saved(path: @"C:\p\Other.ap21"), "tag_set\n"));
         Check.Equal<string?>(null, cache.Find(Saved(), "source_upsert\nFC1"));
         Check.Equal<string?>(null, cache.Find(null!, "tag_set\n"));
+        // The journal names why a read was not reused.
+        Check.Equal<string?>(null, cache.MissReason(Saved(), "tag_set\n"));
+        Check.Equal("saveStateChanged", cache.MissReason(Saved(modified: true), "tag_set\n"));
+        Check.Equal("otherKind", cache.MissReason(Saved(), "source_upsert\nFC1"));
         cache.Clear();
+        Check.Equal("noneKept", cache.MissReason(Saved(), "tag_set\n"));
         Check.Equal<string?>(null, cache.Find(Saved(), "tag_set\n"));
         return Task.CompletedTask;
     }
@@ -138,6 +143,78 @@ internal static class EngineeringFingerprintTests
         Check.Equal(FingerprintContentRules.Variant("source_upsert", new[] { "Fc2", "FC1" }), FingerprintContentRules.Variant("source_upsert", new[] { "fc1", "FC2", "fc2" }));
         Check.Equal(false, FingerprintContentRules.Variant("source_upsert", new[] { "FC1" }) == FingerprintContentRules.Variant("source_upsert", new[] { "FC1", "FC2" }));
         Check.Equal(false, FingerprintContentRules.Variant("tag_set", null!) == FingerprintContentRules.Variant("tag_delete", null!));
+        Check.Equal(false, FingerprintContentRules.Variant("source_upsert", new[] { "FC1" }) == FingerprintContentRules.Variant("source_upsert", new[] { "FC1" }, new[] { "FC1" }));
+        return Task.CompletedTask;
+    }
+
+    // 15 December: six block_import_xml changes in a row, each on another block, read the whole project at every prepare.
+    // A read without an inconsistent block serves every target set; with one, only the target set it was made for.
+    internal static Task KeptProjectContentServesOtherTargetsWithoutInconsistentBlocks()
+    {
+        string fc1 = FingerprintContentRules.Variant("block_import_xml", new[] { "FC1" }), fc2 = FingerprintContentRules.Variant("block_import_xml", new[] { "FC2" });
+        Check.Equal(true, FingerprintContentRules.ServesTargets(fc1, fc2, 0));
+        Check.Equal(true, FingerprintContentRules.ServesTargets(fc1, fc1, 2));
+        Check.Equal(false, FingerprintContentRules.ServesTargets(fc1, fc2, 1));
+        Check.Equal(false, FingerprintContentRules.ServesTargets(null!, fc2, 1));
+        // Kinds share the read except a tag-table import (block metadata only) and a library change (refuses inconsistent types).
+        Check.Equal(FingerprintContentRules.ContentKind("source_upsert", false), FingerprintContentRules.ContentKind("block_import_xml", false));
+        Check.Equal(false, FingerprintContentRules.ContentKind("tag_table_import", true) == FingerprintContentRules.ContentKind("tag_set", false));
+        Check.Equal(false, FingerprintContentRules.ContentKind("library", false) == FingerprintContentRules.ContentKind("tag_set", false));
+        return Task.CompletedTask;
+    }
+
+    // 15 December: a six-item source_upsert batch prepared every item for 148 s and again in the apply's preflight for 142 s.
+    internal static Task BatchPreflightIsSkippedOnlyInTheSavedStateOfPreparation()
+    {
+        static string? Reason(bool on = true, string kind = "source_upsert", FingerprintSaveState? prepared = null, long preparedDrops = 3, FingerprintSaveState? now = null, long nowDrops = 3) =>
+            FingerprintContentRules.BatchPreflightRunReason(on, kind, prepared ?? Saved(), preparedDrops, now ?? Saved(), nowDrops);
+        Check.Equal<string?>(null, Reason());
+        Check.Equal("reuseOff", Reason(on: false));
+        Check.Equal("kindNotCovered", Reason(kind: "tag_create"));
+        Check.Equal("unsavedAtPrepare", Reason(prepared: Saved(modified: true)));
+        Check.Equal("unsavedAtPrepare", Reason(prepared: Saved(process: null)));
+        Check.Equal("otherWorkerOperation", Reason(nowDrops: 4));
+        Check.Equal("saveStateChanged", Reason(now: Saved(modified: true)));
+        Check.Equal("saveStateChanged", Reason(now: Saved("2026-11-10T10:00:01.0000000|Utc")));
+        Check.Equal("saveStateChanged", Reason(now: Saved(process: 101)));
+        Check.Equal("saveStateChanged", FingerprintContentRules.BatchPreflightRunReason(true, "source_upsert", Saved(), 3, null!, 3));
+        return Task.CompletedTask;
+    }
+
+    internal static Task PlcBaselineReusesOnlyTheCleanCompileOfTheUnchangedProject()
+    {
+        static Newtonsoft.Json.Linq.JObject Compile(int errors = 0, string target = Plc, bool truncated = false)
+        {
+            var messages = new Newtonsoft.Json.Linq.JArray(new Newtonsoft.Json.Linq.JObject { ["path"] = "Main (OB1)", ["state"] = "Warning", ["depth"] = 0, ["description"] = "Unused tag." });
+            for (int i = 0; i < errors; i++) messages.Add(new Newtonsoft.Json.Linq.JObject { ["path"] = "", ["state"] = "Error", ["depth"] = 0, ["description"] = "Error " + i });
+            return new Newtonsoft.Json.Linq.JObject { ["errorCount"] = errors, ["warningCount"] = 1, ["targets"] = new Newtonsoft.Json.Linq.JArray(new Newtonsoft.Json.Linq.JObject {
+                ["target"] = target, ["state"] = errors == 0 ? "Warning" : "Error", ["errorCount"] = errors, ["warningCount"] = 1, ["messagesTruncated"] = truncated, ["messages"] = messages }) };
+        }
+        static string? Refusal(bool on = true, string kind = "source_upsert", bool safety = false, string lastLeft = "c1", string plc = Plc,
+            FingerprintSaveState? beforeCheckpoint = null, FingerprintSaveState? now = null, Action<PlcBaselineReuseRules.AppliedChange>? alter = null, bool none = false)
+        {
+            var previous = new PlcBaselineReuseRules.AppliedChange { ChangeId = "c1", Kind = "block_import_xml", State = "applied", Compilation = Compile(), LeftState = Saved() };
+            alter?.Invoke(previous);
+            return PlcBaselineReuseRules.Refusal(on, kind, safety, none ? null! : previous, lastLeft, plc, beforeCheckpoint ?? Saved(), now ?? Saved());
+        }
+        static void True(bool condition, string what) { if (!condition) throw new InvalidOperationException("Expected: " + what); }
+        Check.Equal<string?>(null, Refusal());
+        Check.Equal<string?>(null, Refusal(kind: "block_import_xml", alter: c => c.Kind = "source_upsert"));
+        True(Refusal(on: false) != null, "off by default");
+        True(Refusal(kind: "tag_table_import") != null && Refusal(kind: "hmi_classic_screen_edit") != null && Refusal(safety: true) != null, "kind not covered");
+        True(Refusal(none: true) != null && Refusal(lastLeft: "c0") != null && Refusal(lastLeft: null!) != null, "not the change that last left the project");
+        True(Refusal(alter: c => c.State = "rolled_back") != null && Refusal(alter: c => c.Kind = "safety_import_xml") != null && Refusal(alter: c => c.Safety = true) != null, "not an applied standard block change");
+        True(Refusal(alter: c => c.Compilation = Compile(errors: 1)) != null, "errors keep a fresh compile");
+        True(Refusal(alter: c => c.Compilation = Compile(truncated: true)) != null && Refusal(alter: c => c.Compilation = null!) != null, "incomplete or no compile");
+        True(Refusal(plc: Plc + "2") != null, "another PLC");
+        True(Refusal(beforeCheckpoint: Saved("2026-11-10T10:00:01.0000000|Utc")) != null && Refusal(beforeCheckpoint: Saved(modified: true)) != null
+            && Refusal(beforeCheckpoint: Saved(process: 101)) != null, "saved or edited since");
+        True(Refusal(now: Saved(modified: true)) != null, "unsaved after the checkpoint");
+        var previous = new PlcBaselineReuseRules.AppliedChange { ChangeId = "c1", Kind = "block_import_xml", State = "applied", Compilation = Compile(), LeftState = Saved() };
+        var reused = PlcBaselineReuseRules.Reused(previous);
+        Check.Equal("c1", (string)reused["reusedFrom"]!["changeId"]!);
+        // The reused baseline judges the next compile exactly like a fresh one: complete, same scope, nothing introduced.
+        True(CompileBaselineRules.Compare(reused, Compile()).Value<bool>("verified"), "reused baseline compares");
         return Task.CompletedTask;
     }
 

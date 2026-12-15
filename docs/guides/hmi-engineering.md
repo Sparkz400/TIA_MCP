@@ -183,7 +183,10 @@ path, the same save time, and no unsaved edits (`IsModified` false). Each decisi
   same HMI, copies its exports into the change, hashes every copy again and requires the
   recorded hashes and the content hash to come out the same; the manifest says
   `reusedCapture`. Any other operation in between, except the reads of the capture
-  workflow (status, inspect, compose, capture, fingerprint, prepare), drops the receipt.
+  workflow (status, inspect, compose, capture, fingerprint, tag references, tag tables,
+  prepare), drops the receipt. Until 15 December `hmi_classic_tag_tables` dropped it:
+  that day a field screen edit read its tag tables between the capture and the prepare,
+  and the prepare captured again (34 s, reason "This worker keeps no screen capture").
 - **The baseline compile takes the previous final compile** (`reuse.baselineCompile`,
   stage `hmi_baseline_compile_reused`). Only the final compile of the applied screen
   edit that last saved this project, for the same HMI and session, without errors, and
@@ -198,7 +201,13 @@ path, the same save time, and no unsaved edits (`IsModified` false). Each decisi
   baseline. `admissionContentProof` then says `save-state-unchanged-since-prepare`: the
   screens being overwritten rest on TIA's save state alone, not on a capture. The
   capture after the import still compares every other screen, template and pop-up with
-  the prepared capture.
+  the prepared capture. A screen edit right after a PLC change cannot skip it: the
+  previous change is not a screen edit, so the baseline compiles for real and may
+  generate screen content. On 15 December that baseline compile took 12 s and the
+  pre-import capture 34 s; in all 11 field screen edits since 3 December the
+  pre-import capture equalled the preparation capture (`baselineCompileChangedCapture`
+  false), but skipping it after a real compile is not implemented and needs the
+  maintainer's decision.
 
 The checkpoint archive, one full capture before the write and one after it, the precise
 readback, the compile finding delta and every refusal remain in every case.
