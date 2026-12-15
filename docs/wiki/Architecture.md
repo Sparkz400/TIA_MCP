@@ -56,8 +56,11 @@ Library imports preview dependencies before their selected consumers and refuse 
 
 Classic screen import failures have a bounded restore-and-verify path in the open
 project. A completed screen edit whose response was lost can also be reconciled
-there using independent native evidence. Other mutations retain their existing
-recovery requirements. See [screen recovery and timeout handling](https://github.com/Sparkz400/TIA_MCP/blob/main/docs/guides/hmi-engineering.md#screen-failure-recovery-without-closing-tia).
+there using independent native evidence. A failed Classic tag-table import also
+recovers in the open project: unchanged tables end `not_applied`, a changed target table
+is imported again from its before export, and `change_restore` rechecks a held change in
+place ([tag-table recovery](https://github.com/Sparkz400/TIA_MCP/blob/main/docs/guides/hmi-engineering.md#tag-table-import-recovery-without-closing-tia)).
+Other mutations retain their existing recovery requirements. See [screen recovery and timeout handling](https://github.com/Sparkz400/TIA_MCP/blob/main/docs/guides/hmi-engineering.md#screen-failure-recovery-without-closing-tia).
 The [local verification record](https://github.com/Sparkz400/TIA_MCP/blob/main/docs/verification/classic-screen-recovery-20261103.md)
 distinguishes the native lock-release test from managed recovery checks.
 
