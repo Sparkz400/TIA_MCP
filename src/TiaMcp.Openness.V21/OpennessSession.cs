@@ -546,10 +546,16 @@ namespace TiaMcp.Openness.V21
             string render = args.Value<string>("render");
             if (render != null && render != "text") throw new BridgeException("InvalidRequest", "render accepts only text.");
             if (render != null && args.Value<string>("format") != null) throw new BridgeException("InvalidRequest", "render=text reads the native XML export; it cannot be combined with format.");
+            args = AbsoluteBlockPaths(args);
             if (args["blockPaths"] != null) return BlockReadBatch(args, render);
-            if (args.Value<string>("format") != null) return FormatRead(args, "block", "blockPath", "blockName");
-            // includeXml=false: the caller reads the artifact itself, so the export is not sent over the pipe a second time.
-            return ExportBlock(SelectBlock(args), render, args.Value<string>("culture"), args.Value<bool?>("includeXml") ?? true, ArtifactDirectory(args));
+            try
+            {
+                if (args.Value<string>("format") != null) return FormatRead(args, "block", "blockPath", "blockName");
+                // includeXml=false: the caller reads the artifact itself, so the export is not sent over the pipe a second time.
+                return ExportBlock(SelectBlock(args), render, args.Value<string>("culture"), args.Value<bool?>("includeXml") ?? true, ArtifactDirectory(args));
+            }
+            catch (BridgeException error) when ((error.Code == "ObjectNotFound" || error.Code == "BlockNotFound") && !string.IsNullOrWhiteSpace(args.Value<string>("blockPath")))
+            { throw BlockPathNotFound(args, error.Code); }
         }
 
         private JObject ExportBlock(BlockSelection selected, string render, string culture, bool includeXml, string directory)

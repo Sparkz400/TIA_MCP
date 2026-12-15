@@ -402,28 +402,31 @@ namespace TiaMcp.Openness.V21
         // Equal blocks record block_import_content_verified (readbackVerified done). A difference, or an export TIA refuses, is
         // recorded in the readback row; the milestone then reports differs or exportFailed with the block and the first difference
         // (ChangeMilestoneRules). It never fails a change that TIA imported and compiled.
+        // A batch compares every item's blocks with that item's own requested XML, in one readback row; each block row names its item.
         private void ReadBackImportedBlocks(EngineeringChange change)
         {
             var plc = SelectPlc(change.Selector);
-            var supplied = EngineeringSources.ReadXml(File.ReadAllText(change.InputPath)).Root.Elements()
-                .Where(e => e.Name.LocalName.StartsWith("SW.Blocks.", StringComparison.Ordinal)).ToList();
+            var supplied = (change.BatchMembers ?? new List<EngineeringChange> { change }).SelectMany(member => EngineeringSources.ReadXml(File.ReadAllText(member.InputPath)).Root.Elements()
+                .Where(e => e.Name.LocalName.StartsWith("SW.Blocks.", StringComparison.Ordinal)).Select(element => (Member: member, Element: element))).ToList();
             var rows = new JArray();
             bool equal = supplied.Count > 0;
             for (int index = 0; index < supplied.Count; index++)
             {
-                string name = supplied[index].Element("AttributeList")?.Element("Name")?.Value;
+                var (member, element) = supplied[index];
+                string name = element.Element("AttributeList")?.Element("Name")?.Value;
                 var row = new JObject { ["block"] = name };
+                if (member.BatchIndex is int item) row["index"] = item;
                 try
                 {
-                    string readback = Path.Combine(change.Directory, "after-import-" + index + ".xml");
-                    FindBlockByName(plc, name, true, change).Item.Export(new FileInfo(readback), ExportOptions.WithDefaults, DocumentInfoOptions.None);
+                    string readback = Path.Combine(member.Directory, "after-import-" + index + ".xml");
+                    FindBlockByName(plc, name, true, member).Item.Export(new FileInfo(readback), ExportOptions.WithDefaults, DocumentInfoOptions.None);
                     row["artifact"] = ChangeArtifact(readback);
                     var exported = EngineeringSources.ReadXml(File.ReadAllText(readback)).Root.Elements()
                         .FirstOrDefault(e => e.Name.LocalName.StartsWith("SW.Blocks.", StringComparison.Ordinal));
-                    string difference = exported == null ? "The export holds no block." : EngineeringSources.ImportedBlockDifference(supplied[index], exported);
+                    string difference = exported == null ? "The export holds no block." : EngineeringSources.ImportedBlockDifference(element, exported);
                     row["equal"] = difference == null;
                     if (difference != null) row["firstDifference"] = difference;
-                    var notKept = exported == null ? Array.Empty<string>() : EngineeringSources.InformativeCommentsNotKept(supplied[index], exported);
+                    var notKept = exported == null ? Array.Empty<string>() : EngineeringSources.InformativeCommentsNotKept(element, exported);
                     if (notKept.Length > 0) row["informativeCommentsNotKept"] = new JArray(notKept);
                 }
                 catch (Exception error) when (error is EngineeringException || error is IOException || error is System.Xml.XmlException || error is BridgeException)
