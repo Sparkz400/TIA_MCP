@@ -447,8 +447,8 @@
     },
     {
       "path": "contracts/mcp-surface.v1.json",
-      "sha256": "2b6965c8c0ca44dba1b06327ad0d2e3ce5f057030bc21933771ddfa055e0e727",
-      "bytes": 1248271
+      "sha256": "e700b7c01e11bc47f0c8427f594b5ae11dea98ef9a1ee9c4a21eb5e9c7392053",
+      "bytes": 1248303
     },
     {
       "path": "contracts/multiuser-observations.v1.schema.json",
@@ -1242,8 +1242,8 @@
     },
     {
       "path": "src/TiaMcp.Core/Engineering/ChangeResultCompaction.cs",
-      "sha256": "6f56f6f14e652f4f3426a0067e33effcc9f2a429df8c7bd6ccfe0913f3689be0",
-      "bytes": 17584
+      "sha256": "1c39524bc688f1beba41f53017441e3d87e02ad010f264beb1a81e351c32e777",
+      "bytes": 17605
     },
     {
       "path": "src/TiaMcp.Core/Engineering/ClassicScreenBatchBudget.cs",
@@ -2797,8 +2797,8 @@
     },
     {
       "path": "src/TiaMcp.Openness.V21/ChangeMilestoneRules.cs",
-      "sha256": "df58e97a881de777b4611435ee4c29f72a023cba644305abf497de73b573225f",
-      "bytes": 12468
+      "sha256": "3bcd36169ee2e50721674583a24d8d52b1a3fb4793411074e5267eb146feee72",
+      "bytes": 12502
     },
     {
       "path": "src/TiaMcp.Openness.V21/ClassicScreenAdmissionRules.cs",
@@ -3642,8 +3642,8 @@
     },
     {
       "path": "src/TiaMcp.Openness.V21/OpennessSession.PlcComponentCoordinator.cs",
-      "sha256": "aaa18146ee1300df5937939f265aba09ddf12f74fa4949d5c5e92724dd23a39f",
-      "bytes": 21619
+      "sha256": "1069e0845c3739fb4fec17d914cacc36aad6477cf1bf30ca31a998d8acb44df4",
+      "bytes": 21669
     },
     {
       "path": "src/TiaMcp.Openness.V21/OpennessSession.PlcComponentQualification.cs",
@@ -4154,6 +4154,11 @@
       "path": "src/TiaMcp.Openness.V21/SclReservedIdentifiers.cs",
       "sha256": "b69da4453772ee1ca17cf7a7bb05a62d556547d0cedf99fda0976ddab3061d5e",
       "bytes": 17318
+    },
+    {
+      "path": "src/TiaMcp.Openness.V21/SessionArchiveRules.cs",
+      "sha256": "fd0a130dbb0b85ace8706148018875cdac2cb93bdde8bf1bc186c767bc4a9131",
+      "bytes": 2596
     },
     {
       "path": "src/TiaMcp.Openness.V21/SimulationDiscoveryObserver.cs",
