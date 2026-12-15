@@ -286,6 +286,7 @@
     "--enable-fingerprint-reuse",
     "--enable-library-integrate-apply",
     "--enable-safety-changes",
+    "--enable-session-archive",
     "--git-allow-network-remote",
     "--git-executable",
     "--git-remote",
