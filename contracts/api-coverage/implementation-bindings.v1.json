@@ -3247,8 +3247,8 @@
     },
     {
       "path": "src/TiaMcp.Openness.V21/OpennessSession.Changes.cs",
-      "sha256": "fc909d3569106255fbd28068fa7e61d15fd33c22b4d2e470f86f29a68cead2c5",
-      "bytes": 75867
+      "sha256": "2e969e063ed06f094b369c6867b17f1c115475521f142ed48322c62a67784884",
+      "bytes": 77472
     },
     {
       "path": "src/TiaMcp.Openness.V21/OpennessSession.ClassicScreenArea.cs",

@@ -249,10 +249,11 @@ namespace TiaMcp.Openness.V21
                     InvalidateHmiObservations();
                     change.UnsavedEditsAtCheckpoint = AssessUnsavedEdits(project, "checkpoint");
                     if (change.Kind == "hmi_classic_screen_edit") change.SaveStateBeforeCheckpoint = ReadSaveState(project);
-                    // Decided before the checkpoint save, which would hide edits made outside the chain. A screen edit's terminal
-                    // reconciliation requires the archive in its own change directory.
+                    // Decided before the checkpoint save, which would hide edits made outside the chain. HMI and hardware restores verify the
+                    // retrieved project against this change's own before-manifest, and a screen edit's terminal reconciliation needs the archive
+                    // in its own change directory, so those kinds always write their own.
                     _sessionArchives.TryGetValue(change.ProjectPath ?? "", out var sessionArchive);
-                    string ownArchiveBasis = SessionArchiveRules.OwnArchiveBasis(SessionArchiveReuse, change.NeedsOwnArchive || change.Kind == "hmi_classic_screen_edit", sessionArchive,
+                    string ownArchiveBasis = SessionArchiveRules.OwnArchiveBasis(SessionArchiveReuse, change.NeedsOwnArchive || change.Kind == "hmi_classic_screen_edit" || IsHmiChangeKind(change.Kind) || HardwareEngineeringRules.Applies(change.Kind), sessionArchive,
                         ReadSaveState(project), () => File.Exists(sessionArchive.ArchivePath) && ChangeFileHash(sessionArchive.ArchivePath) == sessionArchive.ArchiveHash);
                     MeasureChange(change, "checkpoint-save", () => { project.Save(); return true; });
                     change.Stages.Add("prechange_project_saved");
@@ -411,7 +412,8 @@ namespace TiaMcp.Openness.V21
                     if (SessionArchiveReuse)
                     {
                         // Only an applied and saved change continues the chain, and the next change reuses it only from exactly this saved state.
-                        var left = save ? ReadSaveState(project) : null;
+                        // The coordinator's archive lies in its workspace and is the component's checkpoint: it starts no chain.
+                        var left = save && !change.NeedsOwnArchive ? ReadSaveState(project) : null;
                         if (left?.Saved == true)
                         {
                             if (ownArchiveBasis != null) _sessionArchives[change.ProjectPath] = sessionArchive = new SessionArchive(change.ArchivePath, change.ArchiveHash, change.Id);
@@ -427,6 +429,8 @@ namespace TiaMcp.Openness.V21
                 {
                     SafetyLogoff(change, ref safetyLoggedOn);
                     _sessionArchives.Remove(change.ProjectPath ?? "");
+                    // A failed change keeps its own copy of a shared archive, so archive retention of the first change cannot take its recovery.
+                    if (change.CheckpointArchive?.Value<bool>("reused") == true && change.State != "checkpointing") CopySharedArchive(change);
                     // Until the state leaves checkpointing only the project save and the archive ran; nothing was mutated.
                     bool mutationReached = change.State != "checkpointing";
                     change.State = mutationReached ? "recovery_required" : "not_applied";
@@ -458,6 +462,24 @@ namespace TiaMcp.Openness.V21
                 try { WriteChangeJournal(change); } catch (Exception journal) when (IntentRules.IsLogWriteFailure(journal)) { /* The applied journal is already durable. */ }
             }
             return ChangeView(change);
+        }
+
+        private static void CopySharedArchive(EngineeringChange change)
+        {
+            string own = Path.Combine(change.Directory, "before.zap21");
+            try
+            {
+                File.Copy(change.ArchivePath, own);
+                if (ChangeFileHash(own) != change.ArchiveHash) throw new IOException("The copied archive's hash differs.");
+                change.CheckpointArchive["copiedFrom"] = change.ArchivePath;
+                change.ArchivePath = own;
+            }
+            catch (Exception error) when (error is IOException || error is UnauthorizedAccessException)
+            {
+                // The shared archive stays the recorded one; the journal says why there is no copy.
+                change.CheckpointArchive["copyFailure"] = error.Message;
+                try { File.Delete(own); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+            }
         }
 
         private JObject ChangeStatus(JObject args)
