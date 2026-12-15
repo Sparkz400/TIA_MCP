@@ -568,7 +568,9 @@ you name and no screen. Export stays the route because the public Classic tag ex
 nothing but its name ([G-011](../reference/openness-gaps.md#g-011-read-the-connection-plc-tag-and-data-type-of-a-classic-hmi-tag)).
 
 1. Call it with the exact project and HMI identity from `hmi_inspect section=devices`
-   and either `tableNames` (exact, case-sensitive) or `tablePrefix`. `tagNames` keeps
+   and one of `tableNames` (exact, case-sensitive), `tablePrefix` or `allTables: true`
+   (since 15 December 2026; at most 64 tables, above that it refuses with
+   `TraversalLimit` and lists every table name, so you can then select). `tagNames` keeps
    only those root tags and lists the ones not found; `maxBytes` bounds the answer.
 2. The table names are read before anything is exported. An unknown name, or a
    prefix that matches nothing, refuses with `ObjectNotFound` and lists the available
@@ -928,7 +930,7 @@ A native Classic export is often too large to send inline; a tag table with stru
 - a committed upload, `upload:<id>` from `artifact_upload_begin`/`chunk`/`commit`, or
 - a file below the Host artifact directory, relative to it or absolute, such as a `hmi_classic_screen_capture` export you edited.
 
-The Host reads at most 2 MiB of UTF-8 text, inlines it as `xml` and records `inputReference` with the reference, byte count and SHA-256. The preview hash covers the inlined text as it does inline `xml`. `xml`, `xmlArtifact` and `xmlRef` are mutually exclusive. `additionalScreens` members keep `xml` or `xmlArtifact`. The same mechanism serves `source_upsert` and `block_import_xml` ([large inputs](engineering-workflows.md#large-inputs-and-summary-results)).
+The Host reads at most 2 MiB of UTF-8 text, inlines it as `xml` and records `inputReference` with the reference, byte count and SHA-256. The preview hash covers the inlined text as it does inline `xml`. `xml`, `xmlArtifact` and `xmlRef` are mutually exclusive. Since 15 December 2026 `xmlRef` also takes `{path, sha256, bytes?}`, the shape of `xmlArtifact` and of artifact results, and is refused with `ArtifactChanged` unless the file still has that hash; and each `additionalScreens` member takes `xmlRef` in either shape too, besides `xml` or `xmlArtifact`. A path outside the artifact directory refuses with `ArtifactPathDenied`, whose message names the directory. The same mechanism serves `source_upsert` and `block_import_xml` ([large inputs](engineering-workflows.md#large-inputs-and-summary-results)).
 
 No request field can override native qualification or preservation availability. Unknown fields, mixed operation payloads, client qualification flags, stale identities, metadata hashes and incomplete required scope are rejected. Basic, Comfort, RT Advanced, RT Professional, Unified Comfort and Unified PC remain separate profiles; no support is inherited merely from shared API types. Diagnostics retain observed profile, catalog identifier, runtime version and native assembly identity where available.
 

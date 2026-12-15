@@ -592,7 +592,10 @@ namespace TiaMcp.Openness.V21
         {
             var result = Envelope();
             result["artifact"] = FileArtifact(file);
-            var budget = new ScanBudget(Limit(args, 500));
+            // memberPath (block_interface): the whole export is parsed, and maxItems bounds the rows on that path instead.
+            string[] memberPath = args.Value<string>("memberPath") == null ? null : InterfaceMemberPath.Parse(args.Value<string>("memberPath"));
+            int limit = Limit(args, 500);
+            var budget = new ScanBudget(memberPath == null ? limit : 200000);
             var warnings = new JArray();
             try
             {
@@ -614,6 +617,23 @@ namespace TiaMcp.Openness.V21
                 }
             }
             catch (Exception exception) { warnings.Add(InspectionWarning(file.FullName, exception)); }
+            if (memberPath != null && result["sections"] is JArray parsed)
+            {
+                if (budget.Truncated) throw new BridgeException("TraversalLimit", "The interface has more than 200000 members; memberPath cannot be applied to a truncated parse.");
+                var sections = new JArray();
+                foreach (var section in parsed.OfType<JObject>())
+                {
+                    var members = InterfaceMemberPath.Filter((JArray)section["members"], memberPath);
+                    if (members.Count == 0) continue;
+                    section["members"] = members;
+                    sections.Add(section);
+                }
+                int rows = sections.Sum(section => InterfaceMemberPath.Count((JArray)section["members"]));
+                if (rows > limit) throw new BridgeException("ResponseTooLarge", "memberPath selects " + rows + " members, more than maxItems (" + limit + "). Name a deeper member or raise maxItems (at most 2000).");
+                result["sections"] = sections;
+                result["declarations"] = new JArray(((JArray)result["declarations"]).Where(d => string.Equals(d.Value<string>("name"), memberPath[0], StringComparison.OrdinalIgnoreCase)));
+                result["memberFilter"] = new JObject { ["memberPath"] = args.Value<string>("memberPath"), ["matched"] = sections.Count > 0, ["members"] = rows };
+            }
             result["warnings"] = warnings;
             result["completeness"] = InspectionCoverage(budget, warnings, "Interface/DB/type members parsed from native XML; original export retained unchanged with SHA-256.",
                 "Sparse array element values are declared overrides, not a complete initialized array; expressions are never evaluated",

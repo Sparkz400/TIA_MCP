@@ -75,7 +75,10 @@ public sealed class ArtifactStore(string root)
 
     /// <summary>The full path of <paramref name="path"/> (absolute, or relative to the root) when it lies strictly below the root; links are not checked.</summary>
     public string Resolve(string path) => TryResolve(path)
-        ?? throw new BridgeException("ArtifactPathDenied", "The file must be inside this host's configured artifact directory.");
+        ?? throw new BridgeException("ArtifactPathDenied", DeniedMessage);
+
+    /// <summary>Where a referenced file must be: names the directory and the upload alternative, so a caller can move the file.</summary>
+    public string DeniedMessage => $"The file must be inside this Host's artifact directory {_root} (give it absolute or relative to that directory). Copy or export it there, or send it with artifact_upload_begin/_chunk/_commit and pass the upload: reference instead.";
 
     /// <summary>Like <see cref="Resolve"/>, but null outside the root, for callers that report their own error.</summary>
     public string? TryResolve(string path)

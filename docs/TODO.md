@@ -805,6 +805,11 @@ re-checks a refused import in an attached instance.
 - [ ] **Maintainer decision:** checkpoint archive per change or per work session, or with
   `DiscardRestorableDataAndCompressed` ([options](verification/change-speed-20261215.md#5-checkpoint-cost-decision-needed-not-implemented));
   skipping the pre-import screen capture after a real baseline compile (11 of 11 field captures were unchanged).
+- [ ] **Native check of the second pass ([note](verification/change-speed-20261215b.md)) on an owned fixture:**
+  a `block_read` between two `block_import_xml` changes, the second prepare reused; `incrementalAfterFingerprint`
+  with `reusedNativeResults` > 0 and the same after-fingerprint a full read gives; two screen edits in a row, the
+  second with `checkpointArchive.reused` and `hmiRecoveryReference`; a screen edit whose `manifest.assembled`
+  exports only the edited screens and those naming them, with the same `contentHash` a full capture gives.
 - [ ] **Faster batch preparation:** a six-item `source_upsert` batch took 148 s to prepare with every shared-lookup
   counter at 0; find why the items do not share one project walk.
 
