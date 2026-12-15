@@ -23,7 +23,12 @@ namespace TiaMcp.Openness.V21
         // of the same batch is still refused (delete the
         // referencing block in an earlier change); the result never depends on the order of deletes. The structured block
         // edits batch with one item per block (see StructuredKinds). Deletions of types and groups (nesting), typed graphical
-        // edits and GRAPH imports (their own readbacks), and the XML import kinds (already multi-object) are not batched.
+        // edits and GRAPH imports (their own readbacks), and the other XML import kinds are not batched. block_import_xml batches
+        // one document per item for the reason source_upsert does: one document already carries several blocks, but they are
+        // imported into one block group, so blocks of different groups need one item each. An item replaces whole blocks, so it
+        // carries any number of changed networks; several graphical items on one block are not offered, because they would have
+        // to edit one export in order and the result would depend on that order. No block and no explicit block number may be
+        // declared by two items (RequireDistinctBlocks, RequireDistinctBlockNumbers).
         // source_upsert batches one source per item. One source already carries several blocks, but TIA generates every block
         // of one external source into one block group (GenerateBlocksFromSource takes one group, and GroupMismatch refuses a
         // source whose existing blocks sit in different groups), so blocks of different groups need one source each. The
@@ -36,7 +41,7 @@ namespace TiaMcp.Openness.V21
             "tag_table_create", "tag_table_rename", "block_rename", "block_attributes_set", "type_rename",
             "block_number_set", "group_create", "group_rename", "block_delete",
             "call_parameter_set", "graphical_operand_set", "graphical_network_patch", "graphical_network_insert",
-            "source_upsert", "to_parameters",
+            "source_upsert", "to_parameters", "block_import_xml",
         };
 
         /// <summary>Kinds whose items edit technology objects: they have no software scope of their own, so the batch takes
@@ -50,8 +55,8 @@ namespace TiaMcp.Openness.V21
         internal static bool IsStructured(string kind) => StructuredKinds.Contains(kind, StringComparer.Ordinal);
 
         /// <summary>Kinds whose apply-time preflight writes a prepared input file (a structured edit's requested XML, a source
-        /// item's requested source) and therefore runs in a directory of its own, so the item's previewed input stays untouched.</summary>
-        internal static bool PreflightsApart(string kind) => IsStructured(kind) || kind == "source_upsert";
+        /// item's requested source or XML) and therefore runs in a directory of its own, so the item's previewed input stays untouched.</summary>
+        internal static bool PreflightsApart(string kind) => IsStructured(kind) || kind == "source_upsert" || kind == "block_import_xml";
 
         /// <summary>Refuses a source_upsert batch in which two items declare the same block (namespace and name, ignoring case),
         /// or an item uses the native SIMATIC SD route, which imports one explicit new block per document as a change of its own.</summary>
@@ -67,10 +72,25 @@ namespace TiaMcp.Openness.V21
                 {
                     string key = (items[index].Namespace ?? "") + "\n" + name;
                     if (seen.TryGetValue(key, out int first))
-                        throw new BridgeException("InvalidRequest", "items[" + first + "] and items[" + index + "] both declare block " + name + "; a block is generated from one source only. Nothing was written.");
+                        throw new BridgeException("InvalidRequest", "items[" + first + "] and items[" + index + "] both declare block " + name + "; a block comes from one item only. Nothing was written.");
                     seen.Add(key, index);
                 }
             }
+        }
+
+        /// <summary>Refuses a block_import_xml batch in which two items declare the same explicit number for blocks of one kind
+        /// (FB, FC, OB, DB). Each item checks its numbers against the unchanged project only, so this is the cross-item half.</summary>
+        /// <param name="items">Per item: the number key (block kind and number) of every block that names an explicit Number.</param>
+        internal static void RequireDistinctBlockNumbers(IReadOnlyList<string[]> items)
+        {
+            var seen = new Dictionary<string, int>(StringComparer.Ordinal);
+            for (int index = 0; index < items.Count; index++)
+                foreach (string key in (items[index] ?? Array.Empty<string>()).Distinct(StringComparer.Ordinal))
+                {
+                    if (seen.TryGetValue(key, out int first))
+                        throw new BridgeException("BlockNumberCollision", "items[" + first + "] and items[" + index + "] both import a block numbered " + key + ". Remove the explicit Number from one of them. Nothing was written.");
+                    seen.Add(key, index);
+                }
         }
 
         /// <summary>The kinds whose apply code keeps a batch's shared block index exact across its writes

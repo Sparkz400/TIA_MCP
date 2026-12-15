@@ -162,8 +162,11 @@ namespace TiaMcp.Openness.V21
             var plc = SelectInspectionPlc(args, "blockPath");
             int max = Limit(args, 500);
             var analysis = new NativeAnalysis { Plc = plc, MaxItems = max, Budget = new ScanBudget(max) };
+            analysis.TotalClock.Start();
+            analysis.IndexClock.Start();
             var indexing = new ScanBudget(Math.Min(20000, Math.Max(1000, max * 4)));
             foreach (var block in AllBlocks(plc, indexing)) { analysis.Blocks[block.Path] = block; analysis.BlockIdentities[block.Item] = block; }
+            analysis.IndexClock.Stop();
             if (indexing.Truncated) analysis.Warnings.Add("Block identity index reached its item bound; unresolved endpoints remain explicit.");
             analysis.IndexTruncated = indexing.Truncated;
             CrossReferenceService service;
@@ -181,7 +184,9 @@ namespace TiaMcp.Openness.V21
             if (service != null)
             {
                 analysis.QueryStrategy = "Native service on selected target";
+                analysis.QueryClock.Start();
                 var native = service.GetCrossReferences(CrossReferenceFilter.AllObjects);
+                analysis.QueryClock.Stop();
                 AddAnalysisSources(native.Sources, analysis, 0);
             }
             else if (analysis.Scope == plc.Path)
@@ -200,7 +205,9 @@ namespace TiaMcp.Openness.V21
                             analysis.Warnings.Add(new JObject { ["blockPath"] = block.Path, ["code"] = "UnsupportedCapability", ["message"] = "No native cross-reference service on this block." });
                             continue;
                         }
+                        analysis.QueryClock.Start();
                         var native = blockService.GetCrossReferences(CrossReferenceFilter.AllObjects);
+                        analysis.QueryClock.Stop();
                         analysis.QueriedBlocks++;
                         AddAnalysisSources(native.Sources, analysis, 0);
                     }
@@ -209,6 +216,7 @@ namespace TiaMcp.Openness.V21
                 }
             }
             else throw new BridgeException("UnsupportedCapability", "Native CrossReferenceService is unavailable for this target.");
+            analysis.TotalClock.Stop();
             return analysis;
         }
 
@@ -220,11 +228,17 @@ namespace TiaMcp.Openness.V21
             foreach (var source in sources)
             {
                 if (!analysis.Budget.Take()) return;
-                var from = NativeIdentity(source.Name, source.Path, source.Address, source.Device, source.TypeName, CrossReferenceSourceObject(source, depth == 0), analysis);
+                analysis.ObjectClock.Start();
+                var sourceObject = CrossReferenceSourceObject(source, depth == 0);
+                analysis.ObjectClock.Stop();
+                var from = NativeIdentity(source.Name, source.Path, source.Address, source.Device, source.TypeName, sourceObject, analysis);
                 foreach (var target in source.References)
                 {
                     if (!analysis.Budget.Take()) return;
-                    var to = NativeIdentity(target.Name, target.Path, target.Address, target.Device, target.TypeName, CrossReferenceTargetObject(target), analysis);
+                    analysis.ObjectClock.Start();
+                    var targetObject = CrossReferenceTargetObject(target);
+                    analysis.ObjectClock.Stop();
+                    var to = NativeIdentity(target.Name, target.Path, target.Address, target.Device, target.TypeName, targetObject, analysis);
                     foreach (var location in target.Locations)
                     {
                         if (!analysis.Budget.Take()) return;
@@ -249,7 +263,9 @@ namespace TiaMcp.Openness.V21
 
         private static AnalysisIdentity NativeIdentity(string name, string path, string address, string device, string typeName, IEngineeringObject underlying, NativeAnalysis analysis)
         {
-            var owner = OwnerBlock(underlying);
+            analysis.OwnerClock.Start();
+            var owner = OwnerBlock(underlying, analysis);
+            analysis.OwnerClock.Stop();
             BlockEntry block = null;
             if (owner != null) analysis.BlockIdentities.TryGetValue(owner, out block);
             string key = underlying is PlcBlock && block != null ? block.Path :
@@ -262,13 +278,14 @@ namespace TiaMcp.Openness.V21
             return identity;
         }
 
-        private static PlcBlock OwnerBlock(IEngineeringObject item)
+        private static PlcBlock OwnerBlock(IEngineeringObject item, NativeAnalysis analysis)
         {
             IEngineeringInstance current = item;
             for (int depth = 0; current != null && depth < 64; depth++)
             {
                 if (current is PlcBlock block) return block;
                 current = current.Parent;
+                analysis.OwnerParentReads++;
             }
             return null;
         }
@@ -282,7 +299,19 @@ namespace TiaMcp.Openness.V21
             result["queryStrategy"] = analysis.QueryStrategy;
             result["queriedBlocks"] = analysis.QueriedBlocks;
             result["warnings"] = analysis.Warnings;
+            result["timings"] = AnalysisTimings(analysis);
             return result;
+        }
+
+        // Where the native read spent its time, in milliseconds: the block index, the GetCrossReferences calls, the engineering-object
+        // reads of sources and references, and the Parent climb to each object's block. walkMs is the rest of the source walk (text
+        // properties, deduplication). A measurement aid, not a guarantee: a call can be slower or faster on the next query.
+        private static JObject AnalysisTimings(NativeAnalysis analysis)
+        {
+            long total = analysis.TotalClock.ElapsedMilliseconds, index = analysis.IndexClock.ElapsedMilliseconds, query = analysis.QueryClock.ElapsedMilliseconds,
+                objects = analysis.ObjectClock.ElapsedMilliseconds, owner = analysis.OwnerClock.ElapsedMilliseconds;
+            return new JObject { ["totalMs"] = total, ["blockIndexMs"] = index, ["nativeQueryMs"] = query, ["objectReadMs"] = objects, ["ownerClimbMs"] = owner,
+                ["ownerParentReads"] = analysis.OwnerParentReads, ["walkMs"] = Math.Max(0, total - index - query - objects - owner) };
         }
 
         private static JObject AnalysisCoverage(NativeAnalysis analysis, string scope) => new JObject
@@ -424,6 +453,9 @@ namespace TiaMcp.Openness.V21
             internal readonly List<NativeReference> References = new List<NativeReference>();
             internal readonly HashSet<string> ReferenceKeys = new HashSet<string>(StringComparer.Ordinal);
             internal readonly JArray Warnings = new JArray();
+            internal readonly System.Diagnostics.Stopwatch TotalClock = new System.Diagnostics.Stopwatch(), IndexClock = new System.Diagnostics.Stopwatch(),
+                QueryClock = new System.Diagnostics.Stopwatch(), ObjectClock = new System.Diagnostics.Stopwatch(), OwnerClock = new System.Diagnostics.Stopwatch();
+            internal int OwnerParentReads;
         }
         private sealed class AnalysisIdentity { internal string Key, Name, NativePath, Address, Device, TypeName, BlockPath; internal bool HasEngineeringObject; internal IEngineeringObject EngineeringObject; }
         private sealed class NativeReference

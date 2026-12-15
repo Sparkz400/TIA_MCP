@@ -37,6 +37,11 @@ namespace TiaMcp.Openness.V21
             internal JArray Hardware = new JArray(), Software = new JArray(), SafetyStates = new JArray();
             internal JArray GeneratedExclusions = new JArray(), MissingProviders = new JArray(), InconsistentBystanders = new JArray(), GeneratedSourceTargets = new JArray();
             internal int NativeFingerprintBlocks;
+            // Native fingerprint reads of this read: taken from the admitted read (IncrementalFingerprintRules) or read, and the time the reads took.
+            internal int ReusedNativeResults, ReadNativeResults;
+            internal long NativeFingerprintMilliseconds;
+            // The target set the read was made for (FingerprintContentRules.Variant); it matters only with an inconsistent block.
+            internal string Targets;
             internal readonly List<Tuple<string, PlcSoftware>> Plcs = new List<Tuple<string, PlcSoftware>>();
             internal readonly List<bool> SafetyCoverage = new List<bool>();
 
@@ -45,15 +50,20 @@ namespace TiaMcp.Openness.V21
             {
                 var copy = new ProjectContent { Hardware = (JArray)Hardware.DeepClone(), Software = (JArray)Software.DeepClone(), SafetyStates = safetyStates ?? (JArray)SafetyStates.DeepClone(),
                     GeneratedExclusions = (JArray)GeneratedExclusions.DeepClone(), MissingProviders = (JArray)MissingProviders.DeepClone(),
-                    InconsistentBystanders = (JArray)InconsistentBystanders.DeepClone(), GeneratedSourceTargets = (JArray)GeneratedSourceTargets.DeepClone(), NativeFingerprintBlocks = NativeFingerprintBlocks };
+                    InconsistentBystanders = (JArray)InconsistentBystanders.DeepClone(), GeneratedSourceTargets = (JArray)GeneratedSourceTargets.DeepClone(), NativeFingerprintBlocks = NativeFingerprintBlocks, Targets = Targets };
                 copy.Plcs.AddRange(Plcs); copy.SafetyCoverage.AddRange(SafetyCoverage);
                 return copy;
             }
         }
 
         private readonly FingerprintContentCache<ProjectContent> _projectContent = new FingerprintContentCache<ProjectContent>();
+        // Worker operations outside the prepare/apply/status sequence of a prepared change (FingerprintContentRules.Keeps).
+        private long _projectContentDrops;
         /// <summary>Set by --enable-fingerprint-reuse. Off by default: every fingerprint reads the whole project.</summary>
         internal bool FingerprintReuse { get; set; }
+
+        /// <summary>Set by --enable-xref-reference-filter. Off by default: xref_query memberPath walks every source of the target.</summary>
+        internal bool XrefReferenceFilter { get; set; }
 
         private FingerprintSaveState ProjectSaveState(Project project)
         {
@@ -78,12 +88,16 @@ namespace TiaMcp.Openness.V21
 
         // Reuses the last project-wide read while the project is in the same saved state (FingerprintContentCache). Only prepared
         // changes of this session ask for it; OPC UA kinds add per-PLC content inside the read and always read in full.
-        private ProjectContent ProjectContentFor(EngineeringChange change, Project project, bool tagImport, HashSet<string> targets, JArray opcUa)
+        private ProjectContent ProjectContentFor(EngineeringChange change, Project project, bool tagImport, HashSet<string> targets, JArray opcUa, bool incremental)
         {
             bool reusable = change.ReuseProjectContent && opcUa == null;
-            string variant = FingerprintContentRules.Variant(change.Kind, targets);
+            string targetKey = FingerprintContentRules.Variant(change.Kind, targets, change.GeneratedSourceTargets);
             var before = ProjectSaveState(project);
-            var kept = reusable ? _projectContent.Find(before, variant) : null;
+            string contentKind = FingerprintContentRules.ContentKind(change.Kind, tagImport);
+            string miss = reusable ? _projectContent.MissReason(before, contentKind) : opcUa != null ? "opcUaKind" : "reuseOff";
+            var kept = miss == null ? _projectContent.Find(before, contentKind) : null;
+            if (kept != null && !FingerprintContentRules.ServesTargets(kept.Targets, targetKey, kept.InconsistentBystanders.Count + kept.GeneratedSourceTargets.Count))
+            { kept = null; miss = "otherTargetsWithInconsistentBlocks"; }
             if (kept != null)
             {
                 // Safety states are read fresh. A changed signature coverage changes how protected generated blocks are read, so it reads in full.
@@ -91,17 +105,28 @@ namespace TiaMcp.Openness.V21
                 if (safetyStates.Select(state => HasSafetySignatureCoverage((JObject)state["safety"])).SequenceEqual(kept.SafetyCoverage))
                 {
                     change.ProjectContentReuses++;
-                    return kept.Copy(safetyStates);
+                    var copy = kept.Copy(safetyStates);
+                    if (change.State == "prepared") change.AdmittedProjectContent = copy;
+                    return copy;
                 }
+                miss = "safetyCoverageChanged";
             }
-            var content = ReadProjectContent(change, project, tagImport, targets, opcUa);
+            // The after-fingerprint of a standard PLC block change takes unchanged bystanders' native results from the admitted read.
+            var admitted = incremental && reusable && !tagImport && change.AdmittedProjectContent != null ? IncrementalFingerprintRules.Index(change.AdmittedProjectContent.Software) : null;
+            var content = ReadProjectContent(change, project, tagImport, targets, opcUa, admitted);
+            content.Targets = targetKey;
             change.ProjectContentReads++;
-            if (reusable) _projectContent.Store(before, ProjectSaveState(project), variant, content.Copy(null));
+            change.ProjectContentMisses.Add(miss);
+            change.NativeFingerprintMilliseconds += content.NativeFingerprintMilliseconds;
+            if (admitted != null) change.IncrementalFingerprint = new JObject { ["reusedNativeResults"] = content.ReusedNativeResults, ["readNativeResults"] = content.ReadNativeResults,
+                ["nativeFingerprintMilliseconds"] = content.NativeFingerprintMilliseconds };
+            if (change.State == "prepared") change.AdmittedProjectContent = content;
+            if (reusable) _projectContent.Store(before, ProjectSaveState(project), contentKind, content.Copy(null));
             else _projectContent.Clear();
             return content;
         }
 
-        private ProjectContent ReadProjectContent(EngineeringChange change, Project project, bool tagImport, HashSet<string> targets, JArray opcUa)
+        private ProjectContent ReadProjectContent(EngineeringChange change, Project project, bool tagImport, HashSet<string> targets, JArray opcUa, Dictionary<string, JObject> admitted = null)
         {
             var read = new ProjectContent();
             JArray hardware = read.Hardware, software = read.Software, safetyStates = read.SafetyStates;
@@ -141,11 +166,21 @@ namespace TiaMcp.Openness.V21
                             blockItems.Add(info);
                             continue;
                         }
+                        bool target = targets.Contains(block.Item.Name);
                         var content = EngineeringFingerprintRules.ReadBlockContent(block.NativeSystemGroup, protectedBlock, consistentBlock, hasSafetySignatureCoverage, block.Path, () =>
                         {
+                            if (admitted != null && admitted.TryGetValue(block.Path, out var before) && IncrementalFingerprintRules.Reuses(before, info, target))
+                            {
+                                read.ReusedNativeResults++;
+                                return (JArray)before["fingerprints"]?.DeepClone();
+                            }
+                            var watch = System.Diagnostics.Stopwatch.StartNew();
                             var provider = block.Item.GetService<FingerprintProvider>();
-                            return provider == null ? null : new JArray(provider.GetFingerprints().OrderBy(f => f.Id).Select(f => new JObject { ["id"] = f.Id.ToString(), ["value"] = ChangeScalar(f.Value) }));
-                        }, targets.Contains(block.Item.Name), change.GeneratedSourceTargets != null && change.GeneratedSourceTargets.Contains(block.Item.Name));
+                            var fingerprints = provider == null ? null : new JArray(provider.GetFingerprints().OrderBy(f => f.Id).Select(f => new JObject { ["id"] = f.Id.ToString(), ["value"] = ChangeScalar(f.Value) }));
+                            read.ReadNativeResults++;
+                            read.NativeFingerprintMilliseconds += watch.ElapsedMilliseconds;
+                            return fingerprints;
+                        }, target, change.GeneratedSourceTargets != null && change.GeneratedSourceTargets.Contains(block.Item.Name));
                         info["fingerprintMode"] = content.Mode;
                         if (content.Payload != null) { info["fingerprints"] = content.Payload; read.NativeFingerprintBlocks++; }
                         else if (content.Mode == "protectedGeneratedMetadata")
@@ -171,7 +206,8 @@ namespace TiaMcp.Openness.V21
         }
 
         // locationIndependent omits only the project location and save state, to compare a retrieved archive copy with its original.
-        private string EngineeringFingerprint(EngineeringChange change, Project project, bool locationIndependent = false)
+        // incremental: the after-fingerprint of a standard PLC block change (IncrementalFingerprintRules); every other caller reads in full.
+        private string EngineeringFingerprint(EngineeringChange change, Project project, bool locationIndependent = false, bool incremental = false)
         {
             change.FingerprintCoverage = null;
             bool tagImport = change.Kind == TagTableImportRules.Kind;
@@ -207,7 +243,7 @@ namespace TiaMcp.Openness.V21
             if (locationIndependent) { snapshot.Remove("projectPath"); snapshot.Remove("lastModified"); snapshot.Remove("isModified"); }
             var targets = new HashSet<string>(change.BlockNames ?? Enumerable.Empty<string>(), StringComparer.OrdinalIgnoreCase);
             var opcUa = change.Kind.StartsWith("opcua_", StringComparison.Ordinal) ? new JArray() : null;
-            var content = ProjectContentFor(change, project, tagImport, targets, opcUa);
+            var content = ProjectContentFor(change, project, tagImport, targets, opcUa, incremental);
             JArray safetyStates = content.SafetyStates, generatedExclusions = content.GeneratedExclusions, missingProviders = content.MissingProviders, inconsistentBystanders = content.InconsistentBystanders;
             int nativeFingerprintBlocks = content.NativeFingerprintBlocks;
             snapshot["hardware"] = content.Hardware;
@@ -217,7 +253,7 @@ namespace TiaMcp.Openness.V21
                 snapshot["tagTableContent"] = new JArray(CaptureTagImportScope(change, "fingerprint").Select(row =>
                     new JObject { ["path"] = row["path"].DeepClone(), ["contentSha256"] = row["contentSha256"].DeepClone() }));
             if (opcUa != null) snapshot["opcUa"] = opcUa;
-            if (IsHmiChangeKind(change.Kind)) snapshot["hmiContent"] = HmiEngineeringFingerprint(change, project);
+            if (IsHmiChangeKind(change.Kind)) snapshot["hmiContent"] = HmiEngineeringFingerprint(change, project, locationIndependent);
             if (change.Kind == "project_languages_set") snapshot["languageSettings"] = ProjectLanguageView(project.LanguageSettings);
             if (change.Kind.StartsWith("connection_", StringComparison.Ordinal)) snapshot["connections"] = ConnectionFingerprint(project, change.Payload);
             if (HardwareEngineeringRules.Applies(change.Kind)) snapshot["configuredHardware"] = CaptureHardwareEngineering(project, change.Kind, change.Payload, FParameterNames(change));

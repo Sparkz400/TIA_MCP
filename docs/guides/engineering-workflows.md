@@ -25,7 +25,7 @@ Preparation returns `changeId`, `previewHash`, `preview`, `journalPath`, and `st
 }
 ```
 
-`checkpointSave: true` **saves the entire current in-memory project**, including previously unsaved user edits, before creating `before.zap21`. Siemens requires a saved project for archiving. The worker will not apply a mutation unless that archive exists and its SHA-256 has been recorded. `save: true` after mutation requires `compile: true` and passed compile verification.
+`checkpointSave` is required and must be `true`; `false` or a missing value refuses with `InvalidRequest`. `checkpointSave: true` **saves the entire current in-memory project**, including previously unsaved user edits, before creating `before.zap21`. Siemens requires a saved project for archiving. The worker will not apply a mutation unless that archive exists and its SHA-256 has been recorded. `save: true` after mutation requires `compile: true` and passed compile verification.
 
 To run changes of different kinds in a fixed order and save once at the end, use a [routine](routine.md) (`TiaMcp.Host.exe --routine` or `routine_run`). A routine prepares and applies each step through this same path, with `save: false`. Because of the checkpoint save described above, each step's checkpoint also saves the earlier steps.
 
@@ -58,7 +58,10 @@ Limits:
 A long SCL source or a full LAD block XML does not have to be pasted into the call. `source_upsert` takes `sourceRef` instead of `source`, and `block_import_xml` takes `xmlRef` instead of `xml`. The reference is either:
 
 - a committed upload, `upload:<id>` from `artifact_upload_begin`/`chunk`/`commit`, or
-- a file below the Host's artifact directory, relative to it or absolute, such as an earlier `block_read` export you edited.
+- a file below the Host's artifact directory, relative to it or absolute, such as an earlier `block_read` export you edited, or
+- since 15 December 2026, `{path, sha256, bytes?}`, the shape artifact results report: the Host refuses it with `ArtifactChanged` unless the file still has that SHA-256 (and byte count).
+
+A path outside the artifact directory refuses with `ArtifactPathDenied`; its message names the directory, so copy or export the file there, or upload it.
 
 The Host reads at most 2 MiB of UTF-8 text (a BOM is dropped), inlines it as `source`/`xml` and records `payload.inputReference` with the reference, byte count and SHA-256. The worker then treats it exactly like inline text: the preview, its hash and `requested.scl`/`requested.xml` cover the exact bytes, so later changes to the referenced file do not affect a prepared change. Once the text is persisted as that prepared input file, `preview.payload` shows `source`/`xml` as `{bytes, sha256}` of its UTF-8 text rather than repeating it (Classic screen edits keep the text, which their reconciliation re-reads). Links and junctions, paths outside the artifact directory, both forms at once and a reference on another kind are refused.
 
@@ -113,6 +116,10 @@ After the compile, `block_import_xml` exports every supplied block again without
 - the comments of `Informative` interface members, such as the start information `Initial_Call` and `Remanence` of an OB
 
 TIA writes its own text into those comments when it creates an OB. `Blocks.Import` keeps none of them: not the exported text, not a changed one. It does keep the comment of an ordinary member. This was observed natively for an SCL OB and a LAD OB on 8 December 2026 ([record](../verification/block-import-informative-comments-20261208.md)). The row's `informativeCommentsNotKept` names the members whose supplied comment the import dropped. Everything else must be equal. The `readbackVerified` milestone reports the outcome ([reporting progress](#reporting-progress)), and the readback never fails a change that TIA imported and compiled.
+
+When `Blocks.Import` itself refuses the document (for example "No import will be performed" with "Die Elemente müssen nach dem Stromfluss sortiert werden"), the worker exports every target that existed again and compares it with its before-export as the native preservation check does (provenance, formatting and ID numbering ignored), in the same block path, and checks that every new target is still absent. If all hold, the change ends `not_applied` with the stage `block_import_refused_targets_unchanged` and a readback with role `refused-import-unchanged`, so the next `change_prepare` is not blocked. The checkpoint save has run, and the baseline compile unless it was reused; their results may be unsaved. Any other outcome, including a failed export, stays `recovery_required` with a `refused-import-unverified` readback. `change_restore` on such a change runs the same check again first, also in an attached user-owned instance, and needs no matching after-fingerprint for it: when the targets are now unchanged (for example once TIA has released the project), the change ends `not_applied` and the project is released without ending the worker. If they still differ or cannot be read, an attached instance gets `RecoveryRequired` and the change stays as it was; a worker-owned instance goes on to the archive retrieval with its usual checks. On a target that really differs, import its `before-*.xml` export again by hand (it is in the change directory) and call `change_restore` once more. In an attached instance the admission of this recheck reads no fingerprint and plans no retrieval (resource effect `refusedImportReadback`); calling it again after `not_applied` returns the change unchanged. The same holds for `graph_import` and the single-item graphical edits, which import their prepared XML the same way; safety blocks and batches are not covered. Before 15 December such a refusal ended `recovery_required`, and on an attached user-owned TIA only a worker restart cleared it (about 7 minutes in the field). A Classic tag-table import (`hmi_classic_import`) has its own in-place check and recheck through the same `change_restore` route; see [tag-table import recovery](hmi-engineering.md#tag-table-import-recovery-without-closing-tia).
+
+Preparation adds a warning when a LAD/FBD network lists a part before a part that feeds one of its pins. Native exports always list the feeder first, but the order alone does not decide TIA's refusal: it refused one such document on 15 December 2026 and imported another on 8 December whose networks list parts after the parts they feed. So it only warns ([timing note](../verification/change-speed-20261215.md#3-refused-lad-import)).
 
 ### Confirmed intent
 
@@ -247,7 +254,7 @@ Each applied change pays for the whole safety sequence: a project fingerprint at
 prepare, during admission, before apply and again after save
 ([reused](#fingerprint-reuse-between-changes) where the project is provably in the
 same saved state), a checkpoint save with a full
-`before.zap21`, a baseline compile, the compile after the edit and the final save.
+`before.zap21` (once per session with [one archive per session](#one-recovery-archive-per-session)), a baseline compile, the compile after the edit and the final save.
 On a large project that is minutes per change, and every applied change makes all
 other prepared previews stale (`StaleRevision`), so single edits cannot be prepared
 ahead. `tag_set` therefore also takes many edits as one change:
@@ -386,10 +393,11 @@ inherits: `constant_set`, `tag_create`, `constant_create`, `tag_delete`,
 `constant_delete`, `tag_table_create`, `tag_table_rename`, `block_rename`,
 `block_attributes_set`, `type_rename`, `block_number_set`, `group_create`,
 `group_rename`, `block_delete`, `call_parameter_set`, `graphical_operand_set`, `graphical_network_patch`,
-`graphical_network_insert` and `source_upsert` ([several sources in one change](#several-sources-in-one-change)). A `block_delete` batch checks each item's dependencies against the unchanged project, so a
+`graphical_network_insert`, `source_upsert` ([several sources in one change](#several-sources-in-one-change)) and `block_import_xml` ([several LAD blocks in one change](#several-lad-blocks-in-one-change)). A `block_delete` batch checks each item's dependencies against the unchanged project, so a
 block that another block of the same batch references is still refused: delete the referencing block in an earlier
 change. The call and graphical edits take one item per block (two items naming one block are refused); each item's
-block is read back against its own requested XML after the shared compile. `graphical_typed_edit`, `graph_import` and
+block is read back against its own requested XML after the shared compile. To change several networks of one block in one
+change, import the whole edited block with `block_import_xml` instead ([several LAD blocks in one change](#several-lad-blocks-in-one-change)). `graphical_typed_edit`, `graph_import` and
 `call_connection_set` are not batched. Every kind's documented payload fields are listed in
 [`contracts/change-kinds.v1.json`](../../contracts/change-kinds.v1.json), also served as `tia://contracts/change-kinds.v1.json`. Any other field beside `items` is refused, and so is `items` on any
 other kind, except `tag_set`, `hardware_port_connect`, `drive_parameter_connect` and `drive_parameter_set`, which take items
@@ -487,6 +495,37 @@ Other reads are shared the same way, each built when an item first needs it:
 - The PLC's data types, which `type_rename` walked about four times per item (target,
   scope, namespace ownership, new-name collision), are walked once.
 
+With reuse on (`--enable-fingerprint-reuse`, [fingerprint reuse between
+changes](#fingerprint-reuse-between-changes)), a `source_upsert` batch skips the
+apply-time preflight when TIA reports the project in the same saved state right before
+the first write as when the items were checked at preparation (same TIA process, path
+and `LastModified`, `IsModified` false), and no other worker operation ran in between.
+Everything the `source_upsert` checks read is project content, so that save state
+stands for all of it; the stale-revision check runs as before. The stage
+`batch_items_preflight_skipped` and a readback with role
+`batch-items-preflight-skipped` record it; otherwise the `batch-items-preflight` entry
+names why it ran (`ranBecause`: `unsavedAtPrepare`, `otherWorkerOperation`,
+`saveStateChanged`, `kindNotCovered`). If TIA marks the project modified after a
+baseline compile that ran, the preflight still runs with `saveStateChanged`; that has not been
+observed natively yet. A reused baseline (below) runs no compile. On 15 December 2026 the preflight of a six-item SCL batch took
+142 s after a 148 s preparation. The other batch kinds still preflight every time.
+
+With reuse on, the baseline compile of a standard PLC block change (`block_import_xml`,
+`source_upsert`, `graph_import`, `graphical_*`, `call_parameter_set`,
+`call_connection_set`) takes the final compile of the previous change instead of
+compiling again, when all of these hold: that change is the one this worker last left the
+project with, it is an applied block change of the same kinds and not a safety change,
+its final compile is complete, error-free and of the same PLC, and the project is in the
+saved state that change left both before the checkpoint save and after it. TIA reports
+errors again on every compile, so in that state a fresh baseline has no errors either, and
+warnings do not decide these kinds. The stage is `baseline_compile_reused` and
+`compileBaseline.reusedFrom` names the change; otherwise `compileBaseline.reuseRefused`
+says why it compiled. A compile that runs is timed as `baseline-compile` in
+`phaseTimings`. Warning rows of the previous change's own blocks may then be listed as
+`resolved` in `baselineComparison` without being fixed, because TIA reports a warning only
+when it recompiles the object; the verdict does not change. Tag-table imports, which fail on new warnings, safety changes and HMI kinds
+keep their own baseline (Classic screen edits reuse theirs as described in the HMI guide).
+
 `phaseTimings` records `batch-items-prepare`, `batch-items-preflight` and
 `batch-items-write` with the item count and the shared reads made in that phase:
 `plcSelections`, `blockIndexBuilds`, `typeIndexBuilds`, `symbolIndexBuilds`,
@@ -542,12 +581,26 @@ under these conditions only:
 - TIA reports the project as saved (`IsModified` false) with the same
   `LastModified`, in the same TIA process and at the same project path, as when
   the content was read. It was in that state before and after the read.
-- The change has the same kind and the same target blocks as the read. OPC UA
-  kinds, library changes and reconciliation always read in full.
-- Nothing but the steps of a prepared change ran in between. Any other worker
-  operation, for example a `block_read` or `software_inspect`, drops the kept read,
-  and so does the worker itself before it saves, changes or closes a project. Its
-  own writes therefore never depend on the save state.
+- The read is of the same sort: a tag-table import reads block metadata only and a
+  `library` change refuses inconsistent data types, so each reads apart; every other
+  kind shares the read, so a block import can reuse what an SCL batch left. The target
+  blocks must be the same only when the read found an inconsistent block: the target set changes nothing else
+  in the read (an inconsistent target refuses, an inconsistent bystander is covered by
+  its metadata). Until 15 December 2026 the target blocks always had to match, so a
+  series of changes each on another block read the whole project at every prepare
+  (field run: six `block_import_xml`, 25 to 30 s each). OPC UA kinds, library changes
+  and reconciliation always read in full.
+- Nothing but the steps of a prepared change and pure reads ran in between. The
+  reads that keep it are listed in `FingerprintContentRules` (`block_read`,
+  `block_interface`, `xref_query`, `software_inspect`, `tag_table_read`, `type_read`,
+  `call_graph`, `symbol_trace`, `instance_lookup`, `plc_tag_references`, discovery,
+  inventory and the HMI reads). They export or list content and write nothing; an
+  export that leaves the project modified changes the save state, and the next read
+  is full. Until 15 December 2026 any of them dropped the kept read: on the field run
+  a `block_read` or `block_interface` between two block imports made every prepare
+  read the whole PLC again (24 to 31 s). Every other worker operation drops it, and
+  so does the worker itself before it saves, changes or closes a project. Its own
+  writes therefore never depend on the save state.
 
 Safety signatures, runtime groups and the safety login state are read fresh every
 time, and so are the kind-specific parts such as the requested tag attributes. The
@@ -555,7 +608,31 @@ fingerprint value is the one a full read gives for that state, so previews,
 `StaleRevision`, `change_restore` and reconciliation compare the same hashes as
 before. With reuse, a change that follows another of the same kind reads the
 project once (its outcome) instead of five times; `fingerprintContent` in the full
-change view and the journal reports `fullReads` and `reusedForSavedState`.
+change view and the journal reports `fullReads`, `reusedForSavedState` and
+`fullReadReasons`, one reason per full read: `noneKept` (nothing kept, for example
+after a `project_save` or a change apply), `saveStateChanged`,
+`otherKind`, `otherTargetsWithInconsistentBlocks`, `safetyCoverageChanged`,
+`opcUaKind` or `reuseOff`. `nativeFingerprintMilliseconds` is the time the native
+block fingerprint calls took, so a slow read can be told apart from a slow walk.
+
+**Incremental outcome fingerprint.** The read for the recorded outcome (the
+after-fingerprint) cannot reuse anything kept: the change saved the project. With
+reuse on, for the standard PLC block kinds (`block_import_xml`, `source_upsert`,
+`graph_import` and the graphical and call edits; not F-blocks) it still walks every
+device item, scope and block, but takes a block's native fingerprints from the
+read the apply was admitted with when the block is no target and its name, path,
+number, language, modification time, protection, consistency and system-group
+provenance are unchanged. Targets, new blocks and blocks the write or a compile
+touched (an instance DB the compile regenerated gets a new modification time) are
+read natively. `fingerprintContent.incrementalAfterFingerprint` reports
+`reusedNativeResults`, `readNativeResults` and their time. What this rests on: only
+the worker's own checkpoint save, compiles, write and save ran in between, under
+its exclusive lease, and a compile rewrites no source. A block whose native
+fingerprints changed without a new modification time would keep its admitted
+fingerprints; a later full read (`change_restore` after the kept read was dropped)
+would then differ and refuse with `StaleRevision`, so the error fails closed. Not
+natively measured yet; field estimate in
+[change-speed-20261215b](../verification/change-speed-20261215b.md).
 
 What this relies on is TIA's own save state: an edit made outside the worker
 between two steps must either turn `IsModified` true or, once saved, change
@@ -589,6 +666,105 @@ can also take its preparation capture from the caller's own capture, its baselin
 compile from the previous screen edit's final compile, and skip the pre-import capture;
 each only while the project stays in one saved state ([reuse with fingerprint reuse
 on](hmi-engineering.md#reuse-with-fingerprint-reuse-on)). Offline tests only.
+
+### One recovery archive per session
+
+Every `change_apply` saves the project and writes a full `before.zap21`. On a
+large project that archive is about 100 MB and 22 s per change, and on a TIA
+instance the user owns, where `change_restore` does not run, it is only a manual
+fallback. A Host started with `--enable-session-archive` (`Start-TiaMcp.ps1
+-EnableSessionArchive`) writes that archive once per work session instead: the
+first change on a project writes it, and later changes reuse it. It is **off by
+default**, because the native qualification runs and their evidence assume that
+`change_restore` returns to the state right before each change. With it on, every change still saves the project before it changes
+it, and still writes its per-block and per-screen before-exports. The
+`RecoveryRequired` lock and the `StaleRevision` check are unchanged.
+
+A change reuses the session archive only while all of these hold:
+
+- The previous change of the chain ended `applied` and saved the project.
+- Right before this change's checkpoint save, TIA reports the project in exactly
+  the state that change saved: same TIA process, same project path,
+  `IsModified` false and the same `LastModified`.
+- The archive file still exists and its SHA-256 is unchanged.
+
+Otherwise the change writes a new archive, and that archive starts a new chain.
+Any of these breaks the chain:
+
+- an edit made outside the worker, saved or not: in the TIA editor, by another
+  client, or by `project_save` of unsaved edits
+- a read that leaves the project modified
+- a change applied with `save=false`
+- a failed change, and any `change_restore`
+- a new worker, another TIA process or another project
+- a deleted or altered archive
+
+Since 15 December 2026 a Classic screen edit (`hmi_classic_screen_edit`) and a
+Classic tag-table import under the tag-tables-only scope (`hmi_classic_import` with
+`--enable-fingerprint-reuse`) reuse the session archive too. Their capture covers
+the selected HMI only. Their in-place screen rollback uses the before-exports in
+their own change directory, which they still write. A retrieval of the shared
+archive restores the state before the first change of the chain, so the restore
+compares the retrieved HMI content with the "before" capture of the chain's first
+change on the same HMI target (`checkpointArchive.hmiRecoveryReference`), not with
+the change's own. Such a change writes its own archive instead (`basis`
+`otherHmiScopeOnArchive`) when an earlier change of the chain captured another scope
+of the same HMI (a tag-table import, then a screen edit), because those captures
+cannot be compared. Terminal reconciliation of a screen edit accepts the shared
+archive in the creating change's directory, and the in-place rollback of a failed
+screen edit checks the copy it made of the shared archive (or the shared archive
+when that copy failed).
+
+Some changes always write their own archive:
+
+- Hardware kinds, and HMI kinds whose capture spans every HMI target of the
+  project (Unified and text-list kinds, other Classic imports). Their restore
+  checks the retrieved project against the change's own before-capture, which an
+  older archive would not match.
+- The typed step of the PLC component coordinator, because its archive is the
+  component's initial checkpoint. It also starts no chain.
+
+Such a change's own archive starts a new chain for the changes after it.
+
+The result and the journal show the decision in `checkpointArchive`:
+
+- A change that wrote its own archive has `reused: false` and a `basis`:
+  `noSessionArchive`, `projectChangedOutsideChain`, `saveStateUnavailable`,
+  `archiveMissingOrChanged`, `kindNeedsOwnArchive`, `hmiScopeUnknown` or
+  `otherHmiScopeOnArchive`.
+- A change that reused the archive has `reused: true`, `createdByChangeId` and
+  `alsoRollsBack`, and its stages list `recovery_archive_reused` instead of
+  `recovery_archive_created`. Its `recoveryArchive` and `recoveryArchiveSha256`
+  name the shared archive in the first change's directory. It records no
+  `checkpoint-archive` timing.
+
+**Restoring a chain.** On an instance the worker owns, `change_restore` of a
+change that reused the archive retrieves the state from before the first change
+of the chain. That rolls back every change in `alsoRollsBack` too. Only the
+newest change of a chain can be restored. For an earlier change, `change_restore`
+refuses with `StaleRevision` and names the later changes in
+`laterChangesOnArchive`. For most kinds the fingerprint check would refuse it anyway, but a screen-scoped fingerprint would not. The
+restore still archives the current state first and retrieves into a new
+directory, so nothing is overwritten. That also holds for a failed change
+(`recovery_required`): restoring it discards the earlier, good changes of its
+chain as well. A failed change that reused the archive keeps its own copy in its
+change directory (`checkpointArchive.copiedFrom`, or `copyFailure` if the copy
+failed), so archive retention cannot remove it. To undo a single change of a chain, prepare
+the inverse edit from that change's before-exports. `--change-archive-retention-days`
+prunes the shared archive with the first change that wrote it. After that,
+restoring a later change of the chain refuses with `CheckpointInvalid`.
+
+**Saving.** In the 15 December 2026 field batch on a large V21 project, each
+archive took 21.6 to 24.1 s and about 96 MB. The worker was attached to a TIA
+instance the user owned, so `change_restore` was not available. Every later
+change of the same worker found the project saved with the `LastModified` the
+previous change had left. Under this rule, 5 of the 8 archives would have been
+skipped, about 111 s and 480 MB. The other three were the first change, the
+first change after the worker restarted following a failed import, and the
+Classic screen edit. In a longer run, each change after the first saves about
+22 s and 100 MB. These figures come from that run's journal timings. The new code
+has not been run natively; its rule and its Host and worker options have unit
+tests.
 
 ## Refresh from unchanged source
 
@@ -655,6 +831,33 @@ A patch covers standard SCL and STL code blocks; send a DB's whole source. TIA s
 - **Evidence covers every item.** The fingerprint, the `source-refresh-comparison` readback (rows carry `index`) and the post-save check that every declared block still exists cover every item in its own group.
 
 `sourceRef` works per item, but the inlined sources together must fit the 4 MiB bridge request (`RequestTooLarge`); split larger batches. Offline-tested only; several external sources under one compile have not been run natively yet.
+
+## Several LAD blocks in one change
+
+`block_import_xml` takes `items` like `source_upsert`: `{"scopePath": ..., "items": [<xml payload>, ...]}`, 1 to 100 items, each an ordinary `block_import_xml` payload (`xml` or `xmlRef`, `expectedBlockNames`, optional `groupPath` or `blockPath`, `namespace`). All items run under one fingerprint check, one checkpoint archive, one compile pair, one [content readback](#block-import-content-readback) and one save, and `change_restore` rolls the whole change back.
+
+- **Whole blocks, so any number of networks.** An item replaces the blocks it declares with the supplied SimaticML. Edit every changed network of a block in its `block_read` export and import it once; there is no limit of one network per change. The graphical kinds still batch one item per block, because two edits of one block would have to be applied to one export in order.
+- **One group per item.** One document is imported into one block group, as before. Put the blocks of each group into their own item; items may sit in different groups of one software scope. An item that only updates existing blocks finds their group itself: leave out `groupPath`. Items in different scopes refuse with `ScopeMismatch`.
+- **No block twice, no number twice.** Two items may not declare the same block, nor the same explicit `Number` for blocks of one kind (`BlockNumberCollision`). Each item is checked against the unchanged project with every single-change check, and checked again before the first write; a refused item refuses the whole change before anything is written.
+- **Standard blocks only.** `safetyAcknowledged` is refused beside or inside `items`, and an item with F-blocks refuses with `SafetyBoundary`: F-blocks stay changes of their own.
+- **Order matters.** Items are imported in their order before the one compile. Put a block that a later item calls or instantiates in an earlier item.
+- **A refused item leaves the earlier ones written.** If TIA refuses the import of item n at apply, items 0..n-1 are already imported; the change ends `recovery_required`, its message names the item and how many were written, and `change_restore` returns to the checkpoint. Check each document (for example with `block_read` `render: "text"` of the edited export) before batching it.
+- **Evidence covers every item.** The preview lists each item with its effects and its XML by length and SHA-256. The `block-import-content` readback holds one row per block, with the item's `index`, compared with that item's own XML; the `readbackVerified` milestone reports `done`, `differs` or `exportFailed` over all of them as for a single import.
+
+`xmlRef` works per item, but the inlined documents together must fit the 4 MiB bridge request (`RequestTooLarge`); split larger batches.
+
+```json
+{
+  "kind": "block_import_xml",
+  "payload": { "items": [
+    { "xmlRef": "upload:...", "expectedBlockNames": ["fc3005_Station"] },
+    { "xmlRef": "upload:...", "expectedBlockNames": ["fb1360_Belt", "fc1360_Belt"] },
+    { "xmlRef": "upload:...", "expectedBlockNames": ["fc1361_NewBelt"], "groupPath": "groups/04_Stations/groups/1360" }
+  ] }
+}
+```
+
+On a field batch of 5 LAD blocks in different groups, 2 of them with two changed networks, the edits took 6 changes at about 145 s of fixed overhead each (checkpoint, compile, readback, save). As one change they pay that overhead once; each further item adds only its own preparation, preflight, import and readback. The expected saving is roughly 10 to 12 minutes for that batch at today's overhead; it is an estimate, not a measurement, and it shrinks as the fixed overhead per change shrinks. Offline-tested only; several documents under one compile have not been run natively yet.
 
 ## Import a SIMATIC SD document
 
@@ -738,7 +941,7 @@ still require the normal identity and reuse checks.
 
 Selectors inside a payload refer to the PLC chosen by the outer `plcPath`, or to exact hardware paths returned by inventory/`engineering_read`.
 
-Block/type/tag-table changes also accept an exact `scopePath` for a standard PLC or software unit and an optional existing `groupPath`. Existing objects retain their parent group. Use `blockPath`, `typePath` or `tagTablePath` for an exact existing target. Rename/delete/graphical operand operations accept `blockPath` without a redundant `blockName`. A short name shared by scopes or namespaces is rejected as ambiguous. Nonempty block/type namespaces appear explicitly in canonical paths as `.../namespaces/<namespace>/<name>`. Source uses the native `NAMESPACE` / `END_NAMESPACE` wrapper; XML's namespace must agree with an exact selected path. Each import targets one scope, group and namespace. See [canonical identities and scope routing](../reference/object-model.md).
+Block/type/tag-table changes also accept an exact `scopePath` for a standard PLC or software unit and an optional existing `groupPath`, absolute or relative to the scope (`groups/04_Stations`; a group name that needs escaping, such as one with a space, is written escaped as `project_inventory` lists it). Existing objects retain their parent group: omit `groupPath` for an update, or name the current group in any of those spellings (case and escaping do not matter). A different group refuses with `GroupMismatch`, whose message and `details` name the current group. Use `blockPath`, `typePath` or `tagTablePath` for an exact existing target. Rename/delete/graphical operand operations accept `blockPath` without a redundant `blockName`. A short name shared by scopes or namespaces is rejected as ambiguous. Nonempty block/type namespaces appear explicitly in canonical paths as `.../namespaces/<namespace>/<name>`. Source uses the native `NAMESPACE` / `END_NAMESPACE` wrapper; XML's namespace must agree with an exact selected path. Each import targets one scope, group and namespace. See [canonical identities and scope routing](../reference/object-model.md).
 
 | Kind | Payload | Current scope |
 |---|---|---|
@@ -750,7 +953,7 @@ Block/type/tag-table changes also accept an exact `scopePath` for a standard PLC
 | `project_attributes_set` | `attributes: {...}` with any of `Author`, `Copyright`, `Family`, `Version` | Project-scoped string attributes that native attribute info reports readable and writable; preview shows before/requested values and apply records verified readback. `Comment` is multilingual and not writable here. |
 | `project_languages_set` | Any of `addActive: [...]`, `removeActive: [...]`, `referenceLanguage`, `editingLanguage` (culture names such as `"en-US"`) | Languages must be supported by the project. Removing the current or requested reference/editing language is refused, and both must be active afterwards. Apply adds, sets, then removes, and verifies the full active/reference/editing readback. Removing a language can discard its texts; the checkpoint archive is the way back. |
 | `source_upsert` | `language: "SCL"` or `"STL"`/`"AWL"`, `source`, `expectedBlockNames: [...]`; or `language: "SIMATIC_SD"` with one new block and optional `resources` (its `.s7res`); or `blockPath`, `patch: {baseSha256, edits}`; or `items: [...]` of SCL/STL sources or patches | Creates or updates the explicitly declared FB/FC/OB/DB set through a temporary external source, which is deleted again right after generation ([temporary external source](#temporary-external-source)). Existing block languages must be preserved. Absolute references overlapping owned F-I/O refuse before generation because TIA may create implicit safety tags; the lexical scan conservatively includes comments and quoted text. A `patch` edits one SCL/STL code block's generated source by line ([patch a block's source](#patch-a-blocks-source)); `items` carries several sources of one software scope, each generated into its own group, under one checkpoint, compile and rollback ([several sources in one change](#several-sources-in-one-change)). An SCL source that declares a reserved word unquoted refuses with `SclReservedIdentifier` ([reserved words](#reserved-words-in-scl-sources)). A native SIMATIC SD export can be imported unchanged as a new block ([SIMATIC SD document](#import-a-simatic-sd-document)). |
-| `block_import_xml` | `xml`, `expectedBlockNames: [...]`; F-blocks: `safetyAcknowledged: true`, optional `safetyCredential` | Native SimaticML import for standard FB/FC/OB/DBs; also supports exported LAD/FBD XML round trips. With `safetyAcknowledged` it imports F-LAD/F-FBD/F-DB blocks through the safety route ([editing the safety program](#editing-the-safety-program)). Absolute I/O operands are checked against owned F-I/O before import, including graphical edits and project-ward VCI block imports; an unqualified XML I/O type or offset refuses on a PLC with F-I/O. |
+| `block_import_xml` | `xml`, `expectedBlockNames: [...]`; F-blocks: `safetyAcknowledged: true`, optional `safetyCredential`; or `items: [...]` of standard documents | Native SimaticML import for standard FB/FC/OB/DBs; also supports exported LAD/FBD XML round trips. `items` carries documents of several block groups of one software scope under one checkpoint, compile and readback ([several LAD blocks in one change](#several-lad-blocks-in-one-change)). With `safetyAcknowledged` it imports F-LAD/F-FBD/F-DB blocks through the safety route ([editing the safety program](#editing-the-safety-program)). Absolute I/O operands are checked against owned F-I/O before import, including graphical edits and project-ward VCI block imports; an unqualified XML I/O type or offset refuses on a PLC with F-I/O. |
 | `graph_import` | `graphRef` (retained GRAPH document) or `path` (inside the Host artifact directory), `expectedBlockNames: [one name]` | Imports one GRAPH v6 block document through the `block_import_xml` route. The Host refuses documents with reader errors, unsupported grammar or empty Interlock/Supervision modules (`EmptyNativeCondition`) first. Requires `compile=true`; the compiled block must re-export unchanged beyond `DocumentInfo` before saving. See the [GRAPH workflow](../reference/graph-host-workflow.md#native-export-and-import). To add, remove or rename steps and transitions, set comments/titles or set contact-series conditions, first run the Host-only `graph_edit` tool on a retained document and import its result handle ([typed edits](../reference/graph-host-workflow.md#typed-edits)); added steps/transitions can fail the exact readback. Verified (`local.graph_changes.20261028`). |
 | `graphical_operand_set` | `blockName` or `blockPath`, `networkId`, `accessUid`, `components: [...]`; F-blocks: `safetyAcknowledged: true`, optional `safetyCredential` | Changes selected existing symbolic operand components in a standard LAD/FBD network, or with `safetyAcknowledged` in an F-LAD/F-FBD network ([editing the safety program](#editing-the-safety-program)). See the narrow scope below. |
 | `graphical_typed_edit` | Wrapper `model` plus exact `blockPath` or new-block scope/namespace; optional explicit `instances` | Versioned LAD power flow or FBD dataflow, exact declarations and hash-bound native profiles. Boolean/comparison/call/timer/counter families (MOVE, arithmetic, TONR and edge detectors are accepted but have no captured profile yet), supported edits/insertion/creation and coordinated instance effects use mandatory compile and complete native readback. See [typed builders](typed-lad-fbd-builders.md) for the supported target matrix and separate qualification gates. |
@@ -810,7 +1013,7 @@ Block/type/tag-table changes also accept an exact `scopePath` for a standard PLC
 | `certificate_delete` | `hardwarePath`, `certificateId` | Deletes a local certificate only when no certificate attribute, runtime-managed supported service or UMC trusted id on its device references it and every such reference was readable. Program and online references are not scanned. |
 | `hmi_engineering` | `schemaVersion: 1`, `operation`, exact HMI `target`, `expectedContentHash`, plus the operation's fields ([schema](../../contracts/hmi-engineering.v1.schema.json)) | Classic `BackColor`/whole-object XML import; Unified tags, external PLC tags (root tags and global DB members), integrated connections, discrete/analog alarms, data/alarm logs, runtime settings (`StartScreen`), screens, screen items, tag dynamizations, event handlers (bounded raw script, never executed), item properties, faceplate placement and bindings. Every operation stays behind the closed HMI preservation gate; Classic `classic_xml_import`/`BackColor` and Unified `external_tag_create` have their own kinds below. See [HMI engineering](hmi-engineering.md). Not natively qualified. |
 | `hmi_text_list_import` | `schemaVersion: 1`, the Unified `hmiDevice` `target`, `expectedContentHash`, `recordId` of an `hmi_text_list_author` or `hmi_text_list_generate_set` record, `outputId` for a set | Imports one retained candidate pair with `HmiTextListComposition.Import`. The Host refuses content V21 would change; the candidate lists must read back exactly and every other list and HMI node unchanged; compiler errors and warnings must not change. Admitted in production for `unified-comfort` and `unified-pc` (natively qualified 31 October, `local.hmi.text-list-import.route.20261031`); see [text-list authoring](../reference/unified-text-list-authoring.md#importing-a-candidate-into-a-project). |
-| `hmi_classic_import` | The `hmi_engineering` payload of `classic_xml_import` (exact Classic screen or tag table, `xml`), `scalar_property_set` (exact Classic screen, `properties: { BackColor }`) or `classic_tag_table_create` (exact existing Classic tag table as `target`, `xml` the complete export of a new table) | The `hmi_engineering` bodies past the preservation gate: compile after the checkpoint, import with `ImportOptions.Override` (`classic_tag_table_create`: `ImportOptions.None` beside the target table, refused when a table or tag name is taken), target readback, every other export unchanged, compiler errors and warnings unchanged. Admitted in production on `classic-comfort` (natively qualified 1 November, `local.hmi.classic-import.route.20261101`); `classic_tag_table_create` on `classic-rt-advanced` only (8 December 2026); templates, popups, slide-ins, global elements and the rest stay refused. See [HMI engineering](hmi-engineering.md#creating-a-classic-tag-table). |
+| `hmi_classic_import` | The `hmi_engineering` payload of `classic_xml_import` (exact Classic screen or tag table, `xml`), `scalar_property_set` (exact Classic screen, `properties: { BackColor }`), `classic_tag_table_create` (exact existing Classic tag table as `target`, `xml` the complete export of a new table) or `classic_tag_add` (exact existing Classic tag table as `target`, `name`, `plcTag`, `connection`, `acquisitionCycle`) | The `hmi_engineering` bodies past the preservation gate: compile after the checkpoint, import with `ImportOptions.Override` (`classic_tag_table_create`: `ImportOptions.None` beside the target table, refused when a table or tag name is taken; `classic_tag_add`: the table's export plus a clone of a captured tag of the same PLC data type), target readback, every other export unchanged, compiler errors and warnings unchanged. A failed tag-table import recovers in the open project. Admitted in production on `classic-comfort` (natively qualified 1 November, `local.hmi.classic-import.route.20261101`); `classic_tag_table_create` and `classic_tag_add` on `classic-rt-advanced` only (8 and 15 December 2026); templates, popups, slide-ins, global elements and the rest stay refused. See [HMI engineering](hmi-engineering.md#adding-one-plc-tag-classic_tag_add). |
 | `hmi_screen_create` | The `hmi_engineering` payload of `screen_create` (the HMI itself, a new name, Width and Height equal to an existing screen's) or `item_create` (an exact screen, a new name, an allowlisted `itemType`, a rectangle within the screen) | Creates one Unified screen or screen item through the `hmi_engineering` body, with the same compile and preservation rules as `hmi_external_tag_create`; only the created node's typed subtree may appear. Admitted in production on `unified-comfort` and `unified-pc` (natively qualified 2 November, `local.hmi.screen-create.route.20261102`). See [HMI engineering](hmi-engineering.md). |
 | `hmi_dynamization_create` | The `hmi_engineering` payload of `dynamization_set` (an exact Unified screen item, one `bindings` entry) | Creates one tag dynamization through the `hmi_engineering` body with the same compile and preservation rules; a PLC-backed tag needs its proven owner. Admitted in production on `unified-comfort` and `unified-pc` (natively qualified 2 November, `local.hmi.dynamization.route.20261102`). See [HMI engineering](hmi-engineering.md). |
 | `hmi_event_handler_create` | The `hmi_engineering` payload of `event_handler_set` (an exact Unified screen or item, `eventType`, `script`) | Creates one script event handler through the `hmi_engineering` body with the same compile and preservation rules; the script is stored with CRLF line ends and never executed. Admitted in production on `unified-comfort` and `unified-pc` (natively qualified 2 November, `local.hmi.event-handler.route.20261102`). See [HMI engineering](hmi-engineering.md). |
@@ -908,7 +1111,7 @@ The per-FB ProDiag provider, `ImportSupervisionSettingsFromXlsx`, safety units a
 
 ## Data inspection and nested references
 
-`block_interface` and `type_read` retain the unchanged native XML artifact and its SHA-256 while returning normalized declarations and sections. Members expose `pathComponents`, their owning `section`, `declarationKind`, native `dataType`, declared start/default value text and nested `members`. Quoted type names remain declarations; they do not establish a unique UDT/FB identity or namespace. Instance DB metadata retains native `InstanceOfName`/`InstanceOfNumber`, and multi-instance interfaces retain their Input/Output/InOut section layout.
+`block_interface` and `type_read` retain the unchanged native XML artifact and its SHA-256 while returning normalized declarations and sections. `block_interface` takes `memberPath` (since 15 December 2026), dot-separated member names such as `Station.Downholder`, compared without case, with array indices ignored: the answer keeps only that member with its whole subtree and its ancestors with only the child on the path, and `memberFilter` reports whether it matched and how many rows it kept. The whole export is still parsed and retained, and `maxItems` then bounds the kept rows; more rows refuse and ask for a deeper member. A large global DB answered 190 KB for one member before. Members expose `pathComponents`, their owning `section`, `declarationKind`, native `dataType`, declared start/default value text and nested `members`. Quoted type names remain declarations; they do not establish a unique UDT/FB identity or namespace. Instance DB metadata retains native `InstanceOfName`/`InstanceOfNumber`, and multi-instance interfaces retain their Input/Output/InOut section layout.
 
 Arrays include literal signed bounds, rank, element type and nested array type declarations. `elementValues` contains only exported `Subelement` overrides, including the native path, start/default value text, XML and line number. Plain integer index tuples are checked against literal bounds. Symbolic bounds, compound/native subelement paths, wrong-rank and out-of-range indices remain explicit through `pathResolved: false` and `unresolvedReason`. Absent elements are not filled with guessed defaults; expressions and byte offsets are not evaluated. Unknown XML remains in the original artifact, and traversal limits remain visible.
 
@@ -955,6 +1158,8 @@ These read-only routes are verified (`local.read_contracts.20261028`); its fixtu
 ## LAD/FBD editing
 
 ### Reading networks as text
+
+`block_read` takes `blockPath` (and each of `blockPaths`) as the absolute `objectPath` from `project_inventory`, or relative to the selected PLC (or `scopePath`): `groups/04_Stations/groups/1360/fc1360_Belt` and `blocks/groups/...` both resolve below the PLC's blocks. A path that names no block refuses with a message that shows the absolute form and lists the blocks of that name (`details.closestMatches`).
 
 `block_read` with `render: "text"` adds each network as readable text next to the unchanged XML artifact: `networks[]` with `number`, `id`, `language`, `title`, `comment` and `text`. The whole block in one piece is the `textArtifact` file; the response does not repeat it. For example:
 
@@ -1352,7 +1557,7 @@ Rows come from discovery runs, not from code: `scripts/probe_safety_fparameters.
 
 After recovery, use the returned recovered project path and fresh inventory; old change selectors belong to the previous project path. After a worker restart, `change_status` supplies journal evidence and the recorded archive SHA-256. `project_retrieve` can explicitly retrieve that archive by exact path and required SHA-256 into an empty worker-owned TIA instance. A user-owned session can use the saved archive for manual recovery. Changes are not silently replayed from disk. An unsuccessful recovery reports `RecoveryRequired` with the available artifacts and observed stage.
 
-The `before.zap21` archive represents the complete saved state immediately before the mutation. Original block/type/tag/TO exports are supplementary evidence; automatic recovery uses the project archive so dependencies are restored together.
+The `before.zap21` archive represents the complete saved state immediately before the mutation. With [one archive per session](#one-recovery-archive-per-session), a later change reuses the archive of the first change of its chain, and restoring it rolls the whole chain back. Original block/type/tag/TO exports are supplementary evidence; automatic recovery uses the project archive so dependencies are restored together.
 
 Software-unit recovery was separately qualified in `artifacts/object-model-unit-recovery.json`: a namespaced FC rename was checkpointed, applied, compiled and restored to a new project directory. Native payloads in both units and the alternate namespace matched before/after recovery and after reopening in a fresh TIA instance. The resolver rejected the actual previous project path. This supplements the 46 scope/namespace routing checks in `artifacts/object-model-live-fourth.json`; it does not qualify safety units or every supported CPU profile.
 

@@ -24,7 +24,7 @@ The engineering worker and its TIA connection are reused across tool calls. Star
 
 ## Changes are recoverable, not transactional
 
-Native changes follow **prepare → preview → checkpoint → apply → verify**. A change can partially fail across Siemens calls; recovery uses its checkpoint and journal. The public simulation workflow works only on adapter-owned simulator instances: it can download a changed program online, set virtual time and inject interrupts there. Online access to real PLCs (compare, station upload, download) is a separate route outside this workflow, because a change needs an offline project: it is off unless the Host is started with `--physical-plc-online`, which the Host checks before any such call reaches the worker ([real PLCs](https://github.com/Sparkz400/TIA_MCP/blob/main/docs/reference/physical-plc-online.md)); online access to real drives likewise needs `--physical-drive-online` ([real drives](https://github.com/Sparkz400/TIA_MCP/blob/main/docs/reference/physical-drive-online.md)). Force and CPU mode control are not exposed.
+Native changes follow **prepare → preview → checkpoint → apply → verify**. A change can partially fail across Siemens calls; recovery uses its checkpoint and journal. With `--enable-session-archive` later changes of a work session, Classic screen edits and tag-table imports included, share the first change's project archive ([one archive per session](https://github.com/Sparkz400/TIA_MCP/blob/main/docs/guides/engineering-workflows.md#one-recovery-archive-per-session)). The public simulation workflow works only on adapter-owned simulator instances: it can download a changed program online, set virtual time and inject interrupts there. Online access to real PLCs (compare, station upload, download) is a separate route outside this workflow, because a change needs an offline project: it is off unless the Host is started with `--physical-plc-online`, which the Host checks before any such call reaches the worker ([real PLCs](https://github.com/Sparkz400/TIA_MCP/blob/main/docs/reference/physical-plc-online.md)); online access to real drives likewise needs `--physical-drive-online` ([real drives](https://github.com/Sparkz400/TIA_MCP/blob/main/docs/reference/physical-drive-online.md)). Force and CPU mode control are not exposed.
 
 A requested compile runs before and after the mutation over the same scope, so
 findings that were already in the project, such as another device's errors, are
@@ -56,8 +56,11 @@ Library imports preview dependencies before their selected consumers and refuse 
 
 Classic screen import failures have a bounded restore-and-verify path in the open
 project. A completed screen edit whose response was lost can also be reconciled
-there using independent native evidence. Other mutations retain their existing
-recovery requirements. See [screen recovery and timeout handling](https://github.com/Sparkz400/TIA_MCP/blob/main/docs/guides/hmi-engineering.md#screen-failure-recovery-without-closing-tia).
+there using independent native evidence. A failed Classic tag-table import also
+recovers in the open project: unchanged tables end `not_applied`, a changed target table
+is imported again from its before export, and `change_restore` rechecks a held change in
+place ([tag-table recovery](https://github.com/Sparkz400/TIA_MCP/blob/main/docs/guides/hmi-engineering.md#tag-table-import-recovery-without-closing-tia)).
+Other mutations retain their existing recovery requirements. See [screen recovery and timeout handling](https://github.com/Sparkz400/TIA_MCP/blob/main/docs/guides/hmi-engineering.md#screen-failure-recovery-without-closing-tia).
 The [local verification record](https://github.com/Sparkz400/TIA_MCP/blob/main/docs/verification/classic-screen-recovery-20261103.md)
 distinguishes the native lock-release test from managed recovery checks.
 
@@ -84,7 +87,9 @@ Within one mutation lease the worker checks once that the project is offline and
 the HMI target's location; screen contents are read again after every compile, import
 and save. With `--enable-fingerprint-reuse` a screen edit also reuses the caller's
 capture, the previous final compile and the prepared capture while the project stays in
-one saved state ([where a screen change spends its time](https://github.com/Sparkz400/TIA_MCP/blob/main/docs/guides/hmi-engineering.md#where-a-screen-change-spends-its-time)).
+one saved state, and its captures before and after the import export only the edited
+screens and the objects that name them ([where a screen change spends its time](https://github.com/Sparkz400/TIA_MCP/blob/main/docs/guides/hmi-engineering.md#where-a-screen-change-spends-its-time)). A Classic tag-table import with that option compares only the HMI's tag tables and
+exports them twice per apply instead of the whole HMI seven times ([tag-table imports](https://github.com/Sparkz400/TIA_MCP/blob/main/docs/guides/hmi-engineering.md#classic-tag-table-imports-with-fingerprint-reuse-on)).
 
 Batch reconciliation now requires a receipt for every member, and captured
 artifact reads reject symbolic links and junctions. The

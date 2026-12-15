@@ -19,6 +19,9 @@ namespace TiaMcp.Openness.V21
             var members = new List<EngineeringChange>();
             // Every item keeps all of its own checks; they read the PLC selection, its scopes and its blocks from one shared
             // walk (OpennessSession.BatchLookups.cs). Preparation writes nothing, so the walk stays exact for every item.
+            // The state the items are checked against; the apply may skip its preflight while the project keeps it.
+            change.BatchItemsCheckedState = ReadSaveState(project);
+            change.BatchItemsCheckedDrops = _projectContentDrops;
             using (var shared = BeginBatchLookups(project))
             {
                 MeasureChange(change, "batch-items-prepare", () => { PrepareBatchItems(change, project, payloads, rows, members); return true; });
@@ -44,7 +47,7 @@ namespace TiaMcp.Openness.V21
             preview["items"] = rows;
             ((JArray)preview["effects"]).Add(new JObject { ["action"] = change.Kind, ["itemCount"] = members.Count, ["items"] = "preview.items lists every item with its own effects." });
             ((JArray)preview["warnings"]).Add("All " + members.Count + " items share one checkpoint archive, one compile and one save. A refusal on any item at preparation refuses the whole change. " +
-                "At apply each item repeats its own checks when its turn comes; a failure after the first write leaves the whole change recovery_required.");
+                "At apply each item repeats its own checks before the first write (a source_upsert batch skips that while the project stays in the saved state it had at preparation, with --enable-fingerprint-reuse); a failure after the first write leaves the whole change recovery_required.");
             return preview;
         }
 
@@ -81,8 +84,21 @@ namespace TiaMcp.Openness.V21
             // the kind's checks read (block index, type index, scope names, dependency scan, F-I/O ranges) once for all items.
             using (var shared = BeginBatchLookups(project))
             {
-                MeasureChange(change, "batch-items-preflight", () => { PreflightBatchItems(change, project); return true; });
-                RecordBatchLookups(change, "batch-items-preflight", shared.Lookups, change.BatchMembers.Count);
+                string preflightReason = FingerprintContentRules.BatchPreflightRunReason(change.ReuseProjectContent, change.Kind,
+                    change.BatchItemsCheckedState, change.BatchItemsCheckedDrops, ReadSaveState(project), _projectContentDrops);
+                if (preflightReason == null)
+                {
+                    // Nothing the items' checks read can have changed since preparation (BatchPreflightRunReason).
+                    change.Stages.Add("batch_items_preflight_skipped");
+                    change.Readbacks.Add(new JObject { ["role"] = "batch-items-preflight-skipped", ["basis"] = "saveStateUnchangedSincePrepare",
+                        ["note"] = "The project was in the same saved state (TIA process, path, LastModified, no unsaved edits) when the items were checked at preparation and right before the first write, and no other worker operation ran in between; the items were not prepared again." });
+                }
+                else
+                {
+                    MeasureChange(change, "batch-items-preflight", () => { PreflightBatchItems(change, project); return true; });
+                    RecordBatchLookups(change, "batch-items-preflight", shared.Lookups, change.BatchMembers.Count);
+                    if (change.ReuseProjectContent) change.PhaseTimings.OfType<JObject>().Last()["ranBecause"] = preflightReason;
+                }
                 // Nothing was written yet. From the first write on, each shared structure stays on only for the kinds whose
                 // apply keeps it exact (ChangeBatchRules.*DuringWrites); the F-I/O ranges stay for all, as no kind writes hardware.
                 var kept = KeepSharedLookupsForWrites(shared.Lookups, change.Kind);
@@ -94,7 +110,9 @@ namespace TiaMcp.Openness.V21
             }
             // Every kind's apply reads its own write back before it returns.
             change.Readbacks.Add(new JObject { ["role"] = "batch-items-applied", ["verifiedItems"] = change.BatchMembers.Count });
-            change.Stages.Add("batch_items_verified");
+            // block_import_xml only checks that its blocks exist at the write; its content readback runs after the compile
+            // (block_import_content_verified), so a batch without compile reports notRecorded like a single import.
+            if (change.Kind != "block_import_xml") change.Stages.Add("batch_items_verified");
         }
 
         private void PreflightBatchItems(EngineeringChange change, Project project)
@@ -214,10 +232,22 @@ namespace TiaMcp.Openness.V21
         {
             if (members.Count > 0 && members[0].Kind == "source_upsert")
                 ChangeBatchRules.RequireDistinctBlocks(members.Select(m => ((m.EffectivePayload ?? m.Payload).Value<string>("language"), m.Namespace, m.BlockNames)).ToList());
+            if (members.Count > 0 && members[0].Kind == "block_import_xml")
+            {
+                ChangeBatchRules.RequireDistinctBlocks(members.Select(m => ((string)null, m.Namespace, m.BlockNames)).ToList());
+                ChangeBatchRules.RequireDistinctBlockNumbers(members.Select(m => XmlBlockNumberKeys(EngineeringSources.ReadXml(File.ReadAllText(m.InputPath)))).ToList());
+            }
             bool numbers = members.Count > 0 && members[0].Kind == "block_number_set";
             ChangeBatchRules.RequireDistinct(members.Select(m => (DescribeBatchTarget(m), BatchProduced(m))), numbers ? "BlockNumberCollision" : "ObjectExists", numbers ? "block number" : "name");
             ChangeBatchRules.RequireUnnested(members.Select(m => ChangeBatchRules.GroupTarget(m.Kind, m.Payload)).ToArray());
         }
+
+        // The explicit numbers of a block XML document's top-level blocks, keyed per block kind as ValidateXmlBlockNumbers checks them.
+        private static string[] XmlBlockNumberKeys(System.Xml.Linq.XDocument document) => document.Root.Elements()
+            .Where(e => e.Name.LocalName.StartsWith("SW.Blocks.", StringComparison.Ordinal))
+            .Select(e => (Type: e.Name.LocalName.Substring("SW.Blocks.".Length), Number: e.Element("AttributeList")?.Element("Number")?.Value))
+            .Where(b => int.TryParse(b.Number, out int n) && n > 0)
+            .Select(b => (b.Type == "GlobalDB" || b.Type == "InstanceDB" || b.Type == "ArrayDB" ? "DB" : b.Type) + " " + int.Parse(b.Number)).ToArray();
 
         // The resolved identity of the object a member edits; creating kinds edit none.
         private static string DescribeBatchTarget(EngineeringChange member)

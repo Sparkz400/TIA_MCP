@@ -74,6 +74,8 @@ namespace TiaMcp.Openness.V21
                 var savedBefore = ReadSaveState(project);
                 var manifest = CaptureHmiEngineeringScope(change, project, "fingerprint");
                 if (kind == "hmi_classic_screen_edit") KeepClassicScreenCapture("hmi_content_fingerprint", manifest, change.Directory, savedBefore, ReadSaveState(project));
+                else if (kind == TiaMcp.Model.ClassicImportReuseRules.Kind)
+                    KeepClassicScreenCapture("hmi_content_fingerprint", manifest, change.Directory, savedBefore, ReadSaveState(project), kind, manifest.Value<string>("scopePolicy"));
                 // Same acceptance as change_prepare (RequireHmiScope): no native failure, and either a complete capture or only
                 // the kind's standing notes missing with the hash equal to the observed artifacts. nativeFailure is a JSON null when absent.
                 bool failed = manifest["nativeFailure"] is JObject;

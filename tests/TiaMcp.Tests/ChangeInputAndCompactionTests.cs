@@ -116,6 +116,14 @@ internal static class ChangeInputAndCompactionTests
             Check.Equal(xml, resolved["xml"]!.GetValue<string>());
             Check.Equal("upload", resolved["inputReference"]!["origin"]!.GetValue<string>());
             Check.Equal(reference, resolved["inputReference"]!["reference"]!.GetValue<string>());
+            // A block_import_xml batch inlines each item's xmlRef in that item.
+            var batch = JsonNode.Parse(ChangeInputReference.Resolve("block_import_xml", Payload(new
+            {
+                items = new object[] { new { xmlRef = reference, expectedBlockNames = new[] { "B" } }, new { xml, expectedBlockNames = new[] { "C" } } },
+            }), root, store.ResolveCommitted).GetRawText())!;
+            Check.Equal(xml, batch["items"]![0]!["xml"]!.GetValue<string>());
+            Check.Equal(reference, batch["items"]![0]!["inputReference"]!["reference"]!.GetValue<string>());
+            Check.Equal(null, batch["items"]![1]!["inputReference"]);
             return Task.CompletedTask;
         }
         finally { Directory.Delete(root, true); }
@@ -141,6 +149,39 @@ internal static class ChangeInputAndCompactionTests
             await Check.BridgeError("InvalidRequest", () => Run(() => ChangeInputReference.Resolve("hmi_classic_import",
                 Payload(new { xmlRef = reference, xmlArtifact = new { path = "a", sha256 = new string('a', 64) } }), root, store.ResolveCommitted)));
             await Check.BridgeError("InvalidRequest", () => Run(() => ChangeInputReference.Resolve("hmi_engineering", Payload(new { xmlRef = reference }), root, store.ResolveCommitted)));
+        }
+        finally { Directory.Delete(root, true); }
+    }
+
+    // xmlRef takes the {path, sha256, bytes?} shape artifact results report, also in each additionalScreens member.
+    internal static async Task XmlRefObjectFormIsHashCheckedEverywhere()
+    {
+        var root = Directory.CreateTempSubdirectory("tiamcp-ref-").FullName;
+        try
+        {
+            const string xml = "<Document><Hmi.Screen.Screen ID=\"0\" /></Document>";
+            File.WriteAllText(Path.Combine(root, "screen.xml"), xml);
+            string sha = Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(Encoding.UTF8.GetBytes(xml)));
+            var shape = new { path = Path.Combine(root, "screen.xml"), sha256 = sha.ToUpperInvariant(), bytes = (long)Encoding.UTF8.GetByteCount(xml) };
+            var resolved = JsonNode.Parse(ChangeInputReference.Resolve("hmi_classic_screen_edit", Payload(new
+            {
+                xmlRef = shape,
+                additionalScreens = new object[] { new { target = new { objectPath = "x" }, xmlRef = "screen.xml" }, new { target = new { objectPath = "y" }, xml } },
+            }), root, NoUploads).GetRawText())!;
+            Check.Equal(xml, resolved["xml"]!.GetValue<string>());
+            Check.Equal(sha, resolved["inputReference"]!["sha256"]!.GetValue<string>());
+            Check.Equal(xml, resolved["additionalScreens"]![0]!["xml"]!.GetValue<string>());
+            Check.Equal(2, resolved["additionalScreens"]![0]!.AsObject().Count);
+            await Check.BridgeError("ArtifactChanged", () => Run(() => ChangeInputReference.Resolve("block_import_xml",
+                Payload(new { xmlRef = new { path = "screen.xml", sha256 = new string('a', 64) } }), root, NoUploads)));
+            await Check.BridgeError("ArtifactChanged", () => Run(() => ChangeInputReference.Resolve("block_import_xml",
+                Payload(new { xmlRef = new { path = "screen.xml", sha256 = sha, bytes = 1 } }), root, NoUploads)));
+            await Check.BridgeError("InvalidRequest", () => Run(() => ChangeInputReference.Resolve("block_import_xml",
+                Payload(new { xmlRef = new { path = "screen.xml", sha256 = "abc" } }), root, NoUploads)));
+            var denied = await Check.ThrowsAsync<BridgeException>(() => Run(() => ChangeInputReference.Resolve("hmi_classic_screen_edit",
+                Payload(new { xml, additionalScreens = new object[] { new { target = new { }, xmlRef = Path.Combine(Path.GetTempPath(), "elsewhere.xml") } } }), root, NoUploads)));
+            Check.Equal("ArtifactPathDenied", denied.Code);
+            Check.Equal(true, denied.Message.StartsWith("additionalScreens[0]: ", StringComparison.Ordinal) && denied.Message.Contains(Path.GetFullPath(root).TrimEnd(Path.DirectorySeparatorChar)) && denied.Message.Contains("upload:"));
         }
         finally { Directory.Delete(root, true); }
     }

@@ -54,6 +54,21 @@ namespace TiaMcp.Openness.V21
             }, DeviceCompilation.ComparisonMessageBudget);
         }
 
+        // With reuse on: the error-free final compile of the PLC block change this worker last left the project with, when the
+        // project is unchanged since (PlcBaselineReuseRules.Refusal); otherwise null, with the reason, and the baseline compiles.
+        private JObject ReusablePlcBaselineCompile(EngineeringChange change, Project project, out string refusal)
+        {
+            refusal = null;
+            if (!FingerprintReuse || !PlcBaselineReuseRules.Kinds.Contains(change.Kind)) return null;
+            _toolLeftSaveStates.TryGetValue(project.Path?.FullName ?? "", out var left);
+            var previous = left?.Source == "change_apply" && left.ChangeId != null && _changes.TryGetValue(left.ChangeId, out var found) ? found : null;
+            var applied = previous == null ? null : new PlcBaselineReuseRules.AppliedChange { ChangeId = previous.Id, Kind = previous.Kind, State = previous.State,
+                Safety = IsSafetyBlockChange(previous), Compilation = previous.Compilation, LeftState = left.State };
+            refusal = PlcBaselineReuseRules.Refusal(true, change.Kind, IsSafetyBlockChange(change), applied, left?.ChangeId, SelectPlc(change.Selector).Path,
+                change.SaveStateBeforeCheckpoint, ReadSaveState(project));
+            return refusal == null ? PlcBaselineReuseRules.Reused(applied) : null;
+        }
+
         private static JObject ChangeCompilation(CompilerResult result, string target, int budget = DeviceCompilation.DefaultMessageBudget) => DeviceCompilation.Describe(result, target, budget);
 
         private void PrepareBlockTargets(EngineeringChange change, PlcSelection plc, bool safety, bool mustExist, JArray effects, bool allowGeneratedSource = false)

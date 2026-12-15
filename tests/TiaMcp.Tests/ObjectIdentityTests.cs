@@ -18,6 +18,23 @@ internal static class ObjectIdentityTests
         return Task.CompletedTask;
     }
 
+    // block_read blockPath and change groupPath relative to the selected PLC or scope (field run: six ObjectNotFound round trips).
+    internal static Task RelativePathsBecomeAbsolute()
+    {
+        string fc = Plc + "/blocks/groups/04_Stations/groups/X/fc1360";
+        Check.Equal(fc, ObjectIdentity.Absolute(Plc, "blocks", "groups/04_Stations/groups/X/fc1360"));
+        Check.Equal(fc, ObjectIdentity.Absolute(Plc, "blocks", "blocks/groups/04_Stations/groups/X/fc1360"));
+        Check.Equal(fc, ObjectIdentity.Absolute(Plc + "/", "blocks", "./groups/04_Stations/groups/X/fc1360/"));
+        Check.Equal(fc, ObjectIdentity.Absolute(Plc, "blocks", fc + "/"));
+        Check.Equal(Plc + "/units/U/blocks/Enable", ObjectIdentity.Absolute(Plc, "blocks", "units/U/blocks/Enable"));
+        Check.Equal(Plc + "/blocks", ObjectIdentity.Absolute(Plc, "blocks", "blocks"));
+        Check.Equal(Plc + "/units/U/types/groups/G", ObjectIdentity.Absolute(Plc + "/units/U", "types", "groups/G"));
+        Check.Equal("/other/path", ObjectIdentity.Absolute(Plc, "blocks", "/other/path"));
+        Check.Equal("groups/G", ObjectIdentity.Absolute(null!, "blocks", "groups/G"));
+        Check.Equal(null, ObjectIdentity.Absolute(Plc, "blocks", null!));
+        return Task.CompletedTask;
+    }
+
     internal static Task CanonicalPathScopes()
     {
         foreach (string scope in new[] { Plc, Plc + "/units/A%2FB", Plc + "/safetyUnits/Safe%20Logic" })

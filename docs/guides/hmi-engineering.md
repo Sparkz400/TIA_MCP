@@ -183,7 +183,10 @@ path, the same save time, and no unsaved edits (`IsModified` false). Each decisi
   same HMI, copies its exports into the change, hashes every copy again and requires the
   recorded hashes and the content hash to come out the same; the manifest says
   `reusedCapture`. Any other operation in between, except the reads of the capture
-  workflow (status, inspect, compose, capture, fingerprint, prepare), drops the receipt.
+  workflow (status, inspect, compose, capture, fingerprint, tag references, tag tables,
+  prepare), drops the receipt. Until 15 December `hmi_classic_tag_tables` dropped it:
+  that day a field screen edit read its tag tables between the capture and the prepare,
+  and the prepare captured again (34 s, reason "This worker keeps no screen capture").
 - **The baseline compile takes the previous final compile** (`reuse.baselineCompile`,
   stage `hmi_baseline_compile_reused`). Only the final compile of the applied screen
   edit that last saved this project, for the same HMI and session, without errors, and
@@ -198,10 +201,121 @@ path, the same save time, and no unsaved edits (`IsModified` false). Each decisi
   baseline. `admissionContentProof` then says `save-state-unchanged-since-prepare`: the
   screens being overwritten rest on TIA's save state alone, not on a capture. The
   capture after the import still compares every other screen, template and pop-up with
-  the prepared capture.
+  the prepared capture. A screen edit right after a PLC change cannot skip it: the
+  previous change is not a screen edit, so the baseline compiles for real and may
+  generate screen content. On 15 December that baseline compile took 12 s and the
+  pre-import capture 34 s; in all 11 field screen edits since 3 December the
+  pre-import capture equalled the preparation capture (`baselineCompileChangedCapture`
+  false), but skipping it after a real compile is not implemented and needs the
+  maintainer's decision.
 
 The checkpoint archive, one full capture before the write and one after it, the precise
 readback, the compile finding delta and every refusal remain in every case.
+
+Since 15 December 2026 a fourth result is reused: an applied screen edit that saved
+keeps its verified capture (the one its save wrote, `afterSaveCapture`
+`reused-after-capture`) as the receipt, so the next screen edit of that HMI copies it at
+preparation (about 2 s instead of a 35 s export). Pass the previous change's
+`hmi.contentHash` as `expectedContentHash`; the same save-state rules apply. A
+`change_prepare` keeps its own capture too, so a preparation refused for a stale hash
+and prepared again copies it. A refused preparation returns the hashes only
+([below](#classic-tag-table-imports-with-fingerprint-reuse-on)).
+
+Also since 15 December 2026 the pre-import capture (when it is not skipped) and the
+capture after the import are **assembled** with reuse on. They export only the edited
+screens, templates and pop-ups and every object whose export names one of them (a
+screen that uses an edited template, opens an edited pop-up or activates an edited
+screen: the exact name as an element or attribute value). Every other entry is carried
+over from the reference capture (the preparation capture, or the pre-import capture for
+the capture after the import) with its recorded hashes. The manifest keeps the full
+artifact set, the policy `classic-screens-templates-popups-selected-hmi-v2` and the full
+content hash, so the stale check, the comparison after the import, the after-save
+fingerprint, the next preparation's reuse and terminal reconciliation compare exactly as
+before. `hmiEvidence.captureScope` lists the exported objects with the reason, and the
+manifest's `assembled` says how many were exported and carried. On 15 December the two
+captures exported all 140 objects of the field HMI in 34 s each for a 4-screen edit; no
+other object named those screens, so each would have exported 4 (export median 178 ms).
+
+This is a coverage reduction: an object outside that set that changed between the
+reference capture and the capture after the import is not detected by these two
+captures. That includes a baseline compile that changes such an object, which the
+pre-import capture used to detect (it did not happen in 13 field journals). A Classic
+screen import writes only its own screen, and an edit outside the worker changes the save
+state that every reuse rule checks. The reduction carries across a chain: the next
+preparation copies the kept capture after the import, which is assembled, so an object
+outside every edited set is exported again only by a capture that is not copied (after a
+save state change, a drop of the kept capture or a worker restart). The failure, rollback,
+compile-retry, recovery and terminal-reconciliation captures still export every object,
+so a rollback or reconciliation compares the carried entries with fresh exports; a missed
+drift makes those comparisons refuse, not pass.
+
+#### Classic tag-table imports with fingerprint reuse on
+
+Before 15 December 2026 a single `hmi_classic_import` of a tag table exported the whole
+Classic HMI seven or more times. A field journal from that day (one HMI with 247 Classic
+objects, 38 of them tag tables) shows 74 s and 75 s at preparation (capture and
+fingerprint), 78 s, 83 s and 77 s at admission, dispatch and stale-revision check, and
+80 s after the baseline compile. A successful apply then adds the capture after the import
+and the after-fingerprint, so the captures alone take about 10 minutes.
+
+With `--enable-fingerprint-reuse` a tag-table import (`classic_xml_import`,
+`classic_tag_table_create` or `classic_tag_add` on a Classic tag table) changes in these ways.
+
+- **Only tag tables are captured.** Scope policy `classic-tag-tables-selected-hmi-v1`
+  covers every tag table of the selected HMI and nothing else. The import writes one
+  table, and a created table appears beside it. Tag names are unique across an HMI's
+  tables, so a name collision could only reach another table, and every table is
+  compared. **Coverage reduction:** screens, templates, pop-ups, slide-ins,
+  global and overview screens, connections, cycles, scripts, text and graphic lists and
+  other HMI targets are no longer exported or compared for this kind. A broken tag
+  reference shows only through the compile comparison. The note
+  `ClassicTagTablesOnlyNote` is in every manifest's `missingCoverage`. On that field HMI
+  the 38 tag tables took 28 s to export, 21.7 s of it for one large table.
+- **The scope is fixed per change.** The policy recorded in the change's "before" capture
+  decides its pre-import, after, recovery and restore captures, also after a worker
+  restart. The policy is part of the content hash, so a hash from another scope never
+  matches. `hmi_content_fingerprint` with kind `hmi_classic_import` and the change's
+  `operation` returns this scope's hash when the Host runs with reuse on.
+- **The target's own hash is accepted.** For `hmi_classic_import`, `expectedContentHash`
+  may be the scope's `contentHash` or the target table's `contentSha256`, as
+  `hmi_classic_tag_tables` returns it. This applies with reuse off too. The target is
+  bound exactly, and the rest of the scope is compared before and after the write either
+  way.
+- **The preparation captures once.** Its fingerprint takes the "before" capture under
+  the same exclusive access. A kept capture of the same scope and saved state is copied
+  instead (`reuse.beforeCapture`), from `hmi_content_fingerprint`, from an earlier
+  preparation or from the last applied and saved import.
+- **The admission defers to the pre-import capture.** The admission, dispatch and
+  stale-revision fingerprints take the prepared hash when preparation saw a saved project
+  (`IsModified` false) and the project has the same process, path, save time and HMI
+  session now. `admissionContentProof` is then `deferred-to-pre-import`, and the capture
+  after the checkpoint and the baseline compile must equal the prepared capture. A
+  difference stops the change with `StaleRevision` before anything is imported. As with
+  any import failure after the checkpoint, the change then ends `recovery_required`, and
+  `change_restore` returns to the checkpoint. In any
+  other state the admission captures once, and dispatch and the stale-revision check
+  reuse that capture within the lease.
+- **The saved content is the verified after capture.** Only the save runs in between, so
+  the after-fingerprint takes the hash of the "after" capture: stage
+  `hmi_saved_content_reused`, `afterSaveCapture` `reused-after-capture`. That capture is
+  then kept for the next preparation.
+
+The capture after the baseline compile and the capture after the import still run, as
+do the checkpoint archive, the target's exact readback, the compile comparison and every
+refusal. **Expected** cost of a single tag-table import on that field HMI, from the
+per-export timings of the 15 December capture (not measured after this change):
+preparation about 30 s, or about 2 s with a kept capture. Apply captures take about 60 s
+(pre-import and after) instead of about 8 minutes. The checkpoint archive (about 24 s)
+and the two HMI compiles are unchanged.
+
+A `StaleRevision` refusal of a preparation no longer carries the whole baseline (about
+150 KB on that HMI). It carries `contentHash` (also at `baseline.contentHash`, for the
+two-pass pattern), `targetContentSha256` for `hmi_classic_import`, the scope policy,
+the artifact count and the manifest path. The full baseline stays in the change journal.
+
+The public Classic object model has no modification marker for a screen or tag table
+([G-020](../reference/openness-gaps.md#g-020-tell-whether-a-classic-hmi-object-changed-without-exporting-it)),
+so every comparison still needs a native export of each object it covers.
 
 ### Preparing the screen change
 
@@ -246,7 +360,7 @@ evidence; profile-wide, visual and runtime qualification remain unverified.
    integer byte count must match the retained file. The path
    must be absolute and inside the Host artifact root. Changed bytes, malformed
    references, symbolic links and junctions refuse before native preparation.
-   The first member also accepts `xmlRef`, as described under
+   Every member also accepts `xmlRef` (since 15 December 2026; before, only the first), as described under
    [large Classic exports](#large-classic-exports-by-reference).
    The Host inlines every member's XML into one bridge request, which is limited to
    4 MiB. Requests carry XML as it is apart from JSON's own escapes (since 30 November
@@ -460,7 +574,9 @@ you name and no screen. Export stays the route because the public Classic tag ex
 nothing but its name ([G-011](../reference/openness-gaps.md#g-011-read-the-connection-plc-tag-and-data-type-of-a-classic-hmi-tag)).
 
 1. Call it with the exact project and HMI identity from `hmi_inspect section=devices`
-   and either `tableNames` (exact, case-sensitive) or `tablePrefix`. `tagNames` keeps
+   and one of `tableNames` (exact, case-sensitive), `tablePrefix` or `allTables: true`
+   (since 15 December 2026; at most 64 tables, above that it refuses with
+   `TraversalLimit` and lists every table name, so you can then select). `tagNames` keeps
    only those root tags and lists the ones not found; `maxBytes` bounds the answer.
 2. The table names are read before anything is exported. An unknown name, or a
    prefix that matches nothing, refuses with `ObjectNotFound` and lists the available
@@ -693,7 +809,10 @@ Classic export but leaves graphic lists out under scope policy
 excluded graphic-list note next to the standing Classic note. The policy is part of the
 content hash, so a hash from this scope does not match a whole-HMI capture. A tag-table
 import does not write graphic lists. Their content and references to them are not
-verified. Screen imports and every other kind still refuse while lists exist.
+verified. Screen imports and every other kind still refuse while lists exist. With
+`--enable-fingerprint-reuse` the tag-table import captures only the HMI's tag tables
+(`classic-tag-tables-selected-hmi-v1`, see
+[tag-table imports with fingerprint reuse on](#classic-tag-table-imports-with-fingerprint-reuse-on)).
 Its apply accepts compiler findings that disappear, as the bounded screen edit does:
 new tags resolve "tag does not exist" findings in screens that already reference them.
 Any new or worsened error or warning still fails the change. Every HMI change kind lists up to 20,000 compiler rows, so a large baseline is compared in full.
@@ -740,7 +859,7 @@ Unified text lists are imported by the separate change kind `hmi_text_list_impor
 
 Several `hmi_engineering` operations have their own change kinds, which take the same payload and fix its family and operation; a mismatch refuses with `InvalidRequest`. Each passed native qualification and production admits it on these profiles ([1 November](../verification/hmi-gate-route-20261101.md), [2 November](../verification/hmi-unified-authoring-20261102.md)):
 
-- `hmi_classic_import`: Classic `classic_xml_import` of a screen or tag table, and the screen `BackColor` `scalar_property_set`, on `classic-comfort`, `classic-rt-advanced` and `classic-basic` (the last two since 2 November, qualified on seeded fixtures without a start screen). Templates, popups, slide-ins, global elements, overview, scripts, lists, cycles and connections stay refused. `classic_tag_table_create` (8 December 2026, [creating a Classic tag table](#creating-a-classic-tag-table)) is admitted on `classic-rt-advanced` only; on `classic-comfort` and `classic-basic` it opens only on a qualification Host for that profile.
+- `hmi_classic_import`: Classic `classic_xml_import` of a screen or tag table, and the screen `BackColor` `scalar_property_set`, on `classic-comfort`, `classic-rt-advanced` and `classic-basic` (the last two since 2 November, qualified on seeded fixtures without a start screen). Templates, popups, slide-ins, global elements, overview, scripts, lists, cycles and connections stay refused. `classic_tag_table_create` (8 December 2026, [creating a Classic tag table](#creating-a-classic-tag-table)) is admitted on `classic-rt-advanced` only; on `classic-comfort` and `classic-basic` it opens only on a qualification Host for that profile. `classic_tag_add` (15 December 2026, [adding one PLC tag](#adding-one-plc-tag-classic_tag_add)) is admitted on `classic-rt-advanced` only, without a native run of its own: it writes through the `classic_xml_import` route of the table.
 - `hmi_external_tag_create`: Unified `external_tag_create` on `unified-comfort` and `unified-pc`.
 - `hmi_screen_create`: Unified `screen_create` and `item_create` on `unified-comfort` and `unified-pc` (2 November 2026). Preservation lets only the created node's own typed subtree appear.
 - `hmi_dynamization_create`: Unified `dynamization_set` (one new tag dynamization of `ProcessValue`, or `Visible`/`Enabled` by a Bool tag) on `unified-comfort` and `unified-pc` (2 November 2026). A PLC-backed tag needs its proven owner and declaration; a tag without PLC tag, address and a connection of its HMI is internal. Only the dynamization's typed node may appear; the item's node and every other node stay identical.
@@ -755,6 +874,7 @@ Every other profile, operation and Classic object type stays behind the gate; `-
 | Classic | `scalar_property_set` | Exact standalone screen `BackColor`, canonical decimal RGB such as `224, 240, 255`. Export the whole screen, patch its exact export-local root/property, import through its original typed screen composition, then re-export and compare all content. Native library type instances are rejected: Classic screen XML alone cannot preserve their library identity. Rename is deliberately outside this scalar allowlist. Change kind `hmi_classic_import` carries this operation on `classic-comfort` (production since 1 November). |
 | Classic | `classic_xml_import` | `xml` is a complete native export of exactly the target object: one UTF-8 `Hmi.*` root of the same native type and exported `Name`, no DTD. Targets: screens, templates, popups, slide-ins, global elements and overview (`hmiScreen`), tag tables (`hmiTagTable`), text/graphic lists (`hmiResource`), VB scripts (`hmiScript`), connections (`hmiConnection`) and cycles. Cycles have no inspection kind: address them as `hmiCycle` with objectPath `<hmiPath>/cycles/<escaped name>`, their preservation-manifest key. Prepare retains the current export as backup. Apply imports with `ImportOptions.Override` through the owning composition (`ScreenComposition`, `ScreenTemplateComposition`, `ScreenPopupComposition`, `ScreenSlideinComposition`, `HmiTarget.ImportScreenGlobalElements`/`ImportScreenOverview`, `TagTableComposition`, `TextListComposition`, `GraphicListComposition`, `VBScriptComposition`, `CycleComposition`, `ConnectionComposition`), re-finds the same identity and requires its re-export to equal the supplied document apart from `DocumentInfo`, export-local object IDs and formatting (the PLC import readback rule; IDs are serialization numbers of one export). The whole-HMI preservation check then requires every other export to be unchanged apart from `DocumentInfo/Created`. Library-linked screens and VB scripts are refused. Under `hmi_engineering` the operation is refused for every profile; change kind `hmi_classic_import` admits screens and tag tables on `classic-comfort` (production since 1 November). |
 | Classic | `classic_tag_table_create` | Target an existing Classic tag table (`hmiTagTable`); `xml` is one complete `Hmi.Tag.TagTable` export document of a new table, for example a renamed copy of an existing table's export. V21 `TagTableComposition` has `Import(FileInfo, ImportOptions)`, `CreateFrom(MasterCopy)` and `Find(String)` but no `Create(string)`, so the body imports the document with `ImportOptions.None` into the target table's folder. A table or tag name the HMI already uses refuses, ignoring case. Only change kind `hmi_classic_import` carries it; see [creating a Classic tag table](#creating-a-classic-tag-table). |
+| Classic | `classic_tag_add` | Target an existing Classic tag table (`hmiTagTable`); `name`, `plcTag` (a data block member path), `connection` and `acquisitionCycle`. The worker builds the table's import document from its export and a captured tag of the same PLC data type; see [adding one PLC tag](#adding-one-plc-tag-classic_tag_add). |
 | Classic | Other operation kinds | Explicit unsupported outcome. Typed screen-item and primitive tag creation APIs are absent from the inspected Classic V21 surface; separate preserving XML adapters and dependency qualification remain necessary. |
 | Unified | `scalar_property_set`, `item_properties_set` | Exact native item `Enabled`, `Visible`, and bounded `TabIndex`, using native current types and precise readback. |
 | Unified | `tag_create` | Exact native tag table; primitive internal tags only; reject duplicate HMI namespace names and verify name/type and absent external connection/PLC tag. |
@@ -810,6 +930,118 @@ station's table with its root tag renamed and linked to the new instance DB:
   `classic-basic` only on a qualification Host for that profile. Evidence:
   [verification record](../verification/classic-station-screen-20261208.md).
 
+### Adding one PLC tag (classic_tag_add)
+
+`hmi_classic_import` operation `classic_tag_add` (15 December 2026) adds one PLC-backed
+tag to an existing Classic tag table. The caller never writes tag XML, `Length` or
+members:
+
+```json
+{
+  "schemaVersion": 1,
+  "operation": "classic_tag_add",
+  "target": {"family": "classic", "kind": "hmiTagTable", "projectCopyId": "<from hmi_inspect>", "sessionGeneration": "<from hmi_inspect>",
+             "hmiPath": "<hmiPath>", "objectPath": "<hmiPath>/tagTables/Axes"},
+  "expectedContentHash": "<hmi_classic_tag_tables contentSha256 of the table, or hmi_content_fingerprint with operation classic_tag_add>",
+  "name": "Axis2_Status",
+  "plcTag": "Axis2_DB.Status",
+  "connection": "HMI_Connection_1",
+  "acquisitionCycle": "1 s"
+}
+```
+
+- `plcTag` is a data block member path spelled as `hmi_classic_tag_tables` reports
+  `plcTag`: `DB_Name.Member.Sub`, a quoted block name (`"My.DB".Member`) and one
+  `[index]` per segment are accepted. PLC tag-table tags, arrays, anonymous structs
+  and strings are refused (`PlcMemberUnsupported`); use `classic_xml_import` for them.
+  `change_prepare`'s `plcPath` selects the PLC when the project has several.
+- Before anything is imported, prepare refuses:
+  - a tag name the HMI already uses, ignoring case (`HmiNameConflict`);
+  - an unknown connection or acquisition cycle (`ObjectNotFound`);
+  - a member the data block's own SimaticML export does not have (`PlcMemberUnsupported`);
+  - a member, one of its ancestors or a member below it (for example a PLC data type
+    member) with `ExternalAccessible=false`, "Accessible from HMI/OPC UA" in the
+    editor (`PlcMemberNotHmiAccessible`, with the member paths). Allow HMI access in
+    the PLC first; that is a PLC change.
+- The data type and the member names come from the data block export. `Length`,
+  `Coding` and the member tree come from a **reference tag**: a captured PLC-linked,
+  symbolic tag of the same `DataType` whose member names equal the PLC member's (a tag
+  out of step with its data type would carry a stale `Length`). The target table is
+  searched first, then every other table of the capture. Without one, prepare refuses
+  with `HmiReferenceTagMissing`; add the first tag of that type with `classic_xml_import`
+  and no `Length` (TIA derives it, see [below](#classic-import-readback-and-tag-length)).
+- The import document is the table's export plus a clone of the reference tag with
+  the requested name, `ControllerTag`, `Connection` and `AcquisitionCycle`, new
+  export-local IDs, and without the reference's texts (comment, `TagValue`) and other
+  child objects such as logging. The preview's `addedTag` names the reference tag, the
+  copied attributes (scaling, limits) and what was left out; review them.
+- Apply, readback, compile, save and recovery are those of `classic_xml_import` of the
+  table, including the [tag-table recovery](#tag-table-import-recovery-without-closing-tia).
+- Admission: production on `classic-rt-advanced`. The write is the `classic_xml_import`
+  route of a tag table, qualified on that profile; `classic_tag_add` itself has not had a
+  native run on an owned fixture yet ([TODO](../TODO.md)).
+
+### Classic import readback and tag Length
+
+Every Classic import (screen edit, `classic_xml_import`, `classic_tag_table_create`,
+`classic_tag_add`, and their rollbacks) re-exports the written object and compares it
+with the document as the PLC import does: `DocumentInfo`, export-local IDs and
+formatting are ignored. For a tag-table document (`classic_xml_import` of a table,
+`classic_tag_table_create`, `classic_tag_add`) two rules apply on both sides before that
+comparison; a screen document is compared without them:
+
+- A `MultilingualText` whose texts are all empty counts as absent, and so does an
+  `ObjectList` left without elements. V21 adds an empty `TagValue` text (items for each
+  project language with empty `Text`) to an imported tag that the document did not
+  have (field, 15 December 2026); it carries the same content as none. A text with
+  content still has to match.
+- A PLC-linked root tag whose document has no `Length` is compared without the
+  `Length` TIA wrote: TIA derives it from the PLC data type.
+
+A wrong `Length` must never reach the importer: on 15 December 2026 V21 refused a tag
+whose data type has 80 bytes with `Length` 84 ("Cannot set the length ...") and then
+TIA Portal ended. So `classic_xml_import` of a tag table and `classic_tag_table_create`
+check every PLC-linked tag that is new or whose `DataType` or `Length` differs from the
+before-export: its `Length` must equal that of a captured tag of the same `DataType`.
+Otherwise prepare refuses with `HmiTagLengthUnproven` and names the captured values.
+Omit `Length` instead, or use `classic_tag_add`. `String` and `WString` tags are not
+checked, because their `Length` is the declared string size.
+
+### Tag-table import recovery without closing TIA
+
+Before 15 December 2026 a failed tag-table import stayed `recovery_required`, tied to the
+TIA process: `change_restore` only retrieved the archive into a worker-owned copy, and
+`project_save` refuses a user-owned TIA, so the user had to save by hand and restart TIA.
+A tag-table import (`classic_xml_import` or `classic_tag_add` of a table,
+`classic_tag_table_create`) now recovers in the open project, attached or owned:
+
+- **In the failed apply**, still under its exclusive access, the worker captures the tag
+  tables. Equal to the before capture (the compiled pre-import capture when there is
+  one): the change ends `not_applied` (stage `hmi_failure_before_import_verified`).
+  When only the target table differs (or only the created table appeared), the target
+  is imported again from its retained before export (a created table is deleted), read
+  back, all tables are captured and must equal the before capture, the project is saved
+  and the change ends `rolled_back` (stages `hmi_rollback_imported`,
+  `hmi_rollback_saved`, `hmi_rollback_verified`). The rollback does not compile; the
+  content comparison is its proof. Anything else, or any failure, stays
+  `recovery_required` with `recoveryFailure`.
+- **Later, `change_restore`** on a `recovery_required` tag-table import first rechecks
+  in place, also in an attached user-owned TIA, without importing or saving:
+  - all tables equal to the before capture: `not_applied` (readback
+    `hmi-recheck-unchanged`, stage `hmi_import_recheck_unchanged`); the project is
+    released;
+  - only the target differs and equals the prepared document under the readback rules
+    above, every other table unchanged: `applied` (readback `hmi-recheck-intended`,
+    stage `hmi_import_recheck_intended_verified`). The edit is in the open project but
+    neither compiled nor saved by the change; save it with the next change's checkpoint
+    or by hand.
+  - anything else: a `hmi-recheck-unverified` readback; an attached instance gets
+    `RecoveryRequired`, a worker-owned one goes on to the archive retrieval. Import the
+    retained before export by hand and call `change_restore` again.
+
+  The admission of this recheck reads no fingerprint and plans no retrieval (resource
+  effect `refusedImportReadback`), as for a refused block import ([block import content readback](engineering-workflows.md#block-import-content-readback)).
+
 ### Large Classic exports by reference
 
 A native Classic export is often too large to send inline; a tag table with structured tags can exceed several hundred KB. `hmi_classic_import` and `hmi_classic_screen_edit` accept `xmlRef` instead of `xml` for `classic_xml_import`, and `hmi_classic_import` also for `classic_tag_table_create`:
@@ -817,7 +1049,7 @@ A native Classic export is often too large to send inline; a tag table with stru
 - a committed upload, `upload:<id>` from `artifact_upload_begin`/`chunk`/`commit`, or
 - a file below the Host artifact directory, relative to it or absolute, such as a `hmi_classic_screen_capture` export you edited.
 
-The Host reads at most 2 MiB of UTF-8 text, inlines it as `xml` and records `inputReference` with the reference, byte count and SHA-256. The preview hash covers the inlined text as it does inline `xml`. `xml`, `xmlArtifact` and `xmlRef` are mutually exclusive. `additionalScreens` members keep `xml` or `xmlArtifact`. The same mechanism serves `source_upsert` and `block_import_xml` ([large inputs](engineering-workflows.md#large-inputs-and-summary-results)).
+The Host reads at most 2 MiB of UTF-8 text, inlines it as `xml` and records `inputReference` with the reference, byte count and SHA-256. The preview hash covers the inlined text as it does inline `xml`. `xml`, `xmlArtifact` and `xmlRef` are mutually exclusive. Since 15 December 2026 `xmlRef` also takes `{path, sha256, bytes?}`, the shape of `xmlArtifact` and of artifact results, and is refused with `ArtifactChanged` unless the file still has that hash; and each `additionalScreens` member takes `xmlRef` in either shape too, besides `xml` or `xmlArtifact`. A path outside the artifact directory refuses with `ArtifactPathDenied`, whose message names the directory. The same mechanism serves `source_upsert` and `block_import_xml` ([large inputs](engineering-workflows.md#large-inputs-and-summary-results)).
 
 No request field can override native qualification or preservation availability. Unknown fields, mixed operation payloads, client qualification flags, stale identities, metadata hashes and incomplete required scope are rejected. Basic, Comfort, RT Advanced, RT Professional, Unified Comfort and Unified PC remain separate profiles; no support is inherited merely from shared API types. Diagnostics retain observed profile, catalog identifier, runtime version and native assembly identity where available.
 
@@ -838,6 +1070,7 @@ Unified tag tables use documented native composition export. Installed V21 metad
 - `tag_create` and `external_tag_create` (also under `hmi_external_tag_create`): only the target table's export files and the created tag's own node subtree.
 - Classic `scalar_property_set` and `classic_xml_import` (also under `hmi_classic_import`): only the target object's own export; every other export and the artifact set must stay identical.
 - Classic `classic_tag_table_create` (under `hmi_classic_import`): exactly one new export, the created table's, beside the target table; every other export must stay identical.
+- Classic `classic_tag_add` (under `hmi_classic_import`): only the target table's export, as for `classic_xml_import` of that table.
 - `connection_create` and `object_create`: only the created object's own new node subtree (for example `<hmiPath>/connections/<name>`).
 - `screen_create`, `item_create`, `dynamization_set` and `event_handler_set`: only the created node's own subtree: `<hmiPath>/screens/<name>`, `<screen>/items/<name>`, `<item>/dynamizations/<property>` or `<owner>/eventHandlers/<eventType>`. The owning screen or item node must stay identical.
 - `object_properties_set`: only the target node; parts such as log `Settings` are part of that node's readback.
@@ -852,7 +1085,7 @@ The Classic HmiTarget surface has no public alarm composition. Full resource and
 
 Preparation validates the exact project/session/HMI/object identity, immutable expected native-content fingerprint, operation shape, dependencies and typed destination, then retains the before exports and intended full-document/scalar effect. It does not obtain write eligibility from explorer metadata. Apply requires `checkpointSave=true`, `compile=true` and `save=true`; the existing lifecycle revalidates target fingerprints and prepared file hashes, durably records the idempotency key, saves current edits and creates a hashed recovery archive before dispatching one mutation.
 
-After native mutation, precise readback, the affected HMI compiler, unrelated-content comparison and save are required. State and artifacts flow through the existing journal. Native failures retain the changed project and archive in `recovery_required` unless the bounded Classic screen recovery above verifies an in-place restoration; a worker interruption has an unknown outcome and is never automatically replayed. General archive recovery retrieves the archive into a new owned location and compares complete recovered HMI content with its recorded baseline before reporting HMI equality. Native qualification must separately prove save/fresh-reopen, recovery/fresh-reopen and visual behavior.
+After native mutation, precise readback, the affected HMI compiler, unrelated-content comparison and save are required. State and artifacts flow through the existing journal. Native failures retain the changed project and archive in `recovery_required` unless the bounded Classic screen recovery or the [tag-table recovery](#tag-table-import-recovery-without-closing-tia) above verifies an in-place restoration; a worker interruption has an unknown outcome and is never automatically replayed. General archive recovery retrieves the archive into a new owned location and compares complete recovered HMI content with its recorded baseline before reporting HMI equality. Native qualification must separately prove save/fresh-reopen, recovery/fresh-reopen and visual behavior.
 
 ## Library handoff
 

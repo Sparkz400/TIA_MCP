@@ -39,14 +39,15 @@
       "title": "Import explicit native standard blocks",
       "qualification": "verified",
       "documented": true,
-      "payload": "`xml`, `expectedBlockNames: [...]`; F-blocks: `safetyAcknowledged: true`, optional `safetyCredential`",
+      "payload": "`xml`, `expectedBlockNames: [...]`; F-blocks: `safetyAcknowledged: true`, optional `safetyCredential`; or `items: [...]` of standard documents",
       "fields": [
         "xml",
         "expectedBlockNames",
         "safetyAcknowledged",
-        "safetyCredential"
+        "safetyCredential",
+        "items"
       ],
-      "description": "Native SimaticML import for standard FB/FC/OB/DBs; also supports exported LAD/FBD XML round trips. With `safetyAcknowledged` it imports F-LAD/F-FBD/F-DB blocks through the safety route ([editing the safety program](#editing-the-safety-program)). Absolute I/O operands are checked against owned F-I/O before import, including graphical edits and project-ward VCI block imports; an unqualified XML I/O type or offset refuses on a PLC with F-I/O.",
+      "description": "Native SimaticML import for standard FB/FC/OB/DBs; also supports exported LAD/FBD XML round trips. `items` carries documents of several block groups of one software scope under one checkpoint, compile and readback ([several LAD blocks in one change](#several-lad-blocks-in-one-change)). With `safetyAcknowledged` it imports F-LAD/F-FBD/F-DB blocks through the safety route ([editing the safety program](#editing-the-safety-program)). Absolute I/O operands are checked against owned F-I/O before import, including graphical edits and project-ward VCI block imports; an unqualified XML I/O type or offset refuses on a PLC with F-I/O.",
       "source": "docs/guides/engineering-workflows.md#supported-payloads"
     },
     "block_number_set": {
@@ -914,16 +915,20 @@
     },
     "hmi_classic_import": {
       "featureId": "change.hmi_classic_import",
-      "title": "Import a Classic screen or tag table, create a Classic tag table, or set a screen BackColor",
+      "title": "Import a Classic screen or tag table, create a Classic tag table, add a PLC tag to one, or set a screen BackColor",
       "qualification": "verified",
       "documented": true,
-      "payload": "The `hmi_engineering` payload of `classic_xml_import` (exact Classic screen or tag table, `xml`), `scalar_property_set` (exact Classic screen, `properties: { BackColor }`) or `classic_tag_table_create` (exact existing Classic tag table as `target`, `xml` the complete export of a new table)",
+      "payload": "The `hmi_engineering` payload of `classic_xml_import` (exact Classic screen or tag table, `xml`), `scalar_property_set` (exact Classic screen, `properties: { BackColor }`), `classic_tag_table_create` (exact existing Classic tag table as `target`, `xml` the complete export of a new table) or `classic_tag_add` (exact existing Classic tag table as `target`, `name`, `plcTag`, `connection`, `acquisitionCycle`)",
       "fields": [
         "xml",
         "properties",
-        "target"
+        "target",
+        "name",
+        "plcTag",
+        "connection",
+        "acquisitionCycle"
       ],
-      "description": "The `hmi_engineering` bodies past the preservation gate: compile after the checkpoint, import with `ImportOptions.Override` (`classic_tag_table_create`: `ImportOptions.None` beside the target table, refused when a table or tag name is taken), target readback, every other export unchanged, compiler errors and warnings unchanged. Admitted in production on `classic-comfort` (natively qualified 1 November, `local.hmi.classic-import.route.20261101`); `classic_tag_table_create` on `classic-rt-advanced` only (8 December 2026); templates, popups, slide-ins, global elements and the rest stay refused. See [HMI engineering](hmi-engineering.md#creating-a-classic-tag-table).",
+      "description": "The `hmi_engineering` bodies past the preservation gate: compile after the checkpoint, import with `ImportOptions.Override` (`classic_tag_table_create`: `ImportOptions.None` beside the target table, refused when a table or tag name is taken; `classic_tag_add`: the table's export plus a clone of a captured tag of the same PLC data type), target readback, every other export unchanged, compiler errors and warnings unchanged. A failed tag-table import recovers in the open project. Admitted in production on `classic-comfort` (natively qualified 1 November, `local.hmi.classic-import.route.20261101`); `classic_tag_table_create` and `classic_tag_add` on `classic-rt-advanced` only (8 and 15 December 2026); templates, popups, slide-ins, global elements and the rest stay refused. See [HMI engineering](hmi-engineering.md#adding-one-plc-tag-classic_tag_add).",
       "source": "docs/guides/engineering-workflows.md#supported-payloads",
       "schema": "hmi-engineering.v1.schema.json"
     },

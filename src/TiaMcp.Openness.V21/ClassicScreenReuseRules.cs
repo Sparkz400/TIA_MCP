@@ -38,29 +38,37 @@ namespace TiaMcp.Model
             internal JObject Manifest;
         }
 
-        // Reads of the capture workflow (capture, compose, inspect, prepare and status). Every other worker operation drops the kept
-        // capture first, so no write, save, open, close, attach or apply of this worker is ever covered by the save-state marker.
+        // Reads of the capture workflow (capture, compose, inspect, tag tables, prepare and status). Every other worker operation drops
+        // the kept capture first, so no write, save, open, close, attach or apply of this worker is ever covered by the save-state marker.
+        // hmi_classic_tag_tables only exports the named HMI tag tables; on 15 December it ran between the capture and the
+        // prepare of a screen edit and dropped the capture, so the prepare captured again (34 s).
         private static readonly HashSet<string> CaptureWorkflowReads = new HashSet<string>(StringComparer.Ordinal)
         {
             "bridge_info", "session_status", "change_status", "discover", "hmi_inspect", "hmi_references", "hmi_capabilities",
-            "hmi_classic_tag_references", "hmi_classic_screen_compose", "hmi_classic_screen_capture", "hmi_content_fingerprint", "change_prepare"
+            "hmi_classic_tag_references", "hmi_classic_tag_tables", "hmi_classic_screen_compose", "hmi_classic_screen_capture", "hmi_content_fingerprint", "change_prepare",
+            // Releases the lease after a dispatched apply, which may have kept its saved capture (KeepAppliedClassicCapture); it writes nothing.
+            "mutation_end"
         };
 
         /// <summary>Whether the worker keeps its last screen capture across this operation.</summary>
         internal static bool KeepsCapture(string operation) => operation != null && CaptureWorkflowReads.Contains(operation);
 
-        /// <summary>A receipt is kept only for a usable screen-scope capture of a project that was saved, in the same saved state,
-        /// both before and after the capture (a capture that left the project modified, or ran across a save, is not kept).</summary>
-        internal static bool Keeps(FingerprintSaveState before, FingerprintSaveState after, JObject manifest)
-            => before != null && before.SameSavedStateAs(after) && Usable(manifest, manifest?.Value<string>("contentHash"));
+        /// <summary>A receipt is kept only for a usable capture of the kind's scope (by default the screen scope) of a project that was
+        /// saved, in the same saved state, both before and after the capture (a capture that left the project modified, or ran across a
+        /// save, is not kept). hmi_classic_import keeps captures of its tag-tables-only scope (ClassicImportReuseRules).</summary>
+        internal static bool Keeps(FingerprintSaveState before, FingerprintSaveState after, JObject manifest,
+            string kind = ScreenKind, string policy = HmiPreservationRules.ClassicScreenPolicy)
+            => before != null && before.SameSavedStateAs(after) && Usable(kind, policy, manifest);
 
-        /// <summary>Why preparation may not take its "before" capture from the kept receipt, or null when it may.</summary>
+        /// <summary>Why preparation may not take its "before" capture from the kept receipt, or null when it may. For hmi_classic_import
+        /// expectedContentHash may also be the target table's own hash (ClassicImportReuseRules.Matches) and the policy is its scope.</summary>
         internal static string CaptureRefusal(bool enabled, CaptureReceipt receipt, string expectedContentHash, string hmiPath, string family,
-            string sessionGeneration, FingerprintSaveState now)
+            string sessionGeneration, FingerprintSaveState now, string kind = ScreenKind, string targetObjectPath = null, string policy = HmiPreservationRules.ClassicScreenPolicy)
         {
             if (!enabled) return "Reuse is off; start the Host with --enable-fingerprint-reuse to use it.";
-            if (receipt == null) return "This worker keeps no screen capture: none was taken, or a later operation dropped it.";
-            if (string.IsNullOrEmpty(expectedContentHash) || !string.Equals(receipt.ContentHash, expectedContentHash, StringComparison.Ordinal))
+            if (receipt == null) return "This worker keeps no HMI capture: none was taken, or a later operation dropped it.";
+            if (receipt.Manifest?.Value<string>("scopePolicy") != policy) return "The kept capture has another scope policy than this change.";
+            if (!ClassicImportReuseRules.Matches(kind, receipt.Manifest, targetObjectPath, expectedContentHash))
                 return "The kept capture has another content hash than expectedContentHash.";
             if (!string.Equals(receipt.HmiPath, hmiPath, StringComparison.Ordinal) || !string.Equals(receipt.Family, family, StringComparison.Ordinal))
                 return "The kept capture belongs to another HMI target.";
@@ -68,7 +76,7 @@ namespace TiaMcp.Model
                 return "The HMI session generation changed since the capture (attach, open, close or restore).";
             if (now == null || !now.Saved) return "The project has unsaved edits now, or its save state cannot be read.";
             if (!now.SameSavedStateAs(receipt.SavedState)) return "The project was saved, moved or reopened since the capture.";
-            if (!Usable(receipt.Manifest, expectedContentHash)) return "The kept capture is not a complete screen-scope capture of that hash.";
+            if (!Usable(kind, policy, receipt.Manifest)) return "The kept capture is not a complete capture of this change's scope.";
             return null;
         }
 
@@ -91,11 +99,13 @@ namespace TiaMcp.Model
             return string.Equals(recomputed, manifest.Value<string>("contentHash"), StringComparison.Ordinal) ? null : "The kept capture's hashes do not reproduce its content hash.";
         }
 
-        private static bool Usable(JObject manifest, string contentHash)
-            => manifest != null && !(manifest["nativeFailure"] is JObject) && !string.IsNullOrEmpty(contentHash)
-                && string.Equals(manifest.Value<string>("contentHash"), contentHash, StringComparison.Ordinal)
-                && manifest.Value<string>("scopePolicy") == HmiPreservationRules.ClassicScreenPolicy
-                && HmiEngineeringRules.ScopeAccepted("hmi_classic_screen_edit", manifest);
+        private const string ScreenKind = "hmi_classic_screen_edit";
+
+        private static bool Usable(string kind, string policy, JObject manifest)
+            => manifest != null && !(manifest["nativeFailure"] is JObject) && !string.IsNullOrEmpty(manifest.Value<string>("contentHash"))
+                && string.Equals(manifest.Value<string>("contentHash"), manifest.Value<string>("observedArtifactsHash"), StringComparison.Ordinal)
+                && policy != null && manifest.Value<string>("scopePolicy") == policy
+                && HmiEngineeringRules.ScopeAccepted(kind, manifest);
 
         /// <summary>The previous change this worker applied, as the baseline compile reuse needs it.</summary>
         internal sealed class AppliedChange
@@ -163,5 +173,47 @@ namespace TiaMcp.Model
         /// <summary>What a skipped pre-import capture leaves the change resting on; recorded with the skip.</summary>
         internal const string PreImportSkipNote = "The pre-import capture was not taken: the project kept the saved state it had at preparation (same TIA process, path and save time, no unsaved edits), and the baseline compile generated nothing. " +
             "The prepare capture is the reference for the unrelated-content check and rollback. The screens this change overwrites are covered by that save-state marker alone: an edit to them made since preparation without saving would show as unsaved edits and keeps the capture.";
+    }
+
+    /// <summary>With --enable-fingerprint-reuse, the pre-import and "after" captures of hmi_classic_screen_edit export only the edited
+    /// objects and the objects whose export names one of them (a screen that uses an edited template, opens an edited pop-up or
+    /// activates an edited screen); every other entry is carried over from the reference capture (before, or pre-import for "after")
+    /// without exporting it again. The manifest keeps the full artifact set, the screen scope policy and the full content hash, so the
+    /// stale check, the unrelated-content check, the after-save fingerprint, the next preparation's reuse and terminal reconciliation
+    /// compare as before. On 15 December each of these captures exported 140 objects in 34 s.</summary>
+    /// <remarks>Coverage reduction: an object outside that set that changed between the reference capture and this one (by the
+    /// write, the compile or an edit outside the worker) is not detected by these two captures. A Classic screen import writes only
+    /// its own screen; edits outside the worker change the save state, which the reuse rules check. The reduction carries across a
+    /// chain, since the next preparation copies the kept "after" capture (KeepAppliedClassicCapture). The failure, rollback, compile
+    /// retry, recovery and terminal reconciliation captures stay full and compare every object, so a missed drift refuses there.</remarks>
+    internal static class ClassicScreenCaptureScope
+    {
+        internal const string Note = "Assembled capture (--enable-fingerprint-reuse): the objects listed in hmiEvidence.captureScope were exported; every other screen, template and pop-up is carried over from the reference capture with its recorded hashes and was not exported again. The failure, rollback, recovery and terminal-reconciliation captures export every object.";
+
+        /// <summary>Whether this capture stage is assembled.</summary>
+        internal static bool Applies(bool enabled, string kind, string stage) => enabled && kind == "hmi_classic_screen_edit" && (stage == "pre-import" || stage == "after");
+
+        /// <summary>The objects exported by an assembled capture, with why: the edited objects, and every object of the reference
+        /// capture whose export contains an edited object's exact name as an element value or an attribute value.</summary>
+        internal static JArray Objects(IEnumerable<string> editedPaths, IEnumerable<string> editedNames, JObject reference, Func<string, string> readExport)
+        {
+            var edited = new HashSet<string>(editedPaths, StringComparer.Ordinal);
+            var rows = new JArray(edited.OrderBy(p => p, StringComparer.Ordinal).Select(p => (object)new JObject { ["path"] = p, ["reason"] = "edited" }).ToArray());
+            var tokens = editedNames.Where(n => !string.IsNullOrEmpty(n)).Distinct(StringComparer.Ordinal)
+                .SelectMany(n => new[] { (n, ">" + System.Security.SecurityElement.Escape(n) + "<"), (n, "\"" + System.Security.SecurityElement.Escape(n) + "\"") }).ToArray();
+            foreach (var artifact in ((reference?["artifacts"] as JObject) ?? new JObject()).Properties().OrderBy(p => p.Name, StringComparer.Ordinal))
+            {
+                if (edited.Contains(artifact.Name)) continue;
+                string text = readExport(artifact.Value.Value<string>("path"));
+                var names = tokens.Where(t => text.IndexOf(t.Item2, StringComparison.Ordinal) >= 0).Select(t => t.Item1).Distinct(StringComparer.Ordinal).ToArray();
+                if (names.Length > 0) rows.Add(new JObject { ["path"] = artifact.Name, ["reason"] = "references", ["names"] = new JArray(names) });
+            }
+            return rows;
+        }
+
+        /// <summary>The entry an assembled capture carries over for identity, or null when it must export it: a listed object, or one
+        /// the reference capture does not hold.</summary>
+        internal static JObject Carried(ISet<string> exported, JObject reference, string identity)
+            => exported.Contains(identity) || !(reference?["artifacts"]?[identity] is JObject kept) ? null : (JObject)kept.DeepClone();
     }
 }

@@ -30,6 +30,10 @@ namespace TiaMcp.Model
         // A Classic tag-table import cannot write graphic lists, so its capture leaves them out while their native export stays
         // blocked (HmiNativeExportSafety); every other Classic export is still captured and compared.
         internal const string ClassicTagTablePolicy = "classic-tag-table-import-without-graphic-lists-v1";
+        // With --enable-fingerprint-reuse a Classic tag-table import captures only the tag tables of its own HMI: the import writes
+        // one table (classic_tag_table_create adds one beside it), and tag names are unique across an HMI's tables.
+        internal const string ClassicTagTablesOnlyPolicy = "classic-tag-tables-selected-hmi-v1";
+        internal const string ClassicTagTablesOnlyNote = "Only the Classic tag tables of the selected HMI are exported and compared (Host --enable-fingerprint-reuse). Screens, templates, pop-ups, slide-ins, global/overview screens, connections, cycles, scripts, text and graphic lists and other HMI targets are not exported or compared; a tag-table import writes none of them, and references to its tags are checked only by the compile comparison. This is not whole-HMI preservation.";
         internal const string ClassicGraphicListExcludedNote = "Classic graphic lists are not exported or compared: their native export is blocked after an HmiOpenLink conversion failure terminated TIA Portal. A tag-table import does not write graphic lists; their content and references to them are not verified by this capture.";
 
         internal static string Hash(string value)
@@ -150,13 +154,46 @@ namespace TiaMcp.Model
         internal static void RequireClassicDocumentPreservation(XDocument expected, XDocument actual)
             => RequireExactDocument(NormalizeClassicExport(expected), NormalizeClassicExport(actual));
 
+        /// <summary>The two documents the readback of a Classic import compares; for a tag-table document (tag table, created table, added tag)
+        /// (OpennessSession.RequireClassicReadback): the re-export must equal the supplied document as EngineeringSources.RequireNativePreservation compares (DocumentInfo, export-local IDs, formatting
+        /// ignored), after two rules on both sides; any other document (a screen) is compared unchanged. A MultilingualText whose texts are all empty is dropped, and with it an
+        /// ObjectList left without elements: V21 adds an empty TagValue text (de/en/nl items with empty Text) to an imported tag
+        /// that the document omitted (field, 15 December 2026), and an empty text carries the same content as none. A PLC-linked
+        /// root tag whose supplied element has no Length keeps none in the readback either: TIA derives it from the PLC data type.</summary>
+        internal static XDocument[] ClassicReadbackForms(XDocument expected, XDocument actual)
+        {
+            var supplied = new XDocument(expected);
+            var exported = new XDocument(actual);
+            // Tag tables only: screen readback stays strict.
+            if (supplied.Root?.Elements().Any(e => e.Name.LocalName == "Hmi.Tag.TagTable") != true) return new[] { supplied, exported };
+            var derived = new HashSet<string>(RootTags(supplied).Where(t => TagText(t, "Length") == null && t.Elements("LinkList").Elements("ControllerTag").Any())
+                .Select(t => TagText(t, "Name")).Where(n => n != null), StringComparer.Ordinal);
+            foreach (var tag in RootTags(exported).Where(t => derived.Contains(TagText(t, "Name") ?? "")))
+                tag.Elements("AttributeList").Elements("Length").Remove();
+            DropEmptyTexts(supplied);
+            DropEmptyTexts(exported);
+            return new[] { supplied, exported };
+        }
+
+        private static string TagText(XElement tag, string attribute) => tag.Elements("AttributeList").Elements(attribute).FirstOrDefault()?.Value;
+
+        private static IEnumerable<XElement> RootTags(XDocument document)
+            => document.Root?.Elements().Where(e => e.Name.LocalName == "Hmi.Tag.TagTable").Elements("ObjectList").Elements("Hmi.Tag.Tag") ?? Enumerable.Empty<XElement>();
+
+        private static void DropEmptyTexts(XDocument document)
+        {
+            foreach (var text in document.Descendants().Where(e => e.Name.LocalName == "MultilingualText").ToList())
+                if (text.Descendants().Where(e => e.Name.LocalName == "Text").All(t => string.IsNullOrWhiteSpace(t.Value))) text.Remove();
+            foreach (var list in document.Descendants().Where(e => e.Name.LocalName == "ObjectList" && !e.HasElements).ToList()) list.Remove();
+        }
+
         internal static string ScopeHash(string family, IDictionary<string, string> nativeArtifactHashes, bool complete, string scopePolicy = null)
         {
             HmiRecipeRules.RequireFamily(family);
             if (!complete) throw new ArgumentException("PreservationUnavailable: incomplete HMI exports/readback cannot establish a content fingerprint.");
             if (nativeArtifactHashes == null || nativeArtifactHashes.Count == 0 || nativeArtifactHashes.Count > 50000)
                 throw new ArgumentException("A bounded, nonempty complete native-artifact manifest is required.");
-            if (scopePolicy != null && scopePolicy != ClassicScreenPolicy && scopePolicy != ClassicTagTablePolicy) throw new ArgumentException("Unknown preservation scope policy.");
+            if (scopePolicy != null && scopePolicy != ClassicScreenPolicy && scopePolicy != ClassicTagTablePolicy && scopePolicy != ClassicTagTablesOnlyPolicy) throw new ArgumentException("Unknown preservation scope policy.");
             var text = new StringBuilder("hmi-preservation-v1\n" + family + "\n" + (scopePolicy == null ? "" : scopePolicy + "\n"));
             foreach (var pair in nativeArtifactHashes.OrderBy(p => p.Key, StringComparer.Ordinal))
             {
