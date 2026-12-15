@@ -957,7 +957,9 @@ members:
 Every Classic import (screen edit, `classic_xml_import`, `classic_tag_table_create`,
 `classic_tag_add`, and their rollbacks) re-exports the written object and compares it
 with the document as the PLC import does: `DocumentInfo`, export-local IDs and
-formatting are ignored. Two rules apply on both sides before that comparison:
+formatting are ignored. For a tag-table document (`classic_xml_import` of a table,
+`classic_tag_table_create`, `classic_tag_add`) two rules apply on both sides before that
+comparison; a screen document is compared without them:
 
 - A `MultilingualText` whose texts are all empty counts as absent, and so does an
   `ObjectList` left without elements. V21 adds an empty `TagValue` text (items for each

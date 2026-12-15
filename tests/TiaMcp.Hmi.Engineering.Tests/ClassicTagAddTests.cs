@@ -176,6 +176,10 @@ static class ClassicTagAddTests
             Assert(ReadbackEqual(Table(Tag("Axis2_Status", "Axis2_DB.Status", null)), exported), "a TIA-derived Length");
             Assert(!ReadbackEqual(supplied, Table(Tag("Axis2_Status", "Axis2_DB.Status", "84"))), "a different Length still differs");
             Assert(!ReadbackEqual(supplied, Table(Tag("Axis2_Status", "Axis2_DB.Status", members: Member("Ready")))), "a different member tree still differs");
+            string Internal(string length) => Table(Tag("Counter", "x", length, "Int", members: "").Replace("<ControllerTag TargetID=\"@OpenLink\"><Name>x</Name></ControllerTag>", ""));
+            Assert(!ReadbackEqual(Internal(null), Internal("2")), "an internal tag's Length is not TIA-derived");
+            string Screen(string objects) => "<?xml version=\"1.0\" encoding=\"utf-8\"?><Document><Engineering version=\"V21\" /><Hmi.Screen.Screen ID=\"0\"><AttributeList><Name>Main</Name></AttributeList><ObjectList>" + objects + "</ObjectList></Hmi.Screen.Screen></Document>";
+            Assert(!ReadbackEqual(Screen(""), Screen(Text("Comment", ""))), "screen readback stays strict");
         });
         check("In-place recovery: unchanged captures end not_applied; only the target table or the created table may differ", () => {
             var before = new Dictionary<string, string> { ["/t/A"] = "1", ["/t/B"] = "2" };
