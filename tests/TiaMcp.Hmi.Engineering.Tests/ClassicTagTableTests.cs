@@ -64,6 +64,9 @@ static class ClassicTagTableTests
             Refusal("InvalidRequest", () => Request(new { tableNames = new[] { "A" }, maxBytes = ClassicTagTableRules.MaxInlineBytes + 1 }));
             Refusal("InvalidRequest", () => Request(new { tableNames = new[] { "A" }, tagNames = Array.Empty<string>() }));
             Refusal("InvalidRequest", () => ClassicTagTableRules.ReadRequest(new JObject { ["tableNames"] = new JArray(1) }));
+            Assert(Request(new { allTables = true }).AllTables);
+            Refusal("InvalidRequest", () => Request(new { allTables = false }));
+            Refusal("InvalidRequest", () => Request(new { allTables = true, tablePrefix = "A" }));
         });
 
         check("Tag tables: unknown names and an empty prefix match refuse with the available names; nothing else is selected", () => {
@@ -85,6 +88,10 @@ static class ClassicTagTableTests
             var many = Enumerable.Range(0, ClassicTagTableRules.MaxTables + 1).Select(i => "Station" + i).ToArray();
             var refused = Refusal("TraversalLimit", () => ClassicTagTableRules.Select(many, Request(new { tablePrefix = "Station" })));
             Assert(refused.Details.Value<int>("selectedTableCount") == ClassicTagTableRules.MaxTables + 1);
+            Assert(refused.Details.Value<int>("availableTableCount") == many.Length, "The refusal lists the names it read.");
+            Assert(ClassicTagTableRules.Select(inventory, Request(new { allTables = true })).SequenceEqual(new[] { 0, 1, 2 }), "allTables selects every table in inventory order.");
+            Refusal("TraversalLimit", () => ClassicTagTableRules.Select(many, Request(new { allTables = true })));
+            Refusal("ObjectNotFound", () => ClassicTagTableRules.Select(Array.Empty<string>(), Request(new { allTables = true })));
             Assert(ClassicTagTableRules.Select(many.Take(ClassicTagTableRules.MaxTables).ToArray(), Request(new { tablePrefix = "Station" })).Count == ClassicTagTableRules.MaxTables);
         });
 

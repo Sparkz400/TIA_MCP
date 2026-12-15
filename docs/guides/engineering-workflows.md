@@ -58,7 +58,10 @@ Limits:
 A long SCL source or a full LAD block XML does not have to be pasted into the call. `source_upsert` takes `sourceRef` instead of `source`, and `block_import_xml` takes `xmlRef` instead of `xml`. The reference is either:
 
 - a committed upload, `upload:<id>` from `artifact_upload_begin`/`chunk`/`commit`, or
-- a file below the Host's artifact directory, relative to it or absolute, such as an earlier `block_read` export you edited.
+- a file below the Host's artifact directory, relative to it or absolute, such as an earlier `block_read` export you edited, or
+- since 15 December 2026, `{path, sha256, bytes?}`, the shape artifact results report: the Host refuses it with `ArtifactChanged` unless the file still has that SHA-256 (and byte count).
+
+A path outside the artifact directory refuses with `ArtifactPathDenied`; its message names the directory, so copy or export the file there, or upload it.
 
 The Host reads at most 2 MiB of UTF-8 text (a BOM is dropped), inlines it as `source`/`xml` and records `payload.inputReference` with the reference, byte count and SHA-256. The worker then treats it exactly like inline text: the preview, its hash and `requested.scl`/`requested.xml` cover the exact bytes, so later changes to the referenced file do not affect a prepared change. Once the text is persisted as that prepared input file, `preview.payload` shows `source`/`xml` as `{bytes, sha256}` of its UTF-8 text rather than repeating it (Classic screen edits keep the text, which their reconciliation re-reads). Links and junctions, paths outside the artifact directory, both forms at once and a reference on another kind are refused.
 
@@ -1108,7 +1111,7 @@ The per-FB ProDiag provider, `ImportSupervisionSettingsFromXlsx`, safety units a
 
 ## Data inspection and nested references
 
-`block_interface` and `type_read` retain the unchanged native XML artifact and its SHA-256 while returning normalized declarations and sections. Members expose `pathComponents`, their owning `section`, `declarationKind`, native `dataType`, declared start/default value text and nested `members`. Quoted type names remain declarations; they do not establish a unique UDT/FB identity or namespace. Instance DB metadata retains native `InstanceOfName`/`InstanceOfNumber`, and multi-instance interfaces retain their Input/Output/InOut section layout.
+`block_interface` and `type_read` retain the unchanged native XML artifact and its SHA-256 while returning normalized declarations and sections. `block_interface` takes `memberPath` (since 15 December 2026), dot-separated member names such as `Station.Downholder`, compared without case, with array indices ignored: the answer keeps only that member with its whole subtree and its ancestors with only the child on the path, and `memberFilter` reports whether it matched and how many rows it kept. The whole export is still parsed and retained, and `maxItems` then bounds the kept rows; more rows refuse and ask for a deeper member. A large global DB answered 190 KB for one member before. Members expose `pathComponents`, their owning `section`, `declarationKind`, native `dataType`, declared start/default value text and nested `members`. Quoted type names remain declarations; they do not establish a unique UDT/FB identity or namespace. Instance DB metadata retains native `InstanceOfName`/`InstanceOfNumber`, and multi-instance interfaces retain their Input/Output/InOut section layout.
 
 Arrays include literal signed bounds, rank, element type and nested array type declarations. `elementValues` contains only exported `Subelement` overrides, including the native path, start/default value text, XML and line number. Plain integer index tuples are checked against literal bounds. Symbolic bounds, compound/native subelement paths, wrong-rank and out-of-range indices remain explicit through `pathResolved: false` and `unresolvedReason`. Absent elements are not filled with guessed defaults; expressions and byte offsets are not evaluated. Unknown XML remains in the original artifact, and traversal limits remain visible.
 

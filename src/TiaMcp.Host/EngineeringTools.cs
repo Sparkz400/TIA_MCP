@@ -170,9 +170,9 @@ public sealed partial class TiaTools
         => Call("tag_table_read", new { tagTableName, tagTablePath, projectName, plcPath, scopePath, artifactDirectory = ExportDirectory }, cancellationToken);
 
     [McpServerTool(Name = "block_interface", ReadOnly = true, Destructive = false, OpenWorld = false)]
-    [Description("Inspect block/DB interface members and declared start values from native XML. These are offline declarations, not runtime values.")]
-    public Task<CallToolResult> BlockInterface(CancellationToken cancellationToken, string? blockName = null, string? blockPath = null, string? projectName = null, string? plcPath = null, int maxItems = 500, string? scopePath = null)
-        => Call("block_interface", new { blockName, blockPath, projectName, plcPath, scopePath, maxItems = Limit(maxItems), artifactDirectory = ExportDirectory }, cancellationToken);
+    [Description("Inspect block/DB interface members and declared start values from native XML. These are offline declarations, not runtime values. memberPath (e.g. Station.Downholder; indices ignored) returns only that member with its subtree and its ancestors; maxItems then bounds those rows.")]
+    public Task<CallToolResult> BlockInterface(CancellationToken cancellationToken, string? blockName = null, string? blockPath = null, string? projectName = null, string? plcPath = null, int maxItems = 500, string? scopePath = null, string? memberPath = null)
+        => Call("block_interface", new { blockName, blockPath, projectName, plcPath, scopePath, memberPath, maxItems = Limit(maxItems), artifactDirectory = ExportDirectory }, cancellationToken);
 
     [McpServerTool(Name = "hardware_inspect", ReadOnly = true, Destructive = false, OpenWorld = false)]
     [Description("Inspect configured hardware attributes, addresses, channels, subnets, I/O-controller/connector associations, port interconnections, MRP instances and GSD identities, with exact owners or explicit unresolved coverage. hardwarePath: an item or device path (all its items). Offline only; no wiring inference, scan or PLC connection. compact=true: identity, I/O ranges and channels only (saves maxItems). topology=true: review the IO system of the IO controller at hardwarePath: IO-device port partners, device-replacement options, and devices the compile would warn need a configured topology.")]
