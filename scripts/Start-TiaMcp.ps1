@@ -14,6 +14,8 @@ param(
     [switch]$EnableSafetyChanges,
     # Opt in to reusing the project read between changes while TIA's save state is unchanged (Host --enable-fingerprint-reuse); off by default.
     [switch]$EnableFingerprintReuse,
+    # Opt in to one recovery archive per worker session and project instead of one per change (Host --enable-session-archive); off by default.
+    [switch]$EnableSessionArchive,
     # Delete recovery archives of applied changes older than this many days at startup (Host --change-archive-retention-days); off when omitted.
     [ValidateRange(1,3650)][int]$ChangeArchiveRetentionDays
 )
@@ -62,6 +64,7 @@ if ($UaClientIdentity) { $launchArguments += @('--ua-client-identity', $UaClient
 if ($Toolsets) { $launchArguments += @('--toolsets', $Toolsets) }
 if ($EnableSafetyChanges) { $launchArguments += '--enable-safety-changes' }
 if ($EnableFingerprintReuse) { $launchArguments += '--enable-fingerprint-reuse' }
+if ($EnableSessionArchive) { $launchArguments += '--enable-session-archive' }
 if ($PSBoundParameters.ContainsKey('ChangeArchiveRetentionDays')) { $launchArguments += @('--change-archive-retention-days', $ChangeArchiveRetentionDays.ToString([Globalization.CultureInfo]::InvariantCulture)) }
 if ($Diagnose) { $launchArguments += '--diagnose' }
 if ($CheckOpennessRegistration) { $launchArguments += '--check-openness-registration' }

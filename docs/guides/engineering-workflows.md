@@ -247,7 +247,7 @@ Each applied change pays for the whole safety sequence: a project fingerprint at
 prepare, during admission, before apply and again after save
 ([reused](#fingerprint-reuse-between-changes) where the project is provably in the
 same saved state), a checkpoint save with a full
-`before.zap21`, a baseline compile, the compile after the edit and the final save.
+`before.zap21` (once per session with [one archive per session](#one-recovery-archive-per-session)), a baseline compile, the compile after the edit and the final save.
 On a large project that is minutes per change, and every applied change makes all
 other prepared previews stale (`StaleRevision`), so single edits cannot be prepared
 ahead. `tag_set` therefore also takes many edits as one change:
@@ -589,6 +589,88 @@ can also take its preparation capture from the caller's own capture, its baselin
 compile from the previous screen edit's final compile, and skip the pre-import capture;
 each only while the project stays in one saved state ([reuse with fingerprint reuse
 on](hmi-engineering.md#reuse-with-fingerprint-reuse-on)). Offline tests only.
+
+### One recovery archive per session
+
+Every `change_apply` saves the project and writes a full `before.zap21`. On a
+large project that archive is about 100 MB and 22 s per change, and on a TIA
+instance the user owns, where `change_restore` does not run, it is only a manual
+fallback. A Host started with `--enable-session-archive` (`Start-TiaMcp.ps1
+-EnableSessionArchive`) writes that archive once per work session instead: the
+first change on a project writes it, and later changes reuse it. It is **off by
+default**, because the native qualification runs and their evidence assume that
+`change_restore` returns to the state right before each change. With it on, every change still saves the project before it changes
+it, and still writes its per-block and per-screen before-exports. The
+`RecoveryRequired` lock and the `StaleRevision` check are unchanged.
+
+A change reuses the session archive only while all of these hold:
+
+- The previous change of the chain ended `applied` and saved the project.
+- Right before this change's checkpoint save, TIA reports the project in exactly
+  the state that change saved: same TIA process, same project path,
+  `IsModified` false and the same `LastModified`.
+- The archive file still exists and its SHA-256 is unchanged.
+
+Otherwise the change writes a new archive, and that archive starts a new chain.
+Any of these breaks the chain:
+
+- an edit made outside the worker, saved or not: in the TIA editor, by another
+  client, or by `project_save` of unsaved edits
+- a read that leaves the project modified
+- a change applied with `save=false`
+- a failed change, and any `change_restore`
+- a new worker, another TIA process or another project
+- a deleted or altered archive
+
+Some changes always write their own archive:
+
+- HMI kinds and hardware kinds. Their restore checks the retrieved project
+  against the change's own before-capture, which an older archive would not
+  match. `hmi_classic_screen_edit` also needs the archive in its own change
+  directory for terminal reconciliation.
+- The typed step of the PLC component coordinator, because its archive is the
+  component's initial checkpoint. It also starts no chain.
+
+An HMI or hardware change's own archive starts a new chain for the changes after it.
+
+The result and the journal show the decision in `checkpointArchive`:
+
+- A change that wrote its own archive has `reused: false` and a `basis`:
+  `noSessionArchive`, `projectChangedOutsideChain`, `saveStateUnavailable`,
+  `archiveMissingOrChanged` or `kindNeedsOwnArchive`.
+- A change that reused the archive has `reused: true`, `createdByChangeId` and
+  `alsoRollsBack`, and its stages list `recovery_archive_reused` instead of
+  `recovery_archive_created`. Its `recoveryArchive` and `recoveryArchiveSha256`
+  name the shared archive in the first change's directory. It records no
+  `checkpoint-archive` timing.
+
+**Restoring a chain.** On an instance the worker owns, `change_restore` of a
+change that reused the archive retrieves the state from before the first change
+of the chain. That rolls back every change in `alsoRollsBack` too. Only the
+newest change of a chain can be restored. For an earlier change, `change_restore`
+refuses with `StaleRevision` and names the later changes in
+`laterChangesOnArchive`. For most kinds the fingerprint check would refuse it anyway, but a screen-scoped fingerprint would not. The
+restore still archives the current state first and retrieves into a new
+directory, so nothing is overwritten. That also holds for a failed change
+(`recovery_required`): restoring it discards the earlier, good changes of its
+chain as well. A failed change that reused the archive keeps its own copy in its
+change directory (`checkpointArchive.copiedFrom`, or `copyFailure` if the copy
+failed), so archive retention cannot remove it. To undo a single change of a chain, prepare
+the inverse edit from that change's before-exports. `--change-archive-retention-days`
+prunes the shared archive with the first change that wrote it. After that,
+restoring a later change of the chain refuses with `CheckpointInvalid`.
+
+**Saving.** In the 15 December 2026 field batch on a large V21 project, each
+archive took 21.6 to 24.1 s and about 96 MB. The worker was attached to a TIA
+instance the user owned, so `change_restore` was not available. Every later
+change of the same worker found the project saved with the `LastModified` the
+previous change had left. Under this rule, 5 of the 8 archives would have been
+skipped, about 111 s and 480 MB. The other three were the first change, the
+first change after the worker restarted following a failed import, and the
+Classic screen edit. In a longer run, each change after the first saves about
+22 s and 100 MB. These figures come from that run's journal timings. The new code
+has not been run natively; its rule and its Host and worker options have unit
+tests.
 
 ## Refresh from unchanged source
 
@@ -1352,7 +1434,7 @@ Rows come from discovery runs, not from code: `scripts/probe_safety_fparameters.
 
 After recovery, use the returned recovered project path and fresh inventory; old change selectors belong to the previous project path. After a worker restart, `change_status` supplies journal evidence and the recorded archive SHA-256. `project_retrieve` can explicitly retrieve that archive by exact path and required SHA-256 into an empty worker-owned TIA instance. A user-owned session can use the saved archive for manual recovery. Changes are not silently replayed from disk. An unsuccessful recovery reports `RecoveryRequired` with the available artifacts and observed stage.
 
-The `before.zap21` archive represents the complete saved state immediately before the mutation. Original block/type/tag/TO exports are supplementary evidence; automatic recovery uses the project archive so dependencies are restored together.
+The `before.zap21` archive represents the complete saved state immediately before the mutation. With [one archive per session](#one-recovery-archive-per-session), a later change reuses the archive of the first change of its chain, and restoring it rolls the whole chain back. Original block/type/tag/TO exports are supplementary evidence; automatic recovery uses the project archive so dependencies are restored together.
 
 Software-unit recovery was separately qualified in `artifacts/object-model-unit-recovery.json`: a namespaced FC rename was checkpointed, applied, compiled and restored to a new project directory. Native payloads in both units and the alternate namespace matched before/after recovery and after reopening in a fresh TIA instance. The resolver rejected the actual previous project path. This supplements the 46 scope/namespace routing checks in `artifacts/object-model-live-fourth.json`; it does not qualify safety units or every supported CPU profile.
 

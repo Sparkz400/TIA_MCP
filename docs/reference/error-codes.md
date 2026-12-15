@@ -90,7 +90,7 @@ A `detail` code may change in a minor release; branch on it only together with i
 | `ChangeNotFound` | stable | TiaMcp.Openness.V21 |
 | `ChangeProgressUnavailable` | detail | TiaMcp.Host |
 | `CheckpointFailed` | detail | TiaMcp.Openness.V21 |
-| `CheckpointInvalid` | detail | TiaMcp.Openness.V21 |
+| `CheckpointInvalid` | stable | TiaMcp.Openness.V21 |
 | `CheckpointRequired` | detail | TiaMcp.Core, TiaMcp.Openness.V21 |
 | `CompileEvidenceIncomplete` | detail | TiaMcp.Openness.V21 |
 | `CompileEvidenceMismatch` | detail | TiaMcp.Openness.V21 |

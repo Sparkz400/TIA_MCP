@@ -19,7 +19,7 @@ public static class ChangeResultCompaction
     private static readonly string[] TopLevel =
     [
         "origin", "observedAtUtc", "processId", "changeId", "state", "previewHash", "journalPath", "progressPath", "progress", "stages",
-        "failure", "primaryFailure", "recoveryFailure", "recoveryDirectory", "recoveryArchive", "recoveryArchiveSha256", "previousStateArchive",
+        "failure", "primaryFailure", "recoveryFailure", "recoveryDirectory", "recoveryArchive", "recoveryArchiveSha256", "previousStateArchive", "checkpointArchive",
         "afterFingerprint", "automaticRetryAllowed", "recoveredFromDisk", "note", "projectSave",
         // Every safety change shows its signatures after the change and, for an F-block change, its review record and acceptance statement.
         "safetyAfter", "safetyReview", "safetyAcceptance",

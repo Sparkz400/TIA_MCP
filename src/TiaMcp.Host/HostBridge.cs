@@ -22,6 +22,7 @@ internal static class HostBridge
         if (options.HmiChangeQualificationProfile is { } changeProfile) workerArguments.AddRange(["--hmi-change-qualification", changeProfile]);
         if (options.TiaVersion == 21 && options.LibraryIntegrateApply) workerArguments.Add("--enable-library-integrate-apply");
         if (options.TiaVersion == 21 && options.FingerprintReuse) workerArguments.Add("--enable-fingerprint-reuse");
+        if (options.TiaVersion == 21 && options.SessionArchiveReuse) workerArguments.Add("--enable-session-archive");
 #if TESTSUITE_QUALIFICATION
         if (options.TestSuiteQualification) workerArguments.Add("--testsuite-qualification");
 #endif

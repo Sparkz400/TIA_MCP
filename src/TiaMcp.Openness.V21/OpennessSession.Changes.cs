@@ -31,6 +31,10 @@ namespace TiaMcp.Openness.V21
     {
         private readonly Dictionary<string, EngineeringChange> _changes = new Dictionary<string, EngineeringChange>(StringComparer.Ordinal);
         private readonly Dictionary<string, string> _changeKeys = new Dictionary<string, string>(StringComparer.Ordinal);
+        // Per project path: the recovery archive later changes reuse (SessionArchiveRules); filled only with --enable-session-archive.
+        private readonly Dictionary<string, SessionArchive> _sessionArchives = new Dictionary<string, SessionArchive>(StringComparer.OrdinalIgnoreCase);
+        /// <summary>Set by --enable-session-archive. Off by default: every change_apply writes its own recovery archive.</summary>
+        internal bool SessionArchiveReuse { get; set; }
         private static readonly HashSet<string> HardwareWriteAttributes = new HashSet<string>(new[]
         {
             "Name", "Author", "Comment", "InformationText", "PlantDesignation", "LocationIdentifier", "AdditionalInformation",
@@ -246,13 +250,31 @@ namespace TiaMcp.Openness.V21
                     InvalidateHmiObservations();
                     change.UnsavedEditsAtCheckpoint = AssessUnsavedEdits(project, "checkpoint");
                     if (change.Kind == "hmi_classic_screen_edit") change.SaveStateBeforeCheckpoint = ReadSaveState(project);
+                    // Decided before the checkpoint save, which would hide edits made outside the chain. HMI and hardware restores verify the
+                    // retrieved project against this change's own before-manifest, and a screen edit's terminal reconciliation needs the archive
+                    // in its own change directory, so those kinds always write their own.
+                    _sessionArchives.TryGetValue(change.ProjectPath ?? "", out var sessionArchive);
+                    string ownArchiveBasis = SessionArchiveRules.OwnArchiveBasis(SessionArchiveReuse, change.NeedsOwnArchive || change.Kind == "hmi_classic_screen_edit" || IsHmiChangeKind(change.Kind) || HardwareEngineeringRules.Applies(change.Kind), sessionArchive,
+                        ReadSaveState(project), () => File.Exists(sessionArchive.ArchivePath) && ChangeFileHash(sessionArchive.ArchivePath) == sessionArchive.ArchiveHash);
                     MeasureChange(change, "checkpoint-save", () => { project.Save(); return true; });
                     change.Stages.Add("prechange_project_saved");
-                    change.ArchivePath = Path.Combine(change.Directory, "before.zap21");
-                    MeasureChange(change, "checkpoint-archive", () => { project.Archive(new DirectoryInfo(change.Directory), "before.zap21", ProjectArchivationMode.Compressed); return true; });
-                    if (!File.Exists(change.ArchivePath)) throw new BridgeException("CheckpointFailed", "TIA did not produce the required recovery archive.");
-                    change.ArchiveHash = ChangeFileHash(change.ArchivePath);
-                    change.Stages.Add("recovery_archive_created");
+                    if (ownArchiveBasis == null)
+                    {
+                        change.ArchivePath = sessionArchive.ArchivePath;
+                        change.ArchiveHash = sessionArchive.ArchiveHash;
+                        change.CheckpointArchive = new JObject { ["reused"] = true, ["createdByChangeId"] = sessionArchive.CreatedByChangeId, ["alsoRollsBack"] = new JArray(sessionArchive.ChangeIds) };
+                        change.Stages.Add("recovery_archive_reused");
+                    }
+                    else
+                    {
+                        _sessionArchives.Remove(change.ProjectPath ?? "");
+                        change.ArchivePath = Path.Combine(change.Directory, "before.zap21");
+                        MeasureChange(change, "checkpoint-archive", () => { project.Archive(new DirectoryInfo(change.Directory), "before.zap21", ProjectArchivationMode.Compressed); return true; });
+                        if (!File.Exists(change.ArchivePath)) throw new BridgeException("CheckpointFailed", "TIA did not produce the required recovery archive.");
+                        change.ArchiveHash = ChangeFileHash(change.ArchivePath);
+                        if (SessionArchiveReuse) change.CheckpointArchive = new JObject { ["reused"] = false, ["basis"] = ownArchiveBasis };
+                        change.Stages.Add("recovery_archive_created");
+                    }
                     change.State = "applying";
                     WriteChangeJournal(change);
                     if (compile && UsesCompileBaseline(change))
@@ -388,12 +410,28 @@ namespace TiaMcp.Openness.V21
                         : MeasureChange(change, "after-fingerprint", () => EngineeringFingerprint(change, project));
                     change.State = "applied";
                     change.AppliedHmiSessionGeneration = _hmiSessionGeneration;
+                    if (SessionArchiveReuse)
+                    {
+                        // Only an applied and saved change continues the chain, and the next change reuses it only from exactly this saved state.
+                        // The coordinator's archive lies in its workspace and is the component's checkpoint: it starts no chain.
+                        var left = save && !change.NeedsOwnArchive ? ReadSaveState(project) : null;
+                        if (left?.Saved == true)
+                        {
+                            if (ownArchiveBasis != null) _sessionArchives[change.ProjectPath] = sessionArchive = new SessionArchive(change.ArchivePath, change.ArchiveHash, change.Id);
+                            sessionArchive.ChangeIds.Add(change.Id);
+                            sessionArchive.Left = left;
+                        }
+                        else _sessionArchives.Remove(change.ProjectPath ?? "");
+                    }
                     RecordToolLeftSaveState(project, "change_apply", change.Id, change.Kind);
                     WriteChangeJournal(change);
                 }
                 catch (Exception ex)
                 {
                     SafetyLogoff(change, ref safetyLoggedOn);
+                    _sessionArchives.Remove(change.ProjectPath ?? "");
+                    // A failed change keeps its own copy of a shared archive, so archive retention of the first change cannot take its recovery.
+                    if (change.CheckpointArchive?.Value<bool>("reused") == true && change.State != "checkpointing") CopySharedArchive(change);
                     // Until the state leaves checkpointing only the project save and the archive ran; nothing was mutated.
                     bool mutationReached = change.State != "checkpointing";
                     change.State = mutationReached ? "recovery_required" : "not_applied";
@@ -425,6 +463,24 @@ namespace TiaMcp.Openness.V21
                 try { WriteChangeJournal(change); } catch (Exception journal) when (IntentRules.IsLogWriteFailure(journal)) { /* The applied journal is already durable. */ }
             }
             return ChangeView(change);
+        }
+
+        private static void CopySharedArchive(EngineeringChange change)
+        {
+            string own = Path.Combine(change.Directory, "before.zap21");
+            try
+            {
+                File.Copy(change.ArchivePath, own);
+                if (ChangeFileHash(own) != change.ArchiveHash) throw new IOException("The copied archive's hash differs.");
+                change.CheckpointArchive["copiedFrom"] = change.ArchivePath;
+                change.ArchivePath = own;
+            }
+            catch (Exception error) when (error is IOException || error is UnauthorizedAccessException)
+            {
+                // The shared archive stays the recorded one; the journal says why there is no copy.
+                change.CheckpointArchive["copyFailure"] = error.Message;
+                try { File.Delete(own); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+            }
         }
 
         private JObject ChangeStatus(JObject args)
@@ -470,6 +526,12 @@ namespace TiaMcp.Openness.V21
                     new JObject { ["inconsistentBlocksMetadataOnly"] = bystanders.DeepClone(), ["recoveryArchive"] = change.ArchivePath });
             ChangeMilestoneRules.RequireRestorable(change.State, _ownsPortal,
                 () => !string.IsNullOrEmpty(change.ArchivePath) && File.Exists(change.ArchivePath) && ChangeFileHash(change.ArchivePath) == change.ArchiveHash, () => ChangeView(change));
+            // A change applied later on the same session archive would be discarded too; only the newest change of a chain restores it.
+            var laterOnArchive = _changes.Values.Where(other => (other.State == "applied" || other.State == "recovery_required")
+                && other.CheckpointArchive?["alsoRollsBack"] is JArray earlier && earlier.Values<string>().Contains(change.Id)).Select(other => other.Id).ToList();
+            if (laterOnArchive.Count > 0)
+                throw new BridgeException("StaleRevision", "Later changes were applied on this change's recovery archive; restoring it would discard them too. Restore the newest of them, which rolls back the whole chain.",
+                    new JObject { ["laterChangesOnArchive"] = new JArray(laterOnArchive) });
             var project = ProjectForChange(change);
             EnsureProjectOffline(project);
             if (change.AfterFingerprint == null || EngineeringFingerprint(change, project) != change.AfterFingerprint)
@@ -482,6 +544,7 @@ namespace TiaMcp.Openness.V21
             bool wasScratchProject = _scratchProject != null && project.Equals(_scratchProject);
             change.RecoveryDirectory = recoveryDirectory;
             _projectContent.Clear();
+            _sessionArchives.Remove(change.ProjectPath ?? "");
             change.State = "restoring";
             WriteChangeJournal(change);
             try
@@ -627,6 +690,7 @@ namespace TiaMcp.Openness.V21
             view["recoveryDirectory"] = change.RecoveryDirectory;
             view["recoveryArchive"] = change.ArchivePath;
             view["recoveryArchiveSha256"] = change.ArchiveHash;
+            if (change.CheckpointArchive != null) view["checkpointArchive"] = change.CheckpointArchive.DeepClone();
             view["previousStateArchive"] = change.RecoveryPreviousArchive;
             view["recoveredProject"] = change.RecoveredProject?.DeepClone();
             view["safetyAfter"] = change.SafetyAfter?.DeepClone();
@@ -694,7 +758,7 @@ namespace TiaMcp.Openness.V21
                 ["unsavedEdits"] = UnsavedEditsView(change),
                 ["fingerprintCoverage"] = change.FingerprintCoverage?.DeepClone(),
                 ["preview"] = change.Preview?.DeepClone(), ["idempotencyKey"] = change.IdempotencyKey,
-                ["recoveryArchive"] = change.ArchivePath, ["recoveryArchiveSha256"] = change.ArchiveHash,
+                ["recoveryArchive"] = change.ArchivePath, ["recoveryArchiveSha256"] = change.ArchiveHash, ["checkpointArchive"] = change.CheckpointArchive?.DeepClone(),
                 ["previousStateArchive"] = change.RecoveryPreviousArchive, ["stages"] = change.Stages.DeepClone(),
                 ["readbacks"] = change.Readbacks.DeepClone(),
                 ["hmiEvidence"] = change.HmiEvidence?.DeepClone(),
@@ -735,6 +799,10 @@ namespace TiaMcp.Openness.V21
             internal JObject HmiEvidence, HmiBeforeManifest, TagTableEvidence, CompileBaseline;
             // UnsavedEditRules assessments at change_prepare and right before the checkpoint save; outside the hash-bound preview.
             internal JObject UnsavedEditsAtPrepare, UnsavedEditsAtCheckpoint;
+            // --enable-session-archive: whether the checkpoint reused the session archive, why not, and which earlier changes a restore also rolls back.
+            internal JObject CheckpointArchive;
+            // The component coordinator's typed step: its archive is the component's initial checkpoint and must be its own.
+            internal bool NeedsOwnArchive;
             internal JArray HardwareBeforeManifest;
             internal string[] BlockNames = Array.Empty<string>();
             internal string[] ObjectNames = Array.Empty<string>();
