@@ -4,6 +4,7 @@ using System.Collections;
 using System.IO;
 using System.Linq;
 using System.Runtime.CompilerServices;
+using System.Xml.Linq;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using Siemens.Engineering;
@@ -77,8 +78,8 @@ namespace TiaMcp.Openness.V21
                         change.Readbacks.OfType<JObject>().LastOrDefault(r => r.Value<string>("role") == "hmi-before-preservation-manifest")?["artifact"] as JObject, change.Journal));
             return new JObject { ["effects"] = new JArray(effect), ["warnings"] = new JArray("Native compile does not qualify HMI runtime behavior."),
                 ["hmiEvidence"] = change.HmiEvidence.DeepClone(), ["compileRequired"] = true, ["saveRequired"] = true,
-                ["preservationPolicy"] = change.Kind == "hmi_classic_screen_edit" ? HmiPreservationRules.ClassicScreenPolicy + "; " + HmiPreservationRules.ClassicScreenExportNote : operation == "classic_xml_import"
-                    ? "hmi-family-specific-exact-v1; the target's readback ignores DocumentInfo, export-local IDs (HmiPreservationRules) and formatting; every other export Classic export-time DocumentInfo.Created only"
+                ["preservationPolicy"] = change.Kind == "hmi_classic_screen_edit" ? HmiPreservationRules.ClassicScreenPolicy + "; " + HmiPreservationRules.ClassicScreenExportNote : HmiEngineeringRules.TagTableDocumentOperations.Contains(operation)
+                    ? "hmi-family-specific-exact-v1; the target's readback ignores DocumentInfo, export-local IDs, formatting, in a tag-table document all-empty multilingual texts and a TIA-derived Length the document omitted (HmiPreservationRules.RequireClassicReadback); every other export Classic export-time DocumentInfo.Created only"
                     : "hmi-family-specific-exact-v1; no PLC normalization; Classic export-time DocumentInfo.Created only" };
         }
 
@@ -112,7 +113,7 @@ namespace TiaMcp.Openness.V21
         // The scope policy hmi_classic_import captures under (ClassicImportReuseRules.Policy); the native type decides whether the target is a tag table.
         private string ClassicImportPolicy(EngineeringChange change, Project project)
             => ClassicImportReuseRules.Policy(change.HmiBeforeManifest, FingerprintReuse, change.HmiBeforeManifest == null
-                && HmiEngineeringRules.XmlOperations.Contains(change.Payload.Value<string>("operation"))
+                && HmiEngineeringRules.TagTableDocumentOperations.Contains(change.Payload.Value<string>("operation"))
                 && IsClassicTagTable(HmiEngineeringObject(project, (JObject)change.Payload["target"]).Native));
 
         // Copies every export of the kept capture into this change (recovery reads only files below the change directory) and
@@ -468,6 +469,7 @@ namespace TiaMcp.Openness.V21
         {
             if (change.Payload.Value<string>("operation") == "classic_xml_import") return PrepareClassicXmlImport(change, software, native);
             if (change.Payload.Value<string>("operation") == "classic_tag_table_create") return PrepareClassicTagTableCreate(change, software, native);
+            if (change.Payload.Value<string>("operation") == ClassicTagAddRules.Operation) return PrepareClassicTagAdd(change, software, native);
             if (change.Payload.Value<string>("operation") != "scalar_property_set" || !(native is Siemens.Engineering.Hmi.Screen.Screen screen))
                 throw new BridgeException("HmiOperationUnsupported", "Classic only has the export-preserving screen BackColor scalar candidate and whole-object classic_xml_import; typed item/tag creation/placement/binding adapters are unavailable.", change.HmiEvidence);
             HmiLibraryLink.RequireNoLink(screen);
@@ -776,7 +778,8 @@ namespace TiaMcp.Openness.V21
         [MethodImpl(MethodImplOptions.NoInlining)]
         private static void ApplyClassicEngineeringBody(EngineeringChange change, Siemens.Engineering.HW.Software software, IEngineeringObject native)
         {
-            if (change.Payload.Value<string>("operation") == "classic_xml_import") { ApplyClassicXmlImport(change, software, native); return; }
+            // classic_tag_add prepared an export-shaped document of its table: the same import and readback.
+            if (change.Payload.Value<string>("operation") == "classic_xml_import" || change.Payload.Value<string>("operation") == ClassicTagAddRules.Operation) { ApplyClassicXmlImport(change, software, native); return; }
             if (change.Payload.Value<string>("operation") == "classic_tag_table_create") { ApplyClassicTagTableCreate(change, software, native); return; }
             var screen = native as Siemens.Engineering.Hmi.Screen.Screen ?? throw new BridgeException("HmiTargetMismatch", "Classic screen identity changed.");
             string requested = ((JObject)change.Payload["properties"]).Value<string>("BackColor");
@@ -1039,22 +1042,24 @@ namespace TiaMcp.Openness.V21
             if (native is Siemens.Engineering.Hmi.Screen.Screen || native is Siemens.Engineering.Hmi.RuntimeScripting.VBScript) HmiLibraryLink.RequireNoLink(native);
         }
 
+        // compose (classic_tag_add) builds the document from the target's before-export instead of taking the payload's xml.
         [MethodImpl(MethodImplOptions.NoInlining)]
-        private JObject PrepareClassicXmlImport(EngineeringChange change, Siemens.Engineering.HW.Software software, IEngineeringObject native)
+        private JObject PrepareClassicXmlImport(EngineeringChange change, Siemens.Engineering.HW.Software software, IEngineeringObject native, Func<System.Xml.Linq.XDocument, string> compose = null)
         {
             ClassicXmlImportRoute(software, native);
             RequireClassicImportUnlinked(native);
             string before = Path.Combine(change.Directory, "hmi-classic-before.xml");
             ClassicObjectExport(native)(new FileInfo(before));
             change.Backups.Add(new JObject { ["role"] = "hmi-classic-before", ["artifact"] = ChangeArtifact(before) });
-            string xml = change.Payload.Value<string>("xml");
-            System.Xml.Linq.XElement current;
-            try { current = HmiPreservationRules.ClassicImportRoot(HmiPreservationRules.ReadXml(File.ReadAllText(before))); HmiPreservationRules.ClassicImportRoot(HmiPreservationRules.ReadXml(xml), current); }
+            string xml = compose == null ? change.Payload.Value<string>("xml") : compose(HmiPreservationRules.ReadXml(File.ReadAllText(before)));
+            System.Xml.Linq.XElement current, supplied;
+            try { current = HmiPreservationRules.ClassicImportRoot(HmiPreservationRules.ReadXml(File.ReadAllText(before))); supplied = HmiPreservationRules.ClassicImportRoot(HmiPreservationRules.ReadXml(xml), current); }
             catch (ArgumentException error) { throw new BridgeException("XmlScopeMismatch", error.Message, change.HmiEvidence); }
+            if (supplied.Name.LocalName == "Hmi.Tag.TagTable") RequireProvenTagLengths(change, supplied, current);
             change.InputPath = Path.Combine(change.Directory, "hmi-classic-expected.xml");
             File.WriteAllText(change.InputPath, xml);
             change.InputHash = ChangeFileHash(change.InputPath);
-            return new JObject { ["operation"] = "classic_xml_import", ["objectPath"] = change.Payload["target"]["objectPath"].DeepClone(),
+            return new JObject { ["operation"] = change.Payload.Value<string>("operation"), ["objectPath"] = change.Payload["target"]["objectPath"].DeepClone(),
                 ["nativeType"] = native.GetType().FullName, ["exportRoot"] = current.Name.LocalName, ["beforeSha256"] = ChangeFileHash(before), ["inputSha256"] = change.InputHash,
                 ["declaredDelta"] = "The exact object's native re-export must equal the supplied document apart from DocumentInfo, export-local IDs and formatting; every other export in the declared preservation scope must stay identical." };
         }
@@ -1068,7 +1073,7 @@ namespace TiaMcp.Openness.V21
             string after = Path.Combine(change.Directory, "hmi-classic-after.xml");
             ClassicObjectExport(imported)(new FileInfo(after));
             change.Readbacks.Add(new JObject { ["role"] = "hmi-native-readback", ["artifact"] = ChangeArtifact(after) });
-            EngineeringSources.RequireNativePreservation(HmiPreservationRules.ReadXml(File.ReadAllText(change.InputPath)), HmiPreservationRules.ReadXml(File.ReadAllText(after)));
+            RequireClassicReadback(HmiPreservationRules.ReadXml(File.ReadAllText(change.InputPath)), HmiPreservationRules.ReadXml(File.ReadAllText(after)));
         }
 
         // The new table's owning composition: the folder of the existing table named as target. Import(None) never overwrites.
@@ -1116,6 +1121,7 @@ namespace TiaMcp.Openness.V21
             catch (ArgumentException error) { throw new BridgeException("XmlScopeMismatch", error.Message, change.HmiEvidence); }
             string conflict = ClassicTagTableCreateConflict(software, document);
             if (conflict != null) throw new BridgeException("HmiNameConflict", conflict, change.HmiEvidence);
+            RequireProvenTagLengths(change, HmiPreservationRules.ClassicImportRoot(HmiPreservationRules.ReadXml(xml)), null);
             change.InputPath = Path.Combine(change.Directory, "hmi-classic-expected.xml");
             File.WriteAllText(change.InputPath, xml);
             change.InputHash = ChangeFileHash(change.InputPath);
@@ -1139,7 +1145,78 @@ namespace TiaMcp.Openness.V21
             string after = Path.Combine(change.Directory, "hmi-classic-after.xml");
             created.Export(new FileInfo(after), ExportOptions.WithDefaults);
             change.Readbacks.Add(new JObject { ["role"] = "hmi-native-readback", ["artifact"] = ChangeArtifact(after) });
-            EngineeringSources.RequireNativePreservation(HmiPreservationRules.ReadXml(File.ReadAllText(change.InputPath)), HmiPreservationRules.ReadXml(File.ReadAllText(after)));
+            RequireClassicReadback(HmiPreservationRules.ReadXml(File.ReadAllText(change.InputPath)), HmiPreservationRules.ReadXml(File.ReadAllText(after)));
+        }
+
+        // Every root tag of every tag-table export of the change's before capture, the target table first (ClassicTagAddRules).
+        private static IEnumerable<System.Xml.Linq.XElement> CapturedClassicTags(JObject manifest, string firstTablePath)
+        {
+            var tables = ((manifest?["artifacts"] as JObject)?.Properties() ?? Enumerable.Empty<JProperty>())
+                .Where(p => p.Name.Contains("/tagTables/") && p.Value?["path"] != null)
+                .OrderBy(p => p.Name == firstTablePath ? 0 : 1).ToArray();
+            foreach (var table in tables)
+            {
+                var document = HmiPreservationRules.ReadXml(File.ReadAllText(table.Value.Value<string>("path")));
+                foreach (var tag in document.Descendants("Hmi.Tag.Tag")) yield return tag;
+            }
+        }
+
+        // A Length that no captured tag of the same data type proves never reaches the importer: a wrong one made V21 refuse the
+        // import and then end TIA Portal (field, 15 December 2026). before is null for a created table.
+        private static void RequireProvenTagLengths(EngineeringChange change, System.Xml.Linq.XElement supplied, System.Xml.Linq.XElement before)
+        {
+            string refusal = ClassicTagAddRules.LengthRefusal(supplied, before, CapturedClassicTags(change.HmiBeforeManifest, change.Payload["target"]?.Value<string>("objectPath")));
+            if (refusal != null) throw new BridgeException("HmiTagLengthUnproven", refusal + " Nothing was imported.", change.HmiEvidence);
+        }
+
+        // classic_tag_add: every refusal (taken name, missing connection or cycle, PLC member not found or not HMI-accessible, no
+        // reference tag) comes before the import; the document is then the target table's export plus one clone (ClassicTagAddRules).
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private JObject PrepareClassicTagAdd(EngineeringChange change, Siemens.Engineering.HW.Software software, IEngineeringObject native)
+        {
+            if (!(native is Siemens.Engineering.Hmi.Tag.TagTable)) throw new BridgeException("HmiTargetMismatch", "classic_tag_add requires an existing Classic tag table as target.", change.HmiEvidence);
+            var payload = change.Payload;
+            string name = payload.Value<string>("name"), plcTag = payload.Value<string>("plcTag"), connection = payload.Value<string>("connection"), cycle = payload.Value<string>("acquisitionCycle");
+            var hmi = (Siemens.Engineering.Hmi.HmiTarget)software;
+            var taken = ClassicTagTables(hmi.TagFolder.TagTables, hmi.TagFolder.Folders, "/tagTables", 0)
+                .SelectMany(t => t.Item2.Tags.Select(tag => tag.Name)).FirstOrDefault(n => string.Equals(n, name, StringComparison.OrdinalIgnoreCase));
+            if (taken != null) throw new BridgeException("HmiNameConflict", "The HMI already has a tag named " + taken + ". Nothing was imported.", change.HmiEvidence);
+            if (hmi.Connections.Find(connection) == null) throw new BridgeException("ObjectNotFound", "The HMI has no connection named " + connection + ". Nothing was imported.", change.HmiEvidence);
+            if (hmi.Cycles.Find(cycle) == null) throw new BridgeException("ObjectNotFound", "The HMI has no acquisition cycle named " + cycle + ". Nothing was imported.", change.HmiEvidence);
+            ClassicTagAddRules.PlcMember member;
+            var path = ClassicTagAddRules.ParsePlcTag(plcTag);
+            // The PLC named by change_prepare's plcPath, or the project's only PLC; the block anywhere in its root software.
+            var plc = SelectPlc(change.Selector);
+            var block = FindBlockByName(plc, path.Block, true, new EngineeringChange { Namespace = "", ScopePath = plc.Path }, false);
+            if (!(block.Item is Siemens.Engineering.SW.Blocks.DataBlock)) throw new BridgeException("HmiTargetMismatch", path.Block + " is no data block; classic_tag_add takes a data block member.", change.HmiEvidence);
+            string blockExport = Path.Combine(change.Directory, "plc-tag-block.xml");
+            block.Item.Export(new FileInfo(blockExport), ExportOptions.WithDefaults, DocumentInfoOptions.None);
+            try { member = ClassicTagAddRules.ResolveMember(EngineeringSources.ReadXml(File.ReadAllText(blockExport)), path); }
+            catch (ArgumentException error) { throw new BridgeException("PlcMemberUnsupported", error.Message + " Nothing was imported.", change.HmiEvidence); }
+            if (member.NotAccessible.Count > 0)
+                throw new BridgeException("PlcMemberNotHmiAccessible", "HMI cannot access " + plcTag + ": ExternalAccessible (Accessible from HMI/OPC UA) is false for "
+                    + string.Join(", ", member.NotAccessible.Take(16)) + (member.NotAccessible.Count > 16 ? " and " + (member.NotAccessible.Count - 16) + " more" : "")
+                    + ". Allow HMI access in the data block or PLC data type (a PLC change), then prepare again. Nothing was imported.",
+                    new JObject { ["plcTag"] = plcTag, ["dataType"] = member.DataType, ["notAccessible"] = new JArray(member.NotAccessible.Take(64)) });
+            var reference = ClassicTagAddRules.FindReference(CapturedClassicTags(change.HmiBeforeManifest, payload["target"].Value<string>("objectPath")), member, out int skipped);
+            if (reference == null)
+                throw new BridgeException("HmiReferenceTagMissing", "No captured PLC-linked symbolic tag of data type " + member.HmiDataType + " with the PLC member's " + member.Members.Count
+                    + " member names exists in this HMI" + (skipped > 0 ? " (" + skipped + " of that type differ in members or use absolute addressing)" : "")
+                    + ". classic_tag_add copies Length and members from such a tag and never guesses them; add the first tag of this type with classic_xml_import, without Length (TIA derives it). Nothing was imported.", change.HmiEvidence);
+            var added = new JObject { ["name"] = name, ["plcTag"] = plcTag, ["connection"] = connection, ["acquisitionCycle"] = cycle, ["plcDataType"] = member.DataType,
+                ["hmiDataType"] = member.HmiDataType, ["memberCount"] = member.Members.Count, ["length"] = ClassicTagAddRules.TextOf(reference, "Length"),
+                ["referenceTag"] = ClassicTagAddRules.TextOf(reference, "Name"), ["plcBlockExport"] = ChangeArtifact(blockExport),
+                ["copiedAttributes"] = new JObject(reference.Elements("AttributeList").Elements().Where(e => !e.HasElements && e.Name.LocalName != "Name").Select(e => new JProperty(e.Name.LocalName, e.Value))) };
+            var effect = PrepareClassicXmlImport(change, software, native, before =>
+            {
+                List<string> notCopied;
+                var document = ClassicTagAddRules.Compose(before, reference, name, plcTag, connection, cycle, out notCopied);
+                added["notCopied"] = new JArray(notCopied.Distinct().Take(32));
+                return document.Declaration + document.ToString(System.Xml.Linq.SaveOptions.DisableFormatting);
+            });
+            effect["addedTag"] = added;
+            effect["declaredDelta"] = "The target table's native re-export must equal its before-export plus the added tag (a clone of addedTag.referenceTag with the requested name and links) apart from DocumentInfo, export-local IDs, formatting and all-empty texts; every other export in the declared preservation scope must stay identical.";
+            return effect;
         }
 
         [MethodImpl(MethodImplOptions.NoInlining)]
@@ -1383,7 +1460,7 @@ namespace TiaMcp.Openness.V21
                     {
                         string exported = after["artifacts"]?[member.Payload["target"].Value<string>("objectPath")]?.Value<string>("path");
                         if (exported == null) throw new ArgumentException("An edited screen is absent from native readback.");
-                        EngineeringSources.RequireNativePreservation(HmiPreservationRules.ReadXml(File.ReadAllText(member.InputPath)), HmiPreservationRules.ReadXml(File.ReadAllText(exported)));
+                        RequireClassicReadback(HmiPreservationRules.ReadXml(File.ReadAllText(member.InputPath)), HmiPreservationRules.ReadXml(File.ReadAllText(exported)));
                     }
                 }
                 // A text-list import may change only the candidate lists' typed nodes and the export, which the import readback compared by meaning.

@@ -298,7 +298,7 @@ namespace TiaMcp.Openness.V21
                     add("workspace", change.Directory, "legacyJournalCheckpointOutput");
                     if (!string.IsNullOrEmpty(change.InputPath)) add("workspace", change.InputPath, "reviewedMutationInput");
                     if (ChangeText(args, "previewHash", 64) != change.PreviewHash) throw new BridgeException("PreviewMismatch", "Preview hash differs.");
-                    string refusedImport = operation == "change_restore" ? ChangeMilestoneRules.RefusedImportRestoreRoute(change.State, IsRefusedBlockImport(change), change.Stages) : null;
+                    string refusedImport = operation == "change_restore" ? ChangeMilestoneRules.RefusedImportRestoreRoute(change.State, HasInPlaceRecheck(change), change.Stages) : null;
                     if (operation == "change_restore" && change.State == "restored")
                     {
                         add("project", change.ProjectPath, "completedRecoveryReceiptReadback");

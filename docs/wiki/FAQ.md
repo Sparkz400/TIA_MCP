@@ -39,7 +39,8 @@ The checkpoint saves the whole project first, including unsaved edits someone ma
 For bounded Classic screen imports, a verified restoration can keep the same
 project open. A completed edit with a lost response also has an evidence-based
 lock reconciliation path. Unverified recovery still holds the lock. See
-[screen recovery and long-running imports](https://github.com/Sparkz400/TIA_MCP/blob/main/docs/guides/hmi-engineering.md#screen-failure-recovery-without-closing-tia).
+[screen recovery and long-running imports](https://github.com/Sparkz400/TIA_MCP/blob/main/docs/guides/hmi-engineering.md#screen-failure-recovery-without-closing-tia). A failed Classic tag-table import is restored or released the same way, without restarting TIA; see
+[tag-table recovery](https://github.com/Sparkz400/TIA_MCP/blob/main/docs/guides/hmi-engineering.md#tag-table-import-recovery-without-closing-tia).
 
 ## Why does every change take minutes on a large project?
 
