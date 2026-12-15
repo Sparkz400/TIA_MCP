@@ -62,12 +62,22 @@ public sealed partial class TiaTools(IBridgeClient bridge, HostOptions options)
         => Call("project_properties", new { projectName, maxItems = Limit(maxItems) }, cancellationToken);
 
     [McpServerTool(Name = "block_read", ReadOnly = true, Destructive = false, OpenWorld = false)]
-    [Description("Export an offline block as original Siemens XML and inspect its metadata; no project changes. blockPath: the objectPath from project_inventory, or a path relative to the PLC (groups/<group>/<block>). format: simaticSd or generatedSource (needs a writable offline project; source has text, sha256 and lineCount for a source_upsert patch). render=text adds readable network text (complete in textArtifact). culture picks the comment language. Writes hashed artifacts; inline xml/source text up to 64 KiB (never with render=text) unless includeXml=true (512 KiB).")]
+    [Description("Export an offline block as original Siemens XML with its metadata; no project changes. blockPath: objectPath from project_inventory or relative to the PLC (groups/<group>/<block>). format: simaticSd or generatedSource (writable offline project; source has text, sha256, lineCount for a source_upsert patch). render=text adds network text (complete in textArtifact). culture: comment language. Inline xml/source up to 64 KiB unless includeXml=true (512 KiB). blockPaths: 1-50 paths of one PLC in one call, one entry each with its files, no inline content; not with blockPath, blockName or format.")]
     public async Task<CallToolResult> BlockRead(CancellationToken cancellationToken, string? blockPath = null, string? blockName = null,
-        string? plcPath = null, string? projectName = null, string? scopePath = null, string? format = null, string? render = null, string? culture = null, bool includeXml = false)
+        string? plcPath = null, string? projectName = null, string? scopePath = null, string? format = null, string? render = null, string? culture = null, bool includeXml = false,
+        string[]? blockPaths = null)
     {
-        RequireBlock(blockPath, blockName);
         if (render is not (null or "text")) throw new McpException("render accepts only text.");
+        if (blockPaths is not null)
+        {
+            if (new[] { blockPath, blockName, format }.Any(value => !string.IsNullOrWhiteSpace(value)))
+                throw new McpException("blockPaths replaces blockPath and blockName, and cannot be combined with format.");
+            ExportRetention.Prune(Path.Combine(options.ArtifactsDirectory, "exports"));
+            // The worker checks 1-50 paths of one PLC and answers each block as an entry (OpennessSession.BlockExport.cs).
+            return await Call("block_read", new { projectName, plcPath, scopePath, blockPaths, render, culture, includeXml = false,
+                artifactDirectory = Path.Combine(options.ArtifactsDirectory, "exports") }, cancellationToken);
+        }
+        RequireBlock(blockPath, blockName);
         ExportRetention.Prune(Path.Combine(options.ArtifactsDirectory, "exports"));
         var result = await Call("block_read", new
         {
