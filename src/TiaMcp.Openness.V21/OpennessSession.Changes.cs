@@ -390,6 +390,7 @@ namespace TiaMcp.Openness.V21
                         if (save && FingerprintReuse && change.HmiEvidence["after"] is JObject verifiedAfter) ReuseAfterCaptureAsSaved(change, verifiedAfter);
                         else VerifyHmiEngineeringPreservation(change, project, "after-save");
                     }
+                    if (save) ReuseImportAfterCaptureAsSaved(change);
                     if (change.Kind == TagTableImportRules.Kind && save) VerifyScopedTagImport(change);
                     // A generated block can be present right after generation and gone after compile/save (R_TRIG/F_TRIG instance DBs, native probe w9p).
                     // A batch verifies each item in its own group.
@@ -413,6 +414,7 @@ namespace TiaMcp.Openness.V21
                         : MeasureChange(change, "after-fingerprint", () => EngineeringFingerprint(change, project));
                     change.State = "applied";
                     change.AppliedHmiSessionGeneration = _hmiSessionGeneration;
+                    if (save) KeepAppliedClassicCapture(change, project);
                     if (SessionArchiveReuse)
                     {
                         // Only an applied and saved change continues the chain, and the next change reuses it only from exactly this saved state.
@@ -862,6 +864,9 @@ namespace TiaMcp.Openness.V21
             // hmi_classic_screen_edit only (ClassicScreenReuseRules): the save state right before the checkpoint save, and the
             // HMI session generation the change was applied in. In memory only; never part of the preview or the journal.
             internal FingerprintSaveState SaveStateBeforeCheckpoint;
+            // hmi_classic_import/screen edit: the saved state the "before" capture was taken in (null when unsaved or changed during it), and the HMI session.
+            internal FingerprintSaveState HmiPreparedSaveState;
+            internal string HmiPreparedSessionGeneration;
             internal string AppliedHmiSessionGeneration;
         }
     }

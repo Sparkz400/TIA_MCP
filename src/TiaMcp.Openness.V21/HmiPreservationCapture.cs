@@ -56,7 +56,7 @@ namespace TiaMcp.Openness.V21
 
         internal JObject Manifest(string kind, JObject artifacts, JArray missing, JArray targets, string classicTagTablePolicy = null)
         {
-            if (classicTagTablePolicy != null && (kind != "hmi_classic_import" || classicTagTablePolicy != HmiPreservationRules.ClassicTagTablePolicy))
+            if (classicTagTablePolicy != null && (kind != "hmi_classic_import" || classicTagTablePolicy != HmiPreservationRules.ClassicTagTablePolicy && classicTagTablePolicy != HmiPreservationRules.ClassicTagTablesOnlyPolicy))
                 throw new ArgumentException("The Classic tag-table scope policy belongs to hmi_classic_import only.");
             if (Failure != null)
                 missing.Add("Native preservation capture failed; already-produced artifacts are retained and cannot authorize mutation.");
@@ -75,6 +75,7 @@ namespace TiaMcp.Openness.V21
                 manifest["scopePolicy"] = scopePolicy;
                 manifest["scope"] = scopePolicy == HmiPreservationRules.ClassicScreenPolicy
                     ? "Every regular screen, screen template and pop-up screen of the selected Classic HMI only; explicit excluded coverage below."
+                    : scopePolicy == HmiPreservationRules.ClassicTagTablesOnlyPolicy ? "Every tag table of the selected Classic HMI only; explicit excluded coverage below."
                     : "All discovered project HMI targets; complete public Classic export surface except graphic lists; explicit excluded coverage below.";
             }
             manifest["observedArtifactsHash"] = hashes.Count == 0 ? null : HmiPreservationRules.ScopeHash(family, hashes, true, scopePolicy);
@@ -84,6 +85,7 @@ namespace TiaMcp.Openness.V21
                 manifest["contentHash"] = manifest["observedArtifactsHash"].DeepClone();
                 manifest["scopeAcceptance"] = scopePolicy == HmiPreservationRules.ClassicTagTablePolicy
                     ? kind + ": " + scopePolicy + "; only the standing Classic export note and the excluded graphic-list note"
+                    : scopePolicy == HmiPreservationRules.ClassicTagTablesOnlyPolicy ? kind + ": " + scopePolicy
                     : scopePolicy ?? (kind + (family == "classic" ? ": only the standing Classic export note" : ": only the standing Unified tag-table export and typed-readback notes"));
             }
             return manifest;
