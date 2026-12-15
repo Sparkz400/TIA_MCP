@@ -94,6 +94,13 @@ namespace TiaMcp.Model
             return root.TrimEnd('/') + "/" + (below ? "" : folder + (trimmed.Length == 0 ? "" : "/")) + trimmed;
         }
 
+        /// <summary>A change payload's blockPath written relative to its scope, as block_read takes it ("groups/A/fc1" or
+        /// "blocks/groups/A/fc1"): the absolute objectPath below the payload's scopePath, else the change's scopePath, else the
+        /// selected PLC. Null for a missing or already absolute path, which stays as sent; the PLC is read only for a relative one.</summary>
+        internal static string AbsoluteBlockPath(string path, string payloadScope, string changeScope, Func<string> plcPath) =>
+            string.IsNullOrWhiteSpace(path) || path.TrimStart().StartsWith("/", StringComparison.Ordinal) ? null
+            : Absolute(!string.IsNullOrWhiteSpace(payloadScope) ? payloadScope : !string.IsNullOrWhiteSpace(changeScope) ? changeScope : plcPath(), "blocks", path);
+
         internal static bool IsGeneratedPath(string path) => path != null &&
             (path.IndexOf("/blocks/systemGroups/", StringComparison.Ordinal) >= 0 || path.IndexOf("/types/systemGroups/", StringComparison.Ordinal) >= 0);
 

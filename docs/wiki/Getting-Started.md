@@ -69,7 +69,7 @@ Optional TIA Add-In: `./scripts/Publish-AddIn.ps1` builds the companion with the
 
 External Git delivery (`vci_push`, `vci_fetch`) needs `--git-executable` and one `--git-remote <bare repository>`, a local path or `file:///` URL; `--git-allow-network-remote` also admits a credential-free `https://` remote. See [remote delivery](https://github.com/Sparkz400/TIA_MCP/blob/main/docs/reference/vci-host-workflow.md#remote-delivery).
 
-Fingerprint reuse: `--enable-fingerprint-reuse` lets consecutive changes reuse the project-wide fingerprint read while TIA reports the project in the same saved state. It is off by default; see [fingerprint reuse](https://github.com/Sparkz400/TIA_MCP/blob/main/docs/guides/engineering-workflows.md#fingerprint-reuse-between-changes) for what it relies on.
+Fingerprint reuse: `--enable-fingerprint-reuse` lets consecutive changes reuse the project-wide fingerprint read while TIA reports the project in the same saved state. It is off by default. Turn it on for field batches on an attached TIA while nobody edits the project by hand; see [fingerprint reuse](https://github.com/Sparkz400/TIA_MCP/blob/main/docs/guides/engineering-workflows.md#fingerprint-reuse-between-changes) for what it relies on and when it should default on.
 
 One recovery archive per session: `--enable-session-archive` writes the full `before.zap21` only for the first change on a project in a worker session. Later changes reuse it while the project stays exactly as the previous change saved it. Restoring the newest change then rolls back the whole chain. It is off by default; see [one archive per session](https://github.com/Sparkz400/TIA_MCP/blob/main/docs/guides/engineering-workflows.md#one-recovery-archive-per-session).
 

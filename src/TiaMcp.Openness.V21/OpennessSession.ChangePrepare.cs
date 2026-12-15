@@ -50,6 +50,10 @@ namespace TiaMcp.Openness.V21
                 && change.Kind != DriveSafetyChecksumRules.Kind // preflights its own items (DriveSafetyChecksumRules)
                 && ChangeBatchRules.IsBatch(change.Kind, change.Payload)) return PrepareChangeBatch(change, project);
             var payload = change.Payload;
+            // A blockPath relative to the PLC or scopePath, as block_read takes it; every reader below sees the absolute objectPath.
+            if (payload["blockPath"]?.Type == JTokenType.String && ObjectIdentity.AbsoluteBlockPath(payload.Value<string>("blockPath"), payload.Value<string>("scopePath"),
+                    change.Selector?.Value<string>("scopePath"), () => SelectPlc(change.Selector).Path) is string absoluteBlockPath)
+                payload["blockPath"] = absoluteBlockPath;
             var preview = new JObject { ["effects"] = new JArray(), ["warnings"] = new JArray() };
             var effects = (JArray)preview["effects"];
             switch (change.Kind)
