@@ -654,6 +654,9 @@ Test("CLI combined library_integrate apply is on by default, the old flag is a n
     Equal(false, HostOptions.Parse([]).SessionArchiveReuse);
     Equal(true, HostOptions.Parse(["--enable-session-archive"]).SessionArchiveReuse);
     try { HostOptions.Parse(["--tia-version", "19", "--enable-session-archive"]); throw new Exception("V19 accepted the session archive"); } catch (ArgumentException) { }
+    Equal(false, HostOptions.Parse([]).XrefReferenceFilter);
+    Equal(true, HostOptions.Parse(["--enable-xref-reference-filter"]).XrefReferenceFilter);
+    try { HostOptions.Parse(["--tia-version", "19", "--enable-xref-reference-filter"]); throw new Exception("V19 accepted the xref reference filter"); } catch (ArgumentException) { }
     try { HostOptions.Parse(["--enable-library-integrate-apply", "--disable-library-integrate-apply"]); throw new Exception("Contradicting flags were accepted."); }
     catch (ArgumentException error) when (error.Message.Contains("exclude each other")) { }
 });

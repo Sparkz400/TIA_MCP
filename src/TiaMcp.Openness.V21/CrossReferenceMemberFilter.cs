@@ -67,6 +67,16 @@ namespace TiaMcp.Openness.V21
             return best;
         }
 
+        /// <summary>--enable-xref-reference-filter: a memberPath query asks TIA only for the sources that have references
+        /// (CrossReferenceFilter.ObjectsWithReferences) instead of every member of the target. A query without memberPath lists
+        /// every source, used or not, and keeps AllObjects.</summary>
+        internal static bool ReferencedSourcesOnly(bool enabled, bool memberQuery) => enabled && memberQuery;
+
+        /// <summary>An unused member has no source with references, so a filtered walk meets no source of it, exactly as for a
+        /// misspelled one. Such a walk is repeated over every object, which tells the two apart as before (memberNotSeen).
+        /// A truncated walk is not repeated: its result is incomplete either way.</summary>
+        internal static bool RepeatWithAllObjects(bool filtered, int memberSources, bool truncated) => filtered && memberSources == 0 && !truncated;
+
         /// <summary>The text addressing a native source below its parent's text. V21 names a member source with its full
         /// symbolic text ("DB".Bit, "DB".Bit[45], "DB".IN.Sensors), which is used as it is; a bare member name (Bit[45]) is
         /// appended to the parent's text. parsed is false when the name is not a member path; it is then kept as one quoted name.</summary>

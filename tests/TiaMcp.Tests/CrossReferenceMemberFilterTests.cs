@@ -21,6 +21,20 @@ internal static class CrossReferenceMemberFilterTests
         return Task.CompletedTask;
     }
 
+    internal static Task ReferenceFilterFallsBackWhenTheMemberIsNotSeen()
+    {
+        // --enable-xref-reference-filter narrows only memberPath queries; a plain query lists every source, used or not.
+        Check.Equal(true, CrossReferenceMemberFilter.ReferencedSourcesOnly(true, true)); // A memberPath query with the flag asks for referenced sources only
+        Check.Equal(false, CrossReferenceMemberFilter.ReferencedSourcesOnly(true, false)); // A query without memberPath keeps AllObjects
+        Check.Equal(false, CrossReferenceMemberFilter.ReferencedSourcesOnly(false, true)); // Without the flag every query keeps AllObjects
+        // An unused member and a misspelled one both leave a filtered walk without a member source: only the full walk tells them apart.
+        Check.Equal(true, CrossReferenceMemberFilter.RepeatWithAllObjects(true, 0, false)); // A filtered walk that saw no member source is repeated over every object
+        Check.Equal(false, CrossReferenceMemberFilter.RepeatWithAllObjects(true, 3, false)); // A filtered walk that saw the member keeps its result
+        Check.Equal(false, CrossReferenceMemberFilter.RepeatWithAllObjects(true, 0, true)); // A truncated walk is incomplete either way and is not repeated
+        Check.Equal(false, CrossReferenceMemberFilter.RepeatWithAllObjects(false, 0, false)); // An unfiltered walk is never repeated
+        return Task.CompletedTask;
+    }
+
     internal static Task PossibleUsesAreReportedSeparately()
     {
         Check.Equal("indirect", Match("Real[210]", "\"FormatManagement\".Real[#i]"));
