@@ -245,7 +245,7 @@ namespace TiaMcp.Openness.V21
                     safetyLoggedOn = SafetyLogin(change);
                     InvalidateHmiObservations();
                     change.UnsavedEditsAtCheckpoint = AssessUnsavedEdits(project, "checkpoint");
-                    if (change.Kind == "hmi_classic_screen_edit") change.SaveStateBeforeCheckpoint = ReadSaveState(project);
+                    if (change.Kind == "hmi_classic_screen_edit" || (FingerprintReuse && PlcBaselineReuseRules.Kinds.Contains(change.Kind))) change.SaveStateBeforeCheckpoint = ReadSaveState(project);
                     MeasureChange(change, "checkpoint-save", () => { project.Save(); return true; });
                     change.Stages.Add("prechange_project_saved");
                     change.ArchivePath = Path.Combine(change.Directory, "before.zap21");
@@ -258,9 +258,12 @@ namespace TiaMcp.Openness.V21
                     if (compile && UsesCompileBaseline(change))
                     {
                         // The same scope compiles before and after, so unchanged unrelated findings do not fail the change (#221).
-                        change.CompileBaseline = CompileEngineeringChange(change, project);
+                        string refusal = null;
+                        change.CompileBaseline = ReusablePlcBaselineCompile(change, project, out refusal) ?? MeasureChange(change, "baseline-compile", () => CompileEngineeringChange(change, project));
+                        if (refusal != null) change.CompileBaseline["reuseRefused"] = refusal;
                         if (change.Kind == TagTableImportRules.Kind) change.TagTableEvidence["baselineCompile"] = change.CompileBaseline;
-                        change.Stages.Add(change.Kind == TagTableImportRules.Kind ? "tag_table_baseline_compile_finished" : "baseline_compile_finished");
+                        change.Stages.Add(change.Kind == TagTableImportRules.Kind ? "tag_table_baseline_compile_finished"
+                            : change.CompileBaseline["reusedFrom"] != null ? "baseline_compile_reused" : "baseline_compile_finished");
                         WriteChangeJournal(change);
                         // Without complete baseline diagnostics only a clean compile can pass; the tag import refuses outright.
                         if (change.Kind == TagTableImportRules.Kind && !CompilationEvidenceRules.IsCompleted(change.CompileBaseline))
@@ -464,6 +467,24 @@ namespace TiaMcp.Openness.V21
         {
             var change = GetEngineeringChange(args);
             if (ChangeMilestoneRules.RestoreAlreadyDone(change.State, ChangeText(args, "previewHash", 64), change.PreviewHash)) return ChangeView(change);
+            // A refused block import that could not be read back when it failed is read back now; equal targets end it not_applied
+            // and release the project, also in an attached instance. Otherwise an owned instance goes on to the archive retrieval.
+            string refusedImport = ChangeMilestoneRules.RefusedImportRestoreRoute(change.State, IsRefusedBlockImport(change), change.Stages);
+            if (refusedImport == "readback") return ChangeView(change);
+            if (refusedImport == "recheck")
+            {
+                var checkedProject = ProjectForChange(change);
+                bool modifiedBefore;
+                try { modifiedBefore = checkedProject.IsModified; }
+                catch (Exception error) when (!(error is OutOfMemoryException)) { modifiedBefore = true; }
+                VerifyRefusedBlockImport(change);
+                // An export can leave a saved project modified; the next checkpoint must count that as this tool's.
+                RecordIfThisReadModified(checkedProject, modifiedBefore, "change_restore");
+                WriteChangeJournal(change);
+                if (change.State == "not_applied" || !_ownsPortal)
+                    return change.State == "not_applied" ? ChangeView(change) : throw new BridgeException("RecoveryRequired",
+                        "The targets of the refused import could not be shown unchanged (see the refused-import-unverified readback). Retry once TIA releases the project, or recover manually from the checkpoint archive.", ChangeView(change));
+            }
             // A scoped fingerprint never authorizes replacing the whole project; only the imported tables are restored.
             if (change.Kind == TagTableImportRules.Kind) return RestoreScopedTagImport(change, args);
             if (change.FingerprintCoverage?["inconsistentBlocksMetadataOnly"] is JArray bystanders && bystanders.Count > 0)

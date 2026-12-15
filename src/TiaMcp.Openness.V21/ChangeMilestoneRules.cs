@@ -1,5 +1,6 @@
 #nullable disable
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Newtonsoft.Json.Linq;
 
@@ -16,7 +17,9 @@ namespace TiaMcp.Openness.V21
             bool HasSuffix(string suffix) => stages.Any(s => ((string)s ?? "").EndsWith(suffix, System.StringComparison.Ordinal));
             bool failed = state == "recovery_required" || state == "rolled_back" || state == "not_applied";
             string Step(bool done, bool reachedLater) => done ? "done" : failed && !reachedLater ? "notReached" : state == "prepared" ? "pending" : "notReached";
-            bool mutated = Has("mutation_applied") || HasSuffix("_imported") || HasSuffix("_created") || Has("compile_only_requested");
+            // not_applied is only set once nothing was written (a refused import whose targets re-export unchanged, say), although
+            // the stages may show the recovery archive created; any other failed change keeps counting it, as it may have written.
+            bool mutated = state != "not_applied" && (Has("mutation_applied") || HasSuffix("_imported") || HasSuffix("_created") || Has("compile_only_requested"));
             bool compiled = Has("compile_finished");
             bool saved = Has("changed_project_saved") || Has("scoped_restore_saved");
             // A readback is a stage ending in _verified, also when it ran after the save. A compile-only kind writes nothing to read back
@@ -50,6 +53,19 @@ namespace TiaMcp.Openness.V21
         }
 
         // A replayed apply reports these recorded outcomes; anything else was attempted and needs explicit recovery.
+        internal const string RefusedImportUnchangedStage = "block_import_refused_targets_unchanged";
+
+        /// <summary>What change_restore does with a block import that threw inside Blocks.Import (VerifyRefusedBlockImport): "recheck"
+        /// while it is recovery_required, "readback" once a check ended it not_applied, null for every other change.</summary>
+        internal static string RefusedImportRestoreRoute(string state, bool refusedImport, IEnumerable<JToken> stages) =>
+            !refusedImport ? null : state == "recovery_required" ? "recheck"
+            : state == "not_applied" && stages.Any(s => (string)s == RefusedImportUnchangedStage) ? "readback" : null;
+
+        /// <summary>Whether change_restore admits the archive retrieval: for every other change, and after a recheck that did not
+        /// show the targets unchanged in a worker-owned instance. An attached instance only rechecks; a readback only reads.</summary>
+        internal static bool AdmitsArchiveRetrieval(string refusedImportRoute, bool ownsPortal) =>
+            refusedImportRoute == null || refusedImportRoute == "recheck" && ownsPortal;
+
         internal static bool IsResolvedOutcome(string state) => state == "applied" || state == "restored" || state == "rolled_back" || state == "not_applied";
 
         // While a change is in one of these states, its TIA process may hold its unsaved edits: no other checkpoint save may run.

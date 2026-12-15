@@ -87,8 +87,9 @@ namespace TiaMcp.Openness.V21
             bool reusable = change.ReuseProjectContent && opcUa == null;
             string targetKey = FingerprintContentRules.Variant(change.Kind, targets, change.GeneratedSourceTargets);
             var before = ProjectSaveState(project);
-            string miss = reusable ? _projectContent.MissReason(before, change.Kind) : opcUa != null ? "opcUaKind" : "reuseOff";
-            var kept = miss == null ? _projectContent.Find(before, change.Kind) : null;
+            string contentKind = FingerprintContentRules.ContentKind(change.Kind, tagImport);
+            string miss = reusable ? _projectContent.MissReason(before, contentKind) : opcUa != null ? "opcUaKind" : "reuseOff";
+            var kept = miss == null ? _projectContent.Find(before, contentKind) : null;
             if (kept != null && !FingerprintContentRules.ServesTargets(kept.Targets, targetKey, kept.InconsistentBystanders.Count + kept.GeneratedSourceTargets.Count))
             { kept = null; miss = "otherTargetsWithInconsistentBlocks"; }
             if (kept != null)
@@ -106,7 +107,7 @@ namespace TiaMcp.Openness.V21
             content.Targets = targetKey;
             change.ProjectContentReads++;
             change.ProjectContentMisses.Add(miss);
-            if (reusable) _projectContent.Store(before, ProjectSaveState(project), change.Kind, content.Copy(null));
+            if (reusable) _projectContent.Store(before, ProjectSaveState(project), contentKind, content.Copy(null));
             else _projectContent.Clear();
             return content;
         }

@@ -773,12 +773,15 @@ Seven PLC changes and one Classic screen change took 57 minutes, mostly fixed co
 fingerprint read serves another target set when it holds no inconsistent block; a `source_upsert` batch skips
 its apply preflight in the saved state of preparation; a block XML import that TIA refuses ends `not_applied`
 once every target re-exports unchanged; a power-flow order warning at prepare; `hmi_classic_tag_tables` keeps
-the kept screen capture.
+the kept screen capture; a PLC block change reuses the previous clean compile as its baseline; `change_restore`
+re-checks a refused import in an attached instance.
 
 - [ ] **Native check on an owned fixture (reuse on):** two `block_import_xml` changes on different blocks, the
   second prepare reused (`fullReadReasons` empty for it); a `source_upsert` batch with `batch_items_preflight_skipped`,
   or `ranBecause` naming why not (does the baseline compile leave `IsModified` false?); a LAD import TIA refuses
-  ending `not_applied` with `block_import_refused_unchanged_verified`, then a new prepare on the project accepted.
+  ending `not_applied` with `block_import_refused_targets_unchanged`, then a new prepare on the project accepted; two
+  block changes in a row, the second with `baseline_compile_reused`, and the same verdict as a fresh baseline would give;
+  `change_restore` on a refused import left `recovery_required` in an attached instance, ending `not_applied`.
 - [ ] **Native probe of TIA's power-flow order rule:** one refused document and one accepted document with parts
   after their feeders cannot tell what V21's import checks. Probe on an owned scratch project: a part on
   a branch after later branches, a part feeding a box EN, Accesses after Parts. Turn the warning into a refusal only
