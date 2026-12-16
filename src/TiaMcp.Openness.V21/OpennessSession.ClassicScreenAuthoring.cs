@@ -16,12 +16,16 @@ namespace TiaMcp.Openness.V21
         private JObject CaptureClassicScreen(JObject args)
         {
             var project = SelectProject(args);
-            var identity = args["target"] as JObject ?? throw new BridgeException("InvalidRequest", "An exact HMI identity is required.");
+            // Without target, an exact hmiPath alone (for example after a worker restart): HmiResolveNativeTarget finds its one owner
+            // or refuses, and the capture continues with the identity it resolved.
+            var identity = args["target"] as JObject ?? (args["hmiPath"]?.Type == JTokenType.String ? new JObject { ["projectPath"] = args["projectPath"], ["hmiPath"] = args["hmiPath"] } : null)
+                ?? throw new BridgeException("InvalidRequest", "An exact HMI identity (target), or its hmiPath, is required.");
             EnsureProjectOffline(project);
             using (SharedMutationExclusive("TIA MCP: capture Classic screen baseline"))
             {
                 _hmiLeaseObservations = new HmiLeaseObservations();
                 var discovered = HmiResolveNativeTarget(project, identity);
+                if (!(args["target"] is JObject)) identity = HmiIdentity(project, discovered, "hmiDevice", discovered.Path, discovered.Name);
                 if (discovered.Family != "classic" || discovered.Profile != "classic-rt-advanced")
                     throw new BridgeException("HmiMutationTargetUnsupported", "Screen capture is bounded to Classic RT Advanced.");
                 var change = new EngineeringChange { Id = Guid.NewGuid().ToString("N"), Kind = "hmi_classic_screen_edit",
