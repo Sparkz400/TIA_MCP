@@ -47,12 +47,19 @@ namespace TiaMcp.Openness.V21
             preview["items"] = rows;
             ((JArray)preview["effects"]).Add(new JObject { ["action"] = change.Kind, ["itemCount"] = members.Count, ["items"] = "preview.items lists every item with its own effects." });
             ((JArray)preview["warnings"]).Add("All " + members.Count + " items share one checkpoint archive, one compile and one save. A refusal on any item at preparation refuses the whole change. " +
-                "At apply each item repeats its own checks before the first write (a source_upsert batch skips that while the project stays in the saved state it had at preparation, with --enable-fingerprint-reuse); a failure after the first write leaves the whole change recovery_required.");
+                "At apply each item repeats its own checks before the first write (a source_upsert batch skips that while the project stays in the saved state it had at preparation, with --enable-fingerprint-reuse); a failure after the first write leaves the whole change recovery_required, except that a block_import_xml batch whose import TIA refuses is rolled back in place when it can (rolled_back).");
             return preview;
         }
 
         private void PrepareBatchItems(EngineeringChange change, Project project, JObject[] payloads, JArray rows, List<EngineeringChange> members)
         {
+            // The offline structure check of every item first, so a broken item refuses before any item exports its targets.
+            if (change.Kind == "block_import_xml")
+                for (int index = 0; index < payloads.Length; index++)
+                {
+                    try { EngineeringSources.RequireConnectedNetworks(EngineeringSources.ReadXml(ChangeText(payloads[index], "xml", 2 * 1024 * 1024))); }
+                    catch (Exception error) { throw BatchItemFailure(error, index, "The whole change is refused; nothing was written."); }
+                }
             var progress = new BatchItemReporter(change, "prepare", payloads.Length);
             for (int index = 0; index < payloads.Length; index++)
             {
@@ -138,6 +145,8 @@ namespace TiaMcp.Openness.V21
                     State = "preparing", PreparedProcessId = member.PreparedProcessId, PreflightOnly = true
                 };
                 if (probe.Payload["scopePath"] == null) probe.Payload["scopePath"] = change.ScopePath;
+                // The item's blockPath as its preparation resolved it: a relative one resolved again against the batch scope could differ.
+                if (probe.Payload["blockPath"] != null && member.Payload["blockPath"]?.Type == JTokenType.String) probe.Payload["blockPath"] = member.Payload["blockPath"];
                 try { PrepareEngineeringMutation(probe, project); }
                 catch (Exception error) { throw BatchItemFailure(error, index, "The preflight of all items refused the change before any item was written."); }
                 TechnologyBatchScope(probe);
@@ -162,7 +171,8 @@ namespace TiaMcp.Openness.V21
                     // Native TIA failures are wrapped too: the caller must learn which item failed and how many were written.
                     catch (Exception error)
                     {
-                        throw BatchItemFailure(error, index, index == 0 ? "No item was written before it." : "Items 0.." + (index - 1) + " were already written; recover from the checkpoint.");
+                        throw BatchItemFailure(error, index, index == 0 ? "No item was written before it." : "Items 0.." + (index - 1) + " were already written" + (change.Kind == "block_import_xml"
+                            ? "; when TIA refused the import itself, the failed apply imports them again from their before-exports (see the change state)." : "; recover from the checkpoint."));
                     }
                     // A source item's temporary external source, removed or left, is reported by the parent, also for the failed item.
                     finally { TemporarySourceRules.Collect(change.BatchMembers[index].Readbacks, change.Readbacks, index); }

@@ -97,6 +97,24 @@ internal static class ChangeInputAndCompactionTests
         Check.Equal(diff, summary["sourcePatch"]!["diff"]!.GetValue<string>());
         Check.Equal(60, summary["sourcePatch"]!["editCount"]!.GetValue<int>());
         Check.Equal(diff, summary["items"]![0]!["sourcePatch"]!["diff"]!.GetValue<string>());
+        // The patch edits appear once, as the diff: the echoed request and each item's payload reference it (15 December 2026 field batch).
+        var edits = new JsonObject { ["baseSha256"] = new string('a', 64), ["edits"] = new JsonArray(Enumerable.Range(0, 60).Select(i => (JsonNode)new JsonObject { ["line"] = 9 + i, ["text"] = "new line " + i }).ToArray()) };
+        var batch = (JsonObject)view.DeepClone();
+        batch["preview"]!["items"]![0]!["payload"] = new JsonObject { ["blockPath"] = "/p/plc/CPU/blocks/Scale", ["patch"] = edits.DeepClone() };
+        batch["preview"]!["payload"] = new JsonObject { ["items"] = new JsonArray(new JsonObject { ["blockPath"] = "/p/plc/CPU/blocks/Scale", ["patch"] = edits.DeepClone() }) };
+        var compact = ChangeResultCompaction.Compact(batch)!["preview"]!;
+        Check.Equal("sourcePatch.diff", compact["items"]![0]!["payload"]!["patch"]!["see"]!.GetValue<string>());
+        Check.Equal("/p/plc/CPU/blocks/Scale", compact["items"]![0]!["payload"]!["blockPath"]!.GetValue<string>());
+        Check.Equal(1, compact["payload"]!["items"]!["count"]!.GetValue<int>());
+        Check.Equal(false, compact["payload"]!.ToJsonString().Contains("\"edits\"", StringComparison.Ordinal) || compact["items"]![0]!["payload"]!.ToJsonString().Contains("\"edits\"", StringComparison.Ordinal));
+        // A single patch: preview.payload.patch references the preview's diff.
+        var single = (JsonObject)view.DeepClone();
+        single["preview"]!.AsObject().Remove("items");
+        single["preview"]!["payload"] = new JsonObject { ["blockPath"] = "/p/plc/CPU/blocks/Scale", ["patch"] = edits.DeepClone() };
+        Check.Equal("preview.sourcePatch.diff", ChangeResultCompaction.Compact(single)!["preview"]!["payload"]!["patch"]!["see"]!.GetValue<string>());
+        // A diff too long to stay inline keeps the edits (bounded) instead, so the summary still shows one of them.
+        single["preview"]!["sourcePatch"]!["diff"] = new string('x', ChangeResultCompaction.MaxDiff + 1);
+        Check.Equal(true, ChangeResultCompaction.Compact(single)!["preview"]!["payload"]!["patch"]!["edits"] is not null);
         var huge = (JsonObject)view.DeepClone();
         huge["preview"]!["sourcePatch"]!["diff"] = new string('x', ChangeResultCompaction.MaxDiff + 1);
         Check.Equal(true, ChangeResultCompaction.Compact(huge)!["preview"]!["sourcePatch"]!["diff"]!["omitted"]!.GetValue<bool>());
@@ -338,7 +356,7 @@ internal static class ChangeInputAndCompactionTests
         var items = summary["items"]!.AsArray();
         Check.Equal(count, items.Count);
         Check.Equal("New" + (count - 1), items[count - 1]!["attributes"]![0]!["after"]!.GetValue<string>());
-        // The echoed request stays bounded; preview.items is the complete list.
+        // The echoed request stays bounded; preview.items is the complete list. Its rows carry no payload here, so the echo stays.
         Check.Equal(ChangeResultCompaction.MaxArray + 1, summary["payload"]!["items"]!.AsArray().Count);
         return Task.CompletedTask;
     }

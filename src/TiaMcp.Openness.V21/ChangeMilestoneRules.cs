@@ -54,15 +54,18 @@ namespace TiaMcp.Openness.V21
 
         // A replayed apply reports these recorded outcomes; anything else was attempted and needs explicit recovery.
         internal const string RefusedImportUnchangedStage = "block_import_refused_targets_unchanged";
+        // A block_import_xml batch refused at one item whose earlier items were imported again from their before-exports and read back.
+        internal const string BatchImportRolledBackStage = "block_import_batch_rolled_back";
         // A Classic tag-table import whose recheck found every captured tag table equal to the before capture (RecheckClassicTagTableImport).
         internal const string HmiRecheckUnchangedStage = "hmi_import_recheck_unchanged";
 
         /// <summary>What change_restore does with a block import that threw inside Blocks.Import (VerifyRefusedBlockImport) or a Classic
         /// tag-table import (RecheckClassicTagTableImport): "recheck" while it is recovery_required, "readback" once a check ended it
-        /// not_applied, null for every other change.</summary>
+        /// not_applied, or a refused block_import_xml batch rolled_back, null for every other change.</summary>
         internal static string RefusedImportRestoreRoute(string state, bool refusedImport, IEnumerable<JToken> stages) =>
             !refusedImport ? null : state == "recovery_required" ? "recheck"
-            : state == "not_applied" && stages.Any(s => (string)s == RefusedImportUnchangedStage || (string)s == HmiRecheckUnchangedStage) ? "readback" : null;
+            : state == "not_applied" && stages.Any(s => (string)s == RefusedImportUnchangedStage || (string)s == HmiRecheckUnchangedStage) ? "readback"
+            : state == "rolled_back" && stages.Any(s => (string)s == BatchImportRolledBackStage) ? "readback" : null;
 
         /// <summary>Whether change_restore admits the archive retrieval: for every other change, and after a recheck that did not
         /// show the targets unchanged in a worker-owned instance. An attached instance only rechecks; a readback only reads.</summary>

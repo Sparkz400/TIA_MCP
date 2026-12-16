@@ -50,6 +50,10 @@ namespace TiaMcp.Openness.V21
                 && change.Kind != DriveSafetyChecksumRules.Kind // preflights its own items (DriveSafetyChecksumRules)
                 && ChangeBatchRules.IsBatch(change.Kind, change.Payload)) return PrepareChangeBatch(change, project);
             var payload = change.Payload;
+            // A blockPath relative to the PLC or scopePath, as block_read takes it; every reader below sees the absolute objectPath.
+            if (payload["blockPath"]?.Type == JTokenType.String && ObjectIdentity.AbsoluteBlockPath(payload.Value<string>("blockPath"), payload.Value<string>("scopePath"),
+                    change.Selector?.Value<string>("scopePath"), () => SelectPlc(change.Selector).Path) is string absoluteBlockPath)
+                payload["blockPath"] = absoluteBlockPath;
             var preview = new JObject { ["effects"] = new JArray(), ["warnings"] = new JArray() };
             var effects = (JArray)preview["effects"];
             switch (change.Kind)
@@ -474,6 +478,7 @@ namespace TiaMcp.Openness.V21
             string xml = ChangeText(payload, "xml", 2 * 1024 * 1024);
             var document = EngineeringSources.ReadXml(xml);
             var targets = EngineeringSources.BlockDeclarations(document);
+            EngineeringSources.RequireConnectedNetworks(document);
             var expected = ChangeNames(payload, "expectedBlockNames");
             if (!new HashSet<string>(targets.Select(t => t.Name), StringComparer.Ordinal).SetEquals(expected)) throw new BridgeException("XmlScopeMismatch", "Top-level XML blocks must exactly match expectedBlockNames.");
             if (change.Kind == "graph_import" && (targets.Length != 1 || targets[0].Language != "GRAPH")) throw new BridgeException("UnsupportedLanguage", "graph_import accepts exactly one GRAPH block per document.");
@@ -549,6 +554,7 @@ namespace TiaMcp.Openness.V21
             catch (InvalidOperationException ex) { throw new BridgeException("UnsupportedGraphicalEdit", ex.Message); }
             preview["edit"] = payload.DeepClone();
             EngineeringSources.BlockDeclarations(document);
+            EngineeringSources.RequireConnectedNetworks(document);
             // As safety_import_xml: an F-block may access F-I/O; the F-compile of every device checks it.
             if (!safety) RejectFIoBlockContent(plc, document.ToString(SaveOptions.DisableFormatting), true);
             if (GraphicalFlowOrder.Warning(document) is string flowOrder) ((JArray)preview["warnings"]).Add(flowOrder);

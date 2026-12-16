@@ -458,6 +458,7 @@ namespace TiaMcp.Openness.V21
                     CaptureTechnologyEvidence(change);
                     if (mutationReached) RecoverFailedClassicScreen(change, project);
                     if (mutationReached) RecoverFailedClassicTagTableImport(change, project);
+                    if (mutationReached) RollBackRefusedBatchImport(change);
                     if (mutationReached) VerifyRefusedBlockImport(change);
                     if (change.State != "rolled_back" && change.State != "not_applied")
                         try { change.AfterFingerprint = EngineeringFingerprint(change, project); }
@@ -564,7 +565,7 @@ namespace TiaMcp.Openness.V21
                 RecordIfThisReadModified(checkedProject, modifiedBefore, "change_restore");
                 WriteChangeJournal(change);
                 // A tag-table recheck may also find the prepared document in place: applied, not saved by this change.
-                if (change.State == "not_applied" || change.State == "applied" || !_ownsPortal)
+                if (change.State != "recovery_required" || !_ownsPortal)
                     return change.State != "recovery_required" ? ChangeView(change) : throw new BridgeException("RecoveryRequired",
                         IsClassicTagTableImport(change)
                             ? "The tag tables could not be shown equal to the before capture or, apart from the target, to the prepared document (see the hmi-recheck-unverified readback). Import the retained before-export of the target table again by hand, or recover from the checkpoint archive, then call change_restore once more."
