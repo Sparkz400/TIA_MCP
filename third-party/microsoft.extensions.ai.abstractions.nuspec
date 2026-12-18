@@ -2,7 +2,7 @@
 <package xmlns="http://schemas.microsoft.com/packaging/2013/05/nuspec.xsd">
   <metadata>
     <id>Microsoft.Extensions.AI.Abstractions</id>
-    <version>10.11.0</version>
+    <version>11.1.0</version>
     <authors>Microsoft</authors>
     <requireLicenseAcceptance>true</requireLicenseAcceptance>
     <license type="expression">MIT</license>
@@ -13,20 +13,21 @@
     <description>Abstractions representing generative AI components.</description>
     <copyright>© Microsoft Corporation. All rights reserved.</copyright>
     <serviceable>true</serviceable>
-    <repository type="git" url="https://github.com/dotnet/extensions" commit="25f07afa51034e37b334210642d7dc5f191c142d" />
+    <repository type="git" url="https://github.com/dotnet/extensions" commit="ec513f282588f3913b27da41b51bca01c333b3a7" />
     <dependencies>
       <group targetFramework="net10.0" />
+      <group targetFramework="net11.0" />
       <group targetFramework=".NETFramework4.6.2">
-        <dependency id="System.Text.Json" version="10.0.13" exclude="Build,Analyzers" />
+        <dependency id="System.Text.Json" version="11.0.1" exclude="Build,Analyzers" />
       </group>
       <group targetFramework="net8.0">
-        <dependency id="System.Text.Json" version="10.0.13" exclude="Build,Analyzers" />
+        <dependency id="System.Text.Json" version="10.0.16" exclude="Build,Analyzers" />
       </group>
       <group targetFramework="net9.0">
-        <dependency id="System.Text.Json" version="10.0.13" exclude="Build,Analyzers" />
+        <dependency id="System.Text.Json" version="10.0.16" exclude="Build,Analyzers" />
       </group>
       <group targetFramework=".NETStandard2.0">
-        <dependency id="System.Text.Json" version="10.0.13" exclude="Build,Analyzers" />
+        <dependency id="System.Text.Json" version="11.0.1" exclude="Build,Analyzers" />
       </group>
     </dependencies>
     <frameworkAssemblies>

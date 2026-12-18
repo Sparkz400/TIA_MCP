@@ -75,6 +75,12 @@ $licenseMap = @{
     'OPCFoundation.NetStandard.Opc.Ua.Security.Certificates' = @('opcua-runtime/opcfoundation.netstandard.opc.ua.security.certificates.nuspec','opcua-runtime/OPCFoundation.LICENSE.txt')
     'OPCFoundation.NetStandard.Opc.Ua.Types' = @('opcua-runtime/opcfoundation.netstandard.opc.ua.types.nuspec','opcua-runtime/OPCFoundation.LICENSE.txt')
 }
+# ModelContextProtocol needs these dotnet/runtime packages above the shared framework; they ship ProtectedData's license and notices.
+foreach ($id in @('Microsoft.Extensions.Caching.Abstractions','Microsoft.Extensions.Configuration.Abstractions','Microsoft.Extensions.DependencyInjection.Abstractions',
+        'Microsoft.Extensions.Diagnostics.Abstractions','Microsoft.Extensions.FileProviders.Abstractions','Microsoft.Extensions.Hosting.Abstractions',
+        'Microsoft.Extensions.Logging.Abstractions','Microsoft.Extensions.Options','Microsoft.Extensions.Primitives','System.Diagnostics.DiagnosticSource')) {
+    $licenseMap[$id] = @(($id.ToLowerInvariant() + '.nuspec'),'System.Security.Cryptography.ProtectedData.LICENSE.txt','System.Security.Cryptography.ProtectedData.NOTICES.txt')
+}
 $hostPackages = @($dependencies.libraries.PSObject.Properties | Where-Object { $_.Value.type -eq 'package' } | ForEach-Object {
     $identity = $_.Name -split '/'
     $notices = $licenseMap[$identity[0]]
