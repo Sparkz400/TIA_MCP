@@ -444,7 +444,8 @@ namespace TiaMcp.Openness.V21
                         }
                     row["status"] = budget.Truncated ? "truncated" : "observed"; row["entries"] = entries;
                 }
-                catch (Exception error) { row["status"] = "readError"; row["error"] = error.GetType().Name; }
+                // Startdrive's message names the cause (such as "No motor type is defined"); the type name alone does not.
+                catch (Exception error) { row["status"] = "readError"; row["error"] = error.GetType().Name; row["message"] = error.Message; }
             }
             return result;
         }
