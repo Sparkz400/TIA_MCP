@@ -88,6 +88,7 @@ the feature catalog keeps its own data contract version. Dated detail and eviden
 
 ### Changed
 
+- **`drive_observe` motor and encoder read errors carry Startdrive's text:** a `readError` row of `motorConfigurations` or `encoderConfigurations` has `message` beside the exception type in `error`. A freshly added SINAMICS G120C PN answers "No motor type is defined" until `drive_motor_configure` sets `motorType`; Openness gap G-007 was withdrawn on that basis ([re-run](docs/verification/drive-motor-configure-20261108.md#re-run-of-18-december-2026)).
 - **Classic tag-table import readback:** an all-empty multilingual text (the `TagValue` V21 adds to an imported tag) and a `Length` TIA derived for a tag whose document has none no longer fail the readback with `NativePreservationMismatch`.
 - **A tag `Length` no captured tag proves is refused before the import (`HmiTagLengthUnproven`):** a wrong `Length` made V21 refuse the import and end TIA Portal.
 
