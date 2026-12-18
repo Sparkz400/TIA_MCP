@@ -8,7 +8,8 @@ Startdrive's `HardwareProjection` holds the motor of a drive data set: `GetCurre
 nameplate entries, `ProjectMotorConfiguration` writes them, and `SetMotorType` chooses a motor without a Siemens code
 number. A read-only probe found that a SINAMICS G120C PN answers every motor and encoder read with
 `EngineeringTargetInvocationException`, while a G220 (V6.7) reads motor data sets 0 and 1: 13 required entries (p133,
-p304–p311, p322, p335, p601) and 6 optional ones.
+p304–p311, p322, p335, p601) and 6 optional ones. The G120C finding was incomplete: its drive had no motor type yet
+([re-run of 18 December](#re-run-of-18-december-2026)).
 
 The new change kind `drive_motor_configure` takes the drive, its drive object handle, `driveDataSet`, an optional
 `motorType` and entries with their expected current values. On an owned scratch CPU 1511-1 PN V4.1 with a G220:
@@ -32,3 +33,22 @@ DSub/HTLTTL, SSI/SSIProtocoll) with "Please use PlugNew to create the motor firs
 failed apply was restored from its checkpoint and encoder 0 stayed without a configuration. On the G220 the motor and
 encoder are plugged hardware items, so encoder projection is a V21 boundary there, and the candidate kind was removed
 instead of shipped unverified. The runner and kind are in the evidence's source commit.
+
+## Re-run of 18 December 2026
+
+The G120C finding above was incomplete: its drive had no motor type. On Siemens' question whether a motor type was
+configured, [`G120cMotorProbe`](../../scripts/native/G120cMotorProbe/Program.cs) repeated the calls directly through
+Openness. It started its own TIA V21 without UI and created an owned scratch project with one SINAMICS G120C PN
+(`OrderNumber:6SL3210-1KE21-3AF1/4.7.14`). It printed the full exception messages, which the November probe had not
+recorded:
+
+| Step | Motor data set 0 | Data set 1 | Encoder 0 |
+| --- | --- | --- | --- |
+| Freshly added drive | "No motor type is defined. Please set an appropriate motor type first." | "Invalid Dataset number! Please use an existing Dataset." | "The selected device does not support the encoder projection." |
+| `SetMotorType(MotorType.InductionMotor, 0)` returned | p304=400, p305=0, p307=0, p310=50, p311=0, p335=0; no optional entries | as above | as above |
+| `ProjectMotorConfiguration` with p305=2.6, p307=1.1, p311=1440 | read back: p304=400, p305=2.6, p307=1.1, p310=50, p311=1440, p335=0 | as above | as above |
+
+All three failures were `EngineeringTargetInvocationException`. On a G120C PN the motor projection works once a
+motor type is set; the drive has only data set 0 and declines encoder projection by an explicit message. Openness gap
+G-007 was withdrawn on this basis. `drive_motor_configure` itself was not run on the G120C. `drive_observe` now
+reports Startdrive's message next to the exception type of a refused data set or encoder number.
