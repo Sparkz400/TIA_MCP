@@ -5667,7 +5667,7 @@
       ],
       "limitations": [
         "One G220 (V6.7), motor data set 0, nameplate entries only; SetMotorType is refused on this drive, whose motor is a plugged item, so the motor type is not exercised.",
-        "Encoder projection, motor identification, online access and download are not part of this kind; a G120C exposes no readable HardwareProjection."
+        "Encoder projection, motor identification, online access and download are not part of this kind; a fresh G120C PN reads no motor data set until a motor type is set, and the kind is not qualified on a G120C (direct Openness re-run of 18 December 2026)."
       ]
     },
     {
@@ -5684,7 +5684,7 @@
       ],
       "limitations": [
         "A boundary record: no encoder was projected. On the G220 the encoder, like the motor, is a plugged hardware item; HardwareProjection set methods are refused.",
-        "Encoder numbers 1..3 and drive families other than the G220 (G120C answers no HardwareProjection read at all) were not tried with SetEncoder."
+        "Encoder numbers 1..3 and drive families other than the G220 were not tried with SetEncoder; a G120C PN answers that it does not support the encoder projection (18 December 2026)."
       ]
     },
     {
@@ -29440,7 +29440,7 @@
           "Natively qualified on one SINAMICS G220 (V6.7) in an owned scratch CPU 1511-1 PN V4.1 (local.drives.motor-configure.20261108): a six-entry induction motor nameplate on motor data set 0, applied with checkpoint, device compile and save, read back and restored from its checkpoint; stale, unknown, mistyped, code-number-type and wrong-handle requests refused. The G220 refuses SetMotorType at apply (its motor is a plugged hardware item: 'use PlugNew to create the motor first'), so motorType is not exercised; omit it on such a drive.",
           "One exact hardwarePath and drive object handle as drive_observe reports it; driveDataSet 0..31; optional motorType InductionMotor or SynchronousMotor (no Siemens code-number motors); 1..64 entries by exact name (such as p304, p305), each with its expected current value as text exactly as drive_observe motorConfigurations reports it.",
           "Apply sets the motor type, then the entries of GetCurrentMotorConfiguration, then ProjectMotorConfiguration, and reads every listed entry back; the drive object and the data set's motor entries are part of the change fingerprint. Startdrive recalculates dependent parameters; readback covers only the listed entries.",
-          "A drive whose HardwareProjection cannot be read refuses with UnsupportedCapability: natively a SINAMICS G120C PN answers every motor read with EngineeringTargetInvocationException, a G220 answers (8 November 2026). Encoder projection, motor identification, online access, download and RAM-to-ROM are not part of this kind.",
+          "A drive whose HardwareProjection cannot be read refuses with UnsupportedCapability: a drive without a motor type answers 'No motor type is defined', as a freshly added SINAMICS G120C PN does until SetMotorType (18 December 2026); a G220 answers (8 November 2026). Encoder projection, motor identification, online access, download and RAM-to-ROM are not part of this kind.",
           "compile=true compiles every project device that has a compiler service; the drive itself is listed under notCompiled.",
           "Entry values are text as drive_observe reports them; a value of another JSON type than the entry's native type refuses at prepare. Every entry passes drive_parameter_set's SafetyBoundary rule.",
           "Encoder projection is a V21 boundary on the G220: HardwareProjection.SetEncoder was refused for HTL, terminal, D-Sub and SSI encoders ('use PlugNew'), as SetMotorType is, because the G220's motor and encoder are plugged hardware items (local.drives.encoder-boundary.20261108). No encoder change kind is offered."

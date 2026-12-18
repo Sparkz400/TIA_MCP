@@ -45,6 +45,18 @@ No memory card was written. The owned instance was released (unregistered) and i
 therefore compiles, but it cannot be loaded into PLCSIM through the memory-card route. F-CPU RUN, F-logic behavior, F-I/O
 injection and passivation were not reached.
 
+## Re-run of 18 December 2026
+
+The boundary above was our callback, not V21. On Siemens' advice the run was repeated with an experimental worker build
+(owned scratch and owned PLCSIM instance only, not merged) whose offline callback answered
+`Siemens.Engineering.Safety.Download.Configurations.SafetyProgram` with `ConsistentDownload`. V21 offered, in order,
+`ConsistentBlocksDownload`, `TargetForSoftware`, `SafetyProgram` ("Load safety program to device"),
+`PlcMasterSecretPassword` and `AlarmTextLibrariesDownload`. The download returned Success with 0 errors and 0 warnings, the
+card was written, and the CPU1511F instance reached RUN. The run downloaded the generated safety program without the F-logic
+import. The F-DI stayed passivated (`QBAD` and `ACK_NEC` TRUE), so F-I/O behavior is still not qualified. The statement
+below that TIA requested no download configuration callback is therefore doubtful: the worker's refusal of `SafetyProgram`
+is the likelier cause of the November error. The product worker still refuses `SafetyProgram` (project policy).
+
 ## Online route
 
 The controller ruled one bounded probe of the online PLCSIM route before closing the row. Run sl7 repeated the fixture, and

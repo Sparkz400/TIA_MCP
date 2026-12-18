@@ -307,8 +307,8 @@
     },
     {
       "path": "contracts/feature-catalog.v1.json",
-      "sha256": "1a5bf24f8c05681dda5f10354bea8b4259b88da305a03e57371b355ea2b84b99",
-      "bytes": 2170778
+      "sha256": "e25530d594df65bfea5fba090582511f7dc52ce315998406a02188ecca7953a1",
+      "bytes": 2170971
     },
     {
       "path": "contracts/fixture-manifest.schema.json",
@@ -3477,8 +3477,8 @@
     },
     {
       "path": "src/TiaMcp.Openness.V21/OpennessSession.Drives.cs",
-      "sha256": "5187340ff938f1ef061e2b7aa8ce832e388a9633bc5166cb01b13ef3d6d02c1e",
-      "bytes": 65037
+      "sha256": "55d33c3c9c95392a905177c80a49778af3698300e46b6edd630e1e5dba0c6023",
+      "bytes": 65193
     },
     {
       "path": "src/TiaMcp.Openness.V21/OpennessSession.Engineering.cs",
@@ -4182,8 +4182,8 @@
     },
     {
       "path": "src/TiaMcp.Openness.V21/SafetyReviewRules.cs",
-      "sha256": "2a0927bf9c9daacaf146beddf3ca1b1823f847c6e5b99e5c1162155aea86b0bd",
-      "bytes": 9512
+      "sha256": "99b0d4022e820ab441d87a2c795fde8d52b96173c6c89f4363f3acdd203dd503",
+      "bytes": 9610
     },
     {
       "path": "src/TiaMcp.Openness.V21/SafetyTagRenameRules.cs",
@@ -105577,8 +105577,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.Drives.cs",
               "name": "DriveParameterSet",
-              "line": 566,
-              "endLine": 617,
+              "line": 567,
+              "endLine": 618,
               "sha256": "136dd9ea2c095e420ce8aef7abff1a0c23bf5b8c23d55ced3b193835ea9cbb7f"
             }
           ]
@@ -105611,8 +105611,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.Drives.cs",
               "name": "DriveParameterSet",
-              "line": 566,
-              "endLine": 617,
+              "line": 567,
+              "endLine": 618,
               "sha256": "136dd9ea2c095e420ce8aef7abff1a0c23bf5b8c23d55ced3b193835ea9cbb7f"
             }
           ]
@@ -105772,8 +105772,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.Drives.cs",
               "name": "DriveTelegramSet",
-              "line": 642,
-              "endLine": 729,
+              "line": 643,
+              "endLine": 730,
               "sha256": "8e04d7412cfc682f25977c4faf6cc345ade2ef35822a735326e76fc28e1be9b6"
             }
           ]
@@ -105792,8 +105792,8 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.Drives.cs",
               "name": "DriveTelegramSet",
-              "line": 642,
-              "endLine": 729,
+              "line": 643,
+              "endLine": 730,
               "sha256": "8e04d7412cfc682f25977c4faf6cc345ade2ef35822a735326e76fc28e1be9b6"
             }
           ]
@@ -107948,15 +107948,15 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.Drives.cs",
               "name": "DriveParameterSet",
-              "line": 566,
-              "endLine": 617,
+              "line": 567,
+              "endLine": 618,
               "sha256": "136dd9ea2c095e420ce8aef7abff1a0c23bf5b8c23d55ced3b193835ea9cbb7f"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.Drives.cs",
               "name": "DriveTelegramSet",
-              "line": 642,
-              "endLine": 729,
+              "line": 643,
+              "endLine": 730,
               "sha256": "8e04d7412cfc682f25977c4faf6cc345ade2ef35822a735326e76fc28e1be9b6"
             },
             {
@@ -109781,15 +109781,15 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.Drives.cs",
               "name": "DriveParameterSet",
-              "line": 566,
-              "endLine": 617,
+              "line": 567,
+              "endLine": 618,
               "sha256": "136dd9ea2c095e420ce8aef7abff1a0c23bf5b8c23d55ced3b193835ea9cbb7f"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.Drives.cs",
               "name": "DriveTelegramSet",
-              "line": 642,
-              "endLine": 729,
+              "line": 643,
+              "endLine": 730,
               "sha256": "8e04d7412cfc682f25977c4faf6cc345ade2ef35822a735326e76fc28e1be9b6"
             },
             {
@@ -110407,15 +110407,15 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.Drives.cs",
               "name": "DriveParameterSet",
-              "line": 566,
-              "endLine": 617,
+              "line": 567,
+              "endLine": 618,
               "sha256": "136dd9ea2c095e420ce8aef7abff1a0c23bf5b8c23d55ced3b193835ea9cbb7f"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.Drives.cs",
               "name": "DriveTelegramSet",
-              "line": 642,
-              "endLine": 729,
+              "line": 643,
+              "endLine": 730,
               "sha256": "8e04d7412cfc682f25977c4faf6cc345ade2ef35822a735326e76fc28e1be9b6"
             },
             {
@@ -112240,15 +112240,15 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.Drives.cs",
               "name": "DriveParameterSet",
-              "line": 566,
-              "endLine": 617,
+              "line": 567,
+              "endLine": 618,
               "sha256": "136dd9ea2c095e420ce8aef7abff1a0c23bf5b8c23d55ced3b193835ea9cbb7f"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.Drives.cs",
               "name": "DriveTelegramSet",
-              "line": 642,
-              "endLine": 729,
+              "line": 643,
+              "endLine": 730,
               "sha256": "8e04d7412cfc682f25977c4faf6cc345ade2ef35822a735326e76fc28e1be9b6"
             },
             {
@@ -112897,15 +112897,15 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.Drives.cs",
               "name": "DriveParameterSet",
-              "line": 566,
-              "endLine": 617,
+              "line": 567,
+              "endLine": 618,
               "sha256": "136dd9ea2c095e420ce8aef7abff1a0c23bf5b8c23d55ced3b193835ea9cbb7f"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.Drives.cs",
               "name": "DriveTelegramSet",
-              "line": 642,
-              "endLine": 729,
+              "line": 643,
+              "endLine": 730,
               "sha256": "8e04d7412cfc682f25977c4faf6cc345ade2ef35822a735326e76fc28e1be9b6"
             },
             {
@@ -114730,15 +114730,15 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.Drives.cs",
               "name": "DriveParameterSet",
-              "line": 566,
-              "endLine": 617,
+              "line": 567,
+              "endLine": 618,
               "sha256": "136dd9ea2c095e420ce8aef7abff1a0c23bf5b8c23d55ced3b193835ea9cbb7f"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.Drives.cs",
               "name": "DriveTelegramSet",
-              "line": 642,
-              "endLine": 729,
+              "line": 643,
+              "endLine": 730,
               "sha256": "8e04d7412cfc682f25977c4faf6cc345ade2ef35822a735326e76fc28e1be9b6"
             },
             {
@@ -115356,15 +115356,15 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.Drives.cs",
               "name": "DriveParameterSet",
-              "line": 566,
-              "endLine": 617,
+              "line": 567,
+              "endLine": 618,
               "sha256": "136dd9ea2c095e420ce8aef7abff1a0c23bf5b8c23d55ced3b193835ea9cbb7f"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.Drives.cs",
               "name": "DriveTelegramSet",
-              "line": 642,
-              "endLine": 729,
+              "line": 643,
+              "endLine": 730,
               "sha256": "8e04d7412cfc682f25977c4faf6cc345ade2ef35822a735326e76fc28e1be9b6"
             },
             {
@@ -117189,15 +117189,15 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.Drives.cs",
               "name": "DriveParameterSet",
-              "line": 566,
-              "endLine": 617,
+              "line": 567,
+              "endLine": 618,
               "sha256": "136dd9ea2c095e420ce8aef7abff1a0c23bf5b8c23d55ced3b193835ea9cbb7f"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.Drives.cs",
               "name": "DriveTelegramSet",
-              "line": 642,
-              "endLine": 729,
+              "line": 643,
+              "endLine": 730,
               "sha256": "8e04d7412cfc682f25977c4faf6cc345ade2ef35822a735326e76fc28e1be9b6"
             },
             {
@@ -117815,15 +117815,15 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.Drives.cs",
               "name": "DriveParameterSet",
-              "line": 566,
-              "endLine": 617,
+              "line": 567,
+              "endLine": 618,
               "sha256": "136dd9ea2c095e420ce8aef7abff1a0c23bf5b8c23d55ced3b193835ea9cbb7f"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.Drives.cs",
               "name": "DriveTelegramSet",
-              "line": 642,
-              "endLine": 729,
+              "line": 643,
+              "endLine": 730,
               "sha256": "8e04d7412cfc682f25977c4faf6cc345ade2ef35822a735326e76fc28e1be9b6"
             },
             {
@@ -119648,15 +119648,15 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.Drives.cs",
               "name": "DriveParameterSet",
-              "line": 566,
-              "endLine": 617,
+              "line": 567,
+              "endLine": 618,
               "sha256": "136dd9ea2c095e420ce8aef7abff1a0c23bf5b8c23d55ced3b193835ea9cbb7f"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.Drives.cs",
               "name": "DriveTelegramSet",
-              "line": 642,
-              "endLine": 729,
+              "line": 643,
+              "endLine": 730,
               "sha256": "8e04d7412cfc682f25977c4faf6cc345ade2ef35822a735326e76fc28e1be9b6"
             },
             {
@@ -120274,15 +120274,15 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.Drives.cs",
               "name": "DriveParameterSet",
-              "line": 566,
-              "endLine": 617,
+              "line": 567,
+              "endLine": 618,
               "sha256": "136dd9ea2c095e420ce8aef7abff1a0c23bf5b8c23d55ced3b193835ea9cbb7f"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.Drives.cs",
               "name": "DriveTelegramSet",
-              "line": 642,
-              "endLine": 729,
+              "line": 643,
+              "endLine": 730,
               "sha256": "8e04d7412cfc682f25977c4faf6cc345ade2ef35822a735326e76fc28e1be9b6"
             },
             {
@@ -122107,15 +122107,15 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.Drives.cs",
               "name": "DriveParameterSet",
-              "line": 566,
-              "endLine": 617,
+              "line": 567,
+              "endLine": 618,
               "sha256": "136dd9ea2c095e420ce8aef7abff1a0c23bf5b8c23d55ced3b193835ea9cbb7f"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.Drives.cs",
               "name": "DriveTelegramSet",
-              "line": 642,
-              "endLine": 729,
+              "line": 643,
+              "endLine": 730,
               "sha256": "8e04d7412cfc682f25977c4faf6cc345ade2ef35822a735326e76fc28e1be9b6"
             },
             {
@@ -122733,15 +122733,15 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.Drives.cs",
               "name": "DriveParameterSet",
-              "line": 566,
-              "endLine": 617,
+              "line": 567,
+              "endLine": 618,
               "sha256": "136dd9ea2c095e420ce8aef7abff1a0c23bf5b8c23d55ced3b193835ea9cbb7f"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.Drives.cs",
               "name": "DriveTelegramSet",
-              "line": 642,
-              "endLine": 729,
+              "line": 643,
+              "endLine": 730,
               "sha256": "8e04d7412cfc682f25977c4faf6cc345ade2ef35822a735326e76fc28e1be9b6"
             },
             {
@@ -124566,15 +124566,15 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.Drives.cs",
               "name": "DriveParameterSet",
-              "line": 566,
-              "endLine": 617,
+              "line": 567,
+              "endLine": 618,
               "sha256": "136dd9ea2c095e420ce8aef7abff1a0c23bf5b8c23d55ced3b193835ea9cbb7f"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.Drives.cs",
               "name": "DriveTelegramSet",
-              "line": 642,
-              "endLine": 729,
+              "line": 643,
+              "endLine": 730,
               "sha256": "8e04d7412cfc682f25977c4faf6cc345ade2ef35822a735326e76fc28e1be9b6"
             },
             {
@@ -125192,15 +125192,15 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.Drives.cs",
               "name": "DriveParameterSet",
-              "line": 566,
-              "endLine": 617,
+              "line": 567,
+              "endLine": 618,
               "sha256": "136dd9ea2c095e420ce8aef7abff1a0c23bf5b8c23d55ced3b193835ea9cbb7f"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.Drives.cs",
               "name": "DriveTelegramSet",
-              "line": 642,
-              "endLine": 729,
+              "line": 643,
+              "endLine": 730,
               "sha256": "8e04d7412cfc682f25977c4faf6cc345ade2ef35822a735326e76fc28e1be9b6"
             },
             {
@@ -127025,15 +127025,15 @@
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.Drives.cs",
               "name": "DriveParameterSet",
-              "line": 566,
-              "endLine": 617,
+              "line": 567,
+              "endLine": 618,
               "sha256": "136dd9ea2c095e420ce8aef7abff1a0c23bf5b8c23d55ced3b193835ea9cbb7f"
             },
             {
               "path": "src/TiaMcp.Openness.V21/OpennessSession.Drives.cs",
               "name": "DriveTelegramSet",
-              "line": 642,
-              "endLine": 729,
+              "line": 643,
+              "endLine": 730,
               "sha256": "8e04d7412cfc682f25977c4faf6cc345ade2ef35822a735326e76fc28e1be9b6"
             },
             {
