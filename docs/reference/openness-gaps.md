@@ -216,7 +216,15 @@ records; they were not re-run on those days.
 
 ### G-007: Project motor and encoder data on a SINAMICS G120C
 
-- **Status:** acknowledged (2026-12-09): awaiting Siemens' check
+- **Status:** withdrawn (2026-12-18): not a gap. Siemens (2026-12-18) asked whether a motor type was
+  configured offline. It was not: on a freshly added G120C PN the full exception message reads "No motor type is
+  defined. Please set an appropriate motor type first." After `HardwareProjection.SetMotorType(MotorType.InductionMotor, 0)`,
+  `GetCurrentMotorConfiguration(0)` reads p304, p305, p307, p310, p311 and p335, and `ProjectMotorConfiguration`
+  writes them back readably. Data set 1 answers "Invalid Dataset number! Please use an existing Dataset.", and
+  `GetCurrentEncoderConfiguration` answers "The selected device does not support the encoder projection.": both are
+  explicit answers, not gaps ([re-run](../verification/drive-motor-configure-20261108.md#re-run-of-18-december-2026)).
+- **Siemens reply (2026-12-18):** The projection may be reserved for the next-generation drives (S210, G220); Siemens
+  asked whether a motor type is configured in the offline project, and for the full exception message and code.
 - **Siemens reply (2026-12-09):** Needs a closer look; Siemens asks whether the calls are made at the right place. Our answer of 2026-12-09 gave the call path (offline, read-only `HardwareProjection.GetCurrentMotorConfiguration` and `GetCurrentEncoderConfiguration` on the drive object; the same calls read motor data sets 0 and 1 on a G220) and asked for a support statement if the G120C is not supported.
 - **Area:** Drives
 - **Found:** 2026-11-08, TIA Portal V21, `Siemens.Engineering.Startdrive` (`Siemens.Engineering.MC.Drives.DFI.HardwareProjection`)
@@ -236,7 +244,7 @@ records; they were not re-run on those days.
 - **Benefit if added:** The same offline motor configuration for the common compact
   G120 family as for a G220.
 - **Workaround:** Enter the motor data in the editor.
-- **Note:** The cause is not established. The projection may not support a G120C by
+- **Note:** (Superseded by the 2026-12-18 status above.) The cause is not established. The projection may not support a G120C by
   design, or the call may be a defect. The request is for a support statement per
   family, or a typed "not supported" answer instead of a generic engineering exception.
   On a G220 `SetMotorType` and `SetEncoder` answer "use PlugNew to create the motor
@@ -244,7 +252,11 @@ records; they were not re-run on those days.
 
 ### G-008: Load a safety program into PLCSIM Advanced through the generated memory card
 
-- **Status:** acknowledged (2026-12-09): route questioned
+- **Status:** withdrawn (2026-12-18): not a gap. Siemens (2026-12-18) pointed to the `SafetyProgram`
+  download configuration with `ConsistentDownload`. Our callback refused that configuration, and the refusal
+  surfaced as "Load safety program to device". With `ConsistentDownload` answered, the same route wrote the card
+  for the CPU 1511F-1 PN (Success, 0 errors) and the PLCSIM Advanced V8 instance went to RUN
+  ([re-run](../verification/safety-logic-plcsim-20261101.md#re-run-of-18-december-2026)).
 - **Siemens reply (2026-12-09):** A direct download through Openness is deliberately blocked for safety. For PLCSIM Advanced, Siemens points to a download to the card reader (file system) through Openness and copying its content into the instance. That is the route recorded under Evidence, and it fails with the safety download error; our answer of 2026-12-09 reported that and asked whether there is another route for F-CPUs, or for a separate request.
 - **Area:** Safety
 - **Found:** 2026-11-01, TIA Portal V21, `Siemens.Engineering` (`Siemens.Engineering.Download.DownloadProvider`), PLCSIM Advanced V8

@@ -23,8 +23,11 @@ Openness setter; it follows the telegram number.
 `drive_observe` `motorDataSets` reports them. Apply sets the motor type, then the entries, then
 `ProjectMotorConfiguration`, and reads every entry back. It passed natively on a G220 with a six-entry nameplate
 ([record](../verification/drive-motor-configure-20261108.md)). The G220 refuses `SetMotorType` because its motor is a
-plugged hardware item, so omit `motorType` there; a G120C exposes no readable `HardwareProjection` and refuses with
-`UnsupportedCapability`. `drive_parameter_connect` writes BICO interconnections, constants and disconnections on
+plugged hardware item, so omit `motorType` there. A freshly added G120C has no motor type, so its motor data set reads
+nothing until `motorType` is set ("No motor type is defined"); natively `SetMotorType` and `ProjectMotorConfiguration`
+work on a G120C PN, which has only data set 0 and no encoder projection
+([re-run](../verification/drive-motor-configure-20261108.md#re-run-of-18-december-2026)). The change kind itself is
+not yet qualified on a G120C. `drive_parameter_connect` writes BICO interconnections, constants and disconnections on
 offline drive objects of one device ([below](#connect-bico-interconnections-drive_parameter_connect)); it passed
 natively on two G120C PN and a G220. There is no encoder change kind: the G220 refuses `SetEncoder` the same way
 ([encoder projection](../verification/drive-motor-configure-20261108.md#encoder-projection)). The
@@ -161,7 +164,8 @@ With an exact `hardwarePath`, every drive object of that item's container is rep
 
 Motor and encoder configuration entries (`HardwareProjection.GetCurrentMotorConfiguration`
 / `GetCurrentEncoderConfiguration`) are read only for the dataset and encoder
-numbers you list, because Siemens does not document their index ranges.
+numbers you list, because Siemens does not document their index ranges. A number Startdrive refuses reports
+`status: readError` with the exception type in `error` and Startdrive's text in `message`.
 
 To compare two states, put one snapshot in `before` and another in `after` of a
 `drive-profile-review-request.v2` with the same `hardwarePath`, upload it and call
