@@ -118,8 +118,9 @@ namespace TiaMcp.Openness.V21
                 {
                     text.AppendLine("  Network " + (Value(change["numberAfter"]) is var after && after != "-" ? after : Value(change["numberBefore"])) + " " + change.Value<string>("status")
                         + (string.IsNullOrWhiteSpace(change.Value<string>("title")) ? "" : ": " + change.Value<string>("title")));
-                    if (change["textBefore"]?.Type == JTokenType.String) foreach (var line in change.Value<string>("textBefore").Split('\n')) text.AppendLine("    - " + line.TrimEnd('\r'));
-                    if (change["textAfter"]?.Type == JTokenType.String) foreach (var line in change.Value<string>("textAfter").Split('\n')) text.AppendLine("    + " + line.TrimEnd('\r'));
+                    // An added or removed network has no text on one side: in memory a JValue of type String holding null, not JTokenType.Null.
+                    if (change.Value<string>("textBefore") is string removed) foreach (var line in removed.Split('\n')) text.AppendLine("    - " + line.TrimEnd('\r'));
+                    if (change.Value<string>("textAfter") is string added) foreach (var line in added.Split('\n')) text.AppendLine("    + " + line.TrimEnd('\r'));
                 }
                 if (block["unchangedNetworks"] != null) text.AppendLine("  Unchanged networks: " + block.Value<int>("unchangedNetworks"));
                 text.AppendLine();
