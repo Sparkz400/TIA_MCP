@@ -1271,9 +1271,12 @@ whether an entry narrows, resolves or is withdrawn:
   `CompilerResultMessage.Description` is English; if so, `UnresolvedSymbolRules` works on every UI language.
 - [ ] **G-015 safety-only compile:** check on an owned F-CPU scratch whether the editor offers a compile of the safety
   program without the standard program (for example in the Safety Administration editor); if not, withdraw G-015.
-- [ ] **Open questions with Siemens:** G-007 (G120C PN motor/encoder read: call path sent, support statement asked)
-  and G-008 (safety program to the PLCSIM card reader: another route for F-CPUs or a separate request asked). Record the
-  answers in the register; send a code sample if Siemens asks for one.
+- [ ] **Open questions with Siemens:** G-007 (G120C PN motor/encoder read: call path sent, support statement asked).
+  Record the answers in the register; send a code sample if Siemens asks for one. G-008 was withdrawn on
+  18 December: answering `SafetyProgram` with `ConsistentDownload` loads an F-CPU into PLCSIM.
+- [ ] **Safety program into PLCSIM:** decide whether `simulation_download` may answer `SafetyProgram` with
+  `ConsistentDownload` for owned PLCSIM instances only (it refuses today); this would reopen `safety.logic_changes`
+  ([re-run](verification/safety-logic-plcsim-20261101.md#re-run-of-18-december-2026)).
 
 ## Openness loading model (9 December, #374)
 

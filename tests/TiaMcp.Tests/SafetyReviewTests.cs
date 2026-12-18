@@ -134,6 +134,11 @@ internal static class SafetyReviewTests
         Check.Equal(true, text.Contains("F-block F_Guard (changed, F_FBD)", StringComparison.Ordinal));
         Check.Equal(true, text.Contains("    - ESTOP1 #EStop1_Inst(E_STOP := \"A\"", StringComparison.Ordinal) && text.Contains("    + ESTOP1 #EStop1_Inst(E_STOP := \"B\"", StringComparison.Ordinal));
         Check.Equal(true, text.Contains("ACCEPTANCE REQUIRED:", StringComparison.Ordinal));
+        // An added network has no before text; the in-memory review (not re-parsed JSON) must still render (NullReferenceException, 18 Dec 2026).
+        var grown = new JArray(new JObject { ["name"] = "F_Guard", ["action"] = "changed", ["programmingLanguage"] = "F_FBD" });
+        foreach (var field in SafetyReviewRules.BlockChanges(XDocument.Parse(FBlock(Network("3", "A"))), XDocument.Parse(FBlock(Network("3", "A") + Network("4", "B")))).Properties()) ((JObject)grown[0]).Add(field.Name, field.Value);
+        string grownText = SafetyReviewRules.Text(SafetyReviewRules.Review("c4", "safety_import_xml", "/p", grown, Safety(1, 2), Safety(5, 6), "2026-12-01T00:00:00Z"));
+        Check.Equal(true, grownText.Contains("  Network 2 added", StringComparison.Ordinal) && grownText.Contains("    + ESTOP1 #EStop1_Inst(E_STOP := \"B\"", StringComparison.Ordinal));
         // A non-block safety change (an F-module address, a tag address, the F-I/O status block) prints its details.
         var detailed = SafetyReviewRules.Review("c3", "hardware_address_set", "/p", new JArray(), Safety(1, 2), Safety(1, 7), "2026-12-01T00:00:00Z");
         detailed["details"] = new JArray(new JObject { ["role"] = "safety-address-change", ["kind"] = "fModule", ["after"] = 2049 });

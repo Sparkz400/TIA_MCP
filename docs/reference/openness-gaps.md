@@ -244,7 +244,11 @@ records; they were not re-run on those days.
 
 ### G-008: Load a safety program into PLCSIM Advanced through the generated memory card
 
-- **Status:** acknowledged (2026-12-09): route questioned
+- **Status:** withdrawn (2026-12-18): not a gap. Siemens (2026-12-18) pointed to the `SafetyProgram`
+  download configuration with `ConsistentDownload`. Our callback refused that configuration, and the refusal
+  surfaced as "Load safety program to device". With `ConsistentDownload` answered, the same route wrote the card
+  for the CPU 1511F-1 PN (Success, 0 errors) and the PLCSIM Advanced V8 instance went to RUN
+  ([re-run](../verification/safety-logic-plcsim-20261101.md#re-run-of-18-december-2026)).
 - **Siemens reply (2026-12-09):** A direct download through Openness is deliberately blocked for safety. For PLCSIM Advanced, Siemens points to a download to the card reader (file system) through Openness and copying its content into the instance. That is the route recorded under Evidence, and it fails with the safety download error; our answer of 2026-12-09 reported that and asked whether there is another route for F-CPUs, or for a separate request.
 - **Area:** Safety
 - **Found:** 2026-11-01, TIA Portal V21, `Siemens.Engineering` (`Siemens.Engineering.Download.DownloadProvider`), PLCSIM Advanced V8
