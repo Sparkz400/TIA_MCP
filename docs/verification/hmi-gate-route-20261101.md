@@ -1,6 +1,6 @@
 # HMI writes past the preservation gate — 1 November 2026
 
-**Status:** passed. Build gh4 (`10763a35`), run on a qualification Host
+**Status:** passed. Build gh4 (`35baaabf`), run on a qualification Host
 (`--hmi-change-qualification <profile>`) in owned copies its own worker retrieved. The curation commit then
 admitted the three profiles in production (`HmiEngineeringRules` admission table).
 
@@ -31,7 +31,7 @@ admitted the three profiles in production (`HmiEngineeringRules` admission table
    (`1dd273b4`).
 3. TIA's Unified export helper leaves `.ile/ItLikeEs.pid` and `.port` in the tag-table export folder while it
    runs; a capture that raced it moved an unchanged project's fingerprint, and apply refused `StaleRevision`
-   (run hr5). Captures skip exactly these two files (`10763a35`).
+   (run hr5). Captures skip exactly these two files (`35baaabf`).
 
 ## Limits
 

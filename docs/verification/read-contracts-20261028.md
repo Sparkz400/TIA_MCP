@@ -68,10 +68,10 @@ Three things are recorded as behavior, not defects:
 
 | Run | Build | Result |
 | --- | --- | --- |
-| `rp_f64525c5`, `rp_88298204` | `b12` (`26a09a7`) | Exploratory probes (scratchpad script) that recorded raw responses and found the defects. Not cited |
+| `rp_f64525c5`, `rp_88298204` | `b12` (`8f40b47`) | Exploratory probes (scratchpad script) that recorded raw responses and found the defects. Not cited |
 | `rc_4e464455` … `rc_6b90f6d6` | Live Debug build with the fixes | Runner development; each stopped at one wrong field or code guess. Not cited |
-| `rc_6a046127` | `b13` (`df30b58`) | Passed, 152/152 steps, all 34 features covered. Cited |
-| `ix_d78e2db2` (index) | `b14` (`ce021da`: tool-call recording) | Passed, 81 steps; owner and observer Hosts exited 0. Cited |
+| `rc_6a046127` | `b13` (`b0060f0`) | Passed, 152/152 steps, all 34 features covered. Cited |
+| `ix_d78e2db2` (index) | `b14` (`ec2b8a4`: tool-call recording) | Passed, 81 steps; owner and observer Hosts exited 0. Cited |
 
 `D:\wp\b13` and `D:\wp\b14` hold `git archive` sources with `source-manifest.json`, plus the Debug Host
 and worker built from them. Each worker was registered in the Openness AllowList by its own post-build

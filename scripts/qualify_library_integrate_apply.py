@@ -511,7 +511,7 @@ class IntegrateApplyRun(ComponentRun):
         return prepared, self.review_plan(prepared, payload, caller, caller_recipe["mode"] == "existing")
 
     def refused_apply(self, prepared, code=REFUSED):
-        """One change_apply that must be refused before admission (since dc805b70 the worker refuses while resolving the
+        """One change_apply that must be refused before admission (since c3aaa110 the worker refuses while resolving the
         shared-mutation scope, so the Host writes no admission record) and before any claim; the plan stays prepared."""
         admissions = admission_records(self.output)
         try:

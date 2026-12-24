@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "reviewedAtUtc": "2026-10-25T14:09:00.400705+00:00",
   "reviewer": "Codex; independent of the prior Claude vendor qualification",
-  "baseCommit": "a2b17ee175c8e44deea7235901cd9c0e7ad0d1c7",
+  "baseCommit": "13196921cc7fa36202058e6c1e5b1e74284d442f",
   "scope": "Retained library/source package integrity, license notices and documented prerequisites; no native execution or toolbox dependency qualification.",
   "receiptSha256": "8c90a90b1db7ba7286a3e4e07d160bec685728cc6c61b268c619a3e470c1a94f",
   "inspectionScriptSha256": "06ee3b27c3e4f24a83c9fe0ff41bd8c3288eff9e68bbc0d5e0862f7b1d5e9174",

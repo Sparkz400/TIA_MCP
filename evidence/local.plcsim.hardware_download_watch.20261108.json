@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-11-08T08:30:01+00:00",
   "source": {
-    "commit": "4f4f73383beca2a3b5590a8743b7392c3ba56d7e",
+    "commit": "89bc6416ffec26dc0a3a58381ac0d563b7b55fa7",
     "dirty": false
   },
   "environment": {
@@ -12,7 +12,7 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "scripts/qualify_plcsim_gaps.py --hardware-download on Debug builds of 4f4f7338 (artifacts/hw1, git archive) with one owned PLCSIM Advanced V8 CPU1511 instance on Softbus of a scratch CPU 1511-1 PN V4.1 and one owned TIA Portal V21 Update 3. simulation_download_online refused hardware: true without allowStop and with softwareScope changes (InvalidRequest). After hardware_cpu_memory_bytes enabled the system and clock memory bytes, a sim_observe watch started, and simulation_download_online with hardware: true (DownloadOptions.Hardware | Software, keepActualValues, allowStop) answered StopModules StopAll, ConsistentBlocksDownload, UserManagementDownload KeepOnlineUserManagementData, AlarmTextLibrariesDownload and StartModules StartModule; TIA reported Success with 0 errors, the hardware configuration loaded and the CPU in RUN before and after. The watch collected one hardwareConfiguration event (errorCode OK) beside an ipAddress, two softwareConfiguration and operating-state/LED events. Non-retained DB values restarted from their start values (Ob82 7 -> 0), as after any stop.",
+  "scope": "scripts/qualify_plcsim_gaps.py --hardware-download on Debug builds of 89bc6416 (artifacts/hw1, git archive) with one owned PLCSIM Advanced V8 CPU1511 instance on Softbus of a scratch CPU 1511-1 PN V4.1 and one owned TIA Portal V21 Update 3. simulation_download_online refused hardware: true without allowStop and with softwareScope changes (InvalidRequest). After hardware_cpu_memory_bytes enabled the system and clock memory bytes, a sim_observe watch started, and simulation_download_online with hardware: true (DownloadOptions.Hardware | Software, keepActualValues, allowStop) answered StopModules StopAll, ConsistentBlocksDownload, UserManagementDownload KeepOnlineUserManagementData, AlarmTextLibrariesDownload and StartModules StartModule; TIA reported Success with 0 errors, the hardware configuration loaded and the CPU in RUN before and after. The watch collected one hardwareConfiguration event (errorCode OK) beside an ipAddress, two softwareConfiguration and operating-state/LED events. Non-retained DB values restarted from their start values (Ob82 7 -> 0), as after any stop.",
   "limitations": [
     "One owned Softbus CPU 1511 instance; the hardware change is the CPU's system and clock memory bytes. Module changes, other CPUs and TCP/IP instances are not exercised.",
     "keepActualValues keeps no non-retained value across a hardware download: the CPU stops and restarts.",

@@ -45,11 +45,11 @@ the candidate's `DocumentInfo` equals the force export's byte for byte.
 | Run | Build | Runner | Result |
 | --- | --- | --- | --- |
 | `author1` | `b11` | `qualify_watch_authoring.py` | Failed: readback differs in `DocumentInfo` only; recovered and reconciled. Not cited |
-| `author2` | `b12pre` (`4cd016d`: fix, Update 2 pins) | `qualify_watch_authoring.py` | Passed; the capture for the re-pin. Not cited |
-| `author3` | `b12` (`26a09a7`) | `qualify_watch_authoring.py` | Passed; profile matched |
-| `exact1` | `b12` (`26a09a7`) | `qualify_watch_exact_profile.py` | Passed; profile matched |
+| `author2` | `b12pre` (`dd34096`: fix, Update 2 pins) | `qualify_watch_authoring.py` | Passed; the capture for the re-pin. Not cited |
+| `author3` | `b12` (`8f40b47`) | `qualify_watch_authoring.py` | Passed; profile matched |
+| `exact1` | `b12` (`8f40b47`) | `qualify_watch_exact_profile.py` | Passed; profile matched |
 
-Both `b12` runs are cited. `D:\wp\b12` holds `git archive` sources of `26a09a7` with a
+Both `b12` runs are cited. `D:\wp\b12` holds `git archive` sources of `8f40b47` with a
 `source-manifest.json`, the Debug Host and worker, and the worker registered by its own
 post-build step. The runners ran from the frozen `scripts/` copy.
 

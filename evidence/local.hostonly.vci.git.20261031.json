@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-10-31T15:48:41+00:00",
   "source": {
-    "commit": "133a513afb220d9d377dc14476642b0dc75d203e",
+    "commit": "93544dc8de81095d1949c4fd669501435afc7f43",
     "dirty": false
   },
   "environment": {
@@ -12,7 +12,7 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "scripts/test_vci_host_mcp.py on the frozen Debug Host of 133a513 (artifacts/vgd) with absent native workers (80 recorded checks), adding vci_push and vci_fetch against a run-owned local bare remote given as --git-remote: a first push creating the branch, a compare-and-swap refusal, a parentless fetch reproducing the exact bytes, an unchanged fetch refused, a compare-and-swap fast-forward push, and a fetch from a fetched parent after a Host restart, with every output validated against contracts/vci-workspace.v1.",
+  "scope": "scripts/test_vci_host_mcp.py on the frozen Debug Host of 93544dc (artifacts/vgd) with absent native workers (80 recorded checks), adding vci_push and vci_fetch against a run-owned local bare remote given as --git-remote: a first push creating the branch, a compare-and-swap refusal, a parentless fetch reproducing the exact bytes, an unchanged fetch refused, a compare-and-swap fast-forward push, and a fetch from a fetched parent after a Host restart, with every output validated against contracts/vci-workspace.v1.",
   "limitations": [
     "Host-only: native engineering and simulator workers are deliberately absent; no TIA Portal, Openness, PLCSIM or device is involved and none is qualified.",
     "Local bare remote only; network remotes, credentials and remote-side hooks beyond the refusal checks are not exercised.",

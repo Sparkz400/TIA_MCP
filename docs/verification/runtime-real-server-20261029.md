@@ -5,7 +5,7 @@ Tasks 4 and 5 of the [runtime real-server plan](../plans/runtime-real-server-pla
 servers of an owned PLCSIM Advanced V8 instance in TCP/IP mode, with recovery. Curated as
 `local.runtime.plcsim-tcpip.20261029`.
 
-**Result:** all five modes passed on one frozen build (`1181f33`), each with the independent
+**Result:** all five modes passed on one frozen build (`aa1b1d4`), each with the independent
 file-only oracle (`scripts/verify_runtime_plcsim_tcpip.py`) reporting no issues. The `normal`
 run answered all 34 runtime tools without error.
 
@@ -56,7 +56,7 @@ the runner opened, and the owned instance is stopped, powered off and released.
 - A UA subscription and a web capture in one Host collided on the shared vault lock and the
   second was reported as a missing credential (runs `rs_abde1bb3`, `rs_db5b4b21`). Vault users now
   take turns in arrival order for up to 5 seconds; past that the call reports
-  `UaCredentialStoreBusy` and the session stays connected (`1181f33`). Runs before `1181f33` are
+  `UaCredentialStoreBusy` and the session stays connected (`aa1b1d4`). Runs before `aa1b1d4` are
   not curated.
 
 ## Limits

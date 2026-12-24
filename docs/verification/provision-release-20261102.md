@@ -45,7 +45,7 @@ Native: see [native release](#native-release).
 
 ## Native release
 
-At b3787562 (frozen `artifacts/pc1`, Debug Host and V21 worker), one `reconcile_provision.py` run per admission, no
+At c70af1ca (frozen `artifacts/pc1`, Debug Host and V21 worker), one `reconcile_provision.py` run per admission, no
 PLCSIM instance and no simulator tool, every unresolved provisioning admission on this PC (`local.sim.reconcile.release.20261102`):
 
 | Admission | Left by | Failed at | Observer | Result |
@@ -63,7 +63,7 @@ worker and Portal of both lifetimes per admission exited with code 0 within its 
 termination), and the second fresh Portal opened each original project, so the reconciling session released its lock.
 
 With the [frozen corpus](runtime-frozen-20261024.md) (65 cases through the runner's explicit checkpoint/compile/save
-before provisioning, `7531ed1`), this closes the provisioning-reservation item on this PC.
+before provisioning, `a76d0d3`), this closes the provisioning-reservation item on this PC.
 
 ## Limits
 

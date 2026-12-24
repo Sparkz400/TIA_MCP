@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-11-01T20:13:51+00:00",
   "source": {
-    "commit": "0f4ef12549fbb82e934c801539fd76a817e61916",
+    "commit": "1f3e11e6136c57f974c666b3a18eb3a46ac68900",
     "dirty": false
   },
   "environment": {
@@ -12,7 +12,7 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "scripts/qualify_plcsim_signals.py on a frozen Debug build of 0f4ef125 (artifacts/an1, git archive), 85/85 steps, on one owned PLCSIM Advanced V8 CPU 1511 instance on Softbus of an owned scratch CPU 1511-1 PN V4.1 whose program copies IB20 to QB20 and IW22 + 1 to QW22. Symbolic output writes (1 November audit fix): sim_write of the output tag SigOutWord (%QW22), quoted and unquoted, and a sim_write_signals batch of SigMarker (%MW30), \"SigDb\".VInt and SigOutByte (%QB20) were refused with InvalidRequest naming the output symbol (details.symbol, area Output), and single sim_read calls before and after showed every value unchanged; a sim_test step writing SigOutByte was refused the same way and saved no report under simulation-tests; one sim_write of SigMarker, \"SigDb\".VInt and the input SigInByte (%IB20) then read back. The run also repeated the signals, areas, observation, foreign-instance and released-instance checks of local.plcsim_signals.20261030.",
+  "scope": "scripts/qualify_plcsim_signals.py on a frozen Debug build of 1f3e11e6 (artifacts/an1, git archive), 85/85 steps, on one owned PLCSIM Advanced V8 CPU 1511 instance on Softbus of an owned scratch CPU 1511-1 PN V4.1 whose program copies IB20 to QB20 and IW22 + 1 to QW22. Symbolic output writes (1 November audit fix): sim_write of the output tag SigOutWord (%QW22), quoted and unquoted, and a sim_write_signals batch of SigMarker (%MW30), \"SigDb\".VInt and SigOutByte (%QB20) were refused with InvalidRequest naming the output symbol (details.symbol, area Output), and single sim_read calls before and after showed every value unchanged; a sim_test step writing SigOutByte was refused the same way and saved no report under simulation-tests; one sim_write of SigMarker, \"SigDb\".VInt and the input SigInByte (%IB20) then read back. The run also repeated the signals, areas, observation, foreign-instance and released-instance checks of local.plcsim_signals.20261030.",
   "limitations": [
     "One owned PLCSIM Advanced V8 CPU 1511 instance on Softbus; output tags at %QB20 and %QW22 without a configured I/O module. Output elements or members of a structured output tag, and diagnostic_plcsim_write, which shares the check, are not exercised natively.",
     "The program writes both output tags every scan, so the unchanged reads after a refusal show the refusal and the scan agree; a write that slipped through would be overwritten at the next scan.",

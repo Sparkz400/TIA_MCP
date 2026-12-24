@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-11-07T10:52:28+00:00",
   "source": {
-    "commit": "d62587fa82b4c320cca639ef0120e7cfd55a3030",
+    "commit": "64b74a425abd76972467ba63377b60cee8d63d7d",
     "dirty": false
   },
   "environment": {
@@ -12,7 +12,7 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "scripts/qualify_progress_reporting.py on Debug builds of d62587fa, 9/9 steps. Host A in one owned TIA V21 Update 3 scratch (CPU 1511-1 PN): change_status of a prepared tag_create reported projectEditComplete=false with the prepared-only summary; its apply reported projectEditComplete=true with checkpointSaved, recoveryArchiveCreated, projectChanged, compiled and saved done, compilerSucceeded yes, and notCovered naming host_build_identity; two change_status progressOnly polls of the finished change returned the same phaseFingerprint, state applied and no current phase. Host B, configured with a copied engineering worker it never started: host_build_identity reported the worker hash at Host start equal to now and runningMatchesDisk=true; after one byte was appended to the copy it reported changedOnDisk=true, runningMatchesDisk=false and a note to restart the Host.",
+  "scope": "scripts/qualify_progress_reporting.py on Debug builds of 64b74a42, 9/9 steps. Host A in one owned TIA V21 Update 3 scratch (CPU 1511-1 PN): change_status of a prepared tag_create reported projectEditComplete=false with the prepared-only summary; its apply reported projectEditComplete=true with checkpointSaved, recoveryArchiveCreated, projectChanged, compiled and saved done, compilerSucceeded yes, and notCovered naming host_build_identity; two change_status progressOnly polls of the finished change returned the same phaseFingerprint, state applied and no current phase. Host B, configured with a copied engineering worker it never started: host_build_identity reported the worker hash at Host start equal to now and runningMatchesDisk=true; after one byte was appended to the copy it reported changedOnDisk=true, runningMatchesDisk=false and a note to restart the Host.",
   "limitations": [
     "Milestones are derived from the recorded state, stages and compile result of each change; a phase still running during a poll was not observed natively because the tag change finished too quickly.",
     "host_build_identity compares file hashes, not source revisions: builds do not embed a commit, so mapping a hash to a commit needs the build records."

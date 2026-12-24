@@ -2,7 +2,7 @@
 
 | Evidence | Runner | Result |
 | --- | --- | --- |
-| [`local.drives.import.20261209`](../../evidence/local.drives.import.20261209.json) | `qualify_drive_parameter_import.py` (54a03ba6) | passed, 37/37 steps |
+| [`local.drives.import.20261209`](../../evidence/local.drives.import.20261209.json) | `qualify_drive_parameter_import.py` (19e50ad0) | passed, 37/37 steps |
 
 **Not qualified: genuine exports.** As on [8 December](drive-parameter-import-20261208.md), every file read in this run
 was written by hand for this repository from the column rules in the

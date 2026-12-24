@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-11-02T01:27:09+00:00",
   "source": {
-    "commit": "bc162ad24797efa34d3c82f87202b2b018c7c160",
+    "commit": "20f2b46ef6ee5c85cceb295dd7578a5a613f9e64",
     "dirty": false
   },
   "environment": {
@@ -12,7 +12,7 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "scripts/qualify_hardware_changes.py --slice delete-rule on a frozen Debug build of bc162ad2 (artifacts/ap1, git archive), 14/14 steps, in one owned scratch CPU 1511-1 PN V4.1: a DI 16x24VDC HF (6ES7 521-1BH00-0AB0) plugged at slot 2 with checkpoint, compile and save; change_apply of hardware_delete of it with compile=false refused with InvalidRequest (requires compile=true, the 31 October delete and rename rule) before its checkpoint, change_status prepared with no stage or recovery archive and the complete hardware, inventory and program state unchanged; the same prepared change then applied with checkpoint, device compile and save and removed exactly the module, its built-in submodule, their inventory rows and its system constant.",
+  "scope": "scripts/qualify_hardware_changes.py --slice delete-rule on a frozen Debug build of 20f2b46e (artifacts/ap1, git archive), 14/14 steps, in one owned scratch CPU 1511-1 PN V4.1: a DI 16x24VDC HF (6ES7 521-1BH00-0AB0) plugged at slot 2 with checkpoint, compile and save; change_apply of hardware_delete of it with compile=false refused with InvalidRequest (requires compile=true, the 31 October delete and rename rule) before its checkpoint, change_status prepared with no stage or recovery archive and the complete hardware, inventory and program state unchanged; the same prepared change then applied with checkpoint, device compile and save and removed exactly the module, its built-in submodule, their inventory rows and its system constant.",
   "limitations": [
     "One module in the scratch CPU's rack; no reopen and no restore here (both are qualified by local.hardware_changes.20261028).",
     "Engineering only; nothing is downloaded and no physical topology is observed."

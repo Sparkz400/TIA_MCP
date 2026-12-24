@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-10-27T14:18:39+00:00",
   "source": {
-    "commit": "316ef5bb3c43301f0baf6785d2106b4d816b5676",
+    "commit": "72ab85f8885ed19c3f89982e9a528058ac60fd2e",
     "dirty": false
   },
   "environment": {
@@ -12,7 +12,7 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "scripts/qualify_library_import_scale.py at 316ef5b on worktree Release builds of 316ef5b (worker includes the per-request Openness proxy release 8f913f6, cherry-picked from 65fd13b). One owned TIA V21 scratch session authors and releases 100 flat library types (50 SCL FBs, 50 PLC data types) in 200 single changes, publishes them in one change to a new global library and archives it (805,217 bytes). That archive is wrapped in a generated 149,702,909-byte, 29-entry package with the shape of the retained DMC Open Library V17 review (nested 27-entry toolbox ZIP with 25 executables, documentation, a corrupt decoy .zal21); it is uploaded in 2,285 x 64 KiB chunks (42.1 s), staged (3.2 s; 155,736,855 expanded bytes, 57 files, 2 candidates) and a 1,082,356,395-byte package is refused at the 1 GiB input limit (PackageLimitExceeded, 1.4 s). In a fresh owned scratch project the decoy is refused, the real library opens with complete metadata (202 items), a 101-component selection is refused (PackageLimitExceeded), and all 100 components are prepared (8.5 s, 148,091-byte preview) and applied as one library_instantiate change (22.5 s, 359,341-byte checkpoint): 100 linkVerified rows, exactly 50 blocks and 50 types added, existing content preserved, compile 0 errors. A third session applies the same 100 components as separate single-component changes (829 s total; checkpoint 359 KB to 1.05 MB). The applied package stays retained (PackageInUse). 626/626 steps.",
+  "scope": "scripts/qualify_library_import_scale.py at 72ab85f on worktree Release builds of 72ab85f (worker includes the per-request Openness proxy release 8f913f6, cherry-picked from 65fd13b). One owned TIA V21 scratch session authors and releases 100 flat library types (50 SCL FBs, 50 PLC data types) in 200 single changes, publishes them in one change to a new global library and archives it (805,217 bytes). That archive is wrapped in a generated 149,702,909-byte, 29-entry package with the shape of the retained DMC Open Library V17 review (nested 27-entry toolbox ZIP with 25 executables, documentation, a corrupt decoy .zal21); it is uploaded in 2,285 x 64 KiB chunks (42.1 s), staged (3.2 s; 155,736,855 expanded bytes, 57 files, 2 candidates) and a 1,082,356,395-byte package is refused at the 1 GiB input limit (PackageLimitExceeded, 1.4 s). In a fresh owned scratch project the decoy is refused, the real library opens with complete metadata (202 items), a 101-component selection is refused (PackageLimitExceeded), and all 100 components are prepared (8.5 s, 148,091-byte preview) and applied as one library_instantiate change (22.5 s, 359,341-byte checkpoint): 100 linkVerified rows, exactly 50 blocks and 50 types added, existing content preserved, compile 0 errors. A third session applies the same 100 components as separate single-component changes (829 s total; checkpoint 359 KB to 1.05 MB). The applied package stays retained (PackageInUse). 626/626 steps.",
   "limitations": [
     "Owned scratch only; observed timings on PCNico, not cross-machine budgets.",
     "Real vendor bytes remain open: the vendor ZIPs are no longer on this PC; the package reproduces DMC V17's byte volume and shape around an owned archive.",

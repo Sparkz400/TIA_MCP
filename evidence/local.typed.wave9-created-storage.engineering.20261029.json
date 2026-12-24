@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-10-29T18:18:17+00:00",
   "source": {
-    "commit": "297c404512c57ce31bf3192e5e8ba3d3e6e68f7f",
+    "commit": "15e8229b7f845fedac4004220b885b5ec6dbb159",
     "dirty": false
   },
   "environment": {
@@ -12,7 +12,7 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "scripts/qualify_typed_graphical.py --engineering-only on build 297c404 (frozen at the short project path y), each case in a fresh owned TIA V21 scratch (CPU 1511-1 PN V4.1, standard route), one batch: 14 wave 9 created-storage cells pass the four engineering gates (engineering, preservation, persistence, recovery): typed-createmulti-{tonr,rtrig,ftrig}-{lad,fbd} (a new TONR_TIME, R_TRIG or F_TRIG multi-instance member), typed-transitive-createmulti-{tonr,rtrig,ftrig}-{lad,fbd} (the same with the caller embedded two parent levels deep, so the parent FBs and DBs follow the captured transitive rule with the recaptured IEC member shapes) and typed-createglobal-tonr-{lad,fbd} (a new IEC_TIMER global DB from the captured TONR storage document). Profiles: local.typed.wave9-capture.20261027; IEC dependent-instance effect: local.typed.iec-effect-standard-wave9.20261029.",
+  "scope": "scripts/qualify_typed_graphical.py --engineering-only on build 15e8229 (frozen at the short project path y), each case in a fresh owned TIA V21 scratch (CPU 1511-1 PN V4.1, standard route), one batch: 14 wave 9 created-storage cells pass the four engineering gates (engineering, preservation, persistence, recovery): typed-createmulti-{tonr,rtrig,ftrig}-{lad,fbd} (a new TONR_TIME, R_TRIG or F_TRIG multi-instance member), typed-transitive-createmulti-{tonr,rtrig,ftrig}-{lad,fbd} (the same with the caller embedded two parent levels deep, so the parent FBs and DBs follow the captured transitive rule with the recaptured IEC member shapes) and typed-createglobal-tonr-{lad,fbd} (a new IEC_TIMER global DB from the captured TONR storage document). Profiles: local.typed.wave9-capture.20261027; IEC dependent-instance effect: local.typed.iec-effect-standard-wave9.20261029.",
   "limitations": [
     "Engineering only: the runtime gate is not run. The non-transitive cells need PLCSIM runtime (qualify_typed_graphical.py --live --runtime).",
     "R_TRIG/F_TRIG global storage, existing or created, has no captured global storage document and stays refused (TIA deletes an unreferenced R_TRIG/F_TRIG instance DB at compile).",

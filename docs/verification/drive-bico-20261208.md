@@ -4,7 +4,7 @@
 | --- | --- | --- |
 | [`local.drives.bico.20261208`](../../evidence/local.drives.bico.20261208.json) | `qualify_drive_bico.py` | 50 steps passed |
 
-The run used Debug builds of commit `daf14ceb` on one owned scratch project. The scratch had two SINAMICS G120C PN
+The run used Debug builds of commit `e92c32f2` on one owned scratch project. The scratch had two SINAMICS G120C PN
 (`OrderNumber:6SL3210-1KE21-3AF1/4.7.14`, DriveA and DriveB) and one G220 (`OrderNumber:6SL41xx-0xxxx-xxFx/V6.6/G220`),
 all added through `hardware_add` and compiled. Each G120C exposes one drive object, addressed as `driveObjectIndex: 0`.
 The G220 exposes one drive object, `driveObjectNumber: 1`.
@@ -51,7 +51,7 @@ DriveA was unchanged after all of these:
 | `bc_3cfde4bc` | Qualifier | Failed. `p922` refused with `ReadOnlyParameter` instead of `SafetyBoundary`, because the G120C lists `p922` only in `ReadParameters`. Protected numbers are now checked in the payload, before resolution. |
 | `pm_6e07e4c4` | Probe | Every multi-axis catalog type found (G130, G150, S120 and S150 with CU320-2 PN, firmware V5.2/V5.2.3) lists one drive object when added. |
 | `bc_d2316652` | Qualifier, uncommitted build | Passed. The cross-device row went to apply, where Startdrive's setter refused it ("The BiCo parameter to be connected should be under the same device!"). The write was compensated (1 restored, 0 failed), so the worker now refuses it at prepare. The G220 lists `c1055`/`c2103`, not `p1055`/`p2103`, so the name grammar now accepts `c` targets. |
-| `bc_249e53f0` | Qualifier, commit `daf14ceb` | Passed. This is the curated run. |
+| `bc_249e53f0` | Qualifier, commit `e92c32f2` | Passed. This is the curated run. |
 
 ## Not covered
 

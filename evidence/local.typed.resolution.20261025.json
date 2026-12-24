@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-10-25T11:58:38+00:00",
   "source": {
-    "commit": "b83202792c33f7152525ad156794920cff471022",
+    "commit": "76a145d1ba0cd571a8b63cc4f21095ea85f1ca3e",
     "dirty": false
   },
   "environment": {

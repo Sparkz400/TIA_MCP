@@ -30,7 +30,7 @@ PARAMETERS = {"CycleMaximumCycleTime": [200], "CycleMinimumCycleTime": [5], "Cyc
               # TIA switches daylight saving off with a zone that has none (29 October 2026), so DST changes first.
               "TimeOfDayActivateDaylightSavingTime": [False], "TimeOfDayLocalTimeZone": [23, 21, 1]}
 # Applied one at a time after the reviewed set; V21 may reject them at compile (they need NTP servers or access-level passwords).
-# An access-level mode needs the full-access password credential since 30 October (1f11b012); the credential route qualifies it.
+# An access-level mode needs the full-access password credential since 30 October (b835f831); the credential route qualifies it.
 OBSERVED = {"TimeSynchronizationNtpV2": 1}
 TABLE, RENAMED, RESTORED_TABLE = "TiaMcpGapTable", "TiaMcpGapRenamed", "TiaMcpGapRestore"
 POLICY = {"dependencyPolicy": "rejectReferenced"}

@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-10-28T15:08:05+00:00",
   "source": {
-    "commit": "65a3606f6c8190f0ea5319c8ef4d018c32aa0406",
+    "commit": "8f5b9e2873b4f6690bab89091b46ef1258e13381",
     "dirty": false
   },
   "environment": {
@@ -12,7 +12,7 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "scripts/qualify_graph_changes.py on a frozen Debug build of c8de3eb (D:\\wp\\b39), 38/38 steps, in one owned scratch CPU 1511-1 PN V4.1 with the authored native GRAPH seed FB (one step, one transition) imported through block_import_xml: graph_export returns the exact block software_inspect lists, retains the bytes of its native export (equal SHA-256) and leaves the project unchanged, refusing SCL and missing blocks; graph_edit renames step 1, and its result equals the source with every occurrence of the step name replaced (the step and its G7_StepPlus interface member) and nothing else, refusing a name an interface member uses (GraphEditDuplicate); graph_import applies the edited document with checkpoint, PLC compile and save, asserted preview and change_status, changing exactly the GRAPH block, whose native export carries the new name; a fresh owned Portal reopen shows the identical state and a second export, edit and import restored from its checkpoint equals the reopened state. Typed refusals (UnsupportedLanguage, BlockNotFound, XmlScopeMismatch, InvalidRequest, PreviewMismatch, StaleRevision) change nothing.",
+  "scope": "scripts/qualify_graph_changes.py on a frozen Debug build of 2dda305 (D:\\wp\\b39), 38/38 steps, in one owned scratch CPU 1511-1 PN V4.1 with the authored native GRAPH seed FB (one step, one transition) imported through block_import_xml: graph_export returns the exact block software_inspect lists, retains the bytes of its native export (equal SHA-256) and leaves the project unchanged, refusing SCL and missing blocks; graph_edit renames step 1, and its result equals the source with every occurrence of the step name replaced (the step and its G7_StepPlus interface member) and nothing else, refusing a name an interface member uses (GraphEditDuplicate); graph_import applies the edited document with checkpoint, PLC compile and save, asserted preview and change_status, changing exactly the GRAPH block, whose native export carries the new name; a fresh owned Portal reopen shows the identical state and a second export, edit and import restored from its checkpoint equals the reopened state. Typed refusals (UnsupportedLanguage, BlockNotFound, XmlScopeMismatch, InvalidRequest, PreviewMismatch, StaleRevision) change nothing.",
   "limitations": [
     "One GRAPH FB with one step and one transition; branches, jumps, actions, interlocks and supervisions are not edited natively.",
     "graph_edit: renameStep only natively; the other typed operations are covered by the offline GRAPH tests.",

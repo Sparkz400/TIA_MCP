@@ -14,10 +14,10 @@ touched a user project or a PLC. The PLCSIM run used one owned PLCSIM Advanced V
 
 | Row | Runner | Build | Result | Evidence |
 | --- | --- | --- | --- | --- |
-| `change.plc_alarm_text_list_import` | [`qualify_alarm_imports.py`](../../scripts/qualify_alarm_imports.py) | `sr04` (`99a3709`) | Passed, 104/104 steps | `local.alarm_text_list.20261028` |
+| `change.plc_alarm_text_list_import` | [`qualify_alarm_imports.py`](../../scripts/qualify_alarm_imports.py) | `sr04` (`777f48a`) | Passed, 104/104 steps | `local.alarm_text_list.20261028` |
 | `engineering_operation_status` | [`qualify_operation_status.py`](../../scripts/qualify_operation_status.py) | `sr04` Host | Passed, 136 steps, 51 Host lifetimes | `local.operation_status.20261028` with `local.watch.native.20261028` |
-| `composite_engineering_capture` | [`qualify_composite_capture.py`](../../scripts/qualify_composite_capture.py) | `sr04` (`99a3709`) | Passed, 57/57 steps | `local.composite_capture.20261028` |
-| `simulation_provision_scratch_credential`, `diagnostic_plcsim_write`, `diagnostic_runtime_acquisition_compare`, `diagnostic_experiment_acquire_runtime`, `diagnostic_runtime_acquisition_export` | [`qualify_plcsim_diagnostics.py`](../../scripts/qualify_plcsim_diagnostics.py) | `sr07` (`13b5290`) | Passed, 49/49 steps | `local.plcsim_diagnostics.20261028` |
+| `composite_engineering_capture` | [`qualify_composite_capture.py`](../../scripts/qualify_composite_capture.py) | `sr04` (`777f48a`) | Passed, 57/57 steps | `local.composite_capture.20261028` |
+| `simulation_provision_scratch_credential`, `diagnostic_plcsim_write`, `diagnostic_runtime_acquisition_compare`, `diagnostic_experiment_acquire_runtime`, `diagnostic_runtime_acquisition_export` | [`qualify_plcsim_diagnostics.py`](../../scripts/qualify_plcsim_diagnostics.py) | `sr07` (`ad2c34e`) | Passed, 49/49 steps | `local.plcsim_diagnostics.20261028` |
 
 **Text-list import.** The alarm runner now covers all five D11 kinds. A fresh CPU has no user text list to
 export, so the runner authors the first workbook in the layout V21's importer reads. The layout comes from

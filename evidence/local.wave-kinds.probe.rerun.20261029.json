@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-10-29T08:39:58+00:00",
   "source": {
-    "commit": "9774d1a16d8f193ed670ca82774b1f6fc56a3d04",
+    "commit": "d7c3ab18a7008d2a5fee75a130e4bb7aa1be3199",
     "dirty": false
   },
   "environment": {
@@ -12,7 +12,7 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "Re-run of local.wave-kinds.probe.20261027, whose raw report was lost (evidence/raw-reports-lost.json), on build 9774d1a (frozen artifacts/fe in the project); the current probe also applies and reverts web activation. Original scope: Exploratory native probe on one owned scratch CPU 1511-1 PN (V21): certificate_create/assign (PlcCommunicationCertificate, there and back)/delete applied with exact readback; umac_role_set create/grant/assign/unassign/revoke applied; vci_workspace_create/delete applied; instance_lookup found the single-instance DB and both call-site sources; webserver_page_set refused WebServerNotActivated on a CPU with web serving off.",
+  "scope": "Re-run of local.wave-kinds.probe.20261027, whose raw report was lost (evidence/raw-reports-lost.json), on build d7c3ab1 (frozen artifacts/fe in the project); the current probe also applies and reverts web activation. Original scope: Exploratory native probe on one owned scratch CPU 1511-1 PN (V21): certificate_create/assign (PlcCommunicationCertificate, there and back)/delete applied with exact readback; umac_role_set create/grant/assign/unassign/revoke applied; vci_workspace_create/delete applied; instance_lookup found the single-instance DB and both call-site sources; webserver_page_set refused WebServerNotActivated on a CPU with web serving off.",
   "limitations": [
     "Exploratory probe of one scratch project and one CPU: not feature qualification, no reopen/recovery/interruption gates beyond each apply's own readback.",
     "Web page settings were only probed for their refusal; no change kind activates web serving.",

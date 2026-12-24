@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-10-29T23:37:01+00:00",
   "source": {
-    "commit": "b5fecd88c2b4a65d07e7a29508c871b3411f7bf1",
+    "commit": "9a61150f8f04e9b6da17bc498cf614be5487c025",
     "dirty": false
   },
   "environment": {
@@ -12,7 +12,7 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "scripts/qualify_block_protection.py on a frozen Debug build of b5fecd88 (artifacts/bp2, git archive), 38/38 steps, in an owned scratch CPU 1511-1 PN with an isolated named vault created through the Host credential CLI over stdin. Know-how: FC TiaMcp_IsEnabled protected and unprotected through the Host credential route with IsKnowHowProtected readback; a correctly bound wrong password fails in Unprotect (recovery_required, block still protected); the unprotect checkpoint restored holds the protected block, which the same credential reference unprotects again; the protect checkpoint restored holds the unprotected block. Write protection: FB TiaMcp_EnableGate define (does not enable), enable, change to a second credential, disable with the replaced password fails, disable with the new one passes, and the disable checkpoint restored holds enabled write protection. Refusals before admission and checkpoint, block unchanged and change still prepared: CredentialContextMismatch (with the expected binding), CredentialUnavailable, CredentialRetired, CredentialFormatInvalid, CredentialStoreBusy. TIA password policy refusal typed CredentialPolicyViolation after the checkpoint. All 6 generated passwords absent from every run file, tool response, report and Host log.",
+  "scope": "scripts/qualify_block_protection.py on a frozen Debug build of 9a61150f (artifacts/bp2, git archive), 38/38 steps, in an owned scratch CPU 1511-1 PN with an isolated named vault created through the Host credential CLI over stdin. Know-how: FC TiaMcp_IsEnabled protected and unprotected through the Host credential route with IsKnowHowProtected readback; a correctly bound wrong password fails in Unprotect (recovery_required, block still protected); the unprotect checkpoint restored holds the protected block, which the same credential reference unprotects again; the protect checkpoint restored holds the unprotected block. Write protection: FB TiaMcp_EnableGate define (does not enable), enable, change to a second credential, disable with the replaced password fails, disable with the new one passes, and the disable checkpoint restored holds enabled write protection. Refusals before admission and checkpoint, block unchanged and change still prepared: CredentialContextMismatch (with the expected binding), CredentialUnavailable, CredentialRetired, CredentialFormatInvalid, CredentialStoreBusy. TIA password policy refusal typed CredentialPolicyViolation after the checkpoint. All 6 generated passwords absent from every run file, tool response, report and Host log.",
   "limitations": [
     "One owned scratch CPU 1511-1 PN at PLC-root scope with one SCL FC and one SCL FB; software units, namespaces, LAD/FBD, OBs and safety blocks are not exercised.",
     "Generated ASCII passwords; non-ASCII passwords and the 120-character bound are not probed. TIA checks its password policy and a wrong password only in the native call, after the checkpoint; the wrong password is reported as EngineeringError.",

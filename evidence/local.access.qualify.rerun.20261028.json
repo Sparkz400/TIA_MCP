@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-10-28T21:46:47+00:00",
   "source": {
-    "commit": "2d5aa7c9c96bde995404f316fe449fe258dd18c5",
+    "commit": "5f82d5925bb21fdbb314bab4da136d9dbaeecfa4",
     "dirty": false
   },
   "environment": {
@@ -12,7 +12,7 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "Re-run of local.access.qualify.20261028, whose raw report was lost: scripts/qualify_access_changes.py on a frozen Debug build of 2d5aa7c (D:/wp/b65) in one owned scratch CPU 1511-1 PN (V21), 214/215 steps: webserver_page_set, certificate_create, certificate_assign, certificate_delete, certificate_import, umac_role_set, vci_workspace_create and vci_workspace_delete each applied with exact preview assertions, checkpoint, compile and save, change_status, and a complete before/after state (every block, type and tag-table export plus certificate_inspect, access_inspect, web_inspect and vci_workspace_inspect) that differs in exactly the intended keys, with recorded web activation side effects (TIA's web server certificate); typed refusals per kind changed nothing; a fresh owned Portal reopened the project with an identical state and every journal applied; one further change per kind was restored by change_restore to the exact pre-change state. Created WebServer certificates were re-issued by the compile with the requested common name and validity end kept.",
+  "scope": "Re-run of local.access.qualify.20261028, whose raw report was lost: scripts/qualify_access_changes.py on a frozen Debug build of 5f82d59 (D:/wp/b65) in one owned scratch CPU 1511-1 PN (V21), 214/215 steps: webserver_page_set, certificate_create, certificate_assign, certificate_delete, certificate_import, umac_role_set, vci_workspace_create and vci_workspace_delete each applied with exact preview assertions, checkpoint, compile and save, change_status, and a complete before/after state (every block, type and tag-table export plus certificate_inspect, access_inspect, web_inspect and vci_workspace_inspect) that differs in exactly the intended keys, with recorded web activation side effects (TIA's web server certificate); typed refusals per kind changed nothing; a fresh owned Portal reopened the project with an identical state and every journal applied; one further change per kind was restored by change_restore to the exact pre-change state. Created WebServer certificates were re-issued by the compile with the requested common name and validity end kept.",
   "limitations": [
     "One owned scratch CPU 1511-1 PN with its local certificate store; the global certificate store, other CPUs, HMI devices and UMC servers are not exercised.",
     "certificate_assign writes only PlcCommunicationCertificate on the store-owning CPU; WebserverCertificate, OPC UA attributes and null unassignment are not written. certificate_inspect renders certificate attributes display-only, so the assigned Id is read back through typed refusals (AssignmentDrift currentCertificateId, CertificateInUse references).",

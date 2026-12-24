@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-11-01T23:42:08+00:00",
   "source": {
-    "commit": "b3787562c6ef834a7237daa7f2e9a460be45d6be",
+    "commit": "c70af1ca824ad5fb072dc791f69ed48a6709964d",
     "dirty": false
   },
   "environment": {
@@ -12,7 +12,7 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "scripts/capture_typed_routes_owned.py at b3787562 (frozen artifacts/pc1) in a fresh SHA-bound retrieval of the de-DE CPU 1511-1 PN V4.1 reference archive, standard route: the component UDT TiaMcpComponentState and FB TiaMcpComponentGate, then FB Tgp_ComponentEffect with its instance DB Tgp_ComponentEffect_DB (RetainedMarker start value 42), then Tgp_ComponentEffect redeclared with the multi-instance Gate : TiaMcpComponentGate, the DB observed as a native dependent. Each source imported, compiled with 0 errors and saved; only the declared objects added or changed; a fresh-process reopen equalled the saved state. extract_typed_instance_effects.py --component found the DB gained exactly Gate (nesting the UDT static State with Active), everything else including the 42 start value unchanged, and wrote instance-effects-component.v1.json (qualificationOnly).",
+  "scope": "scripts/capture_typed_routes_owned.py at c70af1ca (frozen artifacts/pc1) in a fresh SHA-bound retrieval of the de-DE CPU 1511-1 PN V4.1 reference archive, standard route: the component UDT TiaMcpComponentState and FB TiaMcpComponentGate, then FB Tgp_ComponentEffect with its instance DB Tgp_ComponentEffect_DB (RetainedMarker start value 42), then Tgp_ComponentEffect redeclared with the multi-instance Gate : TiaMcpComponentGate, the DB observed as a native dependent. Each source imported, compiled with 0 errors and saved; only the declared objects added or changed; a fresh-process reopen equalled the saved state. extract_typed_instance_effects.py --component found the DB gained exactly Gate (nesting the UDT static State with Active), everything else including the 42 start value unchanged, and wrote instance-effects-component.v1.json (qualificationOnly).",
   "limitations": [
     "A native capture of TIA's own effect; it qualifies no builder. The pair is used by the typed route only for a caller FB's direct instance DB, standard route, CPU 1511-1 PN V4.1, de-DE.",
     "Embedding parents (the transitive effect of a structured member) were not captured."

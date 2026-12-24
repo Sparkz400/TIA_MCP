@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-11-10T16:26:26+00:00",
   "source": {
-    "commit": "01b8c0f36482cb78195553233d281907beef3a9f",
+    "commit": "74edcda6fb8eacfc7e3bf61222513b1a2c3d4ff9",
     "dirty": false
   },
   "environment": {
@@ -12,7 +12,7 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "Rerun of local.read_contracts.20261102 with three new features: scripts/qualify_read_contracts.py on a frozen Debug build of 01b8c0f3 (artifacts/nc3, git archive), 187/187 steps in owned scratch projects; identity, typed refusal and completeness per feature for 37 read features. New: block_export (FB/FC/OB and DB selections equal to software_inspect, each native XML with its indexed size and block name, text files, namePrefix, maxBlocks paging with nextOffset, ProjectNotFound), plc_io_map (ranges and tags equal to an oracle from hardware_inspect and software_inspect on two DI 16x24VDC HF, a range without tags, two tags without listed hardware, PlcNotFound, AmbiguousTarget and complete=false with two PLCs) and plc_tag_usage over the block_export index (readers and writers of each I/Q tag from two SCL functions, a one-block index, unusedOnly, PlcNotFound). isModified was equal before and after the I/O analysis reads. Two earlier attempts on this day stopped on runner defects and are kept beside the run (rc_b19aaea1: the shared harness read a journal the summary result no longer carries; rc_71068bac: the runner expected the absolute operand to stay absolute).",
+  "scope": "Rerun of local.read_contracts.20261102 with three new features: scripts/qualify_read_contracts.py on a frozen Debug build of 74edcda6 (artifacts/nc3, git archive), 187/187 steps in owned scratch projects; identity, typed refusal and completeness per feature for 37 read features. New: block_export (FB/FC/OB and DB selections equal to software_inspect, each native XML with its indexed size and block name, text files, namePrefix, maxBlocks paging with nextOffset, ProjectNotFound), plc_io_map (ranges and tags equal to an oracle from hardware_inspect and software_inspect on two DI 16x24VDC HF, a range without tags, two tags without listed hardware, PlcNotFound, AmbiguousTarget and complete=false with two PLCs) and plc_tag_usage over the block_export index (readers and writers of each I/Q tag from two SCL functions, a one-block index, unusedOnly, PlcNotFound). isModified was equal before and after the I/O analysis reads. Two earlier attempts on this day stopped on runner defects and are kept beside the run (rc_b19aaea1: the shared harness read a journal the summary result no longer carries; rc_71068bac: the runner expected the absolute operand to stay absolute).",
   "limitations": [
     "One owned scratch project: CPU 1511-1 PN V4.1 with one software unit, plus CPU 1518-4 PN/DP added by hardware_add, and one VCI workspace (outside the project) mapping the SCL blocks RcCaller and RcFb by export; no safety, technology objects, HMI, connections, PLC documents or know-how protection, so those content families are observed only as empty, complete results.",
     "Truncation is shown with maxItems/pageSize 1 (vci_workspace_inspect: 2) where the fixture has more rows; connection_inspect and plc_document_inventory have no rows to truncate here, and library_compare has a fixed 200-row bound that this fixture does not reach.",

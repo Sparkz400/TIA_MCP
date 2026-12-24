@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-10-29T08:39:10+00:00",
   "source": {
-    "commit": "490365c86207d17573ed0d1aa53c34eaf4fe0224",
+    "commit": "878bc6b787bb6a463023fa3e166097d0ec114ce7",
     "dirty": false
   },
   "environment": {
@@ -12,7 +12,7 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "Re-run of local.library_units.20261025, whose raw report was lost (evidence/raw-reports-lost.json), on build 490365c (frozen D:/wp/b70) with the same runner and the LibraryUnitSeeder fixture tool, which its build now registers on the Openness AllowList: a software unit TiaMcp_LibUnit with namespace preset TiaMcp_LibUnit is seeded into an owned scratch PLC; FB and UDT 1.0.0 instantiate into the unit (exactly once, unit scope; TIA does not apply the unit's namespace preset to the library instances); instantiating the FB in the PLC root as well is refused before any write because TIA allows one instance of a library type per device; a second UDT copy in the unit is refused; a PLC-wide update is refused (LibraryUpdateCleanupRisk) because the unit use has no OB-rooted reference, and no newer version is copied; a fresh reopen keeps the unit use. All retained observations validate.",
+  "scope": "Re-run of local.library_units.20261025, whose raw report was lost (evidence/raw-reports-lost.json), on build 878bc6b (frozen D:/wp/b70) with the same runner and the LibraryUnitSeeder fixture tool, which its build now registers on the Openness AllowList: a software unit TiaMcp_LibUnit with namespace preset TiaMcp_LibUnit is seeded into an owned scratch PLC; FB and UDT 1.0.0 instantiate into the unit (exactly once, unit scope; TIA does not apply the unit's namespace preset to the library instances); instantiating the FB in the PLC root as well is refused before any write because TIA allows one instance of a library type per device; a second UDT copy in the unit is refused; a PLC-wide update is refused (LibraryUpdateCleanupRisk) because the unit use has no OB-rooted reference, and no newer version is copied; a fresh reopen keeps the unit use. All retained observations validate.",
   "limitations": [
     "One software unit without unit relations; unit-to-root calls are not exercised, so unit uses are conservatively unreachable.",
     "The unit is created by a fixture tool, not by an MCP route."

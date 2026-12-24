@@ -6,7 +6,7 @@
 
 `drive_replace_from_reference` (#372) deletes 1..64 drives and recreates each from one temporary project-library
 master copy of a reference drive, then restores the target's identity and reads it back before the next target. Three
-runs on Debug builds of commit `9a65fa5e` (the runner as of commit `e1654ac6`), each in its own owned scratch CPU 1511-1
+runs on Debug builds of commit `9a65fa5e` (the runner as of commit `77d79ac4`), each in its own owned scratch CPU 1511-1
 PN V4.1. The CPU's PROFINET interface and SINAMICS G120C PN drives (`OrderNumber:6SL3210-1KE21-3AF1/4.7.14`, the newest
 catalog entry with a firmware suffix) joined the subnet `DriveNet` and the CPU's new IO system `DriveIoSystem`. The drives
 were `DrvT1`, `DrvT2` and the reference `DrvRef`, added in that order. Port cabling: CPU Port_1 to T1 Port_1, T1 Port_2 to

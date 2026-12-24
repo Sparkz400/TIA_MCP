@@ -14,8 +14,8 @@ reference and en-GB target). Nothing touched a user project, a PLC or PLCSIM.
 
 | Build | Commit | Use |
 | --- | --- | --- |
-| `D:\wp\tr07` | `bf12c29` | Debug Host and worker for every accepted run; `source-manifest.json` hash is the admission's `sourcePackageSha256` |
-| `D:\wp\tr07\deploy` | `bf12c29` | Byte-identical copy of the `tr07` Host and worker trees (equal tree hashes), with the admission registry installed |
+| `D:\wp\tr07` | `6f67179` | Debug Host and worker for every accepted run; `source-manifest.json` hash is the admission's `sourcePackageSha256` |
+| `D:\wp\tr07\deploy` | `6f67179` | Byte-identical copy of the `tr07` Host and worker trees (equal tree hashes), with the admission registry installed |
 | `D:\wp\tr08` | `f8c5788` | Scripts only: the default-mode runner with one idempotency key per interruption scenario, run against `tr07\deploy` |
 
 `tr01`–`tr06` are retained failed or superseded builds; their failures are the findings below.

@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-10-28T22:17:11+00:00",
   "source": {
-    "commit": "2d5aa7c9c96bde995404f316fe449fe258dd18c5",
+    "commit": "5f82d5925bb21fdbb314bab4da136d9dbaeecfa4",
     "dirty": false
   },
   "environment": {
@@ -12,7 +12,7 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "Re-run of local.library_formats.20261024 and local.library_formats.20261025, whose raw reports were lost: scripts/qualify_library_formats.py on a frozen Debug build of 2d5aa7c (D:/wp/b65), 17/17 steps; read-only .zal21 archive and read-only .al21 directory each open as writable owned working copies, accept a persisted folder change and leave the source bytes and read-only state unchanged; an exclusively locked source is refused without registration or change; newer .zal22 is refused for open (LibraryUpgradeRequired) and upgrade (LibraryVersionUnsupported); a corrupt .zal21 and a lone .al21 marker are refused; a mixed ZIP (archive, complete directory, lone marker, loose SCL, README) classifies four candidates correctly and both complete library candidates open natively. All 12 retained observations validate. local.library_formats.20261025 extended it, with full block/type/tag-table refusal checks: read-only archive and directory sources give writable owned working copies and stay unchanged; an exclusively locked source is refused for its lock (the shared admission scope hashes the source first, so the refusal surfaces as an IOException naming the locked file) without registration or change; newer .zal22 open and upgrade, corrupt .zal21 and lone .al21 marker are refused; a mixed package classifies four candidates and both complete libraries open natively.",
+  "scope": "Re-run of local.library_formats.20261024 and local.library_formats.20261025, whose raw reports were lost: scripts/qualify_library_formats.py on a frozen Debug build of 5f82d59 (D:/wp/b65), 17/17 steps; read-only .zal21 archive and read-only .al21 directory each open as writable owned working copies, accept a persisted folder change and leave the source bytes and read-only state unchanged; an exclusively locked source is refused without registration or change; newer .zal22 is refused for open (LibraryUpgradeRequired) and upgrade (LibraryVersionUnsupported); a corrupt .zal21 and a lone .al21 marker are refused; a mixed ZIP (archive, complete directory, lone marker, loose SCL, README) classifies four candidates correctly and both complete library candidates open natively. All 12 retained observations validate. local.library_formats.20261025 extended it, with full block/type/tag-table refusal checks: read-only archive and directory sources give writable owned working copies and stay unchanged; an exclusively locked source is refused for its lock (the shared admission scope hashes the source first, so the refusal surfaces as an IOException naming the locked file) without registration or change; newer .zal22 open and upgrade, corrupt .zal21 and lone .al21 marker are refused; a mixed package classifies four candidates and both complete libraries open natively.",
   "limitations": [
     "The locked source is simulated by an exclusive Windows handle, not a second TIA instance.",
     "The library adapter's SourceLocked refusal is reached only when admission scoping does not hash the source first."

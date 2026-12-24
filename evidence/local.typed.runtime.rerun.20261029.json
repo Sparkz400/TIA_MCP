@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-10-29T12:22:59+00:00",
   "source": {
-    "commit": "9774d1a16d8f193ed670ca82774b1f6fc56a3d04",
+    "commit": "d7c3ab18a7008d2a5fee75a130e4bb7aa1be3199",
     "dirty": false
   },
   "environment": {
@@ -12,7 +12,7 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "Re-run of local.typed.runtime.20261024, whose raw report was lost (evidence/raw-reports-lost.json), on build 9774d1a (frozen artifacts/f in the project), one case per batch: all 34 cells pass all five gates. In 7 of them TIA added System/~PEData.1 next to its .info file when the project opened; the semantic preservation rule excuses that open-time file since b30c1f9 (maintainer decision, 29 October 2026). Original scope: scripts/qualify_typed_graphical.py --live --provision-runtime-credential --trust-owned-empty-cpu-certificate, one fresh owned TIA V21 scratch (CPU 1511-1 PN 6ES7 511-1AL03-0AB0 V4.1, en-US project) and one owned PLCSIM Advanced V8 instance per case: 34 typed cells, LAD and FBD, standard route. Boolean truth table; Int eq/ne/lt/le/gt/ge at signed boundaries; TON/TOF/TP start-cancel-restart-complete; CTU/CTD/CTUD edges, reset/load and signed limits; FC, global-instance FB and multi-instance FB parameter flow; numeric FC input/in-out/output/return flow. Each case passed import/compile, complete prepared-vs-native XML with untouched peers, save and fresh reopen, checkpoint restore with recovered reopen, and every independent runtime assertion (512 total), under semantic runtime preservation v1 (card verified at download and after provisioning restore, complete PLC XML before cleanup, project changes only from the receipted plc_compile save and provisioning).",
+  "scope": "Re-run of local.typed.runtime.20261024, whose raw report was lost (evidence/raw-reports-lost.json), on build d7c3ab1 (frozen artifacts/f in the project), one case per batch: all 34 cells pass all five gates. In 7 of them TIA added System/~PEData.1 next to its .info file when the project opened; the semantic preservation rule excuses that open-time file since b30c1f9 (maintainer decision, 29 October 2026). Original scope: scripts/qualify_typed_graphical.py --live --provision-runtime-credential --trust-owned-empty-cpu-certificate, one fresh owned TIA V21 scratch (CPU 1511-1 PN 6ES7 511-1AL03-0AB0 V4.1, en-US project) and one owned PLCSIM Advanced V8 instance per case: 34 typed cells, LAD and FBD, standard route. Boolean truth table; Int eq/ne/lt/le/gt/ge at signed boundaries; TON/TOF/TP start-cancel-restart-complete; CTU/CTD/CTUD edges, reset/load and signed limits; FC, global-instance FB and multi-instance FB parameter flow; numeric FC input/in-out/output/return flow. Each case passed import/compile, complete prepared-vs-native XML with untouched peers, save and fresh reopen, checkpoint restore with recovered reopen, and every independent runtime assertion (512 total), under semantic runtime preservation v1 (card verified at download and after provisioning restore, complete PLC XML before cleanup, project changes only from the receipted plc_compile save and provisioning).",
   "limitations": [
     "Standard route only; software-unit and namespace routes, scoped operands and storage-creation variants at runtime are not covered.",
     "Numeric FB (two independent instances) and CTU 32767 saturation/reset are not in this batch; local.typed.runtime.reruns.rerun.20261029 covers them.",

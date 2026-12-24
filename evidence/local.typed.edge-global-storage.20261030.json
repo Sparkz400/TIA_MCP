@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-10-30T07:30:09+00:00",
   "source": {
-    "commit": "ffe22f285726cbc040819e0e37e6d8216b129d71",
+    "commit": "deb7903535f3b075c314ecb835fbaf222de513a1",
     "dirty": false
   },
   "environment": {
@@ -12,7 +12,7 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "scripts/capture_typed_routes_owned.py on build ffe22f2 (frozen artifacts/te2), one owned TIA V21 lifetime on the SHA-bound standard baseline (CPU 1511-1 PN V4.1, archive 39cea56), 10 independently authored sources: the R_TRIG/F_TRIG multi-instance callers in LAD and FBD; global-rtrig-storage.scl and global-ftrig-storage.scl, each an R_TRIG/F_TRIG instance DB plus an SCL FC that calls it, in one source and one compile; and the LAD/FBD callers of those global DBs. Every source imported, compiled with zero errors, saved and added exactly its declared blocks, every other native object stayed unchanged, and the saved state matched a fresh-process reopen. Observed: with a call in the same compile, the instance DBs Tgp_GlobalRTrig and Tgp_GlobalFTrig survive compile, save and reopen (without one TIA deletes them at compile), and V21 reports both know-how protected (isKnowHowProtected=true), like the R_TRIG/F_TRIG system FBs it copies into System blocks. So they are recorded by inventory identity and cannot be exported.",
+  "scope": "scripts/capture_typed_routes_owned.py on build deb7903 (frozen artifacts/te2), one owned TIA V21 lifetime on the SHA-bound standard baseline (CPU 1511-1 PN V4.1, archive 39cea56), 10 independently authored sources: the R_TRIG/F_TRIG multi-instance callers in LAD and FBD; global-rtrig-storage.scl and global-ftrig-storage.scl, each an R_TRIG/F_TRIG instance DB plus an SCL FC that calls it, in one source and one compile; and the LAD/FBD callers of those global DBs. Every source imported, compiled with zero errors, saved and added exactly its declared blocks, every other native object stayed unchanged, and the saved state matched a fresh-process reopen. Observed: with a call in the same compile, the instance DBs Tgp_GlobalRTrig and Tgp_GlobalFTrig survive compile, save and reopen (without one TIA deletes them at compile), and V21 reports both know-how protected (isKnowHowProtected=true), like the R_TRIG/F_TRIG system FBs it copies into System blocks. So they are recorded by inventory identity and cannot be exported.",
   "limitations": [
     "Typed LAD/FBD boundary: no R_TRIG/F_TRIG global storage document can be exported, so the edge profiles get no globalInstanceType and existing-global and created global edge storage stay refused; the typed builder needs an exportable, hash-bound storage declaration. Multi-instance edge storage is the supported route.",
     "The DB's protection is the Openness inventory flag (IsKnowHowProtected); the worker refuses to export protected blocks, so no separate export attempt was made.",

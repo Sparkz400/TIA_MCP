@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-11-01T05:18:35+00:00",
   "source": {
-    "commit": "dc805b70d0d081ccb39c32ec13e0b03edcc44144",
+    "commit": "c3aaa1107519b80cf20314ad9e14cb5eaf751382",
     "dirty": false
   },
   "environment": {
@@ -12,7 +12,7 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "scripts/qualify_library_integrate_apply.py --candidates at dc805b70 (frozen artifacts/w4d, --artifacts artifacts/ic6) on a --component-qualification Host, each case in its own owned de-DE-only CPU 1511-1 PN V4.1 scratch: ladStandalone, ladExisting, fbCaller, earlierPlacement, reuse and multiInstance installed with every gate; multiInstanceDependents (TiaMcpComponentHost with its own instance DB TiaMcpComponentHost_DB, after a verified standalone install) previewed eligible=false with refusalCode DependencyProfileUnavailable naming that DB, change_apply was refused with DependencyProfileUnavailable before admission (the Host's admission records were unchanged), the plan stayed prepared without an idempotency claim, and the scratch snapshot equalled the baseline.",
+  "scope": "scripts/qualify_library_integrate_apply.py --candidates at c3aaa110 (frozen artifacts/w4d, --artifacts artifacts/ic6) on a --component-qualification Host, each case in its own owned de-DE-only CPU 1511-1 PN V4.1 scratch: ladStandalone, ladExisting, fbCaller, earlierPlacement, reuse and multiInstance installed with every gate; multiInstanceDependents (TiaMcpComponentHost with its own instance DB TiaMcpComponentHost_DB, after a verified standalone install) previewed eligible=false with refusalCode DependencyProfileUnavailable naming that DB, change_apply was refused with DependencyProfileUnavailable before admission (the Host's admission records were unchanged), the plan stayed prepared without an idempotency claim, and the scratch snapshot equalled the baseline.",
   "limitations": [
     "Engineering only (runtimeVerified false); owned de-DE-only scratch projects on CPU 1511-1 PN V4.1.",
     "Covers a caller FB with its own global instance DB; an embedding parent FB falls under the same dependent closure but was not exercised natively."

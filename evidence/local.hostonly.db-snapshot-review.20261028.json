@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-10-28T07:32:59+00:00",
   "source": {
-    "commit": "c7a99a273387754dfe75fbdcaf8f23abd3f7d17d",
+    "commit": "4641e4e53a675baf2afcebb9eadeb2fe384e7cda",
     "dirty": false
   },
   "environment": {
@@ -12,7 +12,7 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "scripts/test_db_snapshot_host.py on the Release Host built by scripts/Test-Offline.ps1 from 7aee9ef with absent native workers: committed uploads, strict request schemas and refusals, exact saved-review binding, bounded paging, Host restart and immutable reopen.",
+  "scope": "scripts/test_db_snapshot_host.py on the Release Host built by scripts/Test-Offline.ps1 from 50df639 with absent native workers: committed uploads, strict request schemas and refusals, exact saved-review binding, bounded paging, Host restart and immutable reopen.",
   "limitations": [
     "Host-only: native engineering and simulator workers are deliberately absent; no TIA Portal, Openness, PLCSIM or device is involved and none is qualified.",
     "Reviews compare supplied or synthetic observations and committed uploads bound to an exact saved review; nothing is read from TIA, and no native compatibility, communication, safety or runtime claim follows.",

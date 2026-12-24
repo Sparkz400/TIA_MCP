@@ -14,7 +14,7 @@ Online drive objects are **untested**, because no physical drive was attached. T
 objects only. The online route of #370's restart (`p972` on an `OnlineDriveObject`) is therefore neither confirmed
 nor ruled out.
 
-The run used Debug builds of commit `121a2989` on TIA Portal V21 with Startdrive (`Siemens.Engineering.Startdrive.dll`
+The run used Debug builds of commit `a71ffad0` on TIA Portal V21 with Startdrive (`Siemens.Engineering.Startdrive.dll`
 file version 2100.0.2300.2, assembly version 21.0.0.0). It worked in one owned scratch CPU 1511-1 PN V4.1, which
 received three offline drives from the catalog, each with its default drive objects and nothing configured:
 

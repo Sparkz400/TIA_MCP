@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-11-02T05:10:35+00:00",
   "source": {
-    "commit": "201f846caa84cc88cf319babd668637888711d20",
+    "commit": "0e9955ea5059797ab3c108974df007462e44323d",
     "dirty": false
   },
   "environment": {
@@ -12,7 +12,7 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "Build hbf2 = 201f846c. scripts/qualify_interruption.py sc-* (a new screen on HMI_RT_1) on the desk-configured MTP700 Unified Comfort pair and the seeded WinCC Unified PC RT baseline: worker loss at the checkpoint (held), during the baseline compile, the native write and the compile (released, project unchanged) and after the save (held, persisted); Host loss at the checkpoint, the write and the save (held, journal ends applied with every stage). Reconciliation without replay; 8/8 cases per profile.",
+  "scope": "Build hbf2 = 0e9955ea. scripts/qualify_interruption.py sc-* (a new screen on HMI_RT_1) on the desk-configured MTP700 Unified Comfort pair and the seeded WinCC Unified PC RT baseline: worker loss at the checkpoint (held), during the baseline compile, the native write and the compile (released, project unchanged) and after the save (held, persisted); Host loss at the checkpoint, the write and the save (held, journal ends applied with every stage). Reconciliation without replay; 8/8 cases per profile.",
   "limitations": [
     "A new screen on one HMI only; item creation shares the apply boundaries but was not interrupted separately; two profiles."
   ],

@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-11-07T21:22:44+00:00",
   "source": {
-    "commit": "fedf1231db029c185d0b38c037ffe66f2678eb1c",
+    "commit": "514635b43967f318053d3b87973622a09b531afd",
     "dirty": false
   },
   "environment": {
@@ -12,11 +12,11 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "scripts/qualify_plcsim_gaps.py --records on Debug builds of fedf1231 with one owned PLCSIM Advanced V8 CPU1511 instance on Softbus of a scratch CPU 1511-1 PN V4.1 and one owned TIA Portal V21 Update 3. A scratch FB calls RDREC (index 2, MLEN 4) and WRREC (index 3, LEN 4) on the central DI module (hardware ID 257 from the system constants). sim_record collect without arm refused SimulationRecordsInactive and a row without read or write InvalidRequest; armed with a 4-byte read 12 34 56 78 and a write row, a second arm refused SimulationRecordsActive; the program's RDREC returned VALID with 16#12345678 and WRREC DONE, both without error, and collect logged the answered reads and the writes carrying the program's bytes 0A 0B 0C 0D. Armed with the write row only, the read was logged unanswered and the program saw no completion within 3 s.",
+  "scope": "scripts/qualify_plcsim_gaps.py --records on Debug builds of 514635b4 with one owned PLCSIM Advanced V8 CPU1511 instance on Softbus of a scratch CPU 1511-1 PN V4.1 and one owned TIA Portal V21 Update 3. A scratch FB calls RDREC (index 2, MLEN 4) and WRREC (index 3, LEN 4) on the central DI module (hardware ID 257 from the system constants). sim_record collect without arm refused SimulationRecordsInactive and a row without read or write InvalidRequest; armed with a 4-byte read 12 34 56 78 and a write row, a second arm refused SimulationRecordsActive; the program's RDREC returned VALID with 16#12345678 and WRREC DONE, both without error, and collect logged the answered reads and the writes carrying the program's bytes 0A 0B 0C 0D. Armed with the write row only, the read was logged unanswered and the program saw no completion within 3 s.",
   "limitations": [
     "One central DI module and one record index per direction with status 0; a nonzero answer status, larger records and distributed modules are not exercised.",
     "The program holds REQ while the requests repeat, so the log shows repeated requests; the unanswered case ends with collect, not with the program's own timeout.",
-    "Earlier pass, not evidence: artifacts/rc1 on 53f9d751 stopped at the first call because sim_record used the capture gate (instanceName and creationId); fixed in fedf1231.",
+    "Earlier pass, not evidence: artifacts/rc1 on 53f9d751 stopped at the first call because sim_record used the capture gate (instanceName and creationId); fixed in 514635b4.",
     "One owned Softbus CPU 1511 instance; other CPUs, firmware and TCP/IP instances are not qualified."
   ],
   "binaries": [

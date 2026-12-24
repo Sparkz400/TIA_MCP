@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-10-29T13:10:07+00:00",
   "source": {
-    "commit": "9774d1a16d8f193ed670ca82774b1f6fc56a3d04",
+    "commit": "d7c3ab18a7008d2a5fee75a130e4bb7aa1be3199",
     "dirty": false
   },
   "environment": {
@@ -12,7 +12,7 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "Re-run of local.typed.native-boundaries.20261025, whose raw report was lost (evidence/raw-reports-lost.json), on build 9774d1a (frozen at the short project path x, because the resolution runners need native paths of at most 57 characters): all four boundary observations reproduce, as in the original. Original scope: Native V21 boundary observations on fresh owned scratch projects, LAD and FBD each. Duplicate tag: ResolutionSeeder creating a second PLC tag named Ready in another table is refused by Openness (PlcTagComposition.Create: an object that already exists); the table addition compiles clean and all pre-existing XML is unchanged. Unqualified nested namespace: importing TiaMcp_UnitA.Alternate.Tgp_ResolutionOuter with an unqualified Tgp_ResolutionInner member is refused by TIA (data type is unknown); the change was recovered with the original XML verified.",
+  "scope": "Re-run of local.typed.native-boundaries.20261025, whose raw report was lost (evidence/raw-reports-lost.json), on build d7c3ab1 (frozen at the short project path x, because the resolution runners need native paths of at most 57 characters): all four boundary observations reproduce, as in the original. Original scope: Native V21 boundary observations on fresh owned scratch projects, LAD and FBD each. Duplicate tag: ResolutionSeeder creating a second PLC tag named Ready in another table is refused by Openness (PlcTagComposition.Create: an object that already exists); the table addition compiles clean and all pre-existing XML is unchanged. Unqualified nested namespace: importing TiaMcp_UnitA.Alternate.Tgp_ResolutionOuter with an unqualified Tgp_ResolutionInner member is refused by TIA (data type is unknown); the change was recovered with the original XML verified.",
   "limitations": [
     "These record native platform rejections, not typed ambiguity or propagation passes; the typed resolver's guards for these cases remain defensive."
   ],

@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-10-28T16:13:44+00:00",
   "source": {
-    "commit": "8398c50cd0f9c1dac53e6841a2f2c012fe05ce0e",
+    "commit": "eed83f6c9240bbe8f63a5cccd85a532015e69390",
     "dirty": false
   },
   "environment": {
@@ -12,7 +12,7 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "scripts/qualify_testsuite_definitions.py on a frozen Debug build of 8398c50 (D:\\wp\\ts02), 57/57 steps, in an owned scratch CPU 1511-1 PN V4.1 of TIA Portal V21 Update 3 with Test Suite Advanced V21: testsuite_application_inventory and testsuite_system_inventory observe the service and empty, untruncated groups and refuse an unknown projectName; testsuite_application_import (the packaged native .tat and two renamed copies) and testsuite_system_import (the packaged native .tst and a renamed copy) apply with asserted previews, checkpoint, PLC compile and save, and the complete state (every program export and member plus both inventories with each case's fresh native export hash) differs in exactly the new case and group count; maxItems=1 over two cases reports truncation; a fresh owned Portal reopens the identical state; one import per kind restores from its checkpoint, and an import whose reviewed name misses the file fails readback (MutationVerificationFailed) into recovery_required and restores; typed refusals (ProjectNotFound, InvalidRequest, PreviewMismatch, ObjectExists) change nothing.",
+  "scope": "scripts/qualify_testsuite_definitions.py on a frozen Debug build of eed83f6 (D:\\wp\\ts02), 57/57 steps, in an owned scratch CPU 1511-1 PN V4.1 of TIA Portal V21 Update 3 with Test Suite Advanced V21: testsuite_application_inventory and testsuite_system_inventory observe the service and empty, untruncated groups and refuse an unknown projectName; testsuite_application_import (the packaged native .tat and two renamed copies) and testsuite_system_import (the packaged native .tst and a renamed copy) apply with asserted previews, checkpoint, PLC compile and save, and the complete state (every program export and member plus both inventories with each case's fresh native export hash) differs in exactly the new case and group count; maxItems=1 over two cases reports truncation; a fresh owned Portal reopens the identical state; one import per kind restores from its checkpoint, and an import whose reviewed name misses the file fails readback (MutationVerificationFailed) into recovery_required and restores; typed refusals (ProjectNotFound, InvalidRequest, PreviewMismatch, ObjectExists) change nothing.",
   "limitations": [
     "One owned scratch CPU 1511-1 PN V4.1 and the packaged native .tat/.tst exports (one step each); application test sets (.ttst) are not imported because no native set export exists to start from.",
     "Definitions only: no SetScope, no Test Suite execution and no simulator; the system case's OPC UA endpoint stays text.",

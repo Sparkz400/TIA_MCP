@@ -5,9 +5,9 @@ Three owned-scratch runs on CPU 1511-1 PN V4.1 (fail-safe access off), each from
 
 | Evidence | Runner | Build | Result |
 | --- | --- | --- | --- |
-| `local.technology.motion_connections.20261030` | `scripts/qualify_motion_connections.py` | `79245419` (um5) | 44/44 steps |
-| `local.software_units.lifecycle.20261030` | `scripts/qualify_software_unit_changes.py` | `43749ff6` (um6) | 161/161 steps |
-| `local.library.drive_compile.20261030` | `scripts/qualify_library_drive_compile.py` | `eb127b79` (um3) | 9/9 steps |
+| `local.technology.motion_connections.20261030` | `scripts/qualify_motion_connections.py` | `9669479d` (um5) | 44/44 steps |
+| `local.software_units.lifecycle.20261030` | `scripts/qualify_software_unit_changes.py` | `16beb68a` (um6) | 161/161 steps |
+| `local.library.drive_compile.20261030` | `scripts/qualify_library_drive_compile.py` | `ceec182c` (um3) | 9/9 steps |
 
 ## to_connect roles and targets
 
@@ -30,7 +30,7 @@ Refused by V21 (exact errors; each failed apply restored from its checkpoint):
   `Actor.Type = 0` on a virtual axis: "Target not available for input=-1 and output=-1";
 - encoder on the DB member `MoEncDb.Tel` (a global DB holding a `PD_TEL83` member): "No valid assignment for
   Encoder(MoEncoder)";
-- `Connect` on a connected slot: "Already connected: Encoder(MoEncoder) to Encoder_1(MoEnc)" (build eb127b79). `to_connect`
+- `Connect` on a connected slot: "Already connected: Encoder(MoEncoder) to Encoder_1(MoEnc)" (build ceec182c). `to_connect`
   now disconnects and connects within one checkpoint and compile (`replacesConnection`); since #361 only with
   `replaceConnected: true`, which `qualify_motion_connections.py` now sends for a connected slot (not rerun; see
   [technology-connection-sets-20261208.md](technology-connection-sets-20261208.md)).
@@ -58,7 +58,7 @@ outgoing relations. In the same PLC, `MasterCopyMode.Rename` also renames member
 holding `UnitFb_1 (FB3)`, a renamed copy of `UnitFb`, and the default tag table `_3` became `_4`. The
 `createdUnitMembers` readback now lists such renames. In the qualified run, the same copy fails after the compile with
 `MutationVerificationFailed` ("MasterCopyMode.Rename renamed blocks or PLC data types of the copy (UnitFb_1)") and is
-restored from its checkpoint. Refusing inside the mutation (build 79245419) had left `UnitFb_1` uncompiled, and
+restored from its checkpoint. Refusing inside the mutation (build 9669479d) had left `UnitFb_1` uncompiled, and
 `change_restore` then answered `FingerprintUnavailable`. The empty-unit copy reports only its renamed default tag table.
 
 ## Library compile with a drive

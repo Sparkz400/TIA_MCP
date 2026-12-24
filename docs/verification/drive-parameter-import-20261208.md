@@ -15,7 +15,7 @@ stays unverified for that reason; this run verifies the tool `drive_parameter_im
 
 ## Setup
 
-Owned scratch project, TIA Portal V21 with Startdrive V21, Debug builds of `acf0c65d` (Host started with
+Owned scratch project, TIA Portal V21 with Startdrive V21, Debug builds of `11180b09` (Host started with
 `--toolsets core,reviews`; the next commit, `5d4a42b0`, only formats and renames methods of the import). A SINAMICS G120C PN was added beside the scratch CPU 1511-1 PN as in
 `qualify_drives.py`:
 

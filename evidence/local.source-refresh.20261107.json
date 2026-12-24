@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-11-07T09:40:25+00:00",
   "source": {
-    "commit": "7f19f40665d4f008f973bbec39930ce292309ec7",
+    "commit": "6f6940fb7b07ab673ad25e173c9e1c60b1487396",
     "dirty": false
   },
   "environment": {
@@ -12,7 +12,7 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "scripts/qualify_source_refresh.py on Debug builds of 7f19f406 in one owned TIA V21 Update 3 scratch (CPU 1511-1 PN), 7/7 steps: source_upsert created SCL FBs RefreshCallee and RefreshCaller (multi-instance call). block_read format=generatedSource exported RefreshCaller's own source (the temporary external source removed). source_upsert of exactly that source applied with checkpoint, compile and save; its source-refresh-comparison readback reported RefreshCaller with number 3 before and after, interface and body unchanged and only layout tokens changed (logicChanged=false, interfaceChanged=false, numbersPreserved=true), beside a complete compile.baselineComparison with no existing, resolved or introduced finding. The same source with one call argument changed from TRUE to FALSE reported logicChanged=true with interface and number unchanged.",
+  "scope": "scripts/qualify_source_refresh.py on Debug builds of 6f6940fb in one owned TIA V21 Update 3 scratch (CPU 1511-1 PN), 7/7 steps: source_upsert created SCL FBs RefreshCallee and RefreshCaller (multi-instance call). block_read format=generatedSource exported RefreshCaller's own source (the temporary external source removed). source_upsert of exactly that source applied with checkpoint, compile and save; its source-refresh-comparison readback reported RefreshCaller with number 3 before and after, interface and body unchanged and only layout tokens changed (logicChanged=false, interfaceChanged=false, numbersPreserved=true), beside a complete compile.baselineComparison with no existing, resolved or introduced finding. The same source with one call argument changed from TRUE to FALSE reported logicChanged=true with interface and number unchanged.",
   "limitations": [
     "A stale-interface fixture could not be created through MCP: a change that leaves a block uncompiled fails its own after-change fingerprint. The 4 November alarm-ID resolution therefore remains a user-reported observation; no cause is inferred.",
     "SCL FBs on one owned scratch CPU 1511-1 PN; STL and DB sources, software units and know-how protected blocks are not exercised. An interrupted refresh is reconciled by the generic routes of local.bridge.cancellation.20261107."

@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-11-01T23:41:58+00:00",
   "source": {
-    "commit": "b3787562c6ef834a7237daa7f2e9a460be45d6be",
+    "commit": "c70af1ca824ad5fb072dc791f69ed48a6709964d",
     "dirty": false
   },
   "environment": {
@@ -12,7 +12,7 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "scripts/reconcile_provision.py at b3787562 (frozen artifacts/pc1) on every unresolved simulation_provision_scratch_credential admission on this PC: f52861ec (p24cp2, Softbus, 24 October, failed at discoverExactRuntimeAddress), ac16fa74 (p1, Softbus, 1 November, failed at captureRecoveryBaseline, observer never created) and d7b97fe0, 600a8af7, 6963dcf6 (rt, TCP/IP, 29 October). Each in a fresh owned TIA V21 session: archive hash equal, retrieved archive fingerprint (engineering plus project library revision) equal to the current project, project last saved before the archive was written, all 86 card files equal to the original manifest, storage outside the card equal to the pre-attempt inventory by metadata with only the attempt's and PLCSIM's runtime files new, the write-ahead stream never opened or armed the credential, observer absent or empty; all five released with per-resource evidence. Each Host, worker and Portal exited with code 0 under exact handle tracking, and a second fresh Portal opened each original project (lock released). No simulator tool was called.",
+  "scope": "scripts/reconcile_provision.py at c70af1ca (frozen artifacts/pc1) on every unresolved simulation_provision_scratch_credential admission on this PC: f52861ec (p24cp2, Softbus, 24 October, failed at discoverExactRuntimeAddress), ac16fa74 (p1, Softbus, 1 November, failed at captureRecoveryBaseline, observer never created) and d7b97fe0, 600a8af7, 6963dcf6 (rt, TCP/IP, 29 October). Each in a fresh owned TIA V21 session: archive hash equal, retrieved archive fingerprint (engineering plus project library revision) equal to the current project, project last saved before the archive was written, all 86 card files equal to the original manifest, storage outside the card equal to the pre-attempt inventory by metadata with only the attempt's and PLCSIM's runtime files new, the write-ahead stream never opened or armed the credential, observer absent or empty; all five released with per-resource evidence. Each Host, worker and Portal exited with code 0 under exact handle tracking, and a second fresh Portal opened each original project (lock released). No simulator tool was called.",
   "limitations": [
     "Only the release path ran natively; every refusal (save after the archive, storage difference, possible credential submission, observer content and the earlier ones) is covered by managed and pure-rule tests.",
     "Opaque runtime files PLCSIM creates at power-on (retain.pms, sim_hwdb.ini) are bounded by metadata and the write-ahead stream, never read or byte-compared.",

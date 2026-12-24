@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-11-01T17:13:27+00:00",
   "source": {
-    "commit": "bfa633fe181790666f1d85efd03fa4e692125b86",
+    "commit": "d0791f1c2caa4c083c3f1598370c5ed6290f4f6b",
     "dirty": false
   },
   "environment": {
@@ -12,7 +12,7 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "scripts/qualify_drives.py --run-native at bfa633fe (build frozen at artifacts/dv2, --artifacts artifacts/dv3), 28/28 steps: an owned scratch CPU 1511-1 PN V4.1 with an added SINAMICS G120C PN (6SL3210-1KE21-3AF1, firmware 4.7.14), whose DriveObject.DriveObjectNumber Startdrive cannot read. drive_observe addresses its one drive object by container index (driveObjectIndex 0, driveId DO@0) with the native error as a warning. drive_parameter_set (p1082[0], System.Single, 1500 to 12.5) prepares by the index handle and refuses a stale expected value (ExpectedValueMismatch), an unknown parameter (ParameterNotFound), the number handle (DriveObjectHandleMismatch) and p0971 (SafetyBoundary); drive_telegram_set (main telegram 1 to 20, 4/4 to 12/4 input/output bytes) prepares by the index handle and refuses a safety telegram (SafetyBoundary) and stale expected telegrams (ExpectedValueMismatch). Each applies with checkpoint, device compile (the PLC station compiled, the drive listed as not compiled) and save, change_status reports the applied stages, drive_observe reads the change back, and the checkpoint restore brings back the original value or telegram rows. After detach and Host close (exit code 0) the owned TIA process exited (279 ms).",
+  "scope": "scripts/qualify_drives.py --run-native at d0791f1c (build frozen at artifacts/dv2, --artifacts artifacts/dv3), 28/28 steps: an owned scratch CPU 1511-1 PN V4.1 with an added SINAMICS G120C PN (6SL3210-1KE21-3AF1, firmware 4.7.14), whose DriveObject.DriveObjectNumber Startdrive cannot read. drive_observe addresses its one drive object by container index (driveObjectIndex 0, driveId DO@0) with the native error as a warning. drive_parameter_set (p1082[0], System.Single, 1500 to 12.5) prepares by the index handle and refuses a stale expected value (ExpectedValueMismatch), an unknown parameter (ParameterNotFound), the number handle (DriveObjectHandleMismatch) and p0971 (SafetyBoundary); drive_telegram_set (main telegram 1 to 20, 4/4 to 12/4 input/output bytes) prepares by the index handle and refuses a safety telegram (SafetyBoundary) and stale expected telegrams (ExpectedValueMismatch). Each applies with checkpoint, device compile (the PLC station compiled, the drive listed as not compiled) and save, change_status reports the applied stages, drive_observe reads the change back, and the checkpoint restore brings back the original value or telegram rows. After detach and Host close (exit code 0) the owned TIA process exited (279 ms).",
   "limitations": [
     "One G120C PN on an owned scratch, not connected to the CPU's IO system; offline engineering values only (no online values, upload, download or RAM-to-ROM).",
     "The drive's telegrams carry no address ranges off the IO system, so the telegram address-shift report and overlap check ran on empty ranges; supplementary and additional telegrams are not exercised.",

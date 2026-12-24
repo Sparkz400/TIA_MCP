@@ -15,7 +15,7 @@ All six cases used one frozen Debug build of `da5485d9` (`artifacts/tq9`, `git a
 `TestSuiteQualification=true`), one Host per case with `--testsuite-qualification`, and
 [`qualify_testsuite_native.py`](../../scripts/qualify_testsuite_native.py) `--case <case>`. Evidence:
 `local.testsuite.style-q01.20261101` (case roots `artifacts/q/ts5/clean`, `violating`, `stop`, `beforeRun`,
-`afterRun` and `ar`, each with its log beside it, and `cases.log`). The summary pins `0ed68e85`, which adds only the
+`afterRun` and `ar`, each with its log beside it, and `cases.log`). The summary pins `913d47a5`, which adds only the
 curator fix below to `da5485d9`.
 
 | Case | Fixture | What ran | Result |
@@ -57,7 +57,7 @@ What the screenshots show and what was confirmed otherwise:
 
 - **Curation.** The runner keeps each MCP call as `{name, wire}`, which
   [`curate_evidence.py`](../../scripts/curate_evidence.py) did not read, so every run listed no tools. The curator now
-  reads the wire's `isError` (`0ed68e85`, with a test).
+  reads the wire's `isError` (`913d47a5`, with a test).
 - **Interruption is response loss.** The three loss cases throw `QualificationResponseLost` inside the worker at
   `beforeRun`, `afterRun` and `afterRestore` (`processCrashClaimed: false`); the worker and TIA keep running. Each
   reconciled without replay. No worker, Portal or Host process was terminated.

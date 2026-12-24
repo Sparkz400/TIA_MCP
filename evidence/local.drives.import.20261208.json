@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-12-08T22:57:10+00:00",
   "source": {
-    "commit": "acf0c65d6c512ce07fef92a127707477c94d961a",
+    "commit": "11180b0972265a8d171d013aeb55705a1a2e799a",
     "dirty": false
   },
   "environment": {
@@ -12,7 +12,7 @@
     "os": "Windows-11-10.0.26100-SP0",
     "tiaVersion": 21
   },
-  "scope": "scripts/qualify_drive_parameter_import.py on Debug builds of acf0c65d in one owned TIA V21 scratch, 24/24 steps: a SINAMICS G120C PN (OrderNumber:6SL3210-1KE21-3AF1/4.7.14) added to the scratch CPU 1511-1 PN, drive object addressed by driveObjectIndex 0. drive_parameter_import_preview read two uploaded files written for this repository: a two-axis Compare Drives CSV (refused without selection as DriveImportAxisAmbiguous; with sourceDriveName TiaMcpDrive 3 rows imported, decimal commas normalized, r2 skipped as readOnlyParameter, p840[0] as bicoReference, p1135[0] as outsideSelectedAxis) and a user-defined list ZIP (2 rows, root row and empty value skipped). Without a target the hand-off was an incomplete skeleton; with the drive object as target every row was ready and the complete payload went unchanged through change_prepare/change_apply as drive_parameter_set (p1001[0]=123.5, p1002[0]=-234.25, p1120[0]=12.5, then p1121[0]=7.75, p1003[0]=345.5, all System.Single, no side effects on other parameters). drive_observe read every value back and a second preview reported every row unchanged.",
+  "scope": "scripts/qualify_drive_parameter_import.py on Debug builds of 11180b09 in one owned TIA V21 scratch, 24/24 steps: a SINAMICS G120C PN (OrderNumber:6SL3210-1KE21-3AF1/4.7.14) added to the scratch CPU 1511-1 PN, drive object addressed by driveObjectIndex 0. drive_parameter_import_preview read two uploaded files written for this repository: a two-axis Compare Drives CSV (refused without selection as DriveImportAxisAmbiguous; with sourceDriveName TiaMcpDrive 3 rows imported, decimal commas normalized, r2 skipped as readOnlyParameter, p840[0] as bicoReference, p1135[0] as outsideSelectedAxis) and a user-defined list ZIP (2 rows, root row and empty value skipped). Without a target the hand-off was an incomplete skeleton; with the drive object as target every row was ready and the complete payload went unchanged through change_prepare/change_apply as drive_parameter_set (p1001[0]=123.5, p1002[0]=-234.25, p1120[0]=12.5, then p1121[0]=7.75, p1003[0]=345.5, all System.Single, no side effects on other parameters). drive_observe read every value back and a second preview reported every row unchanged.",
   "limitations": [
     "The input files are synthetic, written for this repository with G120C PN parameter numbers; no genuine TIA Portal Compare drives, user-defined list or SCOUT/STARTER export was read. Qualification against genuine exports needs files supplied by a maintainer.",
     "No STARTER CSV was applied natively; STARTER parsing is covered by offline golden files only.",

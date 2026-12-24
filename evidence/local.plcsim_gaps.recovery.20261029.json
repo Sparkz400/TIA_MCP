@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-10-29T21:07:14+00:00",
   "source": {
-    "commit": "ad7096c5e3b43c067b11177d277c50576fa6e642",
+    "commit": "ead488c443965ba608953c2188fa872894d4067f",
     "dirty": false
   },
   "environment": {
@@ -12,7 +12,7 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "Recovery top-up of local.plcsim_gaps.20261029: scripts/qualify_plcsim_gaps.py on a frozen Debug build of ad7096c (artifacts/gs4), 74/74 steps, same fixture and checks on one owned PLCSIM Advanced V8 CPU1511 instance on Softbus. Added after the reinitialized online download: change_status keeps its applied state and checkpoint archive; change_restore retrieves the checkpoint into a new directory while the CPU keeps the downloaded program (ProgramVersion 2, reinitialized counter 0); a simulation_download_online prepared from the recovered copy refuses with SimulationTargetMismatch, because that copy is not the project that produced the instance's card; plc_online_compare of the recovered project reports FolderContentsIdentical (the checkpoint was taken after the layout change and before its download). Every other step of the 29 October run (code change keeping values, kept and reinitialized layout changes, virtual time, OB82/OB83/OB86, memory reset, storage archive and retrieve) passed again.",
+  "scope": "Recovery top-up of local.plcsim_gaps.20261029: scripts/qualify_plcsim_gaps.py on a frozen Debug build of ead488c (artifacts/gs4), 74/74 steps, same fixture and checks on one owned PLCSIM Advanced V8 CPU1511 instance on Softbus. Added after the reinitialized online download: change_status keeps its applied state and checkpoint archive; change_restore retrieves the checkpoint into a new directory while the CPU keeps the downloaded program (ProgramVersion 2, reinitialized counter 0); a simulation_download_online prepared from the recovered copy refuses with SimulationTargetMismatch, because that copy is not the project that produced the instance's card; plc_online_compare of the recovered project reports FolderContentsIdentical (the checkpoint was taken after the layout change and before its download). Every other step of the 29 October run (code change keeping values, kept and reinitialized layout changes, virtual time, OB82/OB83/OB86, memory reset, storage archive and retrieve) passed again.",
   "limitations": [
     "One owned PLCSIM Advanced V8 CPU1511 instance on Softbus of a scratch CPU 1511-1 PN V4.1; other CPUs, firmware and TCP/IP instances are not qualified.",
     "The online download is a CPU write: change_restore recovers only the project, and the recovered copy can no longer download to the instance whose card came from the original project.",

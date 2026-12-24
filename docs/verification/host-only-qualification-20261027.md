@@ -9,7 +9,7 @@ cells were therefore Host-only features whose actual-Host MCP runners existed bu
 had never been curated as evidence.
 
 No TIA Portal, Openness worker, PLCSIM or device was started. The runs used the
-Release Host built from commit `c849391` (`src/` is unchanged through `ff5a755`)
+Release Host built from commit `c849391` (`src/` is unchanged through `3e8af39`)
 on `PCNico`, with absent engineering and simulator worker paths.
 
 ## Closed

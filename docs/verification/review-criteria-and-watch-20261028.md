@@ -41,7 +41,7 @@ from 2,099 to 2,019 non-deferred cells.
 ### Host-only qualification
 
 `scripts/Test-Offline.ps1 -Configuration Release` ran from a clean detached worktree of
-`7aee9ef` (`D:\wp\off7a`) and passed: "Offline validation (All)", with every managed suite,
+`50df639` (`D:\wp\off7a`) and passed: "Offline validation (All)", with every managed suite,
 Python test and actual-Host MCP workflow. Its review-runner reports were curated into one
 record per family, `local.hostonly.<family>.20261028`, each binding the Release Host tree
 hash. A feature was verified only when its family's runs exercised every one of its tools
@@ -62,9 +62,9 @@ decision.
 ## Native watch tables
 
 Evidence [`local.watch.native.20261028`](../../evidence/local.watch.native.20261028.json).
-Twelve runs. Frozen Debug build of `18964f2` in `D:\wp\b11`: sources extracted with `git archive`, a
+Twelve runs. Frozen Debug build of `25b80b5` in `D:\wp\b11`: sources extracted with `git archive`, a
 `source-manifest.json` of every file for the watch oracle, and the worker registered by its
-own post-build step. `src/` equals `7aee9ef`. Each run created a fresh owned scratch
+own post-build step. `src/` equals `50df639`. Each run created a fresh owned scratch
 CPU 1511-1 PN V4.1 project; nothing touched a user project, a PLC or PLCSIM.
 
 | Run | Runner and mode | Result |

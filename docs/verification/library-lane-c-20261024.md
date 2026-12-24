@@ -13,9 +13,9 @@ owned headless TIA V21 sessions and owned scratch projects, under the machine-wi
 | `local.library_lifecycle.20261024` | `qualify_library_lifecycle.py` | 4687b82 | 82/82 steps |
 | `local.library_formats.20261024` | `qualify_library_formats.py` | 4687b82 | 17/17 steps |
 | `local.library_project_state.20261024` | `qualify_library_project_state.py` | 4bb2e8f | 18/18 steps |
-| `local.library_upgrades.20261024` | `qualify_library_upgrades.py` | 48d4e38 | 37/37 steps |
-| `local.library_interruption.20261024` | `qualify_library_interruption.py` | 48d4e38 | 26/26 steps |
-| `local.library_vendor.20261024` | `qualify_library_vendor.py` | 48d4e38 | 22/22 steps |
+| `local.library_upgrades.20261024` | `qualify_library_upgrades.py` | f589b86 | 37/37 steps |
+| `local.library_interruption.20261024` | `qualify_library_interruption.py` | f589b86 | 26/26 steps |
+| `local.library_vendor.20261024` | `qualify_library_vendor.py` | f589b86 | 22/22 steps |
 
 `scripts/validate_library_qualification.py` validated every retained plan, change result and original-byte lock receipt of
 these runs against the library schemas (258 observations, 83 lock receipts, no violation after declaring the new preview fields).
@@ -106,7 +106,7 @@ After the user's elevated Openness grant, `scripts/native/LibraryUnitSeeder` see
 31 October on a namespaced UDT reused by a namespaced FB, a namespaced master copy and a PLC-wide update that keeps the
 namespaced paths (`local.library_units.namespace.rerun.20261031`,
 [record](component-candidate-shapes-20261031.md#library-instance-namespaces)). On 1 November `qualify_library_units.py`
-at c54d0be1 (build frozen at `artifacts/w4nd`, 117/117 steps,
+at df1ba98a (build frozen at `artifacts/w4nd`, 117/117 steps,
 [`local.library_units.namespace.dependency.20261101`](../../evidence/local.library_units.namespace.dependency.20261101.json))
 added a dependency created alongside a namespaced root: an FB instantiated with the namespace while the unit held no
 instance of its UDT.
@@ -121,7 +121,7 @@ Not exercised: a dependency with its own type namespace and nested dependency ch
 
 ## Release behavior on PLCSIM — 26 October 2026
 
-`local.library_releases.20261026` (`qualify_library_release_changes.py` at bc974fc, build da24990 frozen at `D:\lrc\b9`, raw
+`local.library_releases.20261026` (`qualify_library_release_changes.py` at 784d689, build da24990 frozen at `D:\lrc\b9`, raw
 report `D:\lrc\a\rc_e57871ae`, 105/105 steps) extends the release run above with behavior executed on fresh owned PLCSIM
 Advanced V8 CPU1511 instances. One instance per release is downloaded from the saved scratch.
 
@@ -152,7 +152,7 @@ failing update (project-library updates require `compile=true`), software units,
 
 ## Protected objects and related software units — 27 October 2026
 
-Build 51d1d9e (frozen `D:\lpr\b1`, package `tia-mcp-v21_20261027_065357_c5960a43`), owned scratch projects, no runtime.
+Build 6c0021e (frozen `D:\lpr\b1`, package `tia-mcp-v21_20261027_065357_c5960a43`), owned scratch projects, no runtime.
 `scripts/native/LibraryUnitSeeder` gains three fixture modes: `protect` (know-how protection with a random password
 that is never stored), `related` (two units with one `SoftwareUnit` relation) and `publish` (sets a unit object's
 `Access` attribute to `Published`).
@@ -187,7 +187,7 @@ changes of protected versions, MCP routes for units/relations/protection, and ru
 
 ## Library compatibility — 27 October 2026
 
-Runner commit 4b69ad2 on build c6486c8 (frozen `D:\lco\b2`, package `tia-mcp-v21_20261027_130141_7a563422`), owned
+Runner commit 1b66280 on build c6486c8 (frozen `D:\lco\b2`, package `tia-mcp-v21_20261027_130141_7a563422`), owned
 scratch projects, no runtime. Types are authored on the scratch CPU 1511-1 PN. The consumer scratch has an added
 CPU 1214C DC/DC/DC.
 

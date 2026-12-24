@@ -5,7 +5,7 @@
 | [`local.drives.device-copy.20261208`](../../evidence/local.drives.device-copy.20261208.json) | `qualify_device_copy.py` | passed |
 
 `hardware_copy_device` (#354) copies one device without PLC software through a temporary project-library master copy
-into named, addressed and networked copies. Two runs on Debug builds of commit `2c5029d7`, each in its own owned
+into named, addressed and networked copies. Two runs on Debug builds of commit `8bf9e0bd`, each in its own owned
 scratch CPU 1511-1 PN V4.1, where the CPU's PROFINET interface and one SINAMICS G120C PN
 (`OrderNumber:6SL3210-1KE21-3AF1/4.7.14`, the newest catalog entry with a firmware suffix) joined the subnet `DriveNet`,
 and the drive joined the CPU's new IO system `DriveIoSystem` (`network_configure`, `hardware_add`, `network_io_assign`).

@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-11-07T09:31:00+00:00",
   "source": {
-    "commit": "131d0a7a1ba1294c8a4f7772a6c485ad2bdcae78",
+    "commit": "dc82fd6547d5c9f3dc8dcc9bc81c6150850cbfc7",
     "dirty": false
   },
   "environment": {
@@ -14,7 +14,7 @@
   },
   "scope": "scripts/qualify_cancellation.py on Debug builds of 4e2578e3 in one owned TIA V21 Update 3 scratch (CPU 1511-1 PN), 14/14 steps: change_apply of a prepared tag_create was sent and cancelled with notifications/cancelled as soon as the worker's journal showed native work. change_status was refused with PreviousOperationRunning (nothing sent) until the apply finished; then it reported applied with exactly one mutation_applied stage and a saved project, the Host logged the late mutation_dispatch response and delivered the held mutation_end lease release, and the tag existed exactly once. The same idempotency key was refused with ResourceBusy naming the cancelled dispatch's outcomeUnknown admission and engineering_admission_reconcile. After tia_detach and a fresh owned tia_start, engineering_admission_reconcile released that admission without replay, the project reopened and a further tag_create applied.",
   "limitations": [
-    "Source commit 131d0a7a differs from the built 4e2578e3 only in scripts/qualify_cancellation.py; src and every executable run are byte-identical to 4e2578e3.",
+    "Source commit dc82fd65 differs from the built 4e2578e3 only in scripts/qualify_cancellation.py; src and every executable run are byte-identical to 4e2578e3.",
     "One cancellation point (during checkpoint/apply of a tag_create) on one owned scratch CPU 1511-1 PN; the Host keeps the interrupted request in flight but cannot stop native work, and the cancelled dispatch's admission still needs the existing fresh-instance reconciliation. Cancellation before dispatch, during compile or save, and a worker crash during the interrupted request are covered by managed tests only."
   ],
   "binaries": [

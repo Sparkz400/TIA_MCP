@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-10-29T08:39:12+00:00",
   "source": {
-    "commit": "490365c86207d17573ed0d1aa53c34eaf4fe0224",
+    "commit": "878bc6b787bb6a463023fa3e166097d0ec114ce7",
     "dirty": false
   },
   "environment": {
@@ -12,7 +12,7 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "Re-run of local.library_scopes.20261025, whose raw report was lost (evidence/raw-reports-lost.json), on build 490365c (frozen D:/wp/b70) with the same runner, whose reopen now waits out TIA's project lock: a second PLC of the scratch CPU type is added with scratch security; FB and UDT 1.0.0 are instantiated into both PLCs and referenced from an OB in each; uses are attributed per PLC; updating the second PLC to FB 1.1.0 (updateScope=entireSelectedPlc) moves only that PLC while the first keeps 1.0.0 and every native block export of the first PLC is unchanged; updating the first PLC then brings both to 1.1.0; a fresh reopen confirms both PLCs at 1.1.0 and the UDT unchanged. All 58 retained observations (19 lock receipts) validate.",
+  "scope": "Re-run of local.library_scopes.20261025, whose raw report was lost (evidence/raw-reports-lost.json), on build 878bc6b (frozen D:/wp/b70) with the same runner, whose reopen now waits out TIA's project lock: a second PLC of the scratch CPU type is added with scratch security; FB and UDT 1.0.0 are instantiated into both PLCs and referenced from an OB in each; uses are attributed per PLC; updating the second PLC to FB 1.1.0 (updateScope=entireSelectedPlc) moves only that PLC while the first keeps 1.0.0 and every native block export of the first PLC is unchanged; updating the first PLC then brings both to 1.1.0; a fresh reopen confirms both PLCs at 1.1.0 and the UDT unchanged. All 58 retained observations (19 lock receipts) validate.",
   "limitations": [
     "Software units and namespaces are not exercised: creating a unit needs a native fixture tool whose Openness AllowList key requires an elevated grant.",
     "Both PLCs use the scratch CPU type; mixed CPU families are not exercised."

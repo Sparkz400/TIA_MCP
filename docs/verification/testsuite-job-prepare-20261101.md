@@ -12,7 +12,7 @@ project or physical PLC was touched; every instance was released, and no operato
 
 ## Runs
 
-Both cases used one frozen Debug build of `4ced3b90` (`TestSuiteQualification=true`, `artifacts/tj1`, `git archive`),
+Both cases used one frozen Debug build of `84d88904` (`TestSuiteQualification=true`, `artifacts/tj1`, `git archive`),
 one Host per case with `--testsuite-qualification`, and
 [`qualify_testsuite_application.py`](../../scripts/qualify_testsuite_application.py) `--case jobPass` and
 `--case jobFail` (42 steps, 1 November 2026 22:27–22:32 UTC, both on the first attempt). Evidence:

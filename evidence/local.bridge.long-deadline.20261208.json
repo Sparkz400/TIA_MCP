@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-12-08T12:08:35+00:00",
   "source": {
-    "commit": "cf83bb7ec73f8569201ee7aec0595e9c0f090cbf",
+    "commit": "735fc48fb70ddabf0ddf119678e5167b6cc70252",
     "dirty": false
   },
   "environment": {
@@ -12,7 +12,7 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "scripts/qualify_long_deadline.py on Debug builds of cf83bb7e in one owned TIA V21 scratch (CPU 1511-1 PN), 9/9 steps, Host --timeout-seconds 30 --long-timeout-seconds 900: tia_create_scratch answered in 107.5 s and a 100-tag tag_create change_apply (checkpoint save, compile, save) in 58.6 s, both without TimeoutOutcomeUnknown; their scratch_create and change_apply admissions became returned in time and the Host logged no late mutation_dispatch response. The change applied once (one mutation_applied, changed_project_saved) and all 100 tags existed once. The 100-tag change_prepare, which is not admitted, still ended TimeoutOutcomeUnknown at 30.0 s under --timeout-seconds and was read back with change_status.",
+  "scope": "scripts/qualify_long_deadline.py on Debug builds of 735fc48f in one owned TIA V21 scratch (CPU 1511-1 PN), 9/9 steps, Host --timeout-seconds 30 --long-timeout-seconds 900: tia_create_scratch answered in 107.5 s and a 100-tag tag_create change_apply (checkpoint save, compile, save) in 58.6 s, both without TimeoutOutcomeUnknown; their scratch_create and change_apply admissions became returned in time and the Host logged no late mutation_dispatch response. The change applied once (one mutation_applied, changed_project_saved) and all 100 tags existed once. The 100-tag change_prepare, which is not admitted, still ended TimeoutOutcomeUnknown at 30.0 s under --timeout-seconds and was read back with change_status.",
   "limitations": [
     "One owned scratch CPU 1511-1 PN, one run; scratch_create and change_apply only. change_restore, project_copy, project_upgrade, project_retrieve, simulation_download, simulation_provision_scratch_credential and plc_station_upload take the same dispatch path and are covered by the managed bridge test's rule only, as is an admitted kind that keeps --timeout-seconds (library_open).",
     "No call outlasted --long-timeout-seconds here; such a call still ends TimeoutOutcomeUnknown and is settled by the worker's late reply (local.bridge.late-settlement.20261208)."

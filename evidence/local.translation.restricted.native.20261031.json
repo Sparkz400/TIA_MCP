@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-10-31T14:17:19+00:00",
   "source": {
-    "commit": "2b11b47b4575d7add517eb730f463dc6a299ded6",
+    "commit": "5622c77b6b735a548ce8029c31691cfa8d8bf9ef",
     "dirty": false
   },
   "environment": {
@@ -12,7 +12,7 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "The six translation_native_* tools in default mode (no qualification flag) on the fa013be2 Debug build with the provisional restricted registry (translation.plc-block-comments-de-DE-en-GB-main-ob1.exact.v1, 21 proofs) built by build_translation_admission.py from the verified restricted same-instance packet and bound to that deployment: qualify_translation_native.py with worker and Portal loss at checkpointIntent and inside the native import and Host loss during the import, each reconciled unchanged from a fresh Host without replay; then refusals of an uninstalled or malformed profile and an unknown operation, Host-filtered capture, offline review, approval and candidate, admitted prepare, forged-plan and stale-revision refusals, one import with readback, preservation, compile, save and fresh reopen, replay and existing-destination refusals, checkpoint recovery, read-only reconciliation (verifiedApplied/verifiedRestored) and a changed-baseline refusal. build_translation_admission.py --finalize then produced the 25-proof final entry, accepted by the Host loader in a separate deployment, while the provisional entry is refused outside its deployment.",
+  "scope": "The six translation_native_* tools in default mode (no qualification flag) on the f456a191 Debug build with the provisional restricted registry (translation.plc-block-comments-de-DE-en-GB-main-ob1.exact.v1, 21 proofs) built by build_translation_admission.py from the verified restricted same-instance packet and bound to that deployment: qualify_translation_native.py with worker and Portal loss at checkpointIntent and inside the native import and Host loss during the import, each reconciled unchanged from a fresh Host without replay; then refusals of an uninstalled or malformed profile and an unknown operation, Host-filtered capture, offline review, approval and candidate, admitted prepare, forged-plan and stale-revision refusals, one import with readback, preservation, compile, save and fresh reopen, replay and existing-destination refusals, checkpoint recovery, read-only reconciliation (verifiedApplied/verifiedRestored) and a changed-baseline refusal. build_translation_admission.py --finalize then produced the 25-proof final entry, accepted by the Host loader in a separate deployment, while the provisional entry is refused outside its deployment.",
   "limitations": [
     "The installed admission is instance-bound: it admits one scratch project and one Main OB1 comment edit on the Host-filtered BlockCommentCategoryData scope of one PLC; it was installed only into test deployments and no shipped package contains a registry.",
     "A Host lost at dispatchIntent can only be reconciled read-only; the Update 3 read-only-row warning is matched in its English wording only. The worker side of the final entry was not run natively."

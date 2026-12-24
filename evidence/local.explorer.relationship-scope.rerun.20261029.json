@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-10-29T08:39:58+00:00",
   "source": {
-    "commit": "9774d1a16d8f193ed670ca82774b1f6fc56a3d04",
+    "commit": "d7c3ab18a7008d2a5fee75a130e4bb7aa1be3199",
     "dirty": false
   },
   "environment": {
@@ -12,7 +12,7 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "Re-run of local.explorer.relationship-scope.20261024, whose raw report was lost (evidence/raw-reports-lost.json), on build 9774d1a (frozen artifacts/fe in the project); the current runner adds the E1 independent-tree and device_inventory checks. Original scope: scripts/qualify_project_explorer.py default profile on a new owned TIA V21 scratch project (73 captured nodes): relationship graph from TiaMcp_EnableGate matches exactly the 7 resolved and 8 unresolved member edges authored from the fixed scratch SCL source; a depth-5/500-node/1,000-edge traversal returns all 21 retained native edges with relationshipScope complete, no stop reasons and every endpoint owned by the four fixture blocks; a 3-edge budget visibly truncates (stopReasons depth+edges). Native performance: cold capture 187 ms, warm 136 ms, details 255/372 ms, relationships 149-541 ms, cached MCP search p95 16 ms; relationship payloads 27.6-99.6 KB, JSON export 134,840 bytes, HTML 286,877 bytes; resident memory TIA Portal 2.62 GB, Host 127 MB, worker 98 MB, unchanged by warm recapture.",
+  "scope": "Re-run of local.explorer.relationship-scope.20261024, whose raw report was lost (evidence/raw-reports-lost.json), on build d7c3ab1 (frozen artifacts/fe in the project); the current runner adds the E1 independent-tree and device_inventory checks. Original scope: scripts/qualify_project_explorer.py default profile on a new owned TIA V21 scratch project (73 captured nodes): relationship graph from TiaMcp_EnableGate matches exactly the 7 resolved and 8 unresolved member edges authored from the fixed scratch SCL source; a depth-5/500-node/1,000-edge traversal returns all 21 retained native edges with relationshipScope complete, no stop reasons and every endpoint owned by the four fixture blocks; a 3-edge budget visibly truncates (stopReasons depth+edges). Native performance: cold capture 187 ms, warm 136 ms, details 255/372 ms, relationships 149-541 ms, cached MCP search p95 16 ms; relationship payloads 27.6-99.6 KB, JSON export 134,840 bytes, HTML 286,877 bytes; resident memory TIA Portal 2.62 GB, Host 127 MB, worker 98 MB, unchanged by warm recapture.",
   "limitations": [
     "One small fixed fixture with four blocks; no generated large programs, second PLC, HMI or library relationships, configured-I/O positives or protected/indirect references; whole-project relationship completeness remains notEstablished by contract.",
     "Single-session measurements on one machine; not a contention-independent latency or memory guarantee. Worker memory sums descendants of the Host process, which include the owned TIA process."

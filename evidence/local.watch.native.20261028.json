@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-10-28T08:28:32+00:00",
   "source": {
-    "commit": "27c9d4c0184bc5896b35d487a4c86e04c9d1828a",
+    "commit": "8b960a3d8459729288103bbba6cf20619b1ffab5",
     "dirty": false
   },
   "environment": {
@@ -12,7 +12,7 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "scripts/qualify_watch_production_host.py (bool, host.watch_apply_native) and scripts/qualify_watch_mcp.py (host.watch_checkpoint, host.watch_restore_native and the eight native worker-loss points checkpoint.beforeArchive/afterArchive, import.before/after, save.before/after, retrieve.before/after with the registered OwnedPortalCleanup helper) on a frozen Debug build of 18964f2 (D:\\wp\\b11, git-archived sources with source-manifest.json; src/ equals 7aee9ef) in fresh owned scratch CPU 1511-1 PN V4.1 projects under TIA Portal V21 Update 3: seeded MilestoneWatch fixture, saved fresh-reopen baseline, prepare with independent file-only review of the exact candidate, apply with native readback and peer preservation, fresh-reopen verification, checkpoint recovery to a distinct destination with restored and original reconciliation; Host loss at three points and worker loss at eight points, each with replay and competing-owner refusals, exact reconciliation (interrupted or recovered) and no replay; the helper terminated only the captured owned orphan Portal; every owned Portal/worker lifetime closed with exit proofs; independent oracle verify_watch_expansion passed all twelve runs.",
+  "scope": "scripts/qualify_watch_production_host.py (bool, host.watch_apply_native) and scripts/qualify_watch_mcp.py (host.watch_checkpoint, host.watch_restore_native and the eight native worker-loss points checkpoint.beforeArchive/afterArchive, import.before/after, save.before/after, retrieve.before/after with the registered OwnedPortalCleanup helper) on a frozen Debug build of 25b80b5 (D:\\wp\\b11, git-archived sources with source-manifest.json; src/ equals 50df639) in fresh owned scratch CPU 1511-1 PN V4.1 projects under TIA Portal V21 Update 3: seeded MilestoneWatch fixture, saved fresh-reopen baseline, prepare with independent file-only review of the exact candidate, apply with native readback and peer preservation, fresh-reopen verification, checkpoint recovery to a distinct destination with restored and original reconciliation; Host loss at three points and worker loss at eight points, each with replay and competing-owner refusals, exact reconciliation (interrupted or recovered) and no replay; the helper terminated only the captured owned orphan Portal; every owned Portal/worker lifetime closed with exit proofs; independent oracle verify_watch_expansion passed all twelve runs.",
   "limitations": [
     "One existing-row Bool ModifyValue edit (FALSE to TRUE) in an owned scratch table; clone/delete/reorder/comment edits, force tables, authoring, other CPUs, firmware and languages are not qualified.",
     "Each interruption point ran once; worker loss is a terminated worker process at the named point, not power loss, disk failure or a hung TIA without process exit.",

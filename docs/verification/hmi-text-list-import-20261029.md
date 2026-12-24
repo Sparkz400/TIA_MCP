@@ -2,7 +2,7 @@
 
 **Status:** passed for one profile. Evidence:
 [`local.hmi.text-list-import.20261029`](../../evidence/local.hmi.text-list-import.20261029.json)
-(frozen `artifacts/tl4`, commit `47491ab`, run `artifacts/q/tl4`). Candidates that `hmi_text_list_author`
+(frozen `artifacts/tl4`, commit `e2da4c9`, run `artifacts/q/tl4`). Candidates that `hmi_text_list_author`
 and `hmi_text_list_generate_set` publish import exactly through V21. Content that V21 reports as imported
 but changes is now refused before publication.
 
@@ -65,7 +65,7 @@ Runs `q/tl2` and `q/tl3` imported tool-authored probes. Every import returned `t
 | List names with a leading or trailing space | trimmed | `HmiTextListNameUnsupported` |
 | Text reference to a missing library entry (runner-made pair) | entry imported with empty texts | `HmiTextListUnresolvedText` |
 
-From commit `47491ab` both tools refuse these classes for new candidates, before anything is published, and
+From commit `e2da4c9` both tools refuse these classes for new candidates, before anything is published, and
 name the list and entry. Texts may contain any character except a control character other than tab and LF.
 List names follow an allowlist: letters, digits, inner spaces and `!&'()+,-;<=>@\^_{|}`, at most 128
 characters. Records published earlier keep their meaning and still reopen; a managed test reopens a retained

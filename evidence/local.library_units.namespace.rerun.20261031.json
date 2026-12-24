@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-10-31T17:34:21+00:00",
   "source": {
-    "commit": "0130116ed4f25e5791e4e588d82dadc3a5db98d3",
+    "commit": "febd2375f87cbfbae6da20c1c6bb28db0f8e3602",
     "dirty": false
   },
   "environment": {
@@ -12,7 +12,7 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "Library instance namespaces in a software unit (qualify_library_units.py at 0130116e, build 0130116e frozen at artifacts/w3c6, --artifacts artifacts/lu3, 94/94 steps). Every stage of local.library_units.namespace.20261029 passed again. A UDT root instantiated with namespace=TiaMcp_LibUnit is reused by the FB TiaMcpComponentGate instantiated with the same namespace (preview reusedDependencies=[TiaMcpComponentState]); both sit under /namespaces/TiaMcp_LibUnit/ with one exact use each. A master copy of the FC TiaMcpUnitMasterFc instantiated with namespace=TiaMcp_LibUnit (instanceNamespace.masterCopies) sits under /namespaces/TiaMcp_LibUnit/. An SCL source wrapped in NAMESPACE TiaMcp_LibUnit, with every namespaced reference qualified, adds an OB with instance DBs of both namespaced FBs, a DB member of the un-namespaced UDT and a call of the master-copy FC; the PLC-wide library_update_project to FB 1.1.0 then proves every library use reachable from that OB, applies, and the updated FB keeps its path including the namespace, as do the dependent FB, its UDT and the master copy, after the update and after a fresh reopen. The instantiation's checkpoint restores the project with the UDT only into a fresh owned TIA.",
+  "scope": "Library instance namespaces in a software unit (qualify_library_units.py at febd2375, build febd2375 frozen at artifacts/w3c6, --artifacts artifacts/lu3, 94/94 steps). Every stage of local.library_units.namespace.20261029 passed again. A UDT root instantiated with namespace=TiaMcp_LibUnit is reused by the FB TiaMcpComponentGate instantiated with the same namespace (preview reusedDependencies=[TiaMcpComponentState]); both sit under /namespaces/TiaMcp_LibUnit/ with one exact use each. A master copy of the FC TiaMcpUnitMasterFc instantiated with namespace=TiaMcp_LibUnit (instanceNamespace.masterCopies) sits under /namespaces/TiaMcp_LibUnit/. An SCL source wrapped in NAMESPACE TiaMcp_LibUnit, with every namespaced reference qualified, adds an OB with instance DBs of both namespaced FBs, a DB member of the un-namespaced UDT and a call of the master-copy FC; the PLC-wide library_update_project to FB 1.1.0 then proves every library use reachable from that OB, applies, and the updated FB keeps its path including the namespace, as do the dependent FB, its UDT and the master copy, after the update and after a fresh reopen. The instantiation's checkpoint restores the project with the UDT only into a fresh owned TIA.",
   "limitations": [
     "V21 resolves unqualified names in a NAMESPACE SCL source against the root namespace, so namespaced objects are referenced by their qualified names.",
     "One software unit without relations, created by scripts/native/LibraryUnitSeeder (a registered fixture tool), not by an MCP route.",

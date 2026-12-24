@@ -25,7 +25,7 @@ a named user with a password is still unexercised.
 
 ## OPC UA
 
-Host: frozen build `D:\wp\b53` (source `74bac9ba1f394b2ad620c22bf80fef60cf19cacb`), started with
+Host: frozen build `D:\wp\b53` (source `31297bcf68af38b8730082781755b2d72e1ab234`), started with
 `--no-native-workers` and an ephemeral client identity.
 
 - **Pin source.** An unauthenticated `GetEndpoints` (SecurityPolicy None) returned two endpoints

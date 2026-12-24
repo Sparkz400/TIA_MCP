@@ -60,7 +60,7 @@ native body does.
 ## Native prepare probe — passed, 26 October 2026
 
 Evidence: [`local.hmi.external-tag-prepare.20261026`](../../evidence/local.hmi.external-tag-prepare.20261026.json)
-(source `14ab117`, clean tree).
+(source `ae7a12c`, clean tree).
 
 The run used a fresh positive Unified MTP700 Comfort fixture from the
 allow-listed `HmiSeeder` at `D:\h4\seeder`. It had two HMI owners and two PLCs,

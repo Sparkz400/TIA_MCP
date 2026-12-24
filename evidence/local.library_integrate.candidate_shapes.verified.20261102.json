@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-11-02T03:25:52+00:00",
   "source": {
-    "commit": "d1037e6ba4d8dc377d2887f765b3aab79661f8c6",
+    "commit": "e57880b13d079352f803c521ffaed37a32e1fb85",
     "dirty": false
   },
   "environment": {
@@ -12,7 +12,7 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "scripts/qualify_library_integrate_apply.py --candidates at d1037e6b (frozen artifacts/pc3, --artifacts artifacts/q3c), the build that lists 23 shapes in VerifiedShapes and deploys instance-effects-component.v1.json without qualificationOnly: all 27 cases, each in its own owned de-DE-only CPU 1511-1 PN V4.1 scratch. The 26 install cases (ladStandalone, ladExisting, fbCaller, earlierPlacement, reuse, multiInstance, multiInstanceDependents and the 19 COMBINATIONS cases) installed with every gate and previewed no candidate feature, so each runs in production; the dependent-DB cases matched the captured DB member. multiInstanceParent was refused before admission with DependencyProfileUnavailable naming the parent FB, no admission record and the scratch unchanged.",
+  "scope": "scripts/qualify_library_integrate_apply.py --candidates at e57880b1 (frozen artifacts/pc3, --artifacts artifacts/q3c), the build that lists 23 shapes in VerifiedShapes and deploys instance-effects-component.v1.json without qualificationOnly: all 27 cases, each in its own owned de-DE-only CPU 1511-1 PN V4.1 scratch. The 26 install cases (ladStandalone, ladExisting, fbCaller, earlierPlacement, reuse, multiInstance, multiInstanceDependents and the 19 COMBINATIONS cases) installed with every gate and previewed no candidate feature, so each runs in production; the dependent-DB cases matched the captured DB member. multiInstanceParent was refused before admission with DependencyProfileUnavailable naming the parent FB, no admission record and the scratch unchanged.",
   "limitations": [
     "Engineering only (runtimeVerified false); owned de-DE-only scratch projects on CPU 1511-1 PN V4.1, standard PLC scope.",
     "Runs on a --component-qualification Host; production admission follows from the empty candidateFeatures, which the production gate computes the same way."

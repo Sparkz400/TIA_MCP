@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-10-29T09:24:44+00:00",
   "source": {
-    "commit": "9774d1a16d8f193ed670ca82774b1f6fc56a3d04",
+    "commit": "d7c3ab18a7008d2a5fee75a130e4bb7aa1be3199",
     "dirty": false
   },
   "environment": {
@@ -12,7 +12,7 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "Re-run of local.typed.crossscope.engineering.20261028, whose raw report was lost (evidence/raw-reports-lost.json), on build 9774d1a (frozen artifacts/f in the project): the cross-unit baseline archive was prepared again (prepare_crossunit_capture_archive.py), so the cross-unit cases ran from artifacts/crossunit-prep/deb56a229ac57a0223bc6276b67d149576e727e2c19821c79dfe7248fd52d796.zap21 instead of 838e0c54...; all four cases pass the four engineering gates. Original scope: scripts/qualify_typed_graphical.py --engineering-only: typed LAD and FBD calls from a caller in TiaMcp_UnitA's alternate namespace to TiaMcp_UnitA.TgpUnit_NumericFC (namespaceQualified profile) and from unit TiaMcp_UnitB to the published TiaMcp_UnitA FC through a SoftwareUnit relation (crossUnitQualified profiles v21.fw41.softwareUnit.{lad,fbd}.call.crossUnit.v1), each case in a fresh owned project retrieved from its SHA-bound archive; all 4 pass the four native engineering gates.",
+  "scope": "Re-run of local.typed.crossscope.engineering.20261028, whose raw report was lost (evidence/raw-reports-lost.json), on build d7c3ab1 (frozen artifacts/f in the project): the cross-unit baseline archive was prepared again (prepare_crossunit_capture_archive.py), so the cross-unit cases ran from artifacts/crossunit-prep/deb56a229ac57a0223bc6276b67d149576e727e2c19821c79dfe7248fd52d796.zap21 instead of 838e0c54...; all four cases pass the four engineering gates. Original scope: scripts/qualify_typed_graphical.py --engineering-only: typed LAD and FBD calls from a caller in TiaMcp_UnitA's alternate namespace to TiaMcp_UnitA.TgpUnit_NumericFC (namespaceQualified profile) and from unit TiaMcp_UnitB to the published TiaMcp_UnitA FC through a SoftwareUnit relation (crossUnitQualified profiles v21.fw41.softwareUnit.{lad,fbd}.call.crossUnit.v1), each case in a fresh owned project retrieved from its SHA-bound archive; all 4 pass the four native engineering gates.",
   "limitations": [
     "Cross-unit cases start from the prepared archive artifacts/crossunit-prep/838e0c54….zap21 (relation and publication applied by scripts/prepare_crossunit_capture_archive.py); FB callees, instance storage across units and refusal paths are not run natively.",
     "Engineering only: the runtime gate is not run."

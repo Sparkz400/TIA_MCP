@@ -1,6 +1,6 @@
 # Classic import on WinCC RT Advanced and KTP700 Basic PN — 1–2 November 2026
 
-**Status:** passed. Build hbf5 (`750121ea`) ran `hmi_classic_import` on a qualification Host
+**Status:** passed. Build hbf5 (`1c67df09`) ran `hmi_classic_import` on a qualification Host
 (`--hmi-change-qualification <profile>`) in owned copies its own worker retrieved. The curation commit then
 admitted both profiles in production (`HmiEngineeringRules` admission table).
 

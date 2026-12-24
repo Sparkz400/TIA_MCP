@@ -10,9 +10,9 @@ credential CLI's stdin into an isolated named vault.
 
 | Rows | Runner | Build | Result | Evidence |
 | --- | --- | --- | --- | --- |
-| `change.block_protect`, `change.block_unprotect`, `change.block_write_protection_set` | [`qualify_block_protection.py`](../../scripts/qualify_block_protection.py) | `artifacts/bp2` (`b5fecd8`) | Passed, 38/38 steps | `local.block_protection.20261030` |
+| `change.block_protect`, `change.block_unprotect`, `change.block_write_protection_set` | [`qualify_block_protection.py`](../../scripts/qualify_block_protection.py) | `artifacts/bp2` (`9a61150`) | Passed, 38/38 steps | `local.block_protection.20261030` |
 | same | same | `artifacts/bp1` (`5a8a947`) | Stopped at the first protect; not evidence | `artifacts/q/bp/bp_da34915a` |
-| same, rerun after the route hardening | same | `artifacts/cr1` (`1f11b01`) | Passed, 38/38 steps, same observations | `local.block_protection.rerun.20261030` |
+| same, rerun after the route hardening | same | `artifacts/cr1` (`b835f83`) | Passed, 38/38 steps, same observations | `local.block_protection.rerun.20261030` |
 
 The rerun ran the hardened route: length-prefixed seal entropy, pinned plaintext buffers, the worker half in
 `RoutedCredentials` (now tested offline) and the Host's check that a binding names a V21 resource of its own purpose.

@@ -19,7 +19,7 @@ documented in [simulation](../guides/simulation.md) and [engineering workflows](
 
 Each evidence run used a Debug build of one commit, frozen with `git archive` into the main
 checkout's ignored `artifacts/` tree with a `source-manifest.json` (`artifacts/gx4` for commit
-`ec90975`), and was curated from a worktree at that commit. Run output is under `artifacts/q/`.
+`eb98433`), and was curated from a worktree at that commit. Run output is under `artifacts/q/`.
 Two read-only probes on an owned scratch project came first: they found the native CPU attribute
 names and validated the PLCSIM fixture (interrupt OB XML, hardware IDs, the ET 200SP station).
 
@@ -78,7 +78,7 @@ Recorded boundaries:
 ## PLCSIM run
 
 `scripts/qualify_plcsim_gaps.py` on one owned PLCSIM Advanced V8 CPU1511 instance on Softbus, attempt 2
-of two, passed 73 of 73 steps (`local.plcsim_gaps.20261029`, frozen `e38adf2`). Attempt 1 (`e75ae0c`)
+of two, passed 73 of 73 steps (`local.plcsim_gaps.20261029`, frozen `2450fc1`). Attempt 1 (`e75ae0c`)
 completed its first online download and then read `NotUpToDate` (-47): after a program change PLCSIM
 needs its tag list refreshed with `sim_tags`. The guide now says so and the runner refreshes.
 
@@ -116,7 +116,7 @@ Boundaries:
 ### Recovery top-up
 
 The passed run never called `change_status` or `change_restore` on a download. A top-up run of the
-same runner (`ad7096c`, 74 of 74 steps, `local.plcsim_gaps.recovery.20261029`) repeated every step and
+same runner (`ead488c`, 74 of 74 steps, `local.plcsim_gaps.recovery.20261029`) repeated every step and
 then, after the reinitialized download: `change_status` kept the applied state and its checkpoint
 archive; `change_restore` retrieved the checkpoint into a new directory while the CPU kept the
 downloaded program (ProgramVersion 2, reinitialized counter 0); a download prepared from the recovered
@@ -138,7 +138,7 @@ non-string value with `InvalidRequest`, a missing block with `BlockNotFound`.
   route refused with `AttributeNotWritable`. Enabling the flag now requires the OB link in the same request.
   Apply writes the flag first, then checks the link's access and sets it. Disabling must omit the link,
   and preservation expects V21 to undeclare it.
-- **Attempt 2** (`807a189`, `artifacts/ob2`) passed 91 of 91 steps (`local.plcsim_gaps.ob40.20261030`).
+- **Attempt 2** (`e507c99`, `artifacts/ob2`) passed 91 of 91 steps (`local.plcsim_gaps.ob40.20261030`).
   Channel 0 was enabled and linked to `GapHardwareInterrupt` (OB40), device-compiled, with
   configured-hardware preservation verified. After download PLCSIM listed one configured process event
   (`Rising edge0`, the submodule's hardware ID, channel 0, `RisingEdge`). `sim_event` `hardwareInterrupt`

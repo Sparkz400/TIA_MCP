@@ -11,7 +11,7 @@ Evidence: `local.tag-table.scoped-import.20261107`
 `scripts/qualify_tag_table_scope.py` ran on Debug builds of `e5445ef6`
 (TIA Portal V21 Update 3, PCNico). It used one scratch project with a CPU 1511-1 PN,
 created and owned by the run. 16 of 16 steps passed. The summary's source commit
-`8c5f32f7` adds only a curator change on top of `e5445ef6`; `src` and every
+`ca586d7a` adds only a curator change on top of `e5445ef6`; `src` and every
 executable that ran are the same.
 
 | Step | Result |

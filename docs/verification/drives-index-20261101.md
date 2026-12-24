@@ -6,8 +6,8 @@ G120C PN (6SL3210-1KE21-3AF1, firmware 4.7.14), not connected to the CPU's IO sy
 | Run | Build | Result |
 | --- | --- | --- |
 | `artifacts/dvn` | `f8dd1e64` (dvx) | parameter set passed; every telegram prepare refused (defect, fixed below) |
-| `artifacts/dvo` | `027212a2` (dvy) | 26/26 steps, no boundary: `local.drives.index.20261101` |
-| `artifacts/dv3` | `bfa633fe` (dv2) | 28/28 steps, Host exit 0, owned TIA exited: `local.drives.index-status.20261101` |
+| `artifacts/dvo` | `4cb6bb5a` (dvy) | 26/26 steps, no boundary: `local.drives.index.20261101` |
+| `artifacts/dv3` | `d0791f1c` (dv2) | 28/28 steps, Host exit 0, owned TIA exited: `local.drives.index-status.20261101` |
 
 The second run did not call `change_status`, which `drive_parameter_set` and `drive_telegram_set` bind, so
 `scripts/test_contracts.py` kept them unverified. The third run adds a `change_status` check after each apply (both
@@ -50,7 +50,7 @@ parameters up to the item budget and its telegrams. The block was the design's r
 - **String-typed null (first run):** `DriveTelegram` built `unknownReason` (and an address `direction`) as a C# string
   that could be null. Newtonsoft stores that as a String-typed `JValue`, which prints as `null` but never
   `DeepEquals` the null of the echoed `expectedTelegrams`, so every telegram prepare refused with
-  `ExpectedValueMismatch` although the rows were identical. `027212a2` emits real JSON nulls
+  `ExpectedValueMismatch` although the rows were identical. `4cb6bb5a` emits real JSON nulls
   (`DriveObjectRules.Text`), with a regression check.
 - **Owned TIA left running (second run):** after the last restore the Harness detached (`tia_detach` returned), but
   the worker's exit was not verified within the Host's 120 s and the Openness-started TIA kept running until it was

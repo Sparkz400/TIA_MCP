@@ -96,7 +96,7 @@ The finding above is fixed: `safety_import_xml` now compiles every device, like
 all-devices compile receipt and requires every F-PLC block to read consistent right after the
 import.
 
-The run on a frozen Debug build of `2d74ebb` (`D:\wp\b66`) passed all 66 steps under the same
+The run on a frozen Debug build of `02ced6f` (`D:\wp\b66`) passed all 66 steps under the same
 license, F-CPU and F-I/O setup ([`local.safety_import.device-compile.20261028`](../../evidence/local.safety_import.device-compile.20261028.json)).
 `DB1_C` read consistent after both imports, and the reads, printout and `safety_fparameter_set`
 passed again. `change.safety_import_xml` now cites this record.

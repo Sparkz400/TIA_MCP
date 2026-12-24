@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-11-07T20:43:54+00:00",
   "source": {
-    "commit": "90b97821115b1b30cee40be7371174839b233537",
+    "commit": "e9580e1e691b31e630111fe50eb6fd232f24d675",
     "dirty": false
   },
   "environment": {
@@ -12,7 +12,7 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "scripts/qualify_hardware_changes.py (no slice) on Debug builds of main c4fe913d (after #250's #221 fix: network_io_assign with expectedServerModule skips the baseline compile; every other compiling change compares against its own baseline compile) in owned scratch projects created through the MCP Host, one owned TIA Portal V21 Update 3 each. 475/475 steps with the runner of 90b97821: the full add, plug, attribute, replace, delete, port, network, IO-system, shared-device, OutsideOfProject and MRP corpus. 90b97821 changes one expectation only: a FirmwareVersion write is now refused by the module's bundled capability profile (AttributeNotWritable) before the attribute allowlist (UnsupportedAttribute), as since the profiles of 1-2 November.",
+  "scope": "scripts/qualify_hardware_changes.py (no slice) on Debug builds of main c4fe913d (after #250's #221 fix: network_io_assign with expectedServerModule skips the baseline compile; every other compiling change compares against its own baseline compile) in owned scratch projects created through the MCP Host, one owned TIA Portal V21 Update 3 each. 475/475 steps with the runner of e9580e1e: the full add, plug, attribute, replace, delete, port, network, IO-system, shared-device, OutsideOfProject and MRP corpus. e9580e1e changes one expectation only: a FirmwareVersion write is now refused by the module's bundled capability profile (AttributeNotWritable) before the attribute allowlist (UnsupportedAttribute), as since the profiles of 1-2 November.",
   "limitations": [
     "In-project shared device: one IO device shared by two CPUs of one project, one submodule assigned to the second; the sharedDevice disconnect is not exercised.",
     "hardware_shared_device_access: OutsideOfProject (with NumberOfExternalIoControllers 1) and PLC back to the second CPU on one ET 200SP DI module; no second project.",

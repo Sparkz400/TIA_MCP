@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-10-28T21:26:02+00:00",
   "source": {
-    "commit": "e1b0a42e9a519c1bc7b331cfe86b6039026b78af",
+    "commit": "10a2586f13f6c074ba60e273dc79c1b85eb3342a",
     "dirty": false
   },
   "environment": {
@@ -12,7 +12,7 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "scripts/qualify_diagnostic_experiments_offline.py, scripts/qualify_repeated_diagnostic_experiments_offline.py on the Release Host built by scripts/Test-Offline.ps1 -Suite Managed -Configuration Release from a clean detached worktree of e1b0a42 (D:/wp/hr2) with absent native workers (135 recorded checks); re-run of local.hostonly.diagnostic-experiments.20261027, whose raw report was lost, with the same runner and fixtures.",
+  "scope": "scripts/qualify_diagnostic_experiments_offline.py, scripts/qualify_repeated_diagnostic_experiments_offline.py on the Release Host built by scripts/Test-Offline.ps1 -Suite Managed -Configuration Release from a clean detached worktree of 10a2586 (D:/wp/hr2) with absent native workers (135 recorded checks); re-run of local.hostonly.diagnostic-experiments.20261027, whose raw report was lost, with the same runner and fixtures.",
   "limitations": [
     "Host-only: native engineering and simulator workers are deliberately absent; no TIA Portal, Openness, PLCSIM, OPC UA server or device is involved and none is qualified.",
     "Synthetic measurements only; no native or runtime acquisition (diagnostic_experiment_acquire_runtime and diagnostic_runtime_acquisition_export are not covered), causal diagnosis or fix proof."

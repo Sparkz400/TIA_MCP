@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-10-28T15:24:44+00:00",
   "source": {
-    "commit": "f9996a183d21a24302e2792cdf93f03a9e5581f1",
+    "commit": "8952243e5fc2c57e38da6fe5357cd63de0b04442",
     "dirty": false
   },
   "environment": {
@@ -12,7 +12,7 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "scripts/qualify_vci_mappings.py on a frozen Debug build of f9996a1 (D:\\wp\\b45), 89/89 steps, in one owned scratch CPU 1511-1 PN V4.1 with one VCI workspace (root outside the project and the artifact store) and two SCL FCs: vci_mapping_add (export in SCL format), vci_synchronize (ProjectToWorkspace after an in-place header edit, WorkspaceToProject after a workspace-file edit) and vci_mapping_remove, each applied with checkpoint, PLC compile and save, asserted previews and change_status; every program export and member and every workspace and mapping identity differ in exactly the intended keys; each mapping reads back Equal after the change and package files change only where written; a fresh owned Portal reopen shows the identical state; one change per kind restored from its checkpoint equals the pre-change project state. Typed refusals (VciFormatUnsupported, VciWorkspaceNotFound, VciPackageMissing, VciMappingNotFound, VciMappingExists, VciScopeTooBroad, VciPackageCollision) change nothing.",
+  "scope": "scripts/qualify_vci_mappings.py on a frozen Debug build of 8952243 (D:\\wp\\b45), 89/89 steps, in one owned scratch CPU 1511-1 PN V4.1 with one VCI workspace (root outside the project and the artifact store) and two SCL FCs: vci_mapping_add (export in SCL format), vci_synchronize (ProjectToWorkspace after an in-place header edit, WorkspaceToProject after a workspace-file edit) and vci_mapping_remove, each applied with checkpoint, PLC compile and save, asserted previews and change_status; every program export and member and every workspace and mapping identity differ in exactly the intended keys; each mapping reads back Equal after the change and package files change only where written; a fresh owned Portal reopen shows the identical state; one change per kind restored from its checkpoint equals the pre-change project state. Typed refusals (VciFormatUnsupported, VciWorkspaceNotFound, VciPackageMissing, VciMappingNotFound, VciMappingExists, VciScopeTooBroad, VciPackageCollision) change nothing.",
   "limitations": [
     "One workspace in the root group and SCL FCs mapped by export; connect mode, library types, nested directories and global library policies are not exercised.",
     "change_restore never restores workspace files; restore equality covers the project state only.",

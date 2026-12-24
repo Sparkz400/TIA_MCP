@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-11-26T08:25:23+00:00",
   "source": {
-    "commit": "339ebb2d8a9d2c85beae68450fbd92e190749252",
+    "commit": "d1b81be0ca7d4c5d89b7956a0d58220b989aac5c",
     "dirty": false
   },
   "environment": {
@@ -12,7 +12,7 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "scripts/probe_block_import_readback.py on Debug builds of 339ebb2d in one owned TIA V21 scratch: an SCL FC and an optimized global DB through source_upsert, the LAD and FBD typed-graphical fixture FBs through block_import_xml; each block's export imported again; an edited SCL export imported. Every block_import_xml apply reported its block-import-content readback equal and the readbackVerified milestone done.",
+  "scope": "scripts/probe_block_import_readback.py on Debug builds of d1b81be0 in one owned TIA V21 scratch: an SCL FC and an optimized global DB through source_upsert, the LAD and FBD typed-graphical fixture FBs through block_import_xml; each block's export imported again; an edited SCL export imported. Every block_import_xml apply reported its block-import-content readback equal and the readbackVerified milestone done.",
   "limitations": [
     "Four block shapes (SCL FC, optimized DB, LAD FB, FBD FB) on one CPU 1511-1 PN V4.1 in a German TIA installation; STL, GRAPH, instance DBs, standard-access DBs, protected and multi-block documents are not exercised. A difference is recorded, not failed.",
     "Supplied fixture texts were stripped before import (a scratch in another language refuses them); supplied documents with non-empty multilingual texts are not exercised."

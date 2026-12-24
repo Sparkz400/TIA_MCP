@@ -2,7 +2,7 @@
 
 **Status:** passed on the three installed profiles that have a production HMI write: TP700 Comfort
 (`hmi_classic_import`), MTP700 Unified Comfort and WinCC Unified PC RT (`hmi_external_tag_create`).
-Build hbf1 (`2431ccf9`), `scripts/qualify_hmi_gate_route.py`, which now gates the three properties below
+Build hbf1 (`5f160534`), `scripts/qualify_hmi_gate_route.py`, which now gates the three properties below
 on every run. Evidence: [`local.hmi.lifecycle.20261101`](../../evidence/local.hmi.lifecycle.20261101.json).
 
 | Profile and fixture | Kind | Checks |

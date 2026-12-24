@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-11-08T09:31:27+00:00",
   "source": {
-    "commit": "c9fc8ca358094a06fdf071f2102bc94f2adc7b94",
+    "commit": "0c6c28412c7d6a8aaf23d1bb4ef88d878d56c4ed",
     "dirty": false
   },
   "environment": {
@@ -12,7 +12,7 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "scripts/qualify_library_integrate_apply.py --candidates on a --component-qualification Host from Debug builds of c9fc8ca3, seven cases each in its own owned de-DE-only CPU 1511-1 PN V4.1 scratch: a fresh PLC component after the last network of an existing FBD time-of-day OB (OB10), time-delay interrupt OB (OB20), hardware interrupt OB (OB40) and diagnostic error interrupt OB (OB82); and in a cyclic-interrupt OB (OB30) as a LAD OB, after the first of two networks, and reusing the FB a verified standalone install put into the project. Each preview named exactly obCaller, its obEventClass feature and its combination, and each install passed the exact installed-object diff, the native caller insertion proof, the call oracle, a fresh reopen, a 0-error compile and change_restore of the initial checkpoint into a new location.",
+  "scope": "scripts/qualify_library_integrate_apply.py --candidates on a --component-qualification Host from Debug builds of 0c6c2841, seven cases each in its own owned de-DE-only CPU 1511-1 PN V4.1 scratch: a fresh PLC component after the last network of an existing FBD time-of-day OB (OB10), time-delay interrupt OB (OB20), hardware interrupt OB (OB40) and diagnostic error interrupt OB (OB82); and in a cyclic-interrupt OB (OB30) as a LAD OB, after the first of two networks, and reusing the FB a verified standalone install put into the project. Each preview named exactly obCaller, its obEventClass feature and its combination, and each install passed the exact installed-object diff, the native caller insertion proof, the call oracle, a fresh reopen, a 0-error compile and change_restore of the initial checkpoint into a new location.",
   "limitations": [
     "OB fixtures are Main's envelope with the event class, number and informative inputs replaced; OB attributes and event attachments keep V21's defaults (the hardware interrupt OB is attached to no channel).",
     "Only these seven shapes; other combinations of event classes with LAD, earlier placement or reuse, and event classes not named here, stay plan-only.",

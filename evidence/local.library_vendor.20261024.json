@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-10-24T23:25:51+00:00",
   "source": {
-    "commit": "d6c06ab73aea443b13c1a3fc9b6723599758b99e",
+    "commit": "e602f30e4411f3bacb211d360e6f3de43d4957ab",
     "dirty": false
   },
   "environment": {
@@ -12,7 +12,7 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "scripts/qualify_library_vendor.py on build 48d4e38 with receipt-verified downloads: PracticalSeries PAL (practicalseries/PS2001-pal-software at e46b222, 582,837 bytes, MIT) and DMC Siemens Open Library 19.0 (124,287,921 bytes, MIT). Both stage against their receipts and classify (PAL: 55 SimaticML sources; DMC: five V19 global-library archives plus documentation and a nested Windows toolbox that is never run). All five DMC V19 archives (PLC 277, Comfort 334, Professional 332, Unified 343 and full 455 versions) upgrade into V21 on owned copies with every version committed and 22 elements of products absent from this installation listed as unavailable; the upgraded PLC library re-archives, reopens with identical identities, and the dependency-free data type mb_station_block_udt instantiates into a fresh project with an exact native link. TIA V21 refuses PAL's SimaticML ('The engineering version V16 ... is not supported') without changing the PLC.",
+  "scope": "scripts/qualify_library_vendor.py on build f589b86 with receipt-verified downloads: PracticalSeries PAL (practicalseries/PS2001-pal-software at e46b222, 582,837 bytes, MIT) and DMC Siemens Open Library 19.0 (124,287,921 bytes, MIT). Both stage against their receipts and classify (PAL: 55 SimaticML sources; DMC: five V19 global-library archives plus documentation and a nested Windows toolbox that is never run). All five DMC V19 archives (PLC 277, Comfort 334, Professional 332, Unified 343 and full 455 versions) upgrade into V21 on owned copies with every version committed and 22 elements of products absent from this installation listed as unavailable; the upgraded PLC library re-archives, reopens with identical identities, and the dependency-free data type mb_station_block_udt instantiates into a fresh project with an exact native link. TIA V21 refuses PAL's SimaticML ('The engineering version V16 ... is not supported') without changing the PLC.",
   "limitations": [
     "PAL native import needs an intermediate TIA V17-V20 installation that is not on this PC; only intake, licence and the V21 refusal are qualified.",
     "DMC prerequisites (CPU system/clock memory bytes, 'Open Library' tag-table master copy) are outside current MCP routes; complete DMC PLC block compilation is not claimed.",

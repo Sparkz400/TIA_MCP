@@ -57,7 +57,7 @@ historizing variable) cannot be read without new client code; this note argues a
 ## Native confirmation (31 October 2026)
 
 Captured by `runtime_ua_history_probe` in the `ua-services` run `rs_013a5a7a` of
-[`qualify_runtime_plcsim_tcpip.py`](../../scripts/qualify_runtime_plcsim_tcpip.py) on build `bf6615a`, against
+[`qualify_runtime_plcsim_tcpip.py`](../../scripts/qualify_runtime_plcsim_tcpip.py) on build `aee3820`, against
 the OPC UA server of an owned PLCSIM Advanced V8 CPU 1511-1 PN V4.1 in TCP/IP mode (`local.runtime.plcsim-ua-services.20261031`,
 [record](opcua-call-conditions-20261031.md)):
 

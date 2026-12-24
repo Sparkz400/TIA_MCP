@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-10-29T18:23:09+00:00",
   "source": {
-    "commit": "4963644d7610d5bfc8c5e8cba04a4a758954687f",
+    "commit": "83f769a967702e80825b4040df6f6261bd21bb79",
     "dirty": false
   },
   "environment": {
@@ -12,7 +12,7 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "scripts/qualify_online_routes.py --skip-upload from commit 4963644 on one owned scratch CPU 1511-1 PN with simulation support and a global DB OnDb (Count : Int := 5), downloaded to a fresh owned PLCSIM Advanced V8 instance whose protection credential was provisioned, in RUN, logged in only as the instance's generated scratch runtime user: typed refusals that change nothing (unknown ticket, the CPU's protection credential, runtime-user metadata naming another project or CPU, a copy outside scratch-credentials, no credential, an upload into an open project, db_snapshot_capture of a DB without a stored snapshot with DbSnapshotUnavailable, db_snapshot_create without a ticket with PhysicalPlcRefused, db_snapshot_load_actual without acknowledgement); plc_online_compare identical in every row; Count set to 42 through PLCSIM, db_snapshot_create applied with checkpoint, compile and save (preview without a previous snapshot), db_snapshot_capture reviews Count = 42; Count set to 7, db_snapshot_load_actual applied without compile and save, and PLCSIM reads Count back as 42 after a tag-list refresh; each online session completed its cleanup in RUN with at most one project-user login and the project state stayed unchanged; change_restore of the create gives the pre-change state, whose DB again has no stored snapshot; then stop, power off, owned release and unchanged preexisting TIA processes.",
+  "scope": "scripts/qualify_online_routes.py --skip-upload from commit 83f769a on one owned scratch CPU 1511-1 PN with simulation support and a global DB OnDb (Count : Int := 5), downloaded to a fresh owned PLCSIM Advanced V8 instance whose protection credential was provisioned, in RUN, logged in only as the instance's generated scratch runtime user: typed refusals that change nothing (unknown ticket, the CPU's protection credential, runtime-user metadata naming another project or CPU, a copy outside scratch-credentials, no credential, an upload into an open project, db_snapshot_capture of a DB without a stored snapshot with DbSnapshotUnavailable, db_snapshot_create without a ticket with PhysicalPlcRefused, db_snapshot_load_actual without acknowledgement); plc_online_compare identical in every row; Count set to 42 through PLCSIM, db_snapshot_create applied with checkpoint, compile and save (preview without a previous snapshot), db_snapshot_capture reviews Count = 42; Count set to 7, db_snapshot_load_actual applied without compile and save, and PLCSIM reads Count back as 42 after a tag-list refresh; each online session completed its cleanup in RUN with at most one project-user login and the project state stayed unchanged; change_restore of the create gives the pre-change state, whose DB again has no stored snapshot; then stop, power off, owned release and unchanged preexisting TIA processes.",
   "limitations": [
     "plc_station_upload ran only as its ProjectIsolationRequired refusal (--skip-upload); its TLS trust in an empty Portal is implemented on another branch.",
     "One global DB with one Int; arrays, structures, instance DBs, retain values and a DB that already had a snapshot are not exercised.",

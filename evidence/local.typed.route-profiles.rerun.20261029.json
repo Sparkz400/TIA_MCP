@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-10-29T11:27:26+00:00",
   "source": {
-    "commit": "9774d1a16d8f193ed670ca82774b1f6fc56a3d04",
+    "commit": "d7c3ab18a7008d2a5fee75a130e4bb7aa1be3199",
     "dirty": false
   },
   "environment": {
@@ -12,7 +12,7 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "Re-run of local.typed.route-profiles.20261025, whose raw report was lost (evidence/raw-reports-lost.json), on build 9774d1a (frozen artifacts/f in the project): all 40 cases pass the four engineering gates, as in the original. Original scope: scripts/qualify_typed_graphical.py, engineering-only, the 40 route builder cases enabled by activating the 28 audited route profiles and 4 namespace storage templates staged from local.typed.route-capture.20261025: software-unit Ne/Lt/Le/Gt/Ge and TON (local and existing global), alternate-namespace Eq/Ne/Lt/Le/Gt/Ge and TON (local and existing global), and namespace numeric FC and FB calls with local, existing global, created multi and created global storage, LAD and FBD. Each case, from the SHA-bound software-unit baseline, passed import/compile, complete prepared-vs-native XML with untouched peers, save and fresh reopen, and checkpoint restore with recovered reopen.",
+  "scope": "Re-run of local.typed.route-profiles.20261025, whose raw report was lost (evidence/raw-reports-lost.json), on build d7c3ab1 (frozen artifacts/f in the project): all 40 cases pass the four engineering gates, as in the original. Original scope: scripts/qualify_typed_graphical.py, engineering-only, the 40 route builder cases enabled by activating the 28 audited route profiles and 4 namespace storage templates staged from local.typed.route-capture.20261025: software-unit Ne/Lt/Le/Gt/Ge and TON (local and existing global), alternate-namespace Eq/Ne/Lt/Le/Gt/Ge and TON (local and existing global), and namespace numeric FC and FB calls with local, existing global, created multi and created global storage, LAD and FBD. Each case, from the SHA-bound software-unit baseline, passed import/compile, complete prepared-vs-native XML with untouched peers, save and fresh reopen, and checkpoint restore with recovered reopen.",
   "limitations": [
     "Engineering only; scoped runtime is not covered.",
     "TOF/TP/CTU/CTD/CTUD route cells are not covered; their native references are captured separately."

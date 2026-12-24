@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-10-29T08:40:16+00:00",
   "source": {
-    "commit": "9774d1a16d8f193ed670ca82774b1f6fc56a3d04",
+    "commit": "d7c3ab18a7008d2a5fee75a130e4bb7aa1be3199",
     "dirty": false
   },
   "environment": {
@@ -12,7 +12,7 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "scripts/qualify_access_changes.py on build 9774d1a (frozen artifacts/fe), one owned scratch CPU 1511-1 PN V4.1: all 228 steps pass. Besides the certificate, UMAC, web server and VCI workspace kinds, webserver_user_pages_generate now passes every gate: one static HTML page generates its DBs and the system constant, the CPU's WebserverApplicationName, WebserverHTMLDirectory and WebserverDefaultHTMLPage are written explicitly after generation and read back, a fresh owned Portal reopen keeps the identical state, a regeneration with override is restored from its checkpoint, and generating again without override fails natively after the checkpoint (Delete existing blocks) and is restored.",
+  "scope": "scripts/qualify_access_changes.py on build d7c3ab1 (frozen artifacts/fe), one owned scratch CPU 1511-1 PN V4.1: all 228 steps pass. Besides the certificate, UMAC, web server and VCI workspace kinds, webserver_user_pages_generate now passes every gate: one static HTML page generates its DBs and the system constant, the CPU's WebserverApplicationName, WebserverHTMLDirectory and WebserverDefaultHTMLPage are written explicitly after generation and read back, a fresh owned Portal reopen keeps the identical state, a regeneration with override is restored from its checkpoint, and generating again without override fails natively after the checkpoint (Delete existing blocks) and is restored.",
   "limitations": [
     "One owned scratch CPU 1511-1 PN; one static HTML page; page content, browsers and downloads are not checked.",
     "The CPU's user-defined page settings name the caller's original HTML directory and default page; the generation itself runs from the change directory's copy.",

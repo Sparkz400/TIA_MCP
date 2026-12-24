@@ -8,7 +8,7 @@ covered offline capture and protocol fixtures only; the prerequisites are listed
 ## Run
 
 [`qualify_runtime_plcsim_tcpip.py`](../../scripts/qualify_runtime_plcsim_tcpip.py) `--mode device-inventory`, run
-`rs_ad8a41e4` (`artifacts/x10s`) at `a6f76370`, Host and workers frozen at `b4f4785d` (`artifacts/x10c`), 58/58 steps;
+`rs_ad8a41e4` (`artifacts/x10s`) at `aeb68a8d`, Host and workers frozen at `b4f4785d` (`artifacts/x10c`), 58/58 steps;
 the oracle [`verify_runtime_plcsim_tcpip.py`](../../scripts/verify_runtime_plcsim_tcpip.py) found no issue.
 
 1. **Setup.** The mode's shared setup: an owned scratch CPU 1511-1 PN V4.1 at 192.168.0.1 with the web server and
@@ -38,7 +38,7 @@ the oracle [`verify_runtime_plcsim_tcpip.py`](../../scripts/verify_runtime_plcsi
   plain `application/json`, as `WebRuntimeClient` does (`b4f4785d`). The inventory tests pin that body contract.
 - **CPU binding.** Run `x10r`: PLCSIM gives the station node the CPU's name and nests the CPU under its `children`,
   so the runner bound nothing to the CPU. It now walks nested children and binds the CPU row to the one
-  cpu-subtype node of that name (`a6f76370`).
+  cpu-subtype node of that name (`aeb68a8d`).
 
 ## Limits
 

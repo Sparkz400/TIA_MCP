@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-10-29T11:27:26+00:00",
   "source": {
-    "commit": "9774d1a16d8f193ed670ca82774b1f6fc56a3d04",
+    "commit": "d7c3ab18a7008d2a5fee75a130e4bb7aa1be3199",
     "dirty": false
   },
   "environment": {
@@ -12,7 +12,7 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "Re-run of local.typed.routes.engineering.20261025, whose raw report was lost (evidence/raw-reports-lost.json), on build 9774d1a (frozen artifacts/f in the project): all 24 cases pass the four engineering gates, as in the original. Original scope: scripts/qualify_typed_graphical.py, engineering-only, 24 software-unit and alternate-namespace route cases from a SHA-bound baseline archive (fresh UnitSeeder seed of TiaMcp_UnitA/TiaMcp_UnitB with the TiaMcp_UnitA.Alternate namespace, retrieved into a new owned project per case): Boolean network replacement and FC/FB block creation in both routes, unit Int equality, numeric FC and FB calls with local, existing global, created multi and created global instance storage, LAD and FBD. Every case passed import/compile, complete prepared-vs-native XML with untouched peers, save and fresh reopen, and checkpoint restore with recovered reopen.",
+  "scope": "Re-run of local.typed.routes.engineering.20261025, whose raw report was lost (evidence/raw-reports-lost.json), on build d7c3ab1 (frozen artifacts/f in the project): all 24 cases pass the four engineering gates, as in the original. Original scope: scripts/qualify_typed_graphical.py, engineering-only, 24 software-unit and alternate-namespace route cases from a SHA-bound baseline archive (fresh UnitSeeder seed of TiaMcp_UnitA/TiaMcp_UnitB with the TiaMcp_UnitA.Alternate namespace, retrieved into a new owned project per case): Boolean network replacement and FC/FB block creation in both routes, unit Int equality, numeric FC and FB calls with local, existing global, created multi and created global instance storage, LAD and FBD. Every case passed import/compile, complete prepared-vs-native XML with untouched peers, save and fresh reopen, and checkpoint restore with recovered reopen.",
   "limitations": [
     "Engineering only: no scoped runtime assertions; the runtime harness cannot yet call a software-unit DUT from the root Main OB.",
     "Baseline archive rebuilt 25 October 2026 (artifacts/changes/change-12d1d3b9e3a74cd3be6f53b9f2f35cf4/before.zap21, sha256 39cea56a...); the 13 October archive is no longer on this PC."

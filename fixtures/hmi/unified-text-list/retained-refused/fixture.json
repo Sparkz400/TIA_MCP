@@ -1,6 +1,6 @@
 {
   "schemaVersion": "retained-refused-text-lists.v1",
-  "producer": "Actual Host stores of runs artifacts/q/tl2 (commit 52d440a) and artifacts/q/tl3 (commit 6886526), published before hmi_text_list_author refused content V21 changes (commit 47491ab). Synthetic qualification content.",
+  "producer": "Actual Host stores of runs artifacts/q/tl2 (commit 52d440a) and artifacts/q/tl3 (commit 6886526), published before hmi_text_list_author refused content V21 changes (commit e2da4c9). Synthetic qualification content.",
   "records": [
     {
       "recordId": "05503222e610d1ad1aa1d70f865bed8004d7bd592ff388714404869f19839f81",

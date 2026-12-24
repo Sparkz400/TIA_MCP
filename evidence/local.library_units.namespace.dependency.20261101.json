@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-11-01T14:02:40+00:00",
   "source": {
-    "commit": "c54d0be1174777c376ce5d35c5ff1ba4a7bd4c32",
+    "commit": "df1ba98a90106fdf816e6e2bec7eea117d35ec7c",
     "dirty": false
   },
   "environment": {
@@ -12,7 +12,7 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "scripts/qualify_library_units.py --run-native at c54d0be1: the namespace sequence of local.library_units.namespace.rerun.20261031 plus an FB type instantiated with an explicit namespace together with the UDT it needs, which library_instantiate creates in the same change: the preview lists both as created, the FB carries the namespace and the UDT keeps its type's (empty) namespace, compile 0 errors, both read back through software_inspect, equal after a fresh reopen, and the change's checkpoint restored into a new TIA removes both. 117/117 steps.",
+  "scope": "scripts/qualify_library_units.py --run-native at df1ba98a: the namespace sequence of local.library_units.namespace.rerun.20261031 plus an FB type instantiated with an explicit namespace together with the UDT it needs, which library_instantiate creates in the same change: the preview lists both as created, the FB carries the namespace and the UDT keeps its type's (empty) namespace, compile 0 errors, both read back through software_inspect, equal after a fresh reopen, and the change's checkpoint restored into a new TIA removes both. 117/117 steps.",
   "limitations": [
     "One FB/UDT pair in one software unit of one S7-1500; a dependency with its own namespace and nested dependency chains are not exercised."
   ],

@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-10-29T22:54:00+00:00",
   "source": {
-    "commit": "7db882ca489ffd39a85f8e929e8cd84264804d15",
+    "commit": "5dc23b431ba566965436431b1680e2715fcb475c",
     "dirty": false
   },
   "environment": {
@@ -12,7 +12,7 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "scripts/qualify_typed_graphical.py --cases fixtures/typed-graphical/wave9-cases.v1.json --live --runtime --provision-runtime-credential --trust-owned-empty-cpu-certificate on build 7db882c (frozen artifacts/t9), one invocation per case, each in a fresh owned TIA V21 scratch (CPU 1511-1 PN V4.1, standard route) with its own owned PLCSIM Advanced V8 instance on Softbus: the 8 wave 9 created-storage cells that have a runtime harness, typed-createmulti-{tonr,rtrig,ftrig}-{lad,fbd} (a new TONR_TIME, R_TRIG or F_TRIG multi-instance member) and typed-createglobal-tonr-{lad,fbd} (a new IEC_TIMER global DB), each passing all five gates: engineering, preservation, persistence, recovery and runtime behavior with the independent suites (TONR accumulate-pause-resume-hold-reset, R_TRIG one pulse per rising edge, F_TRIG one pulse per falling edge), semantic runtime preservation with only receipted project changes, owned cleanup verified, no physical PLC access.",
+  "scope": "scripts/qualify_typed_graphical.py --cases fixtures/typed-graphical/wave9-cases.v1.json --live --runtime --provision-runtime-credential --trust-owned-empty-cpu-certificate on build 5dc23b4 (frozen artifacts/t9), one invocation per case, each in a fresh owned TIA V21 scratch (CPU 1511-1 PN V4.1, standard route) with its own owned PLCSIM Advanced V8 instance on Softbus: the 8 wave 9 created-storage cells that have a runtime harness, typed-createmulti-{tonr,rtrig,ftrig}-{lad,fbd} (a new TONR_TIME, R_TRIG or F_TRIG multi-instance member) and typed-createglobal-tonr-{lad,fbd} (a new IEC_TIMER global DB), each passing all five gates: engineering, preservation, persistence, recovery and runtime behavior with the independent suites (TONR accumulate-pause-resume-hold-reset, R_TRIG one pulse per rising edge, F_TRIG one pulse per falling edge), semantic runtime preservation with only receipted project changes, owned cleanup verified, no physical PLC access.",
   "limitations": [
     "Standard route only; the software-unit and namespace routes have no wave 9 profiles.",
     "The six transitive createMulti cells (typed-transitive-createmulti-*) are engineering-only (local.typed.wave9-created-storage.engineering.20261029); they have no runtime harness.",

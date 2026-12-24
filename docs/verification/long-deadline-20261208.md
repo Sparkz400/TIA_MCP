@@ -25,7 +25,7 @@ deadline of the operation its lease admitted" (`tests/TiaMcp.Tests/Program.cs`).
 
 ## Run
 
-`scripts/qualify_long_deadline.py` on Debug builds of `cf83bb7e` in an owned scratch (TIA
+`scripts/qualify_long_deadline.py` on Debug builds of `735fc48f` in an owned scratch (TIA
 Portal V21, CPU 1511-1 PN), Host `--timeout-seconds 30 --long-timeout-seconds 900`, 9 of 9
 steps. A 100-tag `tag_create` batch with checkpoint save, compile and save makes the apply
 longer than the ordinary timeout.

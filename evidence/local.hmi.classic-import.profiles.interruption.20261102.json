@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-11-02T06:04:47+00:00",
   "source": {
-    "commit": "750121ea23f34b439d7501396ebf3e9c651dc777",
+    "commit": "1c67df098961200f2112b2d8974abc80691978e4",
     "dirty": false
   },
   "environment": {
@@ -12,7 +12,7 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "Build hbf5 = 750121ea. scripts/qualify_interruption.py ci-* (BackColor of HMI_RT_1/Overview_A) on the seeded WinCC RT Advanced and KTP700 Basic PN baselines: worker loss at the checkpoint (held), during the baseline compile, the native write and the compile (released, project unchanged) and after the save (held, persisted); Host loss at the checkpoint, the write and the save (held, journal ends applied with every stage). Reconciliation without replay; 8/8 cases per profile.",
+  "scope": "Build hbf5 = 1c67df09. scripts/qualify_interruption.py ci-* (BackColor of HMI_RT_1/Overview_A) on the seeded WinCC RT Advanced and KTP700 Basic PN baselines: worker loss at the checkpoint (held), during the baseline compile, the native write and the compile (released, project unchanged) and after the save (held, persisted); Host loss at the checkpoint, the write and the save (held, journal ends applied with every stage). Reconciliation without replay; 8/8 cases per profile.",
   "limitations": [
     "BackColor on one HMI only; two seeded profiles."
   ],

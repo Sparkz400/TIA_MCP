@@ -5,7 +5,7 @@
 | [`local.drives.address-band.20261209`](../../evidence/local.drives.address-band.20261209.json) | `qualify_drive_address_band.py` | passed |
 
 `drive_io_address_band_plan` and `drive_address_band_move` (#370, part 3) verify the IO address band of a project's
-drives and move telegram start addresses into a free range. Two runs on Debug builds of commit `45804401`, each in its own
+drives and move telegram start addresses into a free range. Two runs on Debug builds of commit `fc688ca1`, each in its own
 owned scratch CPU 1511-1 PN V4.1. The CPU's PROFINET interface and three SINAMICS G120C PN drives D1, D2, D3
 (`OrderNumber:6SL3210-1KE21-3AF1/4.7.14`) joined the subnet `DriveNet` and the CPU's new IO system, in that order, so TIA
 Portal gave their main telegrams (telegram 1, 4 input and 4 output bytes) the starts 256, 260 and 264. Two central

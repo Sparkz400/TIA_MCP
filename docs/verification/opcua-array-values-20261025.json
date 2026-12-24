@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "date": "2026-10-25",
-  "baseCommit": "7b3d27b04d014c090035770d164bebdad964a7d6",
+  "baseCommit": "241bf27d9ed64896830ea02d78e31d4ca79b1105",
   "scope": "Read-only OPC UA arrays and matrices; no TIA, Siemens CPU or physical-device qualification.",
   "sourceSha256": {
     "contracts/opcua-runtime-capture.v1.schema.json": "aa2aca768ee9af72d65af1d65fac483d702ff7497c9103cd02d2c5de64a33c33",

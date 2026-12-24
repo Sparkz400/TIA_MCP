@@ -39,7 +39,7 @@ The trusted reconciler and its proof rules are described in
   while held) and an independent fresh read of the original project.
   `scripts/test_qualify_interruption.py` keeps every catalog change kind mapped to a
   route and the kind sets equal to the worker's.
-- **Native run.** All 15 cases passed in one batch at `e44f77e`
+- **Native run.** All 15 cases passed in one batch at `c49810f`
   (`local.engineering.interruption-matrix.20261027`). The only rejected tool calls
   are the expected `ResourceBusy` checkpoint retrievals of held admissions.
 

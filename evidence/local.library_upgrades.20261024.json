@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-10-24T23:09:30+00:00",
   "source": {
-    "commit": "861e7f9916ff3d591e8e534ce08b06c028d055d1",
+    "commit": "d9302d4f88005415a2d6856fda51d36efff0637a",
     "dirty": false
   },
   "environment": {
@@ -12,7 +12,7 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "scripts/qualify_library_upgrades.py on build 48d4e38 (frozen D:/lcq/b7) with the receipt-verified DMC Siemens Open Library V14 SP1-V18 downloads: each release ZIP stages and classifies its mixed contents; PLC archives V14 SP1 (S7-300, 244 versions), V15 (257), V16 (257), V17 (317) and V18 (317) upgrade into V21 on owned copies, read back complete with every version committed, re-archive and reopen with identical native version identities, and leave their source bytes unchanged; HMI-bearing V14 SP1, V18 Comfort, Professional and Unified archives upgrade with 12-22 elements of products absent from this installation reported as unavailable; a complete V17 companion directory and a read-only V16 directory also upgrade from owned copies. V21 completes and saves each conversion, then the native return throws 'Could not load type Dummy'; the saved V21 library is opened only when its conversion log records success, and the native error is recorded.",
+  "scope": "scripts/qualify_library_upgrades.py on build f589b86 (frozen D:/lcq/b7) with the receipt-verified DMC Siemens Open Library V14 SP1-V18 downloads: each release ZIP stages and classifies its mixed contents; PLC archives V14 SP1 (S7-300, 244 versions), V15 (257), V16 (257), V17 (317) and V18 (317) upgrade into V21 on owned copies, read back complete with every version committed, re-archive and reopen with identical native version identities, and leave their source bytes unchanged; HMI-bearing V14 SP1, V18 Comfort, Professional and Unified archives upgrade with 12-22 elements of products absent from this installation reported as unavailable; a complete V17 companion directory and a read-only V16 directory also upgrade from owned copies. V21 completes and saves each conversion, then the native return throws 'Could not load type Dummy'; the saved V21 library is opened only when its conversion log records success, and the native error is recorded.",
   "limitations": [
     "No V20 library exists; V19 is covered by the vendor evidence.",
     "Content behavior of HMI elements and of unavailable elements is not exercised (lane D owns HMI).",

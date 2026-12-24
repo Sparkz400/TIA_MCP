@@ -6,8 +6,8 @@ tag finding.
 Three fixes merged on 1 November were checked offline only: symbolic PLCSIM writes to output tags (PR 182), the
 uncompiled first motion object, and F-I/O tag addresses from VCI packages and library master copies (PR 183). Each
 run below used owned scratch projects that the runner created through the MCP Host, one run at a time, from frozen
-Debug builds (`git archive`; Host, Openness worker and Simulator worker): `0f4ef125` (`artifacts/an1`) and, for the
-F-I/O rerun after a runner fixture fix, `4a0dea87` (`artifacts/an2`).
+Debug builds (`git archive`; Host, Openness worker and Simulator worker): `1f3e11e6` (`artifacts/an1`) and, for the
+F-I/O rerun after a runner fixture fix, `edd99323` (`artifacts/an2`).
 
 | Evidence | Runner | Result |
 | --- | --- | --- |
@@ -60,7 +60,7 @@ One owned scratch with the standard CPU 1511-1 PN V4.1 and an added CPU 1511F-1 
 (`configureScratchSecurity`, `failsafeRuntimeAccess`; its generated scratch user holds Full access including fail-safe,
 in the owned scratch only), built as in `scripts/probe_safety_kinds.py`: an ET 200SP station with two F-DI 8x24VDC HF
 `6ES7 136-6BA01-0CA0/V2.0` on the F-CPU's IO system. The first F-DI's inputs start at byte 0, so the F-I/O address is
-`%I0.0`. Run `fr_fed1eb9d` passed 48/48 steps on a build of `4a0dea87` (`artifacts/an2`).
+`%I0.0`. Run `fr_fed1eb9d` passed 48/48 steps on a build of `edd99323` (`artifacts/an2`).
 
 Each refusal came from `change_prepare` as `SafetyBoundary` with `details.fIoPath` the first F-DI's F-I/O, and every
 tag table and tag of both PLCs (`software_inspect`) was unchanged afterwards:
@@ -83,17 +83,17 @@ imports with absolute operands (outside the rule).
 
 ### Finding: a colliding master-copy tag is renamed
 
-The first run (`fr_eeb8be6f`, build `0f4ef125`, 45/46 steps) renamed the standard PLC's `McTags` to `McTagsOld`
+The first run (`fr_eeb8be6f`, build `1f3e11e6`, 45/46 steps) renamed the standard PLC's `McTags` to `McTagsOld`
 instead of deleting it, then instantiated the master copy into the standard PLC. `McProbe` was still in `McTagsOld`,
 so TIA created the master copy's tag as `McProbe(1)`, and `library_instantiate` reported the change applied: its
-readback names the created table only. The runner now deletes the tag and the table first (`4a0dea87`). The product
+readback names the created table only. The runner now deletes the tag and the table first (`edd99323`). The product
 behavior was recorded in the [library guide](../guides/library-management.md) and the [TODO](../TODO.md); it is fixed
 and rechecked in the [second round](#master-copy-tag-collisions).
 
 ## Second round: the open items
 
 Two code fixes, offline tests first, then one runner at a time on frozen Debug builds (`git archive`; Host, Openness
-worker and Simulator worker), each in owned scratch projects the runner created through the MCP Host: `5044285e`
+worker and Simulator worker), each in owned scratch projects the runner created through the MCP Host: `d09f9c47`
 (`artifacts/oi1`), and for the canonical-hash step `c204e4e4` (`artifacts/oi2`), which adds PR 186.
 
 - `software_unit_create_from` brings a unit's tag tables from a library master copy unread, like `library_instantiate`
@@ -172,7 +172,7 @@ Array elements of an output tag are not exercised.
 On `c204e4e4` the runner stopped before the component window: its store scanner recomputed the Host's journal chain
 in the earlier .NET form, and Hosts since PR 184 write it in RFC 8785 ("Journal hash chain differs"; no TIA change was
 made). The runners' scanners (`scan_store`, the component reservation scan and the watch verifiers) now accept either
-form, as the Host does (`d57defa5`). The rerun passed: a fresh FB/UDT component installed in six children with
+form, as the Host does (`e0422d47`). The rerun passed: a fresh FB/UDT component installed in six children with
 preservation, fresh reopen, first-checkpoint recovery and window completion. Each advance request (`verifyImport`,
 `prepareGraphical`, `verifyInstallation`) carried the key `prüfName名前`, text with umlauts, CJK and an astral emoji
 (sent as `\u` escapes) and the number literals `1e3` and `2.2250738585072012e-308` written raw on the wire. The Host
@@ -183,7 +183,7 @@ store.
 
 ### Canonical hash, live, with PR 190 (2 November)
 
-`local.component.canonical-hash.20261102`: the same runner on a frozen Debug build of `4b970cc9` (`artifacts/hz3`;
+`local.component.canonical-hash.20261102`: the same runner on a frozen Debug build of `07aa7b7c` (`artifacts/hz3`;
 main with PR 190's exact reading of request floats and its range refusal), passed in one owned run (`artifacts/hz4`).
 
 - Preparing the run found a worker bug. A request number beyond the double range was refused before the worker read

@@ -6,7 +6,7 @@ Offline support merged in Sparkz400/TIA_MCP#52, building on lane A's typed predi
 (Sparkz400/TIA_MCP#50).
 
 **Status: passed** in run b07 (`local.plc_component.existing_caller.20261025`,
-source 13b9427). The installation passed full compile and save, complete
+source b81f27d). The installation passed full compile and save, complete
 preservation, fresh reopen and first-checkpoint recovery. V21 renumbered exactly
 as predicted: the inserted network took ID `8` and the following block-title IDs
 moved `8→D` and `9→E` (+5). Reversing that one shift recovered the original caller

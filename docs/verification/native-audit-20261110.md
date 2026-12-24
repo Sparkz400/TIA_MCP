@@ -5,8 +5,8 @@ the MCP Host, from frozen Debug builds (`git archive`; Host and Openness worker)
 
 | Evidence | Runner | Frozen build | Result |
 | --- | --- | --- | --- |
-| `local.read_contracts.20261110` | `scripts/qualify_read_contracts.py` | `01b8c0f3` (`artifacts/nc3`) | 187/187 steps (`rc_14fd3c22`) |
-| `local.plc_object_mutations.audit.20261110` | `scripts/qualify_plc_object_mutations.py` | `807fa628` (`artifacts/nc4`) | 390/390 steps (`x11_e0965210`) |
+| `local.read_contracts.20261110` | `scripts/qualify_read_contracts.py` | `74edcda6` (`artifacts/nc3`) | 187/187 steps (`rc_14fd3c22`) |
+| `local.plc_object_mutations.audit.20261110` | `scripts/qualify_plc_object_mutations.py` | `5de637d8` (`artifacts/nc4`) | 390/390 steps (`x11_e0965210`) |
 
 ## I/O analysis tools
 
@@ -47,10 +47,10 @@ address, LAD/FBD/STL network or protected block, and the export index carries a 
 
 ### Finding: a `not_applied` apply could not be replayed
 
-The first attempt (`x11_b95feca9`, build `01b8c0f3`) passed 213 steps and reached `not_applied`, then the replay of that
+The first attempt (`x11_b95feca9`, build `74edcda6`) passed 213 steps and reached `not_applied`, then the replay of that
 apply with the same idempotency key was refused with `RecoveryRequired`. `ChangeApply` answers every resolved outcome
 on replay, but mutation admission in front of it accepted a replay only for state `applied`. Admission now uses the
-same rule (`807fa628`); the rerun's replay returned `not_applied`.
+same rule (`5de637d8`); the rerun's replay returned `not_applied`.
 
 ## Runner corrections on the way
 

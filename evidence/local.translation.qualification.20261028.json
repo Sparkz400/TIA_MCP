@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-10-28T16:57:52+00:00",
   "source": {
-    "commit": "d0bc0b1bd9cc0bc5bb8ed58e1b32bad3e6179f8d",
+    "commit": "0acd20aaf293db58498fbdf9238be60cbe44f19d",
     "dirty": false
   },
   "environment": {
@@ -12,7 +12,7 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "The ten qualification_translation_* tools in an explicit --translation-qualification session on a frozen Debug build of bf12c29 (D:\\wp\\tr07) under TIA Portal V21 Update 3: one same-instance packet (seven forward failure cases, three reviewed reverse edits, 8 imports, 10 distinct restorations, final unattempted plan with the same key; independent verify_translation_admission.py passed), a fresh fixture with category probes and a pre-checkpoint interruption, its read-only reconciliation by a new Host after exact close with a no-op lifecycle, and a resumed closed fixture with the Main edit and a lost restore reply.",
+  "scope": "The ten qualification_translation_* tools in an explicit --translation-qualification session on a frozen Debug build of 6f67179 (D:\\wp\\tr07) under TIA Portal V21 Update 3: one same-instance packet (seven forward failure cases, three reviewed reverse edits, 8 imports, 10 distinct restorations, final unattempted plan with the same key; independent verify_translation_admission.py passed), a fresh fixture with category probes and a pre-checkpoint interruption, its read-only reconciliation by a new Host after exact close with a no-op lifecycle, and a resumed closed fixture with the Main edit and a lost restore reply.",
   "limitations": [
     "One owned CPU 1511-1 PN V4.1 scratch per packet, English TIA UI, de-DE reference and en-GB target, one PLC, target-only plain text; generalized culture pairs, several PLC owners, source-text mode, rich text, HMI and customer projects were not run.",
     "Category leakage still holds: block-comment, hardware and alarm-class requests on the PLC each returned all six PLC rows; the populated-Main control is inconclusive on an English-UI scratch."

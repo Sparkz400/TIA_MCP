@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-10-28T15:10:06+00:00",
   "source": {
-    "commit": "65a3606f6c8190f0ea5319c8ef4d018c32aa0406",
+    "commit": "8f5b9e2873b4f6690bab89091b46ef1258e13381",
     "dirty": false
   },
   "environment": {
@@ -12,7 +12,7 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "scripts/qualify_connection_changes.py on a frozen Debug build of c8de3eb (D:\\wp\\b39), 76/76 steps, in an owned scratch CPU 1511-1 PN V4.1 with an added CPU 1511-1 PN V4.1 on one subnet: connection_create (an S7 and a TCP connection between the two X1 nodes), connection_set (the TCP connection's LocalPort) and connection_delete, each applied with checkpoint, device compile and save, asserted previews and change_status; every connection_inspect row, the configured hardware, device inventory and both PLCs' program exports differ in exactly the intended keys, with the partner CPU's counterpart that TIA keeps in step recorded as a side effect; a fresh owned Portal reopen shows the identical state; one change per kind restored from its checkpoint equals the reopened state. Typed refusals (InvalidRequest, HardwareNotFound, UnsupportedAttribute, ObjectNotFound, PreviewMismatch, StaleRevision) change nothing.",
+  "scope": "scripts/qualify_connection_changes.py on a frozen Debug build of 2dda305 (D:\\wp\\b39), 76/76 steps, in an owned scratch CPU 1511-1 PN V4.1 with an added CPU 1511-1 PN V4.1 on one subnet: connection_create (an S7 and a TCP connection between the two X1 nodes), connection_set (the TCP connection's LocalPort) and connection_delete, each applied with checkpoint, device compile and save, asserted previews and change_status; every connection_inspect row, the configured hardware, device inventory and both PLCs' program exports differ in exactly the intended keys, with the partner CPU's counterpart that TIA keeps in step recorded as a side effect; a fresh owned Portal reopen shows the identical state; one change per kind restored from its checkpoint equals the reopened state. Typed refusals (InvalidRequest, HardwareNotFound, UnsupportedAttribute, ObjectNotFound, PreviewMismatch, StaleRevision) change nothing.",
   "limitations": [
     "Two CPU 1511-1 PN V4.1; S7 and TCP connections only; ISO, ISO-on-TCP, UDP, FDL, PtP, HMI and unspecified partners are not exercised.",
     "connection_set writes one allowlisted attribute per change; program instructions and HMI tags that use a connection are covered only by the device compile.",

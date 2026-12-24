@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-11-02T06:04:47+00:00",
   "source": {
-    "commit": "750121ea23f34b439d7501396ebf3e9c651dc777",
+    "commit": "1c67df098961200f2112b2d8974abc80691978e4",
     "dirty": false
   },
   "environment": {
@@ -12,7 +12,7 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "Build hbf5 = 750121ea. scripts/qualify_hmi_gate_route.py (hmi_classic_import) --profile classic-rt-advanced and --profile classic-basic on their seeded HmiSeeder baselines (artifacts/q/hps, the 25 October bridge fixtures), each retrieved into an owned project with a Host started --hmi-change-qualification <profile>: refusals before any write (hmi_engineering kind, wrong operation, Unified family, non-canonical color, template/popup/global-elements imports, another screen's document, another root type, a DTD, two roots; Basic has no popup); BackColor on both HMIs, no-op and GridColor imports, a no-op import of the other screen and a tag-table import adding one tag, each with every apply stage, the baseline's start-screen compile error and every other compiler row unchanged, compile scope the target HmiTarget, the target read back, hmi_inspect unchanged outside the target, same-key replay and other-key RecoveryRequired; checkpoint restore; normal lifecycle of both Hosts and an immediate read-write reopen by a new TIA process, whose production Host still refused the profile. 72/72 (RT Advanced) and 71/71 (Basic).",
+  "scope": "Build hbf5 = 1c67df09. scripts/qualify_hmi_gate_route.py (hmi_classic_import) --profile classic-rt-advanced and --profile classic-basic on their seeded HmiSeeder baselines (artifacts/q/hps, the 25 October bridge fixtures), each retrieved into an owned project with a Host started --hmi-change-qualification <profile>: refusals before any write (hmi_engineering kind, wrong operation, Unified family, non-canonical color, template/popup/global-elements imports, another screen's document, another root type, a DTD, two roots; Basic has no popup); BackColor on both HMIs, no-op and GridColor imports, a no-op import of the other screen and a tag-table import adding one tag, each with every apply stage, the baseline's start-screen compile error and every other compiler row unchanged, compile scope the target HmiTarget, the target read back, hmi_inspect unchanged outside the target, same-key replay and other-key RecoveryRequired; checkpoint restore; normal lifecycle of both Hosts and an immediate read-write reopen by a new TIA process, whose production Host still refused the profile. 72/72 (RT Advanced) and 71/71 (Basic).",
   "limitations": [
     "Two seeded fixtures whose HMIs have no start screen, so the compile is not clean; screens and tag tables only.",
     "Classic HMI alarms have no public composition and stay uncompared (the standing Classic note); runtime and appearance are not verified."

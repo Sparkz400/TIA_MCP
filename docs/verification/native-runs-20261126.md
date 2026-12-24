@@ -2,9 +2,9 @@
 
 One owned-scratch session on the maintainer's second workstation (LT-PRG2024-03; TIA Portal V21 Update 3, German
 installation; PLCSIM Advanced V8), driven by the runners added the same day. No user project was opened or changed.
-The curated evidence was produced on Debug builds of `339ebb2d` (Host, engineering and simulator worker) with a
+The curated evidence was produced on Debug builds of `d1b81be0` (Host, engineering and simulator worker) with a
 clean `src/` and `scripts/` tree; the earlier attempts listed below ran on Debug builds of `956776f4` plus the
-changes that `339ebb2d` then committed.
+changes that `d1b81be0` then committed.
 
 ## Build and environment
 
@@ -103,7 +103,7 @@ cases is complete and nothing is curated.
 `scripts/qualify_hmi_content_fingerprint.py` on HmiSeeder positive baselines (`HmiSeeder qualify ... positive`; two
 HMIs per profile) of unified-pc, unified-comfort, classic-comfort, classic-rt-advanced and classic-basic, each
 retrieved into an owned copy. The first run found that `hmi_content_fingerprint` accepted any kind beginning with
-`hmi_` and fingerprinted `hmi_not_a_kind`; fixed in `3a7eb100` (`HmiEngineeringRules.IsFingerprintKind`). The rerun on
+`hmi_` and fingerprinted `hmi_not_a_kind`; fixed in `749c74b0` (`HmiEngineeringRules.IsFingerprintKind`). The rerun on
 that build passed on all five profiles and is curated as
 [`local.hmi.content-fingerprint.20261126`](../../evidence/local.hmi.content-fingerprint.20261126.json) (catalog
 `0.5.2`): a usable, repeatable hash (`complete` false with the kinds' standing notes, `scopeAccepted` true), a prepare
@@ -197,7 +197,7 @@ The first runs found four defects, all fixed on that branch:
   `PROFINET interface_1`. A built-in item without an exact row now finds its row by position number
   (`HardwareEngineeringRules.ProfileRowPath`); the I-device write then applied and read back.
 - **Tag table counts in the GSD runner:** the I-device interface adds `Local~PROFINET-Schnittstelle_1~IODevice` to the
-  default tag table, whose row then changes by `constantCount`; the tolerance `3376e751` added to one runner is now the
+  default tag table, whose row then changes by `constantCount`; the tolerance `c370cf3c` added to one runner is now the
   shared `plc_tag_tables.count_follows_members`.
 - **`qualify_cancellation.py`** overwrote the default tag table's name with the table's XML (since `4511474d`), so its
   second `tag_create` was refused (`InvalidRequest`).

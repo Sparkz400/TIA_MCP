@@ -7,14 +7,14 @@ scratch, from frozen Debug builds (`git archive`; Host and Openness worker).
 
 | Evidence | Mode | Frozen build | Result |
 | --- | --- | --- | --- |
-| [`local.library_integrate.candidate_shapes.ob_event_classes_3.20261110`](../../evidence/local.library_integrate.candidate_shapes.ob_event_classes_3.20261110.json) | `--candidates`, the five classes as FBD OBs | `7e50a9e1` (`artifacts/nc7`) | 5/5 installed (`ob5/i4a168c`) |
-| [`local.library_integrate.candidate_shapes.ob_combinations_4.20261110`](../../evidence/local.library_integrate.candidate_shapes.ob_combinations_4.20261110.json) | `--candidates`, each class with every combination of LAD, an earlier placement and reuse | `7e50a9e1` (`artifacts/nc7`) | 35/35 installed (`ob8/i6ab092`) |
-| [`local.library_integrate.combined_apply.regression.20261110`](../../evidence/local.library_integrate.combined_apply.regression.20261110.json) | the verified flow on the normal Host; then `--candidates --case obStatus --case obRackFailureReuseLadEarlier` | `90f63137` (`artifacts/nc8`) | both runs passed (`ob9/id4c59d`, `ob10/i32f66a`) |
+| [`local.library_integrate.candidate_shapes.ob_event_classes_3.20261110`](../../evidence/local.library_integrate.candidate_shapes.ob_event_classes_3.20261110.json) | `--candidates`, the five classes as FBD OBs | `2a31dc90` (`artifacts/nc7`) | 5/5 installed (`ob5/i4a168c`) |
+| [`local.library_integrate.candidate_shapes.ob_combinations_4.20261110`](../../evidence/local.library_integrate.candidate_shapes.ob_combinations_4.20261110.json) | `--candidates`, each class with every combination of LAD, an earlier placement and reuse | `2a31dc90` (`artifacts/nc7`) | 35/35 installed (`ob8/i6ab092`) |
+| [`local.library_integrate.combined_apply.regression.20261110`](../../evidence/local.library_integrate.combined_apply.regression.20261110.json) | the verified flow on the normal Host; then `--candidates --case obStatus --case obRackFailureReuseLadEarlier` | `4c4c0ab2` (`artifacts/nc8`) | both runs passed (`ob9/id4c59d`, `ob10/i32f66a`) |
 
 Each case's preview named exactly `obCaller`, its `obEventClass.<class>` and the combination's features. Each install
 passed the exact installed-object diff, the native caller insertion proof, the call oracle, a fresh reopen, a 0-error
 compile and `change_restore` of the initial checkpoint into a new location. All 40 shapes joined `VerifiedShapes`
-(`90f63137`). On that build the verified flow passed on the normal Host, and the two rerun shapes installed with
+(`4c4c0ab2`). On that build the verified flow passed on the normal Host, and the two rerun shapes installed with
 previews that named no candidate feature. That rerun used the qualification Host, because the runner has no mode
 that installs an OB combination without the flag; the other 38 shapes have their candidate runs only.
 

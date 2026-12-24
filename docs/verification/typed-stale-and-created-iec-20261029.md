@@ -9,7 +9,7 @@ no PLCSIM.
 ## Stale phase: V21 refuses a same-qualified-name DB
 
 `stale-db-ambiguity` used to add `TiaMcp_UnitB.Tgp_ResolutionOne` and expect `AmbiguousOperand`
-for the root `Tgp_ResolutionOne`. Since `a808569` the resolver compares qualified names, so that
+for the root `Tgp_ResolutionOne`. Since `ceeb318` the resolver compares qualified names, so that
 DB is no competitor. Production imports refuse a same-qualified-name DB in another scope
 (`NamespaceCollision`), so the case now asks TIA itself: `ResolutionSeeder duplicate-db-diagnostic`
 tries every route to a second `Tgp_ResolutionOne` without a namespace in unit `TiaMcp_UnitB`.
@@ -30,7 +30,7 @@ uniqueness checks stay as a defensive guard.
 
 `tag-duplicate-setup-guard` and `stale-tag-address` pass in LAD and FBD on the same build.
 Record: [`local.typed.resolution-stale.20261029`](../../evidence/local.typed.resolution-stale.20261029.json)
-(build `dff2201`; runs `stl-lad`, `stl-fbd`, `db-lad`, `db-fbd`). A first probe on `84114ff`
+(build `f19a759`; runs `stl-lad`, `stl-fbd`, `db-lad`, `db-fbd`). A first probe on `84114ff`
 (`probe-db-lad`) tried only the source routes and is not curated.
 
 ## Created TONR, R_TRIG and F_TRIG storage
@@ -45,7 +45,7 @@ on an FB with instance DBs had no captured IEC dependent-instance effect for the
   extractor rewrote `instance-effects-iec.v1.json` with nine members and refuses a recapture whose
   earlier members differ: the six timer/counter members are structurally identical to the replaced
   capture. Record: [`local.typed.iec-effect-standard-wave9.20261029`](../../evidence/local.typed.iec-effect-standard-wave9.20261029.json)
-  (build `b4abe48`).
+  (build `fc9f5ad`).
 - **Engineering cells.** `wave9-cases.v1.json` gains 14 engineering-only cells:
   `typed-createmulti-{tonr,rtrig,ftrig}-{lad,fbd}`, the same with the caller embedded two parent
   levels deep (`typed-transitive-createmulti-…`) and `typed-createglobal-tonr-{lad,fbd}`.
@@ -53,8 +53,8 @@ on an FB with instance DBs had no captured IEC dependent-instance effect for the
   checkpoint recovery) in one batch, each in a fresh owned scratch. The transitive cells check the
   recaptured member shapes natively, nested two levels deep in the parent FBs and DBs. Record:
   [`local.typed.wave9-created-storage.engineering.20261029`](../../evidence/local.typed.wave9-created-storage.engineering.20261029.json)
-  (build `297c404`). The engineering summarizer accepts reports only under its own tree's
-  `artifacts/`, so the batch was summarized with the `297c404` script rooted at the main checkout.
+  (build `15e8229`). The engineering summarizer accepts reports only under its own tree's
+  `artifacts/`, so the batch was summarized with the `15e8229` script rooted at the main checkout.
 
 Runtime (PLCSIM) is not run here. The cells that need it, each with
 `qualify_typed_graphical.py --cases fixtures/typed-graphical/wave9-cases.v1.json --live --runtime

@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-10-29T11:24:12+00:00",
   "source": {
-    "commit": "66d9fc9654dc9b56c0d02f23092601c315a78167",
+    "commit": "a8c41ef2ab9eade6a1e43865feca37495143f342",
     "dirty": false
   },
   "environment": {
@@ -12,12 +12,12 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "Operator-assisted native run of the TIA V21 Add-In companion from commit 66d9fc9 (runner) with the Host, worker and Add-In package built from 9b468c1 (src identical). The operator installed the package in a UI TIA Portal V21 Update 3 with a scratch project and sent one project-tree selection (the device item PLC_1). The Host was started with --addin-handoff --addin-enrollment; its worker attached to that TIA and captured a review. The Add-In, running inside TIA's partial-trust Add-In sandbox, read the receiver discovery, verified the Host pipe server process and handed over the selection. The Host bound it to the saved review, and the stored record hashes to its record ID and carries exactly the enrolled assembly and configuration hashes.",
+  "scope": "Operator-assisted native run of the TIA V21 Add-In companion from commit a8c41ef (runner) with the Host, worker and Add-In package built from 9b468c1 (src identical). The operator installed the package in a UI TIA Portal V21 Update 3 with a scratch project and sent one project-tree selection (the device item PLC_1). The Host was started with --addin-handoff --addin-enrollment; its worker attached to that TIA and captured a review. The Add-In, running inside TIA's partial-trust Add-In sandbox, read the receiver discovery, verified the Host pipe server process and handed over the selection. The Host bound it to the saved review, and the stored record hashes to its record ID and carries exactly the enrolled assembly and configuration hashes.",
   "limitations": [
     "One selection of one device item from one scratch project; blocks, tags, software units and multi-object selections were not sent natively.",
     "Enrollment binds declared module-version and configuration hashes and OS lineage, not attestation of the loaded package; producerAuthenticated and liveSelectionVerified stay false. The package is not signed.",
     "The selection binds saved references, not live content; contentVerified stays false.",
-    "An earlier run of the same package (addin-report-fb.json, same day) also handed the selection over; it is not curated because the runner's own producer-hash check read the wrong page section (fixed in 66d9fc9)."
+    "An earlier run of the same package (addin-report-fb.json, same day) also handed the selection over; it is not curated because the runner's own producer-hash check read the wrong page section (fixed in a8c41ef)."
   ],
   "binaries": [
     {

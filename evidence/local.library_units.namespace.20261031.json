@@ -4,7 +4,7 @@
   "outcome": "failed",
   "recordedAtUtc": "2026-10-31T15:20:38+00:00",
   "source": {
-    "commit": "e52b67f40627fb13ce00f1d3f43cef8c5eba872a",
+    "commit": "c2514c49e73c7bd661626c7020660333498667a2",
     "dirty": false
   },
   "environment": {
@@ -12,7 +12,7 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "Library instance namespaces in a software unit (qualify_library_units.py; run 1 build 3e92b2be frozen at artifacts/w3b2, --artifacts artifacts/lu1; run 2 build e52b67f4 frozen at artifacts/w3b3, --artifacts artifacts/lu2; 77 of 79 steps passed in each). Every stage of local.library_units.namespace.20261029 passed again. New: the dependency UDT TiaMcpComponentState instantiated as its own root with namespace=TiaMcp_LibUnit, then the FB TiaMcpComponentGate that depends on it, with the same namespace, reusing it (preview reusedDependencies=[TiaMcpComponentState], createdNames=[TiaMcpComponentGate]); both apply with compile and save and sit under /namespaces/TiaMcp_LibUnit/ with one exact use each. A master copy of the plain FC TiaMcpUnitMasterFc instantiated with namespace=TiaMcp_LibUnit: the preview lists it in instanceNamespace.masterCopies and the created FC sits under /namespaces/TiaMcp_LibUnit/. The PLC-wide update stays refused while the unit uses have no OB-rooted reference.",
+  "scope": "Library instance namespaces in a software unit (qualify_library_units.py; run 1 build 8acd5784 frozen at artifacts/w3b2, --artifacts artifacts/lu1; run 2 build c2514c49 frozen at artifacts/w3b3, --artifacts artifacts/lu2; 77 of 79 steps passed in each). Every stage of local.library_units.namespace.20261029 passed again. New: the dependency UDT TiaMcpComponentState instantiated as its own root with namespace=TiaMcp_LibUnit, then the FB TiaMcpComponentGate that depends on it, with the same namespace, reusing it (preview reusedDependencies=[TiaMcpComponentState], createdNames=[TiaMcpComponentGate]); both apply with compile and save and sit under /namespaces/TiaMcp_LibUnit/ with one exact use each. A master copy of the plain FC TiaMcpUnitMasterFc instantiated with namespace=TiaMcp_LibUnit: the preview lists it in instanceNamespace.masterCopies and the created FC sits under /namespaces/TiaMcp_LibUnit/. The PLC-wide update stays refused while the unit uses have no OB-rooted reference.",
   "limitations": [
     "The summary outcome is failed: both runs stopped at the OB-rooted caller source, so the namespaced FB's later library update (and its namespace after the update) is unexercised.",
     "V21 resolves unqualified names in a NAMESPACE TiaMcp_LibUnit SCL source against the root namespace: run 1 could not find the namespaced library FB instances as instance-DB types by simple name (the un-namespaced UDT resolved); run 2, with qualified type names, generated every block, but the OB's unqualified references to DBs of the same source failed compilation ('Tag _.TiaMcpUnitNamespaced_Gate not defined'). Both changes stop in recovery_required in the owned scratch; nothing was retried.",

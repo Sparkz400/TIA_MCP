@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-11-02T01:27:25+00:00",
   "source": {
-    "commit": "bc162ad24797efa34d3c82f87202b2b018c7c160",
+    "commit": "20f2b46ef6ee5c85cceb295dd7578a5a613f9e64",
     "dirty": false
   },
   "environment": {
@@ -12,7 +12,7 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "Rerun of local.read_contracts.20261028 with two additions: scripts/qualify_read_contracts.py on a frozen Debug build of bc162ad2 (artifacts/ap1, git archive), 164/164 steps in owned scratch projects; identity, typed refusal and completeness per feature for the same 34 read features. New: a VCI workspace RcVci (SimaticML, outside the project) mapping the SCL blocks RcCaller and RcFb by export; vci_workspace_inspect named both mappings with a 64-hex contentSha256 each, distinct, equal on a second read, truncated at maxItems 2, and after block_attributes_set of RcFb's HeaderFamily only RcFb's hash changed. block_read and type_read with format generatedSource reported projectModifiedBefore and projectModifiedAfter (both false on the saved scratch) with no external source left; every change preview reported isModified (false).",
+  "scope": "Rerun of local.read_contracts.20261028 with two additions: scripts/qualify_read_contracts.py on a frozen Debug build of 20f2b46e (artifacts/ap1, git archive), 164/164 steps in owned scratch projects; identity, typed refusal and completeness per feature for the same 34 read features. New: a VCI workspace RcVci (SimaticML, outside the project) mapping the SCL blocks RcCaller and RcFb by export; vci_workspace_inspect named both mappings with a 64-hex contentSha256 each, distinct, equal on a second read, truncated at maxItems 2, and after block_attributes_set of RcFb's HeaderFamily only RcFb's hash changed. block_read and type_read with format generatedSource reported projectModifiedBefore and projectModifiedAfter (both false on the saved scratch) with no external source left; every change preview reported isModified (false).",
   "limitations": [
     "One owned scratch project: CPU 1511-1 PN V4.1 with one software unit, plus CPU 1518-4 PN/DP added by hardware_add, and one VCI workspace mapping two SCL blocks; families absent from it (safety, technology objects, HMI, connections, PLC documents, protection) were observed only as empty, complete results.",
     "contentSha256 is checked as distinct, stable and content-tracking, not recomputed independently: no other tool exports a block without document info.",

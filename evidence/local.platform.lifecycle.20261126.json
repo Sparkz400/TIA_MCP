@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-11-26T08:23:23+00:00",
   "source": {
-    "commit": "339ebb2d8a9d2c85beae68450fbd92e190749252",
+    "commit": "d1b81be0ca7d4c5d89b7956a0d58220b989aac5c",
     "dirty": false
   },
   "environment": {
@@ -12,7 +12,7 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "scripts/qualify_platform_lifecycle.py on Debug builds of 339ebb2d in one owned TIA V21 scratch (CPU 1511-1 PN): project_save with nothing to save, refusals of project_archive, project_close and project_open_copy over an unsaved edit (UnsavedProject), project_save of it; project_archive compressed and discardRestorableDataAndCompressed with hash-checked archives, an unknown mode refused; project_open_copy archiveAndRetrieve with equal inventory; project_close refusing and then discarding an unsaved edit in the copy; read-only reopen, project_archive refused there (ReadOnlyProject), project_save refused (ReadOnlyProject), project_open_copy closeAndCopyFolder; project_retrieve of the archive with equal inventory; a fresh owned PLCSIM instance provisioned without TLS trust held the attempt, simulation_provision_status listed it with its next calls, project_save was refused (ResourceBusy) and simulation_provision_recover detached, started, reconciled and reopened the scratch.",
+  "scope": "scripts/qualify_platform_lifecycle.py on Debug builds of d1b81be0 in one owned TIA V21 scratch (CPU 1511-1 PN): project_save with nothing to save, refusals of project_archive, project_close and project_open_copy over an unsaved edit (UnsavedProject), project_save of it; project_archive compressed and discardRestorableDataAndCompressed with hash-checked archives, an unknown mode refused; project_open_copy archiveAndRetrieve with equal inventory; project_close refusing and then discarding an unsaved edit in the copy; read-only reopen, project_archive refused there (ReadOnlyProject), project_save refused (ReadOnlyProject), project_open_copy closeAndCopyFolder; project_retrieve of the archive with equal inventory; a fresh owned PLCSIM instance provisioned without TLS trust held the attempt, simulation_provision_status listed it with its next calls, project_save was refused (ResourceBusy) and simulation_provision_recover detached, started, reconciled and reopened the scratch.",
   "limitations": [
     "TIA's Project.Archive writes into the open project's folder (observed: the .ap21, XRef.db, ProjectInfo.txt, System/PEData.*, the .info file); the report lists the files each step wrote. Content preservation is checked through the inventory and an unmodified project, not byte equality.",
     "The trusted (successful) provisioning path is not part of this evidence; on 26 November it twice hit the card-staging access denial (0x80070005, no Restart Manager holder) when restoring the card. UMAC-protected projects are not covered."

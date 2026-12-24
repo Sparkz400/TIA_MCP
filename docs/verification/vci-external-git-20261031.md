@@ -4,7 +4,7 @@ Scope: D01 remote delivery of Host VCI revisions (`vci_push`, `vci_fetch`) to
 one Host-configured remote, and the prepared change kind `vci_conflict_resolve`
 that resolves a native two-sided conflict from a reviewed three-way plan.
 Offline checks, then a passed native round trip (`local.vci_git.20261031`) and
-Host-only remote evidence (`local.hostonly.vci.git.20261031`), both on build `133a513`.
+Host-only remote evidence (`local.hostonly.vci.git.20261031`), both on build `93544dc`.
 
 ## What was built
 
@@ -49,7 +49,7 @@ Host-only remote evidence (`local.hostonly.vci.git.20261031`), both on build `13
 ## Native round trip
 
 Passed on 31 October 2026: `scripts/qualify_vci_mappings.py` on a frozen Debug
-build of `133a513` (`artifacts/vgd`), 202 of 202 steps, report
+build of `93544dc` (`artifacts/vgd`), 202 of 202 steps, report
 `artifacts/vg31c/vc_0f598d0c/qualification.json`, curated as
 `local.vci_git.20261031`. Every kind (`vci_mapping_add`, `vci_synchronize`,
 `vci_mapping_remove`, `vci_conflict_resolve`) has applied, persisted, refused and
@@ -61,7 +61,7 @@ merged round kept the remote value with the native header family in one
 document. The bare remote's first-parent history ends with the baseline, five
 other-engineer commits and the take=native and merged resolution commits, in
 order. `vci_push`/`vci_fetch` are verified by the Host-only run on the same
-Host build (`artifacts/w3c-hostonly-133a513a`, 80 checks).
+Host build (`artifacts/w3c-hostonly-93544dc8`, 80 checks).
 
 The runner's phase C: a second workspace and SCL FC,
 a baseline pushed to a run-owned bare remote, and three rounds of a remote

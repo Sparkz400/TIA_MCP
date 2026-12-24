@@ -202,7 +202,7 @@ committed reference: its global storage DBs are new. Any finding blocks promotio
 
 ## Step 5: promote
 
-Run this only after step 4 has passed. It follows commits 626080e and 4f38d48: it
+Run this only after step 4 has passed. It follows commits 626080e and 1589e2b: it
 copies the 69 staged exports into `fixtures/typed-graphical/native/` and refuses to
 overwrite an existing file. It then rebinds the paths and appends the candidates to
 the deployed catalog. Every qualification flag stays false, as on every deployed

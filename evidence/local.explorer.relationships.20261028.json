@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-10-28T11:43:31+00:00",
   "source": {
-    "commit": "fbf960f457ac161991323ac5b4063f0c3f9c0e36",
+    "commit": "f73f69c6f2d4ce29086d0872201c4aa226ab849d",
     "dirty": false
   },
   "environment": {
@@ -12,7 +12,7 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "scripts/qualify_project_explorer_relationships.py on release tia-mcp-v21_20261028_113957_7850e07e packaged from the frozen tree of fbf960f (D:\\wp\\b16): fresh owned scratch CPU 1511-1 PN V4.1 with an IM 155-6AU02 V6.4 head, one subnet and one IO system (prepared hardware_add, network_configure, network_io_assign), a TM PosInput module (prepared hardware_plug), and via UnitSeeder explorer-relations two software units with one relation and an external-encoder TO connected to the module channel. Configured-network edges equal the independent hardware_inspect oracle; technology-connection and software-unit-relation edges equal technology_read and software_inspect; subnet, watch/force-table and external-source collections captured; portable export retains the network evidence. A second run reopened the saved fixture read-only and repeated all checks.",
+  "scope": "scripts/qualify_project_explorer_relationships.py on release tia-mcp-v21_20261028_113957_7850e07e packaged from the frozen tree of f73f69c (D:\\wp\\b16): fresh owned scratch CPU 1511-1 PN V4.1 with an IM 155-6AU02 V6.4 head, one subnet and one IO system (prepared hardware_add, network_configure, network_io_assign), a TM PosInput module (prepared hardware_plug), and via UnitSeeder explorer-relations two software units with one relation and an external-encoder TO connected to the module channel. Configured-network edges equal the independent hardware_inspect oracle; technology-connection and software-unit-relation edges equal technology_read and software_inspect; subnet, watch/force-table and external-source collections captured; portable export retains the network evidence. A second run reopened the saved fixture read-only and repeated all checks.",
   "limitations": [
     "Configured offline engineering relationships only; no cables, ports, physical topology, online or runtime claim.",
     "One fixture per provider: one subnet/IO system, one external-encoder TO and one unit relation; other TO types and relation kinds (NonUnitDB, TODB) are not covered."

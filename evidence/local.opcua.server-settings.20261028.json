@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-10-28T17:33:51+00:00",
   "source": {
-    "commit": "a2f3b3d34d148647ed48d9e9ffd97fc6ad9b4fe2",
+    "commit": "6480416a1fe7d91360cee1771e04c4036cf414cb",
     "dirty": false
   },
   "environment": {
@@ -12,7 +12,7 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "scripts\\qualify_opcua_server_settings.py on build a2f3b3d (frozen D;C:\\Program Files\\Git\\wp\\rs05) in one owned scratch CPU 1511-1 PN V4.1 (V21 Update 3), 36\\36 steps; eleven typed refusals (unknown field, empty payload, bare value, stale expected, unknown license, scopePath, guest access, port and certificate acceptance while the server is off, port 0 and 65536, stale port) changed no CPU or OPC UA attribute; umac_role_set granted OPCUAServerAccess to the scratch runtime role; opcua_server_settings_set enabled the server with the Small license (checkpoint, device compile, save, native readback; only OpcUaServerCertificate changed besides the request), change_restore in the applying Portal returned every CPU and OPC UA sub-item attribute to the pre-change state, a second activation and a port 4840->4841 plus automatic certificate acceptance change applied with exactly those attribute changes, and a fresh owned Portal reopened the project with identical attributes and both journals applied.",
+  "scope": "scripts\\qualify_opcua_server_settings.py on build 6480416 (frozen D;C:\\Program Files\\Git\\wp\\rs05) in one owned scratch CPU 1511-1 PN V4.1 (V21 Update 3), 36\\36 steps; eleven typed refusals (unknown field, empty payload, bare value, stale expected, unknown license, scopePath, guest access, port and certificate acceptance while the server is off, port 0 and 65536, stale port) changed no CPU or OPC UA attribute; umac_role_set granted OPCUAServerAccess to the scratch runtime role; opcua_server_settings_set enabled the server with the Small license (checkpoint, device compile, save, native readback; only OpcUaServerCertificate changed besides the request), change_restore in the applying Portal returned every CPU and OPC UA sub-item attribute to the pre-change state, a second activation and a port 4840->4841 plus automatic certificate acceptance change applied with exactly those attribute changes, and a fresh owned Portal reopened the project with identical attributes and both journals applied.",
   "limitations": [
     "One owned scratch CPU 1511-1 PN V4.1; other CPUs and firmware are not exercised.",
     "guestAccess is refused: V21 models guest access as the UMAC anonymous user holding OPCUAServerAccess, which neither this kind nor umac_role_set changes.",

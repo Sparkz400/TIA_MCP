@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-11-08T08:06:11+00:00",
   "source": {
-    "commit": "7204a545f69066ca484e515362f7ef70f5c16991",
+    "commit": "61eef53e62bf7e2169b8937a1eb98ad1a1f1eeab",
     "dirty": false
   },
   "environment": {
@@ -12,7 +12,7 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "scripts/qualify_library_integrate_apply.py --candidates --case obStartup --case obCyclic on a --component-qualification Host from Debug builds of 7204a545, each case in its own owned de-DE-only CPU 1511-1 PN V4.1 scratch: a fresh PLC component installed after the last network of an existing FBD startup OB (OB100, SecondaryType Startup) and of an existing FBD cyclic-interrupt OB (OB30, SecondaryType CyclicInterrupt), each preview naming exactly obCaller and its obEventClass feature, with the exact installed-object diff, the native caller insertion proof, the call oracle, a fresh reopen, a 0-error compile and change_restore of the initial checkpoint into a new location.",
+  "scope": "scripts/qualify_library_integrate_apply.py --candidates --case obStartup --case obCyclic on a --component-qualification Host from Debug builds of 61eef53e, each case in its own owned de-DE-only CPU 1511-1 PN V4.1 scratch: a fresh PLC component installed after the last network of an existing FBD startup OB (OB100, SecondaryType Startup) and of an existing FBD cyclic-interrupt OB (OB30, SecondaryType CyclicInterrupt), each preview naming exactly obCaller and its obEventClass feature, with the exact installed-object diff, the native caller insertion proof, the call oracle, a fresh reopen, a 0-error compile and change_restore of the initial checkpoint into a new location.",
   "limitations": [
     "OB fixtures are Main's envelope with the event class, number and informative inputs replaced; the OB's own attributes (cyclic time, phase shift) keep V21's defaults.",
     "Only these two single shapes; event classes combined with LAD, an earlier placement or reuse, and other event classes (time-of-day, hardware interrupt, diagnostic error and others), stay plan-only.",

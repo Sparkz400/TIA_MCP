@@ -3,7 +3,7 @@
   "purpose": "Native OPC UA server attribute names and defaults pinned for opcua_server_settings_set. Observations of owned scratches, not qualification evidence (see local.opcua.server-settings.20261028).",
   "source": {
     "runner": "scripts/probe_opcua_server_settings.py",
-    "sourceCommit": "98093ae7323be5cfc015424caa61cc3fa66f2d74",
+    "sourceCommit": "96604417f304c69afb4219ade3fd20b0fac074a6",
     "run": "us_9d26eed2",
     "tiaPortal": "V21 Update 3",
     "cpu": "OrderNumber:6ES7 511-1AL03-0AB0/V4.1",
@@ -176,7 +176,7 @@
   "serverOn": {
     "source": {
       "runner": "scripts/qualify_opcua_server_settings.py",
-      "sourceCommit": "a2f3b3d34d148647ed48d9e9ffd97fc6ad9b4fe2",
+      "sourceCommit": "6480416a1fe7d91360cee1771e04c4036cf414cb",
       "run": "uq_832c55bb",
       "state": "after serverEnabled=true and runtimeLicense=SimaticOpcUaS71500Small, device compile and save"
     },

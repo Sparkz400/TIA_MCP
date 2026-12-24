@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-11-12T06:28:58+00:00",
   "source": {
-    "commit": "cf84b8856302900188a085abf8c7836e18f776fc",
+    "commit": "91765824a3778be36717288edec52643897aafc2",
     "dirty": false
   },
   "environment": {
@@ -12,7 +12,7 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "scripts/qualify_vci_mappings.py --run-native at cf84b885 on the Debug build of 019ae5e8 (src unchanged since), 202/202 steps (artifacts/v2): VCI workspace in the project's editing language on a German TIA V21 installation, mapping add, synchronize both ways, remove, the external Git round trip and the reviewed conflict resolutions with restores, in one owned scratch CPU 1511-1 PN. Reruns local.vci_git.20261031 after the runner compares previews with source shown by bytes and sha256.",
+  "scope": "scripts/qualify_vci_mappings.py --run-native at 91765824 on the Debug build of e0716232 (src unchanged since), 202/202 steps (artifacts/v2): VCI workspace in the project's editing language on a German TIA V21 installation, mapping add, synchronize both ways, remove, the external Git round trip and the reviewed conflict resolutions with restores, in one owned scratch CPU 1511-1 PN. Reruns local.vci_git.20261031 after the runner compares previews with source shown by bytes and sha256.",
   "limitations": [
     "A rerun of local.vci_git.20261031 on a German installation on machine LT-PRG2024-03; same fixture and limits (local bare Git remote, no network remote or credentials)."
   ],

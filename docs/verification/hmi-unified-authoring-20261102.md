@@ -11,7 +11,7 @@ gates of the [lifecycle record](hmi-lifecycle-20261101.md).
 
 ## Graphics: `hmi_screen_create`
 
-**Status:** passed on build hbf2 (`201f846c`). The curation commit then admitted `unified-comfort` and
+**Status:** passed on build hbf2 (`0e9955ea`). The curation commit then admitted `unified-comfort` and
 `unified-pc` in production.
 
 | Profile and fixture | Route | Interruption |
@@ -49,7 +49,7 @@ runtime needs the desk.
 
 ## Actual binding: `hmi_dynamization_create`
 
-**Status:** passed: the route on build hbfc (`ebe8ba13`), the interruption on build hbfd (`754068ce`); the curation commit then admitted `unified-comfort` and `unified-pc` in production.
+**Status:** passed: the route on build hbfc (`4023524e`), the interruption on build hbfd (`e11839d7`); the curation commit then admitted `unified-comfort` and `unified-pc` in production.
 
 | Profile and fixture | Route | Interruption |
 | --- | --- | --- |
@@ -88,16 +88,16 @@ Found by these runs:
    `3a8563bf`.
 3. Two interruption-runner defects on the setup apply. The presence check raised while the setup item did not
    exist yet (run hd1, fixed in `89645805`). The no-replay check counted the setup's completed admission as a
-   second apply (run hd3, fixed in `754068ce`).
+   second apply (run hd3, fixed in `e11839d7`).
 4. `hmi_references` captures screen items only when the request names their screen (`screenPath`), so the chain
-   was still empty (run hb5). The readback now asks with the item's screen. Fixed in `ebe8ba13`.
+   was still empty (run hb5). The readback now asks with the item's screen. Fixed in `4023524e`.
 
 Limits: script, resource-list, flashing and expression dynamizations, replacing a dynamization, and faceplate
 interface bindings are not offered. Whether the bound values show in runtime needs the desk.
 
 ## Scripts: `hmi_event_handler_create`
 
-**Status:** passed: the route on build hbfe (`f5c4efe1`), the interruption on build hbfb (`5f715cdc`); the curation commit then admitted `unified-comfort` and `unified-pc` in production.
+**Status:** passed: the route on build hbfe (`5f9ec1e0`), the interruption on build hbfb (`274b482e`); the curation commit then admitted `unified-comfort` and `unified-pc` in production.
 
 | Profile and fixture | Route | Interruption |
 | --- | --- | --- |
@@ -125,11 +125,11 @@ Found by these runs:
    it (run he1). The runner now picks an event without a handler.
 2. V21 keeps `Script.ScriptCode` with CRLF line ends. An LF script read back with CRLF (its SHA-256 is that of the
    CRLF form), so the exact readback failed and every apply ended in `recovery_required` (run hn1). The worker now
-   writes the CRLF form and compares the readback with it, and a lone CR refuses. Fixed in `5f715cdc`.
+   writes the CRLF form and compares the readback with it, and a lone CR refuses. Fixed in `274b482e`.
 3. Once an item had a handler, `hmi_inspect` reported the items section of its screen with a changed coverage
    status: the behavior reader also passed the script part through the generic property reader, whose result
    the script snapshot replaced anyway (run he7). The script part is now read through its snapshot only. Fixed
-   in `f5c4efe1`.
+   in `5f9ec1e0`.
 
 Limits: property-event handlers, custom web/widget container events and global script modules are not offered.
 What a script does in runtime needs the desk.

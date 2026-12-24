@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-11-01T16:36:56+00:00",
   "source": {
-    "commit": "027212a289cb08fe49c2cfe8cab65f07b0642e82",
+    "commit": "4cb6bb5a00b9b67ec1c2963904f583487c063734",
     "dirty": false
   },
   "environment": {
@@ -12,7 +12,7 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "scripts/qualify_drives.py --run-native with Debug builds of 027212a2 (frozen at artifacts/dvy, --artifacts artifacts/dvo), 26/26 steps: an owned scratch CPU 1511-1 PN V4.1 with an added SINAMICS G120C PN (6SL3210-1KE21-3AF1, firmware 4.7.14), whose DriveObject.DriveObjectNumber Startdrive cannot read. drive_observe addresses its one drive object by container index (driveObjectIndex 0, driveId DO@0) with the native error as a warning and reads parameters and telegrams. drive_parameter_set (p1082[0], 1500 to 12.5) prepares by the index handle, refuses a stale expected value, an unknown parameter, the number handle (DriveObjectHandleMismatch) and p0971 (SafetyBoundary); drive_telegram_set (main telegram 1 to 20) prepares by the index handle and refuses a safety telegram and stale expected telegrams. Each applies with checkpoint and device compile (the PLC station compiled, the drive listed as not compiled) and save, reads back through drive_observe and restores from its checkpoint.",
+  "scope": "scripts/qualify_drives.py --run-native with Debug builds of 4cb6bb5a (frozen at artifacts/dvy, --artifacts artifacts/dvo), 26/26 steps: an owned scratch CPU 1511-1 PN V4.1 with an added SINAMICS G120C PN (6SL3210-1KE21-3AF1, firmware 4.7.14), whose DriveObject.DriveObjectNumber Startdrive cannot read. drive_observe addresses its one drive object by container index (driveObjectIndex 0, driveId DO@0) with the native error as a warning and reads parameters and telegrams. drive_parameter_set (p1082[0], 1500 to 12.5) prepares by the index handle, refuses a stale expected value, an unknown parameter, the number handle (DriveObjectHandleMismatch) and p0971 (SafetyBoundary); drive_telegram_set (main telegram 1 to 20) prepares by the index handle and refuses a safety telegram and stale expected telegrams. Each applies with checkpoint and device compile (the PLC station compiled, the drive listed as not compiled) and save, reads back through drive_observe and restores from its checkpoint.",
   "limitations": [
     "One G120C PN on an owned scratch, not connected to the CPU's IO system; offline engineering values only (no online values, upload, download or RAM-to-ROM).",
     "The drive's telegrams carry no address ranges off the IO system, so the telegram address-shift report and overlap check ran on empty ranges.",

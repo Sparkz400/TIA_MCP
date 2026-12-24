@@ -10,7 +10,7 @@ physical PLC was touched; every instance was released.
 
 ## Runs
 
-All four qualifying cases used one frozen Debug build of `d726fc9f` (`TestSuiteQualification=true`, `artifacts/ta3`,
+All four qualifying cases used one frozen Debug build of `aac6cbf3` (`TestSuiteQualification=true`, `artifacts/ta3`,
 `git archive`), one Host per case with `--testsuite-qualification`, and
 [`qualify_testsuite_application.py`](../../scripts/qualify_testsuite_application.py): 72/72 steps. Evidence: `local.testsuite.application.20261030`
 (reports `artifacts/q/ta/tq_c7a9864d`, `tq_02c98406`, `tq_de9048c2`, `tq_ed75fda3`).
@@ -48,7 +48,7 @@ system-managed, where Test Suite would create its own instance (`TestSuiteProfil
 - **Reconciliation compared types, not content.** With frozen `9557c2c5` the `fail` and `afterRun` reconciliations
   refused with `PreservationFailed` for unchanged projects: the checkpoint baseline read back from its file holds
   `Null` tokens where the live capture holds null `String` tokens, and `JToken.DeepEquals` tells them apart. Manifests
-  are now compared as they serialize (`d726fc9f`). The TS-Q01 style reconcile path had the same defect.
+  are now compared as they serialize (`aac6cbf3`). The TS-Q01 style reconcile path had the same defect.
 - **License.** V21 documents `LicenseNotFoundException` for `TestCase.SaveToFile`; that export in the current session is
   the pre-run license observation, and the returned Run is the execution acceptance. No operator observation was needed.
 

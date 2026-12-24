@@ -19,7 +19,7 @@ Payloads and boundaries: [network inspection](../guides/network-inspection.md#po
 
 | Rows | Runner | Build | Result | Evidence |
 | --- | --- | --- | --- | --- |
-| `change.hardware_transfer_area_create`, `change.hardware_transfer_area_delete`, `hardware_gsd_export` | [`qualify_gsd_export.py`](../../scripts/qualify_gsd_export.py) | `D:\wp\ta04` (`f0ca485`) | Passed, 80/80 steps | `local.gsd_transfer_areas.20261028` |
+| `change.hardware_transfer_area_create`, `change.hardware_transfer_area_delete`, `hardware_gsd_export` | [`qualify_gsd_export.py`](../../scripts/qualify_gsd_export.py) | `D:\wp\ta04` (`0f92e76`) | Passed, 80/80 steps | `local.gsd_transfer_areas.20261028` |
 
 One owned TIA Portal V21 Update 3 instance and one owned scratch project, built and run from a frozen `git archive`
 copy with a `source-manifest.json`. Nothing touched a user project or a PLC.

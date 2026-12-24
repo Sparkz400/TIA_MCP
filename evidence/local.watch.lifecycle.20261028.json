@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-10-28T16:10:18+00:00",
   "source": {
-    "commit": "365085a745d192e9ea45c28076ab6333c6a80ac6",
+    "commit": "235bccd6acfb00c2fc22e2f44e602f1c9def1e42",
     "dirty": false
   },
   "environment": {
@@ -12,7 +12,7 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "scripts/qualify_watch_lifecycle.py (lc2) on a frozen Debug build of 74bac9b (D:\\wp\\b53, git-archived sources with source-manifest.json) in a fresh owned scratch CPU 1511-1 PN V4.1 under TIA Portal V21 Update 3, seeded with the MilestoneWatch fixture (root peers MilestoneWatch, UnchangedPeer and the scratch's force table): six chained lifecycle operations on the saved original project (create group WTL_Group, create table WTL_Table in it, rename the group to WTL_Renamed with the table inside, rename the table to WTL_Moved, delete it, delete the group), each prepared through its watch_table_prepare_* or watch_table_group_prepare_* tool, reviewed independently from the retained files (plan digest, inputs, an independently computed expected group subtree and profile gate), applied once through watch_table_apply with subtree readback and unchanged peers, verified by watch_table_verify_reopen after a fresh Portal reopen, recovered from its checkpoint into a new location whose fresh reopen equals the pre-operation subtree, and reconciled for restored and original; each next baseline equals the previous verified subtree; seven typed prepare refusals (WatchGroupCollision, WatchTableCollision, WatchGroupNotEmpty, WatchGroupNotFound twice, WatchTableNotFound twice); every owned Portal and worker lifetime closed with exit proofs.",
+  "scope": "scripts/qualify_watch_lifecycle.py (lc2) on a frozen Debug build of 31297bc (D:\\wp\\b53, git-archived sources with source-manifest.json) in a fresh owned scratch CPU 1511-1 PN V4.1 under TIA Portal V21 Update 3, seeded with the MilestoneWatch fixture (root peers MilestoneWatch, UnchangedPeer and the scratch's force table): six chained lifecycle operations on the saved original project (create group WTL_Group, create table WTL_Table in it, rename the group to WTL_Renamed with the table inside, rename the table to WTL_Moved, delete it, delete the group), each prepared through its watch_table_prepare_* or watch_table_group_prepare_* tool, reviewed independently from the retained files (plan digest, inputs, an independently computed expected group subtree and profile gate), applied once through watch_table_apply with subtree readback and unchanged peers, verified by watch_table_verify_reopen after a fresh Portal reopen, recovered from its checkpoint into a new location whose fresh reopen equals the pre-operation subtree, and reconciled for restored and original; each next baseline equals the previous verified subtree; seven typed prepare refusals (WatchGroupCollision, WatchTableCollision, WatchGroupNotEmpty, WatchGroupNotFound twice, WatchTableNotFound twice); every owned Portal and worker lifetime closed with exit proofs.",
   "limitations": [
     "Isolated qualification Host (--component-qualification --watch-qualification none); production apply of the lifecycle profiles stays disabled.",
     "One user group level below root, ASCII names, one empty table; force tables, nested groups deeper than one level, escaped names and web/display access rules are not exercised.",
