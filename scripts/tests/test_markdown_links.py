@@ -230,7 +230,7 @@ class MarkdownLinkTests(unittest.TestCase):
         self.assertFalse(broken, "Broken Markdown links:\n" + "\n".join(broken))
 
     def test_wiki_pages_link_absolutely_and_by_page_name(self):
-        # AGENTS.md: relative links do not resolve on the wiki, so repository files are linked as
+        # Relative links do not resolve on the wiki, so repository files are linked as
         # https://github.com/<repository>/blob/main/... and wiki pages as [[Page Name]].
         repository, broken = self.repository, []
         pages = [name for name in repository.markdown() if name.startswith("docs/wiki/")]
@@ -255,7 +255,7 @@ class MarkdownLinkTests(unittest.TestCase):
         self.assertFalse(broken, "Wiki link rules broken:\n" + "\n".join(broken))
 
     def test_wiki_pages_are_listed(self):
-        # AGENTS.md: new pages are listed in _Sidebar.md and Home.md.
+        # New pages are listed in _Sidebar.md and Home.md.
         repository = self.repository
         pages = {pathlib.PurePosixPath(name).stem.replace("-", " ") for name in repository.files
                  if name.startswith("docs/wiki/") and name.endswith(".md") and not posixpath.basename(name).startswith("_")}

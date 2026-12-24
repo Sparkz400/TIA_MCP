@@ -5,7 +5,7 @@ The register is collected for Siemens: about once a month the open entries are s
 as feature requests, so every entry must stand on its own for a reader who has never
 seen this repository.
 
-Agents add entries as they hit a gap ([rule in AGENTS.md](../../AGENTS.md#record-openness-gaps)).
+Contributors add entries as they hit a gap ([what belongs here](#what-belongs-here)).
 Maintainers decide what is sent and record it under [Submissions](#submissions).
 
 ## What belongs here
