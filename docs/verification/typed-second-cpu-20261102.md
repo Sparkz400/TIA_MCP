@@ -53,7 +53,7 @@ Evidence: `local.typed.second-cpu-capture.20261102`.
 
 ## Engineering
 
-All **102/102** exact cases passed on frozen build `et3` (`0a9c1fef`): import/compile, complete XML preservation, save/reopen and checkpoint recovery/reopen. Runtime was not run.
+All **102/102** exact cases passed on frozen build `et3` (`f4afb0b7`): import/compile, complete XML preservation, save/reopen and checkpoint recovery/reopen. Runtime was not run.
 
 The [case ledger](../../fixtures/typed-graphical/qualification-second-cpu-20261102.v1.json) records every attempt, target, profile, binary hash and report hash; the [curated evidence](../../evidence/local.typed.second-cpu.engineering.20261102.json) retains the aggregate and all 102 original result reports in the main checkout evidence store. These are the actual frozen-build results, not a qualification of later integrated binaries.
 

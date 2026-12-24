@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-11-07T12:43:54+00:00",
   "source": {
-    "commit": "d023d296f525c9062891c99c3ece8fe2d1fe5bf6",
+    "commit": "63d6220b36a5b57890861a203e744ef84f7dbcd9",
     "dirty": false
   },
   "environment": {
@@ -12,9 +12,9 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "Native regression of the 4 November compile-only completion and identity/save-state fingerprint changes (fed08202) on Debug builds of main ef49a18c (src unchanged at d023d296), four runs in owned TIA V21 Update 3 scratch projects: scripts/qualify_engineering_gaps.py 78/78 (device_compile of the scratch CPU's device and project_compile of every device with exact targets, no block/type/tag-table change; typed CPU parameters, tag tables and other gaps; hmi_compile of a Classic TP700 Comfort and an MTP700 Unified target without start screen completing applied with compilerSucceeded=false and typed diagnostics on exactly the target scope); scripts/qualify_engineering_gaps.py --hmi-fixture on the desk-configured Classic Comfort (31/31) and Unified Comfort (31/31) fixtures of 1 November (hmi_compile clean on the exact target, saved, recovered copy equal); scripts/qualify_plc_object_mutations.py 374/374 (plc_compile and every X11 PLC object kind with preview, checkpoint, compile, save, reopen and restore, including the scoped in-place restore of tag-table imports and ScopedRecoveryRequired on the inconsistent-block restore).",
+  "scope": "Native regression of the 4 November compile-only completion and identity/save-state fingerprint changes (fed08202) on Debug builds of main ef49a18c (src unchanged at 63d6220b), four runs in owned TIA V21 Update 3 scratch projects: scripts/qualify_engineering_gaps.py 78/78 (device_compile of the scratch CPU's device and project_compile of every device with exact targets, no block/type/tag-table change; typed CPU parameters, tag tables and other gaps; hmi_compile of a Classic TP700 Comfort and an MTP700 Unified target without start screen completing applied with compilerSucceeded=false and typed diagnostics on exactly the target scope); scripts/qualify_engineering_gaps.py --hmi-fixture on the desk-configured Classic Comfort (31/31) and Unified Comfort (31/31) fixtures of 1 November (hmi_compile clean on the exact target, saved, recovered copy equal); scripts/qualify_plc_object_mutations.py 374/374 (plc_compile and every X11 PLC object kind with preview, checkpoint, compile, save, reopen and restore, including the scoped in-place restore of tag-table imports and ScopedRecoveryRequired on the inconsistent-block restore).",
   "limitations": [
-    "Source commit d023d296 differs from ef49a18c only in three harness updates in scripts/ (qualify_engineering_gaps.py, qualify_plc_object_mutations.py): the access-level observation the credential route owns since 1f11b012, compile-only completion with diagnostics since fed08202, and the scoped and metadata-only restores of #218/#221.",
+    "Source commit 63d6220b differs from ef49a18c only in three harness updates in scripts/ (qualify_engineering_gaps.py, qualify_plc_object_mutations.py): the access-level observation the credential route owns since b835f831, compile-only completion with diagnostics since fed08202, and the scoped and metadata-only restores of #218/#221.",
     "Compile scopes and profiles as in the earlier records (CPU 1511-1 PN, TP700 Comfort, MTP700 Unified); Startdrive drives remain notCompiled."
   ],
   "binaries": [

@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-11-07T13:36:48+00:00",
   "source": {
-    "commit": "414fc15a390543f582fbf09c557ffc0a0b69c995",
+    "commit": "872fe9905c879e7d0707a4061783aa7deee162b2",
     "dirty": false
   },
   "environment": {
@@ -12,7 +12,7 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "scripts/qualify_hardware_changes.py --slice drive on Debug builds of main (src unchanged at 414fc15a) in one owned TIA V21 Update 3 scratch, 52/52 steps: an added CPU 1511-1 PN V4.1 (HwPeer) on HwNet with an ET 200MP IM 155-5 PN ST station whose assignment creates HwPeerIo; then the newest installed SINAMICS G120C PN (HwDrive) added and put on HwNet with checkpoint but without compile, and assigned to HwPeerIo with network_io_assign (device compile and save, the drive listed under notCompiled because Startdrive exposes no device compile service). The complete hardware/software snapshot differed in exactly the drive's PROFINET interface, the controller interface and the drive's added system constants in HwPeerCpu's default tag table; the assignment was restored once from its checkpoint into a new directory equal to the pre-change snapshot and then applied again.",
+  "scope": "scripts/qualify_hardware_changes.py --slice drive on Debug builds of main (src unchanged at 872fe990) in one owned TIA V21 Update 3 scratch, 52/52 steps: an added CPU 1511-1 PN V4.1 (HwPeer) on HwNet with an ET 200MP IM 155-5 PN ST station whose assignment creates HwPeerIo; then the newest installed SINAMICS G120C PN (HwDrive) added and put on HwNet with checkpoint but without compile, and assigned to HwPeerIo with network_io_assign (device compile and save, the drive listed under notCompiled because Startdrive exposes no device compile service). The complete hardware/software snapshot differed in exactly the drive's PROFINET interface, the controller interface and the drive's added system constants in HwPeerCpu's default tag table; the assignment was restored once from its checkpoint into a new directory equal to the pre-change snapshot and then applied again.",
   "limitations": [
     "One SINAMICS G120C PN (one drive object, telegram 1); drive objects, parameters and telegrams are not changed here. HMI devices: a freshly added panel never compiles clean (no start screen), so its hardware_add with compile is an introduced compile error by design (#221); HMI hardware stays covered by the HMI routes."
   ],

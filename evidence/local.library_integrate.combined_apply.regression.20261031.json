@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-10-31T17:41:17+00:00",
   "source": {
-    "commit": "0130116ed4f25e5791e4e588d82dadc3a5db98d3",
+    "commit": "febd2375f87cbfbae6da20c1c6bb28db0f8e3602",
     "dirty": false
   },
   "environment": {
@@ -12,7 +12,7 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "Regression of the verified combined-apply shapes (scripts/qualify_library_integrate_apply.py at 0130116e, build 0130116e frozen at artifacts/w3c6, --artifacts artifacts/ic4) after the 31 October changes: short step workspace changes/c/<8 hex>, prepare-time block-number and path-length refusals, refusals with their own codes. A new standalone FBD FC and an existing FBD FC caller installed through change_apply with an exact export/inventory diff, the native caller insertion proof, the call oracle, exact project library versions, fresh reopen, a 0-error compile and change_restore of the initial checkpoint; an FBD OB caller and an existing FBD FB caller were refused (PlcIntegrationNotQualified) with the plan still prepared and the project unchanged; a Host without the former flag reported combined apply and previewed the standalone plan as eligible.",
+  "scope": "Regression of the verified combined-apply shapes (scripts/qualify_library_integrate_apply.py at febd2375, build febd2375 frozen at artifacts/w3c6, --artifacts artifacts/ic4) after the 31 October changes: short step workspace changes/c/<8 hex>, prepare-time block-number and path-length refusals, refusals with their own codes. A new standalone FBD FC and an existing FBD FC caller installed through change_apply with an exact export/inventory diff, the native caller insertion proof, the call oracle, exact project library versions, fresh reopen, a 0-error compile and change_restore of the initial checkpoint; an FBD OB caller and an existing FBD FB caller were refused (PlcIntegrationNotQualified) with the plan still prepared and the project unchanged; a Host without the former flag reported combined apply and previewed the standalone plan as eligible.",
   "limitations": [
     "Owned de-DE-only scratch projects on CPU 1511-1 PN V4.1; no runtime execution."
   ],

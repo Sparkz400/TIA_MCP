@@ -12,10 +12,10 @@ frozen Debug builds (`git archive`; Host and Openness worker):
 
 | Tree | Commit | Runs |
 | --- | --- | --- |
-| `artifacts/ap1` | `bc162ad2` | the runner steps of this round |
-| `artifacts/ap2` | `1f9e4859` | `ap1` plus the RFC 8785 fix of the translation admission scripts (below) |
+| `artifacts/ap1` | `20f2b46e` | the runner steps of this round |
+| `artifacts/ap2` | `1cc73006` | `ap1` plus the RFC 8785 fix of the translation admission scripts (below) |
 | `artifacts/ap3` | `22880f21` | `ap2` plus the X11 runner fix (built, not run) |
-| `artifacts/ap4` | `bba756d3` | `ap3` plus the resumed-fixture runner fix: the X11 rerun and the adoption pair |
+| `artifacts/ap4` | `c1339cf5` | `ap3` plus the resumed-fixture runner fix: the X11 rerun and the adoption pair |
 
 | Evidence | Runner | Result |
 | --- | --- | --- |
@@ -59,10 +59,10 @@ block without document info.
 ### Finding: the admission scripts used the earlier hash form
 
 Since PR 184 the Host hashes the admission key and its row states in RFC 8785. The first restricted same-instance
-packet on `bc162ad2` (run `apsi`) stopped before its first case, `Admission key digest differs`: the runner compared
+packet on `20f2b46e` (run `apsi`) stopped before its first case, `Admission key digest differs`: the runner compared
 the Host's key hash with the earlier form. `build_translation_admission.py` wrote its proofs in that form too, which
 the Host loader would have refused (`TranslationAdmissionIncomplete`), and `verify_translation_admission.py`
-recomputed the row and content hashes in it. `1f9e4859` accepts either form in the runner, keeps the packet's own key
+recomputed the row and content hashes in it. `1cc73006` accepts either form in the runner, keeps the packet's own key
 hash in the proofs and verifies in the form the forward key was hashed in. The restricted pipeline below then ran
 end to end on `ap2`, so admission packets from current Hosts can be built again.
 
@@ -138,7 +138,7 @@ process-tree proof; `dpa2` resumed it in a new Host and worker (`qualification_t
 reopened and observed it without replay), and its next capture was refused by the worker's ownership check
 (`ProjectIsolationRequired`, "Exact saved worker-owned translation fixture required."; the qualification tool returns
 MCP's generic error text, the Host log names the refusal). The earlier pairs stopped in their runner after the same
-refusal (`apa2` on `ap1`, `bpa2` on `ap2`; fixed in `bba756d3`).
+refusal (`apa2` on `ap1`, `bpa2` on `ap2`; fixed in `c1339cf5`).
 
 ## VCI remote bound
 

@@ -8,7 +8,7 @@ This run tested whether a referencing call keeps the DB, so the storage can be c
 ## Run
 
 `scripts/capture_typed_routes_owned.py` ran from a Debug build frozen with `git archive` at
-`ffe22f2` (`artifacts/te2`). It used one owned TIA V21 lifetime on the SHA-bound standard baseline
+`deb7903` (`artifacts/te2`). It used one owned TIA V21 lifetime on the SHA-bound standard baseline
 (CPU 1511-1 PN V4.1). It captured 10 sources in this order: the R_TRIG multi-instance caller,
 `global-rtrig-storage.scl`, the LAD global caller, then the same for F_TRIG, then the FBD callers.
 Each storage source holds the instance DB and an SCL FC that calls it (`Tgp_GlobalRTrig_Ref`,
@@ -27,7 +27,7 @@ reopen.
 - **V21 marks the DB know-how protected.** The Openness inventory reports both DBs as
   `IsKnowHowProtected`, like the R_TRIG/F_TRIG system FBs TIA copies into System blocks. A first
   capture on `4f7603a` (`artifacts/q/ec`, not curated) stopped there, because the runner treated
-  protected blocks as generated. Since `ffe22f2`, the runner records a declared protected block by
+  protected blocks as generated. Since `deb7903`, the runner records a declared protected block by
   its inventory identity instead.
 
 ## Consequence

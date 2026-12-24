@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-11-26T08:18:50+00:00",
   "source": {
-    "commit": "339ebb2d8a9d2c85beae68450fbd92e190749252",
+    "commit": "d1b81be0ca7d4c5d89b7956a0d58220b989aac5c",
     "dirty": false
   },
   "environment": {
@@ -12,7 +12,7 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "scripts/qualify_sim_network_mode.py on Debug builds of 339ebb2d, as a standard Windows user, with the user's agreement to switch the machine-wide mode: refusals without acknowledgement, with a stale expectedCurrentMode and for an unknown mode left Softbus unchanged; Softbus to Softbus reported changed false; the switch to TCPIPSingleAdapter read back at once with tcpIpReady and no Runtime Manager restart; sim_create TCPIP succeeded; a switch while that instance was registered was refused with SimulationRegistrationsPresent naming it; Softbus was restored and read back.",
+  "scope": "scripts/qualify_sim_network_mode.py on Debug builds of d1b81be0, as a standard Windows user, with the user's agreement to switch the machine-wide mode: refusals without acknowledgement, with a stale expectedCurrentMode and for an unknown mode left Softbus unchanged; Softbus to Softbus reported changed false; the switch to TCPIPSingleAdapter read back at once with tcpIpReady and no Runtime Manager restart; sim_create TCPIP succeeded; a switch while that instance was registered was refused with SimulationRegistrationsPresent naming it; Softbus was restored and read back.",
   "limitations": [
     "Standard user only; the administrator leg was not run. TCPIPMultipleAdapter was not set. Adapters and IP addresses were not changed.",
     "The Runtime-Manager-lost subscription (OnRunTimemanagerLost) was not provoked."

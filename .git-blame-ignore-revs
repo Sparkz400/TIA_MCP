@@ -1,4 +1,4 @@
 # Whitespace-only formatting commits; `git config blame.ignoreRevsFile .git-blame-ignore-revs` makes git blame skip them.
 
 # Format src/TiaMcp.Core and src/TiaMcp.Host with dotnet format whitespace
-03ed9f06cb1db95432645e758ec834ad3aba2abe
+3f0eed313ab55cd2ce9281ad1834a74b87317a1c

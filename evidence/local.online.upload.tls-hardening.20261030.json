@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-10-30T08:19:30+00:00",
   "source": {
-    "commit": "1a52ba5619f87cdf808e757c4458a08b7fe19d35",
+    "commit": "7b694a89d0ed721477541f33bce45c916e2b0417",
     "dirty": false
   },
   "environment": {
@@ -12,7 +12,7 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "scripts/qualify_online_routes.py --run-native --skip-snapshots from frozen Debug build of 1a52ba5 (git archive in artifacts/tp1 with source-manifest.json), re-checking the station upload's TLS trust after the 30 October hardening (certificate-less trust only when TIA reports NonVerified; an attempt trusted without a certificate never pins one later), on one owned scratch CPU 1511-1 PN with simulation support and a global DB OnDb, downloaded to a fresh owned PLCSIM Advanced V8 instance on local Softbus whose protection credential was provisioned, in RUN: plc_online_compare with the generated runtime user passed again with every typed refusal; then plc_station_upload in an empty owned Portal with trustOwnedSimulationCertificate true met one TlsVerificationConfiguration challenge (initial selection NonVerified, verification text 'certificate not matching', zero offered certificates), answered Trusted as unauthenticated TLS for the revalidated owned instance (allowOwnedSimulationWithoutCertificate), and exactly one ProjectUser login as the runtime user; UploadResult Success with 0 errors and 0 warnings, the uploaded blocks equal the downloaded ones, the new project saved; then stop, power off, owned release, detach and unchanged preexisting TIA processes.",
+  "scope": "scripts/qualify_online_routes.py --run-native --skip-snapshots from frozen Debug build of 7b694a8 (git archive in artifacts/tp1 with source-manifest.json), re-checking the station upload's TLS trust after the 30 October hardening (certificate-less trust only when TIA reports NonVerified; an attempt trusted without a certificate never pins one later), on one owned scratch CPU 1511-1 PN with simulation support and a global DB OnDb, downloaded to a fresh owned PLCSIM Advanced V8 instance on local Softbus whose protection credential was provisioned, in RUN: plc_online_compare with the generated runtime user passed again with every typed refusal; then plc_station_upload in an empty owned Portal with trustOwnedSimulationCertificate true met one TlsVerificationConfiguration challenge (initial selection NonVerified, verification text 'certificate not matching', zero offered certificates), answered Trusted as unauthenticated TLS for the revalidated owned instance (allowOwnedSimulationWithoutCertificate), and exactly one ProjectUser login as the runtime user; UploadResult Success with 0 errors and 0 warnings, the uploaded blocks equal the downloaded ones, the new project saved; then stop, power off, owned release, detach and unchanged preexisting TIA processes.",
   "limitations": [
     "The upload's TLS is unauthenticated: V21 offered no certificate, so identity rests on the ticket, ownership and observer-endpoint checks, not on a certificate (maintainer decision of 29 October 2026, 'Allow, owned PLCSIM only').",
     "TIA asked one TLS question, without a certificate; the refusals of a later certificate challenge (attemptTrustedWithoutCertificate) and of a non-NonVerified selection (withoutCertificateNotReportedNonVerified) were not met natively and are covered only by the offline SimulationTlsPin tests.",

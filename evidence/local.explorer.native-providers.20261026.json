@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-10-26T12:43:27+00:00",
   "source": {
-    "commit": "7f1492d6992810fb6febd4057940987f34e2f742",
+    "commit": "36752af903ff6901459dd75ddeecfb10c88ca5cc",
     "dirty": false
   },
   "environment": {
@@ -12,7 +12,7 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "scripts/qualify_project_explorer_relationships.py on release tia-mcp-v21_20261026_124042_240b4494 (source 7f1492d). Fresh owned TIA V21 scratch (CPU 1511-1PN) plus IM 155-6AU02 V6.4 head, one subnet and one IO system created through prepared hardware_add, network_configure and network_io_assign. The explorer's connectedSubnet, ioSystemController and ioSystemDevice edges matched exactly the 4 associations derived from independent hardware_inspect reads, from both the hardware side (outgoing) and the subnet/IO-system side (incoming), and the portable export retained them. Capture of 95 nodes included the new subnet, ioSystem, watchTableGroup, forceTable, externalSourceGroup and externalSource nodes with a complete nativeHierarchy. The --verify-report rerun reopened the saved fixture with zero prepared changes and reproduced every edge. Capture 337/499 ms, relationship queries 325-476 ms.",
+  "scope": "scripts/qualify_project_explorer_relationships.py on release tia-mcp-v21_20261026_124042_240b4494 (source 36752af). Fresh owned TIA V21 scratch (CPU 1511-1PN) plus IM 155-6AU02 V6.4 head, one subnet and one IO system created through prepared hardware_add, network_configure and network_io_assign. The explorer's connectedSubnet, ioSystemController and ioSystemDevice edges matched exactly the 4 associations derived from independent hardware_inspect reads, from both the hardware side (outgoing) and the subnet/IO-system side (incoming), and the portable export retained them. Capture of 95 nodes included the new subnet, ioSystem, watchTableGroup, forceTable, externalSourceGroup and externalSource nodes with a complete nativeHierarchy. The --verify-report rerun reopened the saved fixture with zero prepared changes and reproduced every edge. Capture 337/499 ms, relationship queries 325-476 ms.",
   "limitations": [
     "One small fixture with one subnet, one IO system and one IO device; no multi-subnet, shared-device, redundant or IE/PB-coupler topologies. Configured associations only, never cables, ports or physical topology.",
     "No technology objects or software-unit relations existed in the fixture, so the technologyConnections and softwareUnitRelations providers remain natively unqualified; watch-table and populated external-source captures were not compared against an independent oracle."

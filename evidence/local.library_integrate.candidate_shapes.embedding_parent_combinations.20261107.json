@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-11-07T21:09:42+00:00",
   "source": {
-    "commit": "9b3e0e261936c839523efae0b96b7d97d1228220",
+    "commit": "fa5860b15573881afabbf91045f03d9384de0d50",
     "dirty": false
   },
   "environment": {
@@ -12,7 +12,7 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "Combined-apply candidate cases (scripts/qualify_library_integrate_apply.py --candidates at 9b3e0e26, Debug build, --artifacts artifacts/pc2) on a --component-qualification Host, each case in its own owned de-DE-only CPU 1511-1 PN V4.1 scratch with the authored FB/UDT global library archive. A reused-FB multi-instance Gate in the Host FB TiaMcpComponentHost, which TiaMcpComponentParent (FB31) embeds, in seven combinations beside the verified FBD one: LAD Host (parentLad), an earlier placement before an existing network (parentEarlier), both (parentLadEarlier), and each of these three plus the plain FBD one with the Host's own instance DB (parentOwnDb, parentOwnDbLad, parentOwnDbEarlier, parentOwnDbLadEarlier); every preview named exactly its candidate features. parentDeep ran the verified shape two levels deep: the parent with its own instance DB and a grandparent TiaMcpComponentGrand (FB32) with its DB. Each embedding block (parent, its DB, grandparent, its DB) gained exactly the captured nested member of instance-effects-transitive-component.v1.json, the Host's own DB its direct member, everything else was preserved, then fresh reopen, 0-error compile and change_restore of the checkpoint into a new location.",
+  "scope": "Combined-apply candidate cases (scripts/qualify_library_integrate_apply.py --candidates at fa5860b1, Debug build, --artifacts artifacts/pc2) on a --component-qualification Host, each case in its own owned de-DE-only CPU 1511-1 PN V4.1 scratch with the authored FB/UDT global library archive. A reused-FB multi-instance Gate in the Host FB TiaMcpComponentHost, which TiaMcpComponentParent (FB31) embeds, in seven combinations beside the verified FBD one: LAD Host (parentLad), an earlier placement before an existing network (parentEarlier), both (parentLadEarlier), and each of these three plus the plain FBD one with the Host's own instance DB (parentOwnDb, parentOwnDbLad, parentOwnDbEarlier, parentOwnDbLadEarlier); every preview named exactly its candidate features. parentDeep ran the verified shape two levels deep: the parent with its own instance DB and a grandparent TiaMcpComponentGrand (FB32) with its DB. Each embedding block (parent, its DB, grandparent, its DB) gained exactly the captured nested member of instance-effects-transitive-component.v1.json, the Host's own DB its direct member, everything else was preserved, then fresh reopen, 0-error compile and change_restore of the checkpoint into a new location.",
   "limitations": [
     "Standard route only; one parent chain per case, at most two embedding levels; the component is the reused FB. Software units and other routes stay plan-only.",
     "The Host FB is FBD or LAD; an embedded caller of other languages is not exercised."

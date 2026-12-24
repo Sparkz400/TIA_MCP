@@ -21,7 +21,7 @@ cites any more are retired verbatim to
   they ran from a copy at `D:\Entwicklung\TIA_MCP-public\x`.
 - **Openness access.** The library seeders hung on 28 October because a native tool outside
   the Openness AllowList waits at TIA's access prompt. Debug builds of native tools now
-  register themselves (`scripts/native/Directory.Build.targets`, `490365c`), and the library
+  register themselves (`scripts/native/Directory.Build.targets`, `878bc6b`), and the library
   harness writes seeder output to a file, so its timeout fires even while another process holds
   the output open.
 - **Two lanes.** Typed engineering and typed runtime ran side by side in separate TIA instances;
@@ -32,33 +32,33 @@ cites any more are retired verbatim to
 
 | New record | Replaces | Commit | Reports | Recorded steps | Features citing it |
 | --- | --- | --- | --- | --- | --- |
-| [`local.engineering.boundaries.rerun.20261029`](../../evidence/local.engineering.boundaries.rerun.20261029.json) | `local.engineering.boundaries.20261024` | `9774d1a` | 1 | — | 1 |
-| [`local.engineering.interruption.20261029`](../../evidence/local.engineering.interruption.20261029.json) | `local.engineering.interruption.rerun.20261024` | `9774d1a` | 1 | — | 1 |
-| [`local.explorer.relationship-scope.rerun.20261029`](../../evidence/local.explorer.relationship-scope.rerun.20261029.json) | `local.explorer.relationship-scope.20261024` | `9774d1a` | 1 | 80 | 2 |
-| [`local.hmi.bridge.rerun.20261029`](../../evidence/local.hmi.bridge.rerun.20261029.json) | `local.hmi.bridge.20261025` | `697aabe` | 4 | 384 | 4 |
-| [`local.library_protected.rerun.20261029`](../../evidence/local.library_protected.rerun.20261029.json) | `local.library_protected.20261027` | `490365c` | 1 | 60 | 15 |
-| [`local.library_scopes.rerun.20261029`](../../evidence/local.library_scopes.rerun.20261029.json) | `local.library_scopes.20261025` | `490365c` | 1 | 63 | 3 |
-| [`local.library_unit_relations.rerun.20261029`](../../evidence/local.library_unit_relations.rerun.20261029.json) | `local.library_unit_relations.20261027` | `490365c` | 1 | 58 | 14 |
-| [`local.library_units.rerun.20261029`](../../evidence/local.library_units.rerun.20261029.json) | `local.library_units.20261025` | `490365c` | 1 | 49 | 2 |
-| [`local.typed.crossscope.engineering.rerun.20261029`](../../evidence/local.typed.crossscope.engineering.rerun.20261029.json) | `local.typed.crossscope.engineering.20261028` | `9774d1a` | 1 | 4 | 1 |
-| [`local.typed.insertion.rerun.20261029`](../../evidence/local.typed.insertion.rerun.20261029.json) | `local.typed.insertion.20261025` | `9774d1a` | 1 | 2 | 1 |
-| [`local.typed.native-boundaries.rerun.20261029`](../../evidence/local.typed.native-boundaries.rerun.20261029.json) | `local.typed.native-boundaries.20261025` | `9774d1a` | 1 | 4 | 1 |
-| [`local.typed.resolution.rerun.20261029`](../../evidence/local.typed.resolution.rerun.20261029.json) | `local.typed.resolution.20261025` | `9774d1a` | 1 | 20 | 1 |
-| [`local.typed.route-profiles.rerun.20261029`](../../evidence/local.typed.route-profiles.rerun.20261029.json) | `local.typed.route-profiles.20261025` | `9774d1a` | 1 | 40 | 1 |
-| [`local.typed.route-transitive-capture.rerun.20261029`](../../evidence/local.typed.route-transitive-capture.rerun.20261029.json) | `local.typed.route-transitive-capture.20261027` | `9774d1a` | 1 | — | 1 |
-| [`local.typed.route-transitive-effects.rerun.20261029`](../../evidence/local.typed.route-transitive-effects.rerun.20261029.json) | `local.typed.route-transitive-effects.20261027` | `9774d1a` | 1 | 28 | 1 |
-| [`local.typed.routes.engineering.rerun.20261029`](../../evidence/local.typed.routes.engineering.rerun.20261029.json) | `local.typed.routes.engineering.20261025` | `9774d1a` | 1 | 24 | 1 |
-| [`local.typed.runtime.rerun.20261029`](../../evidence/local.typed.runtime.rerun.20261029.json) | `local.typed.runtime.20261024` | `9774d1a` | 1 | 34 | 1 |
-| [`local.typed.runtime.reruns.rerun.20261029`](../../evidence/local.typed.runtime.reruns.rerun.20261029.json) | `local.typed.runtime.reruns.20261024` | `9774d1a` | 1 | 4 | 1 |
-| [`local.typed.wave9.engineering.rerun.20261029`](../../evidence/local.typed.wave9.engineering.rerun.20261029.json) | `local.typed.wave9.engineering.20261028` | `9774d1a` | 1 | 40 | 1 |
-| [`local.wave-kinds.probe.rerun.20261029`](../../evidence/local.wave-kinds.probe.rerun.20261029.json) | `local.wave-kinds.probe.20261027` | `9774d1a` | 1 | 14 | 1 |
+| [`local.engineering.boundaries.rerun.20261029`](../../evidence/local.engineering.boundaries.rerun.20261029.json) | `local.engineering.boundaries.20261024` | `d7c3ab1` | 1 | — | 1 |
+| [`local.engineering.interruption.20261029`](../../evidence/local.engineering.interruption.20261029.json) | `local.engineering.interruption.rerun.20261024` | `d7c3ab1` | 1 | — | 1 |
+| [`local.explorer.relationship-scope.rerun.20261029`](../../evidence/local.explorer.relationship-scope.rerun.20261029.json) | `local.explorer.relationship-scope.20261024` | `d7c3ab1` | 1 | 80 | 2 |
+| [`local.hmi.bridge.rerun.20261029`](../../evidence/local.hmi.bridge.rerun.20261029.json) | `local.hmi.bridge.20261025` | `a77e9ee` | 4 | 384 | 4 |
+| [`local.library_protected.rerun.20261029`](../../evidence/local.library_protected.rerun.20261029.json) | `local.library_protected.20261027` | `878bc6b` | 1 | 60 | 15 |
+| [`local.library_scopes.rerun.20261029`](../../evidence/local.library_scopes.rerun.20261029.json) | `local.library_scopes.20261025` | `878bc6b` | 1 | 63 | 3 |
+| [`local.library_unit_relations.rerun.20261029`](../../evidence/local.library_unit_relations.rerun.20261029.json) | `local.library_unit_relations.20261027` | `878bc6b` | 1 | 58 | 14 |
+| [`local.library_units.rerun.20261029`](../../evidence/local.library_units.rerun.20261029.json) | `local.library_units.20261025` | `878bc6b` | 1 | 49 | 2 |
+| [`local.typed.crossscope.engineering.rerun.20261029`](../../evidence/local.typed.crossscope.engineering.rerun.20261029.json) | `local.typed.crossscope.engineering.20261028` | `d7c3ab1` | 1 | 4 | 1 |
+| [`local.typed.insertion.rerun.20261029`](../../evidence/local.typed.insertion.rerun.20261029.json) | `local.typed.insertion.20261025` | `d7c3ab1` | 1 | 2 | 1 |
+| [`local.typed.native-boundaries.rerun.20261029`](../../evidence/local.typed.native-boundaries.rerun.20261029.json) | `local.typed.native-boundaries.20261025` | `d7c3ab1` | 1 | 4 | 1 |
+| [`local.typed.resolution.rerun.20261029`](../../evidence/local.typed.resolution.rerun.20261029.json) | `local.typed.resolution.20261025` | `d7c3ab1` | 1 | 20 | 1 |
+| [`local.typed.route-profiles.rerun.20261029`](../../evidence/local.typed.route-profiles.rerun.20261029.json) | `local.typed.route-profiles.20261025` | `d7c3ab1` | 1 | 40 | 1 |
+| [`local.typed.route-transitive-capture.rerun.20261029`](../../evidence/local.typed.route-transitive-capture.rerun.20261029.json) | `local.typed.route-transitive-capture.20261027` | `d7c3ab1` | 1 | — | 1 |
+| [`local.typed.route-transitive-effects.rerun.20261029`](../../evidence/local.typed.route-transitive-effects.rerun.20261029.json) | `local.typed.route-transitive-effects.20261027` | `d7c3ab1` | 1 | 28 | 1 |
+| [`local.typed.routes.engineering.rerun.20261029`](../../evidence/local.typed.routes.engineering.rerun.20261029.json) | `local.typed.routes.engineering.20261025` | `d7c3ab1` | 1 | 24 | 1 |
+| [`local.typed.runtime.rerun.20261029`](../../evidence/local.typed.runtime.rerun.20261029.json) | `local.typed.runtime.20261024` | `d7c3ab1` | 1 | 34 | 1 |
+| [`local.typed.runtime.reruns.rerun.20261029`](../../evidence/local.typed.runtime.reruns.rerun.20261029.json) | `local.typed.runtime.reruns.20261024` | `d7c3ab1` | 1 | 4 | 1 |
+| [`local.typed.wave9.engineering.rerun.20261029`](../../evidence/local.typed.wave9.engineering.rerun.20261029.json) | `local.typed.wave9.engineering.20261028` | `d7c3ab1` | 1 | 40 | 1 |
+| [`local.wave-kinds.probe.rerun.20261029`](../../evidence/local.wave-kinds.probe.rerun.20261029.json) | `local.wave-kinds.probe.20261027` | `d7c3ab1` | 1 | 14 | 1 |
 
 "—" marks reports whose runner records no per-step list (interruption and capture runners).
 
 Not reproduced:
 
 - **Typed resolution, stale phase.** `stale-db-ambiguity` adds a second `Tgp_ResolutionOne` in
-  `TiaMcp_UnitB` and expects `AmbiguousOperand`. Since `a808569` (26 October) the resolver
+  `TiaMcp_UnitB` and expects `AmbiguousOperand`. Since `ceeb318` (26 October) the resolver
   compares qualified names, and that DB is `TiaMcp_UnitB.Tgp_ResolutionOne`, so prepare resolves
   the root DB, which is correct. Both stale runs stop at that case; the record covers the standard
   and namespace phases.
@@ -71,12 +71,12 @@ Not reproduced:
 
 | Record | Commit | Result |
 | --- | --- | --- |
-| [`local.access.qualify.20261029`](../../evidence/local.access.qualify.20261029.json) | `9774d1a` | `webserver_user_pages_generate` (D12): the CPU's application name, HTML directory and default page now persist after a reopen. Generating the web DBs does not write them; the worker sets `WebserverApplicationName`, `WebserverHTMLDirectory` and `WebserverDefaultHTMLPage` afterwards (`5224ed0`). |
-| [`local.opcua_changes.guarded.20261029`](../../evidence/local.opcua_changes.guarded.20261029.json) | `6f0678f` | OPC UA server-interface import, enable and delete, `opcua_role_mapping_set` with standard roles, and `opcua_engineering_export` (D04), on the build with the restore guard; see the findings. It replaces the same day's [`local.opcua_changes.20261029`](../../evidence/local.opcua_changes.20261029.json) (`1b743ba`, interface kinds) and [`local.opcua_changes.roles.20261029`](../../evidence/local.opcua_changes.roles.20261029.json) (`60efc26`, role mappings), which ran without it. |
-| [`local.addin.companion.20261029`](../../evidence/local.addin.companion.20261029.json) | `66d9fc9` | The Add-In companion (X04): installed in TIA, it sent a project-tree selection from inside TIA's Add-In sandbox, and the Host bound it to the saved review with the enrolled hashes. |
-| [`local.watch.force-edits.20261029`](../../evidence/local.watch.force-edits.20261029.json) | `5eca545` | `watch_table_force_document_edit` (D02): on force rows the operator authored in the TIA editor, the field, comment, clone and delete edits pass with checkpoint, readback, unchanged peers, fresh reopen and checkpoint restore; reorder is refused at readback because TIA renumbers the rows' document IDs, and is recovered. |
-| [`local.online.compare.20261029`](../../evidence/local.online.compare.20261029.json) | `94d7c49` | `plc_online_compare` (D09): logged in once as the owned instance's runtime user, the compare of the downloaded scratch found every row identical; every credential refusal is typed and changes nothing. |
-| [`local.typed.wave9.runtime.20261029`](../../evidence/local.typed.wave9.runtime.20261029.json) | `9774d1a` | The 60 wave 9 cells with a runtime harness pass all five gates, runtime behavior included. The row `change.graphical_typed_edit` stays open for the typed workstream's other criteria. |
+| [`local.access.qualify.20261029`](../../evidence/local.access.qualify.20261029.json) | `d7c3ab1` | `webserver_user_pages_generate` (D12): the CPU's application name, HTML directory and default page now persist after a reopen. Generating the web DBs does not write them; the worker sets `WebserverApplicationName`, `WebserverHTMLDirectory` and `WebserverDefaultHTMLPage` afterwards (`5224ed0`). |
+| [`local.opcua_changes.guarded.20261029`](../../evidence/local.opcua_changes.guarded.20261029.json) | `f530798` | OPC UA server-interface import, enable and delete, `opcua_role_mapping_set` with standard roles, and `opcua_engineering_export` (D04), on the build with the restore guard; see the findings. It replaces the same day's [`local.opcua_changes.20261029`](../../evidence/local.opcua_changes.20261029.json) (`558a535`, interface kinds) and [`local.opcua_changes.roles.20261029`](../../evidence/local.opcua_changes.roles.20261029.json) (`33468b0`, role mappings), which ran without it. |
+| [`local.addin.companion.20261029`](../../evidence/local.addin.companion.20261029.json) | `a8c41ef` | The Add-In companion (X04): installed in TIA, it sent a project-tree selection from inside TIA's Add-In sandbox, and the Host bound it to the saved review with the enrolled hashes. |
+| [`local.watch.force-edits.20261029`](../../evidence/local.watch.force-edits.20261029.json) | `a94dc1b` | `watch_table_force_document_edit` (D02): on force rows the operator authored in the TIA editor, the field, comment, clone and delete edits pass with checkpoint, readback, unchanged peers, fresh reopen and checkpoint restore; reorder is refused at readback because TIA renumbers the rows' document IDs, and is recovered. |
+| [`local.online.compare.20261029`](../../evidence/local.online.compare.20261029.json) | `4d710f8` | `plc_online_compare` (D09): logged in once as the owned instance's runtime user, the compare of the downloaded scratch found every row identical; every credential refusal is typed and changes nothing. |
+| [`local.typed.wave9.runtime.20261029`](../../evidence/local.typed.wave9.runtime.20261029.json) | `d7c3ab1` | The 60 wave 9 cells with a runtime harness pass all five gates, runtime behavior included. The row `change.graphical_typed_edit` stays open for the typed workstream's other criteria. |
 
 ## Findings
 
@@ -95,7 +95,7 @@ Not reproduced:
   required role mappings, and its next OPC UA change saved those rows into the recovered copy;
   after restoring a delete, the returned interface's rows were missing and stayed missing. A fresh
   Portal opening the copy shows exactly the checkpoint. The worker now refuses OPC UA changes in a
-  Portal that restored any OPC UA change (`StaleRevision`, `ccca071` and `6f0678f`), and the runner
+  Portal that restored any OPC UA change (`StaleRevision`, `ccca071` and `f530798`), and the runner
   compares every restore in a fresh Portal.
 - **OPC UA exports.** TIA's server export has an empty first namespace URI; the reviewer reads it
   as `urn:tiamcp:unnamed-local-namespace` (`07adef1`). Importing one interface moves every
@@ -132,4 +132,4 @@ Not reproduced:
   (`scripts/qualify_watch_force_edits.py`) waits for an operator to author the rows in the TIA
   editor, because V21 has no API that creates force rows.
 - **Curation.** The curator now reads HMI bridge reports (profile gates) and Host shutdown tool
-  calls (`697aabe`).
+  calls (`a77e9ee`).

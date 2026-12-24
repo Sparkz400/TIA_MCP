@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-10-28T17:41:32+00:00",
   "source": {
-    "commit": "a5fdadca9ffd56f0659bb88e71a8cf246329cb6f",
+    "commit": "3bf0d3068812d7bab1bd7756425ab04230f632eb",
     "dirty": false
   },
   "environment": {
@@ -12,7 +12,7 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "scripts/qualify_composite_rebind.py on a frozen Debug build of a5fdadc (D:\\wp\\rb06), 57/57 steps, in one owned scratch CPU 1511-1 PN V4.1: two TM PosInput 2 V2.0 in MotionControl mode and a virtual TO_PositioningAxis 10.0 whose sensor 0 is connected to the first, disconnected after the second is plugged, planned back onto the second by composite_engineering_rebind_plan through a declared model correspondence, prepared and applied unchanged, and resolved in a third capture.",
+  "scope": "scripts/qualify_composite_rebind.py on a frozen Debug build of 3bf0d30 (D:\\wp\\rb06), 57/57 steps, in one owned scratch CPU 1511-1 PN V4.1: two TM PosInput 2 V2.0 in MotionControl mode and a virtual TO_PositioningAxis 10.0 whose sensor 0 is connected to the first, disconnected after the second is plugged, planned back onto the second by composite_engineering_rebind_plan through a declared model correspondence, prepared and applied unchanged, and resolved in a third capture.",
   "limitations": [
     "One virtual TO_PositioningAxis 10.0 (sensor 0 only), two TM PosInput 2 V2.0 and one model correspondence; AML correspondences, other roles, conflicting replacements and truncation are tested offline only.",
     "The replacement is declared, not inferred; the carried-over channel selector matches because both modules share their type.",

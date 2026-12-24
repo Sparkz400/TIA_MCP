@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-10-29T17:45:16+00:00",
   "source": {
-    "commit": "49fc2069d07895f2665c26cdb69ec9bbd825becc",
+    "commit": "8cb5fcfefd7c8d33997fc381b24f0e7584a3e9bb",
     "dirty": false
   },
   "environment": {
@@ -12,7 +12,7 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "Library consumption in a software unit with an explicit instance namespace (qualify_library_units.py at 49fc206, build 49fc206 frozen at artifacts/lx2, 57/57 steps): LibraryUnitSeeder creates unit TiaMcp_LibUnit with namespace preset TiaMcp_LibUnit. The UDT 1.0.0 instantiated into the unit without a namespace keeps its type's empty namespace (the preset is not applied). library_instantiate with namespace in the PLC root is refused (TargetIncompatible) and a malformed namespace is refused (InvalidRequest), both without a native change. With namespace=TiaMcp_LibUnit the preview declares instanceNamespace for the FB (type namespace empty, unit preset TiaMcp_LibUnit); apply creates FB 1.0.0 in the unit under /namespaces/TiaMcp_LibUnit/ with its exact version link while the UDT stays outside a namespace. The FB in the PLC root and a second UDT copy are refused (LibraryConflict), a PLC-wide update is refused while unit uses have no OB-rooted reference (LibraryUpdateCleanupRisk) and copies no version. The instantiation's checkpoint restores the project with the UDT only into a fresh owned TIA; a fresh reopen of the saved project shows the namespaced FB and the UDT with one exact FB use.",
+  "scope": "Library consumption in a software unit with an explicit instance namespace (qualify_library_units.py at 8cb5fcf, build 8cb5fcf frozen at artifacts/lx2, 57/57 steps): LibraryUnitSeeder creates unit TiaMcp_LibUnit with namespace preset TiaMcp_LibUnit. The UDT 1.0.0 instantiated into the unit without a namespace keeps its type's empty namespace (the preset is not applied). library_instantiate with namespace in the PLC root is refused (TargetIncompatible) and a malformed namespace is refused (InvalidRequest), both without a native change. With namespace=TiaMcp_LibUnit the preview declares instanceNamespace for the FB (type namespace empty, unit preset TiaMcp_LibUnit); apply creates FB 1.0.0 in the unit under /namespaces/TiaMcp_LibUnit/ with its exact version link while the UDT stays outside a namespace. The FB in the PLC root and a second UDT copy are refused (LibraryConflict), a PLC-wide update is refused while unit uses have no OB-rooted reference (LibraryUpdateCleanupRisk) and copies no version. The instantiation's checkpoint restores the project with the UDT only into a fresh owned TIA; a fresh reopen of the saved project shows the namespaced FB and the UDT with one exact FB use.",
   "limitations": [
     "One software unit without unit relations; unit uses are conservatively unreachable for updates.",
     "The unit is created by scripts/native/LibraryUnitSeeder (a registered fixture tool), not by an MCP route.",

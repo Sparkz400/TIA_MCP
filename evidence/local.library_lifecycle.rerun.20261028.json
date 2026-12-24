@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-10-28T22:28:40+00:00",
   "source": {
-    "commit": "2d5aa7c9c96bde995404f316fe449fe258dd18c5",
+    "commit": "5f82d5925bb21fdbb314bab4da136d9dbaeecfa4",
     "dirty": false
   },
   "environment": {
@@ -12,7 +12,7 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "Re-run of local.library_lifecycle.20261024, whose raw reports were lost: scripts/qualify_library_lifecycle.py on a frozen Debug build of 2d5aa7c (D:/wp/b65), 82/82 steps; edit then discard restores the released link; discard of a committed version refused; malformed and mixed type-policy flags refused before mutation; DoNotUse blocks publication; read-only SetForUpdate on a PLC data type refused (AttributeNotWritable) instead of half-applying; type folders created, renamed and deleted with duplicate and root refusals; publication into an existing global library; master copy creation and duplicate refusal; deletion refused for default/used and non-default global versions, permitted for an unused non-default project version; fresh consumer instantiates the final generation without block-number collisions; the master-copy deletion checkpoint is restored into a new location. All 77 retained observations validate.",
+  "scope": "Re-run of local.library_lifecycle.20261024, whose raw reports were lost: scripts/qualify_library_lifecycle.py on a frozen Debug build of 5f82d59 (D:/wp/b65), 82/82 steps; edit then discard restores the released link; discard of a committed version refused; malformed and mixed type-policy flags refused before mutation; DoNotUse blocks publication; read-only SetForUpdate on a PLC data type refused (AttributeNotWritable) instead of half-applying; type folders created, renamed and deleted with duplicate and root refusals; publication into an existing global library; master copy creation and duplicate refusal; deletion refused for default/used and non-default global versions, permitted for an unused non-default project version; fresh consumer instantiates the final generation without block-number collisions; the master-copy deletion checkpoint is restored into a new location. All 77 retained observations validate.",
   "limitations": [
     "Releases 1.1.0 and 1.2.0 reuse the original FB document; they are lifecycle generations, not behavior changes.",
     "Folder moves are not offered; folders are created, renamed and deleted empty.",

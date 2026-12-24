@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-10-28T11:40:43+00:00",
   "source": {
-    "commit": "fbf960f457ac161991323ac5b4063f0c3f9c0e36",
+    "commit": "f73f69c6f2d4ce29086d0872201c4aa226ab849d",
     "dirty": false
   },
   "environment": {
@@ -12,7 +12,7 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "scripts/qualify_project_explorer.py --two-plcs --second-cpu 'CPU 1214C DC/DC/DC' --seeder UnitSeeder --namespace-collision on a frozen Debug build of fbf960f (D:\\wp\\b16): owned scratch CPU 1511-1 PN V4.1 with nested and empty block groups, two software units with namespace presets, TiaMcp_IsEnabled in the PLC root, both units and a second namespace of unit A, plus a CPU 1214C DC/DC/DC V4.7 (163 nodes). Every PLC's captured blocks, types, tag tables and groups equal software_inspect, every device and device item equals device_inventory, every parent's paged children partition the tree without duplicates or omissions, the CPU 1214C's absent PlcUnitProvider is reported as unsupported coverage, identical names keep distinct exact identities, details agree with block_read and hardware_inspect, a 12-item capture reports partial coverage, and session-mismatched, released and disconnected selections are refused.",
+  "scope": "scripts/qualify_project_explorer.py --two-plcs --second-cpu 'CPU 1214C DC/DC/DC' --seeder UnitSeeder --namespace-collision on a frozen Debug build of f73f69c (D:\\wp\\b16): owned scratch CPU 1511-1 PN V4.1 with nested and empty block groups, two software units with namespace presets, TiaMcp_IsEnabled in the PLC root, both units and a second namespace of unit A, plus a CPU 1214C DC/DC/DC V4.7 (163 nodes). Every PLC's captured blocks, types, tag tables and groups equal software_inspect, every device and device item equals device_inventory, every parent's paged children partition the tree without duplicates or omissions, the CPU 1214C's absent PlcUnitProvider is reported as unsupported coverage, identical names keep distinct exact identities, details agree with block_read and hardware_inspect, a 12-item capture reports partial coverage, and session-mismatched, released and disconnected selections are refused.",
   "limitations": [
     "Offline engineering metadata only; no physical topology, online or runtime claim, and metadata verification does not certify content.",
     "Relationship scope (exact authored edges, depth/edge bounds) is qualified by the default fixture run local.explorer.relationship-scope.20261024 and the provider run, not by this two-PLC fixture.",

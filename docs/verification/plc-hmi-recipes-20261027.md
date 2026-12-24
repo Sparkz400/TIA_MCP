@@ -67,7 +67,7 @@ prepares with the three HMI blockers and its apply is refused; the update plan f
 Classic recipe is refused before native work; library and HMI tag inventories are
 unchanged.
 
-Run on 27 October 2026 at `bdb061d` (Host, V21 worker and seeder built from this
+Run on 27 October 2026 at `b5efa6d` (Host, V21 worker and seeder built from this
 branch; the worker includes the proxy-release fix from PR #92), against a fresh
 `unified-comfort` fixture retrieved through `project_retrieve`. Owned Portal, Host and
 worker cleanup was verified. The overall `qualify_hmi.py` run accepts no profile,

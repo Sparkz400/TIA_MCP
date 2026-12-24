@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-10-28T21:14:51+00:00",
   "source": {
-    "commit": "2d5aa7c9c96bde995404f316fe449fe258dd18c5",
+    "commit": "5f82d5925bb21fdbb314bab4da136d9dbaeecfa4",
     "dirty": false
   },
   "environment": {
@@ -12,7 +12,7 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "scripts/validate_milestones.py --skip-simulation on a frozen Debug build of 2d5aa7c (D:\\wp\\b65, git-archived sources with source-manifest.json) in owned scratch projects; re-run of local.milestones.reopen.20261028 and local.milestones.network.20261028, whose raw reports were lost (206 steps): graphical_operand_set on a LAD and an FBD block, block_rename, block_delete after a DependencyExists refusal, type_source_upsert (UDT), source_upsert (SCL and STL), block_import_xml (LAD and FBD) and network_configure (offline PROFINET address/subnet mask with configured-hardware preservation verified), each with preview, apply with checkpoint, compile and save, reopen in a fresh Portal and checkpoint restore.",
+  "scope": "scripts/validate_milestones.py --skip-simulation on a frozen Debug build of 5f82d59 (D:\\wp\\b65, git-archived sources with source-manifest.json) in owned scratch projects; re-run of local.milestones.reopen.20261028 and local.milestones.network.20261028, whose raw reports were lost (206 steps): graphical_operand_set on a LAD and an FBD block, block_rename, block_delete after a DependencyExists refusal, type_source_upsert (UDT), source_upsert (SCL and STL), block_import_xml (LAD and FBD) and network_configure (offline PROFINET address/subnet mask with configured-hardware preservation verified), each with preview, apply with checkpoint, compile and save, reopen in a fresh Portal and checkpoint restore.",
   "limitations": [
     "One owned scratch CPU 1511-1 PN; no software units, namespaces or safety. Simulation steps were skipped.",
     "network_configure changes one node's Address and SubnetMask only; subnet connect/disconnect and other attributes are not run natively.",

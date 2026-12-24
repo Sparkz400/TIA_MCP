@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-10-29T13:19:17+00:00",
   "source": {
-    "commit": "9774d1a16d8f193ed670ca82774b1f6fc56a3d04",
+    "commit": "d7c3ab18a7008d2a5fee75a130e4bb7aa1be3199",
     "dirty": false
   },
   "environment": {
@@ -12,9 +12,9 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "Re-run of local.typed.resolution.20261025, whose raw report was lost (evidence/raw-reports-lost.json), on build 9774d1a (frozen at the short project path x): the standard and namespace phases reproduce, LAD and FBD (20 cases); the stale phase does not (see limitations). Original scope: scripts/qualify_typed_resolution.py on fresh owned TIA V21 scratch projects, LAD and FBD each: standard phase (exact tag-table owner, wrong table, first/second DB owner, wrong kind, missing member, wrong type), namespace phase with UnitSeeder software units (nested UDT resolved through the declaring namespace with fully qualified references, wrong type, missing member) and stale phase (duplicate-tag setup guard, stale tag address and stale DB ambiguity with deliberate-change recovery). Positive cases passed apply/compile, complete native preservation, reopen and checkpoint recovery; negative cases returned their exact diagnostic with the complete original XML unchanged.",
+  "scope": "Re-run of local.typed.resolution.20261025, whose raw report was lost (evidence/raw-reports-lost.json), on build d7c3ab1 (frozen at the short project path x): the standard and namespace phases reproduce, LAD and FBD (20 cases); the stale phase does not (see limitations). Original scope: scripts/qualify_typed_resolution.py on fresh owned TIA V21 scratch projects, LAD and FBD each: standard phase (exact tag-table owner, wrong table, first/second DB owner, wrong kind, missing member, wrong type), namespace phase with UnitSeeder software units (nested UDT resolved through the declaring namespace with fully qualified references, wrong type, missing member) and stale phase (duplicate-tag setup guard, stale tag address and stale DB ambiguity with deliberate-change recovery). Positive cases passed apply/compile, complete native preservation, reopen and checkpoint recovery; negative cases returned their exact diagnostic with the complete original XML unchanged.",
   "limitations": [
-    "The stale phase is not reproduced. stale-db-ambiguity adds a competing Tgp_ResolutionOne in TiaMcp_UnitB and expects AmbiguousOperand, but since a808569 (26 October 2026) the resolver compares qualified names, and that DB is TiaMcp_UnitB.Tgp_ResolutionOne, so prepare correctly resolves the root DB. Both stale runs stop at that case (artifacts/q/tz/res-stl-lad, res-stl-fbd); their tag-duplicate-setup-guard and stale-tag-address cases passed but are not curated.",
+    "The stale phase is not reproduced. stale-db-ambiguity adds a competing Tgp_ResolutionOne in TiaMcp_UnitB and expects AmbiguousOperand, but since ceeb318 (26 October 2026) the resolver compares qualified names, and that DB is TiaMcp_UnitB.Tgp_ResolutionOne, so prepare correctly resolves the root DB. Both stale runs stop at that case (artifacts/q/tz/res-stl-lad, res-stl-fbd); their tag-duplicate-setup-guard and stale-tag-address cases passed but are not curated.",
     "The standard FBD run was repeated (res-sta-fbd2): its first run passed every case but its owned TIA did not exit within the cleanup wait while the machine was at full load.",
     "Unqualified nested-namespace references and duplicate PLC tag names are rejected by TIA itself; see local.typed.native-boundaries.rerun.20261029.",
     "Typed operand resolution only; scoped runtime behavior is not covered."

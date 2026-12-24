@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-11-02T03:37:47+00:00",
   "source": {
-    "commit": "1f9e4859a4010028905ac8e6e89d34828418889c",
+    "commit": "1cc73006fc92cb7d7ffaa32467ae12e762cd90c3",
     "dirty": false
   },
   "environment": {
@@ -12,11 +12,11 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "qualify_translation_import.py --restricted-lifecycle --empty-restricted (run bpem) in an explicit --translation-qualification session on the 1f9e4859 Debug build (artifacts/ap2): a fresh owned scratch; category probes and the Host-filtered captures (5, 1 and 0 of 6 rows); a no-op import of the filtered BlockCommentCategoryData capture; the empty (header-only) Host-filtered AlarmClassDisplayNameCategory capture, keeping no row and listing all 6 native rows as excluded, prepared as a no-op without an admission key (TranslationAdmissionScopeUnqualified) and imported with checkpoint, compile, save and fresh reopen, recovered to a new directory and reconciled; then the Main edit of the block-comment scope with a lost restore reply, reconciled. A scratch-only change_prepare (hardware_add with configureScratchSecurity) passed after the fixture stage and after the no-op import's reopen: the fixture keeps its scratch status (31 October audit).",
+  "scope": "qualify_translation_import.py --restricted-lifecycle --empty-restricted (run bpem) in an explicit --translation-qualification session on the 1cc73006 Debug build (artifacts/ap2): a fresh owned scratch; category probes and the Host-filtered captures (5, 1 and 0 of 6 rows); a no-op import of the filtered BlockCommentCategoryData capture; the empty (header-only) Host-filtered AlarmClassDisplayNameCategory capture, keeping no row and listing all 6 native rows as excluded, prepared as a no-op without an admission key (TranslationAdmissionScopeUnqualified) and imported with checkpoint, compile, save and fresh reopen, recovered to a new directory and reconciled; then the Main edit of the block-comment scope with a lost restore reply, reconciled. A scratch-only change_prepare (hardware_add with configureScratchSecurity) passed after the fixture stage and after the no-op import's reopen: the fixture keeps its scratch status (31 October audit).",
   "limitations": [
     "One scratch, one PLC, de-DE/en-GB; the empty capture is the fixture's AlarmClassDisplayNameCategory, which no other category scope was exercised as.",
     "A qualification-mode import: no production admission exists for an empty or alarm-class scope.",
-    "The first attempt on bc162ad2 (run apem) read the prepare's omitted admissionKey and stopped before the empty import; its no-op import and both scratch probes had passed."
+    "The first attempt on 20f2b46e (run apem) read the prepare's omitted admissionKey and stopped before the empty import; its no-op import and both scratch probes had passed."
   ],
   "binaries": [
     {

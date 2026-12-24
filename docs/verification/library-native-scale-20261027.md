@@ -21,9 +21,9 @@ are not evidence records; their raw reports stay under `artifacts/ls/`, pinned h
 | Chain: create | `scl08284524/qualification.json` | `299b2624e9644394f9f3e54d4435275c56f789af32ff8f294fbe59617ec220e0` | `c738ab79417b` | `db8cee3` |
 | Chain: release 0–3 | `scl900d2a96/qualification.json` | `df8fd145d2a9c30174ebded12741049ff7b60a8a4d58c62ce49ff2b082b35868` | `c738ab79417b` | `ec23812` |
 | Chain: release 4–303 | `scl7c211165/qualification.json` | `2cb3b216a3f3620132b7c43a9465a714bb795363d47b2e34f12969f8c707a48a` | `13a8cf16d3d6` | `99e4485` |
-| Chain: release 304–553 | `scl8d21c0be/qualification.json` | `19dd85243d4822456818716981ab8dc4cffaa2177306350e014dcd6ef6e95c41` | `13a8cf16d3d6` | `8ccca8f` |
-| Chain: release 554–883 | `sclb2b7ec1d/qualification.json` | `3acb41fa5407601bd5bcd8ddd3fd9983e49ea7a253d77faa368aa0cad2614678` | `13a8cf16d3d6` | `8ccca8f` |
-| Chain: release 884–999 | `scl2e0c7699/qualification.json` | `17feea910f61bbb6f3caea9d64929c38404525af28a0d39bb7dbf7c59585598d` | `13a8cf16d3d6` | `8ccca8f` |
+| Chain: release 304–553 | `scl8d21c0be/qualification.json` | `19dd85243d4822456818716981ab8dc4cffaa2177306350e014dcd6ef6e95c41` | `13a8cf16d3d6` | `cdfb3aa` |
+| Chain: release 554–883 | `sclb2b7ec1d/qualification.json` | `3acb41fa5407601bd5bcd8ddd3fd9983e49ea7a253d77faa368aa0cad2614678` | `13a8cf16d3d6` | `cdfb3aa` |
+| Chain: release 884–999 | `scl2e0c7699/qualification.json` | `17feea910f61bbb6f3caea9d64929c38404525af28a0d39bb7dbf7c59585598d` | `13a8cf16d3d6` | `cdfb3aa` |
 
 ## Fixes the runs forced
 

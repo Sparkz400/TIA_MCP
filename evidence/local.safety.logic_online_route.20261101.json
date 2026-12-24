@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-11-01T03:29:21+00:00",
   "source": {
-    "commit": "422875126abfb81069e0ca31cf1a78d92f2cbc33",
+    "commit": "5a88886c042cc8f08cb9649502efdfdfe6d66eae",
     "dirty": false
   },
   "environment": {
@@ -12,7 +12,7 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "scripts/probe_safety_logic.py on a frozen Debug build of 42287512 (artifacts/w2bs6, git archive), 26/26 steps, PLCSIM Advanced V8 on Softbus, same fixture as local.safety.logic_plcsim_boundary.20261101: a two-PLC owned scratch (standard CPU 1511-1 PN and CPU 1511F-1 PN with an ET 200SP F-DI), project_simulation_enable compiling all three devices, the changed Main_Safety_RTG1 imported, compiled with the safety program (zero errors) and saved, an owned CPU1511F PLCSIM instance. The offline memory card was refused again by V21 ('Load safety program to device'). The bounded follow-up, change_prepare simulation_download_online to the same owned instance (softwareScope all, reinitialize, allowStop), refused with SimulationTargetMismatch: the online route downloads only to an instance whose generated memory card came from this PLC, so for an F-CPU it cannot start. No safety prompt was answered; the owned instance was released (unregistered).",
+  "scope": "scripts/probe_safety_logic.py on a frozen Debug build of 5a88886c (artifacts/w2bs6, git archive), 26/26 steps, PLCSIM Advanced V8 on Softbus, same fixture as local.safety.logic_plcsim_boundary.20261101: a two-PLC owned scratch (standard CPU 1511-1 PN and CPU 1511F-1 PN with an ET 200SP F-DI), project_simulation_enable compiling all three devices, the changed Main_Safety_RTG1 imported, compiled with the safety program (zero errors) and saved, an owned CPU1511F PLCSIM instance. The offline memory card was refused again by V21 ('Load safety program to device'). The bounded follow-up, change_prepare simulation_download_online to the same owned instance (softwareScope all, reinitialize, allowStop), refused with SimulationTargetMismatch: the online route downloads only to an instance whose generated memory card came from this PLC, so for an F-CPU it cannot start. No safety prompt was answered; the owned instance was released (unregistered).",
   "limitations": [
     "The repo's online PLCSIM route is gated by a successful memory card, which V21 refuses for an F-CPU, so V21's online download of a safety program (its SafetyProgram download configuration 'Load safety program to device', selection ConsistentDownload) was not reached; the policy would refuse that safety confirmation anyway.",
     "No safety acceptance, login, password or confirmation; the scratch user's fail-safe access exists in the owned scratch only."

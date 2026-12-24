@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-11-07T09:46:23+00:00",
   "source": {
-    "commit": "6b9a9c4d8ef57f7ff327fe1f26d50d9fe4c22321",
+    "commit": "aba21668f7e1fd8fc9f6f7bf49e3e3d93fbad735",
     "dirty": false
   },
   "environment": {
@@ -12,7 +12,7 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "scripts/qualify_unresolved_symbols.py on Debug builds of 6b9a9c4d in one owned TIA V21 Update 3 scratch (CPU 1511-1 PN), 9/9 steps: TagImportFixture seeded the SCL FC TagScopeBroken reading the undefined tag UnresolvedFlag (isConsistent=false). block_read of its XML was refused by TIA and returned BlockExportUnavailable with programmingLanguage SCL and the generatedSource fallback; block_read format=generatedSource returned source containing \"UnresolvedFlag\" and the block stayed inconsistent. plc_compile applied and its compile.unresolvedSymbols listed kind Tag, name UnresolvedFlag at TagScopeBroken. An explicit tag_table_import_xml of table Repair with UnresolvedFlag (Bool %M90.0) applied beside the inconsistent block, resolved the finding (baselineComparison resolved, unresolvedSymbols empty), left TagScopeBroken consistent and kept its own change journal.",
+  "scope": "scripts/qualify_unresolved_symbols.py on Debug builds of aba21668 in one owned TIA V21 Update 3 scratch (CPU 1511-1 PN), 9/9 steps: TagImportFixture seeded the SCL FC TagScopeBroken reading the undefined tag UnresolvedFlag (isConsistent=false). block_read of its XML was refused by TIA and returned BlockExportUnavailable with programmingLanguage SCL and the generatedSource fallback; block_read format=generatedSource returned source containing \"UnresolvedFlag\" and the block stayed inconsistent. plc_compile applied and its compile.unresolvedSymbols listed kind Tag, name UnresolvedFlag at TagScopeBroken. An explicit tag_table_import_xml of table Repair with UnresolvedFlag (Bool %M90.0) applied beside the inconsistent block, resolved the finding (baselineComparison resolved, unresolvedSymbols empty), left TagScopeBroken consistent and kept its own change journal.",
   "limitations": [
     "SCL only; graphical (LAD/FBD) blocks with deleted symbols cannot be exported as XML or generated source, and no native graphical fixture was run. The repair symbol is an ordinary journaled tag change, not a temporary alias; no alias workflow is implemented.",
     "unresolvedSymbols parses TIA's English compiler message text (Tag/Block/Data type/Constant \"name\" not defined); other UI languages list nothing."

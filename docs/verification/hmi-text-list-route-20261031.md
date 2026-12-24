@@ -2,11 +2,11 @@
 
 **Status:** passed on Unified Comfort and Unified PC. Evidence:
 [`local.hmi.text-list-import.route.20261031`](../../evidence/local.hmi.text-list-import.route.20261031.json)
-(route, frozen `artifacts/fw3g`, commit `a84d2a5`, run `artifacts/tx3`, 168 checks);
+(route, frozen `artifacts/fw3g`, commit `7979805`, run `artifacts/tx3`, 168 checks);
 [`local.hmi.text-list-import.interruption.20261031`](../../evidence/local.hmi.text-list-import.interruption.20261031.json)
-(Unified Comfort, `fw3f`/`1121bb8`, run `ti1`) and
+(Unified Comfort, `fw3f`/`15f24e2`, run `ti1`) and
 [`local.hmi.text-list-import.interruption-pc.20261031`](../../evidence/local.hmi.text-list-import.interruption-pc.20261031.json)
-(Unified PC, `fw3g`/`a84d2a5`, run `ti2`). The runs used a qualification Host
+(Unified PC, `fw3g`/`7979805`, run `ti2`). The runs used a qualification Host
 (`--hmi-text-list-qualification <profile>`) on owned copies of `HmiSeeder textlist-fixture` archives; the
 evidence-curation commit then admitted both profiles in production (`HmiTextListImportRules.Profiles`).
 [Route](../reference/unified-text-list-authoring.md#importing-a-candidate-into-a-project).
@@ -80,7 +80,7 @@ seeded fixtures are created natively: `MTP700 Unified Comfort` and `WinCC Unifie
 - `tx2` (`c619140`): both profiles imported the first candidate and read it back exactly. Apply then failed
   `CompileFailed`. The first compile of the retrieved fixture lists the two encrypted-transfer password errors
   flat, under a `Success` summary row. The compile after the import nests the same errors under
-  `Runtime settings`, with container rows and an `Error` summary row. Compile rule fixed in `1121bb8`: only
+  `Runtime settings`, with container rows and an `Error` summary row. Compile rule fixed in `15f24e2`: only
   problem rows with text are compared, and the closing summary row is excluded. A later offline revision also
   requires both summary rows to match (digits ignored) and refuses an empty-text row that is no container. The Host-loss scenarios of `ti1` ran this build through
   the save.

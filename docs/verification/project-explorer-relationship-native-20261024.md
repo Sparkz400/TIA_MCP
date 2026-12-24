@@ -1,7 +1,7 @@
 # Native explorer relationship scope and performance — 24 October 2026
 
 Evidence: [`evidence/local.explorer.relationship-scope.20261024.json`](../../evidence/local.explorer.relationship-scope.20261024.json)
-(source `53a3807`, clean; raw report `explorer-01.json`).
+(source `adee949`, clean; raw report `explorer-01.json`).
 
 `scripts/qualify_project_explorer.py` (default profile) ran once on a new owned TIA V21
 scratch project (73 captured nodes) and passed. It adds three checks to the earlier

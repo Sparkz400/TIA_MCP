@@ -1,7 +1,7 @@
 # Openness installation discovery on this workstation — 2026-12-08
 
 `openness_installations` (issue #363) passed a Host-only run against the real registry, files and processes of the
-development workstation, with the Debug Host built from `2e418ee` and `--no-native-workers`.
+development workstation, with the Debug Host built from `5ed6f11` and `--no-native-workers`.
 Evidence: `local.hostonly.openness-installations.20261208` (40 checks).
 
 ## What passed
@@ -29,7 +29,7 @@ compared every answer with reads made outside the Host:
 ## Fix found by the run
 
 The first run reported the Portal's major as 2100: its file version is `2100.0.121.1`. The Portal major is now read
-as the file version major divided by 100 (`2e418ee`), and the fixture uses that form.
+as the file version major divided by 100 (`5ed6f11`), and the fixture uses that form.
 
 ## Limits
 

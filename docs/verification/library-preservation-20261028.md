@@ -1,7 +1,7 @@
 # Library preservation, persistence and recovery per change kind — 28 October 2026
 
 `scripts/qualify_library_preservation.py` (offline checks: `scripts/test_qualify_library_preservation.py`) at
-1de880d on build ce021da (frozen `D:\wp\b14`), owned TIA Portal V21 scratch projects, no runtime. Raw report
+1de880d on build ec2b8a4 (frozen `D:\wp\b14`), owned TIA Portal V21 scratch projects, no runtime. Raw report
 `D:\lp\a\lp_9e3f2652\qualification.json`.
 
 | Evidence | Result |

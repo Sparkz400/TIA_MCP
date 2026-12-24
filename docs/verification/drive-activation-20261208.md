@@ -64,7 +64,7 @@ before the switch does not list the added parameters, so the readback resolves e
 
 ## Qualification
 
-`qualify_drive_activation.py` on Debug builds of commit `8f528105` added the G220, S210, S220, S120 Integrated and
+`qualify_drive_activation.py` on Debug builds of commit `8420baf2` added the G220, S210, S220, S120 Integrated and
 G120C PN from the probe's catalog entries to an owned scratch CPU 1511-1 PN and compiled (report
 `C:\lq\373\da_ccaae17a`):
 
@@ -87,7 +87,7 @@ Failed attempts, all reruns of the same runner: `da_4c198256` and `da_bfd9125c` 
 failed"), `da_90312a0a` lost it during a refusal step ("TIA Portal cannot be accessed because it has either been killed
 or is no longer running") and `da_9357b338` again during scratch creation (infrastructure: other agents ran TIA
 instances on the machine; the same steps passed in the next run). `da_dc92169d` found a real defect: the shared `ChangeBatchRules`
-refused `payload.items` for the two kinds; commit `8f528105` lets them preflight their own items, and the passing run
+refused `payload.items` for the two kinds; commit `8420baf2` lets them preflight their own items, and the passing run
 used that build.
 
 ## Not covered

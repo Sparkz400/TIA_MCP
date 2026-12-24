@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-10-29T08:52:58+00:00",
   "source": {
-    "commit": "1b743bae842587861c6e0972762bd1842998b72c",
+    "commit": "558a535428035263e7d79bbc8a7facedb4d3080c",
     "dirty": false
   },
   "environment": {
@@ -12,7 +12,7 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "scripts/qualify_opcua_changes.py on build 1b743ba (frozen artifacts/fo12), one owned scratch CPU 1511-1 PN V4.1 with the OPC UA server on and the Small runtime license, all 86 steps passed: opcua_server_interface_import (create and replace with fixtures/opcua/server-interface-v1.xml and -v2.xml), _enable and _delete each applied with checkpoint, PLC compile and save, their complete state (program exports, opcua_engineering_inspect configuration, each interface's normalized export hash) differing in exactly the intended keys, persisted by a fresh owned Portal reopen, restored from their checkpoints into new directories equal to the pre-change state, and typed refusals (unknown fields, scopePath, invalid mode, relative or changed files, missing or existing interfaces, missing enabled flag, stale and wrong preview hashes) leaving the state unchanged; opcua_engineering_export exported the whole server (registered as a model, including TIA's empty local namespace URI) and the interface, and refused a missing name with ObjectNotFound. Last, an opcua_reference_namespace_import of fixtures/opcua/machine-v1.xml terminated TIA (Unexpected exception, Portal disposed), as every earlier probe did.",
+  "scope": "scripts/qualify_opcua_changes.py on build 558a535 (frozen artifacts/fo12), one owned scratch CPU 1511-1 PN V4.1 with the OPC UA server on and the Small runtime license, all 86 steps passed: opcua_server_interface_import (create and replace with fixtures/opcua/server-interface-v1.xml and -v2.xml), _enable and _delete each applied with checkpoint, PLC compile and save, their complete state (program exports, opcua_engineering_inspect configuration, each interface's normalized export hash) differing in exactly the intended keys, persisted by a fresh owned Portal reopen, restored from their checkpoints into new directories equal to the pre-change state, and typed refusals (unknown fields, scopePath, invalid mode, relative or changed files, missing or existing interfaces, missing enabled flag, stale and wrong preview hashes) leaving the state unchanged; opcua_engineering_export exported the whole server (registered as a model, including TIA's empty local namespace URI) and the interface, and refused a missing name with ObjectNotFound. Last, an opcua_reference_namespace_import of fixtures/opcua/machine-v1.xml terminated TIA (Unexpected exception, Portal disposed), as every earlier probe did.",
   "limitations": [
     "Server interfaces hold authored objects without PLC variable mappings; mapped variables, methods and SiOME exports are not imported.",
     "Interface lastModified times and TIA's derived rows of the fixtures' namespaces in namespace access restrictions and role mappings are not compared; content is compared by export hash.",

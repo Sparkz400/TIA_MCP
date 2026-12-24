@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-11-11T08:04:27+00:00",
   "source": {
-    "commit": "53d2a8fcc1f918d8f8b848916b4c58b3c90070e4",
+    "commit": "442ff80779ea8d33e204cf4aa411f4a6b929200f",
     "dirty": false
   },
   "environment": {
@@ -12,7 +12,7 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "Reused change-fingerprint content behind --enable-fingerprint-reuse: scripts/qualify_fingerprint_reuse.py on a Debug build of 53d2a8fc, 35/35 steps in one owned scratch CPU 1511-1 PN. A preparation on the same saved state reuses the previous project-wide read and yields the same baseFingerprint as a full read; any other worker operation drops the kept read. A change whose preparation read in full counts 2 full reads and 3 reuses, a follow-up change of the same kind 1 full read and 4 reuses (prepare, two admission checks, the stale-revision check, the outcome). After a tag rename, an SCL block source and a hardware Comment applied without save, tia_session_status reports isModified true and two further preparations each read in full (5 full reads for the change that then saves); every save reports isModified false with a changed lastModified, which has sub-second resolution. A preview made stale by another applied change is refused with StaleRevision while reuse is active.",
+  "scope": "Reused change-fingerprint content behind --enable-fingerprint-reuse: scripts/qualify_fingerprint_reuse.py on a Debug build of 442ff807, 35/35 steps in one owned scratch CPU 1511-1 PN. A preparation on the same saved state reuses the previous project-wide read and yields the same baseFingerprint as a full read; any other worker operation drops the kept read. A change whose preparation read in full counts 2 full reads and 3 reuses, a follow-up change of the same kind 1 full read and 4 reuses (prepare, two admission checks, the stale-revision check, the outcome). After a tag rename, an SCL block source and a hardware Comment applied without save, tia_session_status reports isModified true and two further preparations each read in full (5 full reads for the change that then saves); every save reports isModified false with a changed lastModified, which has sub-second resolution. A preview made stale by another applied change is refused with StaleRevision while reuse is active.",
   "limitations": [
     "One owned scratch standard CPU in a headless TIA instance: edits made by hand in the TIA user interface, or by another Openness client, are not exercised. Reuse is therefore off by default.",
     "The unsaved edits are a PLC tag rename, an SCL FC source and a hardware Comment written by the worker itself.",

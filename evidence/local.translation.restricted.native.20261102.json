@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-11-02T03:37:47+00:00",
   "source": {
-    "commit": "1f9e4859a4010028905ac8e6e89d34828418889c",
+    "commit": "1cc73006fc92cb7d7ffaa32467ae12e762cd90c3",
     "dirty": false
   },
   "environment": {
@@ -12,7 +12,7 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "The six translation_native_* tools in default mode on the 1f9e4859 Debug build (artifacts/ap2) with the provisional restricted registry (translation.plc-block-comments-de-DE-en-GB-main-ob1.exact.v1, profile ap2-restricted, 21 proofs) that build_translation_admission.py built from local.translation.restricted.qualification.20261102 with proofs in the Host's RFC 8785 key hash: qualify_translation_native.py --interrupt worker:checkpointIntent --interrupt worker:dispatchIntent --interrupt host:dispatchIntent (run bppd). Each interruption reconciled unchanged with the replay refused (RecoveryRequired); the clean lifecycle refused a forged plan, a stale revision, a replay, an existing recovery destination and the changed baseline, imported once, recovered to a new directory and reconciled verifiedApplied/verifiedRestored. Right after the import's fresh reopen of the admitted (not scratch) project, a scratch-only change_prepare (hardware_add with configureScratchSecurity) was refused with ScratchIsolationRequired: the reopen stage did not grant scratch status (31 October audit). build_translation_admission.py --finalize then produced the 25-proof final entry.",
+  "scope": "The six translation_native_* tools in default mode on the 1cc73006 Debug build (artifacts/ap2) with the provisional restricted registry (translation.plc-block-comments-de-DE-en-GB-main-ob1.exact.v1, profile ap2-restricted, 21 proofs) that build_translation_admission.py built from local.translation.restricted.qualification.20261102 with proofs in the Host's RFC 8785 key hash: qualify_translation_native.py --interrupt worker:checkpointIntent --interrupt worker:dispatchIntent --interrupt host:dispatchIntent (run bppd). Each interruption reconciled unchanged with the replay refused (RecoveryRequired); the clean lifecycle refused a forged plan, a stale revision, a replay, an existing recovery destination and the changed baseline, imported once, recovered to a new directory and reconciled verifiedApplied/verifiedRestored. Right after the import's fresh reopen of the admitted (not scratch) project, a scratch-only change_prepare (hardware_add with configureScratchSecurity) was refused with ScratchIsolationRequired: the reopen stage did not grant scratch status (31 October audit). build_translation_admission.py --finalize then produced the 25-proof final entry.",
   "limitations": [
     "One scratch instance; the admitted project is the qualification packet's fixture opened with project_open, so it is admitted, not the worker's scratch.",
     "Watch ownership after the reopen is not observed separately; the scratch probe observes the scratch reference.",

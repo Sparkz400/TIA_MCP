@@ -6,13 +6,13 @@ commit:
 
 | Evidence | Build | Result |
 | --- | --- | --- |
-| `local.project_simulation.multi_plc.20261101` | `d681ece1` (w2bs4) | 24/24 steps; V21 refused the probe's F-FBD import (absolute operand under the wrong scope) |
-| `local.safety.logic_plcsim_boundary.20261101` | `a7740570` (w2bs5) | 25/25 steps; the boundary below |
-| `local.safety.logic_online_route.20261101` | `42287512` (w2bs6) | 26/26 steps; the online route, below |
+| `local.project_simulation.multi_plc.20261101` | `eb71a0fc` (w2bs4) | 24/24 steps; V21 refused the probe's F-FBD import (absolute operand under the wrong scope) |
+| `local.safety.logic_plcsim_boundary.20261101` | `c9de019c` (w2bs5) | 25/25 steps; the boundary below |
+| `local.safety.logic_online_route.20261101` | `5a88886c` (w2bs6) | 26/26 steps; the online route, below |
 
 Earlier runs on the way: sl1/sl2 (`project_simulation_enable` compiled only one PLC, fixed in 4c87ae29), sl3 (a tag on
 the F-DI address became a safety tag, fixed by addressing the channel directly and by the prepare-time refusal in
-b50472b1/a7740570), sl5 (relative `--sim-worker` path).
+b50472b1/c9de019c), sl5 (relative `--sim-worker` path).
 
 ## Fixture
 

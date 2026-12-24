@@ -9,7 +9,7 @@ Issue #361. `to_connect` takes `connections` (1..16 slot rows in one checkpoint)
 `technology_connection_catalog` lists every connection slot of a PLC's technology objects and maps each drive telegram
 to the slots on its exact address ([guide](../guides/engineering-workflows.md#technology-connections)).
 
-Run on Debug builds of `b9c5dc6d` in an owned scratch project. Fixture: a CPU 1511T-1 PN V4.1
+Run on Debug builds of `dcb94617` in an owned scratch project. Fixture: a CPU 1511T-1 PN V4.1
 (`OrderNumber:6ES7 511-1TL03-0AB0/V4.1`, the newest catalog entry; a positioning axis on a T-CPU has four sensor
 interfaces, on a CPU 1511-1 PN one), a compiled virtual axis, one TM PosInput 2 V2.0 with channels 0 and 1 in
 MotionControl mode, and one SINAMICS G120C PN (`OrderNumber:6SL3210-1KE21-3AF1/4.7.14`) on the T-CPU's IO system.

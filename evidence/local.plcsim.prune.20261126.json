@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-11-26T08:18:47+00:00",
   "source": {
-    "commit": "339ebb2d8a9d2c85beae68450fbd92e190749252",
+    "commit": "d1b81be0ca7d4c5d89b7956a0d58220b989aac5c",
     "dirty": false
   },
   "environment": {
@@ -12,7 +12,7 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "scripts/qualify_sim_prune.py on Debug builds of 339ebb2d: five owned PLCSIM Advanced V8 CPU1511 instances on Softbus; four released with deleteOwned, one registered; two sim_storage archives of the registered one (powered on and off first), one changed by a byte; one ownership marker changed, one folder dated back three days, a junction in another; listing, delete by name, by age and by size cap, archive delete, and the release-then-delete of the last one.",
+  "scope": "scripts/qualify_sim_prune.py on Debug builds of d1b81be0: five owned PLCSIM Advanced V8 CPU1511 instances on Softbus; four released with deleteOwned, one registered; two sim_storage archives of the registered one (powered on and off first), one changed by a byte; one ownership marker changed, one folder dated back three days, a junction in another; listing, delete by name, by age and by size cap, archive delete, and the release-then-delete of the last one.",
   "limitations": [
     "Owned instances created by the run only; no TIA project or download. The by-age case uses folders whose file times the runner set back, not aged storage.",
     "Not covered: a held link to an archive and storage left by another worker (orphaned) — orphaned instances are listed by sim_status, not deleted."

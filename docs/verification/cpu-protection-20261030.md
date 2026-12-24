@@ -12,7 +12,7 @@ credential CLI's stdin.
 
 | Build | Result | Report |
 | --- | --- | --- |
-| `artifacts/cr1` (`1f11b01`) | Stopped at the first apply-side prepare after 7 typed prepare refusals: the CPU exposes no `PlcAccessLevelProvider` under `EnabledWithAccessControl` | `artifacts/q/cr1/cp_76d5278c`, not evidence |
+| `artifacts/cr1` (`b835f83`) | Stopped at the first apply-side prepare after 7 typed prepare refusals: the CPU exposes no `PlcAccessLevelProvider` under `EnabledWithAccessControl` | `artifacts/q/cr1/cp_76d5278c`, not evidence |
 | `artifacts/cr2` (`ff895d8`) | Stopped at the first set: V21 refused `set_PlcProtectionAccessLevel` | `artifacts/q/cr2/cp_7dfbc9fe`, not evidence |
 
 One owned TIA Portal V21 instance and one owned scratch project (CPU 1511-1 PN) per run, from a frozen `git archive`

@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-10-29T23:24:24+00:00",
   "source": {
-    "commit": "807a189179dc0ae5e0753ed250e62949bd40b019",
+    "commit": "e507c99d1b6f5be3ad2c2bfd0b32797fbd31da53",
     "dirty": false
   },
   "environment": {
@@ -12,7 +12,7 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "change.hardware_channel_attributes rising-edge hardware interrupt (HardwareInterruptRisingEdgeActive plus the HardwareInterruptRisingEdgeInterrupt OB link) on a DI 16x24VDC HF V1.0 submodule channel of an owned scratch CPU 1511-1 PN V4.1, with typed refusals, device compile, configured-hardware preservation, enable/disable and checkpoint restore; sim_event OB40 on one owned PLCSIM Advanced V8 CPU1511 instance, plus the PLCSIM gaps rerun (online download, virtual time, OB82/OB83/OB86, memory reset, storage). Frozen Debug build of 807a1891 in artifacts/ob2.",
+  "scope": "change.hardware_channel_attributes rising-edge hardware interrupt (HardwareInterruptRisingEdgeActive plus the HardwareInterruptRisingEdgeInterrupt OB link) on a DI 16x24VDC HF V1.0 submodule channel of an owned scratch CPU 1511-1 PN V4.1, with typed refusals, device compile, configured-hardware preservation, enable/disable and checkpoint restore; sim_event OB40 on one owned PLCSIM Advanced V8 CPU1511 instance, plus the PLCSIM gaps rerun (online download, virtual time, OB82/OB83/OB86, memory reset, storage). Frozen Debug build of e507c99d in artifacts/ob2.",
   "limitations": [
     "One DI 16x24VDC HF V1.0 module, channels 0 and 1, rising edge only; falling edges, priorities, other modules and remote or shared-device modules are not exercised.",
     "OB40 runs on PLCSIM's ProcessEvent for the configured event (Rising edge0, channel 0); a rising edge written to the input tag through sim_write does not raise OB40 (recorded).",

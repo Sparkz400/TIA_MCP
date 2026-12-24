@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-11-02T05:20:09+00:00",
   "source": {
-    "commit": "bba756d31d31f7d5702c68354d37dea353172440",
+    "commit": "c1339cf5108b411e5456a2a22dfbf5eeb6131b71",
     "dirty": false
   },
   "environment": {
@@ -12,7 +12,7 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "The cross-worker adoption boundary, two qualify_translation_import.py runs in explicit --translation-qualification sessions on a frozen Debug build of bba756d3 (artifacts/ap4): dpa1 (--stop-after-noop) created a fresh owned fixture, passed the scratch-only preparation after the fixture stage and after the no-op import's reopen, reconciled the no-op and closed with exact process-tree proof; dpa2 (--resume-root dpa1) in a new Host and worker resumed the closed fixture (qualification_translation_resume_closed_fixture reopened and observed it without replay), and its next qualification_translation_capture was refused by the worker's ownership check (ProjectIsolationRequired, 'Exact saved worker-owned translation fixture required.' in the Host log; the qualification tool returns MCP's generic error text): a fresh worker never adopts a fixture it did not create. Both runs closed with exact process-tree proof.",
+  "scope": "The cross-worker adoption boundary, two qualify_translation_import.py runs in explicit --translation-qualification sessions on a frozen Debug build of c1339cf5 (artifacts/ap4): dpa1 (--stop-after-noop) created a fresh owned fixture, passed the scratch-only preparation after the fixture stage and after the no-op import's reopen, reconciled the no-op and closed with exact process-tree proof; dpa2 (--resume-root dpa1) in a new Host and worker resumed the closed fixture (qualification_translation_resume_closed_fixture reopened and observed it without replay), and its next qualification_translation_capture was refused by the worker's ownership check (ProjectIsolationRequired, 'Exact saved worker-owned translation fixture required.' in the Host log; the qualification tool returns MCP's generic error text): a fresh worker never adopts a fixture it did not create. Both runs closed with exact process-tree proof.",
   "limitations": [
     "No adoption route exists by decision (31 October rule: a reopen keeps, never grants); only its refusal is qualified.",
     "The refusal code is read from the Host log, not from the MCP response.",

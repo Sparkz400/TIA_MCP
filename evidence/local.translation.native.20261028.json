@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-10-28T16:57:53+00:00",
   "source": {
-    "commit": "d0bc0b1bd9cc0bc5bb8ed58e1b32bad3e6179f8d",
+    "commit": "0acd20aaf293db58498fbdf9238be60cbe44f19d",
     "dirty": false
   },
   "environment": {
@@ -12,7 +12,7 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "The six translation_native_* tools in default mode (no qualification flag) on byte-identical copies of the tr07 Host and worker (bf12c29) with an exact admission built by scripts/build_translation_admission.py from the verified same-instance packet; runner from f8c5788 (D:\\wp\\tr08). Worker and Portal loss at checkpointIntent and inside the native import, and Host loss during the import, each reconciled from a fresh Host without replay; then refusals of an uninstalled or malformed profile and an unknown operation before dispatch, capture, offline review, approval and candidate, admitted prepare, forged-plan and stale-revision refusals, one import with readback, preservation, compile, save and fresh reopen, replay and existing-destination refusals, checkpoint recovery to a new directory, read-only reconciliation (verifiedApplied/verifiedRestored) and a changed-baseline refusal.",
+  "scope": "The six translation_native_* tools in default mode (no qualification flag) on byte-identical copies of the tr07 Host and worker (6f67179) with an exact admission built by scripts/build_translation_admission.py from the verified same-instance packet; runner from f8c5788 (D:\\wp\\tr08). Worker and Portal loss at checkpointIntent and inside the native import, and Host loss during the import, each reconciled from a fresh Host without replay; then refusals of an uninstalled or malformed profile and an unknown operation before dispatch, capture, offline review, approval and candidate, admitted prepare, forged-plan and stale-revision refusals, one import with readback, preservation, compile, save and fresh reopen, replay and existing-destination refusals, checkpoint recovery to a new directory, read-only reconciliation (verifiedApplied/verifiedRestored) and a changed-baseline refusal.",
   "limitations": [
     "The installed admission is instance-bound: it admits one scratch project and one Main OB1 comment edit and was installed only into the test deployment; no shipped package contains a registry.",
     "A Host lost at dispatchIntent can only be reconciled read-only; a partial original would stay unresolved. The Update 3 read-only-row warning is matched in its English wording only."

@@ -4,7 +4,7 @@
   "outcome": "failed",
   "recordedAtUtc": "2026-11-02T20:13:54+00:00",
   "source": {
-    "commit": "922a99b5fa303354175400e134b2a855815b84a7",
+    "commit": "5a67bc8589a580fc9dc7300b0fcaed2ef062fa44",
     "dirty": false
   },
   "environment": {

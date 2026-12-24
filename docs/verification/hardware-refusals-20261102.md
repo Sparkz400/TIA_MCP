@@ -9,7 +9,7 @@ one product defect, fixed below: no `sharedDevice` disconnect could compile.
 
 | Evidence | Runner | Build | Result |
 | --- | --- | --- | --- |
-| `local.hardware_changes.refusals.20261102` | `qualify_hardware_changes.py --slice refusals` | `artifacts/rf3` (`45f7155d`) | Passed, 199/199 steps (`rq2/hw_b7f35015`) |
+| `local.hardware_changes.refusals.20261102` | `qualify_hardware_changes.py --slice refusals` | `artifacts/rf3` (`1c6f1e6a`) | Passed, 199/199 steps (`rq2/hw_b7f35015`) |
 
 One owned TIA Portal V21 instance per project (nothing downloaded, no PLCSIM), built and run from frozen `git archive` copies.
 The runner created both scratch projects through the MCP Host; every typed refusal is asserted by its exact code and the rule
@@ -85,7 +85,7 @@ now names a type's profiles by type; a write still selects one by the item's `Fi
 | `rd1/hw_f82e1c2e` (`--discover`, not evidence) | `rf1` (`ae11ebcb`) | 195 steps; the disconnect failed compile as above; the GSD gate found no bundled profile (native `AttributeAccessUnknown`); captured the GSD head's profile |
 | `rd1/hw_8a15f807` (`--discover`, not evidence) | `rf1` (`ae11ebcb`) | A second pass of the same build, started by a lock waiter that outlived its stopped task; same findings |
 | `rq1/hw_b11920ec` | `rf2` (`c0d006b6`) | Stopped at the disconnect's state check: it applied, compiled and passed preservation, and the leaving CPU's interface row (assigned connectors, `LoadLimitation`) changed, which the runner had not listed |
-| `rq2/hw_b7f35015` | `rf3` (`45f7155d`) | Passed, 199/199 steps; curated |
+| `rq2/hw_b7f35015` | `rf3` (`1c6f1e6a`) | Passed, 199/199 steps; curated |
 
 ## Still open
 

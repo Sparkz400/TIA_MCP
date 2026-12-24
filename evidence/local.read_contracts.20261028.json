@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-10-28T10:42:48+00:00",
   "source": {
-    "commit": "df30b58fb6dd731c292d97d28bdec34f7c4b41e2",
+    "commit": "b0060f0ce78220e029a5b3e210ea3ae264971d07",
     "dirty": false
   },
   "environment": {
@@ -12,7 +12,7 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "scripts/qualify_read_contracts.py on a frozen Debug build of df30b58 (D:\\wp\\b13, git-archived sources with source-manifest.json): 152/152 steps in owned scratch projects; identity, typed refusal and completeness per feature for 34 read features.",
+  "scope": "scripts/qualify_read_contracts.py on a frozen Debug build of b0060f0 (D:\\wp\\b13, git-archived sources with source-manifest.json): 152/152 steps in owned scratch projects; identity, typed refusal and completeness per feature for 34 read features.",
   "limitations": [
     "One owned scratch project: CPU 1511-1 PN V4.1 with one software unit, plus CPU 1518-4 PN/DP added by hardware_add; families absent from it (safety, technology objects, HMI, connections, VCI workspaces, PLC documents, protection) were observed only as empty, complete results.",
     "Truncation shown with maxItems/pageSize 1 where the fixture has more than one row; connection_inspect, plc_document_inventory and vci_workspace_inspect have no rows to truncate, and library_compare's fixed 200-row bound is not reached.",

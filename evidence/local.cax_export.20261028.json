@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-10-28T15:11:51+00:00",
   "source": {
-    "commit": "09b843c61acb2bd26de7e5a2895547756cf1f3b3",
+    "commit": "5db416e5622dc1ebc091d55cd393a8e6d23aa236",
     "dirty": false
   },
   "environment": {
@@ -12,7 +12,7 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "scripts/qualify_cax_export.py on a frozen Debug build of 65a3606 (D:\\wp\\b40), 12/12 steps, in an owned scratch CPU 1511-1 PN V4.1 with an added CPU 1511-1 PN V4.1: cax_export of each device and of the whole project through Siemens CaxProvider; each names the exact device (or none), reports a successful transfer without errors and no unsaved project change before or after, writes an AML whose SHA-256 the retained AutomationML record repeats and whose schema validates, names the device and its CPU, and leaves the hardware, device inventory and program state unchanged; an unknown device path is refused (DeviceNotFound) without a change.",
+  "scope": "scripts/qualify_cax_export.py on a frozen Debug build of 8f5b9e2 (D:\\wp\\b40), 12/12 steps, in an owned scratch CPU 1511-1 PN V4.1 with an added CPU 1511-1 PN V4.1: cax_export of each device and of the whole project through Siemens CaxProvider; each names the exact device (or none), reports a successful transfer without errors and no unsaved project change before or after, writes an AML whose SHA-256 the retained AutomationML record repeats and whose schema validates, names the device and its CPU, and leaves the hardware, device inventory and program state unchanged; an unknown device path is refused (DeviceNotFound) without a change.",
   "limitations": [
     "Two CPU 1511-1 PN V4.1; drives, HMI and device types Siemens excludes from CAx exchange are not exported.",
     "The AML is checked for device and CPU names, hash and schema validity, not interpreted further.",

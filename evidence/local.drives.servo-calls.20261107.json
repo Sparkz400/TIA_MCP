@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-11-07T10:33:30+00:00",
   "source": {
-    "commit": "35e39ed75921f2a9768f88df0d2546149a2b0551",
+    "commit": "1206cc8fdc13b0a729ae3711eabc2806f305a1af",
     "dirty": false
   },
   "environment": {
@@ -12,7 +12,7 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "scripts/qualify_servo_calls.py on Debug builds of 35e39ed7 in one owned TIA V21 Update 3 scratch, 30/30 steps: the scratch CPU 1511-1 PN with two SINAMICS G120C PN drives assigned to its IO system (telegram 1 at bytes 256 and 260), Word tags at each telegram's start addresses, Bool signals Reset, DoorOpen and SS1, and an SCL wrapper FB ServoWrap (inputs zsw Word, reset Bool, ss1 Bool; outputs stw Word, fault Bool). servo_call_plan with the explicit mapping status=zsw, control=stw, reset=reset, ss1=ss1, fault=fault, resetExpression \"Reset\" AND NOT \"DoorOpen\" and ss1Expression \"SS1\" was writeReady; its source_upsert applied with checkpoint, compile (compilerSucceeded) and save. The generated caller Servos holds exactly one call and one fault Bool per drive instance (Axis1, Axis2), and symbol_trace lists only Servos as writer of Drive1Item_STW1 and Drive2Item_STW1. After an FC OldWriter wrote Drive1Item_STW1, a new plan was not writeReady and named OldWriter in a duplicateControlWriter blocker.",
+  "scope": "scripts/qualify_servo_calls.py on Debug builds of 1206cc8f in one owned TIA V21 Update 3 scratch, 30/30 steps: the scratch CPU 1511-1 PN with two SINAMICS G120C PN drives assigned to its IO system (telegram 1 at bytes 256 and 260), Word tags at each telegram's start addresses, Bool signals Reset, DoorOpen and SS1, and an SCL wrapper FB ServoWrap (inputs zsw Word, reset Bool, ss1 Bool; outputs stw Word, fault Bool). servo_call_plan with the explicit mapping status=zsw, control=stw, reset=reset, ss1=ss1, fault=fault, resetExpression \"Reset\" AND NOT \"DoorOpen\" and ss1Expression \"SS1\" was writeReady; its source_upsert applied with checkpoint, compile (compilerSucceeded) and save. The generated caller Servos holds exactly one call and one fault Bool per drive instance (Axis1, Axis2), and symbol_trace lists only Servos as writer of Drive1Item_STW1 and Drive2Item_STW1. After an FC OldWriter wrote Drive1Item_STW1, a new plan was not writeReady and named OldWriter in a duplicateControlWriter blocker.",
   "limitations": [
     "A synthetic SCL wrapper FB stands in for a vendor servo block; two G120C PN drives with telegram 1 only. Watch tables, instance DBs outside the caller and graphical callers are not planned.",
     "Engineering evidence only: reset and SS1 expressions are applied as given; no safety program, machine behavior, commissioning or download is verified."

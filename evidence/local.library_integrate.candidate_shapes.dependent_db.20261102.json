@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-11-02T00:38:10+00:00",
   "source": {
-    "commit": "1f539563593cd202e221f68bc145f0a4d6353afd",
+    "commit": "c747a8139904fbdf4cac2903fa682f29389033d5",
     "dirty": false
   },
   "environment": {
@@ -12,7 +12,7 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "scripts/qualify_library_integrate_apply.py --candidates at 1f539563 (frozen artifacts/pc2, --artifacts artifacts/q2) on a --component-qualification Host, each case in its own owned de-DE-only CPU 1511-1 PN V4.1 scratch, after a verified standalone install: multiInstanceDependents (multi-instance Gate of the reused FB in the FBD FB TiaMcpComponentHost, which has its own instance DB TiaMcpComponentHost_DB), multiDependentsEarlier (the same with two networks, after the first), multiDependentsLad and multiDependentsLadEarlier (LAD FB host) installed with candidateFeatures exactly dependentInstanceDb plus their combination, through the captured component effect instance-effects-component.v1.json (qualificationOnly in this build): the instance DB gained exactly the Gate member equal to the captured DB member and was otherwise equal to its baseline, plus every check of the other candidate cases (caller insertion proof with the new Static member, call oracle, library versions, fresh reopen, 0-error compile, restore of the typed step's checkpoint). multiInstanceParent (a parent FB embedding TiaMcpComponentHost) previewed eligible=false with DependencyProfileUnavailable naming the parent, and change_apply was refused before admission with no admission record, the plan prepared and the scratch unchanged.",
+  "scope": "scripts/qualify_library_integrate_apply.py --candidates at c747a813 (frozen artifacts/pc2, --artifacts artifacts/q2) on a --component-qualification Host, each case in its own owned de-DE-only CPU 1511-1 PN V4.1 scratch, after a verified standalone install: multiInstanceDependents (multi-instance Gate of the reused FB in the FBD FB TiaMcpComponentHost, which has its own instance DB TiaMcpComponentHost_DB), multiDependentsEarlier (the same with two networks, after the first), multiDependentsLad and multiDependentsLadEarlier (LAD FB host) installed with candidateFeatures exactly dependentInstanceDb plus their combination, through the captured component effect instance-effects-component.v1.json (qualificationOnly in this build): the instance DB gained exactly the Gate member equal to the captured DB member and was otherwise equal to its baseline, plus every check of the other candidate cases (caller insertion proof with the new Static member, call oracle, library versions, fresh reopen, 0-error compile, restore of the typed step's checkpoint). multiInstanceParent (a parent FB embedding TiaMcpComponentHost) previewed eligible=false with DependencyProfileUnavailable naming the parent, and change_apply was refused before admission with no admission record, the plan prepared and the scratch unchanged.",
   "limitations": [
     "Engineering only (runtimeVerified false); owned de-DE-only scratch projects on CPU 1511-1 PN V4.1, standard PLC scope.",
     "Covers the caller FB's direct instance DB; an embedding parent and its users stay refused (no captured transitive effect for a structured member)."

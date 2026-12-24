@@ -65,7 +65,7 @@ Run at source commit `75f0058` with a clean tree:
 ## Native result
 
 Evidence: [`evidence/local.explorer.native-providers.20261026.json`](../../evidence/local.explorer.native-providers.20261026.json)
-(source `7f1492d`, clean tree; release `tia-mcp-v21_20261026_124042_240b4494`).
+(source `36752af`, clean tree; release `tia-mcp-v21_20261026_124042_240b4494`).
 
 - The fixture run created a fresh owned scratch (CPU 1511-1PN plus an IM 155-6AU02
   V6.4 head) and made 8 prepared changes: one subnet, one IO system and one IO
@@ -87,7 +87,7 @@ That fixture had no technology objects and no unit relations; see the next secti
 ## Technology and unit providers — 27 October 2026
 
 Evidence: [`evidence/local.explorer.native-providers.20261027.json`](../../evidence/local.explorer.native-providers.20261027.json)
-(source `97ba318`, clean tree; release `tia-mcp-v21_20261027_064910_1e3d1e2a`, built
+(source `7a43437`, clean tree; release `tia-mcp-v21_20261027_064910_1e3d1e2a`, built
 from `09b0e30` with identical host and worker sources).
 
 The fixture mode now also authors both providers' objects. Neither unit relations nor

@@ -77,7 +77,7 @@ In an empty owned Portal, one call with five explicit paths and a folder (allowl
 | 3 | `C:\lq\366\pe_d510022d` | The owned TIA was killed by an external process while the runner created project C ("TIA Portal has either been disposed or stopped running"); every Portal process on the machine was gone. |
 | 4 | `C:\lq\366\pe_c35eda26` | Lost the owned TIA to an external process kill while creating project A. |
 | 5 | `C:\lq\366\pe_2d0f82ba` | Lost the owned TIA to an external process kill while creating project A ("TIA Portal cannot be accessed because it has either been killed or is no longer running"). |
-| 6 | `C:\lq\366\pe_2960def4` | Passed on commit `1280996e`. |
+| 6 | `C:\lq\366\pe_2960def4` | Passed on commit `ec3f4b09`. |
 
 ## Not covered natively
 

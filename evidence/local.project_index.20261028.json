@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-10-28T10:55:24+00:00",
   "source": {
-    "commit": "ce021daeaac7138a7ee80dd3545ceabff8f2f2cc",
+    "commit": "ec2b8a4be005d0eeb565ed23d7e437d07167bca3",
     "dirty": false
   },
   "environment": {
@@ -12,7 +12,7 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "scripts/qualify_project_index.py on a frozen Debug build of ce021da (D:\\wp\\b14): owned scratch CPU 1511-1 PN V4.1 with 250 generated FCs, exhaustive pages without omissions or duplicates in stable order, cursor refusals (changed filters, tampering, another snapshot), metadata freshness verification after an external change by a read-only observer attached to the owned Portal, and reattachment.",
+  "scope": "scripts/qualify_project_index.py on a frozen Debug build of ec2b8a4 (D:\\wp\\b14): owned scratch CPU 1511-1 PN V4.1 with 250 generated FCs, exhaustive pages without omissions or duplicates in stable order, cursor refusals (changed filters, tampering, another snapshot), metadata freshness verification after an external change by a read-only observer attached to the owned Portal, and reattachment.",
   "limitations": [
     "Metadata only: no block-logic freshness, runtime, remote transport or whole-project completeness claim.",
     "One standard CPU fixture with generated SCL functions; software units, multiple PLCs and HMI are not part of this run."

@@ -9,7 +9,7 @@
   "de-DE"
  ],
  "sourceRun": "author2",
- "sourceCommit": "4cd016da6046727884bf78477678f1c337013cdc",
+ "sourceCommit": "dd340961899e3197f28413b3aee54c8ccfc31b0e",
  "sourceRunResult": "qualify_watch_authoring.py passed with verify_watch_authoring (create, readback, saved fresh reopen, checkpoint recovery, reconciliation)",
  "exportBytesUnmodified": true,
  "pins": {

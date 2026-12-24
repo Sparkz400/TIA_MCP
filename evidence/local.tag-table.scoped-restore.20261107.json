@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-11-07T09:14:19+00:00",
   "source": {
-    "commit": "9e52a48e6dc35b22bd70e6fa14ab2c6e3bd646b3",
+    "commit": "28baa08c5c3cdc0156e3968115b5702a9d391edd",
     "dirty": false
   },
   "environment": {
@@ -14,7 +14,7 @@
   },
   "scope": "scripts/qualify_tag_table_scope.py on Debug builds of e01f1ac1 in one owned TIA V21 Update 3 scratch (CPU 1511-1 PN), 26/26 steps. Repeats every step of local.tag-table.replacement-compile.20261107 and adds scoped recovery: after the failed type-change import (CompileFailed, recovery_required), an edit of the unrelated table Other makes change_restore refuse with StaleRevision and restore nothing; with Other returned to its recorded state, change_restore re-imports only Signals from its retained native export, verifies every captured table against the before capture, compiles like the baseline (the one pre-existing error, baselineComparison verified) and saves, ending restored with Added back as Bool %M50.1; the earlier applied change's restore refuses with StaleRevision; a new import prepares without admission cleanup; a fresh owned TIA reopens the saved project with the same Signals members and the consumer FC consistent.",
   "limitations": [
-    "Source commit 9e52a48e differs from the built e01f1ac1 only in scripts/qualify_tag_table_scope.py (the reopen steps); src and every executable run are byte-identical to e01f1ac1.",
+    "Source commit 28baa08c differs from the built e01f1ac1 only in scripts/qualify_tag_table_scope.py (the reopen steps); src and every executable run are byte-identical to e01f1ac1.",
     "Scoped restore covers tag_table_import_xml only, in place, without replacing the project; edits outside tag tables made after the attempt are kept and are not compared. Imports not recorded as applied (interrupted outcomes) still refuse with ScopedRecoveryRequired; whole-project restore remains refused for this kind.",
     "One owned scratch CPU 1511-1 PN at PLC-root scope; one restored table that existed before the import. Deleting a table the import created is implemented but not exercised natively."
   ],

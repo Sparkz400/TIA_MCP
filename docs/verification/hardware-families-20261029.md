@@ -18,7 +18,7 @@ module, and phase B restores one change of each kind per family.
 
 | Rows | Runner | Build | Result | Evidence |
 | --- | --- | --- | --- | --- |
-| `change.hardware_add`, `_attributes`, `_replace`, `_port_connect`, `_port_disconnect`, `_delete`; `change.hardware_plug`, `change.network_configure`, `change.network_io_assign` | [`qualify_hardware_changes.py`](../../scripts/qualify_hardware_changes.py) | `artifacts/x4` (`556cee5`) | Passed, 276/276 steps | `local.hardware_changes.families.20261029` |
+| `change.hardware_add`, `_attributes`, `_replace`, `_port_connect`, `_port_disconnect`, `_delete`; `change.hardware_plug`, `change.network_configure`, `change.network_io_assign` | [`qualify_hardware_changes.py`](../../scripts/qualify_hardware_changes.py) | `artifacts/x4` (`38f3e0c`) | Passed, 276/276 steps | `local.hardware_changes.families.20261029` |
 
 One owned TIA Portal V21 Update 3 instance and one owned scratch project, built and run from a frozen `git archive`
 copy; nothing touched a user project, a PLC or PLCSIM. The S7-1500 gates of `local.hardware_changes.20261028` ran

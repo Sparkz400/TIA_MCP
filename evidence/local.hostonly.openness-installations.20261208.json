@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-12-08T23:06:00+00:00",
   "source": {
-    "commit": "2e418ee0bb9695a966da0bdff97b9a7521bf597a",
+    "commit": "5ed6f119d2d6a5a57ccf256cd82e1363e749245e",
     "dirty": false
   },
   "environment": {
@@ -12,7 +12,7 @@
     "os": "Windows-11-10.0.26100-SP0",
     "tiaVersion": 21
   },
-  "scope": "scripts/qualify_openness_installations.py on the Debug Host built from 2e418ee with --no-native-workers on this workstation (TIA V20 with PublicAPI 17..20 and TIA V21 Update 3 installed): four Host configurations (default, a missing --api-dir, the V20 monolith directory with --tia-version 21, --tia-version 19); every installation row, view, family, directory and assembly version compared with independent winreg and PowerShell reads; host_build_identity's opennessConfiguration; running Portal processes against Get-Process; no Siemens module loaded and no child process in the Host.",
+  "scope": "scripts/qualify_openness_installations.py on the Debug Host built from 5ed6f11 with --no-native-workers on this workstation (TIA V20 with PublicAPI 17..20 and TIA V21 Update 3 installed): four Host configurations (default, a missing --api-dir, the V20 monolith directory with --tia-version 21, --tia-version 19); every installation row, view, family, directory and assembly version compared with independent winreg and PowerShell reads; host_build_identity's opennessConfiguration; running Portal processes against Get-Process; no Siemens module loaded and no child process in the Host.",
   "limitations": [
     "Host-only: no worker, TIA, Openness call or project is involved; the running Portal processes listed belonged to other sessions and were only read.",
     "One workstation layout (V20 monolith with compatibility APIs 17..19, V21 modular net48 in Registry64 only); no TIA V19 installation, no V22 or non-default install path is qualified.",

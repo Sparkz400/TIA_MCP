@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-12-08T23:14:49+00:00",
   "source": {
-    "commit": "15f4c838b9c4fb63d45b3848ca019fed73dea794",
+    "commit": "6404c52c364306a3dbd3a0737ba561f854776e88",
     "dirty": false
   },
   "environment": {
@@ -12,7 +12,7 @@
     "os": "Windows-11-10.0.26100-SP0",
     "tiaVersion": 21
   },
-  "scope": "scripts/qualify_object_schema.py with the Debug Host and V21 worker built from 15f4c83 in one owned scratch CPU 1511-1 PN V4.1 with a virtual TO_PositioningAxis 10.0 and a SINAMICS G120C PN (OrderNumber:6SL3210-1KE21-3AF1/4.7.14), saved before the reads: object_schema of the Main block (values only for valuesFor, notFound, 7-row cursor paging equal to one full read, forged and foreign cursors refused), the CPU device item (composition counts, creation infos, childPath by index and name, CompositionNotFound), valid_types service, creation and generic (GetService<T>, 121 types paged by offset, MethodNotFound), object_service_probe SoftwareContainer, ServiceUnavailable for a reported but absent DriveObjectContainer, ServiceNotReported, ServiceNotAllowlisted, the axis with AxisHardwareConnectionProvider and OutputCamMeasuringInputContainer, the drive item's DriveObjectContainer and DriveObjects[0]; every read reported projectModifiedBefore/After false; openness_installations matched the owned V21 Portal.",
+  "scope": "scripts/qualify_object_schema.py with the Debug Host and V21 worker built from 6404c52 in one owned scratch CPU 1511-1 PN V4.1 with a virtual TO_PositioningAxis 10.0 and a SINAMICS G120C PN (OrderNumber:6SL3210-1KE21-3AF1/4.7.14), saved before the reads: object_schema of the Main block (values only for valuesFor, notFound, 7-row cursor paging equal to one full read, forged and foreign cursors refused), the CPU device item (composition counts, creation infos, childPath by index and name, CompositionNotFound), valid_types service, creation and generic (GetService<T>, 121 types paged by offset, MethodNotFound), object_service_probe SoftwareContainer, ServiceUnavailable for a reported but absent DriveObjectContainer, ServiceNotReported, ServiceNotAllowlisted, the axis with AxisHardwareConnectionProvider and OutputCamMeasuringInputContainer, the drive item's DriveObjectContainer and DriveObjects[0]; every read reported projectModifiedBefore/After false; openness_installations matched the owned V21 Portal.",
   "limitations": [
     "One owned scratch CPU 1511-1 PN V4.1 with one virtual axis and one G120C PN 4.7.14 not connected to the CPU; other object kinds, HMI, safety units, other drives and firmware are not qualified.",
     "No attribute of the read targets matched the sensitive-name pattern, so the exclusion of sensitive values is covered by the offline checks only.",

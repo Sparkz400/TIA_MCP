@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-10-29T18:27:50+00:00",
   "source": {
-    "commit": "4963644d7610d5bfc8c5e8cba04a4a758954687f",
+    "commit": "83f769a967702e80825b4040df6f6261bd21bb79",
     "dirty": false
   },
   "environment": {
@@ -12,7 +12,7 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "scripts/run_block_tests.py --live --provision-runtime-credential --trust-owned-empty-cpu-certificate --fixture runtime-timers from commit 4963644: the updated runtime runner end to end on Softbus, both timer cases each on a fresh Host, owned TIA session and owned CPU1511, with download, the explicit checkpoint/compile/save of the generated scratch state (generatedProjectSave), credential provisioning through the discovery observer with card staging and restoration (every card move succeeded on its first attempt), RUN, the stimulus and assertion sequences, owned release and verified exits.",
+  "scope": "scripts/run_block_tests.py --live --provision-runtime-credential --trust-owned-empty-cpu-certificate --fixture runtime-timers from commit 83f769a: the updated runtime runner end to end on Softbus, both timer cases each on a fresh Host, owned TIA session and owned CPU1511, with download, the explicit checkpoint/compile/save of the generated scratch state (generatedProjectSave), credential provisioning through the discovery observer with card staging and restoration (every card move succeeded on its first attempt), RUN, the stimulus and assertion sequences, owned release and verified exits.",
   "limitations": [
     "Two timer cases only; the full 65-case corpus last passed on 24 October (local.runtime.frozen.20261024).",
     "The card-staging access denial of 23 October did not recur; the new lock-holder record stayed empty because no move was refused.",

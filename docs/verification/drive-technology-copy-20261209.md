@@ -7,7 +7,7 @@
 `drive_copy_with_technology_objects` (#371) copies a drive device N times together with the technology objects
 connected to it and binds each copy's objects to the copy's own drive
 ([drives](../guides/drives.md#copy-a-drive-with-its-technology-objects-drive_copy_with_technology_objects)).
-One run on Debug builds of commit `42e03380` (the qualifier as of `0dca872b`; no C# change between them), in an
+One run on Debug builds of commit `42e03380` (the qualifier as of `cc56aeb5`; no C# change between them), in an
 owned scratch project created by the runner.
 
 ## Fixture

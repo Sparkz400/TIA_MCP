@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-10-28T22:05:15+00:00",
   "source": {
-    "commit": "2d5aa7c9c96bde995404f316fe449fe258dd18c5",
+    "commit": "5f82d5925bb21fdbb314bab4da136d9dbaeecfa4",
     "dirty": false
   },
   "environment": {
@@ -12,7 +12,7 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "Re-run of local.plc_component.existing_caller.20261025, whose raw report was lost, on a frozen Debug build of 2d5aa7c (D:/wp/b65): scripts/qualify_plc_component.py --run-native --caller-mode existing (author_new_source, run b07): fresh owned de-DE scratch authors and releases TiaMcpComponentState UDT and TiaMcpComponentGate FB 1.0.0; a fresh consumer first creates the existing FBD FC TiaMcpComponentCaller (one network, block title after it) and an unrelated peer FC, then imports the exact FB->UDT closure, creates instance DB TiaMcpComponentGate_1 from the captured storage profile and inserts the component call network after caller network 3 (typed insertNetwork). V21 renumbering matched the prediction exactly: inserted network 8, following block-title IDs 8->D and 9->E (+5); the native callerInsertion proof and the qualifier both reverse that one shift and recover the original caller exactly. Full compile and save, complete unrelated-content preservation, fresh reopen with exact instance-DB bytes, first-import-checkpoint retrieval to a new location equal to the baseline and recovered reopen, component window completion. CPU 1511-1 PN 6ES7 511-1AL03-0AB0 V4.1, TIA V21 Update 2.",
+  "scope": "Re-run of local.plc_component.existing_caller.20261025, whose raw report was lost, on a frozen Debug build of 5f82d59 (D:/wp/b65): scripts/qualify_plc_component.py --run-native --caller-mode existing (author_new_source, run b07): fresh owned de-DE scratch authors and releases TiaMcpComponentState UDT and TiaMcpComponentGate FB 1.0.0; a fresh consumer first creates the existing FBD FC TiaMcpComponentCaller (one network, block title after it) and an unrelated peer FC, then imports the exact FB->UDT closure, creates instance DB TiaMcpComponentGate_1 from the captured storage profile and inserts the component call network after caller network 3 (typed insertNetwork). V21 renumbering matched the prediction exactly: inserted network 8, following block-title IDs 8->D and 9->E (+5); the native callerInsertion proof and the qualifier both reverse that one shift and recover the original caller exactly. Full compile and save, complete unrelated-content preservation, fresh reopen with exact instance-DB bytes, first-import-checkpoint retrieval to a new location equal to the baseline and recovered reopen, component window completion. CPU 1511-1 PN 6ES7 511-1AL03-0AB0 V4.1, TIA V21 Update 2.",
   "limitations": [
     "Qualification-only route; production combined library_integrate apply stays disabled.",
     "Existing FBD FC caller only, inserting after its last network; LAD, FB and OB callers are not qualified (OB callers are refused).",

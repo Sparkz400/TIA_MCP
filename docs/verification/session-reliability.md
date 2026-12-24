@@ -78,7 +78,7 @@ The preceding `artifacts/reliability-first.json` is retained as failed environme
 
 ### Recorded local result — 8 December 2026
 
-The updated harness ran with a Debug Host built from `09d96164` (the late-reply settlement), fake worker only. Two consecutive runs passed **11/11 cases**; the second is `artifacts/rq08/reliability.json` in the main checkout, with its case directories (event logs, results, fake journals) beside it. All 11 cases also passed against the Debug Host of `claude/brave-noether-d751fa` (`cf83bb7e`, admitted writes get the long deadline), with that branch's `--long-timeout-seconds 5` added to the timeout case. Before the update, the same Host failed the seven interrupted cases only on the old `BridgeFaulted` expectation. `scripts/test_reliability.py` passes its 15 guard tests. No Siemens API was called.
+The updated harness ran with a Debug Host built from `09d96164` (the late-reply settlement), fake worker only. Two consecutive runs passed **11/11 cases**; the second is `artifacts/rq08/reliability.json` in the main checkout, with its case directories (event logs, results, fake journals) beside it. All 11 cases also passed against the Debug Host of `claude/brave-noether-d751fa` (`735fc48f`, admitted writes get the long deadline), with that branch's `--long-timeout-seconds 5` added to the timeout case. Before the update, the same Host failed the seven interrupted cases only on the old `BridgeFaulted` expectation. `scripts/test_reliability.py` passes its 15 guard tests. No Siemens API was called.
 
 ## Actual SSH checkpoint recovery
 

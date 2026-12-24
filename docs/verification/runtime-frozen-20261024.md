@@ -9,7 +9,7 @@ The complete frozen corpus passed in one run: **9 families, 65 cases, 358 steps,
 
 `scripts/run_block_tests.py --live --provision-runtime-credential
 --trust-owned-empty-cpu-certificate --timeout 900`, with the Debug Host, engineering
-worker and simulator worker built from commit `7531ed1`. No `src/` difference
+worker and simulator worker built from commit `a76d0d3`. No `src/` difference
 from that commit and one 27-file binary manifest in every case. Each case ran on:
 
 - a fresh Host and owned TIA session;

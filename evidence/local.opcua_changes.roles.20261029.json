@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-10-29T12:36:21+00:00",
   "source": {
-    "commit": "60efc264b5f6c613fdd80d9e239604513b0c6cfe",
+    "commit": "33468b0e1c68aff3fa1088a1b888840b78ada5e2",
     "dirty": false
   },
   "environment": {
@@ -12,7 +12,7 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "scripts/qualify_opcua_changes.py from commit 60efc26 on one owned scratch CPU 1511-1 PN V4.1 (TIA V21 Update 3): the three server-interface kinds and opcua_role_mapping_set (standard roles Operator with a project role and Observer without one, then removal of Operator), each prepared, applied with checkpoint, compile and save, read back with untouched peers, reopened in a fresh Portal and restored from its checkpoint, plus typed refusals and opcua_engineering_export of the whole server and each interface. Role restores are compared after a fresh Portal opens the recovered copy.",
+  "scope": "scripts/qualify_opcua_changes.py from commit 33468b0 on one owned scratch CPU 1511-1 PN V4.1 (TIA V21 Update 3): the three server-interface kinds and opcua_role_mapping_set (standard roles Operator with a project role and Observer without one, then removal of Operator), each prepared, applied with checkpoint, compile and save, read back with untouched peers, reopened in a fresh Portal and restored from its checkpoint, plus typed refusals and opcua_engineering_export of the whole server and each interface. Role restores are compared after a fresh Portal opens the recovered copy.",
   "limitations": [
     "One owned scratch CPU 1511-1 PN V4.1 with the OPC UA server on and the Small runtime license; other CPUs and licenses are not exercised.",
     "Server interfaces hold authored objects without PLC variable mappings (fixtures/opcua/server-interface-v1.xml and -v2.xml); mapped variables, methods and SiOME exports are not imported.",

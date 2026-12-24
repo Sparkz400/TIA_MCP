@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-10-29T09:24:44+00:00",
   "source": {
-    "commit": "9774d1a16d8f193ed670ca82774b1f6fc56a3d04",
+    "commit": "d7c3ab18a7008d2a5fee75a130e4bb7aa1be3199",
     "dirty": false
   },
   "environment": {
@@ -12,7 +12,7 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "Re-run of local.typed.route-transitive-effects.20261027, whose raw report was lost (evidence/raw-reports-lost.json), on build 9774d1a (frozen artifacts/f in the project): all 28 cases pass the four engineering gates, as in the original. Original scope: Software-unit and namespace route numeric FB multi-instance, TON, TOF, TP, CTU, CTD and CTUD cells creating a multi-instance member in a caller FB that is embedded two levels deep in its own namespace (<prefix>Host.Inner, <prefix>HostGrand.Middle.Inner) with instance DBs holding explicit start values, LAD and FBD (28 cells). The worker predicted the new member inside every embedded multi-instance of both parent FBs and both parent DBs from the captured route transitive effect (local.typed.route-transitive-capture.20261027); native readback matched every prediction exactly and each cell passed the four engineering gates.",
+  "scope": "Re-run of local.typed.route-transitive-effects.20261027, whose raw report was lost (evidence/raw-reports-lost.json), on build d7c3ab1 (frozen artifacts/f in the project): all 28 cases pass the four engineering gates, as in the original. Original scope: Software-unit and namespace route numeric FB multi-instance, TON, TOF, TP, CTU, CTD and CTUD cells creating a multi-instance member in a caller FB that is embedded two levels deep in its own namespace (<prefix>Host.Inner, <prefix>HostGrand.Middle.Inner) with instance DBs holding explicit start values, LAD and FBD (28 cells). The worker predicted the new member inside every embedded multi-instance of both parent FBs and both parent DBs from the captured route transitive effect (local.typed.route-transitive-capture.20261027); native readback matched every prediction exactly and each cell passed the four engineering gates.",
   "limitations": [
     "Engineering-only; runtime behavior inside the parent chain is not claimed.",
     "Parent chains share the caller's namespace; parents in another namespace or unit and custom declaration shapes stay refused."

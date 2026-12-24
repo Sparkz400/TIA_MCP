@@ -42,7 +42,7 @@ With the server off, the sub-item has only `OpcUaServer`, `OpcUaClient`, the app
 
 ## Passing run
 
-`scripts/qualify_opcua_server_settings.py` on build `a2f3b3d` (frozen `D:\wp\rs05`), 36 of 36 steps:
+`scripts/qualify_opcua_server_settings.py` on build `6480416` (frozen `D:\wp\rs05`), 36 of 36 steps:
 
 1. Eleven typed refusals change no attribute: unknown field, empty payload, bare value, stale
    `expected` (`ExpectedValueMismatch`), unknown license, `scopePath`, guest access, port and

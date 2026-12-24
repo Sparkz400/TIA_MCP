@@ -50,7 +50,7 @@ Created dependencies keep their type namespace; reused dependencies are untouche
 
 ## Native runs
 
-Both runs used build 49fc206 frozen at `artifacts/lx2` (one owned TIA Portal V21 at a time, owned scratch projects, no PLCSIM).
+Both runs used build 8cb5fcf frozen at `artifacts/lx2` (one owned TIA Portal V21 at a time, owned scratch projects, no PLCSIM).
 
 [`local.library_scopes.forced.20261029`](../../evidence/local.library_scopes.forced.20261029.json)
 (`scripts/qualify_library_scopes.py`, raw report `artifacts/q/xs2/sq_a196a1d7`, 89/89 steps):

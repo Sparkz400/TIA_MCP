@@ -52,7 +52,7 @@ refusals, the method's Bad result, the PLCSIM call counter, the history probe an
 ConditionRefresh snapshots around a `sim_write` of the trigger. The oracle accepts a run in which
 PLCSIM raises no condition only as a recorded observation (`alarmCondition.raised: false`).
 
-Run `rs_013a5a7a` on frozen build `bf6615a` (Debug Host, worker and simulator worker built from a
+Run `rs_013a5a7a` on frozen build `aee3820` (Debug Host, worker and simulator worker built from a
 `git archive`; TIA V21 Update 3, PLCSIM Advanced V8, Online Access *PLCSIM Virtual Eth. Adapter*,
 adapter `192.168.0.10/24`, CPU `192.168.0.1`) passed on the first attempt; the oracle found no issue.
 Curated as `local.runtime.plcsim-ua-services.20261031`.

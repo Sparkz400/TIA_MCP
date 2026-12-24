@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-10-31T19:01:44+00:00",
   "source": {
-    "commit": "a84d2a53f38b1114c3e762599493b9c7754376e4",
+    "commit": "7979805ba7e0c869690c17d01e073f6b44eea4b2",
     "dirty": false
   },
   "environment": {
@@ -12,7 +12,7 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "Change kind hmi_text_list_import on a qualification Host (--hmi-text-list-qualification unified-pc, frozen artifacts/fw3g = a84d2a53, run artifacts/ti2): ten qualify_interruption.py tl-* scenarios on owned copies of the HmiSeeder textlist-fixture WinCC Unified PC RT archive of run tx3 (artifacts/tx3/f2). Worker loss at the checkpoint (held, not persisted), during the baseline compile, the native import, the export readback and the compile/preservation stage (released unchanged, not persisted), and after the save (held, persisted); Host loss at the checkpoint, import, readback and save (held, persisted; the journal ended applied with every stage of a complete import). Each reconciled once from a fresh Host and owned TIA without replay (journal bytes unchanged), one admission each, checkpoint recovery for released cases and an independent fresh read of the effect.",
+  "scope": "Change kind hmi_text_list_import on a qualification Host (--hmi-text-list-qualification unified-pc, frozen artifacts/fw3g = 7979805b, run artifacts/ti2): ten qualify_interruption.py tl-* scenarios on owned copies of the HmiSeeder textlist-fixture WinCC Unified PC RT archive of run tx3 (artifacts/tx3/f2). Worker loss at the checkpoint (held, not persisted), during the baseline compile, the native import, the export readback and the compile/preservation stage (released unchanged, not persisted), and after the save (held, persisted); Host loss at the checkpoint, import, readback and save (held, persisted; the journal ended applied with every stage of a complete import). Each reconciled once from a fresh Host and owned TIA without replay (journal bytes unchanged), one admission each, checkpoint recovery for released cases and an independent fresh read of the effect.",
   "limitations": [
     "One Unified PC fixture with en-US/de-DE enabled for runtime; other devices and customer projects were not interrupted.",
     "Host loss and a lost save hold the admission for review (target kind); the reconciler does not verify the applied text lists."

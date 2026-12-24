@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-10-29T09:24:19+00:00",
   "source": {
-    "commit": "697aabeae87ddda3e3119836558612f4b9746493",
+    "commit": "a77e9ee0c1883a0fec29c4a736e69c5b5ea4885e",
     "dirty": false
   },
   "environment": {
@@ -12,7 +12,7 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "Re-run of local.hmi.bridge.20261025, whose raw reports were lost (evidence/raw-reports-lost.json), on build 697aabe (frozen artifacts/fh): fresh HmiSeeder fixtures for Classic TP700 Comfort, WinCC RT Advanced, KTP700 Basic PN, Unified MTP700 Comfort and Unified PC RT (WinCC RT Professional is blocked again: its application item cannot be plugged), once positive and once with deliberate invalid references, each retrieved by the production Host with project_retrieve and inspected read-only through hmi_inspect, hmi_references, hmi_capabilities and project_model: retrieval, inspection accuracy over all six Classic screen roles, duplicate names, wrong-family and stale-target rejection, bounded inspection, save/reopen and archive-recovery equality, and for Unified the integrated connection, PLC/DB declaration and screen-tag-PLC chains, scripts and alarms. The positive run's 192 gate outcomes equal the original record's; the negative run adds passed broken- and dynamic-reference gates on both Unified profiles; owned Portal, Host and worker cleanup verified.",
+  "scope": "Re-run of local.hmi.bridge.20261025, whose raw reports were lost (evidence/raw-reports-lost.json), on build a77e9ee (frozen artifacts/fh): fresh HmiSeeder fixtures for Classic TP700 Comfort, WinCC RT Advanced, KTP700 Basic PN, Unified MTP700 Comfort and Unified PC RT (WinCC RT Professional is blocked again: its application item cannot be plugged), once positive and once with deliberate invalid references, each retrieved by the production Host with project_retrieve and inspected read-only through hmi_inspect, hmi_references, hmi_capabilities and project_model: retrieval, inspection accuracy over all six Classic screen roles, duplicate names, wrong-family and stale-target rejection, bounded inspection, save/reopen and archive-recovery equality, and for Unified the integrated connection, PLC/DB declaration and screen-tag-PLC chains, scripts and alarms. The positive run's 192 gate outcomes equal the original record's; the negative run adds passed broken- and dynamic-reference gates on both Unified profiles; owned Portal, Host and worker cleanup verified.",
   "limitations": [
     "Native HMI compile fails on every profile: Classic has no configured start screen and Unified lacks the encrypted-transfer password; both need native editor work.",
     "Classic PLC declaration mapping fails: the integrated connections exist in hardware but HmiTarget.Connections is empty and positive Classic fixtures carry no PLC-bound tags (no native-accepted Classic binding grammar).",

@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-10-29T14:30:20+00:00",
   "source": {
-    "commit": "6f0678f136ef0f3942050177370d3d512deebc2d",
+    "commit": "f53079869d0b5b75394d67d71a8943ee201baa1e",
     "dirty": false
   },
   "environment": {
@@ -12,7 +12,7 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "scripts/qualify_opcua_changes.py from commit 6f0678f on one owned scratch CPU 1511-1 PN V4.1 (TIA V21 Update 3): the three server-interface kinds and opcua_role_mapping_set (standard roles Operator with a project role and Observer without one, then removal of Operator), each prepared, applied with checkpoint, compile and save, read back with untouched peers, reopened in a fresh Portal and restored from its checkpoint, plus typed refusals and opcua_engineering_export of the whole server and each interface. After every restore the restoring Portal refuses further OPC UA changes (StaleRevision), and the recovered copy is compared in a fresh Portal.",
+  "scope": "scripts/qualify_opcua_changes.py from commit f530798 on one owned scratch CPU 1511-1 PN V4.1 (TIA V21 Update 3): the three server-interface kinds and opcua_role_mapping_set (standard roles Operator with a project role and Observer without one, then removal of Operator), each prepared, applied with checkpoint, compile and save, read back with untouched peers, reopened in a fresh Portal and restored from its checkpoint, plus typed refusals and opcua_engineering_export of the whole server and each interface. After every restore the restoring Portal refuses further OPC UA changes (StaleRevision), and the recovered copy is compared in a fresh Portal.",
   "limitations": [
     "One owned scratch CPU 1511-1 PN V4.1 with the OPC UA server on and the Small runtime license; other CPUs and licenses are not exercised.",
     "Server interfaces hold authored objects without PLC variable mappings (fixtures/opcua/server-interface-v1.xml and -v2.xml); mapped variables, methods and SiOME exports are not imported.",

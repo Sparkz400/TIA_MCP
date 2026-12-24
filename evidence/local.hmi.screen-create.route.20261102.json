@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-11-02T05:10:35+00:00",
   "source": {
-    "commit": "201f846caa84cc88cf319babd668637888711d20",
+    "commit": "0e9955ea5059797ab3c108974df007462e44323d",
     "dirty": false
   },
   "environment": {
@@ -12,7 +12,7 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "Build hbf2 = 201f846c. scripts/qualify_hmi_gate_route.py --kind hmi_screen_create --profile unified-comfort (desk-configured MTP700 Unified Comfort pair) and --profile unified-pc (seeded WinCC Unified PC RT baseline with its two transfer-password errors), each retrieved into an owned project with a Host started --hmi-change-qualification <profile>: refusals before any write (hmi_engineering kind, another operation, existing screen and item names, a size no screen has, a screen property other than Width/Height, a rectangle outside the screen, an item type outside the allowlist, a Classic target); a screen on HMI_RT_1 sized like Overview_A, an HmiIOField on it and an HmiButton on HMI_RT_2's seeded Overview_B, each with every apply stage, compiler problem rows unchanged, compiler scope the owning device only, the created screen or item read back (name, size or rectangle, native type), hmi_inspect of both HMIs and the typed model unchanged outside the created node, same-key replay and other-key RecoveryRequired; checkpoint restore; normal lifecycle of both Hosts and an immediate read-write reopen by a new TIA process, whose production Host still refused the kind (no production profile then). 49/49 checks per profile.",
+  "scope": "Build hbf2 = 0e9955ea. scripts/qualify_hmi_gate_route.py --kind hmi_screen_create --profile unified-comfort (desk-configured MTP700 Unified Comfort pair) and --profile unified-pc (seeded WinCC Unified PC RT baseline with its two transfer-password errors), each retrieved into an owned project with a Host started --hmi-change-qualification <profile>: refusals before any write (hmi_engineering kind, another operation, existing screen and item names, a size no screen has, a screen property other than Width/Height, a rectangle outside the screen, an item type outside the allowlist, a Classic target); a screen on HMI_RT_1 sized like Overview_A, an HmiIOField on it and an HmiButton on HMI_RT_2's seeded Overview_B, each with every apply stage, compiler problem rows unchanged, compiler scope the owning device only, the created screen or item read back (name, size or rectangle, native type), hmi_inspect of both HMIs and the typed model unchanged outside the created node, same-key replay and other-key RecoveryRequired; checkpoint restore; normal lifecycle of both Hosts and an immediate read-write reopen by a new TIA process, whose production Host still refused the kind (no production profile then). 49/49 checks per profile.",
   "limitations": [
     "Two profiles (MTP700 Unified Comfort, WinCC Unified PC RT); screens sized like an existing screen and the allowlisted item types only; texts, styling, screen groups, faceplates and nested containers are not offered.",
     "Unified preservation compares the tag-table exports and the typed object model; payloads without a public getter stay uncompared (the standing notes). The screens' appearance and runtime behavior are not verified (needs the desk)."

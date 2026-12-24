@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-10-30T08:58:07+00:00",
   "source": {
-    "commit": "eb127b7984a52c592a5c8a1ea1d4a40063e49ac0",
+    "commit": "ceec182c7422d2f725261ec20633fdd2a764cb6e",
     "dirty": false
   },
   "environment": {
@@ -12,7 +12,7 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "scripts/qualify_library_drive_compile.py on a frozen Debug build of eb127b79 (artifacts/um3, git archive), 9/9 steps, in an owned scratch CPU 1511-1 PN V4.1 with an added SINAMICS G120C PN (6SL3210-1KE21-3AF1 V4.7.14, no compile or save): library_create_master_copy of TiaMcp_IsEnabled into the project library compiled the PLC station and listed only the drive under notCompiled. The plan (operation-plan), the applied change (compiler-change: compilerReportsSuccess, compilerNotCompiled = the drive, compilerScopeBinding prepared-device-paths) and the original lock-manifest bytes (compiler-lock) validate as library observations.",
+  "scope": "scripts/qualify_library_drive_compile.py on a frozen Debug build of ceec182c (artifacts/um3, git archive), 9/9 steps, in an owned scratch CPU 1511-1 PN V4.1 with an added SINAMICS G120C PN (6SL3210-1KE21-3AF1 V4.7.14, no compile or save): library_create_master_copy of TiaMcp_IsEnabled into the project library compiled the PLC station and listed only the drive under notCompiled. The plan (operation-plan), the applied change (compiler-change: compilerReportsSuccess, compilerNotCompiled = the drive, compilerScopeBinding prepared-device-paths) and the original lock-manifest bytes (compiler-lock) validate as library observations.",
   "limitations": [
     "One library transaction (library_create_master_copy into the project library) in one owned scratch CPU 1511-1 PN V4.1 with one G120C PN that is not on the CPU's IO system; other library kinds share the device compile and observation checks but were not run with a drive.",
     "The drive itself is never compiled: it exposes no compiler service and is listed under notCompiled, never counted as compiled."

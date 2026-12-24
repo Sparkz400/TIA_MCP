@@ -124,14 +124,14 @@ storage (`InstanceCreationRouteUnsupported`).
 Native runs, 1 November (no PLCSIM, no Openness prompt, owned scratch projects only; every Portal, Host and worker started
 was gone afterwards):
 
-- Captures at 68eca319 (frozen `artifacts/w4b`), both `passed` with a fresh-process reopen equal to the saved state
+- Captures at 3d930eab (frozen `artifacts/w4b`), both `passed` with a fresh-process reopen equal to the saved state
   (`local.typed.component-storage-capture.20261101`):
   - `artifacts/csm`: the UDT, the FB and `Tgp_ComponentHost_FBD`. The captured `Gate` member embeds the UDT static
     `State` with its nested `Active`, and the SCL-authored FB interface equals the library-installed
-    `component04-callee.xml` interface. Extracted into the catalog at 9febd4df.
+    `component04-callee.xml` interface. Extracted into the catalog at 7378e8e6.
   - `artifacts/csu`: the unit UDT, `TgpUnit_ComponentGate` and its DB. The DB members equal the FB members, with `State`
     typed `"TiaMcp_UnitA.TiaMcpComponentState"`. Staged only (`artifacts/csus`).
-- `qualify_library_integrate_apply.py --candidates` at 9febd4df (frozen `artifacts/w4c`, `artifacts/ic5/ibf2824`)
+- `qualify_library_integrate_apply.py --candidates` at 7378e8e6 (frozen `artifacts/w4c`, `artifacts/ic5/ibf2824`)
   passed (`local.library_integrate.candidate_shapes.multi.20261101`): all six cases installed. `multiInstance` (a
   multi-instance `Gate` of the reused installed FB in `TiaMcpComponentHost`) had `candidateFeatures` exactly `fbCaller`,
   `multiInstance` and `reusedComponent`, one typed step through the captured template, the caller proof with exactly one
@@ -141,14 +141,14 @@ was gone afterwards):
 `VerifiedShapes` now lists `fbCaller+multiInstance+reusedComponent`, and the template is deployed without
 `qualificationOnly`.
 
-A caller FB with dependents is refused before admission (dc805b70). `PlcCombinedApplyTargetRefusal` refuses a reused-FB
+A caller FB with dependents is refused before admission (c3aaa110). `PlcCombinedApplyTargetRefusal` refuses a reused-FB
 multi-instance whose caller has dependents, with `DependencyProfileUnavailable`, naming them. The dependents are the typed
 route's own closure (`TypedDependentPaths`, shared with `CaptureTypedDependents`): the caller's instance DBs, embedding
 parents and their users. The worker's shared-mutation scope resolution evaluates the same pre-claim refusal for every
 unclaimed combined apply, so `mutation_begin` fails, the Host writes no admission record and nothing becomes
-`recovery_required`. Since 195f63a3 this runs after the scope's own offline, PreviewStale and source checks (which keep
-their codes) and at `mutation_begin` only. The first candidate run at dc805b70 (`artifacts/ic6`) passed with the earlier
-placement; its record is retired to `docs/history/catalog-evidence-retired-20261101.json`. At 195f63a3 (frozen
+`recovery_required`. Since c5db96d7 this runs after the scope's own offline, PreviewStale and source checks (which keep
+their codes) and at `mutation_begin` only. The first candidate run at c3aaa110 (`artifacts/ic6`) passed with the earlier
+placement; its record is retired to `docs/history/catalog-evidence-retired-20261101.json`. At c5db96d7 (frozen
 `artifacts/w4f`):
 
 - `qualify_library_integrate_apply.py --candidates` (`artifacts/ic7/ie57b80`) passed
@@ -181,15 +181,15 @@ Portal V21 at a time, owned de-DE-only CPU 1511-1 PN V4.1 scratch projects, no P
 
 - The candidate run at 367daeb1 installed `ladStandalone`, `ladExisting`, `fbCaller` and `earlierPlacement` but failed
   `reuse` at `change_apply`: the coordinator's contract check read the typed step as the plan's second step, and a
-  reused-FB plan has only one (`ArgumentOutOfRangeException`). 0130116e reads the last step; that run is not cited.
-- `qualify_library_integrate_apply.py --candidates` at 0130116e passed
+  reused-FB plan has only one (`ArgumentOutOfRangeException`). febd2375 reads the last step; that run is not cited.
+- `qualify_library_integrate_apply.py --candidates` at febd2375 passed
   (`local.library_integrate.candidate_shapes.rerun.20261031`): `ladStandalone`, `ladExisting`, `fbCaller`,
   `earlierPlacement` and `reuse` installed with every gate (exact diff, caller insertion proof, call oracle, library
   versions, reopen, 0-error compile, restore of the initial checkpoint); `multiInstance` ended at the expected boundary
   (`InstanceCreationProfileUnavailable` before any dispatch, project unchanged).
-- `qualify_library_units.py` at 0130116e passed, 94/94 steps (`local.library_units.namespace.rerun.20261031`): the
+- `qualify_library_units.py` at febd2375 passed, 94/94 steps (`local.library_units.namespace.rerun.20261031`): the
   namespaced UDT root reused by the namespaced FB, the namespaced master copy, the OB-rooted caller in the namespace, and
   the PLC-wide update to FB 1.1.0 that keeps every namespaced path after the update and after a fresh reopen.
-- The regression of the verified shapes at 0130116e passed (`local.library_integrate.combined_apply.regression.20261031`):
+- The regression of the verified shapes at febd2375 passed (`local.library_integrate.combined_apply.regression.20261031`):
   the standalone and existing FBD FC installs, the OB and FB caller refusals, and the Host without the former flag. It
   ran before `fbCaller` was verified; the runner's refusal cases now use an FB caller with a multi-instance.

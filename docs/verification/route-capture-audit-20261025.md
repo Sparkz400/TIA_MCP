@@ -10,7 +10,7 @@ contradicts the curated summary.
 
 | Point | Result | Basis |
 |---|---|---|
-| Report hash, commit, binaries | pass, gaps 1–3 | `curation-capture.json` matches the summary (sha256 `895318ed…`, 458,543 B). `typed_resolution_curation.py --capture` regenerates it byte for byte from `cap3/capture.json`. The five harness hashes match `f267de5`, and the binary tree hashes match a recomputation. |
+| Report hash, commit, binaries | pass, gaps 1–3 | `curation-capture.json` matches the summary (sha256 `895318ed…`, 458,543 B). `typed_resolution_curation.py --capture` regenerates it byte for byte from `cap3/capture.json`. The five harness hashes match `f572c0b`, and the binary tree hashes match a recomputation. |
 | All 41 inputs used, in order, hash-matched | pass, gaps 4–6 | 3 prerequisites, then 38 packet inputs, in manifest order. One prepare and one apply each. Each file matches its manifest hash. The 10 XML inputs were imported with only the culture retargeted (de-DE → en-US). |
 | Clean compile, save, exactly the declared blocks added | pass, gap 7 | Per-step before/after snapshots with matching manifests show exactly the declared blocks added (48 in total) and nothing removed. The Host reports compile 0/0, `applied` and saved for every step. |
 | Original objects unchanged | pass, gap 8 | Every pre-existing object's XML is byte-identical after each step, apart from the export `<Created>` timestamp. after(N) = before(N+1) for all 40 transitions. |
@@ -20,7 +20,7 @@ contradicts the curated summary.
 ## Gaps
 
 1. **Raw evidence isn't bound.** Nothing committed hashes the raw report (`cap3/capture.json`, sha256 `4a85301b…`, 209,520,143 B), the snapshots or the exports. Only the reduced curated report is hashed.
-2. **Commit and build are inferred.** The raw report records no commit; `f267de5`/`dirty:false` come from the curator's git call afterwards. With no build receipt, tying the binaries to that commit rests on file times. The tree hash also covers 8 `.pdb` files the run didn't hash.
+2. **Commit and build are inferred.** The raw report records no commit; `f572c0b`/`dirty:false` come from the curator's git call afterwards. With no build receipt, tying the binaries to that commit rests on file times. The tree hash also covers 8 `.pdb` files the run didn't hash.
 3. **Helper modules aren't hashed.** Only five harness modules are hashed; the helpers they import were not hashed at run time.
 4. **The packet manifest wasn't followed as written.** It still declares archive `82cdd36a…` (tgr04) and source packet `tgr06.inputs`, neither of which was used or retained. The run used the rebuilt baseline `39cea56a…`. Both manifests still say `authored-not-executed`.
 5. **The manifest link comes from this audit.** The script doesn't read the manifests, and its command line isn't recorded.

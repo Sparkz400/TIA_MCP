@@ -123,7 +123,7 @@
       "profile": {
         "tiaVersion": 21,
         "machine": "PCNico",
-        "sourceCommit": "e7497e5426a11cc4e526fefe6a5be1a10ec25c8d",
+        "sourceCommit": "9fde1b8a9ccda77c0862e4ce037820a9e703a777",
         "passedScope": "scripts/validate_milestones.py with simulation and --trust-owned-empty-cpu-certificate on a new owned TIA V21 scratch project: full engineering phase, discovery baseline, owned CPU1511, download, generated-state save, runtime credential provisioning, power-on (STOP), run (RUN), stimulus test passed, then sim_state stop (STOP) and powerOff (OFF), with OFF confirmed independently by a fresh sim_select through a new interface, owned release and detach."
       },
       "artifacts": [
@@ -140,7 +140,7 @@
       "profile": {
         "tiaVersion": 21,
         "machine": "PCNico",
-        "sourceCommit": "1e8ec3d2cea6a38d3cbb800470511b4ee0aa318c",
+        "sourceCommit": "a7a0bb4456e3afd86a4f99f9026e17206cce27f3",
         "passedScope": "scripts/qualify_plc_component.py --run-native (author_new_source): fresh owned de-DE scratch authors TiaMcpComponentState UDT and TiaMcpComponentGate FB (simulation-capable), releases 1.0.0, publishes and archives; fresh owned consumer imports the exact FB->UDT closure, creates instance DB TiaMcpComponentGate_1 (first available DB2, AutoNumber=false) and standalone FBD FC TiaMcpComponentCaller with call and Enable/Active tag bindings, full compile and save; complete unrelated-content preservation, fresh reopen with exact instance-DB bytes, retrieval of the first import checkpoint to a new location with baseline equality and recovered reopen, component window completion. CPU 1511-1 PN 6ES7 511-1AL03-0AB0 V4.1, TIA V21 Update 2."
       },
       "artifacts": [
@@ -159,7 +159,7 @@
       "profile": {
         "tiaVersion": 21,
         "machine": "PCNico",
-        "sourceCommit": "1e8ec3d2cea6a38d3cbb800470511b4ee0aa318c",
+        "sourceCommit": "a7a0bb4456e3afd86a4f99f9026e17206cce27f3",
         "passedScope": "scripts/component_runtime.py --run-native on the c09 installation: saved installed project proven equal to its fresh-reopen snapshot, simulation-capable compilation enabled as its own change, OB1 Main call to TiaMcpComponentCaller as a separate reviewed source_upsert changing only OB1, then fresh owned PLCSIM Advanced V8 instance with verified card, generated-state save, scratch credential provisioning (owned empty-CPU trust) and restored-card check; ComponentEnable true/false/true/false drives ComponentActive on every edge. r05 continues r04 and r03 by recorded hash from the exact post-OB snapshot."
       },
       "artifacts": [
@@ -177,7 +177,7 @@
       "profile": {
         "tiaVersion": 21,
         "machine": "PCNico",
-        "sourceCommit": "47e295cf86ade4d98a5997014dfbe67bc8e9f238",
+        "sourceCommit": "34f77f50db734953300b710880557d4c9836712a",
         "passedScope": "scripts/qualify_remote_io.py --scope full --module ai on a new owned TIA V21 scratch project: CPU 1511-1 PN V4.1 plus catalog-selected ET 200SP IM 155-6 PN ST V6.4 and AI 4xU/I 2-wire ST (6ES7 134-6HD01-0BA1 V2.0). All ten gates passed, each with full two-device compile, complete diagnostics and strict configured-hardware preservation: controller assignment with the explicit generated server-module contract, server relocation, AI creation, slot move, input address change, reviewed channel change Smoothing None(0) to Weak(1) on analog input channel 0 (native ReadWrite, V21 enum Siemens.Engineering.HW.Smoothing, exact typed readback), fresh TIA/worker reopen with exact compiled-manifest equality, address checkpoint recovery, disconnect with an actual native CompileFailed outcome and in-session checkpoint recovery, and recovered fresh reopen. channelWriteQualified and fullRemoteIoRouteQualified true. Owned Portal, worker and Host exits verified."
       },
       "artifacts": [
@@ -194,7 +194,7 @@
       "profile": {
         "tiaVersion": 21,
         "machine": "PCNico",
-        "sourceCommit": "402e38ed45aac7360593a53aec288e7245d4a09b",
+        "sourceCommit": "014d92a21762de0ccbca3cbb4a5aad68183e7f5e",
         "passedScope": "scripts/qualify_remote_io.py --scope configured-module-lifecycle --module di on a new owned TIA V21 scratch project: CPU 1511-1 PN V4.1 plus catalog-selected ET 200SP IM 155-6 PN ST V6.4 and DI 8x24VDC ST (6ES7 131-6BF01-0BA0). All nine gates passed, each with full two-device compile, complete diagnostics and strict configured-hardware preservation: controller assignment with the explicit generated server-module contract, explicit server relocation, DI creation, DI slot move, input address change, fresh TIA/worker reopen with exact compiled-manifest equality, address checkpoint recovery, disconnect with an actual native CompileFailed outcome and in-session checkpoint recovery, and recovered fresh reopen. Owned Portal, worker and Host exits verified."
       },
       "artifacts": [
@@ -211,7 +211,7 @@
       "profile": {
         "tiaVersion": 21,
         "machine": "PCNico",
-        "sourceCommit": "48d4e38ddc901d659a58b27345d130783b8d1e7c",
+        "sourceCommit": "f589b867a1daed7d3e5ac3d8c71e7d07ee26deae",
         "passedScope": "scripts/qualify_library_release_changes.py on build 4687b82 (frozen D:/lcq/b5), owned TIA V21 scratch projects: FB type 1.0.0, implementation-changing 1.1.0 (negated output) and breaking-interface 2.0.0 (output Active renamed Ready) created from documents in one native type identity with distinct version GUIDs; released exports match independently authored expectations; consumer updated 1.0.0 -> 1.1.0 compiles with unrelated native exports unchanged; 2.0.0 update fails compilation at the stale caller Main ('The formal parameter Active is invalid') without saving; its admission is reconciled in a fresh session; the checkpoint is restored into a new location and the unsaved original reopened, both linked to exactly 1.1.0. All 61 retained library observations (19 original-byte lock receipts) validate against the library schemas."
       },
       "artifacts": [
@@ -229,8 +229,8 @@
       "profile": {
         "tiaVersion": 21,
         "machine": "PCNico",
-        "sourceCommit": "bc974fce72e7ca769cc39a2e0257792e36a5368f",
-        "passedScope": "scripts/qualify_library_release_changes.py at bc974fc on build da24990 (frozen D:/lrc/b9, package tia-mcp-v21_20261026_183316_d73b436e), owned TIA V21 scratch projects and fresh owned PLCSIM Advanced V8 CPU1511 instances: FB type 1.0.0, implementation-changing 1.1.0 (negated output, same interface) and breaking 2.0.0 (output Active renamed Ready) in one native type identity with distinct version GUIDs, authored with simulation support; released exports and both instance DBs match independently authored expectations at every stage. Consumer at 1.0.0 runs the authored truth table on PLCSIM (probe output, probe instance output, Main's instance output and UDT field); updated to exactly 1.1.0 it compiles, keeps both instance DB interfaces and unrelated native exports, and runs the inverted truth table. The 2.0.0 update fails compilation at exactly the stale callers Main (OB1) and TiaMcpReleaseProbe_Cycle (OB123) ('The formal parameter Active is invalid'), reaches no unrelated block and is not saved; its admission is returned; the checkpoint restores to a new location and the unsaved original reopens, both at exactly 1.1.0 with unrelated content unchanged. A fresh consumer at exactly 2.0.0 with both callers adapted to Ready compiles clean, exposes no stale Active member and runs the 2.0.0 truth table. 105/105 steps; all 67 retained library observations (21 original-byte lock receipts) validate against the library schemas."
+        "sourceCommit": "784d6899940e4ad8cf07952ab6dccedcc57e3f95",
+        "passedScope": "scripts/qualify_library_release_changes.py at 784d689 on build da24990 (frozen D:/lrc/b9, package tia-mcp-v21_20261026_183316_d73b436e), owned TIA V21 scratch projects and fresh owned PLCSIM Advanced V8 CPU1511 instances: FB type 1.0.0, implementation-changing 1.1.0 (negated output, same interface) and breaking 2.0.0 (output Active renamed Ready) in one native type identity with distinct version GUIDs, authored with simulation support; released exports and both instance DBs match independently authored expectations at every stage. Consumer at 1.0.0 runs the authored truth table on PLCSIM (probe output, probe instance output, Main's instance output and UDT field); updated to exactly 1.1.0 it compiles, keeps both instance DB interfaces and unrelated native exports, and runs the inverted truth table. The 2.0.0 update fails compilation at exactly the stale callers Main (OB1) and TiaMcpReleaseProbe_Cycle (OB123) ('The formal parameter Active is invalid'), reaches no unrelated block and is not saved; its admission is returned; the checkpoint restores to a new location and the unsaved original reopens, both at exactly 1.1.0 with unrelated content unchanged. A fresh consumer at exactly 2.0.0 with both callers adapted to Ready compiles clean, exposes no stale Active member and runs the 2.0.0 truth table. 105/105 steps; all 67 retained library observations (21 original-byte lock receipts) validate against the library schemas."
       },
       "artifacts": [
         "evidence/local.library_releases.20261026.json"
@@ -247,7 +247,7 @@
       "profile": {
         "tiaVersion": 21,
         "machine": "PCNico",
-        "sourceCommit": "48d4e38ddc901d659a58b27345d130783b8d1e7c",
+        "sourceCommit": "f589b867a1daed7d3e5ac3d8c71e7d07ee26deae",
         "passedScope": "scripts/qualify_library_dependencies.py on build 4687b82: nested UDT (member and Array[0..2]) <- FB <- FB (multi-instance) closure compared with an independently authored graph for 1.0.0 and for 1.1.0 after the Child reference is removed; publishing the root carries its exact closure; installed exact dependency reused (identical version metadata, preview creates only the missing objects); two instance DBs keep one exact link; exact-version update is a no-op; refusals before mutation for a non-default older version, a removed reference that would strand Child (LibraryUpdateCleanupRisk), a downgrade below a newer project default, a same-name different-GUID dependency and a same-name unlinked dependency; fresh reopen keeps links and default. All 64 retained observations validate."
       },
       "artifacts": [
@@ -265,7 +265,7 @@
       "profile": {
         "tiaVersion": 21,
         "machine": "PCNico",
-        "sourceCommit": "48d4e38ddc901d659a58b27345d130783b8d1e7c",
+        "sourceCommit": "f589b867a1daed7d3e5ac3d8c71e7d07ee26deae",
         "passedScope": "scripts/qualify_library_lifecycle.py on build 4687b82: edit then discard restores the released link; discard of a committed version refused; malformed and mixed type-policy flags refused before mutation; DoNotUse blocks publication; read-only SetForUpdate on a PLC data type refused (AttributeNotWritable) instead of half-applying; type folders created, renamed and deleted with duplicate and root refusals; publication into an existing global library; master copy creation and duplicate refusal; deletion refused for default/used and non-default global versions, permitted for an unused non-default project version; fresh consumer instantiates the final generation without block-number collisions; the master-copy deletion checkpoint is restored into a new location. All 77 retained observations validate."
       },
       "artifacts": [
@@ -283,8 +283,8 @@
       "profile": {
         "tiaVersion": 21,
         "machine": "PCNico",
-        "sourceCommit": "861e7f9916ff3d591e8e534ce08b06c028d055d1",
-        "passedScope": "scripts/qualify_library_interruption.py on build 48d4e38: (1) a multi-resource library_create_master_copy (project checkpoint plus writable global library) has its worker killed while compiling; a fresh host reports outcome_unknown from the durable journal, a fresh owned session refuses replay, the shared admission is reconciled in that fresh session, and change_restore retrieves both resources into new locations: the recovered library holds only the pre-change master copy and the project holds its blocks; a repeated restore is an idempotent readback. (2) library_create_type has its worker killed while archiving its checkpoint; after reconciliation restore is refused because no checkpoint completed, the journal proves the native mutation never dispatched, and the saved original reopens without the type."
+        "sourceCommit": "d9302d4f88005415a2d6856fda51d36efff0637a",
+        "passedScope": "scripts/qualify_library_interruption.py on build f589b86: (1) a multi-resource library_create_master_copy (project checkpoint plus writable global library) has its worker killed while compiling; a fresh host reports outcome_unknown from the durable journal, a fresh owned session refuses replay, the shared admission is reconciled in that fresh session, and change_restore retrieves both resources into new locations: the recovered library holds only the pre-change master copy and the project holds its blocks; a repeated restore is an idempotent readback. (2) library_create_type has its worker killed while archiving its checkpoint; after reconciliation restore is refused because no checkpoint completed, the journal proves the native mutation never dispatched, and the saved original reopens without the type."
       },
       "artifacts": [
         "evidence/local.library_interruption.20261024.json"
@@ -300,8 +300,8 @@
       "profile": {
         "tiaVersion": 21,
         "machine": "PCNico",
-        "sourceCommit": "d6c06ab73aea443b13c1a3fc9b6723599758b99e",
-        "passedScope": "scripts/qualify_library_vendor.py on build 48d4e38 with receipt-verified downloads: PracticalSeries PAL (practicalseries/PS2001-pal-software at e46b222, 582,837 bytes, MIT) and DMC Siemens Open Library 19.0 (124,287,921 bytes, MIT). Both stage against their receipts and classify (PAL: 55 SimaticML sources; DMC: five V19 global-library archives plus documentation and a nested Windows toolbox that is never run). All five DMC V19 archives (PLC 277, Comfort 334, Professional 332, Unified 343 and full 455 versions) upgrade into V21 on owned copies with every version committed and 22 elements of products absent from this installation listed as unavailable; the upgraded PLC library re-archives, reopens with identical identities, and the dependency-free data type mb_station_block_udt instantiates into a fresh project with an exact native link. TIA V21 refuses PAL's SimaticML ('The engineering version V16 ... is not supported') without changing the PLC."
+        "sourceCommit": "e602f30e4411f3bacb211d360e6f3de43d4957ab",
+        "passedScope": "scripts/qualify_library_vendor.py on build f589b86 with receipt-verified downloads: PracticalSeries PAL (practicalseries/PS2001-pal-software at e46b222, 582,837 bytes, MIT) and DMC Siemens Open Library 19.0 (124,287,921 bytes, MIT). Both stage against their receipts and classify (PAL: 55 SimaticML sources; DMC: five V19 global-library archives plus documentation and a nested Windows toolbox that is never run). All five DMC V19 archives (PLC 277, Comfort 334, Professional 332, Unified 343 and full 455 versions) upgrade into V21 on owned copies with every version committed and 22 elements of products absent from this installation listed as unavailable; the upgraded PLC library re-archives, reopens with identical identities, and the dependency-free data type mb_station_block_udt instantiates into a fresh project with an exact native link. TIA V21 refuses PAL's SimaticML ('The engineering version V16 ... is not supported') without changing the PLC."
       },
       "artifacts": [
         "evidence/local.library_vendor.20261024.json"
@@ -318,7 +318,7 @@
       "profile": {
         "tiaVersion": 21,
         "machine": "PCNico",
-        "sourceCommit": "48d4e38ddc901d659a58b27345d130783b8d1e7c",
+        "sourceCommit": "f589b867a1daed7d3e5ac3d8c71e7d07ee26deae",
         "passedScope": "scripts/qualify_library_formats.py on build 4687b82: read-only .zal21 archive and read-only .al21 directory each open as writable owned working copies, accept a persisted folder change and leave the source bytes and read-only state unchanged; an exclusively locked source is refused without registration or change; newer .zal22 is refused for open (LibraryUpgradeRequired) and upgrade (LibraryVersionUnsupported); a corrupt .zal21 and a lone .al21 marker are refused; a mixed ZIP (archive, complete directory, lone marker, loose SCL, README) classifies four candidates correctly and both complete library candidates open natively. All 12 retained observations validate."
       },
       "artifacts": [
@@ -335,7 +335,7 @@
       "profile": {
         "tiaVersion": 21,
         "machine": "PCNico",
-        "sourceCommit": "48d4e38ddc901d659a58b27345d130783b8d1e7c",
+        "sourceCommit": "f589b867a1daed7d3e5ac3d8c71e7d07ee26deae",
         "passedScope": "scripts\\qualify_library_project_state.py on build 4bb2e8f (frozen D;C:\\Program Files\\Git\\lcq\\b4); a failed source change leaves an inconsistent block in the unsaved consumer project; library_instantiate is then refused at preparation (FingerprintUnavailable naming the inherited block) before any checkpoint, compile or save, and the project inventory is unchanged."
       },
       "artifacts": [
@@ -352,7 +352,7 @@
       "profile": {
         "tiaVersion": 21,
         "machine": "PCNico",
-        "sourceCommit": "824b0ba9a0c6bb43e369f3d2f3e3bdf3394ac2ab",
+        "sourceCommit": "6d631ac26e816bdce847af5a4bae194fcab1f7c4",
         "passedScope": "scripts/qualify_library_interruption.py on build 041b0d8: a multi-resource library_create_master_copy (project plus writable global library) has its worker killed during the native mutation and during compile; each time a fresh host reports outcome_unknown, a fresh owned session refuses replay, the admission is reconciled and both resources restore to the pre-change state with an idempotent repeated restore. Killed during the project save after the global library was already saved, reconciliation holds the admission ('The global library differs from its pre-transaction checkpoint') and restore stays blocked (ResourceBusy) for a human decision. Killed while archiving its checkpoint, library_create_type cannot be restored (no checkpoint), the journal proves no native mutation was dispatched and the saved original reopens without the type in PLC types or the project library."
       },
       "artifacts": [
@@ -369,7 +369,7 @@
       "profile": {
         "tiaVersion": 21,
         "machine": "PCNico",
-        "sourceCommit": "3ab2c78cbc2b14a98abc6054ec992a98556c10a6",
+        "sourceCommit": "57ebe0d7fdd111ab339b8970ad832dad7889bf0c",
         "passedScope": "Rerun of scripts/qualify_library_formats.py on build 041b0d8 with full block/type/tag-table refusal checks: read-only archive and directory sources give writable owned working copies and stay unchanged; an exclusively locked source is refused for its lock (the shared admission scope hashes the source first, so the refusal surfaces as an IOException naming the locked file) without registration or change; newer .zal22 open and upgrade, corrupt .zal21 and lone .al21 marker are refused; a mixed package classifies four candidates and both complete libraries open natively."
       },
       "artifacts": [
@@ -386,7 +386,7 @@
       "profile": {
         "tiaVersion": 21,
         "machine": "PCNico",
-        "sourceCommit": "b90742e04be053597e91b41e680d8870d942fc70",
+        "sourceCommit": "a7473e9f658625c8433f211c6e5e51235e387394",
         "passedScope": "Rerun of scripts/qualify_library_dependencies.py on build a74211b (frozen D:/lcq/b9), which adds the one-instance-per-device preview refusal and full block/type/tag-table refusal checks: nested UDT (member and array) <- FB <- FB closure against the authored graph before and after a removed reference; publishing the root carries its closure; installed exact dependency reused in the same scope; exact no-op update; refusals before mutation for a non-default older version, a reference removed by update, a downgrade below a newer project default, a same-name different-GUID and a same-name unlinked dependency; fresh reopen keeps links and default."
       },
       "artifacts": [
@@ -403,7 +403,7 @@
       "profile": {
         "tiaVersion": 21,
         "machine": "PCNico",
-        "sourceCommit": "14ab1177dee87c7edd047ced55bbb1958a1ea594",
+        "sourceCommit": "ae7a12cd411b69ac19f543f1e04390ca62db5a02",
         "passedScope": "Prepare-only native probe of hmi_engineering external_tag_create on a fresh positive Unified MTP700 Comfort HmiSeeder fixture (two HMI owners, two PLCs, integrated connections), through the production Host and V21 worker after project_retrieve: for both owners the valid request reached the closed preservation gate (HmiPreservationUnavailable) carrying native CommunicationManagement owner proof (valid, single partner, exact PLC path), the exact root PLC tag SharedSignal and its Int type; an existing name was refused (HmiNameConflict), a different type (TargetIncompatible) and the other PLC's tag (DependencyUnresolved); the HMI tag inventory was unchanged; owned Portal, host and worker cleanup verified."
       },
       "artifacts": [
@@ -421,7 +421,7 @@
       "profile": {
         "tiaVersion": 21,
         "machine": "PCNico",
-        "sourceCommit": "13b9427b32a0ae7e8d0fc26a0a48c4d02cc622f8",
+        "sourceCommit": "b81f27dddab6a1c584cda734aa0fc0beafba0043",
         "passedScope": "scripts/qualify_plc_component.py --run-native --caller-mode existing (author_new_source, run b07): fresh owned de-DE scratch authors and releases TiaMcpComponentState UDT and TiaMcpComponentGate FB 1.0.0; a fresh consumer first creates the existing FBD FC TiaMcpComponentCaller (one network, block title after it) and an unrelated peer FC, then imports the exact FB->UDT closure, creates instance DB TiaMcpComponentGate_1 from the captured storage profile and inserts the component call network after caller network 3 (typed insertNetwork). V21 renumbering matched the prediction exactly: inserted network 8, following block-title IDs 8->D and 9->E (+5); the native callerInsertion proof and the qualifier both reverse that one shift and recover the original caller exactly. Full compile and save, complete unrelated-content preservation, fresh reopen with exact instance-DB bytes, first-import-checkpoint retrieval to a new location equal to the baseline and recovered reopen, component window completion. CPU 1511-1 PN 6ES7 511-1AL03-0AB0 V4.1, TIA V21 Update 2."
       },
       "artifacts": [
@@ -441,7 +441,7 @@
       "profile": {
         "tiaVersion": 21,
         "machine": "PCNico",
-        "sourceCommit": "65aa27868441d31d8c2efe0ca70e7208323d19b0",
+        "sourceCommit": "2a36288b7d018419a43b29ce0f42f11e605a0fb6",
         "passedScope": "scripts\\qualify_cpu_memory_bytes.py on build 60afdc8 (frozen D;C:\\Program Files\\Git\\cmq\\b2) in an owned scratch; change.hardware_cpu_memory_bytes enables system memory at MB20 and clock memory at MB21 on every S7-1500 CPU of the project (scratch CPU 1511-1 PN and an added CPU 1516-3 PN/DP), each compiled with configured-hardware preservation verified and read back; TIA adds its 14 system/clock tags (FirstScan, Clock_1Hz, ...) to the default tag table and a function reading \"FirstScan\" OR \"Clock_1Hz\" compiles in both PLCs; a fresh Portal reopens identical settings, blocks, types, tag tables and tags; a move to MB1\\MB0 is restored from its checkpoint; clock byte 65535 fails native compilation (range 0..16383) and is restored from its checkpoint; both CPUs return to their original disabled settings. Eight bridge refusals (non-CPU item, same enabled byte, byte above 65535, string flag, unchanged, enable without byte number, byte number of a disabled flag, attribute outside the subset) and an added CPU 1214C DC\\DC\\DC (UnsupportedCapability) change no block, type or tag table."
       },
       "artifacts": [
@@ -459,7 +459,7 @@
       "profile": {
         "tiaVersion": 21,
         "machine": "PCNico",
-        "sourceCommit": "ac25eef2587a38f17f888cefd7f4a73d34726081",
+        "sourceCommit": "0edfa0c8ccc0eada3c1119112ac9e86c112390c3",
         "passedScope": "scripts/test_vci_host_mcp.py on the Release Host with real Git: 72 stdio checks across several Host lifetimes. Every VCI response validates against its JSON contract; exact BOM/CRLF/binary/Unicode bytes, empty files, explicit deletion, parent history, branches, package capture/compare, old-revision materialization, wrong/stale review refusal, an owned Host interruption after the durable dispatch callback, fresh-Host replay refusal and receipt-only reconciliation."
       },
       "artifacts": [
@@ -477,7 +477,7 @@
       "profile": {
         "tiaVersion": 21,
         "machine": "PCNico",
-        "sourceCommit": "ac25eef2587a38f17f888cefd7f4a73d34726081",
+        "sourceCommit": "0edfa0c8ccc0eada3c1119112ac9e86c112390c3",
         "passedScope": "scripts/test_graph_host_mcp.py on the Release Host: 43 stdio checks. GRAPH v6 inspect/compare/reopen/report pages/artifact reads/list against the JSON contract, exact source download, tampered-record refusal that survives a Host restart, restored-source revalidation, incomplete-publication visibility and no native engineering operation."
       },
       "artifacts": [
@@ -495,7 +495,7 @@
       "profile": {
         "tiaVersion": 21,
         "machine": "PCNico",
-        "sourceCommit": "ac25eef2587a38f17f888cefd7f4a73d34726081",
+        "sourceCommit": "0edfa0c8ccc0eada3c1119112ac9e86c112390c3",
         "passedScope": "scripts/test_automationml_host_mcp.py on the Release Host: 69 stdio checks. CAEX 2.15/3.0 inspect/compare/reopen/report pages/artifact reads/list against pinned XSDs and the JSON contract, exact retained bytes, plain text/CDATA/absent/empty distinctions, ID/name collisions, tamper refusal; nativeQualified, importabilityCertified and impactScopeComplete stay false."
       },
       "artifacts": [
@@ -513,7 +513,7 @@
       "profile": {
         "tiaVersion": 21,
         "machine": "PCNico",
-        "sourceCommit": "ac25eef2587a38f17f888cefd7f4a73d34726081",
+        "sourceCommit": "0edfa0c8ccc0eada3c1119112ac9e86c112390c3",
         "passedScope": "scripts/test_opcua_host_mcp.py on the Release Host: 53 stdio checks. NodeSet inspect/compare/dependencies/dependency compare/report pages/reopen/list/artifact reads against the JSON contract, stale consumer refusal, bounded pages over 4,000 references, upload retries and no target probe."
       },
       "artifacts": [
@@ -531,7 +531,7 @@
       "profile": {
         "tiaVersion": 21,
         "machine": "PCNico",
-        "sourceCommit": "ac25eef2587a38f17f888cefd7f4a73d34726081",
+        "sourceCommit": "0edfa0c8ccc0eada3c1119112ac9e86c112390c3",
         "passedScope": "scripts/test_translation_host_mcp.py on the Release Host: offline capture/inspect/prepare/review pages/digest-bound approval/candidate/reconcile/reopen/list/artifact reads, blocked batches, the instance-inheritance alarm-text policy and normal Host exits; native import is not allowed."
       },
       "artifacts": [
@@ -549,7 +549,7 @@
       "profile": {
         "tiaVersion": 21,
         "machine": "PCNico",
-        "sourceCommit": "ac25eef2587a38f17f888cefd7f4a73d34726081",
+        "sourceCommit": "0edfa0c8ccc0eada3c1119112ac9e86c112390c3",
         "passedScope": "scripts/qualify_trace_diagnostics_offline.py on the Release Host with samples from tests/TiaMcp.Diagnostics.Tests (47/47 groups): saved-review import, diagnostic case/watch plans, manual trace handoff, v1/v2 measurement import with quality and clock epochs, analysis, comparison, report export, replanning and offline readback checks, contract validation of every envelope, stale/changed-artifact and tamper refusals with exact restoration."
       },
       "artifacts": [
@@ -567,7 +567,7 @@
       "profile": {
         "tiaVersion": 21,
         "machine": "PCNico",
-        "sourceCommit": "ac25eef2587a38f17f888cefd7f4a73d34726081",
+        "sourceCommit": "0edfa0c8ccc0eada3c1119112ac9e86c112390c3",
         "passedScope": "scripts/qualify_diagnostic_experiments_offline.py (57 MCP checks) and scripts/qualify_repeated_diagnostic_experiments_offline.py (78 MCP checks) on the Release Host with samples from tests/TiaMcp.Diagnostics.Tests: experiment planning from exact saved cases, review with original-evidence and replan-lineage revalidation, 2..8 before/after pair comparison with explicit mappings and windows, JSON/Markdown/escaped HTML report export after rederivation, and stale/tampered input refusals."
       },
       "artifacts": [
@@ -584,7 +584,7 @@
       "profile": {
         "tiaVersion": 21,
         "machine": "PCNico",
-        "sourceCommit": "ff5a75550925857916b229058c1ecc7ae4a49de8",
+        "sourceCommit": "3e8af396a1e2622d1faab0e59d1ec60deca57e26",
         "passedScope": "scripts/qualify_diagnostic_ua_binding.py (with its observation and comparison qualifiers) on the Release Host against the owned encrypted OPC Foundation loopback fixture server from tests/TiaMcp.OpcUa.Runtime.Tests: 2,102 checks. Prebound diagnostic_ua_binding_plan on polling and subscriptions, diagnostic_ua_observe, diagnostic_ua_compare and diagnostic_ua_report_export, with mapping/session/node refusals, derived-document tamper, exact scalar retention, restart readback and no network replay."
       },
       "artifacts": [
@@ -601,8 +601,8 @@
       "profile": {
         "tiaVersion": 21,
         "machine": "PCNico",
-        "sourceCommit": "4b69ad2c379e42b797ba533900124b7478916f7c",
-        "passedScope": "scripts/qualify_library_compatibility.py at 4b69ad2 on build c6486c8 (frozen D:/lco/b2, package tia-mcp-v21_20261027_130141_7a563422), owned TIA V21 scratch projects: a Bool-only FB type and an FB type using LInt/LWord/LTime are authored and released 1.0.0 on a CPU 1511-1 PN and archived in a global library. In a consumer scratch with an added CPU 1214C DC/DC/DC: (1) library_upgrade of TIA's own shipped native V13 library (Predefined-Styles.al13) is refused before any native call (LibraryVersionUnsupported) and the copied source tree stays byte-identical. (2) A compiled, unsaved source change is pending; the library_instantiate preview reports unsavedTargetEdits {present: true, disposition: savedIntoCheckpointBaseline}, the apply saves it into the checkpoint baseline, and a fresh reopen contains both the edit and the instance. (3) A type whose source generation fails is discarded by TIA (EngineeringError, not in memory); a valid PLC data type generated with compile=false is inconsistent (isConsistent false) and library_instantiate is refused before any checkpoint or write (InheritedDiagnostics) with the native inventory unchanged; the reopen proves both types were discarded. (4) Into the S7-1200 the Bool-only type instantiates and compiles with 0 errors; the 64-bit type is checkpointed and instantiated but fails compilation (CompileFailed, 8 errors: LInt/LWord/LTime unknown on the CPU), completes no save, and a fresh reopen equals the saved inventory before the attempt. 41/41 steps."
+        "sourceCommit": "1b66280012238c8a8a3c1c1382c9fa9a948b692c",
+        "passedScope": "scripts/qualify_library_compatibility.py at 1b66280 on build c6486c8 (frozen D:/lco/b2, package tia-mcp-v21_20261027_130141_7a563422), owned TIA V21 scratch projects: a Bool-only FB type and an FB type using LInt/LWord/LTime are authored and released 1.0.0 on a CPU 1511-1 PN and archived in a global library. In a consumer scratch with an added CPU 1214C DC/DC/DC: (1) library_upgrade of TIA's own shipped native V13 library (Predefined-Styles.al13) is refused before any native call (LibraryVersionUnsupported) and the copied source tree stays byte-identical. (2) A compiled, unsaved source change is pending; the library_instantiate preview reports unsavedTargetEdits {present: true, disposition: savedIntoCheckpointBaseline}, the apply saves it into the checkpoint baseline, and a fresh reopen contains both the edit and the instance. (3) A type whose source generation fails is discarded by TIA (EngineeringError, not in memory); a valid PLC data type generated with compile=false is inconsistent (isConsistent false) and library_instantiate is refused before any checkpoint or write (InheritedDiagnostics) with the native inventory unchanged; the reopen proves both types were discarded. (4) Into the S7-1200 the Bool-only type instantiates and compiles with 0 errors; the 64-bit type is checkpointed and instantiated but fails compilation (CompileFailed, 8 errors: LInt/LWord/LTime unknown on the CPU), completes no save, and a fresh reopen equals the saved inventory before the attempt. 41/41 steps."
       },
       "artifacts": [
         "evidence/local.library_compatibility.20261027.json"
@@ -620,7 +620,7 @@
       "profile": {
         "tiaVersion": 21,
         "machine": "PCNico",
-        "sourceCommit": "bdb061d60d9df81100d0886d0bf29d482fbffcb5",
+        "sourceCommit": "b5efa6df9cf9506e4f1a76f0246a0d0610a313fb",
         "passedScope": "Prepare-only native probe of the combined PLC/UDT/HMI library_integrate recipes (plc_hmi_component_plan, plc_hmi_update_plan) on a fresh positive Unified MTP700 Comfort HmiSeeder plchmi fixture (raw-Openness MotorStatus 1.0.0/1.0.1 Real->LReal, MotorDrive 1.0.0, MotorDB, Unified tags MotorSpeed/MotorRunning bound to MotorDB.status.*, rectangle MotorSpeedConsumer with Left dynamized by MotorSpeed; both PLCs compiled without errors), through the production Host and V21 worker after project_retrieve: the install plan into PLC_B/HMI_RT_2 prepared as planned_only with library_instantiate, graphical_typed_edit and hmi_engineering steps, plcSymbol MotorDrive_1.status.speed resolved from the pinned FB export and the HmiMemberMappingUnqualified, HmiScreenItemCreationUnavailable and HmiPreservationGateClosed blockers, and its change_apply was refused (PlcIntegrationNotQualified); the field-changing update of PLC_A to MotorStatus 1.0.1 was refused with HmiBindingWouldBreak and an impact report of exactly one breaking binding (MotorSpeed typeChanged Real->LReal, consumer MotorSpeedConsumer.Left), MotorRunning unchanged and no unresolved bindings; a Classic recipe was refused (HmiFamilyNotQualified); project library and both HMI tag inventories unchanged; owned Portal, host and worker cleanup verified."
       },
       "artifacts": [
@@ -638,7 +638,7 @@
       "profile": {
         "tiaVersion": 21,
         "machine": "PCNico",
-        "sourceCommit": "adad6b0b0683b42051db4dbe1ef24f1ccbab321e",
+        "sourceCommit": "b3b19d31475dcd1871b94157d5a8cb46b5438eb9",
         "passedScope": "scripts/qualify_plc_object_mutations.py on build 9ff587c (frozen D:\\wp\\b6) in one owned scratch CPU 1511-1 PN (V21), 369/369 steps: tag_set, tag_create, tag_delete, constant_set, constant_create, constant_delete, tag_table_import_xml, type_source_upsert, type_rename, type_delete, plc_type_import_xml, source_upsert (SCL), block_import_xml, block_rename, block_delete, block_number_set, block_attributes_set (HeaderAuthor/HeaderFamily on an FB), group_create, group_rename, group_delete, plc_compile and instance_db_create each applied with exact preview assertions, checkpoint, compile and save; a complete export of every block, type and table plus every tag, constant and group differed from the previous one in exactly the intended keys; unchanged type and DB reimports showed no difference; typed prepare-time refusals per kind left the inventory unchanged and PreviewMismatch, StaleRevision and compile=false were refused at apply; a fresh owned Portal reopened the saved project with the identical verified state; from the reopened state one more change per kind was applied and restored by change_restore into a new directory equal to the pre-change state; a deliberately failing tag address (%M20000.0) ended CompileFailed/recovery_required with its checkpoint retained and change_restore refused FingerprintUnavailable on the inconsistent block."
       },
       "artifacts": [
@@ -657,7 +657,7 @@
       "profile": {
         "tiaVersion": 21,
         "machine": "PCNico",
-        "sourceCommit": "9f80075ba59d8ef8b4e5884f801512b4f8853f27",
+        "sourceCommit": "3b01652d1bd5db6ba3b93f36bb1ec917cecd2936",
         "passedScope": "scripts/validate_milestones.py (--skip-simulation) on build 9ff587c (frozen D:\\wp\\b6) in owned scratch projects, 11 changes: graphical_operand_set on a LAD and an FBD block, block_rename, block_delete (after a DependencyExists refusal for the called TiaMcp_IsEnabled), type_source_upsert (UDT), source_upsert (SCL and STL), block_import_xml (LAD and FBD) and network_configure. Each change: preview, apply with checkpoint, compile and save; change_status equals the apply result with its retained checkpoint; a complete timestamp-free readback of every block, type, tag table and network node attribute differs only in the change's own objects; a fresh owned Portal reopens the saved changed project with an identical readback and change_status. Eight changes (both operand edits, rename, delete, UDT, STL source, LAD import, network address) are restored from their own checkpoint in the applying Portal with an exact pre-change readback, and the recovered project is reopened in another fresh Portal."
       },
       "artifacts": [
@@ -675,7 +675,7 @@
       "profile": {
         "tiaVersion": 21,
         "machine": "PCNico",
-        "sourceCommit": "bc020684767dd1907a44a7aad35710d1317dd99e",
+        "sourceCommit": "ac7bfbd9f905735d7df0a7ac811d44a97d2138d9",
         "passedScope": "scripts/qualify_library_integrate_apply.py on build 9ff587c (frozen D:\\wp\\b6, Host --enable-library-integrate-apply) in owned de-DE-only scratch projects: an authored global library with an FB and its UDT; for a new standalone FBD FC caller and for an existing FBD FC caller, change_apply of the prepared PLC library_integrate plan ran library_instantiate and graphical_typed_edit through the coordinator with readback after each step, reached installation_verified with one initial checkpoint, and an independent export/inventory diff showed exactly the planned FB, UDT, instance DB (first free number, captured storage profile) and caller network with everything else unchanged; compile 0 errors; fresh reopen identical; change_restore in an empty owned Portal retrieved the pre-change inventory and an empty project library. With the flag, an FBD OB caller and a new LAD FC were refused (PlcIntegrationNotQualified) with no change; without the flag library_capabilities reports apply unsupported and change_apply refuses with no change."
       },
       "artifacts": [
@@ -693,8 +693,8 @@
       "profile": {
         "tiaVersion": 21,
         "machine": "PCNico",
-        "sourceCommit": "ba861fce777645490974e21be85c3e451b7fca59",
-        "passedScope": "scripts/validate_milestones.py (--skip-simulation) on build ba861fc (frozen D:\\wp\\b7) in owned scratch projects, the same 11 changes as local.milestones.reopen.20261028, now with network_configure as a hardware-rule kind: the offline PROFINET address/subnet-mask change of the scratch CPU's node applied with checkpoint, compile and save and reported configured_hardware_preservation_verified (only the requested node attributes changed in the configured-hardware manifest); change_status equals the apply result; the timestamp-free readback differs only in that node's address; a fresh owned Portal reopens the changed project identically; change_restore in the applying Portal returns the exact pre-change readback and the recovered project reopens identically in another fresh Portal. All other changes pass as in the earlier run."
+        "sourceCommit": "44fa94b9aead783c12a5a235c51457852ec9bcf8",
+        "passedScope": "scripts/validate_milestones.py (--skip-simulation) on build 44fa94b (frozen D:\\wp\\b7) in owned scratch projects, the same 11 changes as local.milestones.reopen.20261028, now with network_configure as a hardware-rule kind: the offline PROFINET address/subnet-mask change of the scratch CPU's node applied with checkpoint, compile and save and reported configured_hardware_preservation_verified (only the requested node attributes changed in the configured-hardware manifest); change_status equals the apply result; the timestamp-free readback differs only in that node's address; a fresh owned Portal reopens the changed project identically; change_restore in the applying Portal returns the exact pre-change readback and the recovered project reopens identically in another fresh Portal. All other changes pass as in the earlier run."
       },
       "artifacts": [
         "evidence/local.milestones.network.20261028.json"
@@ -710,7 +710,7 @@
       "profile": {
         "tiaVersion": 21,
         "machine": "PCNico",
-        "sourceCommit": "a30465aa2122c35a6eef8cd3b27f54a5cb10ee9f",
+        "sourceCommit": "8590c1f8baa4fb3095815e03febea04a0c3ef1a1",
         "passedScope": "scripts/qualify_access_changes.py on build cfd431b+ (frozen D:\\wp\b9) in one owned scratch CPU 1511-1 PN (V21), 209/210 steps: webserver_page_set, certificate_create, certificate_assign, certificate_delete, certificate_import, umac_role_set, vci_workspace_create and vci_workspace_delete each applied with exact preview assertions, checkpoint, compile and save, change_status, and a complete before/after state (every block, type and tag-table export plus certificate_inspect, access_inspect, web_inspect and vci_workspace_inspect) that differs in exactly the intended keys, with recorded web activation side effects (TIA's web server certificate); typed refusals per kind changed nothing; a fresh owned Portal reopened the project with an identical state and every journal applied; one further change per kind was restored by change_restore to the exact pre-change state. Created WebServer certificates were re-issued by the compile with the requested common name and validity end kept."
       },
       "artifacts": [
@@ -736,8 +736,8 @@
       "profile": {
         "tiaVersion": 21,
         "machine": "PCNico",
-        "sourceCommit": "7aee9efbbb202240b2a52cbef23a4e62a92d2aad",
-        "passedScope": "scripts/test_access_host.py on the Release Host built by scripts/Test-Offline.ps1 from 7aee9ef with absent native workers: committed uploads, strict request schemas and refusals, exact saved-review binding, bounded paging, Host restart and immutable reopen."
+        "sourceCommit": "50df6390317cb3dfe18255293ade87bf2c1a3945",
+        "passedScope": "scripts/test_access_host.py on the Release Host built by scripts/Test-Offline.ps1 from 50df639 with absent native workers: committed uploads, strict request schemas and refusals, exact saved-review binding, bounded paging, Host restart and immutable reopen."
       },
       "artifacts": [
         "evidence/local.hostonly.access-review.20261028.json"
@@ -754,8 +754,8 @@
       "profile": {
         "tiaVersion": 21,
         "machine": "PCNico",
-        "sourceCommit": "7aee9efbbb202240b2a52cbef23a4e62a92d2aad",
-        "passedScope": "scripts/test_composite_engineering_host.py on the Release Host built by scripts/Test-Offline.ps1 from 7aee9ef with absent native workers: committed uploads, strict request schemas and refusals, exact saved-review binding, bounded paging, Host restart and immutable reopen."
+        "sourceCommit": "50df6390317cb3dfe18255293ade87bf2c1a3945",
+        "passedScope": "scripts/test_composite_engineering_host.py on the Release Host built by scripts/Test-Offline.ps1 from 50df639 with absent native workers: committed uploads, strict request schemas and refusals, exact saved-review binding, bounded paging, Host restart and immutable reopen."
       },
       "artifacts": [
         "evidence/local.hostonly.composite-engineering.20261028.json"
@@ -772,8 +772,8 @@
       "profile": {
         "tiaVersion": 21,
         "machine": "PCNico",
-        "sourceCommit": "7aee9efbbb202240b2a52cbef23a4e62a92d2aad",
-        "passedScope": "scripts/test_connection_host.py on the Release Host built by scripts/Test-Offline.ps1 from 7aee9ef with absent native workers: committed uploads, strict request schemas and refusals, exact saved-review binding, bounded paging, Host restart and immutable reopen."
+        "sourceCommit": "50df6390317cb3dfe18255293ade87bf2c1a3945",
+        "passedScope": "scripts/test_connection_host.py on the Release Host built by scripts/Test-Offline.ps1 from 50df639 with absent native workers: committed uploads, strict request schemas and refusals, exact saved-review binding, bounded paging, Host restart and immutable reopen."
       },
       "artifacts": [
         "evidence/local.hostonly.connection-review.20261028.json"
@@ -790,8 +790,8 @@
       "profile": {
         "tiaVersion": 21,
         "machine": "PCNico",
-        "sourceCommit": "7aee9efbbb202240b2a52cbef23a4e62a92d2aad",
-        "passedScope": "scripts/test_db_snapshot_host.py on the Release Host built by scripts/Test-Offline.ps1 from 7aee9ef with absent native workers: committed uploads, strict request schemas and refusals, exact saved-review binding, bounded paging, Host restart and immutable reopen."
+        "sourceCommit": "50df6390317cb3dfe18255293ade87bf2c1a3945",
+        "passedScope": "scripts/test_db_snapshot_host.py on the Release Host built by scripts/Test-Offline.ps1 from 50df639 with absent native workers: committed uploads, strict request schemas and refusals, exact saved-review binding, bounded paging, Host restart and immutable reopen."
       },
       "artifacts": [
         "evidence/local.hostonly.db-snapshot-review.20261028.json"
@@ -808,8 +808,8 @@
       "profile": {
         "tiaVersion": 21,
         "machine": "PCNico",
-        "sourceCommit": "7aee9efbbb202240b2a52cbef23a4e62a92d2aad",
-        "passedScope": "scripts/test_drive_profile_host.py on the Release Host built by scripts/Test-Offline.ps1 from 7aee9ef with absent native workers: committed uploads, strict request schemas and refusals, exact saved-review binding, bounded paging, Host restart and immutable reopen."
+        "sourceCommit": "50df6390317cb3dfe18255293ade87bf2c1a3945",
+        "passedScope": "scripts/test_drive_profile_host.py on the Release Host built by scripts/Test-Offline.ps1 from 50df639 with absent native workers: committed uploads, strict request schemas and refusals, exact saved-review binding, bounded paging, Host restart and immutable reopen."
       },
       "artifacts": [
         "evidence/local.hostonly.drive-profile-review.20261028.json"
@@ -826,8 +826,8 @@
       "profile": {
         "tiaVersion": 21,
         "machine": "PCNico",
-        "sourceCommit": "7aee9efbbb202240b2a52cbef23a4e62a92d2aad",
-        "passedScope": "scripts/test_hmi_component_host.py on the Release Host built by scripts/Test-Offline.ps1 from 7aee9ef with absent native workers: committed uploads, strict request schemas and refusals, exact saved-review binding, bounded paging, Host restart and immutable reopen."
+        "sourceCommit": "50df6390317cb3dfe18255293ade87bf2c1a3945",
+        "passedScope": "scripts/test_hmi_component_host.py on the Release Host built by scripts/Test-Offline.ps1 from 50df639 with absent native workers: committed uploads, strict request schemas and refusals, exact saved-review binding, bounded paging, Host restart and immutable reopen."
       },
       "artifacts": [
         "evidence/local.hostonly.hmi-component-review.20261028.json"
@@ -844,8 +844,8 @@
       "profile": {
         "tiaVersion": 21,
         "machine": "PCNico",
-        "sourceCommit": "7aee9efbbb202240b2a52cbef23a4e62a92d2aad",
-        "passedScope": "scripts/test_public_certificate_host.py on the Release Host built by scripts/Test-Offline.ps1 from 7aee9ef with absent native workers: committed uploads, strict request schemas and refusals, exact saved-review binding, bounded paging, Host restart and immutable reopen."
+        "sourceCommit": "50df6390317cb3dfe18255293ade87bf2c1a3945",
+        "passedScope": "scripts/test_public_certificate_host.py on the Release Host built by scripts/Test-Offline.ps1 from 50df639 with absent native workers: committed uploads, strict request schemas and refusals, exact saved-review binding, bounded paging, Host restart and immutable reopen."
       },
       "artifacts": [
         "evidence/local.hostonly.public-certificate-review.20261028.json"
@@ -862,8 +862,8 @@
       "profile": {
         "tiaVersion": 21,
         "machine": "PCNico",
-        "sourceCommit": "7aee9efbbb202240b2a52cbef23a4e62a92d2aad",
-        "passedScope": "scripts/test_runtime_handoff_host.py on the Release Host built by scripts/Test-Offline.ps1 from 7aee9ef with absent native workers: committed uploads, strict request schemas and refusals, exact saved-review binding, bounded paging, Host restart and immutable reopen."
+        "sourceCommit": "50df6390317cb3dfe18255293ade87bf2c1a3945",
+        "passedScope": "scripts/test_runtime_handoff_host.py on the Release Host built by scripts/Test-Offline.ps1 from 50df639 with absent native workers: committed uploads, strict request schemas and refusals, exact saved-review binding, bounded paging, Host restart and immutable reopen."
       },
       "artifacts": [
         "evidence/local.hostonly.runtime-handoff.20261028.json"
@@ -880,8 +880,8 @@
       "profile": {
         "tiaVersion": 21,
         "machine": "PCNico",
-        "sourceCommit": "7aee9efbbb202240b2a52cbef23a4e62a92d2aad",
-        "passedScope": "scripts/test_safety_evidence_host.py on the Release Host built by scripts/Test-Offline.ps1 from 7aee9ef with absent native workers: committed uploads, strict request schemas and refusals, exact saved-review binding, bounded paging, Host restart and immutable reopen."
+        "sourceCommit": "50df6390317cb3dfe18255293ade87bf2c1a3945",
+        "passedScope": "scripts/test_safety_evidence_host.py on the Release Host built by scripts/Test-Offline.ps1 from 50df639 with absent native workers: committed uploads, strict request schemas and refusals, exact saved-review binding, bounded paging, Host restart and immutable reopen."
       },
       "artifacts": [
         "evidence/local.hostonly.safety-evidence-review.20261028.json"
@@ -898,8 +898,8 @@
       "profile": {
         "tiaVersion": 21,
         "machine": "PCNico",
-        "sourceCommit": "7aee9efbbb202240b2a52cbef23a4e62a92d2aad",
-        "passedScope": "scripts/test_software_unit_host.py on the Release Host built by scripts/Test-Offline.ps1 from 7aee9ef with absent native workers: committed uploads, strict request schemas and refusals, exact saved-review binding, bounded paging, Host restart and immutable reopen."
+        "sourceCommit": "50df6390317cb3dfe18255293ade87bf2c1a3945",
+        "passedScope": "scripts/test_software_unit_host.py on the Release Host built by scripts/Test-Offline.ps1 from 50df639 with absent native workers: committed uploads, strict request schemas and refusals, exact saved-review binding, bounded paging, Host restart and immutable reopen."
       },
       "artifacts": [
         "evidence/local.hostonly.software-unit-review.20261028.json"
@@ -916,8 +916,8 @@
       "profile": {
         "tiaVersion": 21,
         "machine": "PCNico",
-        "sourceCommit": "7aee9efbbb202240b2a52cbef23a4e62a92d2aad",
-        "passedScope": "scripts/test_technology_profile_host.py on the Release Host built by scripts/Test-Offline.ps1 from 7aee9ef with absent native workers: committed uploads, strict request schemas and refusals, exact saved-review binding, bounded paging, Host restart and immutable reopen."
+        "sourceCommit": "50df6390317cb3dfe18255293ade87bf2c1a3945",
+        "passedScope": "scripts/test_technology_profile_host.py on the Release Host built by scripts/Test-Offline.ps1 from 50df639 with absent native workers: committed uploads, strict request schemas and refusals, exact saved-review binding, bounded paging, Host restart and immutable reopen."
       },
       "artifacts": [
         "evidence/local.hostonly.technology-profile-review.20261028.json"
@@ -934,8 +934,8 @@
       "profile": {
         "tiaVersion": 21,
         "machine": "PCNico",
-        "sourceCommit": "7aee9efbbb202240b2a52cbef23a4e62a92d2aad",
-        "passedScope": "scripts/test_testsuite_result_host.py on the Release Host built by scripts/Test-Offline.ps1 from 7aee9ef with absent native workers: committed uploads, strict request schemas and refusals, exact saved-review binding, bounded paging, Host restart and immutable reopen."
+        "sourceCommit": "50df6390317cb3dfe18255293ade87bf2c1a3945",
+        "passedScope": "scripts/test_testsuite_result_host.py on the Release Host built by scripts/Test-Offline.ps1 from 50df639 with absent native workers: committed uploads, strict request schemas and refusals, exact saved-review binding, bounded paging, Host restart and immutable reopen."
       },
       "artifacts": [
         "evidence/local.hostonly.testsuite-result.20261028.json"
@@ -952,8 +952,8 @@
       "profile": {
         "tiaVersion": 21,
         "machine": "PCNico",
-        "sourceCommit": "7aee9efbbb202240b2a52cbef23a4e62a92d2aad",
-        "passedScope": "scripts/test_web_application_host.py on the Release Host built by scripts/Test-Offline.ps1 from 7aee9ef with absent native workers: committed uploads, strict request schemas and refusals, exact saved-review binding, bounded paging, Host restart and immutable reopen."
+        "sourceCommit": "50df6390317cb3dfe18255293ade87bf2c1a3945",
+        "passedScope": "scripts/test_web_application_host.py on the Release Host built by scripts/Test-Offline.ps1 from 50df639 with absent native workers: committed uploads, strict request schemas and refusals, exact saved-review binding, bounded paging, Host restart and immutable reopen."
       },
       "artifacts": [
         "evidence/local.hostonly.web-application-review.20261028.json"
@@ -972,8 +972,8 @@
         "machine": "PCNico",
         "cpu": "CPU 1511F-1 PN 6ES7 511-1FL03-0AB0",
         "firmware": "V4.1",
-        "sourceCommit": "80b57a7f9b7ca8b1cfe5429f0961d4c98c0bb014",
-        "passedScope": "scripts/qualify_safety_changes.py (sf4) on a frozen Debug build of a2c2b11 (D:\\wp\\b64, git-archived sources with source-manifest.json) under TIA Portal V21 Update 3 with an activated STEP 7 Safety license, in a fresh owned scratch with a CPU 1511F-1 PN whose generated scratch user holds ProtectionLevelFailsafeAccess (failsafeRuntimeAccess, owned scratch only) and an ET 200SP station with two F-DI 8x24VDC HF: the full sf3 scope (safety reads, PDF printout, safety_fparameter_set) passed again, and safety_import_xml re-imported the generated F-FBD block Main_Safety_RTG1 with one filled comment text, with checkpoint, PLC compile and save, change_status, an exact state diff limited to that block except the recorded F-compiler block DB1_C (System blocks/STEP 7 Safety/Compiler blocks, know-how protected; its payload changes and it reads inconsistent after the import's PLC software compile until the next device compile), the comment in the native export, a wrong previewHash refused (PreviewMismatch), prepare refusals for a missing acknowledgement, a scope mismatch and a standard block (SafetyBoundary), persistence across a fresh Portal reopen and a second import restored from its checkpoint into a new directory equal to the reopened state."
+        "sourceCommit": "a436cdb15fef8a910587d6a91a7109a47f700772",
+        "passedScope": "scripts/qualify_safety_changes.py (sf4) on a frozen Debug build of c18a061 (D:\\wp\\b64, git-archived sources with source-manifest.json) under TIA Portal V21 Update 3 with an activated STEP 7 Safety license, in a fresh owned scratch with a CPU 1511F-1 PN whose generated scratch user holds ProtectionLevelFailsafeAccess (failsafeRuntimeAccess, owned scratch only) and an ET 200SP station with two F-DI 8x24VDC HF: the full sf3 scope (safety reads, PDF printout, safety_fparameter_set) passed again, and safety_import_xml re-imported the generated F-FBD block Main_Safety_RTG1 with one filled comment text, with checkpoint, PLC compile and save, change_status, an exact state diff limited to that block except the recorded F-compiler block DB1_C (System blocks/STEP 7 Safety/Compiler blocks, know-how protected; its payload changes and it reads inconsistent after the import's PLC software compile until the next device compile), the comment in the native export, a wrong previewHash refused (PreviewMismatch), prepare refusals for a missing acknowledgement, a scope mismatch and a standard block (SafetyBoundary), persistence across a fresh Portal reopen and a second import restored from its checkpoint into a new directory equal to the reopened state."
       },
       "artifacts": [
         "evidence/local.safety_import.20261028.json"
@@ -990,8 +990,8 @@
       "profile": {
         "tiaVersion": 21,
         "machine": "PCNico",
-        "sourceCommit": "2d5aa7c9c96bde995404f316fe449fe258dd18c5",
-        "passedScope": "Re-run of local.library_project_state.20261024, whose raw reports were lost: scripts/qualify_library_project_state.py on a frozen Debug build of 2d5aa7c (D:/wp/b65), 18/18 steps; a failed source change leaves an inconsistent block in the unsaved consumer project; library_instantiate is then refused at preparation (FingerprintUnavailable naming the inherited block) before any checkpoint, compile or save, and the project inventory is unchanged."
+        "sourceCommit": "5f82d5925bb21fdbb314bab4da136d9dbaeecfa4",
+        "passedScope": "Re-run of local.library_project_state.20261024, whose raw reports were lost: scripts/qualify_library_project_state.py on a frozen Debug build of 5f82d59 (D:/wp/b65), 18/18 steps; a failed source change leaves an inconsistent block in the unsaved consumer project; library_instantiate is then refused at preparation (FingerprintUnavailable naming the inherited block) before any checkpoint, compile or save, and the project inventory is unchanged."
       },
       "artifacts": [
         "evidence/local.library_project_state.rerun.20261028.json"

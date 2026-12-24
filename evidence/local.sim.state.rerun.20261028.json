@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-10-28T21:29:23+00:00",
   "source": {
-    "commit": "2d5aa7c9c96bde995404f316fe449fe258dd18c5",
+    "commit": "5f82d5925bb21fdbb314bab4da136d9dbaeecfa4",
     "dirty": false
   },
   "environment": {
@@ -12,7 +12,7 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "scripts/validate_milestones.py with simulation and --trust-owned-empty-cpu-certificate on a frozen Debug build of 2d5aa7c (D:/wp/b65, git-archived sources with source-manifest.json) in a new owned scratch (244 steps, simulationVerified): full engineering phase, owned CPU 1511 PLCSIM Advanced instance, download, runtime credential provisioning, power-on, RUN, stimulus test, then sim_state stop and powerOff; re-run of local.sim.state.20261024, whose raw report was lost.",
+  "scope": "scripts/validate_milestones.py with simulation and --trust-owned-empty-cpu-certificate on a frozen Debug build of 5f82d59 (D:/wp/b65, git-archived sources with source-manifest.json) in a new owned scratch (244 steps, simulationVerified): full engineering phase, owned CPU 1511 PLCSIM Advanced instance, download, runtime credential provisioning, power-on, RUN, stimulus test, then sim_state stop and powerOff; re-run of local.sim.state.20261024, whose raw report was lost.",
   "limitations": [
     "One scratch fixture and one stimulus scenario; the frozen 65-case corpus covers broader runtime behavior.",
     "safety_inspect is unsupported on the non-safety scratch CPU and not covered."

@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-11-02T09:43:35+00:00",
   "source": {
-    "commit": "ebe8ba131a41cb56a0b9343a76efed71ff2bce68",
+    "commit": "4023524ecf77306682cf33c8675674e78f7da847",
     "dirty": false
   },
   "environment": {
@@ -12,7 +12,7 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "Build hbfc = ebe8ba13. scripts/qualify_hmi_gate_route.py --kind hmi_dynamization_create on unified-comfort (desk-configured MTP700 Unified Comfort pair) and unified-pc (seeded WinCC Unified PC RT baseline), each retrieved into an owned project with a Host started --hmi-change-qualification <profile>: setup of two HmiIOFields, an HmiBar and an HmiGauge through hmi_screen_create; refusals before any write (hmi_engineering kind, another operation, Visible by a non-Bool tag, Left, the other HMI's tag, a dataType other than the tag's, ProcessValue of a rectangle); ProcessValue of an IOField bound to LinkedSignal (root PLC tag), of the bar to LinkedDbValue (global DB member) and of an IOField on HMI_RT_2 to SharedValue (internal tag), each with every apply stage, compiler rows unchanged, compile scope the owning device, the dynamization read back (tag, type Tag, no indirect addressing) with the hmi_references chain item -> HMI tag resolved and the PLC declarations of the PLC-backed tags, hmi_inspect and the typed model unchanged outside the dynamization node (the item row only in its dynamizations and their behaviorCoverage count), same-key replay and other-key RecoveryRequired; checkpoint restore; normal Host lifecycle and an immediate read-write reopen, whose production Host still refused the kind. 48/48 checks per profile.",
+  "scope": "Build hbfc = 4023524e. scripts/qualify_hmi_gate_route.py --kind hmi_dynamization_create on unified-comfort (desk-configured MTP700 Unified Comfort pair) and unified-pc (seeded WinCC Unified PC RT baseline), each retrieved into an owned project with a Host started --hmi-change-qualification <profile>: setup of two HmiIOFields, an HmiBar and an HmiGauge through hmi_screen_create; refusals before any write (hmi_engineering kind, another operation, Visible by a non-Bool tag, Left, the other HMI's tag, a dataType other than the tag's, ProcessValue of a rectangle); ProcessValue of an IOField bound to LinkedSignal (root PLC tag), of the bar to LinkedDbValue (global DB member) and of an IOField on HMI_RT_2 to SharedValue (internal tag), each with every apply stage, compiler rows unchanged, compile scope the owning device, the dynamization read back (tag, type Tag, no indirect addressing) with the hmi_references chain item -> HMI tag resolved and the PLC declarations of the PLC-backed tags, hmi_inspect and the typed model unchanged outside the dynamization node (the item row only in its dynamizations and their behaviorCoverage count), same-key replay and other-key RecoveryRequired; checkpoint restore; normal Host lifecycle and an immediate read-write reopen, whose production Host still refused the kind. 48/48 checks per profile.",
   "limitations": [
     "Two profiles; tag dynamizations of ProcessValue only (Visible/Enabled need a Bool tag, which the fixtures lack); script, expression and faceplate-interface bindings are not offered.",
     "Unified preservation compares the tag-table exports and the typed object model; payloads without a public getter stay uncompared (the standing notes). Runtime values and PLC communication are not verified."

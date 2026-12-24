@@ -63,7 +63,7 @@ the device compile. Without the installed file it records `gsdNotInstalled` and 
 
 | Rows | Runner | Build | Result | Evidence |
 | --- | --- | --- | --- | --- |
-| `change.network_mrp_set`, `change.hardware_shared_device_access`, `change.network_io_assign` (sharedDevice), `change.hardware_replace` (acceptAddressChange), `hardware.catalog_profiles`, `hardware.distributed_io`, with every other hardware kind of the runner | [`qualify_hardware_changes.py`](../../scripts/qualify_hardware_changes.py) | `artifacts/hf6` (`b8885c6c`) | Passed, 460/460 steps | `local.hardware_changes.topology.20261101` |
+| `change.network_mrp_set`, `change.hardware_shared_device_access`, `change.network_io_assign` (sharedDevice), `change.hardware_replace` (acceptAddressChange), `hardware.catalog_profiles`, `hardware.distributed_io`, with every other hardware kind of the runner | [`qualify_hardware_changes.py`](../../scripts/qualify_hardware_changes.py) | `artifacts/hf6` (`76b69d83`) | Passed, 460/460 steps | `local.hardware_changes.topology.20261101` |
 
 One owned TIA Portal V21 instance and one owned scratch project, built and run from a frozen `git archive` copy; nothing
 touched a user project, a PLC or PLCSIM. Every applied kind persisted across a fresh owned Portal reopen, and every new
@@ -117,11 +117,11 @@ that bundles the contract and covers:
 
 | Rows | Runner | Build | Result | Evidence |
 | --- | --- | --- | --- | --- |
-| `hardware.catalog_profiles`, `hardware.distributed_io`, `change.network_mrp_set`, `change.hardware_shared_device_access`, `change.network_io_assign` (sharedDevice) | [`qualify_hardware_changes.py`](../../scripts/qualify_hardware_changes.py) `--slice restores` | `artifacts/hf8` (`89b5197f`) | Passed, 113/113 steps | `local.hardware_changes.topology_restores.20261101` |
+| `hardware.catalog_profiles`, `hardware.distributed_io`, `change.network_mrp_set`, `change.hardware_shared_device_access`, `change.network_io_assign` (sharedDevice) | [`qualify_hardware_changes.py`](../../scripts/qualify_hardware_changes.py) `--slice restores` | `artifacts/hf8` (`a6a4e2f3`) | Passed, 113/113 steps | `local.hardware_changes.topology_restores.20261101` |
 
 The first attempt (`artifacts/hw7`, freeze of `e36d24d3`) applied the shared assignment and passed the worker's new
 preservation natively: only SpDi3's subtree changed owner and target. The runner, however, expected SpDi3's submodule row to
-change. With the scratch CPU's address space empty, SpDi3 kept start address 0, so the row did not change. `89b5197f`
+change. With the scratch CPU's address space empty, SpDi3 kept start address 0, so the row did not change. `a6a4e2f3`
 tolerates that row instead of requiring it, and the rerun passed with the following results:
 
 - The catalog search named the DI 8x24VDC ST V1.1 profile, and the profile refused `InformationText`.

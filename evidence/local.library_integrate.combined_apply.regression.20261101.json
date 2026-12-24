@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-11-01T06:08:15+00:00",
   "source": {
-    "commit": "195f63a375a43e6ea382706c95de56580b23a377",
+    "commit": "c5db96d7bfb8bca9272a3092548c2708d5ad860f",
     "dirty": false
   },
   "environment": {
@@ -12,7 +12,7 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "scripts/qualify_library_integrate_apply.py without --candidates at 195f63a3 (frozen artifacts/w4f, --artifacts artifacts/ir2), owned de-DE-only CPU 1511-1 PN V4.1 scratch projects: standalone and existing FBD FC installs passed every gate; the FBD OB caller and the FBD FB caller with a multi-instance of a freshly imported FB (former flag), and the same FB multi-instance plan on a Host without the former flag, were each refused with PlcIntegrationNotQualified and the message 'Combined apply refused before admission: ...', with the Host's admission records the same before and after, the plan still prepared without a claim and the project unchanged.",
+  "scope": "scripts/qualify_library_integrate_apply.py without --candidates at c5db96d7 (frozen artifacts/w4f, --artifacts artifacts/ir2), owned de-DE-only CPU 1511-1 PN V4.1 scratch projects: standalone and existing FBD FC installs passed every gate; the FBD OB caller and the FBD FB caller with a multi-instance of a freshly imported FB (former flag), and the same FB multi-instance plan on a Host without the former flag, were each refused with PlcIntegrationNotQualified and the message 'Combined apply refused before admission: ...', with the Host's admission records the same before and after, the plan still prepared without a claim and the project unchanged.",
   "limitations": [
     "Engineering only (runtimeVerified false); owned de-DE-only scratch projects on CPU 1511-1 PN V4.1."
   ],

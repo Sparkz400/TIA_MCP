@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-11-07T10:45:14+00:00",
   "source": {
-    "commit": "fc4c00cb9ed552c3868d2333088cbe3dcb5ede02",
+    "commit": "ad4ad94a94bcb451190f73dc552ee86f02f7c338",
     "dirty": false
   },
   "environment": {
@@ -12,7 +12,7 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "scripts/qualify_confirmed_intent.py on Debug builds of fc4c00cb in one owned TIA V21 Update 3 scratch (CPU 1511-1 PN), 7/7 steps: change_prepare of tag_create Reset with intent (decision door-reset with source, target Servos, symbols Reset/DoorOpen, statement and meaning; one observed fact; one assumption) recorded it in preview.intent with the fixed verificationScope (machine safety behavior not verified) and no earlier decisions; after apply, change_status returned the identical intent. A second tag_create with the same decision listed it under previouslyConfirmed with the first change's id and no conflict, and applied. A third with a changed statement listed one conflict with the earlier statement and a preview warning. An intent with an unknown key (guess) was refused with InvalidRequest.",
+  "scope": "scripts/qualify_confirmed_intent.py on Debug builds of ad4ad94a in one owned TIA V21 Update 3 scratch (CPU 1511-1 PN), 7/7 steps: change_prepare of tag_create Reset with intent (decision door-reset with source, target Servos, symbols Reset/DoorOpen, statement and meaning; one observed fact; one assumption) recorded it in preview.intent with the fixed verificationScope (machine safety behavior not verified) and no earlier decisions; after apply, change_status returned the identical intent. A second tag_create with the same decision listed it under previouslyConfirmed with the first change's id and no conflict, and applied. A third with a changed statement listed one conflict with the earlier statement and a preview warning. An intent with an unknown key (guess) was refused with InvalidRequest.",
   "limitations": [
     "Intent is recorded, compared by decision id and bound to the preview hash; the tool never checks an implementation against it or evaluates machine safety behavior. Decisions are compared per project path within one Host artifact directory.",
     "Exercised with tag_create only; every change kind passes intent through the same change_prepare path."

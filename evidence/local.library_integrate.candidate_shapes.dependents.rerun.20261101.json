@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-11-01T06:00:05+00:00",
   "source": {
-    "commit": "195f63a375a43e6ea382706c95de56580b23a377",
+    "commit": "c5db96d7bfb8bca9272a3092548c2708d5ad860f",
     "dirty": false
   },
   "environment": {
@@ -12,7 +12,7 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "scripts/qualify_library_integrate_apply.py --candidates at 195f63a3 (frozen artifacts/w4f, --artifacts artifacts/ic7) on a --component-qualification Host, each case in its own owned de-DE-only CPU 1511-1 PN V4.1 scratch: ladStandalone, ladExisting, fbCaller, earlierPlacement, reuse and multiInstance installed with every gate; multiInstanceDependents (TiaMcpComponentHost with its own instance DB, after a verified standalone install) previewed eligible=false with refusalCode DependencyProfileUnavailable naming that DB, change_apply was refused with DependencyProfileUnavailable and the message 'Combined apply refused before admission: ...', the Host's admission records were the same before and after, the plan stayed prepared without an idempotency claim, and the scratch snapshot equalled the baseline.",
+  "scope": "scripts/qualify_library_integrate_apply.py --candidates at c5db96d7 (frozen artifacts/w4f, --artifacts artifacts/ic7) on a --component-qualification Host, each case in its own owned de-DE-only CPU 1511-1 PN V4.1 scratch: ladStandalone, ladExisting, fbCaller, earlierPlacement, reuse and multiInstance installed with every gate; multiInstanceDependents (TiaMcpComponentHost with its own instance DB, after a verified standalone install) previewed eligible=false with refusalCode DependencyProfileUnavailable naming that DB, change_apply was refused with DependencyProfileUnavailable and the message 'Combined apply refused before admission: ...', the Host's admission records were the same before and after, the plan stayed prepared without an idempotency claim, and the scratch snapshot equalled the baseline.",
   "limitations": [
     "Engineering only (runtimeVerified false); owned de-DE-only scratch projects on CPU 1511-1 PN V4.1.",
     "Covers a caller FB with its own global instance DB; an embedding parent FB falls under the same dependent closure but was not exercised natively."

@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-11-26T09:19:17+00:00",
   "source": {
-    "commit": "3a7eb1006453eb5412ddf6f65f959095dfdbae5b",
+    "commit": "749c74b040347fbafdd5d1ae4c3a662021b790de",
     "dirty": false
   },
   "environment": {
@@ -12,7 +12,7 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "scripts/qualify_hmi_content_fingerprint.py on Debug builds of 3a7eb100, on HmiSeeder positive baselines (two HMIs, HMI_RT_1 and HMI_RT_2) of unified-pc, unified-comfort, classic-comfort, classic-rt-advanced and classic-basic, each retrieved into an owned copy: hmi_content_fingerprint for the profile's production kind (Unified: hmi_screen_create, also hmi_external_tag_create; Classic: hmi_classic_import scalar_property_set) returned a usable contentHash with scopeAccepted, the same hash on a repeat; change_prepare bound to it prepared; the applied change (a new Unified screen, a Classic BackColor) changed the fingerprint; a prepare bound to the old hash was refused with StaleRevision naming the new hash; an unknown kind was refused (InvalidRequest).",
+  "scope": "scripts/qualify_hmi_content_fingerprint.py on Debug builds of 749c74b0, on HmiSeeder positive baselines (two HMIs, HMI_RT_1 and HMI_RT_2) of unified-pc, unified-comfort, classic-comfort, classic-rt-advanced and classic-basic, each retrieved into an owned copy: hmi_content_fingerprint for the profile's production kind (Unified: hmi_screen_create, also hmi_external_tag_create; Classic: hmi_classic_import scalar_property_set) returned a usable contentHash with scopeAccepted, the same hash on a repeat; change_prepare bound to it prepared; the applied change (a new Unified screen, a Classic BackColor) changed the fingerprint; a prepare bound to the old hash was refused with StaleRevision naming the new hash; an unknown kind was refused (InvalidRequest).",
   "limitations": [
     "Seeded baselines, not desk-configured fixtures; complete is false on every profile (the kinds' standing capture notes), scopeAccepted true. The hash was identical for HMI_RT_1 and HMI_RT_2 and for hmi_screen_create and hmi_external_tag_create: it covers the family's HMIs of the project, not one target, so identity separation between HMIs is not provided by the fingerprint.",
     "Other HMI change kinds (hmi_text_list_import, hmi_dynamization_create, hmi_event_handler_create, hmi_classic_screen_edit) are not fingerprinted in this run."

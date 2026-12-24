@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-10-29T09:24:44+00:00",
   "source": {
-    "commit": "9774d1a16d8f193ed670ca82774b1f6fc56a3d04",
+    "commit": "d7c3ab18a7008d2a5fee75a130e4bb7aa1be3199",
     "dirty": false
   },
   "environment": {
@@ -12,7 +12,7 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "Re-run of local.typed.insertion.20261025, whose raw report was lost (evidence/raw-reports-lost.json), on build 9774d1a (frozen artifacts/f in the project): both cases pass the four engineering gates in one batch. Original scope: scripts/qualify_typed_graphical.py, engineering-only, typed-insert-lad and typed-insert-fbd on fresh owned TIA V21 scratch projects: a typed Boolean network inserted after the first network of an existing native caller (Tgp_Boolean_LAD/FBD). The builder predicted V21's renumbering (inserted unit IDs 8..C; block title IDs 8->D, 9->E). Each case passed import/compile, complete prepared XML equal to the native readback, the independent insertion contract (only following IDs shifted by exactly the inserted count; removing the unit and undoing the shift recovers the original caller exactly), untouched peers, save and fresh reopen, and checkpoint restore with recovered reopen.",
+  "scope": "Re-run of local.typed.insertion.20261025, whose raw report was lost (evidence/raw-reports-lost.json), on build d7c3ab1 (frozen artifacts/f in the project): both cases pass the four engineering gates in one batch. Original scope: scripts/qualify_typed_graphical.py, engineering-only, typed-insert-lad and typed-insert-fbd on fresh owned TIA V21 scratch projects: a typed Boolean network inserted after the first network of an existing native caller (Tgp_Boolean_LAD/FBD). The builder predicted V21's renumbering (inserted unit IDs 8..C; block title IDs 8->D, 9->E). Each case passed import/compile, complete prepared XML equal to the native readback, the independent insertion contract (only following IDs shifted by exactly the inserted count; removing the unit and undoing the shift recovers the original caller exactly), untouched peers, save and fresh reopen, and checkpoint restore with recovered reopen.",
   "limitations": [
     "Under the 25 October 2026 scope decision (docs/plans/insertion-id-renumbering-decision-20261025.md, PR #49): renumbered following document-local IDs count as preserved; nothing else may change.",
     "Engineering only, standard route, insertion after an existing network. First-network insertion into a network-free caller still refuses; insertion combined with storage creation needs its own composite contract."

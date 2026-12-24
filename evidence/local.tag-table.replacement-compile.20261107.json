@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-11-07T08:02:27+00:00",
   "source": {
-    "commit": "47b7510317a0f69f37ee0406ef79e5f97f724a5c",
+    "commit": "b84fd31e2dbb348dfeeed25769824cae856b93ca",
     "dirty": false
   },
   "environment": {
@@ -14,7 +14,7 @@
   },
   "scope": "scripts/qualify_tag_table_scope.py on Debug builds of f1a78204 in one owned TIA V21 Update 3 scratch (CPU 1511-1 PN), 18/18 steps. Repeats every step of local.tag-table.scoped-import.20261107 and adds: a fresh native export of Signals with Existing renamed to Renamed is refused at prepare (TagScopeMismatch), and a second export shows the same members, types and addresses (only the export's Created timestamp differs); the applied import reports checkpoint save (prechange_project_saved), mutation_applied, compile_finished, tag_table_content_verified readback and changed_project_saved as separate stages in that order, with compilerSucceeded=false while the one pre-existing error is unchanged; the failed type-change apply reports compile.compilerSucceeded=false, mutation_applied and compile_finished without changed_project_saved, and a CompileFailed message without the Classic screen rollback wording.",
   "limitations": [
-    "Source commit 47b75103 differs from the built f1a78204 only in scripts/qualify_tag_table_scope.py (member comparison after the refused rename); src and every executable run are byte-identical to f1a78204.",
+    "Source commit b84fd31e differs from the built f1a78204 only in scripts/qualify_tag_table_scope.py (member comparison after the refused rename); src and every executable run are byte-identical to f1a78204.",
     "One owned scratch CPU 1511-1 PN at PLC-root scope with Bool/Int bit-memory tags; explicit renames and deletions use tag_set and tag_delete, which this run does not exercise (local.plc_object_mutations.rerun.20261028). User constants, software units and multilingual comments are covered by managed tests only.",
     "Project lock release after the worker exit was not verified."
   ],

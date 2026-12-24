@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-10-29T16:40:30+00:00",
   "source": {
-    "commit": "94d7c490f1f4f71616aa9c578fec4b452da1db59",
+    "commit": "4d710f89387856748c8d9363d0b00fe2185fb275",
     "dirty": false
   },
   "environment": {
@@ -12,7 +12,7 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "scripts/qualify_online_routes.py --skip-snapshots --skip-upload from commit 94d7c49 (binaries built from 1c272fc; src identical) on one owned scratch CPU 1511-1 PN with simulation support and a global DB OnDb, downloaded to a fresh owned PLCSIM Advanced V8 instance whose protection credential was provisioned, in RUN: plc_online_compare with the instance's generated scratch runtime user answered exactly one OnlineAuthenticationConfiguration challenge (ProjectUser), stayed in RUN, completed its cleanup and found every compare row identical; typed refusals for an unknown ticket, the CPU's protection credential, runtime-user metadata naming another project or CPU, a copy outside scratch-credentials (InvalidSimulationCredential / SimulationLoginTargetMismatch) and no credential (SimulationOnlineAuthenticationRequired), each leaving the project unchanged; then stop, power off, owned release and unchanged preexisting TIA processes.",
+  "scope": "scripts/qualify_online_routes.py --skip-snapshots --skip-upload from commit 4d710f8 (binaries built from 1c272fc; src identical) on one owned scratch CPU 1511-1 PN with simulation support and a global DB OnDb, downloaded to a fresh owned PLCSIM Advanced V8 instance whose protection credential was provisioned, in RUN: plc_online_compare with the instance's generated scratch runtime user answered exactly one OnlineAuthenticationConfiguration challenge (ProjectUser), stayed in RUN, completed its cleanup and found every compare row identical; typed refusals for an unknown ticket, the CPU's protection credential, runtime-user metadata naming another project or CPU, a copy outside scratch-credentials (InvalidSimulationCredential / SimulationLoginTargetMismatch) and no credential (SimulationOnlineAuthenticationRequired), each leaving the project unchanged; then stop, power off, owned release and unchanged preexisting TIA processes.",
   "limitations": [
     "plc_station_upload is not qualified: in an empty Portal the upload meets TLS verification for the owned CPU, which these routes never trust (SimulationOnlineAuthenticationRequired, 29 October 2026).",
     "The DB-snapshot routes are not qualified: after an online db_snapshot_create, V21's InterfaceSnapshot.Export returned the same value-less document as before, so the capture refused it.",

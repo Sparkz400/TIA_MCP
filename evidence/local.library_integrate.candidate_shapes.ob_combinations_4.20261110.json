@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-11-10T21:44:22+00:00",
   "source": {
-    "commit": "90f631379afe98f52a6d3f0fb3fea09ff3f5e252",
+    "commit": "4c4c0ab23598fdaf04cfc861145cd2952efa6085",
     "dirty": false
   },
   "environment": {
@@ -12,7 +12,7 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "scripts/qualify_library_integrate_apply.py --candidates on a --component-qualification Host from Debug builds of 7e50a9e1 (artifacts/nc7, git archive), 35 cases each in its own owned de-DE-only CPU 1511-1 PN V4.1 scratch: the status (OB55), update (OB56), profile (OB57), pull or plug of modules (OB83) and rack or station failure (OB86) OB callers, each with every combination of a LAD caller, a placement after an earlier network and reuse of the installed FB. Each preview named exactly its candidate features, and each install passed the exact installed-object diff, the native caller insertion proof, the call oracle, a fresh reopen, a 0-error compile and change_restore of the initial checkpoint into a new location. An earlier run of the same 35 cases on the same build (i84c84a) installed 34 and failed obProfileReuseLadEarlier in the closing change_restore, where TIA's Retrieve was denied access to its new destination folder after both applies had passed; that case alone then passed (ob7/i71b1ad), and this run repeated all 35.",
+  "scope": "scripts/qualify_library_integrate_apply.py --candidates on a --component-qualification Host from Debug builds of 2a31dc90 (artifacts/nc7, git archive), 35 cases each in its own owned de-DE-only CPU 1511-1 PN V4.1 scratch: the status (OB55), update (OB56), profile (OB57), pull or plug of modules (OB83) and rack or station failure (OB86) OB callers, each with every combination of a LAD caller, a placement after an earlier network and reuse of the installed FB. Each preview named exactly its candidate features, and each install passed the exact installed-object diff, the native caller insertion proof, the call oracle, a fresh reopen, a 0-error compile and change_restore of the initial checkpoint into a new location. An earlier run of the same 35 cases on the same build (i84c84a) installed 34 and failed obProfileReuseLadEarlier in the closing change_restore, where TIA's Retrieve was denied access to its new destination folder after both applies had passed; that case alone then passed (ob7/i71b1ad), and this run repeated all 35.",
   "limitations": [
     "OB fixtures are Main's envelope with the event class, number and informative inputs replaced; OB attributes and event attachments keep V21's defaults (no status, update, profile, pull/plug or rack-failure event source is configured).",
     "The one Retrieve access denial of the earlier run was not reproduced or explained.",

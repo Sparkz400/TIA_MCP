@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-10-29T23:24:32+00:00",
   "source": {
-    "commit": "807a189179dc0ae5e0753ed250e62949bd40b019",
+    "commit": "e507c99d1b6f5be3ad2c2bfd0b32797fbd31da53",
     "dirty": false
   },
   "environment": {
@@ -12,7 +12,7 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "D10 drive probe on an owned scratch CPU 1511-1 PN V4.1 with an added SINAMICS G120C PN (6SL3210-1KE21-3AF1 V4.7.14): device compile through project_compile with save compiles the PLC station and lists the drive under notCompiled; drive_observe before and after compile and save; drive_parameter_set and drive_telegram_set preparation answers. Frozen Debug build of 807a1891 in artifacts/ob2.",
+  "scope": "D10 drive probe on an owned scratch CPU 1511-1 PN V4.1 with an added SINAMICS G120C PN (6SL3210-1KE21-3AF1 V4.7.14): device compile through project_compile with save compiles the PLC station and lists the drive under notCompiled; drive_observe before and after compile and save; drive_parameter_set and drive_telegram_set preparation answers. Frozen Debug build of e507c99d in artifacts/ob2.",
   "limitations": [
     "This is a boundary record, not a qualification of the drive kinds: Startdrive cannot read DriveObject.DriveObjectNumber on the new drive before or after compile and save, so drive_observe returns no drive objects and both change kinds refuse at preparation with EngineeringError.",
     "The drive is not connected to the CPU's IO system and has not been configured in Startdrive's commissioning UI.",

@@ -11,7 +11,7 @@ the source in the project library root (`MasterCopyComposition.Create`), calls
 with the source, disconnects every connected hardware slot unless `keepDriveConnection`, and deletes the master copy
 whether the copies succeed or not ([guide](../guides/engineering-workflows.md#copy-a-technology-object-to_copy)).
 
-Run on Debug builds of `be74ab96` in an owned scratch CPU 1511-1 PN V4.1 with a SINAMICS G120C PN
+Run on Debug builds of `91a1c965` in an owned scratch CPU 1511-1 PN V4.1 with a SINAMICS G120C PN
 (`OrderNumber:6SL3210-1KE21-3AF1/4.7.14`, the newest installed G120C PN with a firmware suffix) on the CPU's IO system.
 Fixture: a virtual `TO_PositioningAxis` CpAxis 10.0 (`Modulo.Length` 720) with a `TO_OutputCam` child, and a real
 `TO_SpeedAxis` CpSpeed 10.0 (DB 4) whose actor `to_connect` connected to the drive's main telegram.

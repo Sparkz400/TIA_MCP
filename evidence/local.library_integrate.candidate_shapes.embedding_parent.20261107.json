@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-11-07T17:46:29+00:00",
   "source": {
-    "commit": "ae6490b8c958721ab85780b7e263de6b0afef55f",
+    "commit": "53607b9d27bef96b8b115db045cbd5310ae457d6",
     "dirty": false
   },
   "environment": {
@@ -12,7 +12,7 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "Two reports. (1) capture_typed_routes_owned.py at b766b452 in an owned CPU 1511-1 PN V4.1 scratch: Tgp_CompNestEffect gains Gate : TiaMcpComponentGate; Tgp_CompNestParent, Tgp_CompNestGrand and their DBs each append it to their nested multi-instance's Static section in the direct DB member's shape without its top-level attributes (extract_typed_transitive_effects.py --component, instance-effects-transitive-component.v1.json). (2) qualify_library_integrate_apply.py --candidates --case multiInstanceParent at ae6490b8: a reused-FB multi-instance in TiaMcpComponentHost, embedded in TiaMcpComponentParent; the preview named embeddingParent, fbCaller, multiInstance and reusedComponent; installed with the parent's nested member equal to the captured one, exact preservation otherwise, fresh reopen, 0-error compile and checkpoint restore.",
+  "scope": "Two reports. (1) capture_typed_routes_owned.py at b766b452 in an owned CPU 1511-1 PN V4.1 scratch: Tgp_CompNestEffect gains Gate : TiaMcpComponentGate; Tgp_CompNestParent, Tgp_CompNestGrand and their DBs each append it to their nested multi-instance's Static section in the direct DB member's shape without its top-level attributes (extract_typed_transitive_effects.py --component, instance-effects-transitive-component.v1.json). (2) qualify_library_integrate_apply.py --candidates --case multiInstanceParent at 53607b9d: a reused-FB multi-instance in TiaMcpComponentHost, embedded in TiaMcpComponentParent; the preview named embeddingParent, fbCaller, multiInstance and reusedComponent; installed with the parent's nested member equal to the captured one, exact preservation otherwise, fresh reopen, 0-error compile and checkpoint restore.",
   "limitations": [
     "One embedding parent FB of the FBD Host FB, without its own DB or a grandparent in the combined apply; the capture covers two depths and DBs.",
     "The capture binaries (b766b452) are not the case's; only the case's binaries are hashed here."

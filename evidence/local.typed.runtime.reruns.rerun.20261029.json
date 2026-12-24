@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-10-29T12:38:16+00:00",
   "source": {
-    "commit": "9774d1a16d8f193ed670ca82774b1f6fc56a3d04",
+    "commit": "d7c3ab18a7008d2a5fee75a130e4bb7aa1be3199",
     "dirty": false
   },
   "environment": {
@@ -12,7 +12,7 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "Re-run of local.typed.runtime.reruns.20261024, whose raw report was lost (evidence/raw-reports-lost.json), on build 9774d1a (frozen artifacts/f in the project), one case per batch: all four cells pass all five gates, as in the original. Original scope: scripts/qualify_typed_graphical.py --live --provision-runtime-credential --trust-owned-empty-cpu-certificate on fresh owned TIA V21 scratch projects (CPU 1511-1 PN V4.1) and owned PLCSIM Advanced V8 instances: numeric FB with two independent instances (left/right state, in-out and output flow) and CTU signed Int upper saturation at 32767 with the 32768th attempted edge and reset, LAD and FBD. All four passed import/compile, complete XML with untouched peers, save/reopen, checkpoint recovery and every runtime assertion (434 total), with the in-run semantic runtime preservation verdict.",
+  "scope": "Re-run of local.typed.runtime.reruns.20261024, whose raw report was lost (evidence/raw-reports-lost.json), on build d7c3ab1 (frozen artifacts/f in the project), one case per batch: all four cells pass all five gates, as in the original. Original scope: scripts/qualify_typed_graphical.py --live --provision-runtime-credential --trust-owned-empty-cpu-certificate on fresh owned TIA V21 scratch projects (CPU 1511-1 PN V4.1) and owned PLCSIM Advanced V8 instances: numeric FB with two independent instances (left/right state, in-out and output flow) and CTU signed Int upper saturation at 32767 with the 32768th attempted edge and reset, LAD and FBD. All four passed import/compile, complete XML with untouched peers, save/reopen, checkpoint recovery and every runtime assertion (434 total), with the in-run semantic runtime preservation verdict.",
   "limitations": [
     "Complements local.typed.runtime.rerun.20261029 for the numeric FB two-instance and CTU upper-limit cells it does not cover.",
     "Standard route only; host application-call timing, not exact scan timing; the CTU driver pulses the typed FB at most 512 edges per call."

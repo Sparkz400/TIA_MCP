@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-11-02T05:20:09+00:00",
   "source": {
-    "commit": "bba756d31d31f7d5702c68354d37dea353172440",
+    "commit": "c1339cf5108b411e5456a2a22dfbf5eeb6131b71",
     "dirty": false
   },
   "environment": {
@@ -12,11 +12,11 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "Rerun of local.plc_object_mutations.rerun.20261028 with the 31 October audit steps: scripts/qualify_plc_object_mutations.py on a frozen Debug build of bba756d3 (artifacts/ap4, git archive) in one owned scratch CPU 1511-1 PN (V21), 374/374 steps, every X11 kind applied, persisted across a fresh reopen, refused and restored as in the 28 October run. New: every preview reported isModified; block_rename of X11Edit and block_delete of X11Drop were each refused with compile=false (InvalidRequest, requires compile=true) before their checkpoint and then applied from the same prepared change with checkpoint, compile and save; after the closing partial failure (X11Ref at %M20000.0, CompileFailed, recovery_required) change_prepare of another change on the project was refused with RecoveryRequired naming the failed change, and change_apply of a change prepared before the failure was refused before its checkpoint with FingerprintUnavailable (the failed compile leaves X11Reader inconsistent), the change still prepared with no stage or before.zap21 and the failed change still recovery_required; change_restore of the failed change was refused FingerprintUnavailable as before.",
+  "scope": "Rerun of local.plc_object_mutations.rerun.20261028 with the 31 October audit steps: scripts/qualify_plc_object_mutations.py on a frozen Debug build of c1339cf5 (artifacts/ap4, git archive) in one owned scratch CPU 1511-1 PN (V21), 374/374 steps, every X11 kind applied, persisted across a fresh reopen, refused and restored as in the 28 October run. New: every preview reported isModified; block_rename of X11Edit and block_delete of X11Drop were each refused with compile=false (InvalidRequest, requires compile=true) before their checkpoint and then applied from the same prepared change with checkpoint, compile and save; after the closing partial failure (X11Ref at %M20000.0, CompileFailed, recovery_required) change_prepare of another change on the project was refused with RecoveryRequired naming the failed change, and change_apply of a change prepared before the failure was refused before its checkpoint with FingerprintUnavailable (the failed compile leaves X11Reader inconsistent), the change still prepared with no stage or before.zap21 and the failed change still recovery_required; change_restore of the failed change was refused FingerprintUnavailable as before.",
   "limitations": [
     "One owned scratch CPU 1511-1 PN at PLC-root scope: no software units, namespaces, safety, know-how protection or generated system-group objects.",
     "The apply-side unresolved-change guard is not reached sequentially: a failed apply changes the project, so the fingerprint check refuses an earlier preview first; the guard covers a change still checkpointing, applying or restoring, which a sequential run cannot hold.",
-    "The first run on bc162ad2 (x11_38dc79d7, 372/373) stopped because its runner did not accept FingerprintUnavailable; fixed in 22880f21.",
+    "The first run on 20f2b46e (x11_38dc79d7, 372/373) stopped because its runner did not accept FingerprintUnavailable; fixed in 22880f21.",
     "Engineering only; runtime behavior is not observed."
   ],
   "binaries": [

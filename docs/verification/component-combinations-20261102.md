@@ -14,7 +14,7 @@ for each of the other 14 (with both variants of `ladCaller+reusedComponent`, a n
 itself from its own native export with its one network twice, and the call goes after the first network. The LAD FB caller
 fixture `callers/TiaMcpComponentHost.lad.s7dcl` is new.
 
-At b3787562 (frozen `artifacts/pc1`, `artifacts/q1/i45cc48`), all 16 cases installed
+At c70af1ca (frozen `artifacts/pc1`, `artifacts/q1/i45cc48`), all 16 cases installed
 (`local.library_integrate.candidate_shapes.combinations.20261102`), each in its own owned de-DE-only CPU 1511-1 PN V4.1
 scratch: `ladEarlier`, `fbEarlier`, `ladFb`, `ladFbEarlier` (fresh import, new global DB), `reuseExisting`, `reuseLad`,
 `reuseLadExisting`, `reuseEarlier`, `reuseLadEarlier`, `reuseFb`, `reuseFbEarlier`, `reuseLadFb`, `reuseLadFbEarlier`
@@ -47,7 +47,7 @@ before admission (`DependencyProfileUnavailable`). Now:
 - **Oracle**: the runner compares the DB's new member with the captured DB member and the rest of the DB with its
   baseline (`verify_dependent_db`).
 
-At 1f539563 (frozen `artifacts/pc2`, `artifacts/q2/i68d047`), `local.library_integrate.candidate_shapes.dependent_db.20261102`:
+At c747a813 (frozen `artifacts/pc2`, `artifacts/q2/i68d047`), `local.library_integrate.candidate_shapes.dependent_db.20261102`:
 `multiInstanceDependents` (FBD FB host with its own DB), `multiDependentsEarlier`, `multiDependentsLad` and
 `multiDependentsLadEarlier` installed with every gate above plus the DB oracle; `multiInstanceParent` (a parent FB
 embedding the host) previewed `eligible: false` with `DependencyProfileUnavailable` naming the parent, and `change_apply`
@@ -58,7 +58,7 @@ the component pair without `qualificationOnly`. Every native process the runs st
 
 ## Rerun at the verifying build
 
-At d1037e6b (frozen `artifacts/pc3`), the build that lists the 23 shapes:
+At e57880b1 (frozen `artifacts/pc3`), the build that lists the 23 shapes:
 
 - `--candidates` (`artifacts/q3c/i1f342c`, `local.library_integrate.candidate_shapes.verified.20261102`): all 27 cases
   passed. The 26 install cases (the seven earlier ones and the 19 of `COMBINATIONS`) previewed no candidate feature, so

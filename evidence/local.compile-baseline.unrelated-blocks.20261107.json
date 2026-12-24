@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-11-07T11:02:52+00:00",
   "source": {
-    "commit": "2e093db982457cca7f6e6157eb435226173eca2d",
+    "commit": "df2a1a30c73e388560dd8315fe62250a35f82097",
     "dirty": false
   },
   "environment": {
@@ -12,9 +12,9 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "scripts/qualify_unrelated_blocks.py on Debug builds of 2e093db9 in one owned TIA V21 Update 3 scratch (CPU 1511-1 PN), 9/9 steps: TagImportFixture seeded the inconsistent SCL FC TagScopeBroken beside consistent blocks. project_inventory, software_inspect, tag_table_read and block_read of a consistent block all answered; block_read of TagScopeBroken returned BlockExportUnavailable. An unrelated tag_create prepared with TagScopeBroken listed under fingerprintCoverage.inconsistentBlocksMetadataOnly and applied with checkpoint, compile and save, its baselineComparison complete with the existing UnresolvedFlag error and no introduced error. change_restore of that change was refused with ScopedRecoveryRequired naming the retained archive. A second unrelated change (source_upsert of FC Unrelated_FC) applied in the same session. A source_upsert targeting TagScopeBroken was refused at prepare with FingerprintUnavailable.",
+  "scope": "scripts/qualify_unrelated_blocks.py on Debug builds of df2a1a30 in one owned TIA V21 Update 3 scratch (CPU 1511-1 PN), 9/9 steps: TagImportFixture seeded the inconsistent SCL FC TagScopeBroken beside consistent blocks. project_inventory, software_inspect, tag_table_read and block_read of a consistent block all answered; block_read of TagScopeBroken returned BlockExportUnavailable. An unrelated tag_create prepared with TagScopeBroken listed under fingerprintCoverage.inconsistentBlocksMetadataOnly and applied with checkpoint, compile and save, its baselineComparison complete with the existing UnresolvedFlag error and no introduced error. change_restore of that change was refused with ScopedRecoveryRequired naming the retained archive. A second unrelated change (source_upsert of FC Unrelated_FC) applied in the same session. A source_upsert targeting TagScopeBroken was refused at prepare with FingerprintUnavailable.",
   "limitations": [
-    "Source commit 2e093db9 differs from the built 2e093db9 only in scripts/qualify_unrelated_blocks.py.",
+    "Source commit df2a1a30 differs from the built df2a1a30 only in scripts/qualify_unrelated_blocks.py.",
     "One unrelated inconsistent SCL FC on one owned scratch PLC; inconsistent PLC data types, protected blocks and other read tools are not exercised. Changes with metadata-only bystanders can be recovered only manually from their retained archive."
   ],
   "binaries": [

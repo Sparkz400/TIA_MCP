@@ -1,7 +1,7 @@
 # Object schema reads in an owned scratch project — 2026-12-08
 
 `object_schema`, `object_service_probe` and `valid_types` (issue #364) passed natively with the Debug Host and V21
-worker built from `15f4c83`, in one owned scratch CPU 1511-1 PN V4.1 (TIA Portal V21 Update 3; started 23:12 UTC,
+worker built from `6404c52`, in one owned scratch CPU 1511-1 PN V4.1 (TIA Portal V21 Update 3; started 23:12 UTC,
 9 December local time). Evidence: `local.object_schema.native.20261208` (31 stages).
 
 ## Fixture

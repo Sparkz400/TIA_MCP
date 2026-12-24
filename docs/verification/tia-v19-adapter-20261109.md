@@ -1,6 +1,6 @@
 # Read-only TIA V19 adapter and V19-to-V21 upgrade (9 November 2026)
 
-Evidence: `local.tia.v19-adapter.20261109`, `scripts/qualify_tia_v19.py --run-native` at `9db55f90` (frozen Debug
+Evidence: `local.tia.v19-adapter.20261109`, `scripts/qualify_tia_v19.py --run-native` at `1ef95c25` (frozen Debug
 build), run `v19_a825a2f7`, 53 stages, on LT-PRG2024-03 with TIA Portal V19 Update 5 (Openness 19.0.0.0) and V21
 Update 3. Feature `tia.multiversion` (X12) moves from deferred to limited; `project_upgrade` (X01) gains its first
 V19 source.

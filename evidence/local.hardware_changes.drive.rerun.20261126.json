@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-11-26T12:39:12+00:00",
   "source": {
-    "commit": "3376e751e21dcee1d77542b012ffc54c0e9f0d86",
+    "commit": "c370cf3c8c7bb1f373d6b565f186844faa54dbb9",
     "dirty": false
   },
   "environment": {
@@ -12,7 +12,7 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "scripts/qualify_hardware_changes.py --slice drive on Debug builds of 3376e751 on a German TIA V21 installation: a SINAMICS G120C PN added, put on the subnet and assigned to a second CPU's IO system with the exact snapshot diff and checkpoint restore, plus the ET 200MP assignment it needs (52 steps), with every TIA-generated interface, port and rack resolved by structure.",
+  "scope": "scripts/qualify_hardware_changes.py --slice drive on Debug builds of c370cf3c on a German TIA V21 installation: a SINAMICS G120C PN added, put on the subnet and assigned to a second CPU's IO system with the exact snapshot diff and checkpoint restore, plus the ET 200MP assignment it needs (52 steps), with every TIA-generated interface, port and rack resolved by structure.",
   "limitations": [
     "One G120C PN on one IO system; the default tag table count change is tolerated as in the delete-rule rerun."
   ],

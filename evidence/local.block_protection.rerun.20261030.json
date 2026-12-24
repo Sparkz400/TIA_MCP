@@ -4,7 +4,7 @@
   "outcome": "passed",
   "recordedAtUtc": "2026-10-30T07:21:43+00:00",
   "source": {
-    "commit": "1f11b012b0de59010c1a6109e28912469de3320e",
+    "commit": "b835f831cbaaeca762b4af78bd8dfc1e1dc21ef1",
     "dirty": false
   },
   "environment": {
@@ -12,7 +12,7 @@
     "os": "Windows-11-10.0.26300-SP0",
     "tiaVersion": 21
   },
-  "scope": "scripts/qualify_block_protection.py rerun on a frozen Debug build of 1f11b012 (artifacts/cr1, git archive), 38/38 steps, after the credential-route hardening: length-prefixed seal entropy (v2), pinned plaintext buffers, the worker half in RoutedCredentials and the Host's purpose/resource-kind check. Same owned scratch CPU 1511-1 PN flow as local.block_protection.20261030: know-how protect/unprotect with readback, a correctly bound wrong password failing in Unprotect, both checkpoint restores; write protection define, enable, change, disable with the replaced and the new password, the disable checkpoint restore; refusals before admission (CredentialContextMismatch with the expected binding, CredentialUnavailable, CredentialRetired, CredentialFormatInvalid, CredentialStoreBusy) and CredentialPolicyViolation after the checkpoint. All 6 generated passwords absent from the 166 run files, every tool response, the report and the Host log.",
+  "scope": "scripts/qualify_block_protection.py rerun on a frozen Debug build of b835f831 (artifacts/cr1, git archive), 38/38 steps, after the credential-route hardening: length-prefixed seal entropy (v2), pinned plaintext buffers, the worker half in RoutedCredentials and the Host's purpose/resource-kind check. Same owned scratch CPU 1511-1 PN flow as local.block_protection.20261030: know-how protect/unprotect with readback, a correctly bound wrong password failing in Unprotect, both checkpoint restores; write protection define, enable, change, disable with the replaced and the new password, the disable checkpoint restore; refusals before admission (CredentialContextMismatch with the expected binding, CredentialUnavailable, CredentialRetired, CredentialFormatInvalid, CredentialStoreBusy) and CredentialPolicyViolation after the checkpoint. All 6 generated passwords absent from the 166 run files, every tool response, the report and the Host log.",
   "limitations": [
     "One owned scratch CPU 1511-1 PN at PLC-root scope with one SCL FC and one SCL FB; software units, namespaces, LAD/FBD, OBs and safety blocks are not exercised.",
     "Generated ASCII passwords; non-ASCII passwords and the 120-character bound are not probed. TIA checks its password policy and a wrong password only in the native call, after the checkpoint; the wrong password is reported as EngineeringError.",

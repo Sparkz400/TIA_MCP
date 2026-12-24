@@ -12,8 +12,8 @@ scratch projects (CPU 1511-1 PN V4.1, English TIA UI, de-DE reference and en-GB 
 | --- | --- | --- |
 | `artifacts/tr09/source` | `d9fc9081` | First attempt; failed before any native call (below) |
 | `artifacts/tr09/f2cb93da` | `f2cb93da` | Second attempt; failed in the runner's comparison after the category step (below) |
-| `artifacts/tr09/fa013be2` | `fa013be2` | Debug Host and worker for both accepted runs; the provisional registry is installed next to them |
-| `artifacts/tr09/final` | `fa013be2` | Byte-identical copy of the `fa013be2` Host and worker with the finalized registry; no native run |
+| `artifacts/tr09/f456a191` | `f456a191` | Debug Host and worker for both accepted runs; the provisional registry is installed next to them |
+| `artifacts/tr09/final` | `f456a191` | Byte-identical copy of the `f456a191` Host and worker with the finalized registry; no native run |
 
 Each tree is `git archive` of its commit, hashed into `<commit>-manifest.json` before building.
 
@@ -21,7 +21,7 @@ Each tree is `git archive` of its commit, hashed into `<commit>-manifest.json` b
 
 | Run | Runner | Result | What it covers |
 | --- | --- | --- | --- |
-| `tr09/si3` | `qualify_translation_import.py --same-instance --restricted-lifecycle` | Passed; independent `verify_translation_admission.py` (`2b11b47b`) passed | Category probes; Host-filtered captures; on the filtered block-comment scope the seven forward cases (interruption before dispatch, source drift, lost import, compile, save, reopen and restore replies), three reviewed reverse edits, 8 imports and 10 distinct restorations, all reconciled; final unattempted plan with the same restricted-contract key (`a438fc9b…`) |
+| `tr09/si3` | `qualify_translation_import.py --same-instance --restricted-lifecycle` | Passed; independent `verify_translation_admission.py` (`5622c77b`) passed | Category probes; Host-filtered captures; on the filtered block-comment scope the seven forward cases (interruption before dispatch, source drift, lost import, compile, save, reopen and restore replies), three reviewed reverse edits, 8 imports and 10 distinct restorations, all reconciled; final unattempted plan with the same restricted-contract key (`a438fc9b…`) |
 | `tr09/p1` | `qualify_translation_native.py --interrupt worker:checkpointIntent --interrupt worker:dispatchIntent --interrupt host:dispatchIntent` | Passed | Default mode on the provisional registry built from `si3`: the three interruptions, each reconciled `unchanged` without replay, and the clean lifecycle with its refusals, import, recovery and reconciliation |
 
 Evidence: `local.translation.restricted.qualification.20261031` (`si3`) and `local.translation.restricted.native.20261031` (`p1`).
@@ -59,10 +59,10 @@ refuses a copy of the provisional registry in another deployment (`TranslationAd
   Fixed in `f2cb93da`.
 - `tr09/si2` (`f2cb93da`) ran the category step and the restricted captures. The runner then compared them with the
   whole-project capture, whose alarm-class rows the PLC export cannot contain, so 0 kept rows failed against 4. No
-  import was attempted, and the run closed cleanly. Fixed in `fa013be2`: the runner compares with the decoded `plc-all`
+  import was attempted, and the run closed cleanly. Fixed in `f456a191`: the runner compares with the decoded `plc-all`
   export. The same check passes offline on `si2`'s retained responses.
 - `verify_translation_admission.py` first refused `si3`'s source-drift case, because it compared the raw export, which
-  includes the excluded rows. Fixed in `2b11b47b` to compare the admitted-category rows. This was an offline verifier
+  includes the excluded rows. Fixed in `5622c77b` to compare the admitted-category rows. This was an offline verifier
   change, not a native rerun.
 
 ## Limits
